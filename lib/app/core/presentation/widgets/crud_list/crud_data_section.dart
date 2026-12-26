@@ -50,6 +50,7 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
     this.extraRowActions,
     this.expansion,
     this.onRowTap,
+    this.pinFirstColumn = false,
   });
 
   final CrudDataContext<T, Q, C> data;
@@ -67,6 +68,7 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
   extraRowActions;
   final ValueChanged<T>? onRowTap;
   final DataRowExpansion<T>? expansion;
+  final bool pinFirstColumn;
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +103,7 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
           ),
       ],
       rows: data.rows,
+      pinFirstColumn: pinFirstColumn,
       expansion: expansion,
       rowId: data.rowId,
       mode: data.mode,

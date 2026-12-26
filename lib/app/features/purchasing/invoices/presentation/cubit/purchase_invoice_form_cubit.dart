@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/contracts/purchasing/purchase_proposal.dart';
 import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:decimal/decimal.dart';
@@ -51,7 +52,7 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
         : null;
   }
 
-  Future<void> start(int? invoiceId) async {
+  Future<void> start(int? invoiceId, {PurchaseProposal? proposal, int? preferredBranch}) async {
     final access = _readAccess();
     if (!PurchaseInvoiceAccess.can(
       access,
@@ -70,24 +71,48 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
     }
     if (invoiceId != null) return _load(invoiceId);
 
-    final kept = _stash.take(access.userId);
+    final receiving = proposal == null ? null : access.warehouses
+        .where((warehouse) => warehouse.id == proposal.warehouseId).firstOrNull;
+    final branch = receiving?.branchId ??
+        (branches.contains(preferredBranch) ? preferredBranch! : branches.first);
+    if (proposal != null && (receiving == null ||
+        !branches.contains(branch) ||
+        !PurchaseInvoiceAccess.receivingWarehouseIds(access).contains(proposal.warehouseId) ||
+        proposal.lines.isEmpty ||
+        proposal.lines.any((line) => line.quantity <= Decimal.zero ||
+            line.quantity.scale > 4 || line.variantId <= 0 || line.productId <= 0) ||
+        proposal.lines.map((line) => line.variantId).toSet().length != proposal.lines.length)) {
+      _denied();
+      return;
+    }
+    final kept = proposal == null ? _stash.take(access.userId) : null;
     if (kept != null && branches.contains(kept.form.branchId)) {
       emit(kept);
       return;
     }
     final base = await _references.baseCurrency();
     if (isClosed) return;
+    if (_readAccess() != access) { _denied(); return; }
     final currency = base.fold((_) => null, (value) => value);
     final now = _today();
     emit(
       PurchaseInvoiceFormReady(
         baseCurrency: currency,
+        dirty: proposal != null,
         form: PurchaseInvoiceForm(
-          branchId: branches.first,
+          branchId: proposal == null ? branches.first : branch,
           invoiceDate: DateTime(now.year, now.month, now.day),
           currency: currency,
           exchangeRate: currency == null ? '' : '1',
-          warehouseId: _onlyWarehouse(branches.first),
+          warehouseId: proposal?.warehouseId ?? _onlyWarehouse(branches.first),
+          lines: [
+            if (proposal != null)
+              for (final line in proposal.lines)
+                PurchaseFormLine(productId: line.productId, productName: line.product,
+                  variantLabel: line.variant.isEmpty ? line.sku : line.variant,
+                  variantId: line.variantId, warehouseId: proposal.warehouseId,
+                  quantity: line.quantity, unitCost: Decimal.zero, needsCost: true),
+          ],
         ),
       ),
     );

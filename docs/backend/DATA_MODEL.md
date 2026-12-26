@@ -1163,7 +1163,7 @@ uq (variant_id, warehouse_id)
 ck: variant_reorder_levels_min_quantity_check: min_quantity >= 0; variant_reorder_levels_reorder_quantity_check: (reorder_quantity IS NULL) OR (reorder_quantity >= 0)
 tg: set_updated_at@Bu
 rls: on | read: true | write: perm[catalog.manage]
-
+note (pending B9 / 56): warehouse-scoped `v_reorder_levels` includes all variants, even no balance/limit; `v_low_stock` includes missing balance records with zero available. See [contract](pending_migrations/56_reorder_levels.md). Existing write RLS lacks warehouse constraint.
 #### warehouses
 cols: id:i8*=ID, branch_id:i8, code:v(50)!, name:v(150)!, warehouse_type:v(30)!='GENERAL', is_sellable:b!=true, is_online_fulfillment:b!=false, address:t, is_active:b!=true, created_at:ts!=now +std
 fk: branch_id→branches

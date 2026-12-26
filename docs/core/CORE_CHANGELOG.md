@@ -14,6 +14,8 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- 2026-12-26 — `PlatformCapabilities.supportsDesktopEditing` owns native desktop/web editor availability; `FilterBar` lets the complete search suffix wrap at its natural width instead of forcing it into the search-field width; `ListPageTemplate` retains its existing selection/extra-action ordering and slot contract. [B9 brief](../briefs/inventory-reorder-levels-b9.md) · [platform test](../../test/core/platform/platform_capabilities_test.dart) · [layout matrix](../../test/features/inventory/reorder_levels/reorder_layout_test.dart).
+
 - 2026-12-26 — Add `ProductLineDocumentAdapter.stockCountLine` to reuse the existing catalog ProductLine expansion chrome for B7 without cross-feature imports or combining unlike units. [Product-line contract](../ui/product_line.md).
 
 - 2026-12-26 — `CoreEntityPickerField.optionContentBuilder` exposes the existing picker row rendering hook without replacing search, sorting or selection. [Picker contract](../ui/entity_picker.md).
@@ -140,3 +142,5 @@ The documentation policy update itself changed no Core code. The following entri
 - AppPageHeader stacks content-width actions when the available width is mobile to preserve the title and count.
 
 - B7 — Added `AppIcons.remove` for decrementing count fields through the shared `AppIconButton` contract. No existing icon or sizing changes.
+
+- B9 — CrudDataSection/AppDataView expose the existing `pinFirstColumn` opt-in (default unchanged); neutral PurchaseProposal contract carries only identities, warehouse and quantities to composition-root purchasing launcher. [Brief](../briefs/inventory-reorder-levels-b9.md).

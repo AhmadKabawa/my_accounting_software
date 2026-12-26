@@ -20,6 +20,7 @@ class PurchaseFormLine extends Equatable {
     required this.warehouseId,
     required this.quantity,
     required this.unitCost,
+    this.needsCost = false,
     this.id,
     Decimal? discount,
     Decimal? tax,
@@ -38,6 +39,8 @@ class PurchaseFormLine extends Equatable {
   final int warehouseId;
   final Decimal quantity;
   final Decimal unitCost;
+  /// An unpriced proposal: zero is only an internal sentinel, never a price.
+  final bool needsCost;
   final Decimal discount;
   final Decimal tax;
   final int? taxRateId;
@@ -52,6 +55,7 @@ class PurchaseFormLine extends Equatable {
     warehouseId: target,
     quantity: quantity,
     unitCost: unitCost,
+    needsCost: needsCost,
     discount: discount,
     tax: tax,
     taxRateId: taxRateId,
@@ -68,6 +72,7 @@ class PurchaseFormLine extends Equatable {
     warehouseId,
     quantity,
     unitCost,
+    needsCost,
     discount,
     tax,
     taxRateId,
@@ -228,7 +233,7 @@ class PurchaseInvoiceForm extends Equatable {
     final value = discount.trim().isEmpty
         ? Decimal.zero
         : Decimal.tryParse(discount.trim());
-    if (option == null || value == null) return null;
+    if (option == null || value == null || lines.any((line) => line.needsCost)) return null;
     try {
       return PurchaseInvoiceAmounts.calculateInvoice(
         currencyId: option.id,
@@ -271,7 +276,8 @@ class PurchaseInvoiceForm extends Equatable {
     final discountValue = discount.trim().isEmpty
         ? Decimal.zero
         : Decimal.tryParse(discount.trim());
-    if (option == null ||
+    if (lines.any((line) => line.needsCost) ||
+        option == null ||
         supplier == null ||
         rate == null ||
         discountValue == null ||

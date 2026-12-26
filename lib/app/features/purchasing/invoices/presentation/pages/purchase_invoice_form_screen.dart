@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/contracts/purchasing/purchase_proposal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -25,9 +26,10 @@ import '../widgets/form/purchase_form_lines.dart';
 /// New invoice ([id] null) or edit of a saved draft. Posting happens on the
 /// details screen, after the draft was saved.
 class PurchaseInvoiceFormScreen extends StatelessWidget {
-  const PurchaseInvoiceFormScreen({super.key, this.id});
+  const PurchaseInvoiceFormScreen({super.key, this.id, this.proposal});
 
   final int? id;
+  final PurchaseProposal? proposal;
 
   @override
   Widget build(BuildContext context) {
@@ -37,8 +39,8 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
       return const AppPageBody(child: AppSkeleton.card());
     }
     return BlocProvider(
-      key: ValueKey((id, snapshot)),
-      create: (_) => sl<PurchaseInvoiceFormCubit>()..start(id),
+      key: ValueKey((id, snapshot, proposal)),
+      create: (_) => sl<PurchaseInvoiceFormCubit>()..start(id, proposal: proposal, preferredBranch: access.selectedBranchId),
       child: BlocBuilder<PurchaseInvoiceFormCubit, PurchaseInvoiceFormState>(
         builder: (context, state) {
           final cubit = context.read<PurchaseInvoiceFormCubit>();

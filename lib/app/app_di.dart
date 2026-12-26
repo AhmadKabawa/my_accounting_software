@@ -1,5 +1,9 @@
 import 'package:accounting_software/app/features/finance/payments/di/payment_vouchers_di.dart';
 import 'package:accounting_software/app/features/inventory/di/inventory_di.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/di/reorder_di.dart';
+import 'package:accounting_software/app/core/contracts/purchasing/purchase_proposal.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/routing/purchase_invoices_routes.dart';
+import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/purchase_quick_create.dart';
 import 'package:accounting_software/app/purchase_quick_create_impl.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -63,6 +67,12 @@ Future<void> initServiceLocator() async {
   initBalancesDI();
   initExpensesDI();
   initInventoryDI();
+  initReorderDI();
+  sl.registerLazySingleton<PurchaseProposalLauncher>(
+    () => (context, proposal) async {
+      await context.push(PurchaseInvoicesRoutes.create.path, extra: proposal);
+    },
+  );
   initPurchaseInvoicesDI();
   initPricingDI();
   initCostsDI();

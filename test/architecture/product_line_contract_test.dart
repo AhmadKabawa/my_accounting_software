@@ -29,9 +29,13 @@ void main() {
   });
   test('new raw variant keyed list configurations require explicit review', () {
     // Product details tables and impact previews are detail surfaces.
-    // Only barcode scan results, explicit SKU reports, and stock document
-    // variant lines qualify for exceptions. No independent lists need one.
-    const exceptions = <String>{};
+    // Only explicit variant operations qualify. CAT-09 sets one independent
+    // minimum/reorder quantity per warehouse + variant (B9 owner brief).
+    // A product rollup cannot identify that row for editing or bulk staging.
+    // Keep the allow-list exact: ordinary catalog lists remain prohibited.
+    const exceptions = <String>{
+      'lib/app/features/inventory/reorder_levels/presentation/reorder_list_config.dart',
+    };
     final rawRow = RegExp(
       r'rowId\s*:\s*\([^)]*\)\s*=>\s*\w+\.(?:variantId|sku)\b',
     );
@@ -51,7 +55,7 @@ void main() {
     expect(
       detected,
       exceptions,
-      reason: 'Remove retired raw SKU list exemptions',
+      reason: 'New raw SKU lists require explicit review; remove retired exemptions',
     );
   });
 }

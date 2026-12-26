@@ -18,3 +18,5 @@ The records below freeze existing violations from the integration baseline. Coun
 | `lib/app/features/costs/presentation/product_cost_list_config.dart` | insufficient-sort-keys | 1 | Server exposes updated-date ordering. Retire when the requested server name order is available. |
 
 - 2026-12-26 — B7 count document route and editor: owner brief requires a composite count snapshot with pinned scanner, summary and grouped variant lines, not an independently paged index. [Brief](../briefs/inventory-adjustments-b7.md). Index uses CrudListScreen; no flat-list exception. Review after B7 owner verification.
+
+- 2026-12-26 — B9 bulk fill/copy use Core transaction dialogs because they stage multiple variants without persistence; list uses CrudListScreen and the existing pinned table. [Brief](../briefs/inventory-reorder-levels-b9.md).

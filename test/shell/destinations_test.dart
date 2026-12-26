@@ -142,6 +142,7 @@ void main() {
     expect(children['nav.inventory'], [
       '/inventory/balances',
       '/inventory/adjustments',
+      '/inventory/reorder-levels',
     ]);
     expect(children['nav.parties'], [
       '/parties/customers',
@@ -271,7 +272,7 @@ void main() {
   });
 
   test(
-    'inventory sidebar maintains separate grants for balances and counts',
+    'inventory sidebar maintains separate grants for balances, counts and reorder levels',
     () {
       Iterable<String?> inventoryChildren(String grant) =>
           filterDestinations(appDestinations, Permission(grant).covers)
@@ -284,6 +285,7 @@ void main() {
       expect(inventoryChildren('inventory.view'), [
         '/inventory/balances',
         '/inventory/adjustments',
+        '/inventory/reorder-levels',
       ]);
       for (final grant in ['inventory.adjust', 'accounting.view']) {
         expect(inventoryChildren(grant), [

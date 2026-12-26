@@ -77,6 +77,7 @@ class AppDataView<T> extends StatelessWidget {
     this.onLoadMore,
     this.density,
     this.zebra = DataTableStyle.defaultZebra,
+    this.pinFirstColumn = false,
   });
 
   final List<DataTableColumn<T>> columns;
@@ -115,6 +116,7 @@ class AppDataView<T> extends StatelessWidget {
   final VoidCallback? onLoadMore;
   final AppDensity? density;
   final bool zebra;
+  final bool pinFirstColumn;
 
   /// The modes this contract can render, in switcher order.
   List<AppViewMode> get supportedModes => [
@@ -161,6 +163,7 @@ class AppDataView<T> extends StatelessWidget {
         final content = switch (effective) {
           AppViewMode.table => AppDataTable<T>(
             columns: columns,
+            pinFirstColumn: pinFirstColumn,
             rows: rows,
             rowId: rowId,
             sortKey: sortKey,

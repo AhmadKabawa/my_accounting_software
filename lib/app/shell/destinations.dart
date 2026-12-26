@@ -1,5 +1,8 @@
 import 'package:accounting_software/app/features/inventory/adjustments/domain/stock_adjustment.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/reorder_keys.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/routing/reorder_routes.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/domain/reorder_level.dart';
 import 'package:accounting_software/app/features/finance/balance_adjustments/domain/adjustment_access.dart';
 import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustment_keys.dart';
 import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_keys.dart';
@@ -495,6 +498,12 @@ final appDestinations = List<AppDestination>.unmodifiable([
           icon: AppIcons.checklist,
           path: '/inventory/adjustments',
         ),
+        NavBarChild(
+          group: NavKeys.inventory,
+          label: ReorderKeys.title,
+          icon: AppIcons.products,
+          path: ReorderRoutes.list.path,
+        ),
       ],
     ),
     branchIndex: 9,
@@ -502,6 +511,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
     childPermissions: {
       '/inventory/balances': InventoryScope.read,
       '/inventory/adjustments': CountScope.read,
+      ReorderRoutes.list.path: ReorderScope.read,
     },
   ),
 ]);

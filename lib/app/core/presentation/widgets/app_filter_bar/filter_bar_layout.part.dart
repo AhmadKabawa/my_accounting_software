@@ -178,18 +178,10 @@ extension _FilterBarLayout on _FilterBarState {
     final searchWidth = context.ui.size.width(
       AppComponentSize.searchFieldWidth,
     );
-    final suffixWidth = widget.searchSuffix == null
-        ? 0.0
-        : context.ui.size.width(AppComponentSize.hitArea) + style.gap;
-    final searchGroupWidth = math
-        .min(
-          searchWidth,
-          math.max(
-            _FilterBarState._minimumSearchWidth.of(context),
-            availableWidth - suffixWidth,
-          ),
-        )
-        .toDouble();
+    // The full suffix can contain several icon controls and labelled
+    // actions. Its natural width is not the width of one hit-area token.
+    // Keep it next to search in the wrapping toolbar, with its own width.
+    final searchGroupWidth = math.min(searchWidth, availableWidth).toDouble();
     final count = widget.resultCount;
     return Wrap(
       spacing: style.gap,
@@ -197,19 +189,9 @@ extension _FilterBarLayout on _FilterBarState {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         ?widget.leading,
-        if (widget.showSearch) SizedBox(
-          width: searchGroupWidth,
-          child: Row(
-            children: [
-              Expanded(child: _searchField()),
-              if (widget.searchSuffix != null) ...[
-                context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
-                widget.searchSuffix!,
-              ],
-            ],
-          ),
-        ),
-        if (!widget.showSearch) ?widget.searchSuffix,
+        if (widget.showSearch)
+          SizedBox(width: searchGroupWidth, child: _searchField()),
+        ?widget.searchSuffix,
         if (_hasSort) _sortButton(compact: false),
         if (_hasFilterEditor) _filtersButton(compact: false),
         if (count != null)

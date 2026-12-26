@@ -104,6 +104,14 @@ inventoryConfig(
         ),
     ] else ...[
       const AppText(InventoryKeys.scoped),
+      if (slot.state.query.tab == StockTab.low &&
+          ReorderScope(slot.cubit.scope.snapshot).can(ReorderScope.read))
+        AppButton(
+          ReorderKeys.editLevels,
+          onPressed: () => slot.context.push(
+            ReorderRoutes.path(slot.state.query.warehouse),
+          ),
+        ),
       if (CountScope(slot.cubit.scope.snapshot).writable.isNotEmpty)
         AppButton(
           CountKeys.detail,

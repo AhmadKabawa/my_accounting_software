@@ -177,6 +177,57 @@ void main() {
     },
   );
 
+  testWidgets('wide multi-action suffix wraps without squeezing search', (tester) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final width in [760.0, 1100.0]) {
+      var searched = '';
+      var presses = 0;
+      const suffixKey = ValueKey('wide-search-suffix');
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: width,
+                child: FilterBar(
+                  key: ValueKey(width),
+                  onSearchChanged: (value) => searched = value,
+                  activeFilters: const [],
+                  onClearAll: () {},
+                  searchSuffix: SizedBox(
+                    key: suffixKey,
+                    width: 500,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(width: 48),
+                        TextButton(
+                          onPressed: () => presses++,
+                          child: const Text('Extra toolbar action'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'width=$width');
+      expect(tester.getSize(find.byType(TextField)).width, greaterThan(0));
+      expect(tester.getSize(find.byKey(suffixKey)).width, 500);
+      await tester.enterText(find.byType(TextField), 'variant');
+      await tester.pump();
+      expect(searched, 'variant');
+      await tester.tap(find.text('Extra toolbar action'));
+      expect(presses, 1);
+    }
+  });
+
   testWidgets('wide layout reveals the caller filter editor inline', (
     tester,
   ) async {
