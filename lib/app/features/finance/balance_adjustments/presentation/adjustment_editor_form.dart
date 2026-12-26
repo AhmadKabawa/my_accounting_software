@@ -42,9 +42,10 @@ class _AdjustmentEditorFormState extends State<AdjustmentEditorForm> {
     originalId: widget.original?.id);
   late final _amount = TextEditingController(text: widget.original?.amount.toPlainString());
   late final _notes = TextEditingController(text: widget.original?.notes);
-  late int? _party = _validParty(widget.original?.partyId ?? widget.partyId);
-  late int? _currency = _validCurrency(widget.original?.currency.id ?? widget.currencyId) ??
-    widget.options.currencies.firstOrNull?.id;
+  late int? _party = widget.original?.partyId ??
+      _validParty(widget.partyId);
+  late int? _currency = widget.original?.currency.id ??
+      _validCurrency(widget.currencyId);
   late int? _reason = widget.options.reasons.any((r) => r.id == widget.original?.reasonId)
     ? widget.original!.reasonId : AdjustmentLookups.defaultReason(widget.options.reasons, null);
   late AdjustmentSide? _side = widget.original?.side;
@@ -55,7 +56,21 @@ class _AdjustmentEditorFormState extends State<AdjustmentEditorForm> {
 
   int? _validParty(int? id) => widget.options.parties.any((p) => p.id == id) ? id : null;
   int? _validCurrency(int? id) => widget.options.currencies.any((c) => c.id == id) ? id : null;
-  AdjustmentCurrency? get _unit => widget.options.currencies.where((c) => c.id == _currency).firstOrNull;
+  List<AdjustmentOption> get _parties => [
+    ...widget.options.parties,
+    if (widget.original case final original?)
+      if (original.partyName != null &&
+          !widget.options.parties.any((p) => p.id == original.partyId))
+        AdjustmentOption(original.partyId, original.partyName!),
+  ];
+  List<AdjustmentCurrency> get _currencies => [
+    ...widget.options.currencies,
+    if (widget.original case final original?)
+      if (!widget.options.currencies.any((c) => c.id == original.currency.id))
+        original.currency,
+  ];
+  AdjustmentCurrency? get _unit =>
+      _currencies.where((c) => c.id == _currency).firstOrNull;
   AdjustmentDraft? get _draft {
     final party = _party, currency = _currency, reason = _reason, side = _side;
     if (party == null || currency == null || reason == null || side == null) return null;
@@ -128,10 +143,10 @@ class _AdjustmentEditorFormState extends State<AdjustmentEditorForm> {
       footerSummary: adjustmentSummary(_unit, _balance, draft),
       builder: (_, scope) => FormSection(children: [
         FormFieldRow(children: [
-          _picker(AdjustmentKeys.party, _party, widget.options.parties,
+          _picker(AdjustmentKeys.party, _party, _parties,
             (id) => _change(() => _party = id, balance: true)),
           _picker(AdjustmentKeys.currency, _currency,
-            widget.options.currencies.map((c) => AdjustmentOption(c.id, c.code)).toList(),
+            _currencies.map((c) => AdjustmentOption(c.id, c.code)).toList(),
             (id) => _change(() => _currency = id, balance: true)),
         ]),
         const AppText(AdjustmentKeys.side),
@@ -162,6 +177,7 @@ class _AdjustmentEditorFormState extends State<AdjustmentEditorForm> {
       label: label.tr(context: context), enabled: !_busy, selected: id == null ? const [] : [id],
       source: EntityPickerSource<int>(
         canRead: label != AdjustmentKeys.party || widget.access.can(AdjustmentAccess.readParties),
+        unknownItemLabel: AdjustmentKeys.unavailable.tr(context: context),
         options: [for (final o in options) AppEntityOption(value: o.id, label: o.label)]),
       onChanged: (values) { if (!_busy) onChanged(values.firstOrNull); },
     );

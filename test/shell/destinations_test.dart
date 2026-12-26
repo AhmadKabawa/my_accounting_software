@@ -157,6 +157,7 @@ void main() {
       '/finance/fx-revaluation',
       '/finance/categories-reasons',
       '/finance/balances',
+      '/finance/balance-adjustments',
     ]);
     expect(children['nav.organization'], [
       '/org/branches',
@@ -264,6 +265,27 @@ void main() {
       financeChildren(const Permission('accounting.manage')),
       contains('/finance/payroll'),
     );
+  });
+
+  test('balance adjustments have one owner and follow the real read grants', () {
+    const path = '/finance/balance-adjustments';
+    Iterable<String?> financeChildren(Permission grant) =>
+        filterDestinations(appDestinations, grant.covers)
+            .singleWhere((destination) => destination.item.label == NavKeys.finance)
+            .item
+            .children
+            .map((child) => child.path);
+    for (final grant in [
+      'accounting.view',
+      'parties.view',
+      'balance.adjust',
+      'finance.view',
+    ]) {
+      expect(financeChildren(Permission(grant)).where((p) => p == path),
+          hasLength(1), reason: grant);
+    }
+    expect(financeChildren(const Permission('reports.view')), isNot(contains(path)));
+    expect(financeChildren(const Permission('accounting.post')), isNot(contains(path)));
   });
 
   test('filters destinations for each documented system role', () {

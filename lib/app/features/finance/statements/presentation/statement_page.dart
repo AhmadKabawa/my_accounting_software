@@ -60,7 +60,8 @@ class StatementPage extends StatelessWidget {
               currencies.isEmpty
                 ? FinanceStatusPage(titleKey: StatementKeys.title,
                     messageKey: StatementKeys.noCurrencies,
-                    breadcrumb: StatementHeader(party: party, access: access))
+                    breadcrumb: StatementHeader(party: party, access: access,
+                      onChanged: context.read<StatementIdentityCubit>().load))
                 : CrudListScreen<StatementMovement, StatementQuery,
                     StatementListCubit, PagedMutationKind>(
                     config: statementListConfig(() => StatementListCubit(

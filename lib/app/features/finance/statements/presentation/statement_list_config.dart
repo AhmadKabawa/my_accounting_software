@@ -1,5 +1,9 @@
 import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/features/finance/balances/presentation/balance_keys.dart';
+import 'package:accounting_software/app/features/finance/balances/presentation/routing/balances_routes.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
@@ -31,7 +35,7 @@ statementListConfig(StatementListCubit Function() createCubit) => CrudListConfig
   createCubit: createCubit,
   rowId: (row) => row.entry.id,
   itemLabel: (row) => row.entry.documentNumber ?? '',
-  capabilities: const CrudCapabilities(showAddAction: false, showRowActions: false,
+  capabilities: const CrudCapabilities(showCount: false, showAddAction: false, showRowActions: false,
     duplicate: false, bulkSelection: false),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   sort: CrudSortConfig(
@@ -85,7 +89,11 @@ statementListConfig(StatementListCubit Function() createCubit) => CrudListConfig
   ],
   onPageSizeChanged: (cubit, size) => cubit.setQuery(
     cubit.state.query.copyWith(page: 1, pageSize: size)),
-  breadcrumb: (_) => const FinanceBreadcrumb(section: StatementKeys.title),
+  breadcrumb: (context) => FinanceBreadcrumb(
+    section: BalanceKeys.title,
+    parentName: context.read<StatementListCubit>().party.name,
+    onSectionTap: () => context.go(BalancesRoutes.balances.path),
+  ),
   dataSection: statementDataSection,
 );
 
