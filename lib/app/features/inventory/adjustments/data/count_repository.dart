@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
+import 'package:accounting_software/app/core/error/exceptions/app_exception.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
@@ -44,14 +45,15 @@ class CountRepository {
   Future<int?> defaultWarehouse(CountScope s,int? branch,int? contextWarehouse) async {
     if(contextWarehouse!=null && s.operates(contextWarehouse))return contextWarehouse;
     if(s.snapshot==null)return null;
-    final last=await preferences?.read<int>(_warehouseKey(s,branch));
+    int? last;
+    try{last=await preferences?.read<int>(_warehouseKey(s,branch));} on CacheException { /* Optional preference. */ }
     if(last!=null && s.operates(last))return last;
     final inBranch=s.writable.where((w)=>w.branchId==branch);
     return inBranch.firstOrNull?.id??s.writable.firstOrNull?.id;
   }
   Future<void> rememberWarehouse(CountScope s,int? branch,int warehouse) async {
     if(s.snapshot!=null && s.operates(warehouse)){
-      await preferences?.write<int>(_warehouseKey(s,branch),warehouse);
+      try{await preferences?.write<int>(_warehouseKey(s,branch),warehouse);} on CacheException { /* Saving the document already succeeded. */ }
     }
   }
   static const endpoint = AppEndpoint('/rest/v1/stock_adjustments');

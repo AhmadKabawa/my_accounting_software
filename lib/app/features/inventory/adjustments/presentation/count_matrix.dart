@@ -72,9 +72,12 @@ class _MatrixState extends State<_Matrix> {
         final value=Decimal.tryParse(text);
         if(text.isNotEmpty && (value==null || value<Decimal.zero || value.scale>4))
           return const EntityEditorFailure(CountKeys.invalidQuantity);
-        if(text.isNotEmpty || widget.editor.draft.lines.containsKey(e.value.id))parsed[e.value.id]=value;
+        parsed[e.value.id]=value;
       }
-      for(final entry in parsed.entries)widget.editor.addVariant(entry.key).counted=entry.value;
+      for(final entry in parsed.entries){
+        final line=widget.editor.addVariant(entry.key);
+        line.counted=entry.value;line.invalidCount=false;
+      }
       widget.editor.changed();
       return const EntityEditorSuccess(true);
     },

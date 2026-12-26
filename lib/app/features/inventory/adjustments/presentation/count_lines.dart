@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -43,6 +44,7 @@ class _CountLinesState extends State<CountLines>{
   }
   int? _lastHighlight;
   bool _resort=true;
+  int _shownGroups=40;
   @override
   void dispose(){_search.dispose();super.dispose();}
   @override
@@ -77,7 +79,11 @@ class _CountLinesState extends State<CountLines>{
       _resort=false;
     }
     _order=[..._order.where(groups.containsKey),...groups.keys.where((id)=>!_order.contains(id))];
-    _visibleCounts=[for(final product in _order)if(_expanded.contains(product))
+    final highlightedProduct=fresh==null?null:widget.catalog.variants[fresh]?.product??fresh;
+    final highlightIndex=_order.indexOf(highlightedProduct??-1);
+    if(highlightIndex>=_shownGroups)_shownGroups=highlightIndex+1;
+    final shown=_order.take(_shownGroups).toList();
+    _visibleCounts=[for(final product in shown)if(_expanded.contains(product))
       for(final line in groups[product]!)line.variantId];
     String label(AppKey k)=>k.tr(context:context);
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,spacing:context.ui.spacing.sm,children:[
@@ -93,12 +99,13 @@ class _CountLinesState extends State<CountLines>{
           AppEntityOption(value:CountSort.recent,label:label(CountKeys.recent))],
         onChanged:(v)=>setState((){_sort=v.firstOrNull??CountSort.difference;_resort=true;})),
       if(groups.isEmpty) const AppText(CountKeys.noResults),
-      for(final product in _order)
+      for(final product in shown)
         _CountGroup(key:ValueKey(product),name:widget.catalog.products[product]??product.toString(),
           lines:groups[product]!,catalog:widget.catalog,editor:editor,
           expanded:_expanded.contains(product),
           onToggle:()=>setState(()=>_expanded.contains(product)?_expanded.remove(product):_expanded.add(product)),
           onCommitted:()=>setState(()=>_resort=true),registerCount:_registerCount,nextCount:_nextCount),
+      if(_order.length>_shownGroups)AppButton(CountKeys.showMore,onPressed:()=>setState(()=>_shownGroups+=40)),
     ]);
   }
 }
@@ -119,11 +126,16 @@ class _CountGroup extends StatefulWidget{
 }
 class _CountGroupState extends State<_CountGroup>{
   int? _color,_size;
+  int _shownLines=40;
   @override
   Widget build(BuildContext context){
     final variants=widget.lines.map((l)=>widget.catalog.variants[l.variantId]).whereType<CountVariant>();
     final colors={for(final v in variants)if(v.colorId!=null)v.colorId!:v.color??''};
     final sizes={for(final v in variants)if(v.sizeId!=null)v.sizeId!:v.size??''};
+    final filtered=widget.lines.where((line)=>(_color==null || widget.catalog.variants[line.variantId]?.colorId==_color) &&
+      (_size==null || widget.catalog.variants[line.variantId]?.sizeId==_size)).toList();
+    final highlightedIndex=filtered.indexWhere((l)=>l.variantId==widget.editor?.highlighted);
+    if(highlightedIndex>=_shownLines)_shownLines=highlightedIndex+1;
     final identity=AppText.raw('${widget.name} (${widget.lines.length})');
     return AppCard(child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,spacing:context.ui.spacing.sm,children:[
       if(sl.isRegistered<ProductLineDocumentAdapter>())
@@ -136,11 +148,10 @@ class _CountGroupState extends State<_CountGroup>{
         if(sizes.isNotEmpty) CoreEntityPickerField<int>(label:CountKeys.size.tr(context:context),
           selected:_size==null?[]:[_size!],options:[for(final e in sizes.entries)AppEntityOption(value:e.key,label:e.value)],
           onChanged:(v)=>setState(()=>_size=v.firstOrNull)),
-        for(final line in widget.lines)
-          if((_color==null || widget.catalog.variants[line.variantId]?.colorId==_color) &&
-             (_size==null || widget.catalog.variants[line.variantId]?.sizeId==_size))
+        for(final line in filtered.take(_shownLines))
             CountLineCard(key:ValueKey(line.variantId),line:line,variant:widget.catalog.variants[line.variantId],
               editor:widget.editor,onCommitted:widget.onCommitted,registerCount:widget.registerCount,nextCount:widget.nextCount),
+        if(filtered.length>_shownLines)AppButton(CountKeys.showMore,onPressed:()=>setState(()=>_shownLines+=40)),
       ],
     ]));
   }

@@ -65,6 +65,7 @@ enum CountKeys implements AppKey {
   valueOnPost(ar:'تُحسب القيمة عند الترحيل',en:'Value calculated on posting'),
   empty(ar:'لا تسويات جرد',en:'No stock adjustments'),
   noResults(ar:'لا نتائج',en:'No results'),
+  showMore(ar:'عرض المزيد',en:'Show more'),
   clearFilters(ar:'امسح الفلاتر',en:'Clear filters'),
   lineSearch(ar:'بحث في البنود',en:'Search lines'),
   movements(ar:'حركات المخزون',en:'Stock movements'),
