@@ -8,6 +8,20 @@ import 'package:accounting_software/app/features/finance/expenses/domain/expense
 import 'expense_test_support.dart';
 
 void main() {
+  test('search and reference sorting are part of the server query', () {
+    final parameters = ExpensesRepository.listParameters(
+      4,
+      const ExpenseQuery(
+        search: 'receipt',
+        sort: ExpenseSort.reference,
+        ascending: true,
+      ),
+    );
+    expect(parameters['branch_id'], 'eq.4');
+    expect(parameters['reference_number'], 'ilike.*receipt*');
+    expect(parameters['order'], 'reference_number.asc.nullslast,id.desc');
+  });
+
   test(
     'draft uses the legacy multiplier, never writes server FX snapshots or status for edits',
     () {

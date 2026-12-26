@@ -2,6 +2,8 @@ import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 
 enum PaymentVoucherTypeFilter { all, supplierPayment, customerReceipt, refund }
 
+enum PaymentVoucherSort { date, reference }
+
 enum PaymentVoucherStatusFilter { all, draft, posted, reversed, cancelled }
 
 class PaymentVoucherListQuery implements PagedQuery<PaymentVoucherListQuery> {
@@ -14,6 +16,8 @@ class PaymentVoucherListQuery implements PagedQuery<PaymentVoucherListQuery> {
     this.financialAccountId,
     this.dateFrom,
     this.dateTo,
+    this.sort = PaymentVoucherSort.date,
+    this.ascending = false,
     this.page = 1,
     this.pageSize = 25,
   });
@@ -26,6 +30,8 @@ class PaymentVoucherListQuery implements PagedQuery<PaymentVoucherListQuery> {
   final int? financialAccountId;
   final DateTime? dateFrom;
   final DateTime? dateTo;
+  final PaymentVoucherSort sort;
+  final bool ascending;
   @override
   final int page;
   @override
@@ -61,6 +67,8 @@ class PaymentVoucherListQuery implements PagedQuery<PaymentVoucherListQuery> {
     bool clearDateFrom = false,
     DateTime? dateTo,
     bool clearDateTo = false,
+    PaymentVoucherSort? sort,
+    bool? ascending,
     int? page,
     int? pageSize,
   }) => PaymentVoucherListQuery(
@@ -74,6 +82,8 @@ class PaymentVoucherListQuery implements PagedQuery<PaymentVoucherListQuery> {
         : financialAccountId ?? this.financialAccountId,
     dateFrom: clearDateFrom ? null : dateFrom ?? this.dateFrom,
     dateTo: clearDateTo ? null : dateTo ?? this.dateTo,
+    sort: sort ?? this.sort,
+    ascending: ascending ?? this.ascending,
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
   );

@@ -1,5 +1,6 @@
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_count_summary.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -100,6 +101,9 @@ Future<void> _navigate(BuildContext context, String path) async {
 
 void _open(BuildContext context, V v) =>
     _navigate(context, '/finance/payments/${v.id}');
+PaymentVoucherSort _sortForKey(String? key) =>
+    key == 'reference' ? PaymentVoucherSort.reference : PaymentVoucherSort.date;
+
 final _config = CrudListConfig<V, Q, C, PaymentVouchersListEffect>(
   screenId: 'finance.payments',
   titleKey: K.title,
@@ -133,12 +137,22 @@ final _config = CrudListConfig<V, Q, C, PaymentVouchersListEffect>(
   ),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   sort: CrudSortConfig(
-    current: (_) => [],
-    tableKey: (_) => null,
-    tableAscending: (_) => false,
-    apply: (_, _) {},
-    applyTable: (_, _) {},
+    options: const [
+      FilterBarSortOption(key: 'date', label: K.paymentDate),
+      FilterBarSortOption(key: 'reference', label: K.reference),
+    ],
+    maxSorts: 1,
+    current: (query) => [FilterBarSort(query.sort.name, query.ascending)],
+    tableKey: (query) => query.sort.name,
+    tableAscending: (query) => query.ascending,
+    apply: (cubit, sorts) {
+      final sort = sorts.firstOrNull;
+      cubit.setSort(_sortForKey(sort?.key), sort?.ascending ?? false);
+    },
+    applyTable: (cubit, sort) =>
+        cubit.setSort(_sortForKey(sort.key), sort.ascending),
   ),
+  statsBuilder: _voucherCounts,
   filterControls: _filters,
   activeFilters: _active,
   breadcrumb: (_) =>
@@ -156,6 +170,11 @@ final _config = CrudListConfig<V, Q, C, PaymentVouchersListEffect>(
         for (final e in _cells.entries)
           DataTableColumn<V>(
             labelKey: e.key,
+            sortKey: switch (e.key) {
+              K.paymentDate => 'date',
+              K.reference => 'reference',
+              _ => null,
+            },
             cellBuilder: (_, v) => e.value(v),
           ),
       ],

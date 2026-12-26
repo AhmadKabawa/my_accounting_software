@@ -108,3 +108,35 @@ List<FilterBarFilter> _chips(_Slot slot, ExpenseLookups lookups) {
       ),
   ];
 }
+
+Widget _expenseCounts(_Slot slot) {
+  final query = slot.state.query;
+  return FinanceCountSummary(
+    requestKey: (
+      slot.cubit.branch,
+      query.search,
+      query.categoryId,
+      query.accountId,
+      query.date,
+    ),
+    totalLabel: ExpenseKeys.title,
+    draftLabel: ExpenseKeys.draft,
+    total: slot.state.result?.totalCount,
+    loading: slot.state.isInitialLoading,
+    refreshing: slot.state.isRefreshing,
+    draftSelected: query.status == 'DRAFT',
+    loadDraftCount: () async {
+      final result = await slot.cubit.fetch(
+        query.copyWith(status: 'DRAFT', page: 1, pageSize: 1),
+      );
+      return result.fold((_) => null, (page) => page.totalCount);
+    },
+    toggleDraft: () => slot.cubit.setQuery(
+      query.copyWith(
+        status: 'DRAFT',
+        clearStatus: query.status == 'DRAFT',
+        page: 1,
+      ),
+    ),
+  );
+}

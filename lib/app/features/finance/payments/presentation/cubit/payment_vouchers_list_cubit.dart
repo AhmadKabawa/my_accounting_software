@@ -70,6 +70,11 @@ class PaymentVouchersListCubit
       applyQueryAndLoad(state.query.copyWith(type: v, page: 1));
   Future<void> setStatus(PaymentVoucherStatusFilter v) =>
       applyQueryAndLoad(state.query.copyWith(status: v, page: 1));
+  Future<void> setSort(PaymentVoucherSort sort, bool ascending) =>
+      applyQueryAndLoad(
+        state.query.copyWith(sort: sort, ascending: ascending, page: 1),
+      );
+
   Future<void> setParty(int? v) => applyQueryAndLoad(
     state.query.copyWith(partyId: v, clearParty: v == null, page: 1),
   );

@@ -39,7 +39,7 @@ class PaymentVouchersRemoteDataSourceImpl
       parser: PaginatedParserPresets.supabase,
       queryParameters: {
         'select': select,
-        'order': 'payment_date.desc,id.desc',
+        'order': paymentVoucherOrder(q),
         if (term.isNotEmpty) 'reference_number': 'ilike.*$term*',
         if (q.partyId != null) 'party_id': 'eq.${q.partyId}',
         if (q.branchId != null) 'branch_id': 'eq.${q.branchId}',
@@ -554,4 +554,14 @@ class PaymentVouchersRemoteDataSourceImpl
       : int.tryParse('$v');
   static String _date(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+}
+
+String paymentVoucherOrder(PaymentVoucherListQuery query) {
+  final column = switch (query.sort) {
+    PaymentVoucherSort.date => 'payment_date',
+    PaymentVoucherSort.reference => 'reference_number',
+  };
+  final direction = query.ascending ? 'asc' : 'desc';
+  final nulls = query.sort == PaymentVoucherSort.reference ? '.nullslast' : '';
+  return '$column.$direction$nulls,id.desc';
 }

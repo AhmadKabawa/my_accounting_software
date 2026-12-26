@@ -255,17 +255,31 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
     bool enabled,
     ValueChanged<int?> onChanged, {
     String? Function(ExpenseOption)? subtitle,
+    List<AppEntityFilter<int>>? filters,
   }) => CoreEntityPickerField<int>(
     label: label.tr(context: context),
     selected: selected == null ? const [] : [selected],
     enabled: enabled,
     fieldWidth: AppFieldWidth.medium,
+    filters: filters,
+    sorts: [
+      AppEntitySort(
+        id: 'name',
+        label: label.tr(context: context),
+        compare: (a, b) {
+          final name = a.label.toLowerCase().compareTo(b.label.toLowerCase());
+          return name == 0 ? a.value.compareTo(b.value) : name;
+        },
+      ),
+    ],
+    initialLocalSortId: 'name',
     options: [
       for (final item in options)
         AppEntityOption(
           value: item.id,
           label: item.name,
           subtitle: subtitle?.call(item),
+          data: item,
         ),
     ],
     onChanged: (values) => onChanged(values.firstOrNull),

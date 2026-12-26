@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -55,10 +56,17 @@ class ExpensesRepository {
 
   static Map<String, dynamic> listParameters(int branch, ExpenseQuery query) {
     final day = query.date;
+    final term = PostgrestValue.escapeLike(query.search.trim());
+    final direction = query.ascending ? 'asc' : 'desc';
+    final order = switch (query.sort) {
+      ExpenseSort.date => 'expense_date.$direction',
+      ExpenseSort.reference => 'reference_number.$direction.nullslast',
+    };
     return {
       'select': fields,
       'branch_id': 'eq.$branch',
-      'order': 'expense_date.${query.ascending ? 'asc' : 'desc'},id.desc',
+      'order': '$order,id.desc',
+      if (term.isNotEmpty) 'reference_number': 'ilike.*$term*',
       if (query.categoryId != null)
         'expense_category_id': 'eq.${query.categoryId}',
       if (query.accountId != null)

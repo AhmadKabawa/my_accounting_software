@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_count_summary.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
@@ -43,8 +44,6 @@ expensesListConfig(
   rowId: (row) => row.id,
   itemLabel: (row) => row.reference ?? row.category,
   capabilities: const CrudCapabilities(
-    showSearch: false,
-    showStats: false,
     showRowActions: false,
     duplicate: false,
     bulkSelection: false,
@@ -65,21 +64,30 @@ expensesListConfig(
   onAdd: (context) => _edit(context, context.read<ExpensesCubit>(), lookups),
   breadcrumb: (_) => const FinanceBreadcrumb(section: ExpenseKeys.title),
   sort: CrudSortConfig(
-    options: const [FilterBarSortOption(key: 'date', label: ExpenseKeys.date)],
+    options: const [
+      FilterBarSortOption(key: 'date', label: ExpenseKeys.date),
+      FilterBarSortOption(key: 'reference', label: ExpenseKeys.reference),
+    ],
     maxSorts: 1,
-    current: (query) => [FilterBarSort('date', query.ascending)],
-    tableKey: (_) => 'date',
+    current: (query) => [FilterBarSort(query.sort.name, query.ascending)],
+    tableKey: (query) => query.sort.name,
     tableAscending: (query) => query.ascending,
     apply: (cubit, sorts) => cubit.setQuery(
       cubit.state.query.copyWith(
         page: 1,
         ascending: sorts.firstOrNull?.ascending ?? false,
+        sort: _expenseSort(sorts.firstOrNull?.key),
       ),
     ),
     applyTable: (cubit, sort) => cubit.setQuery(
-      cubit.state.query.copyWith(page: 1, ascending: sort.ascending),
+      cubit.state.query.copyWith(
+        page: 1,
+        ascending: sort.ascending,
+        sort: _expenseSort(sort.key),
+      ),
     ),
   ),
+  statsBuilder: _expenseCounts,
   filterControls: (slot) => _filters(slot, lookups),
   activeFilters: (slot) => _chips(slot, lookups),
   onPageSizeChanged: (cubit, size) =>
@@ -104,6 +112,11 @@ expensesListConfig(
           sortKey: 'date',
           priority: DataTableColumnPriority.primary,
           cellBuilder: (_, row) => AppDateText(value: row.date, dateOnly: true),
+        ),
+        DataTableColumn(
+          labelKey: ExpenseKeys.reference,
+          sortKey: 'reference',
+          cellBuilder: (_, row) => expenseText(row.reference),
         ),
         DataTableColumn(
           labelKey: ExpenseKeys.category,
@@ -185,6 +198,9 @@ Future<void> _edit(
   );
   if (changed && !cubit.isClosed) await cubit.refresh();
 }
+
+ExpenseSort _expenseSort(String? key) =>
+    key == 'reference' ? ExpenseSort.reference : ExpenseSort.date;
 
 Widget expenseText(String? value) => (value == null || value.isEmpty)
     ? const AppText(CommonKeys.noValue)

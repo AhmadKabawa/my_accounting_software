@@ -37,6 +37,25 @@ extension _ExpenseEditorFields on _ExpenseEditorState {
               _loadQuote();
             },
             subtitle: (a) => lookups.currency(a.currencyId)?.code,
+            filters: [
+              AppEntityFilter(
+                id: 'currency',
+                label: ExpenseKeys.currency.tr(context: context),
+                values: [
+                  for (final currency in lookups.currencies)
+                    if (lookups.accounts.any(
+                      (a) => a.active && a.currencyId == currency.id,
+                    ))
+                      AppEntityFilterValue(
+                        id: currency.id.toString(),
+                        label: currency.code,
+                        matches: (option) =>
+                            (option.data as ExpenseOption).currencyId ==
+                            currency.id,
+                      ),
+                ],
+              ),
+            ],
           ),
         ],
       ),

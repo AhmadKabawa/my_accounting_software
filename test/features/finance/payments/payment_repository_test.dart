@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/features/finance/payments/data/datasources/payment_vouchers_remote_data_source_impl.dart';
+import 'package:accounting_software/app/features/finance/payments/domain/payment_voucher_list_query.dart';
 import 'package:accounting_software/app/features/finance/payments/data/repositories/payment_vouchers_repository_impl.dart';
 import 'package:accounting_software/app/features/finance/payments/data/datasources/payment_vouchers_remote_data_source.dart';
 import 'package:accounting_software/app/features/finance/payments/data/models/payment_voucher_model.dart';
@@ -12,6 +14,17 @@ class Remote extends Fake implements PaymentVouchersRemoteDataSource {
 }
 
 void main() {
+  test('voucher sort uses server keys with a stable tie break', () {
+    const query = PaymentVoucherListQuery();
+    expect(paymentVoucherOrder(query), 'payment_date.desc,id.desc');
+    expect(
+      paymentVoucherOrder(
+        query.copyWith(sort: PaymentVoucherSort.reference, ascending: true),
+      ),
+      'reference_number.asc.nullslast,id.desc',
+    );
+  });
+
   test(
     'repository preserves the voucher and the currency of every line',
     () async {
