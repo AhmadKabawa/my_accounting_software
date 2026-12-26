@@ -83,8 +83,9 @@ class AdjustmentRepository {
   }
 
   Future<Either<Failure, PaginatedResult<BalanceAdjustment>>> list(
-    AdjustmentQuery query, {CancelToken? cancelToken},
-  ) async => (await api.getPaginated(
+    AdjustmentQuery query, {
+      CancelToken? cancelToken,
+  }) async => (await api.getPaginated(
     endpoint,
     fromJson: decode,
     queryParameters: parameters(query),
@@ -95,8 +96,9 @@ class AdjustmentRepository {
   )).toEither();
 
   Future<Either<Failure, int?>> count(
-    AdjustmentQuery query, {CancelToken? cancelToken},
-  ) async => (await api.getPaginated(
+    AdjustmentQuery query, {
+      CancelToken? cancelToken,
+  }) async => (await api.getPaginated(
     endpoint,
     fromJson: (row) => row['id'] as int,
     queryParameters: parameters(query, countOnly: true),
@@ -107,8 +109,9 @@ class AdjustmentRepository {
   )).toEither().map((page) => page.totalIsExact ? page.totalCount : null);
 
   Future<Either<Failure, BalanceAdjustment>> detail(
-    int id, {CancelToken? cancelToken},
-  ) async {
+    int id, {
+      CancelToken? cancelToken,
+  }) async {
     final result = await api.get<List<BalanceAdjustment>>(
       endpoint,
       queryParameters: {'select': fields, 'id': 'eq.$id'},
@@ -141,8 +144,9 @@ class AdjustmentRepository {
   };
 
   Future<Either<Failure, int>> saveDraft(
-    AdjustmentDraft draft, {int? id},
-  ) async {
+    AdjustmentDraft draft, {
+      int? id,
+  }) async {
     if (!draft.isValid) return const Left(ValidationFailure());
     final options = Options(headers: {'Prefer': 'return=representation'});
     int readId(List<dynamic> rows) => PostgrestValue.single(
