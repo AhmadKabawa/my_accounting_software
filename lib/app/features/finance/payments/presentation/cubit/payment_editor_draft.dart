@@ -1,6 +1,19 @@
 part of 'payment_editor_cubit.dart';
 
 extension PaymentDraftBuilder on PaymentEditorCubit {
+  InvalidAllocation? get invalidAllocation {
+    try {
+      plan.distribute(lines, docs);
+    } on InvalidAllocation catch (e) {
+      return e;
+    } on ArgumentError {
+      // A stale document has no visible row. The summary reports it.
+    } on TypeError {
+      // An unavailable FX quote is shown alongside the account.
+    }
+    return null;
+  }
+
   PaymentVoucherDraft draft() {
     final allocations = plan.distribute(lines, docs);
     PaymentVoucherLineDraft build(int i) {

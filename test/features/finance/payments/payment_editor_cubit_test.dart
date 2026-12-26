@@ -10,6 +10,28 @@ import 'payment_fixture.dart';
 
 void main() {
   test(
+    'validation points to the exact source line and open document',
+    () async {
+      final c = PaymentEditorCubit(VoucherRepo(), VoucherRefs(), 1, id: 5);
+      addTearDown(c.close);
+      await c.load();
+      final line = c.lines.single;
+      line.sources[8] = '-1';
+      expect(c.invalidAllocation?.line, same(line));
+      expect(c.invalidAllocation?.documentId, 8);
+      expect(c.invalidAllocation?.invalidInput, isTrue);
+      line.sources[8] = '999999999999';
+      expect(c.invalidAllocation?.invalidInput, isFalse);
+      line.sources[8] = '1';
+      expect(c.invalidAllocation, isNull);
+      line.account = null;
+      await c.save(false);
+      expect(c.validateLines, isTrue);
+      expect(c.error, KeyText.required);
+    },
+  );
+
+  test(
     'failed update rereads persisted voucher and keeps local edits',
     () async {
       final repo = VoucherRepo(),

@@ -24,6 +24,14 @@ class PaymentEntry {
 typedef Doc = OpenPaymentDocument;
 typedef Allocation = PaymentVoucherAllocationDraft;
 
+class InvalidAllocation extends ArgumentError {
+  InvalidAllocation(this.line, this.documentId, {this.invalidInput = false})
+    : super('Invalid document allocation');
+  final PaymentEntry line;
+  final int documentId;
+  final bool invalidInput;
+}
+
 class PaymentDistribution {
   PaymentDistribution(
     this.type,
@@ -86,7 +94,7 @@ class PaymentDistribution {
         if (!auto && (raw.isEmpty || Decimal.tryParse(raw) == Decimal.zero))
           continue;
         if (!auto && (Decimal.tryParse(raw) ?? Decimal.zero) <= Decimal.zero)
-          throw ArgumentError('source');
+          throw InvalidAllocation(line, d.id, invalidInput: true);
         final fx = rate(from, to);
         final remaining = left[d.id]!;
         var source = Money(
@@ -108,7 +116,7 @@ class PaymentDistribution {
             : source.convert(rate: fx, toCurrencyId: to).rounded(rounding[to]!);
         if (auto && (!settled.isPositive || settled > remaining)) continue;
         if (source > available || settled > remaining || !settled.isPositive)
-          throw ArgumentError('allocation');
+          throw InvalidAllocation(line, d.id);
         if (auto) line.sources[d.id] = source.toPlainString();
         left[d.id] = remaining - settled;
         available -= source;

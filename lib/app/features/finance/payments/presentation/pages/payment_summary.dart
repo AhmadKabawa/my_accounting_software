@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_row.dart';
 import 'package:flutter/material.dart';
 import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -166,4 +167,42 @@ class PaymentAdvance extends StatelessWidget {
       ],
     );
   }
+}
+
+class PaymentReversal extends StatelessWidget {
+  const PaymentReversal(this.c, {super.key});
+  final PaymentEditorCubit c;
+  @override
+  Widget build(BuildContext context) => FormFieldRow(
+    children: [
+      VoucherInput(
+        K.reverseReason,
+        c.reverseReason,
+        (s) {
+          c.reverseReason = s;
+          c.error = null;
+          c.refresh();
+        },
+        error: c.error == K.required ? K.required : null,
+      ),
+      AppButton(
+        K.reverse,
+        variant: AppButtonVariant.danger,
+        onPressed: () async {
+          if (c.reverseReason.trim().isEmpty) {
+            c.error = K.required;
+            c.refresh();
+            return;
+          }
+          if (await showConfirmDialog(
+            context,
+            titleKey: K.reverse,
+            messageKey: K.reverseReason,
+            severity: ConfirmDialogSeverity.critical,
+          ))
+            await c.reverse();
+        },
+      ),
+    ],
+  );
 }

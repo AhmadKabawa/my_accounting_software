@@ -23,6 +23,7 @@ class PaymentEditorLines extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final refs = c.refs;
+    final issue = c.invalidAllocation;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.ui.spacing.md,
@@ -76,6 +77,9 @@ class PaymentEditorLines extends StatelessWidget {
                       l.sources.clear();
                       c.amountChanged();
                     },
+                    error: c.validateLines && l.account == null
+                        ? K.required
+                        : null,
                   ),
                 ],
               ),
@@ -85,13 +89,22 @@ class PaymentEditorLines extends StatelessWidget {
                     if (l.account case final a?) ...[
                       SizedBox(
                         width: AppFieldWidth.small.of(context),
-                        child: VoucherInput(K.amount, l.text, (s) {
-                          l.text = s;
-                          c.amountChanged();
-                        }, code: refs.codes[a.currencyId]),
+                        child: VoucherInput(
+                          K.amount,
+                          l.text,
+                          (s) {
+                            l.text = s;
+                            c.amountChanged();
+                          },
+                          code: refs.codes[a.currencyId],
+                          error:
+                              (c.validateLines || l.text.isNotEmpty) &&
+                                  !l.amount.isPositive
+                              ? K.positiveAmount
+                              : null,
+                        ),
                       ),
-                      if (l.text.isNotEmpty && !l.amount.isPositive)
-                        const AppText(K.positiveAmount),
+
                       if (a.currencyId != refs.base && !c.refund)
                         Column(
                           children: [
@@ -203,6 +216,14 @@ class PaymentEditorLines extends StatelessWidget {
                                   c.change();
                                 },
                                 code: refs.codes[a.currencyId],
+                                error:
+                                    issue != null &&
+                                        issue.line == l &&
+                                        issue.documentId == d.id
+                                    ? (issue.invalidInput
+                                          ? K.positiveAmount
+                                          : K.overAllocated)
+                                    : null,
                               ),
                               if (a.currencyId != d.currencyId)
                                 _equivalent(l, d),

@@ -36,6 +36,7 @@ class PaymentEditorCubit extends Cubit<int> {
   PaymentVoucher? saved;
   DateTime date = DateTime.now();
   String reference = '', reverseReason = '';
+  bool validateLines = false;
   bool manual = false;
   final advanceInputs = <int, String>{};
   bool customerRefund = false,
@@ -230,8 +231,10 @@ class PaymentEditorCubit extends Cubit<int> {
 
   Future<void> save(bool post) => run(() async {
     if (!editable) return;
-    if (lines.isEmpty ||
-        lines.any((l) => l.account == null || !l.amount.isPositive))
+    validateLines = true;
+    if (lines.isEmpty || lines.any((l) => l.account == null))
+      throw const ValidationFailure(messageKey: KeyText.required);
+    if (lines.any((l) => !l.amount.isPositive))
       throw const ValidationFailure(messageKey: KeyText.positiveAmount);
     if (!refund &&
         lines.any(

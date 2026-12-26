@@ -57,9 +57,11 @@ Widget paymentPicker(
   int? value,
   ValueChanged<int?> change, {
   bool enabled = true,
+  K? error,
 }) => CoreEntityPickerField<int>(
   label: key.tr(context: context),
   enabled: enabled,
+  errorText: error?.tr(context: context),
   options: [
     for (final e in names.entries)
       AppEntityOption(value: e.key, label: e.value),

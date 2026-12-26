@@ -240,37 +240,7 @@ class PaymentEditorScreen extends StatelessWidget {
                               if (access.can(
                                 const Permission('payment.cancel'),
                               ))
-                                FormFieldRow(
-                                  children: [
-                                    VoucherInput(
-                                      K.reverseReason,
-                                      c.reverseReason,
-                                      (s) {
-                                        c.reverseReason = s;
-                                        c.refresh();
-                                      },
-                                    ),
-                                    AppButton(
-                                      K.reverse,
-                                      variant: AppButtonVariant.danger,
-                                      onPressed: () async {
-                                        if (c.reverseReason.trim().isEmpty) {
-                                          c.error = K.required;
-                                          c.refresh();
-                                          return;
-                                        }
-                                        if (await showConfirmDialog(
-                                          context,
-                                          titleKey: K.reverse,
-                                          messageKey: K.reverseReason,
-                                          severity:
-                                              ConfirmDialogSeverity.critical,
-                                        ))
-                                          await c.reverse();
-                                      },
-                                    ),
-                                  ],
-                                ),
+                                PaymentReversal(c),
                             ],
                           ],
                         ],

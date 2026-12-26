@@ -11,8 +11,10 @@ class VoucherInput extends StatefulWidget {
     this.change, {
     super.key,
     this.code,
+    this.error,
   });
   final K label;
+  final K? error;
   final String value;
   final String? code;
   final ValueChanged<String> change;
@@ -35,21 +37,29 @@ class _InputState extends State<VoucherInput> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.code == null
-      ? AppTextField(
-          controller: controller,
-          labelKey: widget.label,
-          onChanged: widget.change,
-        )
-      : Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppMoneyInput.amount(
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      widget.code == null
+          ? AppTextField(
               controller: controller,
-              amountLabel: widget.label,
-              onAmountChanged: widget.change,
+              labelKey: widget.label,
+              onChanged: widget.change,
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppMoneyInput.amount(
+                  controller: controller,
+                  amountLabel: widget.label,
+                  onAmountChanged: widget.change,
+                ),
+                AppText.raw(widget.code!),
+              ],
             ),
-            AppText.raw(widget.code!),
-          ],
-        );
+      if (widget.error case final error?)
+        AppText(error, color: Theme.of(context).colorScheme.error),
+    ],
+  );
 }
