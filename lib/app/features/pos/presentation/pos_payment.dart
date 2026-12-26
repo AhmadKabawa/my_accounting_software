@@ -93,6 +93,6 @@ class _PosPaymentState extends State<PosPayment> {
   @override
   Widget build(BuildContext context) => BlocBuilder<PosController, int>(
     bloc: c,
-    builder: (context, _) => _buildDialog(context),
+    builder: (context, _) => this._buildDialog(context),
   );
 }

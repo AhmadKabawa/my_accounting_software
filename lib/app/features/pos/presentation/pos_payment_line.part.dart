@@ -31,7 +31,7 @@ extension _PosPaymentLine on _PosPaymentState {
               t.account = id;
               t.method = defaultMethod(account(id));
               changeParent = null;
-              _dirty();
+              this._dirty();
             }
           },
         ),
@@ -50,7 +50,7 @@ extension _PosPaymentLine on _PosPaymentState {
           onChanged: (v) {
             if (v != null) {
               t.method = v;
-              _dirty();
+              this._dirty();
             }
           },
         ),
@@ -58,14 +58,14 @@ extension _PosPaymentLine on _PosPaymentState {
           controller: t.amount,
           amountLabel: PosKeys.amount,
           enabled: !busy,
-          onAmountChanged: (_) => _dirty(),
+          onAmountChanged: (_) => this._dirty(),
         ),
         Wrap(
           spacing: context.ui.spacing.sm,
           children: [
             AppButton(
               PosKeys.exact,
-              onPressed: busy ? null : () => _remainingTender(index),
+              onPressed: busy ? null : () => this._remainingTender(index),
               variant: AppButtonVariant.outlined,
             ),
             AppButton(
@@ -75,7 +75,7 @@ extension _PosPaymentLine on _PosPaymentState {
                   : () {
                       tenders.removeAt(index).dispose();
                       changeParent = null;
-                      _dirty();
+                      this._dirty();
                     },
               variant: AppButtonVariant.outlined,
             ),

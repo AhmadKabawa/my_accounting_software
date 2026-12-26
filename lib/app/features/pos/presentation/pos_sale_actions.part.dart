@@ -44,7 +44,7 @@ extension _PosSaleActions on _PosSaleState {
       searchFocus.requestFocus();
       return;
     }
-    await _dialog(() async {
+    await this._dialog(() async {
       await showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
@@ -67,7 +67,7 @@ extension _PosSaleActions on _PosSaleState {
 
   Future<void> _pay() async {
     if (!c.canPay) return;
-    await _dialog(() async {
+    await this._dialog(() async {
       await c.scans.drained;
       await c.perform(c.save);
       final draft = c.draft;
@@ -87,7 +87,7 @@ extension _PosSaleActions on _PosSaleState {
 
   Future<void> _discount([int? index]) async {
     if (!c.can('sales.discount') || !c.editable) return;
-    await _dialog(() async {
+    await this._dialog(() async {
       final amount = await showDialog<Decimal>(
         context: context,
         builder: (_) => PosDiscount(controller: c, index: index),
@@ -97,7 +97,7 @@ extension _PosSaleActions on _PosSaleState {
   }
 
   Future<void> _qty(int index) async {
-    await _dialog(() async {
+    await this._dialog(() async {
       final value = await posAmountDialog(
         context,
         PosKeys.quantity,
@@ -108,7 +108,7 @@ extension _PosSaleActions on _PosSaleState {
   }
 
   Future<void> _variant(int index) async {
-    await _dialog(() async {
+    await this._dialog(() async {
       final replacement = await showPosMatrix(
         context,
         c,
@@ -118,11 +118,11 @@ extension _PosSaleActions on _PosSaleState {
     });
   }
 
-  Future<void> _stock(int index) => _dialog(
+  Future<void> _stock(int index) => this._dialog(
     () => showOtherBranches(context, c, c.basket!.lines[index].variant),
   );
   Future<void> _reprice(PosJson list, int currency) async {
-    await _dialog(() async {
+    await this._dialog(() async {
       final old = c.basket!;
       if (old.lines.isNotEmpty &&
           !await posConfirm(
@@ -183,7 +183,7 @@ extension _PosSaleActions on _PosSaleState {
   }
 
   Future<void> _held() async {
-    await _dialog(() async {
+    await this._dialog(() async {
       await showDialog<void>(
         context: context,
         builder: (_) => PosHeld(controller: c),

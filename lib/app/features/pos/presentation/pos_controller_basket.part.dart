@@ -216,7 +216,7 @@ extension _PosControllerBasket on PosController {
   Future<void> clear() => perform(() async {
     if (basket?.pending != null) return;
     if (basket?.updatedAt != null) await repo.discard(session!, basket!.uuid);
-    await newSale();
+    await this.newSale();
   });
   Future<void> newSale() async {
     final previous = basket!;

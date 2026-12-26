@@ -15,7 +15,7 @@ extension _PosPaymentView on _PosPaymentState {
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.enter): () {
-          if (canConfirm) _complete();
+          if (canConfirm) this._complete();
         },
         const SingleActivator(LogicalKeyboardKey.escape): () {
           if (!busy) Navigator.pop(context);
@@ -41,7 +41,7 @@ extension _PosPaymentView on _PosPaymentState {
                   ),
                   if (c.basket!.customerName != null)
                     AppText.raw(c.basket!.customerName!),
-                  for (var i = 0; i < tenders.length; i++) _line(i),
+                  for (var i = 0; i < tenders.length; i++) this._line(i),
                   AppButton(
                     PosKeys.addTender,
                     onPressed: busy || widget.accounts.isEmpty
@@ -57,7 +57,7 @@ extension _PosPaymentView on _PosPaymentState {
                                 ),
                               ),
                             );
-                            _dirty();
+                            this._dirty();
                           },
                     variant: AppButtonVariant.outlined,
                   ),
@@ -82,7 +82,7 @@ extension _PosPaymentView on _PosPaymentState {
                       onChanged: (v) {
                         autoChange = false;
                         changeAccount = v;
-                        _dirty();
+                        this._dirty();
                       },
                       enabled: !busy,
                     ),
@@ -102,14 +102,14 @@ extension _PosPaymentView on _PosPaymentState {
                         ],
                         onChanged: (v) {
                           changeParent = v;
-                          _dirty();
+                          this._dirty();
                         },
                         enabled: !busy,
                       ),
                       AppMoneyInput.amount(
                         controller: change,
                         amountLabel: PosKeys.change,
-                        onAmountChanged: (_) => _dirty(),
+                        onAmountChanged: (_) => this._dirty(),
                         enabled: !busy,
                       ),
                     ],
@@ -215,14 +215,14 @@ extension _PosPaymentView on _PosPaymentState {
             ),
             AppButton(
               PosKeys.preview,
-              onPressed: busy ? null : _preview,
+              onPressed: busy ? null : this._preview,
               variant: AppButtonVariant.outlined,
             ),
             PosAction(
               PosKeys.finish,
               primary: true,
               large: true,
-              onPressed: canConfirm ? _complete : null,
+              onPressed: canConfirm ? this._complete : null,
             ),
           ],
         ),

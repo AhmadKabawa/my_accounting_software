@@ -23,7 +23,7 @@ extension _PosControllerCheckout on PosController {
 
   Future<void> hold() => perform(() async {
     if (basket?.pending != null || basket!.lines.isEmpty) return;
-    await save();
+    await this.save();
     await newSale();
   });
   Future<void> submit(PosJson request) => perform(() async {
@@ -40,7 +40,7 @@ extension _PosControllerCheckout on PosController {
       submit: repo.checkout,
     );
     try {
-      await _acceptReceipt(await recovery.first(request));
+      await this._acceptReceipt(await recovery.first(request));
     } on PosCheckoutRejected catch (e) {
       basket = basket!.change(clearPending: true);
       await persist();
@@ -65,7 +65,7 @@ extension _PosControllerCheckout on PosController {
       submit: repo.checkout,
     );
     try {
-      await _acceptReceipt(await recovery.retry(pending));
+      await this._acceptReceipt(await recovery.retry(pending));
     } on PosCheckoutRejected catch (e) {
       basket = basket!.change(clearPending: true);
       await persist();

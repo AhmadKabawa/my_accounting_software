@@ -9,24 +9,24 @@ extension _PosSaleLayout on _PosSaleState {
     final terminal = (c.shift!['pos_terminals'] as Map)['name'].toString();
     return CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.f2): _search,
+        const SingleActivator(LogicalKeyboardKey.f2): this._search,
         const SingleActivator(LogicalKeyboardKey.f4): () =>
-            _dialog(() => showPosCustomer(context, c)),
-        const SingleActivator(LogicalKeyboardKey.f6): () => _discount(),
-        const SingleActivator(LogicalKeyboardKey.f8): _pay,
-        const SingleActivator(LogicalKeyboardKey.f9): _hold,
+            this._dialog(() => showPosCustomer(context, c)),
+        const SingleActivator(LogicalKeyboardKey.f6): () => this._discount(),
+        const SingleActivator(LogicalKeyboardKey.f8): this._pay,
+        const SingleActivator(LogicalKeyboardKey.f9): this._hold,
         if (!_textEditing && !modal) ...{
           const SingleActivator(LogicalKeyboardKey.numpadAdd): () =>
-              _adjust(true),
+              this._adjust(true),
           const SingleActivator(LogicalKeyboardKey.numpadSubtract): () =>
-              _adjust(false),
+              this._adjust(false),
           const SingleActivator(LogicalKeyboardKey.delete): () {
             if (!_textEditing &&
                 !modal &&
                 c.editable &&
                 selected >= 0 &&
                 selected < c.basket!.lines.length) {
-              _remove(selected);
+              this._remove(selected);
             }
           },
         },
@@ -51,7 +51,7 @@ extension _PosSaleLayout on _PosSaleState {
                 AppText(c.online ? PosKeys.online : PosKeys.offline),
                 AppButton.raw(
                   '${PosKeys.held.tr(context: context)} ($heldCount)',
-                  onPressed: c.editable ? _held : null,
+                  onPressed: c.editable ? this._held : null,
                   variant: AppButtonVariant.outlined,
                 ),
                 AppButton(
@@ -72,7 +72,7 @@ extension _PosSaleLayout on _PosSaleState {
             if (basket.pending == null) ...[
               AppScanInput(
                 scanService: widget.scanService,
-                onScan: _scan,
+                onScan: this._scan,
                 focusNode: scanFocus,
                 enabled: c.editable,
                 labelKey: PosKeys.scan,
@@ -84,7 +84,7 @@ extension _PosSaleLayout on _PosSaleState {
                     basket.customerName ??
                         PosKeys.customer.tr(context: context),
                     onPressed: c.editable
-                        ? () => _dialog(() => showPosCustomer(context, c))
+                        ? () => this._dialog(() => showPosCustomer(context, c))
                         : null,
                     variant: AppButtonVariant.outlined,
                   ),
@@ -125,7 +125,7 @@ extension _PosSaleLayout on _PosSaleState {
                         final list = c.priceLists.firstWhere(
                           (p) => p['price_list_id'] == id,
                         );
-                        await _reprice(list, list['currency_id'] as int);
+                        await this._reprice(list, list['currency_id'] as int);
                       },
                     ),
                   ),
@@ -145,7 +145,7 @@ extension _PosSaleLayout on _PosSaleState {
                           .toList(),
                       onChanged: (id) async {
                         if (id != null && id != basket.currency)
-                          await _reprice(
+                          await this._reprice(
                             c.priceLists.firstWhere(
                               (p) => p['price_list_id'] == basket.listId,
                             ),
@@ -175,11 +175,11 @@ extension _PosSaleLayout on _PosSaleState {
             setState(() => selected = i);
             _focus();
           },
-          onQuantity: _qty,
-          onDiscount: _discount,
-          onStock: _stock,
-          onRemove: _remove,
-          onVariant: _variant,
+          onQuantity: this._qty,
+          onDiscount: this._discount,
+          onStock: this._stock,
+          onRemove: this._remove,
+          onVariant: this._variant,
         ),
         catalog: basket.pending == null
             ? PosCatalog(
@@ -192,7 +192,7 @@ extension _PosSaleLayout on _PosSaleState {
         mobileCatalogAction: basket.pending == null
             ? AppButton(
                 PosKeys.search,
-                onPressed: c.editable ? _search : null,
+                onPressed: c.editable ? this._search : null,
                 size: AppButtonSize.large,
               )
             : null,
@@ -226,13 +226,13 @@ extension _PosSaleLayout on _PosSaleState {
                   if (c.can('sales.discount'))
                     AppButton(
                       PosKeys.discount,
-                      onPressed: c.editable ? () => _discount() : null,
+                      onPressed: c.editable ? () => this._discount() : null,
                       variant: AppButtonVariant.outlined,
                     ),
                   AppButton(
                     PosKeys.hold,
                     onPressed: c.editable && basket.lines.isNotEmpty
-                        ? _hold
+                        ? this._hold
                         : null,
                     variant: AppButtonVariant.outlined,
                   ),
@@ -240,7 +240,7 @@ extension _PosSaleLayout on _PosSaleState {
                     PosKeys.refreshPrices,
                     onPressed: c.editable && basket.lines.isNotEmpty
                         ? () async {
-                            await _dialog(() async {
+                            await this._dialog(() async {
                               if (await posConfirm(
                                 context,
                                 PosKeys.priceChanged,
@@ -255,7 +255,7 @@ extension _PosSaleLayout on _PosSaleState {
                     PosKeys.clear,
                     onPressed: c.editable && basket.lines.isNotEmpty
                         ? () async {
-                            await _dialog(() async {
+                            await this._dialog(() async {
                               if (await posConfirm(
                                 context,
                                 PosKeys.clearConfirm,
@@ -280,7 +280,7 @@ extension _PosSaleLayout on _PosSaleState {
                 PosKeys.pay,
                 primary: true,
                 large: true,
-                onPressed: c.canPay ? _pay : null,
+                onPressed: c.canPay ? this._pay : null,
               ),
             ],
             if (!PosLayout.compact(context))

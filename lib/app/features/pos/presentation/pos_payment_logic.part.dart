@@ -32,7 +32,7 @@ extension _PosPaymentLogic on _PosPaymentState {
       if (mounted &&
           !busy &&
           tenders.every((t) => t.amount.text.trim().isNotEmpty))
-        _preview();
+        this._preview();
     });
   }
 
@@ -47,15 +47,15 @@ extension _PosPaymentLogic on _PosPaymentState {
         'p_session': c.session,
         'p_currency': currency,
         'p_uuid': c.basket!.uuid,
-        'p_tenders': _tenders(),
-        'p_change': _change(),
+        'p_tenders': this._tenders(),
+        'p_change': this._change(),
       });
       if (mounted && revision == _revision) {
         setState(() => plan = result);
         final excess = -posDecimal(result['remaining']);
         // Exact same-currency cash overpayment can propose change immediately.
         // Foreign cash change stays an explicit choice and is validated by RPC.
-        if (autoChange && excess > Decimal.zero && _change() == null) {
+        if (autoChange && excess > Decimal.zero && this._change() == null) {
           final parent = tenders.indexWhere(
             (t) =>
                 t.method == 'CASH' &&
@@ -69,7 +69,7 @@ extension _PosPaymentLogic on _PosPaymentState {
               change.text = excess.toString();
               autoChange = false;
             });
-            _dirty();
+            this._dirty();
           }
         }
       }
@@ -81,7 +81,7 @@ extension _PosPaymentLogic on _PosPaymentState {
         if (revision != _revision &&
             debounce?.isActive != true &&
             tenders.every((t) => t.amount.text.trim().isNotEmpty))
-          _dirty();
+          this._dirty();
       }
     }
   }
@@ -121,8 +121,8 @@ extension _PosPaymentLogic on _PosPaymentState {
           'due_date': DateOnly.toApiString(dueDate!),
       },
       'p_items': c.basket!.items,
-      'p_tenders': _tenders(),
-      'p_change': _change(),
+      'p_tenders': this._tenders(),
+      'p_change': this._change(),
       'p_expected_total': plan!['total'],
       'p_expected_plan': plan!['plan'],
       'p_accept_credit': remaining > Decimal.zero,
@@ -149,13 +149,13 @@ extension _PosPaymentLogic on _PosPaymentState {
       final result = await c.repo.rpc('pos_remaining_tender', {
         'p_session': c.session,
         'p_uuid': c.basket!.uuid,
-        'p_tenders': _tenders(excluding: index),
+        'p_tenders': this._tenders(excluding: index),
         'p_account': tender.account,
         'p_method': tender.method,
       });
       if (!mounted) return;
       tender.amount.text = result['amount'].toString();
-      _dirty();
+      this._dirty();
     } catch (e) {
       c.report(e);
     } finally {
