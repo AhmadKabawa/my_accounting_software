@@ -15,7 +15,6 @@ The records below freeze existing violations from the integration baseline. Coun
 | `lib/app/features/costs/presentation/product_cost_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
 | `lib/app/features/costs/presentation/product_cost_list_config.dart` | summary-disabled | 1 | Pre-existing integration debt. Enable summary cards after wiring the authorized count source. |
 | `lib/app/features/costs/presentation/widgets/cost_record_cells.dart` | unbatched-list-money | 1 | Pre-existing integration debt. Render list money through the batch and saved snapshots as applicable. |
-| `lib/app/features/finance/currencies/presentation/pages/currencies/currencies_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
 | `lib/app/features/finance/exchange_rates/presentation/pages/exchange_rates/exchange_rates_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
 | `lib/app/features/finance/financial_accounts/presentation/widgets/financial_account_row_view.dart` | plain-money-text | 1 | Pre-existing integration debt. Replace direct decimal text with the shared monetary display. |
 | `lib/app/features/org/presentation/branches_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
