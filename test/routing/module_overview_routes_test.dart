@@ -19,6 +19,9 @@ void main() {
       containsAll([
         CatalogRoutes.hub.path,
         FinanceRoutes.overview.path,
+        FinanceRoutes.payments.path,
+        FinanceRoutes.newPayment.path,
+        FinanceRoutes.paymentDetail.path,
         PricingRoutes.overview.path,
         PartiesRoutes.overview.path,
         PurchaseInvoicesRoutes.overview.path,

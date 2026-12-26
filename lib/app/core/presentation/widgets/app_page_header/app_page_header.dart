@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -56,13 +57,15 @@ class AppPageHeader extends StatelessWidget {
               );
               if (action == null) return heading;
 
-              if (constraints.maxWidth <=
-                  context.ui.size.width(
-                    AppComponentSize.cardWidth,
-                    mode: ResponsiveMode.adaptiveOnly,
-                  )) {
+              if (ScreenEngine.screenTypeForWidth(constraints.maxWidth) ==
+                      ScreenType.mobile ||
+                  constraints.maxWidth <=
+                      context.ui.size.width(
+                        AppComponentSize.cardWidth,
+                        mode: ResponsiveMode.adaptiveOnly,
+                      )) {
                 return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [heading, action],
                 );
               }

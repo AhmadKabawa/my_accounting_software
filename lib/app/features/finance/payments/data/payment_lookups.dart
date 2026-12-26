@@ -1,0 +1,128 @@
+import "package:decimal/decimal.dart";
+import "../domain/payment_allocation_plan.dart";
+import "package:accounting_software/app/core/foundation/money/money.dart";
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/api_end_points.dart';
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
+import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
+
+class PaymentLookups {
+  PaymentLookups(this.api);
+  final IApiClient api;
+  final parties = <int, String>{},
+      accounts = <int, String>{},
+      codes = <int, String>{},
+      reasons = <int, String>{};
+  final rounding = <int, MoneyRounding>{};
+  final reasonTypes = <int, String?>{};
+  final policy = <String, String>{};
+  late int base;
+  Future<List<Map<String, dynamic>>> rows(
+    String table,
+    String fields, [
+    Map<String, String> filters = const {},
+  ]) async {
+    final result = await api.get<List<Map<String, dynamic>>>(
+      AppEndpoint('/rest/v1/$table'),
+      queryParameters: {'select': fields, ...filters},
+      fromJsonList: (r) => r.cast<Map<String, dynamic>>(),
+    );
+    return result.when(
+      success: (v) => v,
+      failure: (e) => throw ExceptionMapper.map(e),
+    );
+  }
+
+  Future<int> supplierParty(int id) async =>
+      (await rows('suppliers', 'party_id', {'id': 'eq.$id'})).single['party_id']
+          as int;
+  Future<void> load({bool filters = false}) async {
+    for (final r in await rows('parties', 'id,name', {'order': 'name.asc'})) {
+      parties[r['id'] as int] = r['name'] as String;
+    }
+    if (filters) {
+      for (final r in await rows('financial_accounts', 'id,name')) {
+        accounts[r['id'] as int] = r['name'] as String;
+      }
+      return;
+    }
+    final sides = await api.post<Map<String, String>>(
+      const AppEndpoint('/rest/v1/rpc/get_fx_side_policy'),
+      data: const <String, dynamic>{},
+      fromJson: (r) => r.cast<String, String>(),
+    );
+    policy.addAll(
+      sides.when(
+        success: (v) => v,
+        failure: (e) => throw ExceptionMapper.map(e),
+      ),
+    );
+    for (final key in [
+      'PAYMENT_USD',
+      'PAYMENT_LOCAL',
+      'RECEIPT_USD',
+      'RECEIPT_LOCAL',
+    ]) {
+      if (!['BUY', 'SELL', 'BOOK'].contains(policy[key]))
+        throw const FormatException('Invalid payment side policy');
+    }
+    for (final r in await rows(
+      'currencies',
+      'id,code,is_base,decimal_places,rounding_increment,rounding_method',
+    )) {
+      final id = r['id'] as int;
+      codes[id] = r['code'] as String;
+      if (r['is_base'] == true) base = id;
+      rounding[id] = MoneyRounding.fromCurrencyRow(
+        decimalPlaces: r['decimal_places'] as int,
+        roundingIncrement: r['rounding_increment'],
+        roundingMethod: r['rounding_method'] as String,
+      );
+    }
+    for (final r in await rows('payment_reasons', 'id,name,payment_type', {
+      'applies_to': 'eq.PAYMENT',
+      'is_active': 'eq.true',
+    })) {
+      reasonTypes[r['id'] as int] = r['payment_type'] as String?;
+      reasons[r['id'] as int] = r['name'] as String;
+    }
+  }
+
+  Future<List<(OpenPaymentDocument, Decimal)>> returns(
+    int party,
+    int branch,
+    bool customer,
+  ) async {
+    final partyTable = customer ? 'customers' : 'suppliers';
+    final original = customer ? 'sales' : 'purchase_invoices';
+    final data = await rows(
+      customer ? 'sales_returns' : 'purchase_returns',
+      'id,return_number,return_date,currency_id,subtotal,$partyTable!inner(party_id),original:$original(exchange_rate)',
+      {
+        '$partyTable.party_id': 'eq.$party',
+        'branch_id': 'eq.$branch',
+        'status': 'eq.POSTED',
+        'refund_payment_id': 'is.null',
+      },
+    );
+    return [
+      for (final r in data)
+        (
+          OpenPaymentDocument(
+            id: r['id'],
+            documentDate: DateTime.parse(r['return_date']),
+            currencyId: r['currency_id'],
+            remaining: Money.fromRaw(r['subtotal'], r['currency_id']),
+            documentKind: customer
+                ? PaymentAllocationDocumentKind.salesReturn
+                : PaymentAllocationDocumentKind.purchaseReturn,
+            documentNumber: r['return_number'],
+          ),
+          r['currency_id'] == base
+              ? Decimal.one
+              : Decimal.parse('${r['original']['exchange_rate']}'),
+        ),
+    ];
+  }
+}

@@ -35,6 +35,11 @@ const listExceptions = <CrudException>[
     plannedFix: 'Migrate pricing alerts to read-only CrudListScreen.',
   ),
   CrudException(
+    'lib/app/features/finance/payments/presentation/pages/payment_editor_screen.dart',
+    CrudExceptionType.compositeDocument,
+    'Single payment with lines and allocations; index uses CrudListScreen.',
+  ),
+  CrudException(
     'lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_details_screen.dart',
     CrudExceptionType.compositeDocument,
     'One composite purchase document; index is registered read-only list.',
@@ -169,6 +174,12 @@ const editorExceptions = <CrudException>[
     CrudExceptionType.workflowDialog,
     'The approved save-as dialog collects a name for the composed print job without editing a persisted entity.',
     addedOn: '2026-12-21',
+  ),
+  CrudException(
+    'lib/app/features/finance/payments/presentation/pages/receipt_payment_dialog.dart',
+    CrudExceptionType.workflowDialog,
+    'Collects payment instructions before invoice posting without persisting an independent entity.',
+    addedOn: '2026-12-26',
   ),
   CrudException(
     'lib/app/features/purchasing/invoices/presentation/matrix/purchase_draft_lines_dialog.dart',
