@@ -72,6 +72,7 @@ void main() {
       }
     }
     expect(InventoryRepository.movementColumns, isNot(contains('unit_cost')));
+    expect(const StockVariant(2, 1, '', 'SKU', color: 'Blue', size: 'XL').displayName, 'Blue / XL');
     expect(InventoryRepository.endpoint(const InventoryQuery(tab: StockTab.low)), 'v_low_stock');
   });
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {

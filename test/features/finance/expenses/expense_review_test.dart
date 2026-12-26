@@ -13,6 +13,13 @@ void main() {
     expect(parameters['review_status'], 'not.ilike.REVIEWED');
     expect(ExpenseReviewRepository.parameters(4, const ReviewQuery(reviewed: true))['review_status'], 'ilike.REVIEWED');
   });
+  test('review projection keeps missing RLS metadata absent rather than displaying IDs', () {
+    final reviewed = row.withMetadata(opened: DateTime(2026, 12, 25), reviewedAt: DateTime(2026, 12, 25, 12));
+    expect(reviewed.reviewer, isNull);
+    expect(reviewed.sessionOpened, DateTime(2026, 12, 25));
+    expect(reviewed.reviewedAt, DateTime(2026, 12, 25, 12));
+    expect(reviewed.cashier, row.cashier);
+  });
   test('manager can mark, cashier/auditor and self-review cannot', () async {
     final manager = await expenseAccess(role: 'MANAGER');
     expect(ExpenseReviewAccess.canMark(manager, 4, row), isTrue);

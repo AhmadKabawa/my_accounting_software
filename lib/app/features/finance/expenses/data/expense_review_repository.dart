@@ -18,8 +18,8 @@ class ExpenseReviewRepository {
     'order': 'expense_date.desc,expense_id.desc',
   };
 
-  Future<Either<Failure, PaginatedResult<ExpenseReview>>> list(int branch, ReviewQuery query) async =>
-    (await api.getPaginated<ExpenseReview>(
+  Future<Either<Failure, PaginatedResult<ExpenseReview>>> list(int branch, ReviewQuery query) async {
+    final result = (await api.getPaginated<ExpenseReview>(
       const AppEndpoint('/rest/v1/rpc/list_expenses_for_review'),
       queryParameters: parameters(branch, query), page: query.page, limit: query.pageSize,
       fromJson: (j) {
@@ -34,10 +34,37 @@ class ExpenseReviewRepository {
           currency: ExpenseCurrency(currencyId, j['currency_code'] as String, money.amount.scale),
           date: DateTime.parse(j['expense_date'] as String).toLocal(),
           reviewed: (j['review_status'] as String).toUpperCase() == 'REVIEWED',
-          reference: j['reference_number'] as String?, notes: j['notes'] as String?,
+          reference: j['reference_number'] as String?, notes: j['notes'] as String?, sessionId: j['pos_session_id'] as int?,
         );
       },
     )).toEither();
+    return result.fold<Future<Either<Failure, PaginatedResult<ExpenseReview>>>>((e) async => Left(e), (page) async {
+      if (page.items.isEmpty) return Right(page);
+      // The review RPC exposes IDs, but not session timestamps or reviewer names.
+      // Optional RLS-scoped enrichment must never expose an identifier as a name.
+      final sessions = page.items.map((row) => row.sessionId).whereType<int>().toSet();
+      final opened = <int, DateTime?>{};
+      if (sessions.isNotEmpty) {
+        final rows = await _metadata('pos_sessions', {'select': 'id,opened_at', 'id': 'in.(${sessions.join(',')})'});
+        for (final row in rows) { opened[row['id'] as int] = DateTime.tryParse(row['opened_at'].toString())?.toLocal(); }
+      }
+      final reviews = <int, Map<String, dynamic>>{};
+      if (query.reviewed) {
+        final rows = await _metadata('expenses', {'select': 'id,reviewed_at,reviewer:users!reviewed_by(username)',
+          'branch_id': 'eq.$branch', 'id': 'in.(${page.items.map((r) => r.id).join(',')})'});
+        for (final row in rows) { reviews[row['id'] as int] = row; }
+      }
+      return Right(page.copyWith(items: [for (final row in page.items) row.withMetadata(
+        opened: opened[row.sessionId], reviewedAt: DateTime.tryParse(reviews[row.id]?['reviewed_at']?.toString() ?? '')?.toLocal(),
+        reviewer: (reviews[row.id]?['reviewer'] as Map?)?['username'] as String?)]));
+    });
+  }
+
+  Future<List<Map<String, dynamic>>> _metadata(String table, Map<String, dynamic> parameters) async {
+    final result = await api.get<List<Map<String, dynamic>>>(AppEndpoint('/rest/v1/$table'), queryParameters: parameters,
+      fromJsonList: (rows) => rows.map((r) => Map<String, dynamic>.from(r as Map)).toList());
+    return result.toEither().getOrElse(() => []);
+  }
 
   Future<Either<Failure, Unit>> mark(int id, String? note) async =>
     (await api.post<Map<String, dynamic>>(const AppEndpoint('/rest/v1/rpc/mark_expense_reviewed'),

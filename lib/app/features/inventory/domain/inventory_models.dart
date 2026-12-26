@@ -52,9 +52,16 @@ class StockProduct {
   final String name;
 }
 class StockVariant {
-  const StockVariant(this.id, this.product, this.name, this.sku);
+  const StockVariant(this.id, this.product, this.name, this.sku, {this.color, this.size});
   final int id, product;
   final String name, sku;
+  final String? color, size;
+  String get displayName {
+    final attributes = [if (color != null) color!, if (size != null) size!].join(' / ');
+    if (attributes.isEmpty) return name.isEmpty ? sku : name;
+    if (name.isEmpty || name == attributes) return attributes;
+    return '$name ($attributes)';
+  }
 }
 class StockLookups {
   const StockLookups(this.products, this.variants);

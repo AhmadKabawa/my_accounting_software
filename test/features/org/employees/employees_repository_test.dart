@@ -12,6 +12,7 @@ class _Repo extends EmployeesRepository {
   _Repo() : super(_Api());
   int creates = 0, deletes = 0, writes = 0;
   bool uncertain = false, failWrite = true;
+  List<Employee> existing = const [];
   @override
   Future<Either<Failure, EmployeeParty>> createParty(EmployeeDraft draft) async {
     creates++;
@@ -25,7 +26,7 @@ class _Repo extends EmployeesRepository {
   }
   @override
   Future<Either<Failure, List<Employee>>> byParty(int partyId) async =>
-      uncertain ? const Left(NetworkFailure()) : const Right([]);
+      uncertain ? const Left(NetworkFailure()) : Right(existing);
   @override
   Future<Either<Failure, Unit>> deleteNewParty(EmployeeParty created) async {
     deletes++;
@@ -55,6 +56,13 @@ void main() {
       active: true, linkPartyId: 7), authorized: () => true);
     expect(retry.succeeded, isTrue);
     expect(repo.creates, 1);
+  });
+  test('a completed retained-party write is reconciled instead of reinserting', () async {
+    final repo = _Repo()..existing = const [Employee(id: 8, partyId: 7, active: true, branch: 4)];
+    final result = await repo.save(const EmployeeDraft(name: 'New employee', branch: 4, active: true, linkPartyId: 7), authorized: () => true);
+    expect(result.succeeded, isTrue);
+    expect(repo.deletes, 0);
+    expect(repo.creates, 0);
   });
   test('existing linked party is never compensated', () async {
     final repo = _Repo();

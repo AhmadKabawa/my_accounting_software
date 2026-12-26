@@ -34,7 +34,7 @@ class Expense {
     required this.date, required this.status, required this.category,
     required this.account, this.payeeId, this.payee, this.reference,
     this.notes, this.receipt, this.reviewed = false, this.reversal = false,
-    this.quote,
+    this.quote, this.reviewedAt, this.reviewNote,
   });
   final int id, branchId, categoryId, accountId;
   final int? payeeId;
@@ -42,7 +42,8 @@ class Expense {
   final ExpenseCurrency currency;
   final DateTime date;
   final String status, category, account;
-  final String? payee, reference, notes, receipt, quote;
+  final String? payee, reference, notes, receipt, quote, reviewNote;
+  final DateTime? reviewedAt;
   final bool reviewed, reversal;
   bool get draft => status == 'DRAFT';
   bool get posted => status == 'POSTED';

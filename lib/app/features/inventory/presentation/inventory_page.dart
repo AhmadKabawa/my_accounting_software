@@ -89,7 +89,7 @@ CrudListConfig<StockRow, InventoryQuery, InventoryCubit, PagedMutationKind> inve
       const AppTab.selector(label: InventoryKeys.transit)], onChanged: (i) => slot.cubit.setQuery(slot.state.query.change(tab: StockTab.values[i]))) : null,
   headerExtras: (slot) => [if (variant != null) ...[
     AppText.raw(options.productName(options.variant(variant)?.product) ?? ''),
-    AppText.raw('${options.variant(variant)?.name ?? ''} ${options.variant(variant)?.sku ?? ''}'),
+    AppText.raw('${options.variant(variant)?.displayName ?? ''} ${options.variant(variant)?.sku ?? ''}'),
     if (slot.cubit.summary != null) AppText.raw('${InventoryKeys.available.tr(context: slot.context)}: ${slot.cubit.summary}'),
   ] else const AppText(InventoryKeys.scoped)],
   filterControls: (slot) => _filters(slot, options, variant),
@@ -107,7 +107,7 @@ List<Widget> _filters(_Slot slot, StockLookups options, int? variant) {
         options: [for (final p in options.products) AppEntityOption(value: p.id, label: p.name)],
         onChanged: (v) => slot.cubit.setQuery(q.change(product: v.firstOrNull, clearProduct: v.isEmpty, clearVariant: true))),
       CoreEntityPickerField<int>(label: InventoryKeys.variant.tr(context: slot.context), selected: q.variant == null ? const [] : [q.variant!],
-        options: [for (final v in options.variants.where((v) => q.product == null || v.product == q.product)) AppEntityOption(value: v.id, label: v.name.isEmpty ? v.sku : v.name, code: v.sku)],
+        options: [for (final v in options.variants.where((v) => q.product == null || v.product == q.product)) AppEntityOption(value: v.id, label: v.displayName, code: v.sku)],
         onChanged: (v) => slot.cubit.setQuery(q.change(variant: v.firstOrNull, clearVariant: v.isEmpty))),
       AppSwitch(labelKey: InventoryKeys.damaged, value: q.damaged, onChanged: (v) => slot.cubit.setQuery(q.change(damaged: v))),
     ],
@@ -135,7 +135,7 @@ Widget _data(_Data data) {
   final low = q.tab == StockTab.low;
   final options = data.cubit.options;
   Widget product(StockRow r) => _text(r['product_name'] ?? options.productName(options.variant(r['variant_id'] as int)?.product));
-  Widget name(StockRow r) => _text(r['variant_name'] ?? options.variant(r['variant_id'] as int)?.name);
+  Widget name(StockRow r) => _text(options.variant(r['variant_id'] as int)?.displayName ?? r['variant_name']);
   Widget wh(StockRow r) => transit ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_warehouse(data, r['from_warehouse_id'] as int?), _warehouse(data, r['to_warehouse_id'] as int?)]) : _warehouse(data, r['warehouse_id'] as int?);
   Widget date(StockRow r) => AppDateText(value: DateTime.tryParse((r['movement_date'] ?? r['shipped_at'] ?? '').toString())?.toLocal());
   Widget qty(StockRow r) => q.history ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [AppText.raw('${r['direction'] == 'IN' ? '+' : '-'}${r['quantity']}'), AppText(r['direction'] == 'IN' ? InventoryKeys.inDirection : InventoryKeys.outDirection)]) : _text(r[transit ? 'quantity_in_transit' : 'quantity_available']);

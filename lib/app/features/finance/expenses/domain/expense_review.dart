@@ -11,7 +11,7 @@ class ExpenseReview {
     required this.id, required this.branch, required this.cashierId,
     required this.cashier, required this.category, required this.money,
     required this.currency, required this.date, required this.reviewed,
-    this.reference, this.notes,
+    this.reference, this.notes, this.sessionId, this.sessionOpened, this.reviewedAt, this.reviewer,
   });
   final int id, branch;
   final String cashierId, cashier, category;
@@ -19,7 +19,13 @@ class ExpenseReview {
   final ExpenseCurrency currency;
   final DateTime date;
   final bool reviewed;
-  final String? reference, notes;
+  final String? reference, notes, reviewer;
+  final int? sessionId;
+  final DateTime? sessionOpened, reviewedAt;
+  ExpenseReview withMetadata({DateTime? opened, DateTime? reviewedAt, String? reviewer}) => ExpenseReview(
+    id: id, branch: branch, cashierId: cashierId, cashier: cashier, category: category,
+    money: money, currency: currency, date: date, reviewed: reviewed, reference: reference,
+    notes: notes, sessionId: sessionId, sessionOpened: opened, reviewedAt: reviewedAt, reviewer: reviewer);
 }
 
 abstract final class ExpenseReviewAccess {

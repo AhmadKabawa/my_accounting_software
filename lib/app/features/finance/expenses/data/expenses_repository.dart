@@ -15,7 +15,7 @@ class ExpensesRepository {
   static const endpoint = AppEndpoint('/rest/v1/expenses');
   static const fields = 'id,branch_id,expense_category_id,financial_account_id,'
       'payee_party_id,reference_number,amount,currency_id,expense_date,status,'
-      'notes,receipt_image_path,reviewed_at,reversal_of_id,fx_quote,'
+      'notes,receipt_image_path,reviewed_at,review_note,reversal_of_id,fx_quote,'
       'category:expense_categories(name),account:financial_accounts(name),'
       'payee:parties(name),currency:currencies(id,code,decimal_places)';
 
@@ -36,6 +36,7 @@ class ExpensesRepository {
       reference: json['reference_number'] as String?, notes: json['notes'] as String?,
       receipt: json['receipt_image_path'] as String?, reviewed: json['reviewed_at'] != null,
       reversal: json['reversal_of_id'] != null, quote: json['fx_quote']?.toString(),
+      reviewedAt: DateTime.tryParse(json['reviewed_at']?.toString() ?? '')?.toLocal(), reviewNote: json['review_note'] as String?,
     );
   }
 

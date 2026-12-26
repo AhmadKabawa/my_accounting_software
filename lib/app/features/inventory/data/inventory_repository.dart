@@ -57,11 +57,20 @@ class InventoryRepository {
   Future<Either<Failure, StockLookups>> lookups(InventoryScope scope) async {
     if (!scope.canRead) return const Left(PermissionFailure());
     final products = await _all('products', {'select': 'id,name', 'order': 'id.asc'});
-    return products.fold((e) async => Left(e), (p) async {
-      final variants = await _all('product_variants', {'select': 'id,product_id,variant_name,sku', 'order': 'id.asc'});
-      return variants.map((v) => StockLookups(
-        p.map((j) => StockProduct(j['id'] as int, j['name'] as String)).toList(),
-        v.map((j) => StockVariant(j['id'] as int, j['product_id'] as int, j['variant_name'] as String? ?? '', j['sku'] as String)).toList()));
+    return products.fold<Future<Either<Failure, StockLookups>>>((e) async => Left(e), (p) async {
+      final variants = await _all('product_variants', {'select': 'id,product_id,variant_name,sku,product_color_id,size_id', 'order': 'id.asc'});
+      return variants.fold<Future<Either<Failure, StockLookups>>>((e) async => Left(e), (v) async {
+        final colors = await _all('product_colors', {'select': 'id,name', 'order': 'id.asc'});
+        final sizes = await _all('sizes', {'select': 'id,name', 'order': 'id.asc'});
+        return colors.fold<Either<Failure, StockLookups>>((e) => Left(e), (c) => sizes.map((s) {
+          final colorNames = {for (final row in c) row['id']: row['name'] as String};
+          final sizeNames = {for (final row in s) row['id']: row['name'] as String};
+          return StockLookups(p.map((j) => StockProduct(j['id'] as int, j['name'] as String)).toList(),
+            v.map((j) => StockVariant(j['id'] as int, j['product_id'] as int,
+              j['variant_name'] as String? ?? '', j['sku'] as String,
+              color: colorNames[j['product_color_id']], size: sizeNames[j['size_id']])).toList());
+        }));
+      });
     });
   }
   Future<Either<Failure, Map<int, String>>> costs(InventoryScope scope, List<StockRow> rows, bool Function() current) async {

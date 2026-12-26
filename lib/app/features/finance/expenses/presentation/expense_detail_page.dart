@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
 import 'package:accounting_software/app/features/finance/expenses/data/expense_receipts.dart';
 import 'package:accounting_software/app/features/finance/expenses/data/expenses_repository.dart';
@@ -17,6 +18,7 @@ import 'package:accounting_software/app/features/finance/expenses/domain/expense
 import 'package:accounting_software/app/features/finance/expenses/presentation/expense_detail_actions.dart';
 import 'package:accounting_software/app/features/finance/expenses/presentation/expense_editor.dart';
 import 'package:accounting_software/app/features/finance/expenses/presentation/expense_keys.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_review_keys.dart';
 import 'package:accounting_software/app/features/finance/expenses/presentation/expenses_list_config.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_access_page.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb.dart';
@@ -99,7 +101,7 @@ class _ExpenseDetailState extends State<_ExpenseDetail> {
             errorKey: failure.messageKey, onRetry: _reload),
           (row) => DetailPageTemplate(
             titleKey: ExpenseKeys.detail, breadcrumb: breadcrumb,
-            summary: FormSection(children: [expenseAmount(row), expenseStatus(row)]),
+            summary: FormSection(children: [AppText.raw(AppMoneyText.format(row.money, currency: row.currency.display), type: AppTextType.titleLarge), expenseStatus(row)]),
             actions: [
               if (row.draft && canWrite)
                 AppButton(ExpenseKeys.post, onPressed: _busy ? null : () => _edit(row)),
@@ -131,6 +133,10 @@ class _ExpenseDetailState extends State<_ExpenseDetail> {
                 _field(ExpenseKeys.reference, expenseText(row.reference)),
                 if (row.quote != null) _field(ExpenseKeys.rate, expenseText(row.quote)),
                 _field(ExpenseKeys.notes, expenseText(row.notes)),
+                if (row.reviewed) ...[
+                  _field(ExpenseReviewKeys.reviewedAt, AppDateText(value: row.reviewedAt)),
+                  _field(ExpenseReviewKeys.note, expenseText(row.reviewNote)),
+                ],
               ]),
               AppPageSection(titleKey: ExpenseKeys.receipt, children: [
                 if (row.receipt case final path?)

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -81,15 +82,28 @@ CrudListConfig<ExpenseReview, ReviewQuery, ExpenseReviewCubit, PagedMutationKind
     columns: [
       DataTableColumn(labelKey: ExpenseReviewKeys.cashier,
         priority: DataTableColumnPriority.primary, cellBuilder: (_, row) => expenseText(row.cashier)),
+      DataTableColumn(labelKey: ExpenseReviewKeys.session, cellBuilder: (_, row) => AppDateText(value: row.sessionOpened)),
       DataTableColumn(labelKey: ExpenseKeys.category, cellBuilder: (_, row) => expenseText(row.category)),
       DataTableColumn(labelKey: ExpenseKeys.date, cellBuilder: (_, row) => AppDateText(value: row.date, dateOnly: true)),
       DataTableColumn(labelKey: ExpenseKeys.amount, numeric: true, cellBuilder: (_, row) => _amount(row)),
       DataTableColumn(labelKey: ExpenseKeys.status, cellBuilder: (_, row) => _badge(row)),
+      if (data.query.reviewed) ...[
+        DataTableColumn(labelKey: ExpenseReviewKeys.reviewer, cellBuilder: (_, row) => expenseText(row.reviewer)),
+        DataTableColumn(labelKey: ExpenseReviewKeys.reviewedAt, cellBuilder: (_, row) => AppDateText(value: row.reviewedAt)),
+      ],
     ],
     cardBuilder: (_, row) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       expenseText(row.cashier), expenseText(row.category), _amount(row),
       AppDateText(value: row.date, dateOnly: true), _badge(row),
+      if (row.sessionOpened != null) AppDateText(value: row.sessionOpened),
+      if (row.reviewed) ...[expenseText(row.reviewer), AppDateText(value: row.reviewedAt)],
     ]),
+    onRowTap: (row) async {
+      final context = data.context;
+      if (context == null) return;
+      await context.push('/finance/expenses/${row.id}');
+      if (!data.cubit.isClosed) await data.cubit.refresh();
+    },
     extraRowActions: (context, row) => [
       if (data.cubit.canMark(row)) AppRowAction(icon: AppIcons.check,
         labelKey: ExpenseReviewKeys.mark, onPressed: () => showExpenseReviewDialog(context, data.cubit, row)),

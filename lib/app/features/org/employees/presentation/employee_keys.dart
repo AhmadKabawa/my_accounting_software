@@ -31,5 +31,5 @@ enum EmployeeKeys implements AppKey {
   @override
   final String ar, en;
   @override
-  String get key => 'employees.$name';
+  String get key => 'employees.${this.name}';
 }

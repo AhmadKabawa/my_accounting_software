@@ -113,13 +113,19 @@ class EmployeesRepository {
     final employee = written.fold((_) => null, (row) => row);
     if (employee != null) return EmployeeSaveResult(employee: employee);
     final failure = written.fold((f) => f, (_) => const UnexpectedFailure());
-    if (created == null) return EmployeeSaveResult(failure: failure, retainedPartyId: id);
+    if (!authorized()) return EmployeeSaveResult(failure: const PermissionFailure(), retainedPartyId: id);
+    final partyCreated = created;
     final check = await byParty(id);
     return check.fold((_) async => EmployeeSaveResult(failure: failure, retainedPartyId: id),
       (rows) async {
-        if (rows.length == 1) return EmployeeSaveResult(employee: rows.single);
-        if (rows.isNotEmpty || !authorized()) return EmployeeSaveResult(failure: failure, retainedPartyId: id);
-        final cleanup = await deleteNewParty(created!);
+        if (!authorized()) return EmployeeSaveResult(failure: const PermissionFailure(), retainedPartyId: id);
+        if (rows.length == 1 && (partyCreated != null || _matchesWork(rows.single, draft))) {
+          return EmployeeSaveResult(employee: rows.single);
+        }
+        if (partyCreated == null || rows.isNotEmpty || !authorized()) {
+          return EmployeeSaveResult(failure: failure, retainedPartyId: id);
+        }
+        final cleanup = await deleteNewParty(partyCreated);
         // DELETE can return success for zero rows after an optimistic conflict.
         // Confirm absence before allowing another create.
         final found = await api.get<List<dynamic>>(parties,
@@ -128,6 +134,11 @@ class EmployeesRepository {
         return EmployeeSaveResult(failure: failure, retainedPartyId: cleanup.isRight() && absent ? null : id);
       });
   }
+
+  bool _matchesWork(Employee row, EmployeeDraft draft) => row.branch == draft.branch &&
+      row.code == draft.code?.trim() && row.job == draft.job?.trim() && row.active == draft.active &&
+      (row.hireDate == null && draft.hireDate == null || row.hireDate != null && draft.hireDate != null &&
+        row.hireDate!.year == draft.hireDate!.year && row.hireDate!.month == draft.hireDate!.month && row.hireDate!.day == draft.hireDate!.day);
 
   Future<EmployeeSaveResult> _edit(EmployeeDraft draft, Employee original, bool Function() authorized) async {
     final person = original.party;
