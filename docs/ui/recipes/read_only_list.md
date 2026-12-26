@@ -9,7 +9,7 @@
 - [ ] Establish append-only/read-only semantics and server-scoped view permission. Do not reuse a management permission as proof of read access; query only authorized branches/entities.
 - [ ] Use CrudListScreen + CrudListConfig + CrudDataSection; PagedQuery and PagedListCubit own search/filters, stable sorting and paging. Explicitly set CrudCapabilities(showAddAction: false, showRowActions: false, duplicate: false, bulkSelection: false). Omit flows/bulk if there are no mutations. If there is a permitted read-only row link, configure onRowTap or a specific extraRowActions entry.
 - [ ] Header/breadcrumb and readable row identity; date/time, actor and action/result only when in the audit contract; show loading, retry, empty vs no matching results and stale-data warning.
-- [ ] Use table and a readable phone alternative; make filter labels/active chips match query. Keep status/amount formatting consistent.
+- [ ] At 360, 600, 900 and 1200 logical pixels check the sequence header, 2–4 summary cards, controls, results and paging. The numeric table cells use DataTableColumn.numeric and the amount with its currency stays together in alternate card views. Check both directions and themes.
 - [ ] Verify access scope, read-only action omission, order, paging, long audit values, all visual states.
 
 ## Optional — decide before implementing

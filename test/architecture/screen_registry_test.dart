@@ -11,6 +11,7 @@ const _supportedTypes = {
   'read-only',
   'hierarchy',
   'document',
+  'transaction',
   'detail',
   'settings',
   'report',

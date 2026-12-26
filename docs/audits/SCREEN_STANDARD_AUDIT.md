@@ -67,7 +67,6 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/finance/expenses/presentation/expense_detail_page.dart` | N/A | N/A | N/A | Batch; saved quote and native amount | Detail header, field grid and aside | Review |
 | `lib/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart` | Open and settled counts via pending RPC | Document ID, notes and category | Date, ID and status | Historical amounts and remaining in the stored currency | Two Core transaction dialogs | Editable business date; no amount default |
 | `lib/app/features/finance/revaluation/presentation/revaluation_page.dart` | Draft, posted and reversed counts via pending RPC | Period name and ID | End date, name and status with new RPC | Batch with stored native and base amounts | Detail fields and position table | Period from context only |
-| `lib/app/features/finance/revaluation/presentation/revaluation_positions.dart` | N/A | N/A | N/A | Native, carrying and difference use saved balances | Embedded position table within DetailPageTemplate | N/A |
 | `lib/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart` | Server counts | Server voucher ID, reference and party name | Date, reference, type and status | Batch; historical native fallback | Core inputs; review | N/A |
 | `lib/app/features/finance/payments/presentation/pages/payment_editor_screen.dart` | N/A | N/A | N/A | Batch for summary and posted details; saved rate shown | Transaction dialog and detail fields | Scoped editable defaults and remembered cash account and reason |
 | `lib/app/features/finance/payments/presentation/pages/payment_voucher_detail.dart` | N/A | N/A | N/A | Saved line snapshots and native fallback | Detail header, fields and allocations table | N/A |
@@ -107,3 +106,4 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/purchasing/invoices/presentation/purchasing_overview_screen.dart` | Navigation | Navigation | N/A | N/A | N/A | N/A |
 | `lib/app/features/org/presentation/organization_overview_screen.dart` | Navigation | Navigation | N/A | N/A | N/A | N/A |
 | `lib/app/features/system_settings/presentation/administration_overview_screen.dart` | Navigation | Navigation | N/A | N/A | N/A | N/A |
+| `lib/app/features/finance/revaluation/presentation/revaluation_positions.dart` | N/A | N/A | N/A | Native, carrying and difference use saved balances | Embedded position table within DetailPageTemplate | N/A |
