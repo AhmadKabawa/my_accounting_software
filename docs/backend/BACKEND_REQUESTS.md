@@ -1,6 +1,6 @@
 # ملاحظات وطلبات للباك إند
 
-ملف تتبّع طلبات الواجهة والباك إند. آخر تحديث 2026-12-20: [دفعة Backend 2026-12-19](applied_migrations/2026-12-19/README.md) و[متابعة B2/B-71 المطبقة 2026-12-20](applied_migrations/2026-12-20/README.md). الحالات أدناه تجمع سجل الطلبات التاريخي مع حالة القاعدة الحية على مشروع الاختبار mgtkjmkaydqrugvhplci؛ لا تعني اختبارات SQL المحاكية تحقق REST/JWT. حالة «مطبَّق + مختبَر SQL» لا تعني «متحقَّق»؛ لا يوجد دليل REST/JWT لـDEV-03. **منفَّذ** تعني أن التغيير موجود في القاعدة/المخطط؛ ولا تعني أن اختبارات الأدوار والتزامن والسلوك الحي اكتملت. الأولوية: عالية = تمنع ميزة، متوسطة = تحسّن الأداء/الجودة، منخفضة = تنظيف.
+ملف تتبّع طلبات الواجهة والباك إند. آخر تحديث 2026-12-20: [دفعة Backend 2026-12-19](applied_migrations/2026-12-19/README.md) و[متابعة B2/B-71 المطبقة 2026-12-20](applied_migrations/2026-12-20/README.md). الحالات أدناه تجمع سجل الطلبات التاريخي مع حالة القاعدة الحية على مشروع الاختبار mgtkjmkaydqrugvhplci؛ لا تعني اختبارات SQL المحاكية تحقق REST/JWT. حالة «مطبَّق + مختبَر SQL» لا تعني «متحقَّق»؛ لا يوجد دليل REST/JWT لـDEV-03. **منفَّذ** تعني أن التغيير موجود في القاعدة/المخطط؛ ولا تعني أن اختبارات الأدوار والتزامن والسلوك الحي اكتملت. الأولوية: عالية = تمنع ميزة، متوسطة = تحسّن الأداء/الجودة، منخفضة = تنظيف. Open: [finance summaries and expense category context](pending_migrations/finance_inventory_screen_standard.md).
 
 حالة كل بند: `مفتوح` ← `قيد المراجعة` ← `منفَّذ` / `مرفوض (السبب)`. يحدّثها الباك إند.
 
@@ -791,8 +791,3 @@ B-78 يعيد السعر الحالي المحلول بعملة القائمة،
 - المطلوب عقد خادمي ذري يتحقق من الصلاحية والحالة والنسخة والتبعيات (المخزون، المبيعات، المشتريات، الحركات، التكاليف والأسعار، القواعد، المراجع polymorphic وسجل التدقيق)، يمنع حذف التاريخ أو حدوث سجلات يتيمة، ويعيد سبباً ثابتاً عند الرفض. تحديد سياسة تنظيف صور Storage المشتركة دون حذف ملف ما زال مستخدماً.
 - اختبار REST/JWT: مستخدم مخوّل وغير مخوّل، منتج جديد بلا مراجع، منتج له تاريخ، تزامن إضافة مرجع، فشل في منتصف العملية مع rollback. لا DELETE مباشر من Flutter ولا زر حذف قبل تحقق العقد. تبقى أرشفة/استعادة المنتج عبر مسار المراجعة الحالي.
 **FX Phase 0:** [Implementation notes, migration scope, and verification status](FX_PHASE_0_INTEGRITY.md).
-
-
-## Screen standard finance summaries and category context — open
-
-Expense and payment voucher lists need branch-scoped, permission-checked server counts and monetary aggregates grouped by currency. Expense categories need a payee-kind and an optional default financial account. The [pending migration, tests and rollback](pending_migrations/finance_inventory_screen_standard.md) are ready for isolated database verification. No live database change was made.

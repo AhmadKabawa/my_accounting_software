@@ -6,7 +6,7 @@
 
 ## الغرض
 
-يحتوي Core على البنية التحتية المشتركة، وأنظمة العرض والتصميم، والأدوات العامة التي تعتمد عليها الميزات. قبل إنشاء أي Helper أو Service أو Widget أو Theme أو Responsive logic جديد، ابحث هنا أولاً. قرار إضافة شيء إلى Core تحكمه `ARCHITECTURE_RULES.md`.
+يحتوي Core على البنية التحتية المشتركة، وأنظمة العرض والتصميم، والأدوات العامة التي تعتمد عليها الميزات. قبل إنشاء أي Helper أو Service أو Widget أو Theme أو Responsive logic جديد، ابحث هنا أولاً. قرار إضافة شيء إلى Core تحكمه `ARCHITECTURE_RULES.md`. For the finance and inventory UI components see the [screen standard](../ui/screen_standard.md) and its linked recipes.
 
 ## 1. خريطة المجلدات
 
@@ -484,11 +484,3 @@
 - `presentation/widgets/app_module_overview/app_module_overview_template.dart`: `AppModuleOverviewTemplate` owns the shared landing-page frame, localized search, grouped sections and responsive card layout. `AppModuleOverviewEntry` carries a feature-owned route callback and localized identity; optional `cardBuilder` is reserved for real feature-specific presentation such as catalog statistics.
 - `AppModuleOverviewCard` is the standard tappable navigation card. It uses `AppCard`, theme colors, responsive size/spacing tokens and `AppText`; no feature-specific data or navigation is embedded in Core.
 - Consumers: Catalog, Finance, Pricing, Parties, Purchasing, Organization and Administration overview pages. Feature routes and permission/data policy remain feature-owned.
-
-
-### Finance and inventory screen standard
-
-- AppFieldShell aligns the common form fields and AppDateRangeField supplies inclusive date shortcuts.
-- ListStatsBar.standard and AppMenuEntryContent supply required list cards and split add descriptions via CrudListConfig.
-- showTransactionDialog and EntityEditorSecondaryAction reuse the shared lifecycle with footerSummary. DetailPageTemplate supports AppDetailHeader, sideSections and AppDetailFields.
-- AppBatchedMoneyText.resolved uses saved equivalents instead of a live conversion. EntityPickerSource.initialLocalSortId selects a declared local sort. See the [screen standard](../ui/screen_standard.md).
