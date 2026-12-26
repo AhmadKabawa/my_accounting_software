@@ -1,0 +1,100 @@
+# Screen standard audit
+
+Source review of the finance/inventory integration branch and its shared Core before per-screen adoption. This inventory records visible wiring and confirmed guard findings; it does not certify screen rendering, server aggregates or rule compliance. Each row represents the source registered in the [screen registry](../ui/screen_registry.md). Shared files keep one row for their routes.
+
+- **Wired** means source wiring exists. Verify actual server scope and behavior in feature tests.
+- **Gap** means missing/disabled wiring or an existing deviation. **Review** means the available wiring does not prove the full contract, including two working sort keys and default precedence.
+- **Editor** indicates a separate owning editor. **N/A** indicates the control is outside the audited screen type or no relevant display is present.
+- Exact guard findings and retirement conditions are recorded in [temporary debt](../ui/screen_exceptions.md#temporary-screen-standard-debt).
+
+| Screen | Cards | Search | Sort | Currency | Fields | Defaults |
+|---|---|---|---|---|---|---|
+| `lib/app/features/access/presentation/pages/access_denied_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
+| `lib/app/features/auth/presentation/pages/change_password/force_password_change_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
+| `lib/app/features/auth/presentation/pages/forgot_password/forgot_password_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
+| `lib/app/features/auth/presentation/pages/forgot_password/reset_password_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
+| `lib/app/features/auth/presentation/pages/login/login_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
+| `lib/app/features/auth/presentation/pages/select_branch/select_branch_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
+| `lib/app/features/auth/presentation/pages/signup/signup_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/age_groups/presentation/pages/age_groups_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Editor | Review |
+| `lib/app/features/catalog/attributes/presentation/pages/attributes_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/brands/presentation/pages/brands_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/care_instructions/presentation/pages/care_instructions_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/categories/presentation/categories_list_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/collections/presentation/pages/collections_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/colors/presentation/pages/colors_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/countries/presentation/countries_screen.dart` | Gap | Engine | Gap | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/fabric_types/presentation/pages/fabric_types_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/genders/presentation/pages/genders_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/materials/presentation/pages/materials_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/option_sets/presentation/pages/option_sets_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/presentation/pages/catalog_hub_screen.dart` | Navigation | Navigation | N/A | N/A | N/A | N/A |
+| `lib/app/features/catalog/product_types/presentation/pages/product_type_details_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/product_types/presentation/pages/product_types_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/products/details/pricing/presentation/dialogs/product_market_cost_impact_preview.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
+| `lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_overview_section_content.part.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_rules_management_body.part.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
+| `lib/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_tab_content.part.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
+| `lib/app/features/catalog/products/details/shared/sales_units/sales_units_table.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
+| `lib/app/features/catalog/shared/presentation/tasks/product_task_screen.dart` | N/A | N/A | N/A | N/A | Review layout | Review |
+| `lib/app/features/catalog/products/details/shell/presentation/pages/product_details_page.dart` | N/A | N/A | N/A | N/A | Review layout | Review |
+| `lib/app/features/catalog/products/details/wizard/presentation/pages/product_wizard_page.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/products/details/wizard/presentation/pages/product_quick_setup_page.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/products/presentation/pages/products_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | Review money wiring | Core inputs; review | Review |
+| `lib/app/features/catalog/seasons/presentation/pages/seasons_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/size_systems/groups/presentation/pages/size_groups_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/size_systems/sizes/presentation/pages/sizes_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/size_systems/systems/presentation/pages/size_systems_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Editor | Review |
+| `lib/app/features/catalog/sports/presentation/pages/sports_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/tags/presentation/pages/tags_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/units/presentation/pages/units_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/costs/presentation/costs_history_screen.dart` | Gap | Engine | Gap | Gap | Core inputs; review | N/A |
+| `lib/app/features/costs/presentation/costs_screen.dart` | Gap | Engine | Wired; verify two keys | Gap | Core inputs; review | Review |
+| `lib/app/features/finance/balances/presentation/balances_page.dart` | Gap | Engine | Wired; verify two keys | Batch wired; review | Core inputs; review | N/A |
+| `lib/app/features/finance/banks/presentation/pages/banks_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/finance/cashboxes/presentation/pages/cashboxes_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/finance/banks/presentation/pages/bank_accounts_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/finance/cashboxes/presentation/pages/cashbox_currencies_page.dart` | Gap | Gap | Gap | N/A | Core inputs; review | Review |
+| `lib/app/features/finance/categories_reasons/presentation/finance_master.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/finance/currencies/presentation/pages/currencies/currencies_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/finance/exchange_rates/presentation/pages/exchange_rates/exchange_rates_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/finance/expenses/presentation/expenses_page.dart` | Gap | Gap | Wired; verify two keys | Gap | Core inputs; review | Review |
+| `lib/app/features/finance/expenses/presentation/expense_review_page.dart` | Gap | Gap | Gap | Gap | Core inputs; review | N/A |
+| `lib/app/features/finance/expenses/presentation/expense_detail_page.dart` | N/A | N/A | N/A | Gap | Core inputs; review | Review |
+| `lib/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart` | N/A | N/A | N/A | Gap | Core inputs; review | Review |
+| `lib/app/features/finance/revaluation/presentation/revaluation_page.dart` | N/A | N/A | N/A | Gap | Core inputs; review | Review |
+| `lib/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart` | Gap | Engine | Gap | Gap | Core inputs; review | N/A |
+| `lib/app/features/finance/payments/presentation/pages/payment_editor_screen.dart` | N/A | N/A | N/A | Gap | Core inputs; review | Review |
+| `lib/app/features/finance/payroll/presentation/payroll_page.dart` | N/A | N/A | N/A | Gap | Core inputs; review | Review |
+| `lib/app/features/finance/shared/presentation/finance_access_page.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
+| `lib/app/features/finance/financial_accounts/presentation/pages/financial_accounts_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | Gap | Core inputs; review | Review |
+| `lib/app/features/home/presentation/pages/home_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
+| `lib/app/features/on_boarding/presentation/pages/on_boarding_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
+| `lib/app/features/on_boarding/presentation/pages/widgets/on_boarding_page.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
+| `lib/app/features/inventory/presentation/inventory_page.dart` | Gap | Gap | Gap | N/A | Core inputs; review | N/A |
+| `lib/app/features/org/employees/presentation/employees_page.dart` | Gap | Gap | Gap | N/A | Core inputs; review | Review |
+| `lib/app/features/org/presentation/org_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/org/presentation/pages/branch_details_page.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
+| `lib/app/features/org/presentation/pages/branch_warehouses_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/org/presentation/pages/central_warehouses_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/parties/presentation/pages/party_detail_page.dart` | N/A | N/A | N/A | Gap | Core inputs; review | Review |
+| `lib/app/features/parties/presentation/pages/party_list_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | Gap | Core inputs; review | Review |
+| `lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart` | Gap | Review custom | Review custom | N/A | Core inputs; review | N/A |
+| `lib/app/features/pricing/price_lists/presentation/price_lists_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/pricing/price_rules/presentation/price_rules_screen.dart` | Gap | Engine | Gap | N/A | Core inputs; review | Review |
+| `lib/app/features/print_templates/presentation/print_settings_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
+| `lib/app/features/print_templates/presentation/print_templates_management_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/print_templates/presentation/print_template_editor_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
+| `lib/app/features/profile/presentation/pages/profile_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
+| `lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_details_screen.dart` | N/A | N/A | N/A | Batch wired; review | Core inputs; review | Review |
+| `lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_form_screen.dart` | N/A | N/A | N/A | Batch wired; review | Core inputs; review | Review |
+| `lib/app/features/purchasing/invoices/presentation/pages/purchase_invoices_screen.dart` | Gap | Engine | Wired; verify two keys | Batch wired; review | Core inputs; review | N/A |
+| `lib/app/features/splash/presentation/pages/splash_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
+| `lib/app/features/system_settings/presentation/pages/system_settings_screen.dart` | N/A | N/A | N/A | N/A | Review layout | Review |
+| `lib/app/features/finance/presentation/finance_overview_screen.dart` | Navigation | Navigation | N/A | Gap | Core inputs; review | N/A |
+| `lib/app/features/pricing/presentation/pricing_overview_screen.dart` | Navigation | Navigation | N/A | N/A | N/A | N/A |
+| `lib/app/features/parties/presentation/parties_overview_screen.dart` | Navigation | Navigation | N/A | N/A | N/A | N/A |
+| `lib/app/features/purchasing/invoices/presentation/purchasing_overview_screen.dart` | Navigation | Navigation | N/A | N/A | N/A | N/A |
+| `lib/app/features/org/presentation/organization_overview_screen.dart` | Navigation | Navigation | N/A | N/A | N/A | N/A |
+| `lib/app/features/system_settings/presentation/administration_overview_screen.dart` | Navigation | Navigation | N/A | N/A | N/A | N/A |
