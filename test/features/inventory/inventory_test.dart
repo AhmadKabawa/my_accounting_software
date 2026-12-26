@@ -153,6 +153,41 @@ class _Repository extends InventoryRepository {
 
 void main() {
   test(
+    'inventory search and sorting preserve warehouse scope before paging',
+    () {
+      final query = const InventoryQuery(
+        tab: StockTab.transit,
+        page: 3,
+        sort: StockSort.quantity,
+        ascending: false,
+      ).withSearch('TR-42');
+      expect(query.page, 1);
+      final transit = InventoryRepository.parameters(query, [2, 3], _lookups);
+      expect(transit['and'], contains('from_warehouse_id.in.(2,3)'));
+      expect(transit['and'], contains('transfer_number.ilike."*TR-42*"'));
+      expect(
+        transit['order'],
+        'quantity_in_transit.desc.nullslast,transfer_item_id.desc',
+      );
+      final history = InventoryRepository.parameters(
+        const InventoryQuery(
+          history: true,
+          variant: 2,
+          search: '42',
+          direction: StockDirection.outgoing,
+          sort: StockSort.date,
+        ),
+        [2],
+        _lookups,
+      );
+      expect(history['direction'], 'eq.OUT');
+      expect(history['or'], contains('reference_id.eq.42'));
+      expect(history['warehouse_id'], 'in.(2)');
+      expect(history['order'], 'movement_date.asc.nullslast,id.desc');
+    },
+  );
+
+  test(
     'scope, server view and projections never expose costs without permission',
     () async {
       final scope = InventoryScope(_snapshot());
@@ -167,7 +202,7 @@ void main() {
       expect(
         (await InventoryRepository(repo).costs(scope, [
           {'id': 5},
-        ], () => true)).getOrElse(() => {5: 'unexpected'}),
+        ], () => true)).getOrElse(() => throw StateError('unexpected')),
         isEmpty,
       );
       verifyZeroInteractions(repo);
@@ -227,6 +262,7 @@ void main() {
             home: Scaffold(
               body: InventoryPage(
                 repository: _Repository(),
+                flashMessages: FlashMessages(),
                 access: access,
                 variant: variant,
               ),

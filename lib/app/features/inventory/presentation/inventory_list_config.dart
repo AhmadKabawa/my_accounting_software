@@ -11,7 +11,9 @@ inventoryConfig(
   screenId: variant == null ? 'inventory.balances' : 'inventory.history',
   titleKey: variant == null ? InventoryKeys.title : InventoryKeys.history,
   manageAccess: InventoryScope.read,
-  searchHintKey: InventoryKeys.product,
+  searchHintKey: variant == null
+      ? InventoryKeys.searchStock
+      : InventoryKeys.searchHistory,
   addLabelKey: InventoryKeys.title,
   createCubit: create,
   rowId: (r) =>
@@ -31,17 +33,36 @@ inventoryConfig(
     showRowActions: false,
     duplicate: false,
     bulkSelection: false,
-    showStats: false,
-    showSearch: false,
   ),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   sort: CrudSortConfig(
-    current: (_) => const [],
-    tableKey: (_) => null,
-    tableAscending: (_) => false,
-    apply: (_, _) {},
-    applyTable: (_, _) {},
+    options: [
+      if (variant == null)
+        const FilterBarSortOption(key: 'product', label: InventoryKeys.product)
+      else
+        const FilterBarSortOption(key: 'date', label: InventoryKeys.date),
+      const FilterBarSortOption(key: 'quantity', label: InventoryKeys.quantity),
+    ],
+    maxSorts: 1,
+    current: (q) => [
+      if (q.sort case final sort?) FilterBarSort(sort.name, q.ascending),
+    ],
+    tableKey: (q) =>
+        q.sort?.name ??
+        (q.history
+            ? 'date'
+            : q.tab == StockTab.transit
+            ? 'date'
+            : 'product'),
+    tableAscending: (q) =>
+        q.sort == null ? !q.history && q.tab != StockTab.transit : q.ascending,
+    apply: (cubit, sorts) {
+      final sort = sorts.firstOrNull;
+      cubit.setSort(sort?.key, sort?.ascending ?? true);
+    },
+    applyTable: (cubit, sort) => cubit.setSort(sort.key, sort.ascending),
   ),
+  statsBuilder: _inventoryCounts,
   breadcrumb: (context) => AppBreadcrumb(
     items: [
       AppBreadcrumbItem(

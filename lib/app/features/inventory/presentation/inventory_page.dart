@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
@@ -17,6 +16,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_query_stats.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
@@ -36,16 +38,19 @@ import 'package:accounting_software/app/features/inventory/presentation/routing/
 
 part 'inventory_list_config.dart';
 part 'sections/inventory_rows.dart';
+part 'sections/inventory_counts.dart';
 
 class InventoryPage extends StatelessWidget {
   const InventoryPage({
     super.key,
     required this.repository,
     required this.access,
+    required this.flashMessages,
     this.variant,
   });
   final InventoryRepository repository;
   final AccessCubit access;
+  final FlashMessages flashMessages;
   final int? variant;
   @override
   Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
@@ -70,6 +75,7 @@ class InventoryPage extends StatelessWidget {
         key: ValueKey(state),
         repository: repository,
         access: access,
+        flashMessages: flashMessages,
         variant: variant,
         scope: scope,
       );
@@ -82,11 +88,13 @@ class _InventoryList extends StatefulWidget {
     super.key,
     required this.repository,
     required this.access,
+    required this.flashMessages,
     required this.scope,
     this.variant,
   });
   final InventoryRepository repository;
   final AccessCubit access;
+  final FlashMessages flashMessages;
   final InventoryScope scope;
   final int? variant;
   @override
@@ -130,7 +138,7 @@ class _InventoryListState extends State<_InventoryList> {
                     widget.repository,
                     widget.access,
                     options,
-                    sl<FlashMessages>(),
+                    widget.flashMessages,
                     variant: widget.variant,
                   ),
                   options,

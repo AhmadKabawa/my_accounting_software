@@ -109,6 +109,7 @@ Widget _data(_Data data) {
     if (q.history) ...[
       DataTableColumn(
         labelKey: InventoryKeys.date,
+        sortKey: 'date',
         priority: DataTableColumnPriority.primary,
         cellBuilder: (_, r) => date(r),
       ),
@@ -118,6 +119,7 @@ Widget _data(_Data data) {
       ),
       DataTableColumn(
         labelKey: InventoryKeys.quantity,
+        sortKey: 'quantity',
         numeric: true,
         cellBuilder: (_, r) => qty(r),
       ),
@@ -129,11 +131,20 @@ Widget _data(_Data data) {
       if (data.cubit.scope.canSeeCosts)
         DataTableColumn(
           labelKey: InventoryKeys.cost,
-          cellBuilder: (_, r) => _text(r['display_cost']),
+          cellBuilder: (_, r) {
+            final cost = r['display_cost'] as StockUnitCost?;
+            return cost == null
+                ? const AppText(CommonKeys.unavailable)
+                : AppBatchedMoneyText(
+                    money: cost.money,
+                    currency: cost.currency,
+                  );
+          },
         ),
     ] else ...[
       DataTableColumn(
         labelKey: InventoryKeys.product,
+        sortKey: 'product',
         priority: DataTableColumnPriority.primary,
         cellBuilder: identity,
       ),
@@ -143,6 +154,7 @@ Widget _data(_Data data) {
       ),
       DataTableColumn(
         labelKey: transit ? InventoryKeys.transit : InventoryKeys.available,
+        sortKey: 'quantity',
         numeric: true,
         cellBuilder: (_, r) => qty(r),
       ),
@@ -176,40 +188,48 @@ Widget _data(_Data data) {
       ],
     ],
   ];
-  return CrudDataSection<StockRow, InventoryQuery, InventoryCubit>(
-    data: data,
-    labels: const CrudLabels(edit: InventoryKeys.history),
-    icon: AppIcons.warehouses,
-    emptyTitleKey: q.history
-        ? InventoryKeys.noMoves
-        : transit
-        ? InventoryKeys.noTransit
-        : low
-        ? InventoryKeys.noLow
-        : InventoryKeys.noRows,
-    emptyDescriptionKey: InventoryKeys.scoped,
-    noResultsTitleKey: InventoryKeys.noResults,
-    noResultsDescriptionKey: InventoryKeys.clear,
-    columns: columns,
-    cardBuilder: (context, r) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final c in columns)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: AppText(c.labelKey)),
-              Expanded(child: c.cellBuilder(context, r)),
-            ],
-          ),
-      ],
+  return AppMoneyDisplayBatch(
+    kind: AppMoneyBatchKind.book,
+    amounts: [
+      if (data.cubit.scope.canSeeCosts)
+        for (final row in data.rows)
+          if (row['display_cost'] case final StockUnitCost cost) cost.money,
+    ],
+    child: CrudDataSection<StockRow, InventoryQuery, InventoryCubit>(
+      data: data,
+      labels: const CrudLabels(edit: InventoryKeys.history),
+      icon: AppIcons.warehouses,
+      emptyTitleKey: q.history
+          ? InventoryKeys.noMoves
+          : transit
+          ? InventoryKeys.noTransit
+          : low
+          ? InventoryKeys.noLow
+          : InventoryKeys.noRows,
+      emptyDescriptionKey: InventoryKeys.scoped,
+      noResultsTitleKey: InventoryKeys.noResults,
+      noResultsDescriptionKey: InventoryKeys.clear,
+      columns: columns,
+      cardBuilder: (context, r) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final c in columns)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: AppText(c.labelKey)),
+                Expanded(child: c.cellBuilder(context, r)),
+              ],
+            ),
+        ],
+      ),
+      onRowTap: q.history
+          ? null
+          : (StockRow r) {
+              data.context?.push(
+                InventoryRoutes.historyPath(r['variant_id'] as int),
+              );
+            },
     ),
-    onRowTap: q.history
-        ? null
-        : (StockRow r) {
-            data.context?.push(
-              InventoryRoutes.historyPath(r['variant_id'] as int),
-            );
-          },
   );
 }

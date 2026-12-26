@@ -1,6 +1,16 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum InventoryKeys implements AppKey {
+  searchStock(
+    ar: 'ابحث بالمنتج أو الرمز أو التحويل',
+    en: 'Search stock, SKU or transfer',
+  ),
+  searchHistory(
+    ar: 'ابحث بنوع الحركة أو المرجع',
+    en: 'Search movement type or reference',
+  ),
+  lowRows(ar: 'أصناف منخفضة حسب المستودع', en: 'Low stock by warehouse'),
+  transitRows(ar: 'سطور تحويل بالطريق', en: 'Transfer lines in transit'),
   title(ar: 'أرصدة المخزون', en: 'Stock balances'),
   history(ar: 'حركة المتغير', en: 'Variant movements'),
   balances(ar: 'الأرصدة', en: 'Balances'),

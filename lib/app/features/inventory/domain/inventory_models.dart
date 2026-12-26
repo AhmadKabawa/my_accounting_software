@@ -34,9 +34,23 @@ class InventoryScope {
 
 enum StockTab { balances, low, transit }
 
+enum StockSort { product, quantity, date }
+
+enum StockDirection {
+  incoming('IN'),
+  outgoing('OUT');
+
+  const StockDirection(this.code);
+  final String code;
+}
+
 class InventoryQuery extends Equatable implements PagedQuery<InventoryQuery> {
   const InventoryQuery({
     this.tab = StockTab.balances,
+    this.search = '',
+    this.sort,
+    this.ascending = true,
+    this.direction,
     this.warehouse,
     this.product,
     this.variant,
@@ -46,20 +60,31 @@ class InventoryQuery extends Equatable implements PagedQuery<InventoryQuery> {
     this.history = false,
   });
   final StockTab tab;
+  final StockSort? sort;
+  final bool ascending;
+  final StockDirection? direction;
   final int? warehouse, product, variant;
   final bool damaged, history;
   @override
   final int page, pageSize;
   @override
-  String get search => '';
+  final String search;
   @override
   bool get hasActiveFilters =>
       warehouse != null ||
       product != null ||
       (!history && variant != null) ||
-      damaged;
+      damaged ||
+      search.isNotEmpty ||
+      direction != null;
   InventoryQuery change({
     StockTab? tab,
+    String? search,
+    StockSort? sort,
+    bool? ascending,
+    StockDirection? direction,
+    bool clearSort = false,
+    bool clearDirection = false,
     int? warehouse,
     int? product,
     int? variant,
@@ -71,6 +96,10 @@ class InventoryQuery extends Equatable implements PagedQuery<InventoryQuery> {
     int? pageSize,
   }) => InventoryQuery(
     tab: tab ?? this.tab,
+    search: search ?? this.search,
+    sort: clearSort ? null : sort ?? this.sort,
+    ascending: ascending ?? this.ascending,
+    direction: clearDirection ? null : direction ?? this.direction,
     warehouse: clearWarehouse ? null : warehouse ?? this.warehouse,
     product: clearProduct ? null : product ?? this.product,
     variant: clearVariant ? null : variant ?? this.variant,
@@ -82,17 +111,23 @@ class InventoryQuery extends Equatable implements PagedQuery<InventoryQuery> {
   @override
   InventoryQuery withPage(int value) => change(page: value);
   @override
-  InventoryQuery withSearch(String value) => this;
+  InventoryQuery withSearch(String value) => change(search: value);
   @override
   InventoryQuery cleared() => InventoryQuery(
     tab: tab,
     pageSize: pageSize,
     history: history,
     variant: history ? variant : null,
+    sort: sort,
+    ascending: ascending,
   );
   @override
   List<Object?> get props => [
     tab,
+    search,
+    sort,
+    ascending,
+    direction,
     warehouse,
     product,
     variant,

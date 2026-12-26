@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
 import 'package:accounting_software/app/features/inventory/presentation/inventory_page.dart';
 import 'package:accounting_software/app/features/inventory/data/inventory_repository.dart';
@@ -288,6 +289,7 @@ class AppRouter {
                 name: InventoryRoutes.balances.name,
                 builder: (_, _) => InventoryPage(
                   repository: sl<InventoryRepository>(),
+                  flashMessages: sl<FlashMessages>(),
                   access: accessCubit,
                 ),
               ),
@@ -296,6 +298,7 @@ class AppRouter {
                 name: InventoryRoutes.history.name,
                 builder: (_, state) => InventoryPage(
                   repository: sl<InventoryRepository>(),
+                  flashMessages: sl<FlashMessages>(),
                   access: accessCubit,
                   variant:
                       int.tryParse(state.pathParameters['variantId'] ?? '') ??

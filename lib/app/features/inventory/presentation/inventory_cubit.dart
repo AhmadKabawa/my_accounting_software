@@ -96,6 +96,49 @@ class InventoryCubit
   }
 
   Future<void> setQuery(InventoryQuery query) => applyQueryAndLoad(query);
+
+  Future<void> setSort(String? key, bool ascending) => setQuery(
+    state.query.change(
+      sort: StockSort.values.where((value) => value.name == key).firstOrNull,
+      clearSort: key == null,
+      ascending: ascending,
+    ),
+  );
+
+  Future<List<int?>> counts(InventoryQuery query) async {
+    final current = scope;
+    final seed = query.change(pageSize: 1, clearSort: true);
+    final totals = await Future.wait([
+      for (final filter
+          in query.history
+              ? StockDirection.values
+              : [StockTab.low, StockTab.transit])
+        repository
+            .read(
+              switch (filter) {
+                final StockDirection direction => seed.change(
+                  direction: direction,
+                ),
+                final StockTab tab => seed.change(tab: tab),
+                _ => seed,
+              },
+              current,
+              options,
+            )
+            .then(
+              (result) => result.fold(
+                (_) => null,
+                (page) => page.totalIsExact ? page.totalCount : null,
+              ),
+            ),
+    ]);
+    return !isClosed &&
+            access.state.isReady &&
+            access.state.snapshot == current.snapshot
+        ? totals
+        : List<int?>.filled(2, null);
+  }
+
   @override
   Future<Either<Failure, Unit>> deleteItem(StockRow item) async =>
       const Left(PermissionFailure());
