@@ -25,6 +25,8 @@ import 'package:accounting_software/app/features/finance/expenses/presentation/e
 import 'package:accounting_software/app/features/finance/expenses/presentation/expenses_cubit.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb.dart';
 
+part 'sections/expense_filters.dart';
+
 typedef _Slot = CrudSlotContext<Expense, ExpenseQuery, ExpensesCubit>;
 
 CrudListConfig<Expense, ExpenseQuery, ExpensesCubit, PagedMutationKind>
@@ -190,112 +192,3 @@ Widget expenseStatus(Expense row) => AppBadge(
       ? AppBadgeTone.warning
       : AppBadgeTone.neutral,
 );
-
-List<Widget> _filters(_Slot slot, ExpenseLookups lookups) {
-  final q = slot.state.query;
-  return [
-    AppDatePickerField(
-      label: ExpenseKeys.date,
-      value: q.date,
-      clearable: true,
-      onChanged: (value) => slot.cubit.setQuery(
-        q.copyWith(page: 1, date: value, clearDate: value == null),
-      ),
-    ),
-    _optionFilter(
-      slot,
-      ExpenseKeys.category,
-      lookups.categories,
-      q.categoryId,
-      (id) => slot.cubit.setQuery(
-        q.copyWith(page: 1, categoryId: id, clearCategory: id == null),
-      ),
-    ),
-    _optionFilter(
-      slot,
-      ExpenseKeys.account,
-      lookups.accounts,
-      q.accountId,
-      (id) => slot.cubit.setQuery(
-        q.copyWith(page: 1, accountId: id, clearAccount: id == null),
-      ),
-    ),
-    CoreEntityPickerField<String>(
-      label: ExpenseKeys.status.tr(context: slot.context),
-      selected: q.status == null ? const [] : [q.status!],
-      options: [
-        for (final status in ['DRAFT', 'POSTED', 'REVERSED'])
-          AppEntityOption(
-            value: status,
-            label: ExpenseKeys.statusKey(status).tr(context: slot.context),
-          ),
-      ],
-      onChanged: (values) => slot.cubit.setQuery(
-        q.copyWith(
-          page: 1,
-          status: values.firstOrNull,
-          clearStatus: values.isEmpty,
-        ),
-      ),
-    ),
-  ];
-}
-
-Widget _optionFilter(
-  _Slot slot,
-  ExpenseKeys key,
-  List<ExpenseOption> options,
-  int? id,
-  ValueChanged<int?> onChanged,
-) => CoreEntityPickerField<int>(
-  label: key.tr(context: slot.context),
-  selected: id == null ? const [] : [id],
-  options: [
-    for (final option in options)
-      AppEntityOption(value: option.id, label: option.name),
-  ],
-  onChanged: (values) => onChanged(values.firstOrNull),
-);
-
-List<FilterBarFilter> _chips(_Slot slot, ExpenseLookups lookups) {
-  final q = slot.state.query;
-  String label(List<ExpenseOption> options, int? id) =>
-      options.where((o) => o.id == id).firstOrNull?.name ??
-      CommonKeys.noValue.tr(context: slot.context);
-  return [
-    if (q.categoryId != null)
-      FilterBarFilter(
-        id: 'category',
-        label: ExpenseKeys.category,
-        value: label(lookups.categories, q.categoryId),
-        onRemove: () =>
-            slot.cubit.setQuery(q.copyWith(page: 1, clearCategory: true)),
-      ),
-    if (q.accountId != null)
-      FilterBarFilter(
-        id: 'account',
-        label: ExpenseKeys.account,
-        value: label(lookups.accounts, q.accountId),
-        onRemove: () =>
-            slot.cubit.setQuery(q.copyWith(page: 1, clearAccount: true)),
-      ),
-    if (q.status != null)
-      FilterBarFilter(
-        id: 'status',
-        label: ExpenseKeys.status,
-        value: ExpenseKeys.statusKey(q.status!).tr(context: slot.context),
-        onRemove: () =>
-            slot.cubit.setQuery(q.copyWith(page: 1, clearStatus: true)),
-      ),
-    if (q.date != null)
-      FilterBarFilter(
-        id: 'date',
-        label: ExpenseKeys.date,
-        value: MaterialLocalizations.of(
-          slot.context,
-        ).formatCompactDate(q.date!),
-        onRemove: () =>
-            slot.cubit.setQuery(q.copyWith(page: 1, clearDate: true)),
-      ),
-  ];
-}

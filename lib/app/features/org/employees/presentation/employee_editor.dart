@@ -21,6 +21,8 @@ import 'package:accounting_software/app/features/org/employees/domain/employee.d
 import 'package:accounting_software/app/features/org/employees/domain/employee_access.dart';
 import 'package:accounting_software/app/features/org/employees/presentation/employee_keys.dart';
 
+part 'sections/employee_editor_fields.dart';
+
 Future<bool> showEmployeeEditor(
   BuildContext context,
   EmployeesRepository repository,
@@ -167,26 +169,6 @@ class _EmployeeEditorState extends State<EmployeeEditor> {
           );
         },
       );
-
-  Widget _text(
-    TextEditingController controller,
-    EmployeeKeys key,
-    AppFieldWidth width,
-    int max,
-    bool enabled, {
-    bool isRequired = false,
-  }) => AppTextField(
-    controller: controller,
-    labelKey: key,
-    fieldWidth: width,
-    enabled: enabled,
-    onChanged: (_) => _changed(),
-    validator: (value) => isRequired && (value?.trim().isEmpty ?? true)
-        ? EmployeeKeys.required.tr(context: context)
-        : (value?.trim().length ?? 0) > max
-        ? EmployeeKeys.tooLong.tr(context: context)
-        : null,
-  );
 
   @override
   Widget build(BuildContext context) => EntityEditor(

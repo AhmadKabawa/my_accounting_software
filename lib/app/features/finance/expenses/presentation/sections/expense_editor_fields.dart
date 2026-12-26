@@ -1,0 +1,171 @@
+part of '../expense_editor.dart';
+
+extension _ExpenseEditorFields on _ExpenseEditorState {
+  Widget _buildFields(
+    BuildContext context,
+    GlobalKey<FormState> formKey,
+    ExpenseSubmissionState state, {
+    required bool authorized,
+    required bool locking,
+    required bool valid,
+    required ExpenseKeys? reason,
+  }) => FormSection(
+    children: [
+      if (reason != null) AppText(reason),
+      FormFieldRow(
+        children: [
+          AppTextField(
+            controller: _amount,
+            labelKey: ExpenseKeys.amount,
+            fieldWidth: AppFieldWidth.medium,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            enabled: !locking && !state.posted,
+            textDirection: TextDirection.ltr,
+            onChanged: (_) => _changed(),
+            validator: (_) => _money == null
+                ? ExpenseKeys.invalidAmount.tr(context: context)
+                : null,
+          ),
+          _picker(
+            ExpenseKeys.account,
+            lookups.accounts.where((a) => a.active),
+            _account,
+            !locking && !state.posted,
+            (id) {
+              _updateFields(() {
+                _account = id;
+                _dirty = true;
+              });
+              _loadQuote();
+            },
+            subtitle: (a) => lookups.currency(a.currencyId)?.code,
+          ),
+        ],
+      ),
+      AppText.raw(
+        '${ExpenseKeys.branch.tr(context: context)}: ${submission.access.state.snapshot?.viewableBranches.where((b) => b.id == submission.branch).firstOrNull?.name ?? CommonKeys.noValue.tr(context: context)}',
+      ),
+      if (currency != null) AppText.raw(lookups.currency(currency)?.code ?? ''),
+      if (_quote != null && currency != _quote!.baseCurrencyId)
+        AppFxRateField(
+          baseLabel: lookups.currency(_quote!.baseCurrencyId)?.code ?? '',
+          options: null,
+          selection: null,
+          reason: '',
+          onChanged: (_) {},
+          onReasonChanged: (_) {},
+          canManual: false,
+          enabled: false,
+          legacyRate: FxRateSelection(FxRateSide.book, _quote!.quote),
+        ),
+      if (_loading) const AppText(ExpenseKeys.rate),
+      if (_rateError)
+        AppButton(
+          CommonKeys.retry,
+          variant: AppButtonVariant.outlined,
+          onPressed: locking ? null : _loadQuote,
+        ),
+      if (_rateError) const AppText(ExpenseKeys.rateUnavailable),
+      FormFieldRow(
+        children: [
+          _picker(
+            ExpenseKeys.category,
+            lookups.categories.where((a) => a.active),
+            _category,
+            !locking && !state.posted,
+            (id) => _updateFields(() {
+              _category = id;
+              _dirty = true;
+            }),
+          ),
+          AppDatePickerField(
+            label: ExpenseKeys.date,
+            value: _date,
+            fieldWidth: AppFieldWidth.medium,
+            enabled: !locking && !state.posted,
+            onChanged: (value) {
+              if (value == null) return;
+              _updateFields(() {
+                _date = value;
+                _dirty = true;
+              });
+              _loadQuote();
+            },
+          ),
+        ],
+      ),
+      FormFieldRow(
+        children: [
+          _picker(
+            ExpenseKeys.payee,
+            lookups.parties,
+            _payee,
+            !locking && !state.posted,
+            (id) => _updateFields(() {
+              _payee = id;
+              _dirty = true;
+            }),
+          ),
+          AppTextField(
+            controller: _reference,
+            labelKey: ExpenseKeys.reference,
+            fieldWidth: AppFieldWidth.medium,
+            enabled: !locking && !state.posted,
+            onChanged: (_) => _changed(),
+            validator: (value) => (value?.length ?? 0) > 100
+                ? ExpenseKeys.tooLong.tr(context: context)
+                : null,
+          ),
+        ],
+      ),
+      FormFieldRow(
+        children: [
+          AppTextField(
+            controller: _notes,
+            labelKey: ExpenseKeys.notes,
+            maxLines: 3,
+            fieldWidth: AppFieldWidth.full,
+            enabled: !locking && !state.posted,
+            onChanged: (_) => _changed(),
+          ),
+        ],
+      ),
+      if (!state.busy && authorized)
+        ExpenseReceiptField(
+          receipts: widget.receipts,
+          branch: submission.branch,
+          value: _receiptUrl,
+          onChanged: (path, url) {
+            _updateFields(() {
+              _receiptPath = path;
+              _receiptUrl = url;
+              _dirty = true;
+            });
+          },
+          onBusy: (busy) {
+            if (mounted) _updateFields(() => _imageBusy = busy);
+          },
+        ),
+      if (state.failure != null) AppText(state.failure!),
+      if (_receiptPath != null && !state.posted)
+        const AppText(ExpenseKeys.attachAfterPost),
+      if (!state.posted)
+        AppButtonGroup(
+          buttons: [
+            AppButton(
+              ExpenseKeys.saveDraft,
+              variant: AppButtonVariant.outlined,
+              onPressed: locking || !valid || _receiptPath != null
+                  ? null
+                  : () async {
+                      if (formKey.currentState?.validate() != true) return;
+                      final outcome = await _save(post: false);
+                      if (context.mounted && outcome is EntityEditorSuccess)
+                        Navigator.of(context).pop(true);
+                    },
+            ),
+          ],
+        ),
+    ],
+  );
+}
