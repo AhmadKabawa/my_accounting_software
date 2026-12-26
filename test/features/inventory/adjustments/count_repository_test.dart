@@ -33,7 +33,8 @@ void main(){
     ]);
     expect((await repository.save(draft,fixtureScope())).isRight(),isTrue);
     expect((await repository.save(draft,fixtureScope())).isRight(),isTrue);
-    expect(api.requests[0],api.requests[1]);
+    expect(api.requests[0].$1,api.requests[1].$1);
+    expect(api.requests[0].$2,api.requests[1].$2);
     expect(api.requests.first.$1,'/rest/v1/rpc/save_stock_adjustment');
     expect((await repo.save(draft,fixtureScope(write:false))).isLeft(),isTrue);
   });
@@ -44,7 +45,8 @@ void main(){
     final failure=result.fold((f)=>f,(_)=>throw StateError('expected rejection'));
     expect(failure,isA<CountStockChanged>());
     expect((failure as CountStockChanged).variants,{3,7});
-    expect(api.requests.single,('/rest/v1/rpc/post_stock_adjustment',{'p_adjustment_id':81}));
+    expect(api.requests.single.$1,'/rest/v1/rpc/post_stock_adjustment');
+    expect(api.requests.single.$2,{'p_adjustment_id':81});
   });
   test('posted stats exclude reversals and filters precede stable sort',(){
     final p=CountRepository.parameters(CountQuery(status:'POSTED_ORIGINAL',warehouse:1,

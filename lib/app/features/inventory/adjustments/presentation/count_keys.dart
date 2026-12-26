@@ -69,6 +69,10 @@ enum CountKeys implements AppKey {
   lineSearch(ar:'بحث في البنود',en:'Search lines'),
   movements(ar:'حركات المخزون',en:'Stock movements'),
   recent(ar:'آخر إضافة',en:'Last added'),
+  color(ar:'اللون',en:'Color'),
+  size(ar:'المقاس',en:'Size'),
+  sort(ar:'الترتيب',en:'Sort'),
+  postedOriginal(ar:'مرحّلة أصلية',en:'Posted originals'),
   noColor(ar:'بلا لون',en:'No color'),
   noSize(ar:'بلا مقاس',en:'No size'),
   invalidQuantity(ar:'كمية غير صالحة',en:'Invalid quantity'),
@@ -87,7 +91,7 @@ enum CountKeys implements AppKey {
     CountReason.loss=>loss,CountReason.found=>found,CountReason.other=>other,
   };
   static CountKeys statusKey(String value)=>switch(value){
-    'DRAFT'=>draft,'POSTED'||'POSTED_ORIGINAL'=>posted,'REVERSED'=>reversed,_=>cancelled,
+    'DRAFT'=>draft,'POSTED'=>posted,'POSTED_ORIGINAL'=>postedOriginal,'REVERSED'=>reversed,_=>cancelled,
   };
   static CountKeys filterKey(CountFilter f)=>switch(f){
     CountFilter.all=>all,CountFilter.difference=>difference,CountFilter.gain=>gain,

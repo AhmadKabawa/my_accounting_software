@@ -17,7 +17,7 @@ class CountListCubit extends PagedListCubit<StockAdjustment,CountQuery,PagedMuta
     :super(initialQuery:const CountQuery(),flashMessages:messages);
   final CountRepository repository;
   final AccessCubit access;
-  CountScope get scope=>CountScope(access.state.snapshot);
+  CountScope get scope=>CountScope(access.state.isReady?access.state.snapshot:null);
   CancelToken? _token;
   @override
   Future<Either<Failure,PaginatedResult<StockAdjustment>>> fetch(CountQuery q) async {

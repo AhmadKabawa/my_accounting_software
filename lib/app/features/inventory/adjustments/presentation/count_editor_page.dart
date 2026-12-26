@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
@@ -25,13 +26,13 @@ import '../domain/stock_adjustment.dart';
 import 'count_editor_cubit.dart';
 import 'count_keys.dart';
 import 'count_lines.dart';
-import 'count_list_page.dart';
+import 'count_summary_bar.dart';
 import 'count_matrix.dart';
 
 class CountEditorPage extends StatefulWidget {
   const CountEditorPage({super.key,required this.editor,required this.onSaved,required this.onDelete});
   final CountEditorCubit editor;
-  final ValueChanged<int> onSaved;
+  final void Function(int,bool) onSaved;
   final Future<AppKey?> Function(int) onDelete;
   @override
   State<CountEditorPage> createState()=>_CountEditorPageState();
@@ -98,7 +99,7 @@ class _CountEditorPageState extends State<CountEditorPage>{
       final saved=await editor.save(postAfter:post);
       if(saved && mounted){
         editor.clearDirty();editor.setBusy(false);
-        widget.onSaved(draft.id!);
+        widget.onSaved(draft.id!,post);
       }
     }finally{if(!editor.isClosed)editor.setBusy(false);}
   }
@@ -126,7 +127,7 @@ class _CountEditorPageState extends State<CountEditorPage>{
         crossAxisAlignment:CrossAxisAlignment.stretch,spacing:context.ui.spacing.sm,
         children:[
           AppPageHeader(titleKey:draft.id==null?CountKeys.add:CountKeys.detail,
-            breadcrumb:countBreadcrumb(context,detail:true),subtitle:draft.number==null?null:AppText.raw(draft.number!)),
+            breadcrumb:AppBreadcrumb(items:[AppBreadcrumbItem(label:CountKeys.title,onTap:_leave),const AppBreadcrumbItem(label:CountKeys.detail)]),subtitle:draft.number==null?null:AppText.raw(draft.number!)),
           AppScanInput(scanService:sl<ScanService>(),enabled:!editor.busy && editor.canEdit && editor.balancesReady,
             onScan:(event)=>editor.scan(event.value)),
           Expanded(child:AppPageBody(child:Column(

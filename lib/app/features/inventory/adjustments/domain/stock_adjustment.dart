@@ -85,9 +85,9 @@ class CountLine {
   Decimal expected;
   Decimal? counted, previousExpected, overrideCost;
   String notes;
-  bool missingCost = false;
+  bool missingCost = false, invalidCount = false;
   Decimal? get difference => counted == null ? null : counted! - expected;
-  void scan() => counted = (counted ?? Decimal.zero) + Decimal.one;
+  void scan() { invalidCount=false; counted = (counted ?? Decimal.zero) + Decimal.one; }
   bool matches(CountFilter filter) => switch (filter) {
     CountFilter.all => true,
     CountFilter.difference => difference != null && difference != Decimal.zero,
@@ -130,7 +130,7 @@ class CountDraft {
   int get uncounted => lines.values.where((l) => l.counted == null).length;
   int get gains => lines.values.where((l) => l.matches(CountFilter.gain)).length;
   int get losses => lines.values.where((l) => l.matches(CountFilter.loss)).length;
-  bool get valid => warehouse != null && !date.isAfter(CountDates.today()) &&
+  bool get valid => !lines.values.any((l)=>l.invalidCount) && warehouse != null && !date.isAfter(CountDates.today()) &&
       (reason != CountReason.other || notes.trim().isNotEmpty);
   bool get canPost => valid && uncounted == 0 && gains + losses > 0;
   Map<String,Object?> payload(bool costsAllowed) => {

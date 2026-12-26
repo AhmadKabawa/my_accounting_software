@@ -94,13 +94,14 @@ class _DocumentBodyState extends State<_DocumentBody>{
           CountDraft(uuid:row?.uuid??CountDraft.newUuid(),warehouse:wh,date:row?.date??CountDates.today(),
             reason:row?.reason??CountReason.countCorrection,notes:row?.notes??'',id:row?.id,
             version:row?.version,number:row?.number,initial:doc.lines))..loadBalances();
-        return CountEditorPage(editor:_editor!,onSaved:(id){
-          widget.messages.post(CountKeys.saved,MessageType.success);
+        return CountEditorPage(editor:_editor!,onSaved:(id,posted){
+          widget.messages.post(posted?CountKeys.postedSuccess:CountKeys.saved,MessageType.success);
           if(widget.id==id)_reload();else context.replace(InventoryRoutes.adjustmentPath(id));
         },onDelete:(id)async{
           final current=await widget.repository.detail(id,_scope);
           final record=current.fold<StockAdjustment?>((_)=>null,(a)=>a);
           if(record==null)return current.fold((f)=>f.messageKey,(_)=>ErrorKeys.notFound);
+          if(record.version!=_editor!.draft.version)return CountKeys.versionConflict;
           final deleted=await widget.repository.deleteDraft(record,_scope);
           return deleted.fold((f)=>f.messageKey,(_)=>null);
         });

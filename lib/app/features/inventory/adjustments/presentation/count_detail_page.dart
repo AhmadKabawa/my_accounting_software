@@ -20,6 +20,7 @@ import '../domain/count_catalog.dart';
 import '../domain/stock_adjustment.dart';
 import 'count_keys.dart';
 import 'count_lines.dart';
+import 'count_summary_bar.dart';
 import 'count_list_page.dart';
 
 typedef _Movements=({List<CountRow> rows,Map<int,CountMovementCost> costs,List<CountRow> related});

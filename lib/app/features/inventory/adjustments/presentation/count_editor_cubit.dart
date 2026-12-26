@@ -124,8 +124,8 @@ class CountEditorCubit extends Cubit<int> {
       if(local.expected!=l.expected){changedStock=true;local.refresh(l.expected);}
     }
     dirty=false;
-    if(!postAfter)return true;
     if(changedStock){failure=CountKeys.stockChanged;return false;}
+    if(!postAfter)return true;
     if(!draft.canPost){failure=CountKeys.noDifference;return false;}
     final posted=await repository.post(draft.id!,draft.warehouse!,scope);
     if(isClosed || snapshot!=scope.snapshot)return false;
