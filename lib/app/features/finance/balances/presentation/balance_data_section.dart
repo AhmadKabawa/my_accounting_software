@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
+import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
@@ -82,6 +84,30 @@ Widget balanceDataSection(
           DataTableColumn<BalanceRow>(
             labelKey: BalanceKeys.status,
             cellBuilder: (_, row) => _status(row),
+          ),
+      ],
+      extraRowActions: (context, row) => [
+        if (!account &&
+            !row.isAccount &&
+            FinanceRoutes.paymentBranch(
+                  data.cubit.access,
+                  branch: row.branchId,
+                ) !=
+                null)
+          AppRowAction(
+            icon: AppIcons.payment,
+            labelKey: data.query.tab == BalanceTab.customers
+                ? BalanceKeys.collectCustomer
+                : BalanceKeys.paySupplier,
+            onPressed: () async {
+              await FinanceRoutes.launchPayment(
+                context,
+                customer: data.query.tab == BalanceTab.customers,
+                branch: row.branchId,
+                partyId: row.id,
+              );
+              if (!data.cubit.isClosed) await data.cubit.refresh();
+            },
           ),
       ],
       cardBuilder: (_, row) => Column(

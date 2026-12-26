@@ -51,7 +51,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/catalog/units/presentation/pages/units_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/costs/presentation/costs_history_screen.dart` | Gap | Engine | Gap | Gap | Core inputs; review | N/A |
 | `lib/app/features/costs/presentation/costs_screen.dart` | Gap | Engine | Wired; verify two keys | Gap | Core inputs; review | Review |
-| `lib/app/features/finance/balances/presentation/balances_page.dart` | Gap | Engine | Wired; verify two keys | Batch wired; review | Core inputs; review | N/A |
+| `lib/app/features/finance/balances/presentation/balances_page.dart` | Scoped counts; branch party counts need backend | Name | Name and currency | Batch wired | Core inputs; review | N/A |
 | `lib/app/features/finance/banks/presentation/pages/banks_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/finance/cashboxes/presentation/pages/cashboxes_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/finance/banks/presentation/pages/bank_accounts_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |

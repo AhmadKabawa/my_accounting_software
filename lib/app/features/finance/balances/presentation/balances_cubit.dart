@@ -10,30 +10,41 @@ import 'package:accounting_software/app/features/finance/balances/domain/balance
 import 'package:accounting_software/app/features/finance/balances/domain/balance_scope.dart';
 import 'package:accounting_software/app/features/finance/balances/domain/balances_repository.dart';
 
-class BalancesCubit extends PagedListCubit<BalanceRow, BalanceQuery, PagedMutationKind> {
+class BalancesCubit
+    extends PagedListCubit<BalanceRow, BalanceQuery, PagedMutationKind> {
   BalancesCubit(this.repository, this.access, FlashMessages messages)
-      : super(initialQuery: const BalanceQuery(), flashMessages: messages);
+    : super(initialQuery: const BalanceQuery(), flashMessages: messages);
   final BalancesRepository repository;
   final AccessCubit access;
   BalanceScope get scope {
     final snapshot = access.state.isReady ? access.state.snapshot : null;
-    return BalanceScope(snapshot, isCurrent: () =>
-        !isClosed && access.state.isReady && access.state.snapshot == snapshot);
+    return BalanceScope(
+      snapshot,
+      isCurrent: () =>
+          !isClosed &&
+          access.state.isReady &&
+          access.state.snapshot == snapshot,
+    );
   }
 
   @override
-  Future<Either<Failure, PaginatedResult<BalanceRow>>> fetch(BalanceQuery query) async {
+  Future<Either<Failure, PaginatedResult<BalanceRow>>> fetch(
+    BalanceQuery query,
+  ) async {
     final current = scope;
-    if (!current.allowsBranch(query.branchId)) return const Left(PermissionFailure());
+    if (!current.allowsBranch(query.branchId))
+      return const Left(PermissionFailure());
     final result = await repository.read(query, current);
-    if (!current.allowsBranch(query.branchId)) return const Left(PermissionFailure());
+    if (!current.allowsBranch(query.branchId))
+      return const Left(PermissionFailure());
     return result;
   }
 
   @override
   void applyQuery(BalanceQuery query) {
     final old = state.query;
-    if (query.tab != old.tab || query.branchId != old.branchId ||
+    if (query.tab != old.tab ||
+        query.branchId != old.branchId ||
         query.currencyId != old.currencyId) {
       selection.clear();
       // Do not display stale rows under a different tab or scope, even on failure.
@@ -44,10 +55,28 @@ class BalancesCubit extends PagedListCubit<BalanceRow, BalanceQuery, PagedMutati
   }
 
   Future<void> setQuery(BalanceQuery query) => applyQueryAndLoad(query);
-  Future<void> setTab(BalanceTab tab) => setQuery(state.query.copyWith(
-    tab: tab, page: 1,
-    clearBranch: tab == BalanceTab.accounts && state.query.branchId == -1,
-  ));
+  Future<void> setTab(BalanceTab tab) => setQuery(
+    state.query.copyWith(
+      tab: tab,
+      page: 1,
+      clearBranch: tab == BalanceTab.accounts && state.query.branchId == -1,
+    ),
+  );
+
+  Future<List<int?>> countRows(BalanceQuery query) => Future.wait([
+    for (final tab in BalanceTab.values)
+      if (tab != BalanceTab.accounts && query.branchId != null)
+        // The current branch view has no role column. Its client intersection
+        // supports paging, but cannot provide a server-issued summary count.
+        Future<int?>.value()
+      else
+        fetch(query.copyWith(tab: tab, page: 1, pageSize: 1)).then(
+          (result) => result.fold(
+            (_) => null,
+            (page) => page.totalIsExact ? page.totalCount : null,
+          ),
+        ),
+  ]);
 
   @override
   Future<Either<Failure, Unit>> deleteItem(BalanceRow item) async =>

@@ -23,8 +23,6 @@ The records below freeze existing violations from the integration baseline. Coun
 | `lib/app/features/costs/presentation/product_cost_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
 | `lib/app/features/costs/presentation/product_cost_list_config.dart` | summary-disabled | 1 | Pre-existing integration debt. Enable summary cards after wiring the authorized count source. |
 | `lib/app/features/costs/presentation/widgets/cost_record_cells.dart` | unbatched-list-money | 1 | Pre-existing integration debt. Render list money through the batch and saved snapshots as applicable. |
-| `lib/app/features/finance/balances/presentation/balances_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
-| `lib/app/features/finance/balances/presentation/balances_list_config.dart` | summary-disabled | 1 | Pre-existing integration debt. Enable summary cards after wiring the authorized count source. |
 | `lib/app/features/finance/cashboxes/presentation/cashbox_currencies_list_config.dart` | empty-sort | 1 | Pre-existing integration debt. Replace the empty handler with two real query sort keys. |
 | `lib/app/features/finance/cashboxes/presentation/cashbox_currencies_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
 | `lib/app/features/finance/cashboxes/presentation/cashbox_currencies_list_config.dart` | search-disabled | 1 | Pre-existing integration debt. Enable search after defining supported scoped search fields. |
