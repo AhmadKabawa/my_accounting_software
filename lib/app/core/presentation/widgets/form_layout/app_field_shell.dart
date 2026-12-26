@@ -20,8 +20,10 @@ class AppFieldShell extends StatelessWidget {
   final String? helperText;
   final String? errorText;
 
-  static double boxHeight(BuildContext context) =>
-      AppComponentSize.large.of(context, mode: ResponsiveMode.adaptiveOnly);
+  static double boxHeight(BuildContext context) => context.ui.size.height(
+    AppComponentSize.large,
+    mode: ResponsiveMode.adaptiveOnly,
+  );
 
   @override
   Widget build(BuildContext context) {
