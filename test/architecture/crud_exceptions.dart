@@ -29,39 +29,42 @@ const _debt = CrudExceptionType.temporaryDebt;
 
 const listExceptions = <CrudException>[
   CrudException(
+    'lib/app/features/inventory/adjustments/presentation/count_document_page.dart',
+    CrudExceptionType.compositeDocument,
+    'B7 routes own a single count snapshot and choose editor or detail; index uses CrudListScreen.',
+    addedOn: '2026-12-26',
+  ),
+  CrudException(
+    'lib/app/features/inventory/adjustments/presentation/count_editor_page.dart',
+    CrudExceptionType.compositeDocument,
+    'B7 grouped variant count, fixed scan and summary, single atomic document lifecycle.',
+    addedOn: '2026-12-26',
+  ),
+  CrudException(
     'lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart',
     _debt,
     'Existing flat alerts list owns fetch, pagination and retry; migrate to read-only engine.',
     plannedFix: 'Migrate pricing alerts to read-only CrudListScreen.',
   ),
   CrudException(
+    'lib/app/features/finance/payments/presentation/pages/payment_editor_screen.dart',
+    CrudExceptionType.compositeDocument,
+    'Single payment with lines and allocations; index uses CrudListScreen.',
+  ),
+  CrudException(
     'lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_details_screen.dart',
     CrudExceptionType.compositeDocument,
     'One composite purchase document; index is registered read-only list.',
-  ),
-  CrudException(
-    'lib/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart',
-    CrudExceptionType.compositeDocument,
-    'Posts an accrual or settles one selected document through scoped transaction commands.',
-    addedOn: '2026-12-25',
-  ),
-  CrudException(
-    'lib/app/features/finance/revaluation/presentation/revaluation_page.dart',
-    CrudExceptionType.compositeDocument,
-    'Reviews one fiscal-period draft and transitions its posting and reversal lifecycle.',
-    addedOn: '2026-12-25',
-  ),
-  CrudException(
-    'lib/app/features/finance/payroll/presentation/payroll_page.dart',
-    CrudExceptionType.compositeDocument,
-    'Combines the selected employee and month with accrual, payments and advance application.',
-    addedOn: '2026-12-25',
   ),
 ];
 
 // These are nested detail tables, not independent screens. Their exact
 // classification is checked against the screen registry and actual code.
 const embeddedListContexts = <String, String>{
+  'lib/app/features/finance/revaluation/presentation/revaluation_positions.dart':
+      'Positions belong to a single selected fiscal period and use the persisted snapshot.',
+  'lib/app/features/finance/payments/presentation/pages/payment_voucher_detail.dart':
+      'Displays the fixed allocations of one posted voucher. The parent document owns identity, scope and lifecycle.',
   'lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_overview_section_content.part.dart':
       'Pricing overview rows share parent product scope, selection and detail state; no independent paged route.',
   'lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_rules_management_body.part.dart':
@@ -169,6 +172,12 @@ const editorExceptions = <CrudException>[
     CrudExceptionType.workflowDialog,
     'The approved save-as dialog collects a name for the composed print job without editing a persisted entity.',
     addedOn: '2026-12-21',
+  ),
+  CrudException(
+    'lib/app/features/finance/payments/presentation/pages/receipt_payment_dialog.dart',
+    CrudExceptionType.workflowDialog,
+    'Collects payment instructions before invoice posting without persisting an independent entity.',
+    addedOn: '2026-12-26',
   ),
   CrudException(
     'lib/app/features/purchasing/invoices/presentation/matrix/purchase_draft_lines_dialog.dart',

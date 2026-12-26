@@ -1,3 +1,9 @@
+import 'package:accounting_software/app/features/inventory/adjustments/data/count_repository.dart';
+import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_list_page.dart';
+import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_document_page.dart';
+import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
+import 'package:accounting_software/app/features/inventory/presentation/inventory_page.dart';
+import 'package:accounting_software/app/features/inventory/data/inventory_repository.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/routing/exchange_rates_go_routes.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/routing/currencies_go_routes.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/routing/print_templates_routes.dart';
@@ -277,6 +283,62 @@ class AppRouter {
                 child: const ProfileScreen(),
               ),
             ),
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: InventoryRoutes.balances.path,
+                name: InventoryRoutes.balances.name,
+                builder: (_, _) => InventoryPage(
+                  repository: sl<InventoryRepository>(),
+                  flashMessages: sl<FlashMessages>(),
+                  access: accessCubit,
+                ),
+              ),
+              GoRoute(
+                path: InventoryRoutes.adjustments.path,
+                name: InventoryRoutes.adjustments.name,
+                builder: (_, _) => CountListPage(
+                  repository: sl<CountRepository>(),
+                  access: accessCubit,
+                  messages: sl<FlashMessages>(),
+                ),
+              ),
+              GoRoute(
+                path: InventoryRoutes.newAdjustment.path,
+                name: InventoryRoutes.newAdjustment.name,
+                builder: (_, state) => CountDocumentPage(
+                  repository: sl<CountRepository>(),
+                  access: accessCubit,
+                  messages: sl<FlashMessages>(),
+                  warehouse: int.tryParse(
+                    state.uri.queryParameters['warehouse'] ?? '',
+                  ),
+                ),
+              ),
+              GoRoute(
+                path: InventoryRoutes.adjustment.path,
+                name: InventoryRoutes.adjustment.name,
+                builder: (_, state) => CountDocumentPage(
+                  repository: sl<CountRepository>(),
+                  access: accessCubit,
+                  messages: sl<FlashMessages>(),
+                  id: int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
+                ),
+              ),
+              GoRoute(
+                path: InventoryRoutes.history.path,
+                name: InventoryRoutes.history.name,
+                builder: (_, state) => InventoryPage(
+                  repository: sl<InventoryRepository>(),
+                  flashMessages: sl<FlashMessages>(),
+                  access: accessCubit,
+                  variant:
+                      int.tryParse(state.pathParameters['variantId'] ?? '') ??
+                      -1,
+                ),
+              ),
+            ],
           ),
         ],
       ),

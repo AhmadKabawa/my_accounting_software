@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_query_stats.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -49,13 +53,40 @@ branchesListConfig(
   rowId: (row) => row.id,
   itemLabel: (row) => row.name,
   sort: orgSort<Branch, BranchesCubit>(),
+  statsBuilder: (slot) {
+    final q = slot.state.query;
+    return ListQueryStats<bool>(
+      requestKey: (slot.cubit, q.search),
+      selected: q.active,
+      refreshing: slot.state.isRefreshing,
+      items: const [
+        StatItem(
+          labelKey: OrgKeys.active,
+          value: null,
+          icon: AppIcons.check,
+          tone: AppBadgeTone.success,
+          filter: true,
+        ),
+        StatItem(
+          labelKey: OrgKeys.inactive,
+          value: null,
+          icon: AppIcons.close,
+          tone: AppBadgeTone.neutral,
+          filter: false,
+        ),
+      ],
+      loadCounts: () => slot.cubit.countByStatus(q),
+      onSelected: (active) => slot.cubit.setQuery(
+        q.copyWith(page: 1, active: active, clearActive: q.active == active),
+      ),
+    );
+  },
   filterControls: orgFilters<Branch, BranchesCubit>,
   activeFilters: orgActiveFilters<Branch, BranchesCubit>,
   onPageSizeChanged: (cubit, size) =>
       cubit.setQuery(cubit.state.query.copyWith(page: 1, pageSize: size)),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   capabilities: const CrudCapabilities(
-    showStats: false,
     showRowActions: false,
     duplicate: false,
     bulkSelection: false,

@@ -66,6 +66,25 @@ void main() {
     );
   });
 
+  testWidgets('a wide split action leaves the mobile count visible', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        home: const Scaffold(
+          body: SizedBox(
+            width: 328,
+            child: AppPageHeader(
+              titleKey: TemplateKeys.defaultError,
+              count: 100,
+              primaryAction: SizedBox(width: 320, child: Text('Action')),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('wide width keeps the action beside the heading', (tester) async {
     await tester.pumpWidget(
       buildTestApp(

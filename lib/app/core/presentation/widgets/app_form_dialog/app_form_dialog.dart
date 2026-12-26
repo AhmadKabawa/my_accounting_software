@@ -46,6 +46,10 @@ class AppFormDialog extends StatefulWidget {
     this.errorKey,
     this.embedded = false,
     this.useFormActionBar = false,
+    this.footerSummary,
+    this.secondaryLabelKey,
+    this.onSecondary,
+    this.secondaryEnabled = true,
   });
 
   final AppKey titleKey;
@@ -72,6 +76,10 @@ class AppFormDialog extends StatefulWidget {
 
   /// New generic editors use the shared action policy; legacy dialogs opt out.
   final bool useFormActionBar;
+  final Widget? footerSummary;
+  final AppKey? secondaryLabelKey;
+  final VoidCallback? onSecondary;
+  final bool secondaryEnabled;
 
   @override
   State<AppFormDialog> createState() => _AppFormDialogState();
@@ -208,6 +216,7 @@ Future<T?> showAppFormDialog<T>(
   BuildContext context,
   WidgetBuilder builder, {
   bool sheetOnTablet = false,
+  AppComponentSize dialogWidth = AppComponentSize.formDialogWidth,
 }) {
   final useSheet =
       context.ui.screen.isMobile ||
@@ -244,7 +253,7 @@ Future<T?> showAppFormDialog<T>(
         isSheet: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: AppComponentSize.formDialogWidth.of(dialogContext),
+            maxWidth: dialogWidth.of(dialogContext),
             maxHeight:
                 MediaQuery.sizeOf(dialogContext).height -
                 dialogContext.ui.spacing.lg * 2,
@@ -255,3 +264,13 @@ Future<T?> showAppFormDialog<T>(
     ),
   );
 }
+
+/// A wide operation dialog with the shared full-height phone sheet and guard.
+Future<T?> showTransactionDialog<T>(
+  BuildContext context,
+  WidgetBuilder builder,
+) => showAppFormDialog<T>(
+  context,
+  builder,
+  dialogWidth: AppComponentSize.transactionDialogWidth,
+);

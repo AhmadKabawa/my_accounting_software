@@ -30,6 +30,7 @@ bool _isFeatureRoutesFile(String target) {
   final featureDirectory = match.group(1)!.split('/').last;
   return match.group(2) == featureDirectory;
 }
+
 final _directive = RegExp(
   r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''',
   multiLine: true,
@@ -114,6 +115,19 @@ Map<String, String> _readCoreSources() => {
 };
 
 void main() {
+  test('payroll links employee administration through routing only', () {
+    final sources = _readFeatureSources();
+    final payroll =
+        sources['lib/app/features/finance/payroll/presentation/payroll_page.dart']!;
+    expect(payroll, contains('OrgRoutes.employees'));
+    final violations = crossFeatureViolations(sources);
+    expect(
+      violations.where(
+        (v) => v.contains('/employees/') || v.contains('/inventory/'),
+      ),
+      isEmpty,
+    );
+  });
   test('features import each other only through routes files', () {
     final sources = _readFeatureSources();
     expect(sources, isNotEmpty, reason: 'no feature source was found');
@@ -204,5 +218,4 @@ import 'package:accounting_software/app/features/finance/banks/presentation/rout
     });
     expect(found, isEmpty);
   });
-
 }

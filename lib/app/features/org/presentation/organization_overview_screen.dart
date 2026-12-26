@@ -12,14 +12,21 @@ import 'package:accounting_software/app/features/org/presentation/routing/org_ro
 import 'package:accounting_software/app/features/finance/currencies/presentation/routing/currencies_routes.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/routing/exchange_rates_routes.dart';
 
+import 'package:accounting_software/app/features/org/employees/domain/employee_access.dart';
+import 'package:accounting_software/app/features/org/employees/presentation/employee_keys.dart';
+
 class OrganizationOverviewScreen extends StatelessWidget {
   const OrganizationOverviewScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final canListBranches =
-        OrgAccess(context.watch<AccessCubit>()).canListBranches;
+    final canListBranches = OrgAccess(
+      context.watch<AccessCubit>(),
+    ).canListBranches;
 
+    final canReadEmployees = context.watch<AccessCubit>().can(
+      EmployeeAccess.read,
+    );
     return AppModuleOverviewTemplate(
       titleKey: NavKeys.organization,
       subtitle: const AppText(OrgKeys.overviewSubtitle),
@@ -27,16 +34,24 @@ class OrganizationOverviewScreen extends StatelessWidget {
       searchHintKey: OrgKeys.overviewSearchHint,
       noResultsKey: OrgKeys.overviewNoResults,
       sections: [
-        if (canListBranches)
+        if (canListBranches || canReadEmployees)
           AppModuleOverviewSection(
             titleKey: OrgKeys.overviewGroup,
             entries: [
-              AppModuleOverviewEntry(
-                icon: AppIcons.warehouses,
-                titleKey: OrgKeys.title,
-                descriptionKey: OrgKeys.branchesDescription,
-                onOpen: () => context.go(OrgRoutes.management.path),
-              ),
+              if (canListBranches)
+                AppModuleOverviewEntry(
+                  icon: AppIcons.warehouses,
+                  titleKey: OrgKeys.title,
+                  descriptionKey: OrgKeys.branchesDescription,
+                  onOpen: () => context.go(OrgRoutes.management.path),
+                ),
+              if (canReadEmployees)
+                AppModuleOverviewEntry(
+                  icon: AppIcons.person,
+                  titleKey: EmployeeKeys.title,
+                  descriptionKey: EmployeeKeys.description,
+                  onOpen: () => context.go(OrgRoutes.employees.path),
+                ),
             ],
           ),
         AppModuleOverviewSection(

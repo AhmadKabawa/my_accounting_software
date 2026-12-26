@@ -1,17 +1,34 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum PurchasingInvoiceKeys implements AppKey {
+  paymentVoucher(ar: 'سند دفع', en: 'Payment voucher'),
+  retryPayment(ar: 'إعادة محاولة الدفع', en: 'Retry payment'),
   printInvoice(ar: 'طباعة الفاتورة', en: 'Print invoice'),
   printRetry(ar: 'إعادة المحاولة', en: 'Retry'),
-  printCurrencyHint(ar: 'تغيير العملة لهذه الطباعة فقط؛ تبقى بنود الفاتورة بعملتها الأصلية.', en: 'Currency changes apply only to this print; invoice lines retain their original currency.'),
-  rateTimeUnknown(ar: 'وقت السعر التاريخي غير معروف', en: 'Historical rate time unavailable'),
+  printCurrencyHint(
+    ar: 'تغيير العملة لهذه الطباعة فقط؛ تبقى بنود الفاتورة بعملتها الأصلية.',
+    en: 'Currency changes apply only to this print; invoice lines retain their original currency.',
+  ),
+  rateTimeUnknown(
+    ar: 'وقت السعر التاريخي غير معروف',
+    en: 'Historical rate time unavailable',
+  ),
   title(ar: 'فواتير الشراء', en: 'Purchase invoices'),
   overviewGroup(ar: 'إدارة المشتريات', en: 'Purchasing'),
-  overviewSubtitle(ar: 'الوصول إلى فواتير الشراء ومتابعة دورة المستندات.', en: 'Access purchase invoices and follow the document workflow.'),
+  overviewSubtitle(
+    ar: 'الوصول إلى فواتير الشراء ومتابعة دورة المستندات.',
+    en: 'Access purchase invoices and follow the document workflow.',
+  ),
   overviewSearch(ar: 'بحث في المشتريات', en: 'Search purchasing'),
   overviewSearchHint(ar: 'ابحث عن قسم أو وظيفة', en: 'Search purchasing areas'),
-  overviewNoResults(ar: 'لا توجد أقسام مطابقة', en: 'No matching purchasing areas'),
-  invoicesDescription(ar: 'إنشاء ومراجعة فواتير الشراء ومتابعة حالاتها.', en: 'Create and review purchase invoices and track their status.'),
+  overviewNoResults(
+    ar: 'لا توجد أقسام مطابقة',
+    en: 'No matching purchasing areas',
+  ),
+  invoicesDescription(
+    ar: 'إنشاء ومراجعة فواتير الشراء ومتابعة حالاتها.',
+    en: 'Create and review purchase invoices and track their status.',
+  ),
   search(
     ar: 'ابحث بالمعرّف أو رقم فاتورة المورد',
     en: 'Search ID or supplier invoice number',

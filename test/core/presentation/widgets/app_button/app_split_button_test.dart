@@ -1,7 +1,8 @@
+import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_split_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
 import '../../../../helpers/localized_app.dart';
 import '../../../../helpers/test_key.dart';
@@ -24,6 +25,8 @@ void main() {
             entries: [
               AppMenuEntry(
                 label: const TestKey('Add price'),
+                description: const TestKey('Set a selling price'),
+                icon: AppIcons.payment,
                 onSelected: () => secondaryTapped++,
               ),
             ],
@@ -39,6 +42,13 @@ void main() {
 
     await tester.tap(find.byTooltip('More add actions'));
     await tester.pumpAndSettle();
+    expect(find.text('Set a selling price'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is AppIcon && widget.icon == AppIcons.payment,
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Add price'));
     await tester.pumpAndSettle();
     expect(secondaryTapped, 1);
@@ -131,4 +141,31 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('a split menu title accepts a localized dynamic value', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppSplitButton.raw(
+            'Primary',
+            onPressed: () {},
+            menuTooltipKey: const TestKey('More'),
+            entries: [
+              AppMenuEntry(
+                label: CatalogUiKeys.showingOf,
+                labelArgs: const {'shown': '2', 'total': '8'},
+                onSelected: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('Showing 2 of 8'), findsOneWidget);
+  });
 }

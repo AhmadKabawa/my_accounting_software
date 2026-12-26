@@ -6,7 +6,9 @@
 
 - [ ] Navigate using stable ID and existing routes; read scoped entity and distinguish access denied, missing ID, loading, not found and failure. Preserve summary while lazily fetching secondary sections only when useful.
 - [ ] Use DetailPageTemplate with AppPageSection cards, scoped summary, state/retry and permitted actions; use directional breadcrumb/back to the actual parent route.
-- [ ] Show entity identity/status if defined, then meaningful titled sections of properties, permitted actions and linked records. Show unknown values honestly.
+- [ ] Use `AppDetailHeader` for identity, a prominent formatted amount via AppBatchedMoneyText with the amountKpi text type when relevant, status and permitted actions. Show unknown values honestly.
+- [ ] Use AppDetailFields inside titled primary sections. A desktop pane needs two AppFieldWidth.medium widths plus spacing.md to show two columns. Phones show one column. Keep labels above values with spacing.xs, and align monetary table cells at the reading end using DataTableColumn.numeric.
+- [ ] Place each authorized attachment and real event history in sideSections. The aside follows the fields when the pane is narrow. Confirm that the amount and status are visible before secondary sections.
 - [ ] Open the owning entity's shared editor (see [editor contract](../editors.md)); guard unsaved changes where inline editing is justified. Separate read/manage permissions.
 - [ ] Check width cap, responsive field/value layout, RTL/LTR, states, and deep-link navigation.
 

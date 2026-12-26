@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_query_stats.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
@@ -35,13 +39,51 @@ get countriesListConfig => CrudListConfig(
   rowId: (country) => country.id,
   itemLabel: (country) => country.name,
   sort: CrudSortConfig<CountryListQuery, CountriesListCubit>(
-    options: const [],
-    current: (_) => const [],
-    tableKey: (_) => null,
-    tableAscending: (_) => true,
-    apply: (_, _) {},
-    applyTable: (_, _) {},
+    options: const [
+      FilterBarSortOption(key: 'name', label: CountriesKeys.countryName),
+      FilterBarSortOption(key: 'code', label: CountriesKeys.code),
+    ],
+    maxSorts: 1,
+    current: (q) => [FilterBarSort(q.sort.name, q.ascending)],
+    tableKey: (q) => q.sort.name,
+    tableAscending: (q) => q.ascending,
+    apply: (cubit, sorts) => cubit.setSort(
+      sorts.firstOrNull?.key,
+      sorts.firstOrNull?.ascending ?? true,
+    ),
+    applyTable: (cubit, sort) => cubit.setSort(sort.key, sort.ascending),
   ),
+  statsBuilder: (slot) {
+    final query = slot.state.query;
+    return ListQueryStats<CountryStatusFilter>(
+      requestKey: (
+        slot.cubit,
+        query.copyWith(status: CountryStatusFilter.all, page: 1, pageSize: 1),
+      ),
+      refreshing: slot.state.isRefreshing,
+      selected: query.status,
+      items: const [
+        StatItem(
+          labelKey: CountriesKeys.active,
+          value: null,
+          icon: AppIcons.check,
+          tone: AppBadgeTone.success,
+          filter: CountryStatusFilter.active,
+        ),
+        StatItem(
+          labelKey: CountriesKeys.inactive,
+          value: null,
+          icon: AppIcons.close,
+          tone: AppBadgeTone.neutral,
+          filter: CountryStatusFilter.inactive,
+        ),
+      ],
+      loadCounts: () => slot.cubit.countByStatus(query),
+      onSelected: (status) => slot.cubit.setStatus(
+        status == query.status ? CountryStatusFilter.all : status,
+      ),
+    );
+  },
   filterControls: (slot) => [
     SearchableDropdown<CountryStatusFilter>(
       options: const [CountryStatusFilter.active, CountryStatusFilter.inactive],

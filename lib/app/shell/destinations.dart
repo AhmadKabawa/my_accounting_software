@@ -1,3 +1,17 @@
+import 'package:accounting_software/app/features/inventory/adjustments/domain/stock_adjustment.dart';
+import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/domain/adjustment_access.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustment_keys.dart';
+import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_keys.dart';
+import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_page.dart';
+import 'package:accounting_software/app/features/finance/deferred_expenses/presentation/deferred_expense_keys.dart';
+import 'package:accounting_software/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart';
+import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_keys.dart';
+import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_page.dart';
+import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
+import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
+import 'package:accounting_software/app/features/inventory/presentation/inventory_keys.dart';
+import 'package:accounting_software/app/features/inventory/domain/inventory_models.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
@@ -32,6 +46,12 @@ import 'package:accounting_software/app/features/finance/exchange_rates/presenta
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
 import 'package:accounting_software/app/features/finance/balances/presentation/balance_keys.dart';
 import 'package:accounting_software/app/features/finance/balances/domain/balance_scope.dart';
+import 'package:accounting_software/app/features/finance/expenses/domain/expense_access.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_keys.dart';
+import 'package:accounting_software/app/features/finance/expenses/domain/expense_review.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_review_keys.dart';
+import 'package:accounting_software/app/features/org/employees/domain/employee_access.dart';
+import 'package:accounting_software/app/features/org/employees/presentation/employee_keys.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
@@ -312,6 +332,42 @@ final appDestinations = List<AppDestination>.unmodifiable([
         ),
         NavBarChild(
           group: FinanceKeys.groupAccounting,
+          label: PaymentVoucherKeys.title,
+          icon: AppIcons.payment,
+          path: '/finance/payments',
+        ),
+        NavBarChild(
+          group: FinanceKeys.groupAccounting,
+          label: ExpenseKeys.title,
+          icon: AppIcons.payment,
+          path: '/finance/expenses',
+        ),
+        NavBarChild(
+          group: FinanceKeys.groupAccounting,
+          label: ExpenseReviewKeys.title,
+          icon: AppIcons.checklist,
+          path: '/finance/expenses/review',
+        ),
+        NavBarChild(
+          group: FinanceKeys.groupAccounting,
+          label: PayrollKeys.title,
+          icon: AppIcons.payment,
+          path: FinanceRoutes.payroll.path,
+        ),
+        NavBarChild(
+          group: FinanceKeys.groupAccounting,
+          label: DeferredExpenseKeys.title,
+          icon: AppIcons.payment,
+          path: FinanceRoutes.deferredExpenses.path,
+        ),
+        NavBarChild(
+          group: FinanceKeys.groupAccounting,
+          label: RevaluationKeys.title,
+          icon: AppIcons.attributes,
+          path: FinanceRoutes.revaluation.path,
+        ),
+        NavBarChild(
+          group: FinanceKeys.groupAccounting,
           label: FinanceMasterKeys.title,
           icon: AppIcons.attributes,
           path: '/finance/categories-reasons',
@@ -322,13 +378,26 @@ final appDestinations = List<AppDestination>.unmodifiable([
           icon: AppIcons.payment,
           path: '/finance/balances',
         ),
+        NavBarChild(
+          group: FinanceKeys.groupBalances,
+          label: AdjustmentKeys.title,
+          icon: AppIcons.payment,
+          path: FinanceRoutes.balanceAdjustments.path,
+        ),
       ],
     ),
     branchIndex: 5,
     childPermissions: {
       '/finance/accounts': FinancePermissions.financialRead,
       '/finance/cashboxes': FinancePermissions.financialRead,
+      '/finance/payments': const Permission('finance.payments'),
       '/finance/balances': BalanceScope.readPermission,
+      FinanceRoutes.balanceAdjustments.path: AdjustmentAccess.read,
+      '/finance/expenses': ExpenseAccess.read,
+      '/finance/expenses/review': ExpenseReviewAccess.read,
+      FinanceRoutes.deferredExpenses.path: DeferredExpensePage.read,
+      FinanceRoutes.revaluation.path: RevaluationPage.read,
+      FinanceRoutes.payroll.path: PayrollPage.read,
     },
   ),
   AppDestination(
@@ -341,6 +410,12 @@ final appDestinations = List<AppDestination>.unmodifiable([
           label: OrgKeys.title,
           icon: AppIcons.warehouses,
           path: OrgRoutes.managementPath,
+        ),
+        NavBarChild(
+          group: OrgKeys.overviewGroup,
+          label: EmployeeKeys.title,
+          icon: AppIcons.person,
+          path: '/org/employees',
         ),
         NavBarChild(
           group: OrgKeys.currenciesGroup,
@@ -358,6 +433,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
     ),
     branchIndex: 6,
     childPermissions: {
+      OrgRoutes.employees.path: EmployeeAccess.read,
       OrgRoutes.managementPath: Permission(
         'org.manage|warehouse.central.access',
       ),
@@ -401,6 +477,32 @@ final appDestinations = List<AppDestination>.unmodifiable([
       label: NavKeys.person,
     ),
     branchIndex: 8,
+  ),
+  AppDestination(
+    item: NavBarItem.icons(
+      icon: AppIcons.warehouses,
+      label: NavKeys.inventory,
+      children: [
+        NavBarChild(
+          group: NavKeys.inventory,
+          label: InventoryKeys.title,
+          icon: AppIcons.warehouses,
+          path: '/inventory/balances',
+        ),
+        NavBarChild(
+          group: NavKeys.inventory,
+          label: CountKeys.title,
+          icon: AppIcons.checklist,
+          path: '/inventory/adjustments',
+        ),
+      ],
+    ),
+    branchIndex: 9,
+    permission: CountScope.read,
+    childPermissions: {
+      '/inventory/balances': InventoryScope.read,
+      '/inventory/adjustments': CountScope.read,
+    },
   ),
 ]);
 

@@ -6,7 +6,6 @@ import 'package:accounting_software/app/core/foundation/money/money_rounding.dar
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 
 /// Reuses each column's value and label in the phone layout.
@@ -65,5 +64,5 @@ Widget costAmount(
   );
   return useDisplayPreferences
       ? AppBatchedMoneyText(money: money, currency: display)
-      : AppMoneyText(money: money.rounded(rounding), currency: display);
+      : AppBatchedMoneyText.resolved(money: money, currency: display);
 }

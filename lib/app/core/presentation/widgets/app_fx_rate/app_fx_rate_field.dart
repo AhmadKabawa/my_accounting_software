@@ -5,7 +5,6 @@ import '../../../foundation/money/fx_rate.dart';
 import '../../../localization/keys/money_keys.dart';
 import '../../../localization/translations/app_key.dart';
 import '../../design_system/responsive/extension/ui_extension.dart';
-import '../../design_system/responsive/engine/app_enums.dart';
 import '../app_button/app_button.dart';
 import '../app_chip_select/app_chip_select.dart';
 import '../app_text/app_text.dart';
@@ -115,48 +114,37 @@ class _AppFxRateFieldState extends State<AppFxRateField> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.ui.spacing.xs,
       children: [
+        AppTextField(
+          controller: _rate,
+          focusNode: _focus,
+          labelKey: MoneyKeys.rateValue,
+          enabled: widget.enabled && !widget.loading,
+          readOnly: !_editable,
+          textDirection: TextDirection.ltr,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: const [FxRateInputFormatter()],
+          onTap: _selectAll,
+          onChanged: (text) {
+            final value = FxRateInputFormatter.ungroup(text);
+            widget.onChanged(
+              options?.typed(value, side) ??
+                  FxRateSelection(FxRateSide.manual, value),
+            );
+          },
+        ),
         Wrap(
           spacing: context.ui.spacing.sm,
-          runSpacing: context.ui.spacing.sm,
+          runSpacing: context.ui.spacing.xs,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: AppText.raw(
-                    MoneyKeys.rateEquation.tr(
-                      context: context,
-                      namedArgs: {'base': widget.baseLabel},
-                    ),
-                  ),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: AppText.raw(
+                MoneyKeys.rateEquation.tr(
+                  context: context,
+                  namedArgs: {'base': widget.baseLabel},
                 ),
-                SizedBox(width: context.ui.spacing.sm),
-                SizedBox(
-                  width: AppFieldWidth.small.of(context),
-                  child: AppTextField(
-                    controller: _rate,
-                    focusNode: _focus,
-                    labelKey: MoneyKeys.rateValue,
-                    enabled: widget.enabled && !widget.loading,
-                    readOnly: !_editable,
-                    textDirection: TextDirection.ltr,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    inputFormatters: const [FxRateInputFormatter()],
-                    onTap: _selectAll,
-                    onChanged: (text) {
-                      final value = FxRateInputFormatter.ungroup(text);
-                      widget.onChanged(
-                        options?.typed(value, side) ??
-                            FxRateSelection(FxRateSide.manual, value),
-                      );
-                    },
-                  ),
-                ),
-              ],
+              ),
             ),
             if (options != null)
               Semantics(
@@ -172,8 +160,9 @@ class _AppFxRateFieldState extends State<AppFxRateField> {
                         label: MoneyKeys.rateWithSide.tr(
                           context: context,
                           namedArgs: {
-                            'side': fxRateSideLabel(entry.key)
-                                .tr(context: context),
+                            'side': fxRateSideLabel(
+                              entry.key,
+                            ).tr(context: context),
                             'rate': FxRateInputFormatter.group(
                               formatFxRate(entry.value),
                             ),

@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
 import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
@@ -19,10 +20,19 @@ void main() {
       containsAll([
         CatalogRoutes.hub.path,
         FinanceRoutes.overview.path,
+        FinanceRoutes.payments.path,
+        FinanceRoutes.newPayment.path,
+        FinanceRoutes.paymentDetail.path,
+        FinanceRoutes.expenses.path,
+        FinanceRoutes.expenseDetail.path,
+        FinanceRoutes.expenseReview.path,
         PricingRoutes.overview.path,
         PartiesRoutes.overview.path,
         PurchaseInvoicesRoutes.overview.path,
         OrgRoutes.overview.path,
+        OrgRoutes.employees.path,
+        InventoryRoutes.balances.path,
+        InventoryRoutes.history.path,
         SystemSettingsRoutes.overview.path,
       ]),
     );

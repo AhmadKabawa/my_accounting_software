@@ -13,13 +13,14 @@
 7. Is the purpose aggregation, analysis or metrics? → **Report/dashboard**.
 8. Is this a module-root landing page whose only purpose is navigating to existing child routes? → **Module overview**.
 9. Does completion require ordered dependent steps with progress and validation? → **Wizard**.
+10. Is it a short scoped operation with a single form and fixed submit footer? → **Transaction dialog** (classify separately from its parent).
 
 If two types fit, classify the route by its purpose and its embedded sections separately. Add a distinct Core template only when the route purpose is genuinely different and the existing Core foundation has a documented gap; do not duplicate an existing template.
 
 | Type / recipe | Existing Core foundation | Required sections | Optional: add only if useful | Prohibited |
 |---|---|---|---|---|
-| [CRUD list](new_crud_feature_recipe.md) | CrudListScreen + CrudListConfig + CrudDataSection | Header, results, state, access, query contract | Stats, views, bulk, duplicate, filters, detail links per Brief | AppDataView-only or feature-owned list engine |
-| [Read-only list](recipes/read_only_list.md) | Same engine with CrudCapabilities | Header, data, states, access | Date/actor filters, export, navigation | Mutation/duplicate of audit events |
+| [CRUD list](new_crud_feature_recipe.md) | CrudListScreen + CrudListConfig + CrudDataSection | Header, summary, search, ordering, results, state, access, query contract | Views, bulk, duplicate, filters, detail links per Brief | AppDataView-only or feature-owned list engine |
+| [Read-only list](recipes/read_only_list.md) | Same engine with CrudCapabilities | Header, summary, search, ordering, data, states, access | Date/actor filters, export, navigation | Mutation/duplicate of audit events |
 | [Entity detail](recipes/detail.md) | DetailPageTemplate + AppPageSection; AppDetailsPanel when inline | Identity, scoped load, sections, allowed actions | Tabs, related counts, linked records | Fake data; repeated CRUD editor lifecycle |
 | [Composite document](recipes/composite_document.md) | AppPageBody + AppPageHeader, AppCard, AppDataTable | Header, status, lines, totals (when financial), guarded operations | AllocationTable, summary/status components if contract fits, print | Generic CRUD mutations on posted records |
 | [Hierarchy](recipes/hierarchy.md) | Existing AppPageBody/FormPageTemplate + AppCard, AppRowActions | Parent/child context, scoped child load, states | Expand/search, deep links, counts | Treating unauthorized children as empty; flat CRUD workaround |
@@ -27,10 +28,11 @@ If two types fit, classify the route by its purpose and its embedded sections se
 | [Report/dashboard](recipes/report_dashboard.md) | DashboardTemplate for metrics; AppPageBody for reports | Scope, metric definitions, states, permission | Period/filter, totals, drill-down/export | Invented calculations/charts/data |
 | Module overview | AppModuleOverviewTemplate + AppModuleOverviewCard | Real child routes, localized group/title/description, access visibility | Search, collapsible Sidebar groups, route cards | Fake KPIs, CRUD actions, duplicated navigation trees |
 | [Wizard](recipes/wizard.md) | WizardScaffold + AppStepper, form fields/UnsavedChangesGuard | Step state, validation, back/next, finish/guard | Optional steps, summary, resume if supported | Multiple side-effecting submits; bypass validation |
+| [Transaction dialog](recipes/transaction_dialog.md) | showTransactionDialog + EntityEditor | Single scroll, guarded close, fixed summary and actions | Secondary submit if supported | Independent editor lifecycle |
 
 ## Exception policy — do not bypass
 
-- A traditional list must use CrudListScreen even if it has no add, edit, bulk or status. Disable unsupported capabilities and pass typed query/data adapters. Do not instantiate ListPageTemplate independently in a CRUD page.
+- A traditional list must use CrudListScreen even if it has no add, edit, bulk or status. Pass typed query/data adapters under the [mandatory screen standard](screen_standard.md). Do not instantiate ListPageTemplate independently in a CRUD page.
 - AppDataView renders records, pagination and views; alone it does not compose the standard header/toolbar/permissions, state projection, mutation/selection lifecycle, stats refresh or stored view mode. The absence of a test failure is not permission to bypass the engine.
 - Only a genuinely hierarchical or composite-document section whose layout cannot fit the engine may use AppDataView or a lower-level frame directly. A read-only flat history is not an exception. Prefer the engine for its flat sublists.
 - In the Brief record: route/file, classification, reason the engine cannot fit, Core APIs reused, equivalent states/permissions/query/responsive behavior, reviewer and follow-up issue/gap if shared. Do not add an exception silently.

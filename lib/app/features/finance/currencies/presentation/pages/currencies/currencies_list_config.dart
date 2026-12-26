@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_query_stats.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
@@ -56,6 +58,34 @@ get currenciesListConfig => CrudListConfig(
     apply: (c, s) => _applySorts(c, s),
     applyTable: (c, s) => c.setSort(_field(s.key), s.ascending),
   ),
+  statsBuilder: (slot) {
+    final q = slot.state.query;
+    return ListQueryStats<CurrencyStatusFilter>(
+      requestKey: (slot.cubit, q.search, q.countryId),
+      selected: q.status,
+      refreshing: slot.state.isRefreshing,
+      items: const [
+        StatItem(
+          labelKey: CurrenciesKeys.active,
+          value: null,
+          icon: AppIcons.check,
+          tone: AppBadgeTone.success,
+          filter: CurrencyStatusFilter.active,
+        ),
+        StatItem(
+          labelKey: CurrenciesKeys.inactive,
+          value: null,
+          icon: AppIcons.close,
+          tone: AppBadgeTone.neutral,
+          filter: CurrencyStatusFilter.inactive,
+        ),
+      ],
+      loadCounts: () => slot.cubit.counts(q),
+      onSelected: (value) => slot.cubit.setStatus(
+        q.status == value ? CurrencyStatusFilter.all : value,
+      ),
+    );
+  },
   filterControls: (slot) => CurrenciesFilterBar.controls(
     slot.context,
     slot.state.query,

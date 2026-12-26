@@ -109,6 +109,7 @@ void main() {
         ),
       );
 
+      expect(find.text(PurchasingInvoiceKeys.retryPayment.en), findsNothing);
       final equivalent = find.textContaining(RegExp(r'≈.*20.*SYP'));
       await pump(AppMoneyDisplayMode.primaryOnly);
       expect(equivalent, findsNothing);

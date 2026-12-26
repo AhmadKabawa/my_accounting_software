@@ -2,9 +2,9 @@
 
 Read [DESIGN_SYSTEM](../architecture/DESIGN_SYSTEM.md) and the actual [responsive engine](../../lib/app/core/presentation/design_system/responsive/engine/) before choosing layout. Do not create a local spacing or size system. All values below are token baselines (mobile/tablet/desktop), not literal values to paste into Features; resolve through context.ui or token.of(context), which may scale.
 
-## AppTextField helper text
+## Standard field shell
 
-Use `AppTextField.helperKey` for concise, localized explanations that clarify a non-obvious field or its effect. Core renders it below the input using the shared body-small style and limits it to two lines. Prefer a helper over a placeholder when the explanation must remain visible after typing; keep field-specific meaning in the owning feature. Do not add helper text to self-explanatory fields or repeat section-level instructions.
+Text, date, picker, dropdown, money and rate controls share an external label and the standard single-line box height. Multiline and compact controls retain their specific sizing. Use `isRequired` for the label mark where the field supports required input. Use `AppTextField.helperKey` for concise, localized explanations that clarify a non-obvious field or its effect. Core renders it below the input using the shared body-small style and limits it to two lines. Prefer a helper over a placeholder when the explanation must remain visible after typing; keep field-specific meaning in the owning feature. Do not add helper text to self-explanatory fields or repeat section-level instructions.
 
 ## Spacing: never glue unrelated UI together
 
@@ -34,6 +34,7 @@ Source: [app_spacing.dart](../../lib/app/core/presentation/design_system/respons
 |---|---|
 | CRUD / flat history | CrudListScreen → ListPageTemplate → AppPageBody, actual 720/1200 caps (phone fills padded content). |
 | Documents / hierarchy / report | AppPageBody same caps, reduce narrow child form groups; no second scroll around it. Detail panel has AppComponentSize.detailsPanelWidth (360 all). |
+| Short transaction dialog | showTransactionDialog uses the large width token, a full-height phone sheet, one scrolling body, and a fixed summary and actions footer. |
 | Dialog form | showAppFormDialog uses AppComponentSize.formDialogWidth (480/600/720; phone sheet uses available width). |
 | Single-column full-page form / wizard | AppComponentSize.formContentWidth (720) — exact cap applied by FormPageTemplate (including header, state and fixed footer). |
 | Settings page | AppComponentSize.settingsContentWidth (840) — exact cap applied by SettingsPageTemplate. |
@@ -42,7 +43,7 @@ Source: [app_spacing.dart](../../lib/app/core/presentation/design_system/respons
 
 - Center horizontally with AlignmentDirectional.topCenter + constrained content, use AppPageBody for shell pages that fit its single scroll. Do not place vertical Expanded/Flexible or unconstrained scrollable directly inside its unbounded-height child. Do not nest AppPageBody twice.
 - FormPageTemplate uses the AppPageBody horizontal gutter and a centered 720 cap while preserving its bounded scroll body and fixed footer. AppPageHeader supplies vertical header padding; do not stack another page gutter. Pass ScrollView directly when needed (no nested scroll).
-- List content scrolls as a whole; header/toolbar/stats/data in engine. Preserve fixed footer for dialog forms, avoid nested scroll for tables. Use actual width to switch views, not device class alone.
+- List content scrolls as a whole; header/stats/toolbar/data in engine. Preserve fixed footer for dialog forms, avoid nested scroll for tables. Use actual width to switch views, not device class alone.
 
 ## Fit field width to content (semantic width API)
 

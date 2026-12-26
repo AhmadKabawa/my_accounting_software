@@ -18,46 +18,65 @@ void main() {
     home: Scaffold(body: child),
   );
 
-  testWidgets('StatusStepper delegates completed-step navigation', (tester) async {
+  testWidgets('StatusStepper delegates completed-step navigation', (
+    tester,
+  ) async {
     final tapped = <int>[];
-    await tester.pumpWidget(host(StatusStepper(
-      steps: const [
-        StatusStep(label: CommonKeys.cancel),
-        StatusStep(label: CommonKeys.confirm),
-      ],
-      currentIndex: 1,
-      onCompletedStepTap: tapped.add,
-    )));
+    await tester.pumpWidget(
+      host(
+        StatusStepper(
+          steps: const [
+            StatusStep(label: CommonKeys.cancel),
+            StatusStep(label: CommonKeys.confirm),
+          ],
+          currentIndex: 1,
+          onCompletedStepTap: tapped.add,
+        ),
+      ),
+    );
     expect(find.byType(AppStepper), findsOneWidget);
     await tester.tap(find.byType(InkWell).first);
     expect(tapped, [0]);
   });
 
   testWidgets('StickySummaryBar highlights a mismatch', (tester) async {
-    await tester.pumpWidget(host(StickySummaryBar(
-      items: [
-        StickySummaryItem(label: CommonKeys.cancel, value: const Text('10')),
-      ],
-      hasMismatch: true,
-      mismatchLabel: CommonKeys.confirm,
-    )));
+    await tester.pumpWidget(
+      host(
+        StickySummaryBar(
+          items: [
+            StickySummaryItem(
+              label: CommonKeys.cancel,
+              value: const Text('10'),
+            ),
+          ],
+          hasMismatch: true,
+          mismatchLabel: CommonKeys.confirm,
+        ),
+      ),
+    );
     expect(find.text('10'), findsOneWidget);
     expect(find.text('Confirm'), findsOneWidget);
   });
 
   testWidgets('BalanceStrip shows before and after values', (tester) async {
-    await tester.pumpWidget(host(BalanceStrip(
-      beforeLabel: CommonKeys.cancel,
-      beforeValue: const Text('10'),
-      afterLabel: CommonKeys.confirm,
-      afterValue: const Text('15'),
-      change: BalanceChange.increase,
-    )));
+    await tester.pumpWidget(
+      host(
+        BalanceStrip(
+          beforeLabel: CommonKeys.cancel,
+          beforeValue: const Text('10'),
+          afterLabel: CommonKeys.confirm,
+          afterValue: const Text('15'),
+          change: BalanceChange.increase,
+        ),
+      ),
+    );
     expect(find.text('10'), findsOneWidget);
     expect(find.text('15'), findsOneWidget);
   });
 
-  testWidgets('AllocationTable sorts oldest-first without mutating input', (tester) async {
+  testWidgets('AllocationTable sorts oldest-first without mutating input', (
+    tester,
+  ) async {
     final rows = [
       AllocationTableRow(
         id: 'new',
@@ -74,13 +93,20 @@ void main() {
         allocationEditor: const Text('0'),
       ),
     ];
-    await tester.pumpWidget(host(AllocationTable(
-      rows: rows,
-      sourceHeader: CommonKeys.cancel,
-      dateHeader: CommonKeys.confirm,
-      remainingHeader: CommonKeys.cancel,
-      allocationHeader: CommonKeys.confirm,
-    )));
+    await tester.pumpWidget(
+      host(
+        AllocationTable(
+          rows: rows,
+          sourceHeader: CommonKeys.cancel,
+          dateHeader: CommonKeys.confirm,
+          remainingHeader: CommonKeys.cancel,
+          allocationHeader: CommonKeys.confirm,
+        ),
+      ),
+    );
+    final table = tester.widget<AllocationTable>(find.byType(AllocationTable));
+    await tester.pumpWidget(host(SizedBox(width: 360, child: table)));
+    expect(find.byType(DataTable), findsNothing);
     final oldY = tester.getTopLeft(find.text('2026-01-01')).dy;
     final newY = tester.getTopLeft(find.text('2026-02-01')).dy;
     expect(oldY, lessThan(newY));

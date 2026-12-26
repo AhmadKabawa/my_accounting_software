@@ -47,6 +47,9 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/costs/presentation/costs_history_screen.dart | read-only | Shared CRUD engine with target and date filters |
 | lib/app/features/costs/presentation/costs_screen.dart | crud | Shared CRUD engine with variant and model cost adjustments |
 | lib/app/features/finance/balances/presentation/balances_page.dart | read-only | `/finance/balances`; A6 scoped balances, in-place tabs; [Brief](../briefs/finance-balances-a6.md) |
+| lib/app/features/finance/statements/presentation/statement_page.dart | read-only | `/finance/statements/:partyId`; ledger and advance dialog; [Brief](../briefs/finance-statements-a7.md) |
+| lib/app/features/finance/balance_adjustments/presentation/adjustments_page.dart | crud | `/finance/balance-adjustments`; draft/post dialog over list or statement; [Brief](../briefs/finance-adjustments-a8.md) |
+| lib/app/features/finance/balance_adjustments/presentation/adjustment_detail_page.dart | detail | `/finance/balance-adjustments/:id`; original and reversal links; [Brief](../briefs/finance-adjustments-a8.md) |
 | lib/app/features/finance/banks/presentation/pages/banks_page.dart | crud | `/finance/banks`; server-count status cards, permission-aware actions and nested accounts; [Brief](../briefs/finance-banks.md) |
 | lib/app/features/finance/cashboxes/presentation/pages/cashboxes_page.dart | crud | `/finance/cashboxes`; Cashboxes; [Brief](../briefs/finance-cashboxes.md) |
 | lib/app/features/finance/banks/presentation/pages/bank_accounts_page.dart | crud | `/finance/banks/:id/accounts`; parent-scoped accounts, currency picker and local finance › banks › bank breadcrumb; [Brief](../briefs/finance-bank-accounts.md) |
@@ -54,14 +57,26 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/finance/categories_reasons/presentation/finance_master.dart | crud | `/finance/categories-reasons?kind=payment_reason`; query-driven categories/reasons with server-count cards and per-kind columns; [Brief](../briefs/finance-categories-reasons.md) |
 | lib/app/features/finance/currencies/presentation/pages/currencies/currencies_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/finance/exchange_rates/presentation/pages/exchange_rates/exchange_rates_screen.dart | crud | Conventional registered engine list |
-| lib/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart | document | `/finance/deferred-expenses`; scoped posting and cash settlement with the Core document picker |
-| lib/app/features/finance/revaluation/presentation/revaluation_page.dart | document | `/finance/fx-revaluation`; fiscal-period draft, posting and opening-day reversal |
-| lib/app/features/finance/payroll/presentation/payroll_page.dart | document | `/finance/payroll`; employee salary terms, monthly accrual, payments and advance application |
+| lib/app/features/finance/expenses/presentation/expenses_page.dart | crud | `/finance/expenses`; scoped draft, post and receipt flow |
+| lib/app/features/finance/expenses/presentation/expense_review_page.dart | read-only | `/finance/expenses/review`; cashier expense review RPC and scoped mark action |
+| lib/app/features/finance/expenses/presentation/expense_detail_page.dart | detail | `/finance/expenses/:id`; scoped amount, receipt and reversal |
+| lib/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart | crud | Existing accrual index with scoped creation and settlement dialogs. [Brief](../briefs/finance-accrual-revaluation-lists.md) |
+| lib/app/features/finance/revaluation/presentation/revaluation_page.dart | read-only | Fiscal period index and linked lifecycle detail. [Brief](../briefs/finance-accrual-revaluation-lists.md) |
+| lib/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart | read-only | CrudListScreen with split create and detail routes |
+| lib/app/features/finance/payments/presentation/pages/payment_editor_screen.dart | document | Direct voucher routes open the shared transaction dialog for drafts and the detail template for posted documents |
+| lib/app/features/finance/payments/presentation/pages/payment_voucher_detail.dart | embedded | Posted voucher fields and its fixed allocations table under the voucher route |
+| lib/app/features/finance/payroll/presentation/payroll_page.dart | crud | `/finance/payroll`; monthly payroll list and linked employee detail with scoped operations. [Brief](../briefs/finance-payroll-month.md) |
 | lib/app/features/finance/shared/presentation/finance_access_page.dart | utility | Shared finance pending, denied and lookup error states |
 | lib/app/features/finance/financial_accounts/presentation/pages/financial_accounts_page.dart | crud | `/finance/accounts`; Financial accounts; [Brief](../briefs/finance-accounts.md) |
 | lib/app/features/home/presentation/pages/home_screen.dart | report | Dashboard only; navigation in shell, not CRUD |
 | lib/app/features/on_boarding/presentation/pages/on_boarding_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/on_boarding/presentation/pages/widgets/on_boarding_page.dart | utility | Non-CRUD access/authentication/navigation workflow |
+| lib/app/features/inventory/adjustments/presentation/count_list_page.dart | crud | `/inventory/adjustments`; [B7 brief](../briefs/inventory-adjustments-b7.md) |
+| lib/app/features/inventory/adjustments/presentation/count_document_page.dart | document | `/inventory/adjustments/new` and `/:id`; access and document lifecycle |
+| lib/app/features/inventory/adjustments/presentation/count_editor_page.dart | document | B7 composite editor of one stock count; shared controls and atomic snapshot |
+| lib/app/features/inventory/adjustments/presentation/count_detail_page.dart | detail | B7 posted/restricted document detail with related movements |
+| lib/app/features/inventory/presentation/inventory_page.dart | read-only | `/inventory/balances` and `/inventory/variants/:variantId`; warehouse-scoped stock views and movements |
+| lib/app/features/org/employees/presentation/employees_page.dart | crud | `/org/employees`; employee role and party editor, deactivate only |
 | lib/app/features/org/presentation/org_screen.dart | crud | Branch index and setup offer in [ORG redesign](../design/specs/V2_ORG_REDESIGN.md) |
 | lib/app/features/org/presentation/pages/branch_details_page.dart | detail | Scoped branch identity, actions and warehouse navigation in [ORG redesign](../design/specs/V2_ORG_REDESIGN.md) |
 | lib/app/features/org/presentation/pages/branch_warehouses_page.dart | crud | Branch-scoped warehouse list in [ORG redesign](../design/specs/V2_ORG_REDESIGN.md) |
@@ -87,3 +102,4 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/purchasing/invoices/presentation/purchasing_overview_screen.dart | module-overview | `/purchasing`; purchase-invoice navigation; [Brief](../briefs/module-overview.md) |
 | lib/app/features/org/presentation/organization_overview_screen.dart | module-overview | `/organization`; permission-aware branch/currency navigation; [Brief](../briefs/module-overview.md) |
 | lib/app/features/system_settings/presentation/administration_overview_screen.dart | module-overview | `/settings`; system and permission-aware printing navigation; [Brief](../briefs/module-overview.md) |
+| lib/app/features/finance/revaluation/presentation/revaluation_positions.dart | embedded | Account and party positions within a single period detail. |

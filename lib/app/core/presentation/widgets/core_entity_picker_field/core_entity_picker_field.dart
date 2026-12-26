@@ -10,6 +10,7 @@ export 'entity_picker_source.dart';
 export 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart'
     show
         AppEntityOption,
+        AppEntityOptionContentBuilder,
         AppEntitySelectionMode,
         AppEntityQuickAdd,
         AppEntityFilter,
@@ -20,7 +21,8 @@ export 'package:accounting_software/app/core/presentation/widgets/app_entity_pic
 
 /// Core façade for features that consume the shared entity picker without
 /// depending on the catalog feature's template boundary.
-class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware {
+class CoreEntityPickerField<T> extends StatelessWidget
+    implements FormWidthAware {
   const CoreEntityPickerField({
     super.key,
     required this.options,
@@ -40,6 +42,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
     this.maxSelected,
     this.filters,
     this.sorts,
+    this.initialLocalSortId,
     this.quickAdd,
     this.canQuickAdd = true,
     this.isLoading = false,
@@ -51,6 +54,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
     this.onQueryChanged,
     this.unknownItemLabel,
     this.inactiveItemLabelKey,
+    this.optionContentBuilder,
     this.fieldWidth,
     this.singleLine = false,
   });
@@ -74,6 +78,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
     bool clearable = true,
     bool showSelectAll = false,
     int? maxSelected,
+    AppEntityOptionContentBuilder<T>? optionContentBuilder,
     AppFieldWidth? fieldWidth,
     bool singleLine = false,
   }) => CoreEntityPickerField<T>(
@@ -95,6 +100,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
     maxSelected: maxSelected,
     filters: source.canRead ? source.resolvedFilters : null,
     sorts: source.canRead ? source.sorts : null,
+    initialLocalSortId: source.canRead ? source.initialLocalSortId : null,
     quickAdd: source.canRead ? source.quickAdd : null,
     canQuickAdd: source.canRead && source.canQuickAdd,
     isLoading: source.canRead && source.isLoading,
@@ -106,6 +112,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
     onQueryChanged: source.canRead ? source.onQueryChanged : null,
     unknownItemLabel: source.unknownItemLabel,
     inactiveItemLabelKey: source.inactiveItemLabelKey,
+    optionContentBuilder: source.canRead ? optionContentBuilder : null,
     fieldWidth: fieldWidth,
     singleLine: singleLine,
   );
@@ -127,6 +134,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
   final bool showSelectAll;
   final List<AppEntityFilter<T>>? filters;
   final List<AppEntitySort<T>>? sorts;
+  final String? initialLocalSortId;
   final AppEntityQuickAdd<T>? quickAdd;
   final bool canQuickAdd;
   final bool isLoading;
@@ -139,6 +147,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
   final String? unknownItemLabel;
   final AppKey? inactiveItemLabelKey;
   final bool singleLine;
+  final AppEntityOptionContentBuilder<T>? optionContentBuilder;
 
   @override
   final AppFieldWidth? fieldWidth;
@@ -149,6 +158,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
     options: options,
     filters: filters,
     sorts: sorts,
+    initialLocalSortId: initialLocalSortId,
     quickAdd: quickAdd,
     canQuickAdd: canQuickAdd,
     isLoading: isLoading,
@@ -167,6 +177,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
     final source = _sourceSnapshot;
     final field = AppEntityPicker<T>(
       options: source.options,
+      optionContentBuilder: optionContentBuilder,
       onChanged: onChanged,
       selectionMode: selectionMode,
       selected: selected,
@@ -183,6 +194,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
       showSelectAll: showSelectAll,
       filters: source.resolvedFilters,
       sorts: source.sorts,
+      initialLocalSortId: source.initialLocalSortId,
       quickAdd: source.quickAdd,
       canQuickAdd: source.canQuickAdd,
       isLoading: source.isLoading,

@@ -16,6 +16,7 @@ class FormActionBar extends StatelessWidget {
     this.saveLabelKey = CommonKeys.save,
     this.cancelIcon,
     this.saveEnabled = true,
+    this.cancelEnabled = true,
     this.saving = false,
   });
 
@@ -25,6 +26,7 @@ class FormActionBar extends StatelessWidget {
   final AppKey saveLabelKey;
   final AppIconData? cancelIcon;
   final bool saveEnabled;
+  final bool cancelEnabled;
   final bool saving;
 
   @override
@@ -36,7 +38,7 @@ class FormActionBar extends StatelessWidget {
             variant: AppButtonVariant.outlined,
             icon: cancelIcon,
             minWidth: AppComponentSize.formActionMinWidth,
-            onPressed: saving ? null : onCancel,
+            onPressed: saving || !cancelEnabled ? null : onCancel,
           );
     final save = onSave == null
         ? null

@@ -1,6 +1,16 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum DeferredExpenseKeys implements AppKey {
+  newAccrual(ar: 'استحقاق جديد', en: 'New accrual'),
+  search(
+    ar: 'ابحث بالرقم أو التصنيف أو الملاحظة',
+    en: 'Search ID, category or notes',
+  ),
+  document(ar: 'رقم المستند', en: 'Document ID'),
+  status(ar: 'الحالة', en: 'Status'),
+  outstanding(ar: 'غير مسدّد', en: 'Outstanding'),
+  settled(ar: 'مسدّد', en: 'Settled'),
+
   title(ar: 'المصاريف المستحقة', en: 'Accrued expenses'),
   description(
     ar: 'ترحيل المصاريف الآجلة وتسديدها من الصناديق',

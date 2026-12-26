@@ -1,4 +1,6 @@
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
+import '../domain/revaluation_query.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/finance/revaluation/domain/revaluation.dart';
@@ -21,6 +23,23 @@ class RevaluationRemote {
     data: {'p_branch': branch, 'p_period': period},
     fromJson: RevaluationData.fromJson,
   );
+
+  Future<ApiResult<RevaluationData>> page(
+    int branch,
+    RevaluationQuery query,
+  ) async {
+    final result = await api.post(
+      const AppEndpoint('/rest/v1/rpc/get_fx_revaluation_page'),
+      data: {'p_branch': branch, ...query.parameters},
+      fromJson: RevaluationData.fromJson,
+    );
+    if (result case ApiFailure<RevaluationData>(
+      exception: final ApiException error,
+    ) when error.statusCode == 404) {
+      return read(branch, null);
+    }
+    return result;
+  }
 
   Future<ApiResult<int>> run(
     RevaluationAction action,

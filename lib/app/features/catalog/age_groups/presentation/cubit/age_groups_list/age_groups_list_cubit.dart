@@ -48,6 +48,19 @@ class AgeGroupsListCubit
   @override
   AgeGroupsListEffect buildMutationEffect(PagedMutationKind kind) =>
       AgeGroupsMutatedEffect.fromPaged(kind);
+  Future<List<int?>> countByStatus(AgeGroupListQuery query) => Future.wait([
+    for (final status in [
+      AgeGroupStatusFilter.active,
+      AgeGroupStatusFilter.inactive,
+    ])
+      fetch(query.copyWith(status: status, page: 1, pageSize: 1)).then(
+        (result) => result.fold(
+          (_) => null,
+          (page) => page.totalIsExact ? page.totalCount : null,
+        ),
+      ),
+  ]);
+
   Future<void> setStatus(AgeGroupStatusFilter value) async {
     if (state.query.status != value)
       await applyQueryAndLoad(state.query.withStatus(value));

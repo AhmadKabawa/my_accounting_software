@@ -1,3 +1,9 @@
+import 'package:accounting_software/app/core/localization/keys/date_picker_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_formatter.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_query_stats.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -47,7 +53,6 @@ final costsHistoryListConfig =
       rowId: (row) => row.id,
       itemLabel: _targetName,
       capabilities: const CrudCapabilities(
-        showStats: false,
         showSearch: true,
         showAddAction: false,
         showRowActions: false,
@@ -71,37 +76,46 @@ final costsHistoryListConfig =
         apply: (_, _) {},
         applyTable: (_, _) {},
       ),
+      statsBuilder: _periodCounts,
       filterControls: _filterControls,
       activeFilters: _activeFilters,
       onPageSizeChanged: (cubit, size) => cubit.setPageSize(size),
-      dataSection: (data) =>
-          CrudDataSection<CostAdjustment, CostsHistoryQuery, CostsHistoryCubit>(
-            data: data,
-            columns: _columns,
-            onRowTap: (CostAdjustment row) {
-              final context = data.context;
-              if (context == null ||
-                  row.productId == null ||
-                  row.variantIds.isEmpty ||
-                  !sl.isRegistered<ProductTaskLauncher>())
-                return;
-              sl<ProductTaskLauncher>().open(
-                context,
-                productId: row.productId!,
-                moduleId: 'cost',
-                scope: row.variantIds,
-                historyOnly: true,
-              );
-            },
-            labels: const CrudLabels(edit: CostsKeys.editCost),
-            cardBuilder: (context, row) =>
-                costRecordCard(context, row, _columns),
-            icon: AppIcons.sale,
-            emptyTitleKey: CostsKeys.historyEmpty,
-            emptyDescriptionKey: CostsKeys.historyEmptyDescription,
-            noResultsTitleKey: CostsKeys.historyNoResults,
-            noResultsDescriptionKey: CostsKeys.clearFiltersHint,
-          ),
+      dataSection: (data) => AppMoneyDisplayBatch(
+        kind: AppMoneyBatchKind.book,
+        amounts: const [],
+        child:
+            CrudDataSection<
+              CostAdjustment,
+              CostsHistoryQuery,
+              CostsHistoryCubit
+            >(
+              data: data,
+              columns: _columns,
+              onRowTap: (CostAdjustment row) {
+                final context = data.context;
+                if (context == null ||
+                    row.productId == null ||
+                    row.variantIds.isEmpty ||
+                    !sl.isRegistered<ProductTaskLauncher>())
+                  return;
+                sl<ProductTaskLauncher>().open(
+                  context,
+                  productId: row.productId!,
+                  moduleId: 'cost',
+                  scope: row.variantIds,
+                  historyOnly: true,
+                );
+              },
+              labels: const CrudLabels(edit: CostsKeys.editCost),
+              cardBuilder: (context, row) =>
+                  costRecordCard(context, row, _columns),
+              icon: AppIcons.sale,
+              emptyTitleKey: CostsKeys.historyEmpty,
+              emptyDescriptionKey: CostsKeys.historyEmptyDescription,
+              noResultsTitleKey: CostsKeys.historyNoResults,
+              noResultsDescriptionKey: CostsKeys.clearFiltersHint,
+            ),
+      ),
     );
 
 typedef _HistorySlot =
@@ -165,3 +179,48 @@ List<FilterBarFilter> _activeFilters(_HistorySlot slot) {
 }
 
 String _targetName(CostAdjustment row) => row.targetName ?? '#${row.targetId}';
+
+Widget _periodCounts(_HistorySlot slot) {
+  final q = slot.state.query;
+  final today = DateTime.now().toUtc().add(AppDateFormatter.syriaOffset);
+  final first = DateTime(today.year, today.month);
+  final periods = [
+    (first, DateTime(today.year, today.month + 1, 0)),
+    (
+      DateTime(today.year, today.month - 1),
+      DateTime(today.year, today.month, 0),
+    ),
+  ];
+  final current = periods.indexWhere(
+    (period) => period.$1 == q.from && period.$2 == q.to,
+  );
+  return ListQueryStats<int>(
+    requestKey: (slot.cubit, q.search, q.from, q.to, first),
+    refreshing: slot.state.isRefreshing,
+    selected: current < 0 ? null : current,
+    items: const [
+      StatItem(
+        labelKey: DatePickerKeys.thisMonth,
+        value: null,
+        icon: AppIcons.calendar,
+        tone: AppBadgeTone.info,
+        filter: 0,
+      ),
+      StatItem(
+        labelKey: DatePickerKeys.previousMonth,
+        value: null,
+        icon: AppIcons.calendar,
+        tone: AppBadgeTone.neutral,
+        filter: 1,
+      ),
+    ],
+    loadCounts: () => slot.cubit.periodCounts(q, periods),
+    onSelected: (index) {
+      final (from, to) = periods[index];
+      slot.cubit.setDateRange(
+        from: current == index ? null : from,
+        to: current == index ? null : to,
+      );
+    },
+  );
+}

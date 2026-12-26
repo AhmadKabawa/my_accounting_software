@@ -130,23 +130,41 @@ void main() {
   });
 
   test('ERP modules and routes have one sidebar owner each', () {
-    expect(appDestinations.map((d) => d.branchIndex), List.generate(9, (i) => i));
+    expect(
+      appDestinations.map((d) => d.branchIndex),
+      List.generate(10, (i) => i),
+    );
     expect(appDestinations.first.item.children, isEmpty);
     final children = {
       for (final d in appDestinations)
         d.item.label.key: d.item.children.map((c) => c.path).toList(),
     };
-    expect(children['nav.parties'], ['/parties/customers', '/parties/suppliers']);
+    expect(children['nav.inventory'], [
+      '/inventory/balances',
+      '/inventory/adjustments',
+    ]);
+    expect(children['nav.parties'], [
+      '/parties/customers',
+      '/parties/suppliers',
+    ]);
     expect(children['nav.purchasing'], ['/purchasing/invoices']);
     expect(children['nav.finance'], [
       '/finance/accounts',
       '/finance/cashboxes',
       '/finance/banks',
+      '/finance/payments',
+      '/finance/expenses',
+      '/finance/expenses/review',
+      '/finance/payroll',
+      '/finance/deferred-expenses',
+      '/finance/fx-revaluation',
       '/finance/categories-reasons',
       '/finance/balances',
+      '/finance/balance-adjustments',
     ]);
     expect(children['nav.organization'], [
       '/org/branches',
+      '/org/employees',
       '/finance/currencies',
       '/finance/exchange-rates',
     ]);
@@ -159,7 +177,6 @@ void main() {
     expect(paths.toSet().length, paths.length);
     expect(registeredRoutes.map((r) => r.path), containsAll(paths));
   });
-
 
   test('every module child is assigned to a collapsible section group', () {
     for (final destination in appDestinations) {
@@ -176,10 +193,10 @@ void main() {
   test('branch read grants Org visibility without org.manage', () {
     List<String> orgPaths(Set<Permission> grants, {bool branchRead = false}) =>
         filterDestinations(
-          appDestinations,
-          (required) => grants.any((grant) => grant.covers(required)),
-          hasBranchRead: branchRead,
-        )
+              appDestinations,
+              (required) => grants.any((grant) => grant.covers(required)),
+              hasBranchRead: branchRead,
+            )
             .singleWhere((d) => d.item.label == NavKeys.organization)
             .item
             .children
@@ -187,26 +204,130 @@ void main() {
             .toList();
     expect(orgPaths({}), isNot(contains('/org/branches')));
     expect(orgPaths({}, branchRead: true), contains('/org/branches'));
-    expect(orgPaths({const Permission('org.manage')}), contains('/org/branches'));
+    expect(
+      orgPaths({const Permission('org.manage')}),
+      contains('/org/branches'),
+    );
     expect(
       orgPaths({const Permission('warehouse.central.access')}),
       contains('/org/branches'),
     );
   });
 
-  test('restricted children follow read permissions, not manage-only rights', () {
-    final visible = filterDestinations(
-      appDestinations,
-      (required) => const Permission('finance.view').covers(required),
+  test(
+    'restricted children follow read permissions, not manage-only rights',
+    () {
+      final visible = filterDestinations(
+        appDestinations,
+        (required) => const Permission('finance.view').covers(required),
+      );
+      final finance = visible.singleWhere(
+        (d) => d.item.label == NavKeys.finance,
+      );
+      expect(
+        finance.item.children.map((c) => c.path),
+        contains('/finance/accounts'),
+      );
+      expect(
+        finance.item.children.map((c) => c.path),
+        contains('/finance/cashboxes'),
+      );
+      final admin = visible.singleWhere(
+        (d) => d.item.label == NavKeys.administration,
+      );
+      expect(
+        admin.item.children.map((c) => c.path),
+        isNot(contains('/settings/printing/templates')),
+      );
+      expect(
+        visible.map((d) => d.item.label),
+        isNot(contains(NavKeys.parties)),
+      );
+    },
+  );
+
+  test('payroll has one sidebar entry and requires payroll read access', () {
+    Iterable<String?> financeChildren(Permission grant) =>
+        filterDestinations(appDestinations, grant.covers)
+            .singleWhere(
+              (destination) => destination.item.label == NavKeys.finance,
+            )
+            .item
+            .children
+            .map((child) => child.path);
+
+    expect(
+      financeChildren(const Permission('finance.view')),
+      isNot(contains('/finance/payroll')),
     );
-    final finance = visible.singleWhere((d) => d.item.label == NavKeys.finance);
-    expect(finance.item.children.map((c) => c.path), contains('/finance/accounts'));
-    expect(finance.item.children.map((c) => c.path), contains('/finance/cashboxes'));
-    final admin = visible.singleWhere((d) => d.item.label == NavKeys.administration);
-    expect(admin.item.children.map((c) => c.path),
-        isNot(contains('/settings/printing/templates')));
-    expect(visible.map((d) => d.item.label), isNot(contains(NavKeys.parties)));
+    expect(
+      financeChildren(const Permission('finance.manage')),
+      contains('/finance/payroll'),
+    );
+    expect(
+      financeChildren(const Permission('accounting.manage')),
+      contains('/finance/payroll'),
+    );
   });
+
+  test(
+    'inventory sidebar maintains separate grants for balances and counts',
+    () {
+      Iterable<String?> inventoryChildren(String grant) =>
+          filterDestinations(appDestinations, Permission(grant).covers)
+              .where(
+                (destination) => destination.item.label == NavKeys.inventory,
+              )
+              .expand((destination) => destination.item.children)
+              .map((child) => child.path);
+
+      expect(inventoryChildren('inventory.view'), [
+        '/inventory/balances',
+        '/inventory/adjustments',
+      ]);
+      for (final grant in ['inventory.adjust', 'accounting.view']) {
+        expect(inventoryChildren(grant), [
+          '/inventory/adjustments',
+        ], reason: grant);
+      }
+      expect(inventoryChildren('reports.view'), isEmpty);
+    },
+  );
+
+  test(
+    'balance adjustments have one owner and follow the real read grants',
+    () {
+      const path = '/finance/balance-adjustments';
+      Iterable<String?> financeChildren(Permission grant) =>
+          filterDestinations(appDestinations, grant.covers)
+              .singleWhere(
+                (destination) => destination.item.label == NavKeys.finance,
+              )
+              .item
+              .children
+              .map((child) => child.path);
+      for (final grant in [
+        'accounting.view',
+        'parties.view',
+        'balance.adjust',
+        'finance.view',
+      ]) {
+        expect(
+          financeChildren(Permission(grant)).where((p) => p == path),
+          hasLength(1),
+          reason: grant,
+        );
+      }
+      expect(
+        financeChildren(const Permission('reports.view')),
+        isNot(contains(path)),
+      );
+      expect(
+        financeChildren(const Permission('accounting.post')),
+        isNot(contains(path)),
+      );
+    },
+  );
 
   test('filters destinations for each documented system role', () {
     expect(rolePermissions.keys, {

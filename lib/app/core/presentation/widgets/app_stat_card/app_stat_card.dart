@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -27,6 +28,7 @@ class AppStatCard extends StatelessWidget {
     this.tone = AppBadgeTone.neutral,
     this.descriptionKey,
     this.loading = false,
+    this.unavailable = false,
     this.selected = false,
     this.onTap,
     this.compact = false,
@@ -40,6 +42,7 @@ class AppStatCard extends StatelessWidget {
   final AppBadgeTone tone;
   final AppKey? descriptionKey;
   final bool loading;
+  final bool unavailable;
   final bool selected;
   final VoidCallback? onTap;
 
@@ -91,15 +94,21 @@ class AppStatCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                         if (!compact) context.ui.spacing.gap(AppSpacing.xs),
-                        AppText.raw(
-                          shown,
-                          type: compact
-                              ? AppTextType.titleMedium
-                              : AppTextType.amountKpi,
-                          color: value == null
-                              ? colors.onSurfaceVariant
-                              : colors.onSurface,
-                        ),
+                        if (unavailable)
+                          const AppText(
+                            CommonKeys.unavailable,
+                            type: AppTextType.bodyMedium,
+                          )
+                        else
+                          AppText.raw(
+                            shown,
+                            type: compact
+                                ? AppTextType.titleMedium
+                                : AppTextType.amountKpi,
+                            color: value == null
+                                ? colors.onSurfaceVariant
+                                : colors.onSurface,
+                          ),
                         if (descriptionKey != null && !compact) ...[
                           context.ui.spacing.gap(AppSpacing.xs),
                           AppText(

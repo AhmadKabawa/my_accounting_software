@@ -45,6 +45,19 @@ class CurrenciesListCubit
   @override
   CurrenciesListEffect buildMutationEffect(PagedMutationKind k) =>
       CurrenciesListEffect(k);
+  Future<List<int?>> counts(CurrencyListQuery query) => Future.wait([
+    for (final filter in [
+      CurrencyStatusFilter.active,
+      CurrencyStatusFilter.inactive,
+    ])
+      fetch(query.copyWith(status: filter, page: 1, pageSize: 1)).then(
+        (result) => result.fold(
+          (_) => null,
+          (page) => page.totalIsExact ? page.totalCount : null,
+        ),
+      ),
+  ]);
+
   Future<void> setStatus(CurrencyStatusFilter v) =>
       applyQueryAndLoad(state.query.copyWith(status: v, page: 1));
   Future<void> setCountryId(int? id) => applyQueryAndLoad(

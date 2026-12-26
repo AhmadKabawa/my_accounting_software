@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/app_field_shell.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -39,12 +40,14 @@ class AppTextField extends StatelessWidget implements FormWidthAware {
     this.textCapitalization = TextCapitalization.none,
     this.pill = false,
     this.hideLabel = false,
+    this.isRequired = false,
     this.fieldWidth,
   });
 
   /// Fully rounded (pill) shape, used by list toolbars.
   final bool pill;
   final bool hideLabel;
+  final bool isRequired;
 
   @override
   final AppFieldWidth? fieldWidth;
@@ -86,6 +89,7 @@ class AppTextField extends StatelessWidget implements FormWidthAware {
   Widget build(BuildContext context) {
     final style = AppTextFieldStyle(context, density: density, pill: pill);
     final icon = prefixIcon;
+    final label = hideLabel ? null : labelKey.tr(context: context);
 
     final field = TextFormField(
       controller: controller,
@@ -110,13 +114,22 @@ class AppTextField extends StatelessWidget implements FormWidthAware {
       // `tr(context:)` depends on Localizations, so the label follows the
       // current language without any extra listener.
       decoration: style.decoration(
-        label: hideLabel ? null : labelKey.tr(context: context),
+        standardBox: !pill && !style.isDense && (maxLines == 1 || obscureText),
         hint: hintKey?.tr(context: context),
         helper: helperKey?.tr(context: context),
         prefix: icon == null ? null : AppIcon(icon, color: style.iconColor),
         suffix: suffix,
       ),
     );
-    return FormFieldConstraint.apply(fieldWidth, field);
+    return FormFieldConstraint.apply(
+      fieldWidth,
+      label == null
+          ? field
+          : AppFieldShell(
+              label: label,
+              isRequired: isRequired,
+              child: Semantics(label: label, child: field),
+            ),
+    );
   }
 }

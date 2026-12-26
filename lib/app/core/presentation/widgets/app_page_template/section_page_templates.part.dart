@@ -20,12 +20,52 @@ class AppPageSection {
   );
 }
 
+/// Summary card for an entity or a posted document.
+class AppDetailHeader extends StatelessWidget {
+  const AppDetailHeader({
+    super.key,
+    required this.titleKey,
+    this.identity,
+    this.amount,
+    this.status,
+    this.actions = const [],
+  });
+
+  final AppKey titleKey;
+  final Widget? identity, amount, status;
+  final List<AppButton> actions;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: context.ui.spacing.sm,
+      children: [
+        Wrap(
+          spacing: context.ui.spacing.sm,
+          runSpacing: context.ui.spacing.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            AppText(titleKey, type: AppTextType.titleLarge),
+            ?status,
+          ],
+        ),
+        ?identity,
+        ?amount,
+        if (actions.isNotEmpty) AppButtonGroup(buttons: actions),
+      ],
+    ),
+  );
+}
+
 class DetailPageTemplate extends StatelessWidget {
   const DetailPageTemplate({
     super.key,
     required this.titleKey,
     required this.sections,
     this.summary,
+    this.detailHeader,
+    this.sideSections = const [],
     this.breadcrumb,
     this.actions = const [],
     this.state = AppPageState.content,
@@ -36,6 +76,8 @@ class DetailPageTemplate extends StatelessWidget {
   final AppKey titleKey;
   final List<AppPageSection> sections;
   final Widget? summary;
+  final AppDetailHeader? detailHeader;
+  final List<AppPageSection> sideSections;
   final Widget? breadcrumb;
   final List<AppButton> actions;
   final AppPageState state;
@@ -51,11 +93,17 @@ class DetailPageTemplate extends StatelessWidget {
       spacing: context.ui.spacing.mdLg,
       children: [
         if (breadcrumb != null) breadcrumb!,
-        AppPageHeader(titleKey: titleKey),
+        if (state == AppPageState.content && detailHeader != null)
+          detailHeader!
+        else
+          AppPageHeader(titleKey: titleKey),
         if (state == AppPageState.content) ...[
           if (summary != null) summary!,
           if (actions.isNotEmpty) AppButtonGroup(buttons: actions),
-          for (final section in sections) section.build(),
+          if (sideSections.isEmpty)
+            for (final section in sections) section.build()
+          else
+            _DetailSections(main: sections, side: sideSections),
         ] else if (state == AppPageState.loading)
           const AppSkeleton.block()
         else if (state == AppPageState.error) ...[
@@ -68,13 +116,46 @@ class DetailPageTemplate extends StatelessWidget {
               buttons: [AppButton(CommonKeys.retry, onPressed: onRetry)],
             ),
         ] else
-          emptyState ?? const AppEmptyState(
-            icon: AppIcons.info,
-            titleKey: TemplateKeys.emptyTitle,
-            descriptionKey: TemplateKeys.emptyDescription,
-          ),
+          emptyState ??
+              const AppEmptyState(
+                icon: AppIcons.info,
+                titleKey: TemplateKeys.emptyTitle,
+                descriptionKey: TemplateKeys.emptyDescription,
+              ),
       ],
     ),
+  );
+}
+
+class _DetailSections extends StatelessWidget {
+  const _DetailSections({required this.main, required this.side});
+  final List<AppPageSection> main, side;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final gap = context.ui.spacing.mdLg;
+      Widget stack(List<AppPageSection> sections) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: gap,
+        children: [for (final section in sections) section.build()],
+      );
+      if (!context.ui.screen.isDesktop ||
+          constraints.maxWidth < ScreenEngine.compactContentBreakpoint) {
+        return stack([...main, ...side]);
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: gap,
+        children: [
+          Expanded(child: stack(main)),
+          SizedBox(
+            width: AppComponentSize.detailsPanelWidth.of(context),
+            child: stack(side),
+          ),
+        ],
+      );
+    },
   );
 }
 

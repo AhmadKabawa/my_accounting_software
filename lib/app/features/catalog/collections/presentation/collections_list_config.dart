@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_query_stats.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -58,6 +62,41 @@ get collectionsListConfig => CrudListConfig(
       if (field != null) c.setSort(field, s.ascending);
     },
   ),
+  statsBuilder: (slot) {
+    final q = slot.state.query;
+    return ListQueryStats<CollectionScheduleFilter>(
+      requestKey: (slot.cubit, q.search),
+      selected: q.schedule,
+      refreshing: slot.state.isRefreshing,
+      items: const [
+        StatItem(
+          labelKey: CollectionsKeys.upcoming,
+          value: null,
+          icon: AppIcons.calendar,
+          tone: AppBadgeTone.info,
+          filter: CollectionScheduleFilter.upcoming,
+        ),
+        StatItem(
+          labelKey: CollectionsKeys.ongoing,
+          value: null,
+          icon: AppIcons.check,
+          tone: AppBadgeTone.success,
+          filter: CollectionScheduleFilter.ongoing,
+        ),
+        StatItem(
+          labelKey: CollectionsKeys.ended,
+          value: null,
+          icon: AppIcons.close,
+          tone: AppBadgeTone.neutral,
+          filter: CollectionScheduleFilter.ended,
+        ),
+      ],
+      loadCounts: () => slot.cubit.countBySchedule(q),
+      onSelected: (value) => slot.cubit.setSchedule(
+        q.schedule == value ? CollectionScheduleFilter.all : value,
+      ),
+    );
+  },
   filterControls: (slot) => [
     SearchableDropdown<CollectionScheduleFilter>(
       options: const [

@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_query_stats.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
@@ -56,6 +60,41 @@ get fabricTypesListConfig => CrudListConfig(
       if (field != null) c.setSort(field, s.ascending);
     },
   ),
+  statsBuilder: (slot) {
+    final query = slot.state.query;
+    return ListQueryStats<FabricTypeStatusFilter>(
+      requestKey: (
+        slot.cubit,
+        query.copyWith(
+          status: FabricTypeStatusFilter.all,
+          page: 1,
+          pageSize: 1,
+        ),
+      ),
+      refreshing: slot.state.isRefreshing,
+      selected: query.status,
+      items: const [
+        StatItem(
+          labelKey: FabricTypesKeys.active,
+          value: null,
+          icon: AppIcons.check,
+          tone: AppBadgeTone.success,
+          filter: FabricTypeStatusFilter.active,
+        ),
+        StatItem(
+          labelKey: FabricTypesKeys.inactive,
+          value: null,
+          icon: AppIcons.close,
+          tone: AppBadgeTone.neutral,
+          filter: FabricTypeStatusFilter.inactive,
+        ),
+      ],
+      loadCounts: () => slot.cubit.countByStatus(query),
+      onSelected: (status) => slot.cubit.setStatus(
+        status == query.status ? FabricTypeStatusFilter.all : status,
+      ),
+    );
+  },
   filterControls: (slot) => [
     StatusFilterDropdown(
       value: switch (slot.state.query.status) {

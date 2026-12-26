@@ -14,6 +14,14 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- 2026-12-26 — Add `ProductLineDocumentAdapter.stockCountLine` to reuse the existing catalog ProductLine expansion chrome for B7 without cross-feature imports or combining unlike units. [Product-line contract](../ui/product_line.md).
+
+- 2026-12-26 — `CoreEntityPickerField.optionContentBuilder` exposes the existing picker row rendering hook without replacing search, sorting or selection. [Picker contract](../ui/entity_picker.md).
+
+- 2026-12-26 — `ListQueryStats` binds authorized count requests to `ListStatsBar.standard`, with fresh requests after scope changes and refresh. [Contract](../ui/screen_standard.md) · [Test](../../test/core/presentation/widgets/list_query_stats_test.dart).
+
+- 2026-12-26 — `AppDateRangeField.openEnded` supports a start or end date on its own while keeping preset ranges and clearing. Consumers: payment vouchers. [Contract](../ui/screen_standard.md) · [Test](../../test/core/presentation/widgets/app_date_range_field_test.dart).
+
 - 2026-12-25 — `AppFxRateField` shows the approved sides as always-visible chips instead of a popup; `FxRateInputFormatter` now groups thousands (parse controller text through `FxRateInputFormatter.ungroup`) and `AppFxRateBadge` shows grouped quotes. Consumers: exchange-rate editor and list, purchase invoice, cost editor. [Test](../../test/core/presentation/widgets/app_fx_rate_field_test.dart).
 - 2026-12-25 — `AppFxRateBadge`, `FxRateOptions`, and `AppFxRateField` share quote formatting, approved-side choices, and inline manual entry across exchange rates, purchasing and costs. [Core map](../architecture/CORE_MAP.md) · [Test](../../test/core/presentation/widgets/app_fx_rate_field_test.dart).
 - 2026-12-25 — `AppShellTopBar.displayCurrencyAction` hosts the shell-owned display currency button across layouts. [Shell usage](../architecture/core_usage/shell_auth_catalog.md) · [Test](../../test/features/system_settings/display_preferences_test.dart).
@@ -56,6 +64,16 @@ The documentation policy update itself changed no Core code. The following entri
 
 | Date (YYYY-MM-DD) | Component/path | Type | Reason | Affected screens/consumers | Doc update required? |
 |---|---|---|---|---|---|
+| 2026-12-25 | AppMenuEntry.labelArgs | additive | Use dynamic entity names in localized split-create actions | CRUD split menus | Yes — [CRUD engine configuration](../ui/recipes/crud_engine_configuration.md) |
+| 2026-12-25 | AppBatchedMoneyText.textType | additive | Style header amounts through the shared formatter and retain the saved-value path | Expense detail title card | Yes — [detail recipe](../ui/recipes/detail.md) |
+| 2026-12-25 | EntityPickerSource.initialLocalSortId | additive | Reuse the existing sort and filter contract with an optional bounded-source initial sort and verified secondary text | AppEntityPicker and CoreEntityPickerField | Yes — [picker contract](../ui/entity_picker.md) |
+| 2026-12-25 | AppBatchedMoneyText.resolved / AppMoneyInput | additive | Render immutable or owner-resolved equivalents without using the current quote or changing the input currency | Posted documents and read-only input equivalents | Yes — [document recipe](../ui/recipes/composite_document.md) |
+| 2026-12-25 | DetailPageTemplate / AppDetailHeader / AppDetailFields | additive | Compose a summary card, responsive field grid and optional attachment and event aside | Entity and document detail pages | Yes — [detail recipe](../ui/recipes/detail.md) |
+| 2026-12-25 | showTransactionDialog / EntityEditorSecondaryAction | additive | Reuse one guarded modal scroll with a fixed summary and independently enabled secondary submission | Short operations | Yes — [editor contract](../ui/editors.md) |
+| 2026-12-25 | AppDateRangeField | additive | Provide one date range control with confirmed calendar shortcuts and explicit clearing | Lists backed by inclusive date filters | Yes — [engine configuration](../ui/recipes/crud_engine_configuration.md) |
+| 2026-12-25 | AppFieldShell / standard form inputs | additive | Align external labels and single-line controls while retaining inline validation | Text, date, entity, dropdown, money, and FX inputs | Yes — [layout rules](../ui/layout_rules.md) |
+| 2026-12-25 | ListStatsBar.standard / AppStatCard | additive | Standard summary uses two to four prominent metrics and a distinct unavailable state | CRUD list statsBuilder | Yes — [engine configuration](../ui/recipes/crud_engine_configuration.md) |
+| 2026-12-25 | AppSplitButton / AppMenuEntryContent | additive | Render optional descriptions and icons consistently in split and standalone menus | CRUD add menus and existing split actions | Yes — [engine configuration](../ui/recipes/crud_engine_configuration.md) |
 | 2026-12-21 | ProductWorkPanelAccess / market cost integration DTO | additive | Pilot role eligibility and shared cost transport contract; costs owns API calls | Product tasks, invoice, cost list, pricing | Yes — [ADR 0011](../architecture/ADR/0011-product-work-panel.md) |
 | 2026-12-21 | DataTableColumn.pinnedWidth | additive | Token-resolved fixed width in pinned horizontal tables; existing flex behavior unchanged | Sales Units | Yes — [cleanup brief](../briefs/product-sales-units-cleanup.md) |
 | 2026-12-21 | KnownPermissionCodes | additive | Recognize catalog.view without granting it client-side | AccessSnapshot and product identity | Yes — [WorkPanel contracts](../backend/work-panel-contracts.md) |
@@ -117,3 +135,8 @@ The documentation policy update itself changed no Core code. The following entri
 
 
 - 2026-12-24 — Added `AppModuleOverviewTemplate` and `AppModuleOverviewCard` as shared Core navigation primitives. Catalog, Finance, Pricing, Parties, Purchasing, Organization and Administration now use the shared page frame/card contract with explicit overview routes. Search, grouping, page frame and card structure are centralized; feature routes and localized content remain feature-owned. [Core map](../architecture/CORE_MAP.md) · [Usage](../architecture/CORE_USAGE.md) · [Module overview contract](../ui/module_overview.md) · [Core test](../../test/core/presentation/widgets/app_module_overview_template_test.dart).
+
+- AllocationTable supports overdue dates and switches to document cards in compact constraints. The feature supplies the currency-aware editor.
+- AppPageHeader stacks content-width actions when the available width is mobile to preserve the title and count.
+
+- B7 — Added `AppIcons.remove` for decrementing count fields through the shared `AppIconButton` contract. No existing icon or sizing changes.

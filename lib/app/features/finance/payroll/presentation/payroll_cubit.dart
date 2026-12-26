@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
+import '../domain/payroll_query.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -23,11 +24,16 @@ class PayrollEditorCubit extends Cubit<PayrollState> {
   int _load = 0;
   bool _busy = false;
 
-  Future<void> read(DateTime? date) async {
+  Future<void> read(DateTime? date, {int? employee}) async {
     final month = date == null ? null : DateTime(date.year, date.month);
     final load = ++_load;
     emit(PayrollState(month: month));
-    final result = await remote.read(branch, month);
+    final result = employee == null
+        ? await remote.read(branch, month)
+        : await remote.page(
+            branch,
+            PayrollQuery(month: month, employee: employee),
+          );
     if (isClosed || load != _load) return;
     result.when(
       success: (data) => emit(PayrollState(month: data.month, data: data)),

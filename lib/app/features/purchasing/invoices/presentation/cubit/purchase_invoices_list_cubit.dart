@@ -21,10 +21,13 @@ class PurchaseInvoicesListEffect {
   final PagedMutationKind kind;
 }
 
-class PurchaseInvoicesListCubit extends PagedListCubit<
-    PurchaseInvoice,
-    PurchaseInvoiceListQuery,
-    PurchaseInvoicesListEffect> {
+class PurchaseInvoicesListCubit
+    extends
+        PagedListCubit<
+          PurchaseInvoice,
+          PurchaseInvoiceListQuery,
+          PurchaseInvoicesListEffect
+        > {
   PurchaseInvoicesListCubit({
     required PurchaseInvoicesRepository repository,
     required FlashMessages flashMessages,
@@ -48,7 +51,10 @@ class PurchaseInvoicesListCubit extends PagedListCubit<
   ) {
     final access = _readAccess();
     final branch = query.branchId;
-    if (!PurchaseInvoiceAccess.can(access, PurchaseInvoiceAccess.viewPermission) ||
+    if (!PurchaseInvoiceAccess.can(
+          access,
+          PurchaseInvoiceAccess.viewPermission,
+        ) ||
         (branch != null && !PurchaseInvoiceAccess.canView(access, branch)) ||
         access!.viewableBranches.isEmpty) {
       return Future.value(const Left(PermissionFailure()));
@@ -71,7 +77,9 @@ class PurchaseInvoicesListCubit extends PagedListCubit<
       );
     }
     if (!PurchaseInvoiceAccess.canOperate(
-      _readAccess(), item.branchId, PurchaseInvoiceAccess.createPermission,
+      _readAccess(),
+      item.branchId,
+      PurchaseInvoiceAccess.createPermission,
     )) {
       return const PermissionFailure();
     }
@@ -84,6 +92,24 @@ class PurchaseInvoicesListCubit extends PagedListCubit<
   @override
   PurchaseInvoicesListEffect buildMutationEffect(PagedMutationKind kind) =>
       PurchaseInvoicesListEffect(kind);
+
+  Future<List<int?>> countByStatus(PurchaseInvoiceListQuery query) async {
+    final access = _readAccess();
+    final counts = await Future.wait([
+      for (final status in PurchaseInvoiceStatus.values)
+        fetch(
+          query.copyWith(documentStatus: status, page: 1, pageSize: 1),
+        ).then(
+          (result) => result.fold(
+            (_) => null,
+            (page) => page.totalIsExact ? page.totalCount : null,
+          ),
+        ),
+    ]);
+    return !isClosed && _readAccess() == access
+        ? counts
+        : List<int?>.filled(3, null);
+  }
 
   Future<void> setDocumentStatus(PurchaseInvoiceStatus? value) =>
       applyQueryAndLoad(
@@ -103,15 +129,14 @@ class PurchaseInvoicesListCubit extends PagedListCubit<
         ),
       );
 
-  Future<void> setSupplier(int? value, {String? name}) =>
-      applyQueryAndLoad(
-        state.query.copyWith(
-          supplierId: value,
-          supplierName: value == null ? null : name ?? value.toString(),
-          clearSupplier: value == null,
-          page: 1,
-        ),
-      );
+  Future<void> setSupplier(int? value, {String? name}) => applyQueryAndLoad(
+    state.query.copyWith(
+      supplierId: value,
+      supplierName: value == null ? null : name ?? value.toString(),
+      clearSupplier: value == null,
+      page: 1,
+    ),
+  );
 
   Future<void> setBranch(int? value) => applyQueryAndLoad(
     state.query.copyWith(branchId: value, clearBranch: value == null, page: 1),

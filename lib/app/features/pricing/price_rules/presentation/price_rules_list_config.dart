@@ -1,3 +1,6 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_query_stats.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter/material.dart';
@@ -43,6 +46,44 @@ get priceRulesListConfig => CrudListConfig(
     apply: (query, sort) {},
     applyTable: (query, sort) {},
   ),
+  statsBuilder: (slot) {
+    final q = slot.state.query;
+    return ListQueryStats<PriceRuleStatusFilter>(
+      requestKey: (
+        slot.cubit,
+        q.copyWith(status: PriceRuleStatusFilter.all, page: 1, pageSize: 1),
+      ),
+      selected: q.status,
+      refreshing: slot.state.isRefreshing,
+      items: const [
+        StatItem(
+          labelKey: PricingKeys.ruleDraft,
+          value: null,
+          icon: AppIcons.edit,
+          tone: AppBadgeTone.warning,
+          filter: PriceRuleStatusFilter.draft,
+        ),
+        StatItem(
+          labelKey: PricingKeys.active,
+          value: null,
+          icon: AppIcons.check,
+          tone: AppBadgeTone.success,
+          filter: PriceRuleStatusFilter.active,
+        ),
+        StatItem(
+          labelKey: PricingKeys.inactive,
+          value: null,
+          icon: AppIcons.close,
+          tone: AppBadgeTone.neutral,
+          filter: PriceRuleStatusFilter.disabled,
+        ),
+      ],
+      loadCounts: () => slot.cubit.countByStatus(q),
+      onSelected: (status) => slot.cubit.setStatus(
+        q.status == status ? PriceRuleStatusFilter.all : status,
+      ),
+    );
+  },
   filterControls: (slot) => [
     PriceRulePriceListFilter(query: slot.state.query, cubit: slot.cubit),
     CoreEntityPickerField<PriceRuleStatusFilter>(

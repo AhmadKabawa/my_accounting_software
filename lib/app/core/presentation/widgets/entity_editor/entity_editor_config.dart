@@ -38,6 +38,19 @@ class EntityEditorScope {
   final AppKey? Function(String field) fieldErrorFor;
 }
 
+/// Secondary submission in a dialog footer, for example saving a draft.
+class EntityEditorSecondaryAction {
+  const EntityEditorSecondaryAction({
+    required this.labelKey,
+    required this.submit,
+    this.enabled = true,
+  });
+
+  final AppKey labelKey;
+  final Future<EntityEditorOutcome?> Function() submit;
+  final bool enabled;
+}
+
 /// Feature-independent editor contract. The caller owns its draft, data
 /// loading, authorization and persistence; Core owns the form lifecycle.
 class EntityEditorConfig {
@@ -47,6 +60,8 @@ class EntityEditorConfig {
     required this.onSave,
     required this.isDirty,
     this.subtitleKey,
+    this.secondaryAction,
+    this.footerSummary,
     this.saveLabelKey = CommonKeys.save,
     this.cancelLabelKey = CommonKeys.cancel,
     this.saveLabelBuilder,
@@ -69,12 +84,16 @@ class EntityEditorConfig {
 
   final AppKey titleKey;
   final AppKey? subtitleKey;
+  final EntityEditorSecondaryAction? secondaryAction;
+  final Widget? footerSummary;
   final AppKey saveLabelKey;
   final AppKey cancelLabelKey;
   final AppKey Function()? saveLabelBuilder;
   final EntityEditorPresentation presentation;
+
   /// Optional continuation after durable save (for example a dependent step).
   final ValueChanged<Object?>? onSuccess;
+
   /// Optional page destination after the shared dirty confirmation.
   final VoidCallback? onPageCancel;
   final AppPageState state;

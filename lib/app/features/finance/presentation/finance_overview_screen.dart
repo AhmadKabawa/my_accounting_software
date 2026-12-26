@@ -1,3 +1,8 @@
+import 'package:accounting_software/app/features/finance/balance_adjustments/domain/adjustment_access.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustment_keys.dart';
+import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
+import 'package:accounting_software/app/core/access/permissions.dart'
+    show Permissions;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -28,6 +33,12 @@ import 'package:accounting_software/app/features/finance/revaluation/presentatio
 
 import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_keys.dart';
 import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_page.dart';
+
+import 'package:accounting_software/app/features/finance/expenses/domain/expense_access.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_keys.dart';
+
+import 'package:accounting_software/app/features/finance/expenses/domain/expense_review.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_review_keys.dart';
 
 class FinanceOverviewScreen extends StatelessWidget {
   const FinanceOverviewScreen({super.key});
@@ -75,6 +86,13 @@ class FinanceOverviewScreen extends StatelessWidget {
         AppModuleOverviewSection(
           titleKey: FinanceKeys.groupAccounting,
           entries: [
+            if (access.can(Permissions.finance.payments))
+              AppModuleOverviewEntry(
+                icon: AppIcons.payment,
+                titleKey: PaymentVoucherKeys.title,
+                descriptionKey: PaymentVoucherKeys.description,
+                onOpen: () => context.go(FinanceRoutes.payments.path),
+              ),
             if (access.can(PayrollPage.read))
               AppModuleOverviewEntry(
                 icon: AppIcons.payment,
@@ -88,6 +106,20 @@ class FinanceOverviewScreen extends StatelessWidget {
                 titleKey: RevaluationKeys.title,
                 descriptionKey: RevaluationKeys.description,
                 onOpen: () => context.go(FinanceRoutes.revaluation.path),
+              ),
+            if (access.can(ExpenseAccess.read))
+              AppModuleOverviewEntry(
+                icon: AppIcons.payment,
+                titleKey: ExpenseKeys.title,
+                descriptionKey: ExpenseKeys.description,
+                onOpen: () => context.go(FinanceRoutes.expenses.path),
+              ),
+            if (access.can(ExpenseReviewAccess.read))
+              AppModuleOverviewEntry(
+                icon: AppIcons.checklist,
+                titleKey: ExpenseReviewKeys.title,
+                descriptionKey: ExpenseReviewKeys.description,
+                onOpen: () => context.go(FinanceRoutes.expenseReview.path),
               ),
             if (access.can(DeferredExpensePage.read))
               AppModuleOverviewEntry(
@@ -105,16 +137,25 @@ class FinanceOverviewScreen extends StatelessWidget {
             ),
           ],
         ),
-        if (canReadBalances)
+        if (canReadBalances || access.can(AdjustmentAccess.read))
           AppModuleOverviewSection(
             titleKey: FinanceKeys.groupBalances,
             entries: [
-              AppModuleOverviewEntry(
-                icon: AppIcons.payment,
-                titleKey: BalanceKeys.title,
-                descriptionKey: FinanceKeys.balancesDescription,
-                onOpen: () => context.go(BalancesRoutes.balances.path),
-              ),
+              if (canReadBalances)
+                AppModuleOverviewEntry(
+                  icon: AppIcons.payment,
+                  titleKey: BalanceKeys.title,
+                  descriptionKey: FinanceKeys.balancesDescription,
+                  onOpen: () => context.go(BalancesRoutes.balances.path),
+                ),
+              if (access.can(AdjustmentAccess.read))
+                AppModuleOverviewEntry(
+                  icon: AppIcons.payment,
+                  titleKey: AdjustmentKeys.title,
+                  descriptionKey: AdjustmentKeys.nativeOnly,
+                  onOpen: () =>
+                      context.go(FinanceRoutes.balanceAdjustments.path),
+                ),
             ],
           ),
       ],

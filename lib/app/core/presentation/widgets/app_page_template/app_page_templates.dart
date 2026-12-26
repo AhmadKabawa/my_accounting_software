@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
@@ -22,6 +24,8 @@ import 'package:accounting_software/app/core/presentation/widgets/form_layout/fo
 
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
+
+export 'app_detail_fields.dart';
 
 part 'form_page_template.part.dart';
 part 'section_page_templates.part.dart';

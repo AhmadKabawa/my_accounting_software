@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/features/org/presentation/org_access.dart';
@@ -14,11 +15,24 @@ import 'package:accounting_software/app/features/org/presentation/pages/branch_d
 import 'package:accounting_software/app/features/org/presentation/pages/central_warehouses_page.dart';
 import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
 
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/features/org/employees/data/employees_repository.dart';
+import 'package:accounting_software/app/features/org/employees/presentation/employees_page.dart';
+
 List<RouteBase> buildOrgGoRoutes({required AccessCubit accessCubit}) => [
   GoRoute(
     path: OrgRoutes.overview.path,
     name: OrgRoutes.overview.name,
     builder: (_, _) => const OrganizationOverviewScreen(),
+  ),
+  GoRoute(
+    path: OrgRoutes.employees.path,
+    name: OrgRoutes.employees.name,
+    builder: (_, _) => EmployeesPage(
+      access: accessCubit,
+      repository: sl<EmployeesRepository>(),
+      flashMessages: sl<FlashMessages>(),
+    ),
   ),
   GoRoute(
     path: OrgRoutes.legacy.path,

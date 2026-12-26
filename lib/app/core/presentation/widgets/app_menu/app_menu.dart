@@ -10,6 +10,7 @@ class AppMenuEntry {
     required this.onSelected,
     this.icon,
     this.enabled = true,
+    this.labelArgs,
     this.description,
     this.descriptionArgs,
     this.requiresUnsavedChangesCheck = false,
@@ -18,6 +19,7 @@ class AppMenuEntry {
   });
 
   final AppKey label;
+  final Map<String, String>? labelArgs;
   final AppIconData? icon;
   final VoidCallback onSelected;
   final bool enabled;
@@ -68,37 +70,7 @@ class AppMenu extends StatelessWidget {
           PopupMenuItem<int>(
             value: i,
             enabled: entries[i].enabled,
-            child: Row(
-              children: [
-                if (entries[i].icon != null) ...[
-                  AppIcon(entries[i].icon!, size: AppIconSize.md),
-                  context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-                ],
-                Flexible(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AppText(
-                        entries[i].label,
-                        type: AppTextType.bodyMedium,
-                        maxLines: 1,
-                        useEllipsis: true,
-                      ),
-                      if (entries[i].description != null)
-                        AppText.raw(
-                          entries[i].description!.tr(
-                            context: context,
-                            namedArgs: entries[i].descriptionArgs,
-                          ),
-                          type: AppTextType.bodySmall,
-                          color: context.ui.theme.colors.onSurfaceVariant,
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            child: AppMenuEntryContent(entry: entries[i]),
           ),
       ],
       child: ConstrainedBox(
@@ -121,4 +93,52 @@ class AppMenu extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Shared title, icon and description used by both popup menu triggers.
+class AppMenuEntryContent extends StatelessWidget {
+  const AppMenuEntryContent({super.key, required this.entry});
+
+  final AppMenuEntry entry;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      if (entry.icon != null) ...[
+        AppIcon(entry.icon!, size: AppIconSize.md),
+        context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
+      ],
+      Flexible(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (entry.labelArgs case final args?)
+              AppText.raw(
+                entry.label.tr(context: context, namedArgs: args),
+                type: AppTextType.bodyMedium,
+                maxLines: 1,
+                useEllipsis: true,
+              )
+            else
+              AppText(
+                entry.label,
+                type: AppTextType.bodyMedium,
+                maxLines: 1,
+                useEllipsis: true,
+              ),
+            if (entry.description != null)
+              AppText.raw(
+                entry.description!.tr(
+                  context: context,
+                  namedArgs: entry.descriptionArgs,
+                ),
+                type: AppTextType.bodySmall,
+                color: context.ui.theme.colors.onSurfaceVariant,
+              ),
+          ],
+        ),
+      ),
+    ],
+  );
 }

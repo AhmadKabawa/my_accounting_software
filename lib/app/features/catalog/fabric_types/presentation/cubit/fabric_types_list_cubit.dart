@@ -55,6 +55,19 @@ class FabricTypesListCubit
           FabricTypesMutationKind.statusChanged,
         PagedMutationKind.deleted => FabricTypesMutationKind.deleted,
       });
+  Future<List<int?>> countByStatus(FabricTypeListQuery query) => Future.wait([
+    for (final status in [
+      FabricTypeStatusFilter.active,
+      FabricTypeStatusFilter.inactive,
+    ])
+      fetch(query.copyWith(status: status, page: 1, pageSize: 1)).then(
+        (result) => result.fold(
+          (_) => null,
+          (page) => page.totalIsExact ? page.totalCount : null,
+        ),
+      ),
+  ]);
+
   Future<void> setStatus(FabricTypeStatusFilter value) =>
       applyQueryAndLoad(state.query.copyWith(status: value, page: 1));
   Future<void> setSort(FabricTypeSortField field, bool ascending) =>

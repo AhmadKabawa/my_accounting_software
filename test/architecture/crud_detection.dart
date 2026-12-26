@@ -2,9 +2,7 @@ import 'dart:io';
 
 import 'crud_exceptions.dart';
 
-final engineConstruction = RegExp(
-  r'\bCrudListScreen\s*(?:<[^>]+>)?\s*\(',
-);
+final engineConstruction = RegExp(r'\bCrudListScreen\s*(?:<[^>]+>)?\s*\(');
 final directListConstruction = RegExp(
   r'\b(?:ListPageTemplate|AppDataView|AppDataTable|DataTable)'
   r'\s*(?:<[^>]+>)?\s*\(',
@@ -12,9 +10,9 @@ final directListConstruction = RegExp(
 final screenName = RegExp(r'_(?:screen|page)\.dart$');
 final _directDialog = RegExp(r'\bAppFormDialog\s*(?:<[^>]+>)?\s*\(');
 Map<String, String> readFeatureSources() => {
-  for (final file in Directory('lib/app/features')
-      .listSync(recursive: true)
-      .whereType<File>())
+  for (final file in Directory(
+    'lib/app/features',
+  ).listSync(recursive: true).whereType<File>())
     if (file.path.endsWith('.dart') &&
         !file.path.endsWith('.g.dart') &&
         !file.path.endsWith('.freezed.dart'))
@@ -42,7 +40,8 @@ bool isStandaloneList(String path, String source) =>
 
 bool isCompositeDocument(String path, String source) =>
     screenName.hasMatch(path) &&
-    source.contains('AppPageBody(') &&
+    (source.contains('AppPageBody(') ||
+        source.contains('DetailPageTemplate(')) &&
     RegExp(r'\b\w+EditorCubit\b').hasMatch(source) &&
     !engineConstruction.hasMatch(source);
 
@@ -53,11 +52,14 @@ bool hasDirectEditor(String source) => _directDialog.hasMatch(source);
 /// Each deprecated use has its own detector so migrating it retires the record.
 /// Removed wrappers and raw controls are also guarded by their existing tests.
 Set<String> deprecatedUses(String path, String source) => {
-  if (RegExp(r'\b(?:AppLookupPicker|LookupMultiPicker|LookupSinglePicker|'
-          r'LookupFilterBar|CategorySelectionPicker)\b').hasMatch(source))
+  if (RegExp(
+    r'\b(?:AppLookupPicker|LookupMultiPicker|LookupSinglePicker|'
+    r'LookupFilterBar|CategorySelectionPicker)\b',
+  ).hasMatch(source))
     'removed_lookup',
-  if (RegExp(r'\bAppQuickCreateDialog\b|app_quick_create_dialog\.dart')
-      .hasMatch(source))
+  if (RegExp(
+    r'\bAppQuickCreateDialog\b|app_quick_create_dialog\.dart',
+  ).hasMatch(source))
     'quick_create',
   if (RegExp(r'\bhideDeleteWhenCannotDelete\s*:').hasMatch(source))
     'hide_delete',
@@ -69,12 +71,16 @@ Set<String> deprecatedUses(String path, String source) => {
   if ((path.contains('/dialogs/') ||
           path.contains('_editor_') ||
           screenName.hasMatch(path)) &&
-      RegExp(r'\bSearchableDropdown\s*<(?:int|\w+(?:Option|Reference))>'
-              r'\s*\(').hasMatch(source))
+      RegExp(
+        r'\bSearchableDropdown\s*<(?:int|\w+(?:Option|Reference))>'
+        r'\s*\(',
+      ).hasMatch(source))
     'entity_dropdown',
   if (screenName.hasMatch(path) &&
-      RegExp(r'import\s+[^;]*(?:list_page_template\.dart|'
-              r'show\s+ListPageTemplate)\b').hasMatch(source))
+      RegExp(
+        r'import\s+[^;]*(?:list_page_template\.dart|'
+        r'show\s+ListPageTemplate)\b',
+      ).hasMatch(source))
     'legacy_list_import',
 };
 

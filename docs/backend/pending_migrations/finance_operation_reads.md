@@ -1,0 +1,6 @@
+# Pending finance operation reads
+
+- Migration 55 requires the applied payroll contract in 70_fx_payroll.sql. It adds branch/month filtering, stable ordering, server counts and per-currency accrued, cash paid and outstanding totals. Advance application reduces outstanding without inflating the amount cash paid. The original monthly RPC remains the compatibility path.
+- Migration 56 requires the deferred expense and revaluation contracts in 68_fx_deferred_expenses.sql and 69_fx_period_revaluation.sql. It adds scoped ordered pages and summary counts. Older deployments can still use their complete legacy data for filtering, ordering and paging. The client shows unavailable counts and unavailable revaluation status where the old contract lacks the value.
+- Both migrations have rollback and SQL test files. Rollback removes only the added reads. SQL execution and real HTTP authentication tests are pending a controlled test database and are outside the client CI.
+- The cashier review RPC describes review_status as text in the data model. Client tests cover REVIEWED and case normalization. Confirm the full status vocabulary against the deployed function in the controlled environment before changing the predicate. The review RPC and current permission checks stay in use.

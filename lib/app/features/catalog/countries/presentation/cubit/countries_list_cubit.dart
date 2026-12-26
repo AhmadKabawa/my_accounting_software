@@ -41,6 +41,27 @@ class CountriesListCubit
   CountriesMutatedEffect buildMutationEffect(PagedMutationKind kind) =>
       CountriesMutatedEffect.fromPaged(kind);
 
+  Future<List<int?>> countByStatus(CountryListQuery query) => Future.wait([
+    for (final status in [
+      CountryStatusFilter.active,
+      CountryStatusFilter.inactive,
+    ])
+      fetch(query.copyWith(status: status, page: 1, pageSize: 1)).then(
+        (result) => result.fold(
+          (_) => null,
+          (page) => page.totalIsExact ? page.totalCount : null,
+        ),
+      ),
+  ]);
+
+  Future<void> setSort(String? key, bool ascending) => applyQueryAndLoad(
+    state.query.copyWith(
+      page: 1,
+      sort: key == 'code' ? CountrySort.code : CountrySort.name,
+      ascending: ascending,
+    ),
+  );
+
   Future<void> setStatus(CountryStatusFilter value) =>
       applyQueryAndLoad(state.query.copyWith(status: value, page: 1));
 

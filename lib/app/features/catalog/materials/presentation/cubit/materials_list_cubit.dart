@@ -54,6 +54,19 @@ class MaterialsListCubit
         PagedMutationKind.statusChanged => MaterialsMutationKind.statusChanged,
         PagedMutationKind.deleted => MaterialsMutationKind.deleted,
       });
+  Future<List<int?>> countByStatus(MaterialListQuery query) => Future.wait([
+    for (final status in [
+      MaterialStatusFilter.active,
+      MaterialStatusFilter.inactive,
+    ])
+      fetch(query.copyWith(status: status, page: 1, pageSize: 1)).then(
+        (result) => result.fold(
+          (_) => null,
+          (page) => page.totalIsExact ? page.totalCount : null,
+        ),
+      ),
+  ]);
+
   Future<void> setStatus(MaterialStatusFilter value) =>
       applyQueryAndLoad(state.query.copyWith(status: value, page: 1));
   Future<void> setSort(MaterialSortField field, bool ascending) =>

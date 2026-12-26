@@ -10,18 +10,23 @@ import 'package:accounting_software/app/core/access/domain/get_my_access_usecase
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
+import 'package:accounting_software/app/features/finance/payroll/domain/payroll_query.dart';
+import '../../../helpers/memory_storage.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/features/finance/payroll/data/payroll_remote.dart';
 import 'package:accounting_software/app/features/finance/payroll/domain/payroll.dart';
-import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_action_form.dart';
 import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_keys.dart';
 import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_page.dart';
 
 import '../../../helpers/localized_app.dart';
+import '../../../helpers/screen_matrix.dart';
 
 class _Access extends Mock implements AccessRepository {}
 
@@ -31,6 +36,10 @@ class _Payroll extends PayrollRemote {
   _Payroll() : super(_Api());
   int reads = 0;
   bool paid = false;
+
+  @override
+  Future<ApiResult<PayrollData>> page(int branch, PayrollQuery query) =>
+      read(branch, query.month);
 
   @override
   Future<ApiResult<PayrollData>> read(int branch, DateTime? month) async {
@@ -117,10 +126,17 @@ class _Payroll extends PayrollRemote {
 Future<void> _pump(
   WidgetTester tester,
   _Payroll remote,
-  Set<Permission> permissions,
-) async {
-  setScreenSize(tester, const Size(1050, 1600));
-  useTranslations(const Locale('en'));
+  Set<Permission> permissions, {
+  int? employee,
+  double width = 1050,
+  TextDirection direction = TextDirection.ltr,
+  bool dark = false,
+}) async {
+  sl.registerSingleton<AppSettingsManager>(
+    AppSettingsManager(storage: MemoryStorage()),
+  );
+  addTearDown(() => sl.unregister<AppSettingsManager>());
+  useTranslations(Locale(direction == TextDirection.rtl ? 'ar' : 'en'));
   final repo = _Access();
   when(repo.getMyAccess).thenAnswer(
     (_) async => Right(
@@ -148,18 +164,45 @@ Future<void> _pump(
   final access = AccessCubit(getMyAccess: GetMyAccessUseCase(repo));
   addTearDown(access.close);
   await access.load();
-  await tester.pumpWidget(
-    buildTestApp(
-      home: BlocProvider.value(
-        value: access,
-        child: Scaffold(body: PayrollPage(remote: remote)),
+  await pumpScreenMatrix(
+    tester,
+    width: width,
+    height: 1600,
+    direction: direction,
+    dark: dark,
+    home: BlocProvider.value(
+      value: access,
+      child: Scaffold(
+        body: PayrollPage(
+          remote: remote,
+          messages: FlashMessages(),
+          employee: employee,
+        ),
       ),
     ),
   );
-  await tester.pumpAndSettle();
 }
 
 void main() {
+  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+    for (final direction in TextDirection.values) {
+      for (final dark in [false, true]) {
+        testWidgets('monthly payroll at $width $direction dark=$dark', (
+          tester,
+        ) async {
+          await _pump(
+            tester,
+            _Payroll(),
+            {PayrollPage.read},
+            width: width,
+            direction: direction,
+            dark: dark,
+          );
+          expect(find.text('Employee A'), findsWidgets);
+        });
+      }
+    }
+  }
   testWidgets('permissions gate confidential payroll before any request', (
     tester,
   ) async {
@@ -169,6 +212,20 @@ void main() {
     expect(find.byType(CoreEntityPickerField<int>), findsNothing);
   });
 
+  testWidgets('employee creation link requires HR and party management', (
+    tester,
+  ) async {
+    final remote = _Payroll();
+    await _pump(tester, remote, {
+      const Permission('finance.manage'),
+      const Permission('hr.view'),
+      const Permission('hr.manage'),
+      const Permission('parties.view'),
+      const Permission('parties.manage'),
+    });
+    expect(find.text(PayrollKeys.addEmployee.en), findsOneWidget);
+  });
+
   testWidgets('applying an advance refreshes the selected employee salary', (
     tester,
   ) async {
@@ -176,16 +233,8 @@ void main() {
     await _pump(tester, remote, {
       const Permission('finance.manage'),
       const Permission('finance.payments'),
-    });
-    final employee = tester.widget<CoreEntityPickerField<int>>(
-      find.byType(CoreEntityPickerField<int>),
-    );
-    employee.onChanged([7]);
-    await tester.pumpAndSettle();
-    final actions = tester.widget<CoreEntityPickerField<PayrollFormAction>>(
-      find.byType(CoreEntityPickerField<PayrollFormAction>),
-    );
-    actions.onChanged([PayrollFormAction.apply]);
+    }, employee: 7);
+    await tester.tap(find.text(PayrollKeys.apply.en));
     await tester.pumpAndSettle();
     final pickers = tester.widgetList<CoreEntityPickerField<int>>(
       find.byType(CoreEntityPickerField<int>),
@@ -201,14 +250,15 @@ void main() {
     final button = find.text(PayrollKeys.apply.en).last;
     await tester.ensureVisible(button);
     await tester.tap(button);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
     await tester.tap(find.text('Confirm'));
     await tester.pumpAndSettle();
     expect(remote.paid, isTrue);
     expect(remote.reads, 2);
     expect(
       tester
-          .widgetList<AppMoneyText>(find.byType(AppMoneyText))
+          .widgetList<AppBatchedMoneyText>(find.byType(AppBatchedMoneyText))
           .any((widget) => widget.money == Money.parse('20', 1)),
       isTrue,
     );

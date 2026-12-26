@@ -58,6 +58,20 @@ class PriceRuleListCubit
   PriceRuleMutatedEffect buildMutationEffect(PagedMutationKind kind) =>
       PriceRuleMutatedEffect.fromPaged(kind);
 
+  Future<List<int?>> countByStatus(PriceRuleQuery query) => Future.wait([
+    for (final status in [
+      PriceRuleStatusFilter.draft,
+      PriceRuleStatusFilter.active,
+      PriceRuleStatusFilter.disabled,
+    ])
+      fetch(query.copyWith(status: status, page: 1, pageSize: 1)).then(
+        (result) => result.fold(
+          (_) => null,
+          (page) => page.totalIsExact ? page.totalCount : null,
+        ),
+      ),
+  ]);
+
   Future<void> setStatus(PriceRuleStatusFilter value) =>
       applyQueryAndLoad(state.query.copyWith(status: value, page: 1));
 

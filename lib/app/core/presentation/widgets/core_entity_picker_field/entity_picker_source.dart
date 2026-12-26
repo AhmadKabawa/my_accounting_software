@@ -16,6 +16,7 @@ class EntityPickerSource<T> {
     this.currencyFilter,
     this.filters,
     this.sorts,
+    this.initialLocalSortId,
     this.onSearchChanged,
     this.onQueryChanged,
     this.isLoading = false,
@@ -37,6 +38,7 @@ class EntityPickerSource<T> {
   final AppEntityFilter<T>? currencyFilter;
   final List<AppEntityFilter<T>>? filters;
   final List<AppEntitySort<T>>? sorts;
+  final String? initialLocalSortId;
   final ValueChanged<String>? onSearchChanged;
   final AppEntityQueryChanged? onQueryChanged;
   final bool isLoading;
@@ -57,8 +59,7 @@ class EntityPickerSource<T> {
       return filters;
     }
     return <String, AppEntityFilter<T>>{
-      for (final filter in filters ?? <AppEntityFilter<T>>[])
-        filter.id: filter,
+      for (final filter in filters ?? <AppEntityFilter<T>>[]) filter.id: filter,
       if (branchFilter != null) branchFilter!.id: branchFilter!,
       if (statusFilter != null) statusFilter!.id: statusFilter!,
       if (currencyFilter != null) currencyFilter!.id: currencyFilter!,

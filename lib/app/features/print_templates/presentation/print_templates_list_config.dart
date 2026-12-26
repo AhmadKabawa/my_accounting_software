@@ -34,6 +34,8 @@ import 'package:accounting_software/app/features/print_templates/presentation/ro
 import 'package:accounting_software/app/features/print_templates/presentation/print_template_json_import_dialog.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/localization/print_template_transfer_keys.dart';
 
+import 'print_template_counts.dart';
+
 part 'print_templates_list_options.part.dart';
 
 typedef _K = PrintTemplateKeys;
@@ -83,6 +85,7 @@ printTemplatesListConfig(PrintTemplatesListCubit Function() create) =>
           ),
         ),
       ),
+      statsBuilder: printTemplateCounts,
       filterControls: _filterControls,
       activeFilters: _activeFilters,
       breadcrumb: (context) => AppBreadcrumb(

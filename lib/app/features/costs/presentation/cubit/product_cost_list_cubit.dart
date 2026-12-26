@@ -51,6 +51,18 @@ class ProductCostListCubit
   CostsListEffect buildMutationEffect(PagedMutationKind kind) =>
       CostsListEffect(kind);
 
+  Future<List<int?>> productCounts(CostsQuery query, int? base) => Future.wait([
+    fetch(
+      query.copyWith(page: 1, pageSize: 1, clearCurrency: true),
+    ).then((result) => result.fold((_) => null, (page) => page.totalCount)),
+    if (base == null)
+      Future<int?>.value()
+    else
+      fetch(
+        query.copyWith(page: 1, pageSize: 1, currencyId: base),
+      ).then((result) => result.fold((_) => null, (page) => page.totalCount)),
+  ]);
+
   Future<void> setCurrency(int? value) => applyQueryAndLoad(
     state.query.copyWith(
       page: 1,

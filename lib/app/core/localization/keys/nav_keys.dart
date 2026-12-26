@@ -12,6 +12,7 @@ enum NavKeys implements AppKey {
   purchasing(ar: 'المشتريات', en: 'Purchasing'),
   finance(ar: 'المالية', en: 'Finance'),
   organization(ar: 'الهيكل', en: 'Organization'),
+  inventory(ar: 'المخزون', en: 'Inventory'),
   administration(ar: 'الإدارة', en: 'Administration');
 
   const NavKeys({required this.ar, required this.en});

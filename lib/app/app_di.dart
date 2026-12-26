@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/finance/payments/di/payment_vouchers_di.dart';
+import 'package:accounting_software/app/features/inventory/di/inventory_di.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/purchase_quick_create.dart';
 import 'package:accounting_software/app/purchase_quick_create_impl.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -35,6 +37,7 @@ import 'package:accounting_software/app/features/finance/cashboxes/di/cashboxes_
 import 'package:accounting_software/app/features/finance/financial_accounts/di/financial_accounts_di.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/di/finance_master_di.dart';
 import 'package:accounting_software/app/features/finance/balances/di/balances_di.dart';
+import 'package:accounting_software/app/features/finance/expenses/di/expenses_di.dart';
 
 /// Composition root: infrastructure first, then core access and features.
 Future<void> initServiceLocator() async {
@@ -56,7 +59,10 @@ Future<void> initServiceLocator() async {
   initCashboxesDI();
   initFinancialAccountsDI();
   initFinanceMasterDI();
+  initPaymentVouchersDI();
   initBalancesDI();
+  initExpensesDI();
+  initInventoryDI();
   initPurchaseInvoicesDI();
   initPricingDI();
   initCostsDI();

@@ -1,3 +1,17 @@
+import 'package:accounting_software/app/core/storage/shared_preferences/prefs_storage_service.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/data/adjustment_repository.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/data/adjustment_lookups.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustments_page.dart';
+import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustment_detail_page.dart';
+import 'package:accounting_software/app/features/finance/statements/presentation/statement_page.dart';
+import 'package:accounting_software/app/features/finance/statements/data/statement_repository.dart';
+import 'package:accounting_software/app/features/finance/statements/data/statement_documents_repository.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/features/finance/payments/domain/payment_vouchers_repository.dart';
+import 'package:accounting_software/app/features/finance/payments/data/payment_lookups.dart';
+import 'package:accounting_software/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart';
+import 'package:accounting_software/app/features/finance/payments/presentation/cubit/payment_vouchers_list_cubit.dart';
+import 'package:accounting_software/app/features/finance/payments/presentation/pages/payment_editor_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/features/finance/presentation/finance_overview_screen.dart';
 import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
@@ -20,28 +34,139 @@ import 'package:accounting_software/app/features/finance/revaluation/presentatio
 import 'package:accounting_software/app/features/finance/payroll/data/payroll_remote.dart';
 import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_page.dart';
 
+import 'package:accounting_software/app/features/finance/expenses/data/expenses_repository.dart';
+import 'package:accounting_software/app/features/finance/expenses/data/expense_receipts.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expenses_page.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_detail_page.dart';
+
+import 'package:accounting_software/app/features/finance/expenses/data/expense_review_repository.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_review_page.dart';
+
 List<RouteBase> buildFinanceGoRoutes() => [
+  GoRoute(
+    path: FinanceRoutes.balanceAdjustments.path,
+    name: FinanceRoutes.balanceAdjustments.name,
+    builder: (_, _) => AdjustmentsPage(
+      access: sl<AccessCubit>(),
+      repository: AdjustmentRepository(sl<IApiClient>()),
+      lookups: AdjustmentLookups(
+        sl<IApiClient>(),
+        preferences: sl<PrefsStorageService>(),
+      ),
+      messages: sl<FlashMessages>(),
+    ),
+  ),
+  GoRoute(
+    path: FinanceRoutes.adjustmentDetail.path,
+    name: FinanceRoutes.adjustmentDetail.name,
+    builder: (_, state) => AdjustmentDetailPage(
+      id: int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
+      access: sl<AccessCubit>(),
+      repository: AdjustmentRepository(sl<IApiClient>()),
+      lookups: AdjustmentLookups(
+        sl<IApiClient>(),
+        preferences: sl<PrefsStorageService>(),
+      ),
+    ),
+  ),
+  GoRoute(
+    path: FinanceRoutes.statement.path,
+    name: FinanceRoutes.statement.name,
+    builder: (_, state) => StatementPage(
+      partyId: int.tryParse(state.pathParameters['partyId'] ?? '') ?? -1,
+      currencyId: int.tryParse(state.uri.queryParameters['currency'] ?? ''),
+      access: sl<AccessCubit>(),
+      repository: StatementRepository(sl<IApiClient>()),
+      documents: StatementDocumentsRepository(sl<IApiClient>()),
+      messages: sl<FlashMessages>(),
+    ),
+  ),
+  GoRoute(
+    path: FinanceRoutes.payments.path,
+    name: FinanceRoutes.payments.name,
+    builder: (_, _) => PaymentVouchersScreen(
+      createCubit: () => sl<PaymentVouchersListCubit>(),
+    ),
+  ),
+  GoRoute(
+    path: FinanceRoutes.newPayment.path,
+    name: FinanceRoutes.newPayment.name,
+    builder: (_, state) => PaymentEditorScreen(
+      repository: sl<PaymentVouchersRepository>(),
+      createLookups: () => sl<PaymentLookups>(),
+      params: state.uri.queryParameters,
+    ),
+  ),
+  GoRoute(
+    path: FinanceRoutes.paymentDetail.path,
+    name: FinanceRoutes.paymentDetail.name,
+    builder: (_, state) => PaymentEditorScreen(
+      repository: sl<PaymentVouchersRepository>(),
+      createLookups: () => sl<PaymentLookups>(),
+      id: int.tryParse(state.pathParameters['id']!) ?? -1,
+    ),
+  ),
   GoRoute(
     path: FinanceRoutes.overview.path,
     name: FinanceRoutes.overview.name,
     builder: (_, _) => const FinanceOverviewScreen(),
   ),
   GoRoute(
+    path: FinanceRoutes.expenses.path,
+    name: FinanceRoutes.expenses.name,
+    builder: (_, _) => ExpensesPage(
+      repository: sl<ExpensesRepository>(),
+      receipts: sl<ExpenseReceipts>(),
+      flashMessages: sl<FlashMessages>(),
+      access: sl<AccessCubit>(),
+    ),
+  ),
+  GoRoute(
+    path: FinanceRoutes.expenseReview.path,
+    name: FinanceRoutes.expenseReview.name,
+    builder: (_, _) => ExpenseReviewPage(
+      access: sl<AccessCubit>(),
+      repository: sl<ExpenseReviewRepository>(),
+      expenses: sl<ExpensesRepository>(),
+      flashMessages: sl<FlashMessages>(),
+    ),
+  ),
+  GoRoute(
+    path: FinanceRoutes.expenseDetail.path,
+    name: FinanceRoutes.expenseDetail.name,
+    builder: (_, state) => ExpenseDetailPage(
+      id: int.tryParse(state.pathParameters['id'] ?? ''),
+      repository: sl<ExpensesRepository>(),
+      receipts: sl<ExpenseReceipts>(),
+      access: sl<AccessCubit>(),
+    ),
+  ),
+  GoRoute(
     path: FinanceRoutes.deferredExpenses.path,
     name: FinanceRoutes.deferredExpenses.name,
-    builder: (_, _) =>
-        DeferredExpensePage(remote: DeferredExpenseRemote(sl<IApiClient>())),
+    builder: (_, _) => DeferredExpensePage(
+      remote: DeferredExpenseRemote(sl<IApiClient>()),
+      messages: sl<FlashMessages>(),
+    ),
   ),
   GoRoute(
     path: FinanceRoutes.revaluation.path,
     name: FinanceRoutes.revaluation.name,
-    builder: (_, _) =>
-        RevaluationPage(remote: RevaluationRemote(sl<IApiClient>())),
+    builder: (_, state) => RevaluationPage(
+      remote: RevaluationRemote(sl<IApiClient>()),
+      messages: sl<FlashMessages>(),
+      period: int.tryParse(state.uri.queryParameters['period'] ?? ''),
+    ),
   ),
   GoRoute(
     path: FinanceRoutes.payroll.path,
     name: FinanceRoutes.payroll.name,
-    builder: (_, _) => PayrollPage(remote: PayrollRemote(sl<IApiClient>())),
+    builder: (_, state) => PayrollPage(
+      remote: PayrollRemote(sl<IApiClient>()),
+      messages: sl<FlashMessages>(),
+      employee: int.tryParse(state.uri.queryParameters['employee'] ?? ''),
+      month: DateTime.tryParse(state.uri.queryParameters['month'] ?? ''),
+    ),
   ),
   GoRoute(
     path: BalancesRoutes.balances.path,

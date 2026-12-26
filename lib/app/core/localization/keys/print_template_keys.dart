@@ -138,6 +138,11 @@ enum PrintTemplateKeys implements AppKey {
   custom(ar: 'مخصص', en: 'Custom'),
   active(ar: 'نشط', en: 'Active'),
   archived(ar: 'مؤرشف', en: 'Archived'),
+  activeCustomCount(ar: 'قوالب مخصّصة نشطة', en: 'Active custom templates'),
+  archivedCustomCount(
+    ar: 'قوالب مخصّصة مؤرشفة',
+    en: 'Archived custom templates',
+  ),
   archive(ar: 'أرشفة', en: 'Archive'),
   activate(ar: 'تفعيل', en: 'Activate'),
   archiveConfirmation(

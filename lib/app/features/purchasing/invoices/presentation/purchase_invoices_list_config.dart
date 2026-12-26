@@ -26,6 +26,7 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/routing/purchase_invoices_routes.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_values.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_counts.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_filters.dart';
 
 AppKey _sortLabel(PurchaseInvoiceSortField field) => switch (field) {
@@ -93,6 +94,7 @@ final purchaseInvoicesListConfig =
           ),
         ),
       ),
+      statsBuilder: purchaseInvoiceCounts,
       filterControls: purchaseInvoiceFilters,
       activeFilters: purchaseInvoiceActiveFilters,
       breadcrumb: (_) => const AppBreadcrumb(

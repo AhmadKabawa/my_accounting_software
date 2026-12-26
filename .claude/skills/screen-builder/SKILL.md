@@ -12,3 +12,9 @@ description: Use when implementing a Flutter screen based on the Screen Design B
 3. نفّذ وفق الوصفة والعقد الفعلي. سلّم التغيير إلى المنسّق للتحقق والمراجعة.
 
 الحاكمية بالترتيب هي الحراس ثم [AGENTS.md](../../../AGENTS.md) ثم وثائق `docs/ui` ثم المهارات.
+
+## Screen standard acceptance
+
+- [ ] Follow the [mandatory standard](../../../docs/ui/screen_standard.md) for the selected type. Verify server counts and aggregates, required cards and search, two sorting keys and explicit display currency.
+- [ ] Check the shared field shell, defaults and opening context, detail anatomy and the fixed guarded operation footer where applicable.
+- [ ] Verify permissions, state and responsive behavior, and link any owner-approved exception.

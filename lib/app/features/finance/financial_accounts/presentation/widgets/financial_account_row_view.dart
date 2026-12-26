@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
@@ -9,11 +13,15 @@ import 'package:accounting_software/app/features/finance/financial_accounts/pres
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_accounts_cubit.dart';
 
 Widget _text(String? value) => value == null || value.isEmpty
-    ? const AppText(CommonKeys.noValue) : AppText.raw(value);
+    ? const AppText(CommonKeys.noValue)
+    : AppText.raw(value);
 Widget _branch(FinancialSource source) => source.branchId == null
-    ? const AppText(FinancialAccountKeys.global) : _text(source.branch?.name);
+    ? const AppText(FinancialAccountKeys.global)
+    : _text(source.branch?.name);
 Widget _status(FinancialAccount row) => AppBadge(
-  label: row.active ? FinancialAccountKeys.active : FinancialAccountKeys.inactive,
+  label: row.active
+      ? FinancialAccountKeys.active
+      : FinancialAccountKeys.inactive,
   tone: row.active ? AppBadgeTone.success : AppBadgeTone.neutral,
 );
 
@@ -22,7 +30,7 @@ Widget _balance(FinancialAccountRow row, FinancialAccountsCubit cubit) {
   if (!cubit.access.seeBalances || balance == null) {
     return const AppText(CommonKeys.noValue);
   }
-  return AppText.raw('${balance.balance.toPlainString()} ${balance.currencyCode}');
+  return _money(balance.balance, balance.currencyCode);
 }
 
 List<DataTableColumn<FinancialAccountRow>> financialAccountColumns(
@@ -37,7 +45,8 @@ List<DataTableColumn<FinancialAccountRow>> financialAccountColumns(
   DataTableColumn<FinancialAccountRow>(
     labelKey: FinancialAccountKeys.type,
     sortKey: FinancialAccountSort.type.name,
-    cellBuilder: (_, row) => AppText(accountTypeKey(row.account.draft.source.type)),
+    cellBuilder: (_, row) =>
+        AppText(accountTypeKey(row.account.draft.source.type)),
   ),
   DataTableColumn<FinancialAccountRow>(
     labelKey: FinancialAccountKeys.currency,
@@ -64,7 +73,8 @@ List<DataTableColumn<FinancialAccountRow>> financialAccountColumns(
 ];
 
 Widget financialAccountCard(
-  FinancialAccountRow row, FinancialAccountsCubit cubit,
+  FinancialAccountRow row,
+  FinancialAccountsCubit cubit,
 ) {
   final account = row.account;
   final source = account.draft.source;
@@ -81,9 +91,9 @@ Widget financialAccountCard(
       _balance(row, cubit),
       if (cubit.access.seeBalances && balance != null) ...[
         const AppText(FinancialAccountKeys.totalIn),
-        _text('${balance.totalIn.toPlainString()} ${balance.currencyCode}'),
+        _money(balance.totalIn, balance.currencyCode),
         const AppText(FinancialAccountKeys.totalOut),
-        _text('${balance.totalOut.toPlainString()} ${balance.currencyCode}'),
+        _money(balance.totalOut, balance.currencyCode),
       ],
       if (account.draft.glAccountId == null)
         const AppText(FinancialAccountKeys.missingGl)
@@ -94,3 +104,11 @@ Widget financialAccountCard(
   );
 }
 
+Widget _money(Money amount, String currency) => AppBatchedMoneyText(
+  money: amount,
+  currency: CurrencyDisplay(
+    currencyId: amount.currencyId,
+    label: currency,
+    decimalPlaces: amount.amount.scale.clamp(0, MoneyRounding.maxDecimalPlaces),
+  ),
+);

@@ -171,20 +171,28 @@ extension _AppFormDialogSurface on _AppFormDialogState {
           ? null
           : _save,
     );
-    final footer = Padding(
+    final footerActions = Padding(
       padding: ui.padding.symmetric(
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.md,
       ),
-      child: widget.useFormActionBar
+      child: widget.useFormActionBar || widget.onSecondary != null
           ? FormActionBar(
-              onCancel: _requestClose,
+              onCancel: widget.onSecondary ?? _requestClose,
+              cancelEnabled:
+                  widget.onSecondary == null || widget.secondaryEnabled,
               onSave: _save,
-              cancelLabelKey: widget.cancelLabelKey ?? CommonKeys.cancel,
+              cancelLabelKey:
+                  widget.secondaryLabelKey ??
+                  widget.cancelLabelKey ??
+                  CommonKeys.cancel,
               saveLabelKey: widget.saveLabelKey ?? CommonKeys.save,
               saving: widget.busy,
-              saveEnabled: widget.saveEnabled &&
-                  (!widget.isEditing || !widget.requireDirtyToSave || widget.dirty),
+              saveEnabled:
+                  widget.saveEnabled &&
+                  (!widget.isEditing ||
+                      !widget.requireDirtyToSave ||
+                      widget.dirty),
             )
           : ScreenEngine.isMobile(context)
           ? Row(
@@ -203,6 +211,20 @@ extension _AppFormDialogSurface on _AppFormDialogState {
               ],
             ),
     );
+    final summary = widget.footerSummary;
+    final footer = summary == null
+        ? footerActions
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: ui.padding.symmetric(horizontal: AppSpacing.lg),
+                child: summary,
+              ),
+              footerActions,
+            ],
+          );
     if (isDialog) {
       return Column(
         mainAxisSize: MainAxisSize.min,

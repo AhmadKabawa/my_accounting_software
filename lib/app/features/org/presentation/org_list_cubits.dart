@@ -43,6 +43,16 @@ class BranchesCubit extends OrgPagedCubit<Branch> {
       ? repository.branches(query)
       : const Left(PermissionFailure());
 
+  Future<List<int?>> countByStatus(OrgQuery query) => Future.wait([
+    for (final active in [true, false])
+      fetch(query.copyWith(active: active, page: 1, pageSize: 1)).then(
+        (result) => result.fold(
+          (_) => null,
+          (page) => page.totalIsExact ? page.totalCount : null,
+        ),
+      ),
+  ]);
+
   Future<Either<Failure, Branch>> save(
     BranchDraft draft, {
     Branch? original,

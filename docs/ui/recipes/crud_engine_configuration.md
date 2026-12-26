@@ -6,7 +6,7 @@ Use only after the [Brief](../screen_capabilities.md) and [CRUD recipe](../new_c
 
 | Need | Primary adapter / slot |
 |---|---|
-| Statistics | feature stats section with ListStatsBar, StatItem; statsBuilder/providersWrapper/onMutated |
+| Statistics | feature stats section with ListStatsBar.standard and StatItem (2–4 cards, server values, loading and unavailable); statsBuilder/providersWrapper/onMutated |
 | Add label / permission / route | addLabelKey, manageAccess, flows.showEditor or onAdd for no flows |
 | Columns and views | CrudDataSection.columns, cardBuilder, gridBuilder; CrudListConfig.viewModes |
 | Row operations | CrudLabels + CrudFlowsConfig; special extraRowActions in CrudDataSection |
@@ -15,11 +15,11 @@ Use only after the [Brief](../screen_capabilities.md) and [CRUD recipe](../new_c
 | Paging | Query and Cubit, config.onPageSizeChanged if supported |
 | Selection | capabilities.bulkSelection; engine wires mode/permission |
 | Status | optional CrudStatusColumnConfig + flows and labels |
-| Filters | filterControls, activeFilters, extraFilterControls; engine ListToolbarConfig |
+| Filters | filterControls, activeFilters, extraFilterControls; engine ListToolbarConfig. Use AppDateRangeField for inclusive date ranges. |
 | Empty/content/header extras | emptyStateBuilder, headerExtras; dataSection for genuinely unusual section |
 | Image | [image fields](crud_image_fields.md) |
 
-`addMenuEntries` and `addMenuTooltipKey` configure a split create action. `addEnabled` controls the primary action state. `headerExtras` size to their content within the available width. Statistics keep the full width.
+`addMenuEntries` and `addMenuTooltipKey` configure a split create action. Supply a localized title and short description plus an icon on each menu entry. AppMenuEntry.labelArgs fills localized titles with live entity names. `addEnabled` controls the primary action state. `headerExtras` size to their content within the available width. Statistics keep the full width.
 
 ## Optional operations
 
@@ -75,7 +75,7 @@ The actual [engine integration test fixture](../../../test/core/presentation/wid
 - Same row IDs in table/cards/grid, page selection and query reset; test allowed/denied mutation, partial bulk, refresh stats after success only.
 - When pumping stateful UI repeatedly in width-matrix tests use distinct ValueKey(width) or dispose between sizes. Test only enabled representations. Review actual visual states under text scale (e.g. existing matrix) without claiming a static test proves layout.
 
-- Set `CrudCapabilities(showSearch: false, showRefresh: false, showStats: false)` only when justified per Brief. Each defaults to true. Hiding search retains filters, sorts, view mode and toolbar actions; hiding toolbar refresh never disables retry or mutation refresh. Hiding stats does not evaluate statsBuilder and leaves headerExtras/count independent.
+- Only an owner-approved exception may use `showSearch: false` or `showStats: false`. Decide `showRefresh` independently in the Brief. Each defaults to true. Hiding search retains filters, sorts, view mode and toolbar actions; hiding toolbar refresh never disables retry or mutation refresh. Hiding stats does not evaluate statsBuilder and leaves headerExtras/count independent.
 
 - Use optional `toolbarViewSelector` for a query-owned record-kind selector above the search controls within the toolbar. `AppTabs` supports `AppTab.selector` label-only tabs; no empty content widgets are required. Use optional `CrudFlowsConfig.canToggleStatus` for a row scope guard applying in both directions. Null preserves existing behavior.
 

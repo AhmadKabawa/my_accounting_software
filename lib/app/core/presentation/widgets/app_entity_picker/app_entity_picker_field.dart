@@ -20,6 +20,7 @@ class AppEntityPicker<T> extends StatefulWidget {
     this.showSelectAll = false,
     this.filters,
     this.sorts,
+    this.initialLocalSortId,
     this.quickAdd,
     this.canQuickAdd = true,
     this.isLoading = false,
@@ -68,6 +69,9 @@ class AppEntityPicker<T> extends StatefulWidget {
   final bool showSelectAll;
   final List<AppEntityFilter<T>>? filters;
   final List<AppEntitySort<T>>? sorts;
+
+  /// An initial order for bounded options. Remote sources own initial ordering.
+  final String? initialLocalSortId;
   final AppEntityQuickAdd<T>? quickAdd;
 
   /// يُخفي الإضافة إذا لم يملك المستخدم الصلاحية.
@@ -158,6 +162,13 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     GestureBinding.instance.pointerRouter.addGlobalRoute(
       _handleGlobalPointerEvent,
     );
+    final initialSort = widget.initialLocalSortId;
+    if (initialSort != null &&
+        widget.onSearchChanged == null &&
+        widget.onQueryChanged == null &&
+        (widget.sorts?.any((sort) => sort.id == initialSort) ?? false)) {
+      _sortId = initialSort;
+    }
     _pickerWidget = ValueNotifier<AppEntityPicker<T>>(widget);
     _scheduleDefaultIfEmpty();
   }
@@ -763,101 +774,67 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
           final selected = _selected;
           final canClear =
               interactive && widget.clearable && selected.isNotEmpty;
-          final label = widget.label == null
-              ? null
-              : (widget.isRequired ? '${widget.label} *' : widget.label!);
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (label != null)
-                Padding(
-                  padding: context.ui.padding.only(bottom: AppSpacing.xs),
-                  child: Text(
-                    label,
-                    style: context.ui.text.of(AppTextType.labelLarge),
+          return AppFieldShell(
+            label: widget.label,
+            isRequired: widget.isRequired,
+            helperText: widget.helperText,
+            errorText: widget.errorText,
+            child: TapRegion(
+              groupId: _tapRegionGroup,
+              child: InkWell(
+                key: _fieldKey,
+                focusNode: _fieldFocusNode,
+                borderRadius: context.ui.radius.md,
+                onTap: interactive ? _open : null,
+                child: AnimatedContainer(
+                  duration: AppMotion.duration(context, AppMotionDuration.fast),
+                  constraints: BoxConstraints(
+                    minHeight: AppFieldShell.boxHeight(context),
                   ),
-                ),
-              TapRegion(
-                groupId: _tapRegionGroup,
-                child: InkWell(
-                  key: _fieldKey,
-                  focusNode: _fieldFocusNode,
-                  borderRadius: context.ui.radius.md,
-                  onTap: interactive ? _open : null,
-                  child: AnimatedContainer(
-                    duration: AppMotion.duration(
-                      context,
-                      AppMotionDuration.fast,
+                  padding: context.ui.padding.directional(
+                    start: AppSpacing.smMd,
+                    end: AppSpacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: widget.enabled
+                        ? scheme.surface
+                        : scheme.surfaceContainerHighest,
+                    borderRadius: context.ui.radius.md,
+                    border: Border.all(
+                      color: hasError ? scheme.error : scheme.outline,
+                      width:
+                          (hasError
+                                  ? AppBorderWidth.thick
+                                  : AppBorderWidth.thin)
+                              .of(context),
                     ),
-                    constraints: AppComponentSize.large.constraints(
-                      context,
-                      isWidth: false,
-                    ),
-                    padding: context.ui.padding.directional(
-                      start: AppSpacing.smMd,
-                      end: AppSpacing.xs,
-                      top: AppSpacing.xs,
-                      bottom: AppSpacing.xs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: widget.enabled
-                          ? scheme.surface
-                          : scheme.surfaceContainerHighest,
-                      borderRadius: context.ui.radius.md,
-                      border: Border.all(
-                        color: hasError ? scheme.error : scheme.outline,
-                        width:
-                            (hasError
-                                    ? AppBorderWidth.thick
-                                    : AppBorderWidth.thin)
-                                .of(context),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(child: _valueView(context, all, scheme)),
-                        if (widget.isLoading)
-                          Padding(
-                            padding: context.ui.padding.directional(
-                              end: AppSpacing.xs,
-                            ),
-                            child: const AppLoadingIndicator(),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(child: _valueView(context, all, scheme)),
+                      if (widget.isLoading)
+                        Padding(
+                          padding: context.ui.padding.directional(
+                            end: AppSpacing.xs,
                           ),
-                        if (canClear)
-                          AppIconButton(
-                            AppIcons.close,
-                            tooltipKey: CatalogUiKeys.clearSelection,
-                            onPressed: () => _commit(<T>[]),
-                          ),
-                        if (interactive)
-                          AppIcon(
-                            AppIcons.expand,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                      ],
-                    ),
+                          child: const AppLoadingIndicator(),
+                        ),
+                      if (canClear)
+                        AppIconButton(
+                          AppIcons.close,
+                          tooltipKey: CatalogUiKeys.clearSelection,
+                          onPressed: () => _commit(<T>[]),
+                        ),
+                      if (interactive)
+                        AppIcon(
+                          AppIcons.expand,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                    ],
                   ),
                 ),
               ),
-              if (hasError || widget.helperText != null)
-                Padding(
-                  padding: context.ui.padding.directional(
-                    start: AppSpacing.smMd,
-                    top: AppSpacing.xs,
-                  ),
-                  child: Text(
-                    widget.errorText ?? widget.helperText!,
-                    style: context.ui.text
-                        .of(AppTextType.bodySmall)
-                        .copyWith(
-                          color: hasError
-                              ? scheme.error
-                              : scheme.onSurfaceVariant,
-                        ),
-                  ),
-                ),
-            ],
+            ),
           );
         },
       ),

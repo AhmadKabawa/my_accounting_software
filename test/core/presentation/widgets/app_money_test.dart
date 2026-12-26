@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
@@ -232,5 +234,95 @@ void main() {
     expect(text, startsWith('≈ '));
     expect(text, contains('10.20'));
     expect(money.toPlainString(), '10.1974');
+  });
+
+  testWidgets(
+    'a saved equivalent never uses the live quote for the same amount',
+    (tester) async {
+      final money = Money.parse('10', 1);
+      const usd = CurrencyDisplay(
+        currencyId: 1,
+        decimalPlaces: 2,
+        label: 'USD',
+      );
+      const syp = CurrencyDisplay(
+        currencyId: 2,
+        decimalPlaces: 0,
+        label: 'SYP',
+      );
+      final saved = Money.parse('900', 2);
+      final live = Money.parse('1200', 2);
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: AppMoneyDisplayPreferences(
+              preferences: (
+                branchId: 8,
+                primary: 2,
+                secondary: null,
+                mode: AppMoneyDisplayMode.both,
+              ),
+              load: (_, _, _, _) async => {
+                money: {2: AppMoneySecondary(money: live, currency: syp)},
+              },
+              child: AppMoneyDisplayBatch(
+                amounts: [money],
+                kind: AppMoneyBatchKind.book,
+                child: Column(
+                  children: [
+                    AppBatchedMoneyText(money: money, currency: usd),
+                    AppBatchedMoneyText.resolved(
+                      money: money,
+                      currency: usd,
+                      equivalents: {
+                        2: AppMoneySecondary(
+                          money: saved,
+                          currency: syp,
+                          approximate: false,
+                        ),
+                      },
+                    ),
+                    AppBatchedMoneyText.resolved(money: money, currency: usd),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final display = tester.widgetList<AppMoneyText>(
+        find.byType(AppMoneyText),
+      );
+      expect(
+        display.where((item) => item.secondary?.money == saved),
+        hasLength(1),
+      );
+      expect(display.where((item) => item.money == live), hasLength(1));
+      expect(display.last.money, money);
+    },
+  );
+  testWidgets('a resolved detail amount uses the supplied typography role', (
+    tester,
+  ) async {
+    final money = Money.parse('10', 1);
+    const currency = CurrencyDisplay(
+      currencyId: 1,
+      decimalPlaces: 2,
+      label: 'USD',
+    );
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: AppBatchedMoneyText.resolved(
+            money: money,
+            currency: currency,
+            textType: AppTextType.amountKpi,
+          ),
+        ),
+      ),
+    );
+    final amount = tester.widget<AppText>(find.byType(AppText));
+    expect(amount.type, AppTextType.amountKpi);
   });
 }

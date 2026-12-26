@@ -59,6 +59,19 @@ class ExchangeRatesListCubit
   );
   Future<void> setSource(ExchangeRateSourceFilter v) =>
       applyQueryAndLoad(state.query.copyWith(source: v, page: 1));
+  Future<List<int?>> counts(ExchangeRateListQuery query) => Future.wait([
+    for (final filter in [
+      ExchangeRateApprovalFilter.approved,
+      ExchangeRateApprovalFilter.pending,
+    ])
+      fetch(query.copyWith(approval: filter, page: 1, pageSize: 1)).then(
+        (result) => result.fold(
+          (_) => null,
+          (page) => page.totalIsExact ? page.totalCount : null,
+        ),
+      ),
+  ]);
+
   Future<void> setApproval(ExchangeRateApprovalFilter v) =>
       applyQueryAndLoad(state.query.copyWith(approval: v, page: 1));
   Future<void> setDateFrom(DateTime? v) => applyQueryAndLoad(

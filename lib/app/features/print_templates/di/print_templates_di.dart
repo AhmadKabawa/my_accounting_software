@@ -41,6 +41,9 @@ void initPrintTemplatesDI() {
         repository: sl<PrintTemplateRepository>(),
         access: sl<AccessCubit>(),
         messages: sl<FlashMessages>(),
+        countCustom: PrintTemplateRemoteDataSource(
+          sl<IApiClient>(),
+        ).countCustom,
       ),
     );
   }
