@@ -6,7 +6,7 @@
 
 - [ ] Keep the document index on CrudListScreen; classify the individual document route separately. Document the exception to the flat engine if the composite section cannot fit it.
 - [ ] Compose AppPageBody/AppPageHeader, breadcrumb, AppCard groups, AppDataTable or feature line renderer and Core input/picker controls. Identify document number, branch, party, currency, date and status only when supported.
-- [ ] Separate header, lines, quantities/prices, summaries/totals (when applicable) and permitted actions. Use Money/AmountFormatter, authoritative totals and server guarantees; don't calculate posting in widgets.
+- [ ] Separate header, lines, quantities/prices, summaries/totals (when applicable) and permitted actions. Use Money with AppMoneyDisplayBatch and AppBatchedMoneyText. Keep posted records out of live batches and use AppBatchedMoneyText.resolved with the saved snapshot. Use server totals grouped by currency; don't calculate posting in widgets.
 - [ ] Specify lifecycle transitions and action-level permission with backend (draft/save/post/reverse/cancel only if supported). Enforce immutable posted records and safe transaction semantics.
 - [ ] Handle loading/denied/not found/error and dirty/validation/busy/retry. Prevent duplicate submissions; confirm destructive transitions and keep user entry on failure.
 - [ ] Verify line validation, rounding and scope, exact status behavior, phone and desktop layouts.

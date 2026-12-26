@@ -139,29 +139,64 @@ class AppBatchedMoneyText extends StatelessWidget {
     required this.currency,
     this.keepNative = false,
     this.nativeApproximate = false,
-  });
+    this.rateSource,
+  }) : _resolved = null,
+       _resolvedMode = null;
+
+  /// Use saved or explicitly resolved equivalents. A posted record must also
+  /// be omitted from the enclosing batch's live [AppMoneyDisplayBatch.amounts].
+  const AppBatchedMoneyText.resolved({
+    super.key,
+    required this.money,
+    required this.currency,
+    Map<int, AppMoneySecondary> equivalents = const {},
+    AppMoneyDisplayMode? displayMode,
+    this.keepNative = true,
+    this.nativeApproximate = false,
+    this.rateSource,
+  }) : _resolved = equivalents,
+       _resolvedMode = displayMode;
 
   final Money money;
   final CurrencyDisplay currency;
   final bool keepNative;
   final bool nativeApproximate;
+  final String? rateSource;
+  final Map<int, AppMoneySecondary>? _resolved;
+  final AppMoneyDisplayMode? _resolvedMode;
 
   @override
   Widget build(BuildContext context) {
     final batch = context.dependOnInheritedWidgetOfExactType<_BatchValues>();
     final preferences = batch?.preferences;
-    final values = batch?.values[money];
+    final values = _resolved ?? batch?.values[money];
+    final mode = _resolvedMode ?? preferences?.mode;
+    if (_resolved != null && _resolvedMode != null) {
+      final secondary = values?.values.firstOrNull;
+      return AppMoneyText(
+        money: money,
+        currency: currency,
+        approximate: nativeApproximate,
+        rateSource: rateSource,
+        displayMode: _resolvedMode,
+        secondary: secondary?.money.currencyId == money.currencyId
+            ? null
+            : secondary,
+      );
+    }
     if (preferences == null || values == null) {
       return AppMoneyText(
         money: money,
         currency: currency,
         approximate: nativeApproximate,
+        rateSource: rateSource,
       );
     }
     final native = AppMoneySecondary(
       money: money,
       currency: currency,
       approximate: nativeApproximate,
+      rateSource: rateSource,
     );
     AppMoneySecondary? valueFor(int? id) =>
         id == money.currencyId ? native : values[id];
@@ -176,7 +211,8 @@ class AppBatchedMoneyText extends StatelessWidget {
       currency: primary.currency,
       approximate:
           nativeApproximate || primary.money.currencyId != money.currencyId,
-      displayMode: preferences.mode,
+      displayMode: mode ?? preferences.mode,
+      rateSource: primary.rateSource,
       secondary: secondary?.money.currencyId == primary.money.currencyId
           ? null
           : secondary,

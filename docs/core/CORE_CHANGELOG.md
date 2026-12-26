@@ -56,6 +56,7 @@ The documentation policy update itself changed no Core code. The following entri
 
 | Date (YYYY-MM-DD) | Component/path | Type | Reason | Affected screens/consumers | Doc update required? |
 |---|---|---|---|---|---|
+| 2026-12-25 | AppBatchedMoneyText.resolved / AppMoneyInput | additive | Render immutable or owner-resolved equivalents without using the current quote or changing the input currency | Posted documents and read-only input equivalents | Yes — [document recipe](../ui/recipes/composite_document.md) |
 | 2026-12-25 | DetailPageTemplate / AppDetailHeader / AppDetailFields | additive | Compose a summary card, responsive field grid and optional attachment and event aside | Entity and document detail pages | Yes — [detail recipe](../ui/recipes/detail.md) |
 | 2026-12-25 | showTransactionDialog / EntityEditorSecondaryAction | additive | Reuse one guarded modal scroll with a fixed summary and independently enabled secondary submission | Short operations | Yes — [editor contract](../ui/editors.md) |
 | 2026-12-25 | AppDateRangeField | additive | Provide one date range control with confirmed calendar shortcuts and explicit clearing | Lists backed by inclusive date filters | Yes — [engine configuration](../ui/recipes/crud_engine_configuration.md) |

@@ -8,6 +8,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
+import 'app_money_display_batch.dart';
 import 'app_money_text.dart';
 
 /// Server- or owner-resolved display data. The editor never performs FX math.
@@ -136,11 +137,16 @@ class AppMoneyInput extends StatelessWidget {
                 AppText(fx.side),
                 if (fx.stale) const AppText(MoneyKeys.stale),
                 AppText.raw(fx.quoteText),
-                AppMoneyText(
-                  money: fx.equivalent,
-                  currency: fx.equivalentCurrency,
-                  approximate: true,
-                  rateSource: fx.source,
+                AppMoneyDisplayBatch(
+                  amounts: const [],
+                  kind: AppMoneyBatchKind.book,
+                  child: AppBatchedMoneyText.resolved(
+                    money: fx.equivalent,
+                    currency: fx.equivalentCurrency,
+                    nativeApproximate: true,
+                    rateSource: fx.source,
+                    displayMode: AppMoneyDisplayMode.primaryOnly,
+                  ),
                 ),
               ],
             ),
