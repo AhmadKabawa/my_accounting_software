@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
-import 'package:accounting_software/app/core/access/permission.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/features/finance/payments/domain/payment_vouchers_repository.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_header/app_page_header.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
@@ -29,7 +29,15 @@ import 'package:accounting_software/app/features/finance/payments/presentation/p
 import 'package:accounting_software/app/features/finance/payments/presentation/pages/payment_summary.dart';
 
 class PaymentEditorScreen extends StatelessWidget {
-  const PaymentEditorScreen({super.key, this.id, this.params = const {}});
+  const PaymentEditorScreen({
+    super.key,
+    required this.repository,
+    required this.createLookups,
+    this.id,
+    this.params = const {},
+  });
+  final PaymentVouchersRepository repository;
+  final PaymentLookups Function() createLookups;
   final int? id;
   final Map<String, String> params;
   @override
@@ -51,8 +59,8 @@ class PaymentEditorScreen extends StatelessWidget {
     return BlocProvider(
       key: ValueKey((id, access.state.snapshot, params.toString())),
       create: (_) => PaymentEditorCubit(
-        sl(),
-        sl<PaymentLookups>(),
+        repository,
+        createLookups(),
         branches.where((b) => b.id == branch).firstOrNull?.id ??
             branches.first.id,
         id: id,
@@ -62,6 +70,7 @@ class PaymentEditorScreen extends StatelessWidget {
                 .firstOrNull ??
             PaymentVoucherType.supplierPayment,
         supplier: param('supplier'),
+        openingParty: param('party'),
         invoice: param('invoice'),
       )..load(),
       child: BlocBuilder<PaymentEditorCubit, int>(
@@ -138,15 +147,30 @@ class PaymentEditorScreen extends StatelessWidget {
                           if (c.editable) ...[
                             FormSection(
                               children: [
+                                if (c.refund)
+                                  SearchableDropdown<bool>(
+                                    options: const [false, true],
+                                    value: c.refundToCustomer,
+                                    labelKey: K.direction,
+                                    optionLabel: (value) =>
+                                        (value
+                                                ? K.customerRefund
+                                                : K.supplierRefund)
+                                            .tr(context: context),
+                                    onChanged: c.setRefundDirection,
+                                  ),
                                 FormFieldRow(
                                   children: [
                                     paymentPicker(
                                       context,
                                       K.party,
-                                      c.refs.parties,
+                                      c.eligibleParties,
                                       c.party,
                                       (v) => c.select(partyId: v),
-                                      enabled: c.invoice == null,
+                                      enabled:
+                                          c.invoice == null &&
+                                          (!c.refund ||
+                                              c.refundToCustomer != null),
                                     ),
                                     paymentPicker(
                                       context,
@@ -181,24 +205,7 @@ class PaymentEditorScreen extends StatelessWidget {
                                     paymentPicker(
                                       context,
                                       K.reason,
-                                      {
-                                        for (final entry
-                                            in c.refs.reasons.entries)
-                                          if (c.refs.reasonTypes[entry.key] ==
-                                                  null ||
-                                              c.refs.reasonTypes[entry.key] ==
-                                                  switch (c.type) {
-                                                    PaymentVoucherType
-                                                        .customerReceipt =>
-                                                      'CUSTOMER_RECEIPT',
-                                                    PaymentVoucherType
-                                                        .supplierPayment =>
-                                                      'SUPPLIER_PAYMENT',
-                                                    PaymentVoucherType.refund =>
-                                                      'REFUND',
-                                                  })
-                                            entry.key: entry.value,
-                                      },
+                                      c.eligibleReasons,
                                       c.reason,
                                       (v) {
                                         c.reason = v;
@@ -237,9 +244,7 @@ class PaymentEditorScreen extends StatelessWidget {
                               ),
                             if (status == PaymentVoucherStatus.posted) ...[
                               PaymentAdvance(c),
-                              if (access.can(
-                                const Permission('payment.cancel'),
-                              ))
+                              if (access.can(Permissions.payment.cancel))
                                 PaymentReversal(c),
                             ],
                           ],

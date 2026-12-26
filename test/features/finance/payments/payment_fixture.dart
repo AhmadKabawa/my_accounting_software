@@ -30,7 +30,11 @@ class VoucherRefs extends PaymentLookups {
   @override
   Future<void> load({bool filters = false}) async {
     base = 1;
-    parties[1] = longName;
+    parties.addAll({1: longName, 2: 'Customer', 3: 'Dual role'});
+    supplierParties.addAll({1, 3});
+    customerParties.addAll({2, 3});
+    reasons.addAll({9: 'Supplier reason', 10: 'Customer reason'});
+    reasonTypes.addAll({9: 'SUPPLIER_PAYMENT', 10: 'CUSTOMER_RECEIPT'});
     codes[1] = 'USD';
     accounts[1] = longName;
     rounding[1] = MoneyRounding(decimalPlaces: 2);

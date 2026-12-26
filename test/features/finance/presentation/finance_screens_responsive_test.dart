@@ -81,9 +81,13 @@ void main() {
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final direction in [TextDirection.rtl, TextDirection.ltr]) {
       for (final dark in [false, true]) {
-        for (final screen in const <Widget>[
-          PaymentVouchersScreen(),
-          PaymentEditorScreen(id: 5),
+        for (final screen in <Widget>[
+          const PaymentVouchersScreen(),
+          PaymentEditorScreen(
+            id: 5,
+            repository: VoucherRepo(),
+            createLookups: VoucherRefs.new,
+          ),
         ]) {
           testWidgets('voucher ${screen.runtimeType} $width $direction $dark', (
             tester,

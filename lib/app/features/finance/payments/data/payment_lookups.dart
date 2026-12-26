@@ -14,6 +14,8 @@ class PaymentLookups {
       accounts = <int, String>{},
       codes = <int, String>{},
       reasons = <int, String>{};
+  final supplierParties = <int>{};
+  final customerParties = <int>{};
   final rounding = <int, MoneyRounding>{};
   final reasonTypes = <int, String?>{};
   final policy = <String, String>{};
@@ -38,8 +40,20 @@ class PaymentLookups {
       (await rows('suppliers', 'party_id', {'id': 'eq.$id'})).single['party_id']
           as int;
   Future<void> load({bool filters = false}) async {
-    for (final r in await rows('parties', 'id,name', {'order': 'name.asc'})) {
-      parties[r['id'] as int] = r['name'] as String;
+    parties.clear();
+    supplierParties.clear();
+    customerParties.clear();
+    final partyFields = filters
+        ? 'id,name'
+        : 'id,name,customer:customers(is_active),supplier:suppliers(is_active)';
+    for (final r in await rows('parties', partyFields, {
+      'order': 'name.asc,id.asc',
+      if (!filters) 'is_active': 'eq.true',
+    })) {
+      final id = r['id'] as int;
+      parties[id] = r['name'] as String;
+      if (r['customer'] case {'is_active': true}) customerParties.add(id);
+      if (r['supplier'] case {'is_active': true}) supplierParties.add(id);
     }
     if (filters) {
       for (final r in await rows('financial_accounts', 'id,name')) {
@@ -83,6 +97,7 @@ class PaymentLookups {
     for (final r in await rows('payment_reasons', 'id,name,payment_type', {
       'applies_to': 'eq.PAYMENT',
       'is_active': 'eq.true',
+      'order': 'name.asc,id.asc',
     })) {
       reasonTypes[r['id'] as int] = r['payment_type'] as String?;
       reasons[r['id'] as int] = r['name'] as String;

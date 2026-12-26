@@ -28,20 +28,6 @@ class PaymentEditorLines extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.ui.spacing.md,
       children: [
-        if (c.refund)
-          SearchableDropdown<bool>(
-            options: const [false, true],
-            value: c.customerRefund,
-            labelKey: K.type,
-            optionLabel: (v) =>
-                (v ? K.customerRefund : K.supplierRefund).tr(context: context),
-            onChanged: (v) {
-              if (v != null) {
-                c.customerRefund = v;
-                c.select(partyId: c.party);
-              }
-            },
-          ),
         FormSection(
           title: K.method,
           children: [

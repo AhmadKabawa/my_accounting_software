@@ -26,10 +26,11 @@ class PaymentEditorCubit extends Cubit<int> {
     this.type = PaymentVoucherType.supplierPayment,
     this.invoice,
     this.supplier,
+    this.openingParty,
   }) : super(0);
   final PaymentVouchersRepository repo;
   final PaymentLookups refs;
-  final int? invoice, supplier;
+  final int? invoice, supplier, openingParty;
   int? id, party, reason;
   int branch;
   PaymentVoucherType type;
@@ -39,11 +40,9 @@ class PaymentEditorCubit extends Cubit<int> {
   bool validateLines = false;
   bool manual = false;
   final advanceInputs = <int, String>{};
-  bool customerRefund = false,
-      busy = false,
-      dirty = false,
-      ready = false,
-      partial = false;
+  bool? refundToCustomer;
+  bool get customerRefund => refundToCustomer == true;
+  bool busy = false, dirty = false, ready = false, partial = false;
   AppKey? error, notice;
   List<Doc> docs = [];
   List<FinancialAccountOption> accounts = [];
@@ -52,6 +51,44 @@ class PaymentEditorCubit extends Cubit<int> {
   final quotes = <(int, String), PaymentExchangeRate>{};
   final originals = <int, Decimal>{};
   bool get refund => type == PaymentVoucherType.refund;
+
+  Map<int, String> get eligibleParties {
+    final ids = switch (type) {
+      PaymentVoucherType.supplierPayment => refs.supplierParties,
+      PaymentVoucherType.customerReceipt => refs.customerParties,
+      PaymentVoucherType.refund => switch (refundToCustomer) {
+        true => refs.customerParties,
+        false => refs.supplierParties,
+        null => const <int>{},
+      },
+    };
+    return {
+      for (final entry in refs.parties.entries)
+        if (ids.contains(entry.key)) entry.key: entry.value,
+    };
+  }
+
+  Map<int, String> get eligibleReasons {
+    final kind = switch (type) {
+      PaymentVoucherType.customerReceipt => 'CUSTOMER_RECEIPT',
+      PaymentVoucherType.supplierPayment => 'SUPPLIER_PAYMENT',
+      PaymentVoucherType.refund => 'REFUND',
+    };
+    return {
+      for (final entry in refs.reasons.entries)
+        if (refs.reasonTypes[entry.key] == null ||
+            refs.reasonTypes[entry.key] == kind ||
+            entry.key == saved?.reasonId)
+          entry.key: entry.value,
+    };
+  }
+
+  FinancialAccountOption? get defaultCashAccount {
+    final cash = accounts.where((account) => account.type == 'CASH');
+    return cash.where((account) => account.branchId == branch).firstOrNull ??
+        cash.firstOrNull;
+  }
+
   bool get editable =>
       saved == null || saved!.status == PaymentVoucherStatus.draft;
   PaymentDistribution get plan =>
@@ -89,7 +126,6 @@ class PaymentEditorCubit extends Cubit<int> {
 
   Future<void> load() => run(() async {
     await refs.load();
-    if (supplier != null) party = await refs.supplierParty(supplier!);
     if (id != null) {
       final v = (await repo.getVoucher(id!)).fold((f) => throw f, (v) => v);
       saved = v;
@@ -100,10 +136,22 @@ class PaymentEditorCubit extends Cubit<int> {
       reason = v.reasonId;
       date = v.paymentDate;
       reference = v.referenceNumber ?? '';
-      customerRefund =
-          v.lines.firstOrNull?.lineType == PaymentLineType.customerRefund;
+      if (refund) {
+        refundToCustomer =
+            v.lines.firstOrNull?.lineType == PaymentLineType.customerRefund;
+      }
+    } else {
+      final seed = supplier == null
+          ? openingParty
+          : await refs.supplierParty(supplier!);
+      if (seed != null && !eligibleParties.containsKey(seed)) {
+        throw const PermissionFailure();
+      }
+      party = seed;
+      reason = eligibleReasons.keys.firstOrNull;
     }
     await details();
+    if (saved == null) lines.single.account = defaultCashAccount;
     if (saved != null && editable) {
       lines = [
         for (final l in saved!.lines)
@@ -126,7 +174,21 @@ class PaymentEditorCubit extends Cubit<int> {
     }
     ready = true;
   });
-  Future<void> select({int? partyId, int? branchId}) => run(() async {
+  Future<void> setRefundDirection(bool? customer) => run(() async {
+    if (!refund || refundToCustomer == customer) return;
+    refundToCustomer = customer;
+    await _select(null);
+  });
+
+  Future<void> select({int? partyId, int? branchId}) =>
+      run(() => _select(partyId, branchId: branchId));
+
+  Future<void> _select(int? partyId, {int? branchId}) async {
+    if (partyId != null &&
+        partyId != party &&
+        !eligibleParties.containsKey(partyId)) {
+      throw const PermissionFailure();
+    }
     ready = false;
     party = partyId;
     branch = branchId ?? branch;
@@ -134,22 +196,32 @@ class PaymentEditorCubit extends Cubit<int> {
     manual = false;
     lines = [PaymentEntry()];
     await details();
+    lines.single.account = defaultCashAccount;
     ready = true;
-  });
+  }
+
   Future<void> details() async {
     docs = [];
     balances = [];
     quotes.clear();
     originals.clear();
-    if (party == null) return;
     accounts = (await repo.getFinancialAccounts(branch)).fold(
       (f) => throw f,
-      (v) => v
-          .where(
-            (a) => a.isActive && (a.branchId == null || a.branchId == branch),
-          )
-          .toList(),
+      (v) =>
+          v
+              .where(
+                (a) =>
+                    a.isActive && (a.branchId == null || a.branchId == branch),
+              )
+              .toList()
+            ..sort((a, b) {
+              final byName = a.name.toLowerCase().compareTo(
+                b.name.toLowerCase(),
+              );
+              return byName == 0 ? a.id.compareTo(b.id) : byName;
+            }),
     );
+    if (party == null) return;
     balances = (await repo.getPartyBalances(
       party!,
     )).fold((f) => throw f, (v) => v);
@@ -232,6 +304,12 @@ class PaymentEditorCubit extends Cubit<int> {
   Future<void> save(bool post) => run(() async {
     if (!editable) return;
     validateLines = true;
+    if (party == null || (refund && refundToCustomer == null)) {
+      throw const ValidationFailure(messageKey: KeyText.required);
+    }
+    if (!eligibleParties.containsKey(party) && party != saved?.partyId) {
+      throw const PermissionFailure();
+    }
     if (lines.isEmpty || lines.any((l) => l.account == null))
       throw const ValidationFailure(messageKey: KeyText.required);
     if (lines.any((l) => !l.amount.isPositive))

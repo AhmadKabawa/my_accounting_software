@@ -1,4 +1,6 @@
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/features/finance/payments/domain/payment_vouchers_repository.dart';
+import 'package:accounting_software/app/features/finance/payments/data/payment_lookups.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/pages/payment_editor_screen.dart';
 import 'package:go_router/go_router.dart';
@@ -40,13 +42,18 @@ List<RouteBase> buildFinanceGoRoutes() => [
   GoRoute(
     path: FinanceRoutes.newPayment.path,
     name: FinanceRoutes.newPayment.name,
-    builder: (_, state) =>
-        PaymentEditorScreen(params: state.uri.queryParameters),
+    builder: (_, state) => PaymentEditorScreen(
+      repository: sl<PaymentVouchersRepository>(),
+      createLookups: () => sl<PaymentLookups>(),
+      params: state.uri.queryParameters,
+    ),
   ),
   GoRoute(
     path: FinanceRoutes.paymentDetail.path,
     name: FinanceRoutes.paymentDetail.name,
     builder: (_, state) => PaymentEditorScreen(
+      repository: sl<PaymentVouchersRepository>(),
+      createLookups: () => sl<PaymentLookups>(),
       id: int.tryParse(state.pathParameters['id']!) ?? -1,
     ),
   ),

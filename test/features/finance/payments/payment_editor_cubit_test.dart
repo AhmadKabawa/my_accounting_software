@@ -10,6 +10,65 @@ import 'payment_fixture.dart';
 
 void main() {
   test(
+    'only a valid contextual party is preselected and defaults stay editable',
+    () async {
+      final suppliers = PaymentEditorCubit(VoucherRepo(), VoucherRefs(), 1);
+      final customers = PaymentEditorCubit(
+        VoucherRepo(),
+        VoucherRefs(),
+        1,
+        openingParty: 2,
+        type: PaymentVoucherType.customerReceipt,
+      );
+      final invalid = PaymentEditorCubit(
+        VoucherRepo(),
+        VoucherRefs(),
+        1,
+        openingParty: 2,
+      );
+      addTearDown(suppliers.close);
+      addTearDown(customers.close);
+      addTearDown(invalid.close);
+      await Future.wait([suppliers.load(), customers.load(), invalid.load()]);
+      expect(suppliers.eligibleParties.keys, [1, 3]);
+      expect(suppliers.party, isNull);
+      expect(suppliers.reason, 9);
+      expect(suppliers.lines.single.account?.id, 1);
+      expect(suppliers.lines.single.text, isEmpty);
+      expect(suppliers.lines.single.method, PaymentMethod.cash);
+      expect(customers.eligibleParties.keys, [2, 3]);
+      expect(customers.party, 2);
+      expect(customers.reason, 10);
+      expect(invalid.party, isNull);
+      expect(invalid.error, isNotNull);
+
+      await suppliers.select(partyId: 2);
+      expect(suppliers.party, isNull);
+      expect(suppliers.error, isNotNull);
+    },
+  );
+
+  test(
+    'refund direction determines the role before selecting a party',
+    () async {
+      final editor = PaymentEditorCubit(
+        VoucherRepo(),
+        VoucherRefs(),
+        1,
+        type: PaymentVoucherType.refund,
+      );
+      addTearDown(editor.close);
+      await editor.load();
+      expect(editor.eligibleParties, isEmpty);
+      await editor.setRefundDirection(true);
+      expect(editor.eligibleParties.keys, [2, 3]);
+      await editor.setRefundDirection(false);
+      expect(editor.eligibleParties.keys, [1, 3]);
+      expect(editor.party, isNull);
+    },
+  );
+
+  test(
     'validation points to the exact source line and open document',
     () async {
       final c = PaymentEditorCubit(VoucherRepo(), VoucherRefs(), 1, id: 5);
