@@ -54,6 +54,21 @@ class ProductLineDocumentAdapterImpl
   );
 
   @override
+  Widget stockCountLine({
+    required Widget identity,
+    required bool expanded,
+    required VoidCallback onToggle,
+  }) => ProductLine(
+    profile: const ProductLineProfile(
+      measures: {}, detail: ProductLineDetail.matrix,
+    ),
+    identity: identity,
+    rollups: const [],
+    expanded: expanded,
+    onToggle: onToggle,
+  );
+
+  @override
   Widget purchaseLine({
     required int productId,
     required Widget identity,

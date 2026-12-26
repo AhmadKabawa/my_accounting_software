@@ -43,6 +43,7 @@ abstract final class AppIcons {
   );
   static const countries = AppIconData.material(Icons.public_outlined);
   static const add = AppIconData.material(Icons.add_outlined);
+  static const remove = AppIconData.material(Icons.remove);
   static const star = AppIconData.material(Icons.star);
   static const starOutline = AppIconData.material(Icons.star_border);
 

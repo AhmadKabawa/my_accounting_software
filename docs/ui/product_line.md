@@ -32,7 +32,7 @@ See [ADR 0012](../architecture/ADR/0012-product-first-rollups.md) and [historica
 | Purchase document | quantities, invoice unit cost, warehouse | matrix | grouped read and draft editing by product/warehouse, with all-variant or color-scoped cost fill |
 | Cost list | accounting average and last purchase, separately by currency | lazy variant cost rows | product paging through [RPC 44](../backend/pending_migrations/44_product_cost_page.sql); deployed on test; unavailable state retained for failure |
 | Product pricing | resolved price for the selected list | grouped price with variant and rule details | opens the current pricing editor with the group's exact variant IDs |
-| Stock count | quantity | matrix | future |
+| Stock count | quantity by unit | matrix | B7 via ProductLineDocumentAdapter.stockCountLine |
 | Sales/POS/returns | permitted sale price/quantity | scoped variant picker | future |
 
 Do not treat invoice purchase amount as last-purchase or accounting cost. No unit/currency conversion is inferred. Printing/barcode operations retain variant detail. Do not group a page of raw SKU rows and pretend it represents a complete product.

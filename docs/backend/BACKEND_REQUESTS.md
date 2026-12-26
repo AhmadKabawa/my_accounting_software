@@ -791,3 +791,5 @@ B-78 يعيد السعر الحالي المحلول بعملة القائمة،
 - المطلوب عقد خادمي ذري يتحقق من الصلاحية والحالة والنسخة والتبعيات (المخزون، المبيعات، المشتريات، الحركات، التكاليف والأسعار، القواعد، المراجع polymorphic وسجل التدقيق)، يمنع حذف التاريخ أو حدوث سجلات يتيمة، ويعيد سبباً ثابتاً عند الرفض. تحديد سياسة تنظيف صور Storage المشتركة دون حذف ملف ما زال مستخدماً.
 - اختبار REST/JWT: مستخدم مخوّل وغير مخوّل، منتج جديد بلا مراجع، منتج له تاريخ، تزامن إضافة مرجع، فشل في منتصف العملية مع rollback. لا DELETE مباشر من Flutter ولا زر حذف قبل تحقق العقد. تبقى أرشفة/استعادة المنتج عبر مسار المراجعة الحالي.
 **FX Phase 0:** [Implementation notes, migration scope, and verification status](FX_PHASE_0_INTEGRITY.md).
+**B7 — Atomic count and posting guard (pending / not deployed):** [Contract, scoped reads, verification and rollback](B7_STOCK_ADJUSTMENT_CONTRACT.md).
+**B7 — Separate cost projection access request:** [Restrict direct unit_cost access](B7_STOCK_ADJUSTMENT_CONTRACT.md#b7--cost-projection-access-separate-backend-request).
