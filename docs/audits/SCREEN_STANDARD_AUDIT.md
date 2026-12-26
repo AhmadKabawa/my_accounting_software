@@ -42,7 +42,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/catalog/products/details/wizard/presentation/pages/product_wizard_page.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
 | `lib/app/features/catalog/products/details/wizard/presentation/pages/product_quick_setup_page.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
 | `lib/app/features/catalog/products/presentation/pages/products_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | Review money wiring | Core inputs; review | Review |
-| `lib/app/features/catalog/seasons/presentation/pages/seasons_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/catalog/seasons/presentation/pages/seasons_screen.dart` | Server counts by active status | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/catalog/size_systems/groups/presentation/pages/size_groups_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/catalog/size_systems/sizes/presentation/pages/sizes_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/catalog/size_systems/systems/presentation/pages/size_systems_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Editor | Review |
