@@ -1,3 +1,7 @@
+import 'package:flutter/widgets.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_query_stats.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -37,7 +41,6 @@ productCostListConfig = CrudListConfig(
   rowId: (row) => row.id,
   itemLabel: (row) => row.name,
   capabilities: const CrudCapabilities(
-    showStats: false,
     showAddAction: false,
     showRowActions: false,
     duplicate: false,
@@ -62,6 +65,7 @@ productCostListConfig = CrudListConfig(
     create: (_) => sl<CostsFormCubit>()..loadCurrencies(),
     child: child,
   ),
+  statsBuilder: _costCounts,
   filterControls: (slot) => [
     CostCurrencyFilter(
       lookup: slot.context.read<CostsFormCubit>(),
@@ -100,3 +104,43 @@ productCostListConfig = CrudListConfig(
   ],
   dataSection: (data) => ProductCostDataSection(data: data),
 );
+
+Widget _costCounts(
+  CrudSlotContext<ProductCostRow, CostsQuery, ProductCostListCubit> slot,
+) {
+  final q = slot.state.query;
+  final base = slot.context
+      .watch<CostsFormCubit>()
+      .currencies
+      .where((currency) => currency.isBase)
+      .firstOrNull
+      ?.id;
+  final filter = q.currencyId == null
+      ? false
+      : q.currencyId == base
+      ? true
+      : null;
+  return ListQueryStats<bool>(
+    requestKey: (slot.cubit, q.search, base),
+    refreshing: slot.state.isRefreshing,
+    selected: filter,
+    items: const [
+      StatItem(
+        labelKey: CostsKeys.costedProducts,
+        value: null,
+        icon: AppIcons.sale,
+        tone: AppBadgeTone.info,
+        filter: false,
+      ),
+      StatItem(
+        labelKey: CostsKeys.baseCurrencyCosts,
+        value: null,
+        icon: AppIcons.cash,
+        tone: AppBadgeTone.neutral,
+        filter: true,
+      ),
+    ],
+    loadCounts: () => slot.cubit.productCounts(q, base),
+    onSelected: (value) => slot.cubit.setCurrency(value ? base : null),
+  );
+}
