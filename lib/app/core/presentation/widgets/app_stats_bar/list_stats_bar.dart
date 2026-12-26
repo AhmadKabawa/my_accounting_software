@@ -16,7 +16,19 @@ class ListStatsBar<F> extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     this.loading = false,
-  });
+  }) : _standard = false;
+
+  /// Standard list summaries take two to four authoritative metrics.
+  const ListStatsBar.standard({
+    super.key,
+    required this.items,
+    required this.selected,
+    required this.onSelected,
+    this.loading = false,
+  }) : assert(items.length >= 2 && items.length <= 4),
+       _standard = true;
+
+  final bool _standard;
 
   final List<StatItem<F>> items;
   final F? selected;
@@ -47,7 +59,8 @@ class ListStatsBar<F> extends StatelessWidget {
               SizedBox(
                 width: cardWidth,
                 child: AppStatCard(
-                  compact: true,
+                  compact: !_standard,
+                  unavailable: _standard && item.value == null && !loading,
                   titleKey: item.labelKey,
                   value: loading ? null : item.value,
                   icon: item.icon,

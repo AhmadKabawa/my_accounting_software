@@ -56,6 +56,7 @@ The documentation policy update itself changed no Core code. The following entri
 
 | Date (YYYY-MM-DD) | Component/path | Type | Reason | Affected screens/consumers | Doc update required? |
 |---|---|---|---|---|---|
+| 2026-12-25 | ListStatsBar.standard / AppStatCard | additive | Standard summary uses two to four prominent metrics and a distinct unavailable state | CRUD list statsBuilder | Yes ? [engine configuration](../ui/recipes/crud_engine_configuration.md) |
 | 2026-12-25 | AppSplitButton / AppMenuEntryContent | additive | Render optional descriptions and icons consistently in split and standalone menus | CRUD add menus and existing split actions | Yes ? [engine configuration](../ui/recipes/crud_engine_configuration.md) |
 | 2026-12-21 | ProductWorkPanelAccess / market cost integration DTO | additive | Pilot role eligibility and shared cost transport contract; costs owns API calls | Product tasks, invoice, cost list, pricing | Yes — [ADR 0011](../architecture/ADR/0011-product-work-panel.md) |
 | 2026-12-21 | DataTableColumn.pinnedWidth | additive | Token-resolved fixed width in pinned horizontal tables; existing flex behavior unchanged | Sales Units | Yes — [cleanup brief](../briefs/product-sales-units-cleanup.md) |

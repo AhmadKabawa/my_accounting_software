@@ -19,6 +19,7 @@ enum CommonKeys implements AppKey {
   pageNotFound(ar: 'الصفحة غير موجودة', en: 'Page not found'),
   goHome(ar: 'العودة للرئيسية', en: 'Go home'),
   updatedAt(ar: 'آخر تحديث', en: 'Updated at'),
+  unavailable(ar: '??? ????', en: 'Unavailable'),
   noValue(ar: '—', en: '—'),
   undo(ar: 'تراجع', en: 'Undo'),
   deleteItemQuestion(ar: 'حذف {name}؟', en: 'Delete {name}?'),

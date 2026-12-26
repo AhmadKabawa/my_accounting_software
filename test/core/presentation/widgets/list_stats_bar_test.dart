@@ -92,4 +92,43 @@ void main() {
       isTrue,
     );
   });
+
+  testWidgets(
+    'standard cards distinguish unavailable values and apply filters',
+    (tester) async {
+      int? filter;
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: ListStatsBar<int>.standard(
+              items: const [
+                StatItem(
+                  labelKey: TestKey('Drafts'),
+                  value: '12',
+                  icon: AppIcons.info,
+                  tone: AppBadgeTone.info,
+                  filter: 1,
+                ),
+                StatItem(
+                  labelKey: TestKey('Amount'),
+                  value: null,
+                  icon: AppIcons.payment,
+                  tone: AppBadgeTone.info,
+                ),
+              ],
+              selected: null,
+              onSelected: (value) => filter = value,
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Unavailable'), findsOneWidget);
+      expect(
+        tester.widgetList<AppStatCard>(find.byType(AppStatCard)).last.onTap,
+        isNull,
+      );
+      await tester.tap(find.text('Drafts'));
+      expect(filter, 1);
+    },
+  );
 }

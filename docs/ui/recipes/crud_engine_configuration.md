@@ -6,7 +6,7 @@ Use only after the [Brief](../screen_capabilities.md) and [CRUD recipe](../new_c
 
 | Need | Primary adapter / slot |
 |---|---|
-| Statistics | feature stats section with ListStatsBar, StatItem; statsBuilder/providersWrapper/onMutated |
+| Statistics | feature stats section with ListStatsBar.standard and StatItem (2?4 cards, server values, loading and unavailable); statsBuilder/providersWrapper/onMutated |
 | Add label / permission / route | addLabelKey, manageAccess, flows.showEditor or onAdd for no flows |
 | Columns and views | CrudDataSection.columns, cardBuilder, gridBuilder; CrudListConfig.viewModes |
 | Row operations | CrudLabels + CrudFlowsConfig; special extraRowActions in CrudDataSection |
