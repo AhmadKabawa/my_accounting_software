@@ -1,3 +1,4 @@
+import 'widgets/age_group_counts.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
@@ -85,6 +86,7 @@ get ageGroupsListConfig => CrudListConfig(
       if (f != null) c.setSort(f, s.ascending);
     },
   ),
+  statsBuilder: ageGroupCounts,
   filterControls: (slot) => [
     StatusFilterDropdown(
       value: switch (slot.state.query.status) {

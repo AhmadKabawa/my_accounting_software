@@ -16,7 +16,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/auth/presentation/pages/login/login_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
 | `lib/app/features/auth/presentation/pages/select_branch/select_branch_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
 | `lib/app/features/auth/presentation/pages/signup/signup_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
-| `lib/app/features/catalog/age_groups/presentation/pages/age_groups_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Editor | Review |
+| `lib/app/features/catalog/age_groups/presentation/pages/age_groups_screen.dart` | Server counts by active status | Engine | Wired; verify two keys | N/A | Editor | Review |
 | `lib/app/features/catalog/attributes/presentation/pages/attributes_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/catalog/brands/presentation/pages/brands_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/catalog/care_instructions/presentation/pages/care_instructions_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
