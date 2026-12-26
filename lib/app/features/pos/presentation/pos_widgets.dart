@@ -74,7 +74,7 @@ Future<String?> posReasonDialog(
   BuildContext context, {
   required AppKey title,
   required AppKey label,
-}) => showAppFormDialog<String>(
+}) => showTransactionDialog<String>(
   context,
   (_) => _PosValueDialog(title: title, label: label, initial: ''),
 );
