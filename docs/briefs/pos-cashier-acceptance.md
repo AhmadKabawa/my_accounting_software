@@ -1,5 +1,5 @@
 # POS cashier — owner review and manual acceptance
-Base: 6661866e5. Branch: feat/pos-cashier. Migration 57 remains pending; do not merge/deploy before owner approval and isolated database checks.
+Base: 6661866e5. Branch: feat/pos-cashier. Migration 57 remains pending; do not merge/deploy without verified SQL and integration checks.
 
 ## Redesign review gate (fix/pos-cashier-ux)
 Base `34270b7f673eae9d99d6c4e5fafafcce3bdb1f92`. See [updated Brief](pos-cashier.md) and [phase 1 contract review](pos-cashier-ux-phase1.md). Acceptance below records the pre-redesign implementation; not evidence of passing the redesign. Pause after each of the five stages; no deployment/migration or merge without approval. Each of the eleven defects needs a failing regression before fix, then passing regression or an explicit non-reproduction report. Add 1920 width and 1366×768 (≥5 cart rows + pinned pay/total), focus/overlay-only Escape, disabled pay reasons, stable filters, hold ordering, continuous receipt preview and before/after actual screenshots to the checks. Real devices and signed JWT remain required.
@@ -26,7 +26,17 @@ Base `34270b7f673eae9d99d6c4e5fafafcce3bdb1f92`. See [updated Brief](pos-cashier
 - [ ] Hold/resume/reprice/delete; stock not reserved, basket persists, held warning on close.
 - [ ] Print real 58/80mm roll, disconnect printer and retry; receipt stays posted, number/total/paid/change correct; Windows and web.
 - [ ] Blind count all currencies, discrepancy reason, confirm, concurrent movement between review and close, reopen attempts denied, manager other cashier in branch, reverse with reason and intact journal history.
-- [ ] Execute migration 57 SQL fixture in disposable DB only; verify grants, indexes, trigger compatibility, journal/stock/party balance rollbacks, exact errors, rollback with preserved history; then owner approval for production.
+- [ ] Execute migration 57 SQL fixture in a disposable DB or owner-approved target in a rollback transaction with explicitly prepared fixtures only; verify grants, indexes, trigger compatibility, journal/stock/party balance rollbacks, exact errors, rollback with preserved history; then owner approval for production.
 
 ## Verification limits
 The repository includes tests for decimal baskets, barcode normalization, FIFO scan recovery, checkout retry/status, responsive shell/RTL-LTR and rollback-only SQL fixtures. They are not a substitute for the live authenticated full-flow and physical-device checklist. Read current CI for the final commit, not a workflow from the base. No live migration or database fixture has been applied by this task.
+
+## Follow-up SQL contract gate (2026-12-26)
+Owner explicitly approved active project mgtkjmkaydqrugvhplci subject to SQL review. The target has a real open shift and is not isolated. No persistent migration or fixture was committed.
+- [x] Original 57 schema dry-run exposes three missing contracts (count attempt, independent facets, preview confirmation).
+- [x] Revised 57 compiles; fixture-independent assertions in 57_pos_cashier_tests.sql passed under rollback.
+- [x] Real authenticated cashier read-only probe: direct rows payment/financial transaction 4/4 before restrictive policies, 0/0 with policies; summary values withheld (both null). No monetary values returned in probes.
+- [ ] Count/recount execution, role matrix, raw audit/journal balance views, and finance report non-regression; count attempt execution was declined by the DB tool.
+- [ ] Full SQL flow (fixtures required; P0001 refusal before functional tests): multi-currency/method, different-currency change and insufficient cash, actual stale/missing FX, rounding, credit, idempotency, atomic postings, blind count/recount, close, reverse.
+- [ ] Adapt repository/DTO contracts, including p_uuid/p_expected_plan/p_attempt and independently sourced facets. Do not deploy incompatible server before Dart integration.
+- [ ] All 11 red/green widget regressions, formatting/guards/screenshots and physical scanner/printer. No Flutter/Dart executor available locally; no widget test results yet.

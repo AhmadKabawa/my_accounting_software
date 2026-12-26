@@ -1,4 +1,7 @@
--- Run only against an isolated disposable test database AFTER approving 57.
+-- Run in a disposable test database or the owner's explicitly approved
+-- target inside a single rollback transaction. Do not commit fixtures.
+-- Set pos.test.contract_only=on to run ONLY fixture-independent checks.
+-- Default is the complete suite and deliberately fails if fixtures are absent.
 -- Supply fixtures via the settings below in the same SQL connection.
 -- They must be an assigned authorized cashier without an open shift, a
 -- terminal with two working CASH currency accounts, open fiscal period,
@@ -11,6 +14,36 @@
 -- SELECT set_config('pos.test.customer','<customer id>',false);
 -- SELECT set_config('pos.test.other_cashier','<other authorized user uuid>',false);
 begin;
+do $$
+declare f record; actual integer;
+begin
+  if to_regclass('erp.pos_count_attempts') is null or
+     to_regprocedure('public.pos_catalog_facets(bigint,bigint)') is null or
+     to_regprocedure('public.pos_checkout(bigint,uuid,jsonb,jsonb,jsonb,jsonb,numeric,boolean,jsonb)') is null or
+     to_regprocedure('public.pos_remaining_tender(bigint,uuid,jsonb,bigint,text)') is null then
+    raise exception 'POS cash count, facets or quoted payment contract missing';
+  end if;
+  if has_table_privilege('authenticated','erp.pos_count_attempts','SELECT,INSERT,UPDATE,DELETE')
+     or has_table_privilege('anon','erp.pos_count_attempts','SELECT,INSERT,UPDATE,DELETE') then
+    raise exception 'count attempt table exposed';
+  end if;
+  select count(*) into actual from pg_policies
+    where policyname='pos_blind_read_v57' and permissive='RESTRICTIVE';
+  if actual<>9 then raise exception 'missing restrictive read policies: %',actual; end if;
+  if to_regprocedure('public.pos_expected_cash(bigint,jsonb)') is not null
+     or to_regprocedure('public.pos_close_shift(bigint,jsonb)') is not null
+     or to_regprocedure('public.pos_checkout(bigint,uuid,jsonb,jsonb,jsonb,jsonb,numeric,boolean)') is not null then
+    raise exception 'legacy bypass RPC still exists';
+  end if;
+  for f in select p.oid,p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='public' and p.proname ~ '^pos_' loop
+    if has_function_privilege('anon',f.oid,'execute') or
+       not has_function_privilege('authenticated',f.oid,'execute') then
+      raise exception 'bad grants: %',f.proname;
+    end if;
+  end loop;
+end $$;
+
 create function pg_temp.pos_test_payment_failure() returns trigger
 language plpgsql as $$
 begin
@@ -35,7 +68,10 @@ declare
   sale_uuid uuid:=gen_random_uuid(); invalid_uuid uuid:=gen_random_uuid(); credit_uuid uuid:=gen_random_uuid();
   shift_uuid uuid:=gen_random_uuid(); foreign_amount numeric; foreign_settled numeric; total numeric;
   failed boolean; before_stock numeric; a record; f record; recon_id bigint;
+  quoted jsonb; stale jsonb; first_plan jsonb;
+  attempt uuid:=gen_random_uuid(); recount uuid:=gen_random_uuid();
 begin
+  if current_setting('pos.test.contract_only',true)='on' then return; end if;
   if u is null or other_user is null or v_terminal is null or v_variant is null or v_list is null or v_customer is null then
     raise exception 'Provide all disposable POS test fixtures; refusing to auto-select production records';
   end if;
@@ -77,7 +113,11 @@ begin
   if not exists(select 1 from public.pos_held_drafts(v_session) where uuid=sale_uuid) then
     raise exception 'held draft lookup did not include saved document';
   end if;
-  if (public.pos_customer_context(v_session,v_customer,cur)->>'id')::bigint<>v_customer then
+  if not (public.pos_catalog_facets(v_session,v_list) ?& array['colors','sizes','category_ids']) then
+    raise exception 'independent facets missing';
+  end if;
+  if (public.pos_customer_context(v_session,v_customer,cur)->>'id')::bigint<>v_customer
+     or jsonb_typeof(public.pos_customer_context(v_session,v_customer,cur)->'balances')<>'array' then
     raise exception 'customer context mismatch';
   end if;
   if draft->'items'->0 ? 'unit_cost' then raise exception 'cost disclosed'; end if;
@@ -101,7 +141,8 @@ begin
   -- Insufficient anonymous payment must leave the DRAFT and stock unchanged.
   failed:=false;
   begin
-    perform public.pos_checkout(v_session,sale_uuid,h,items,'[]',null,total,false);
+    quoted:=public.pos_payment_preview(v_session,cur,'[]',null,sale_uuid)->'plan';
+    perform public.pos_checkout(v_session,sale_uuid,h,items,'[]',null,total,false,quoted);
   exception when others then if sqlerrm<>'ERP22' then raise; end if; failed:=true; end;
   if not failed or (select doc_status from public.sales where uuid=sale_uuid)<>'DRAFT'
      or (select quantity_on_hand from public.inventory_balances b where b.warehouse_id=wh and b.variant_id=v_variant)<>before_stock then
@@ -109,26 +150,57 @@ begin
   end if;
   -- Simulate a failure late in payment posting via a test-only transactional
   -- trigger installed by the fixture runner below (not part of migration 57).
-  -- First exercise both currencies, with foreign-currency change against its
-  -- cash parent. Choose a foreign contribution that settles below invoice.
+  -- First exercise both currencies. Choose a foreign contribution below the invoice total.
   foreign_amount:=1;
   plan:=public.pos_payment_preview(v_session,cur,jsonb_build_array(
-    jsonb_build_object('account_id',foreign_cash,'method','CASH','amount',foreign_amount::text)),null);
+    jsonb_build_object('account_id',foreign_cash,'method','CASH','amount',foreign_amount::text)),null,sale_uuid);
   foreign_settled:=(plan->>'paid')::numeric;
   if foreign_settled<=0 or foreign_settled>=total then
     raise exception 'fixture must permit a positive foreign tender of 1 below sale total';
   end if;
+  -- Two currencies in one sale. Change is in a different currency from
+  -- the cash parent; book FX determines parent deduction.
   tenders:=jsonb_build_array(
-    jsonb_build_object('account_id',cash,'method','CASH','amount',(total-foreign_settled)::text),
-    jsonb_build_object('account_id',foreign_cash,'method','CASH','amount',(foreign_amount+1)::text));
-  change:=jsonb_build_object('account_id',foreign_cash,'parent_index',1,'amount','1');
+    jsonb_build_object('account_id',cash,'method','CASH','amount',
+      (total-foreign_settled+round(erp.resolve_rate(foreign_cur,null,now())/
+        erp.resolve_rate(cur,null,now()),4))::text),
+    jsonb_build_object('account_id',foreign_cash,'method','CASH','amount',foreign_amount::text));
+  change:=jsonb_build_object('account_id',foreign_cash,'parent_index',0,'amount','1');
+  quoted:=public.pos_payment_preview(v_session,cur,tenders,change,sale_uuid)->'plan';
+  if (quoted->>'paid')::numeric<>total then raise exception 'cross-currency change plan mismatch'; end if;
+  -- A changed quoted rate must be rejected without posting, even when the
+  -- invoice total and user-entered tender amounts are unchanged.
+  stale:=jsonb_set(quoted,'{tenders,0,settlement_rate}','"9999999999"');
+  failed:=false;
+  begin
+    perform public.pos_checkout(v_session,sale_uuid,h,items,tenders,change,total,false,stale);
+  exception when others then if sqlerrm<>'ERP22' then raise; end if; failed:=true; end;
+  if not failed then raise exception 'changed quote accepted'; end if;
+  -- A one-unit foreign tender is an exact solution to its own settled
+  -- remainder. The remaining RPC may choose another equivalent minor unit.
+  plan:=public.pos_remaining_tender(v_session,sale_uuid,jsonb_build_array(
+    jsonb_build_object('account_id',cash,'method','CASH','amount',(total-foreign_settled)::text)),
+    foreign_cash,'CASH');
+  if (plan->'plan'->>'paid')::numeric<>total or (plan->>'settled')::numeric<>foreign_settled then
+    raise exception 'foreign remainder quote mismatch';
+  end if;
+  failed:=false;
+  begin
+    perform public.pos_payment_preview(v_session,cur,jsonb_build_array(
+      jsonb_build_object('account_id',cash,'method','CASH','amount',
+        (total+round(10002*erp.resolve_rate(foreign_cur,null,now())/
+          erp.resolve_rate(cur,null,now()),4))::text),
+      jsonb_build_object('account_id',foreign_cash,'method','CASH','amount','1')),
+      jsonb_build_object('account_id',foreign_cash,'parent_index',0,'amount','10002'),sale_uuid);
+  exception when others then if sqlerrm<>'ERP22' then raise; end if; failed:=true; end;
+  if not failed then raise exception 'insufficient foreign drawer was accepted'; end if;
 
   -- A forced exception at payment transition proves post_sale and cash
   -- movement rollback in the same transaction. Trigger created by test only.
   perform set_config('pos.test.fail_payment','on',true);
   failed:=false;
   begin
-    perform public.pos_checkout(v_session,sale_uuid,h,items,tenders,change,total,false);
+    perform public.pos_checkout(v_session,sale_uuid,h,items,tenders,change,total,false,quoted);
   exception when others then if sqlerrm<>'POS_TEST_PAYMENT_FAILURE' then raise; end if; failed:=true; end;
   perform set_config('pos.test.fail_payment','off',true);
   if not failed or (select doc_status from public.sales where uuid=sale_uuid)<>'DRAFT'
@@ -137,8 +209,8 @@ begin
     raise exception 'late payment failure did not roll back';
   end if;
 
-  receipt:=public.pos_checkout(v_session,sale_uuid,h,items,tenders,change,total,false);
-  retry:=public.pos_checkout(v_session,sale_uuid,h,items,tenders,change,total,false);
+  receipt:=public.pos_checkout(v_session,sale_uuid,h,items,tenders,change,total,false,quoted);
+  retry:=public.pos_checkout(v_session,sale_uuid,h,items,tenders,change,total,false,quoted);
   if receipt is distinct from retry or receipt is distinct from public.pos_checkout_status(sale_uuid)
       or receipt->>'payment_status'<>'PAID' or (receipt->>'remaining')::numeric<>0
       or receipt ? 'cogs_base' or (select count(*) from public.sales where uuid=sale_uuid)<>1 then
@@ -150,14 +222,15 @@ begin
   end if;
   failed:=false;
   begin
-    perform public.pos_checkout(v_session,sale_uuid,h,items,'[]',null,total,false);
+    perform public.pos_checkout(v_session,sale_uuid,h,items,'[]',null,total,false,quoted);
   exception when others then if sqlerrm<>'ERP22' then raise; end if; failed:=true; end;
   if not failed then raise exception 'changed checkout payload accepted'; end if;
 
   -- Credit and ownership.
   h:=h||jsonb_build_object('customer_id',v_customer,'due_date',current_date+7);
   draft:=public.pos_save_draft(v_session,credit_uuid,h,items);
-  receipt:=public.pos_checkout(v_session,credit_uuid,h,items,'[]',null,(draft->>'total_amount')::numeric,true);
+  quoted:=public.pos_payment_preview(v_session,cur,'[]',null,credit_uuid)->'plan';
+  receipt:=public.pos_checkout(v_session,credit_uuid,h,items,'[]',null,(draft->>'total_amount')::numeric,true,quoted);
   if receipt->>'payment_status'<>'UNPAID' or (receipt->>'remaining')::numeric<=0 then
     raise exception 'credit sale not recorded';
   end if;
@@ -184,15 +257,42 @@ begin
   exception when others then if sqlerrm<>'ERP22' then raise; end if; failed:=true; end;
   if not failed then raise exception 'fabricated expected amount accepted'; end if;
   failed:=false;
-  begin perform public.pos_expected_cash(v_session,'[]');
+  begin perform public.pos_expected_cash(v_session,'[]',attempt);
   exception when others then if sqlerrm<>'ERP12' then raise; end if; failed:=true; end;
   if not failed then raise exception 'incomplete count accepted'; end if;
   select jsonb_agg(jsonb_build_object('currency_id',currency_id,'counted_amount',
      (erp.pos_expected_for_account(v_session,account_id)-case when account_id=cash then 1 else 0 end)::text))
     into counts from public.pos_cash_currencies(v_session);
-  plan:=public.pos_expected_cash(v_session,counts);
+  if public.pos_shift_summary(v_session)->'tenders' is distinct from 'null'::jsonb then
+    raise exception 'summary leaked prior to first count';
+  end if;
+  -- Actually exercise table policies as authenticated, not merely JWT claims
+  -- while retaining the database owner role.
+  set local role authenticated;
+  if exists(select 1 from public.payments where pos_session_id=v_session)
+     or exists(select 1 from public.financial_transactions where pos_session_id=v_session) then
+    raise exception 'uncounted shift exposed direct financial data';
+  end if;
+  reset role;
+  failed:=false;
+  begin perform public.pos_close_shift(v_session,counts,attempt);
+  exception when others then if sqlerrm<>'ERP22' then raise; end if; failed:=true; end;
+  if not failed then raise exception 'closed before recording a count'; end if;
+  first_plan:=public.pos_expected_cash(v_session,counts,attempt);
+  if public.pos_expected_cash(v_session,counts,attempt) is distinct from first_plan then
+    raise exception 'count retry changed evidence';
+  end if;
+  failed:=false;
+  begin perform public.pos_expected_cash(v_session,counts,recount);
+  exception when others then if sqlerrm<>'ERP22' then raise; end if; failed:=true; end;
+  if not failed then raise exception 'recount without reason accepted'; end if;
+  plan:=public.pos_expected_cash(v_session,counts,recount,'test recount');
+  if (select count(*) from erp.pos_count_attempts where session_id=v_session)<>2
+     or (select review from erp.pos_count_attempts where attempt_uuid=attempt) is distinct from first_plan then
+    raise exception 'first count lost or overwritten';
+  end if;
   select jsonb_agg(e||jsonb_build_object('reason','isolated test count')) into counts from jsonb_array_elements(plan) e;
-  closed:=public.pos_close_shift(v_session,counts);
+  closed:=public.pos_close_shift(v_session,counts,recount);
   if closed->>'status'<>'CLOSED' or not exists(select 1 from public.cash_reconciliations
     where pos_session_id=v_session and difference_amount=-1 and status='POSTED') then
     raise exception 'cash close failed';
