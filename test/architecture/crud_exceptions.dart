@@ -29,6 +29,18 @@ const _debt = CrudExceptionType.temporaryDebt;
 
 const listExceptions = <CrudException>[
   CrudException(
+    'lib/app/features/inventory/adjustments/presentation/count_document_page.dart',
+    CrudExceptionType.compositeDocument,
+    'B7 routes own a single count snapshot and choose editor or detail; index uses CrudListScreen.',
+    addedOn: '2026-12-26',
+  ),
+  CrudException(
+    'lib/app/features/inventory/adjustments/presentation/count_editor_page.dart',
+    CrudExceptionType.compositeDocument,
+    'B7 grouped variant count, fixed scan and summary, single atomic document lifecycle.',
+    addedOn: '2026-12-26',
+  ),
+  CrudException(
     'lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart',
     _debt,
     'Existing flat alerts list owns fetch, pagination and retry; migrate to read-only engine.',
