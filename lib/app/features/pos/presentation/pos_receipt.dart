@@ -31,6 +31,8 @@ class _PosReceiptState extends State<PosReceipt> {
     receipt['sale_date'].toString(),
     for(final item in posRows(receipt['items']))
       '${item['product_name']??item['variant_id']} · ${item['color_name']??''} ${item['size_name']??''} · ${item['quantity']} × ${amount(item['unit_price'],currency)} = ${amount(item['total_price'],currency)}',
+    '${PosKeys.tax.tr(context:context)}: ${amount(receipt['tax'],currency)}',
+    '${PosKeys.rounding.tr(context:context)}: ${amount(receipt['rounding_amount'],currency)}',
     '${PosKeys.total.tr(context:context)}: ${amount(receipt['total_amount'],currency)}',
     '${PosKeys.paid.tr(context:context)}: ${amount(receipt['paid'],currency)}',
     '${PosKeys.remaining.tr(context:context)}: ${amount(receipt['remaining'],currency)}',

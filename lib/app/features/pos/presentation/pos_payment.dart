@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -40,6 +41,8 @@ class _PosPaymentState extends State<PosPayment> {
   PosJson? plan;
   bool busy=false;
   int _revision=0;
+  Timer? debounce;
+  bool autoChange=true;
   PosJson account(int id)=>widget.accounts.firstWhere((a)=>a['account_id']==id);
   String defaultMethod(PosJson a)=>a['account_type']=='CASH'?'CASH':'CARD';
   @override
@@ -52,7 +55,7 @@ class _PosPaymentState extends State<PosPayment> {
     }
   }
   @override
-  void dispose(){for(final line in tenders){line.dispose();}change.dispose();dueDate.dispose();super.dispose();}
+  void dispose(){debounce?.cancel();for(final line in tenders){line.dispose();}change.dispose();dueDate.dispose();super.dispose();}
   List<PosJson> _tenders()=>[
     for(final t in tenders) {'account_id':t.account,'method':t.method,'amount':posDecimal(posNumber(t.amount.text)).toString()}
   ];
@@ -60,7 +63,13 @@ class _PosPaymentState extends State<PosPayment> {
     if(changeAccount==null || change.text.trim().isEmpty ||posDecimal(posNumber(change.text))==Decimal.zero)return null;
     return {'account_id':changeAccount,'parent_index':changeParent,'amount':posDecimal(posNumber(change.text)).toString()};
   }
-  void _dirty(){setState((){_revision++;plan=null;});}
+  void _dirty(){
+    debounce?.cancel();
+    setState((){_revision++;plan=null;});
+    debounce=Timer(const Duration(milliseconds:300),(){
+      if(mounted&&!busy&&tenders.every((t)=>t.amount.text.trim().isNotEmpty))_preview();
+    });
+  }
   Future<void> _preview() async {
     if(busy)return;
     final revision=_revision;
@@ -68,9 +77,30 @@ class _PosPaymentState extends State<PosPayment> {
     try {
       final result=await c.repo.rpc('pos_payment_preview',{'p_session':c.session,
         'p_currency':currency,'p_tenders':_tenders(),'p_change':_change()});
-      if(mounted&&revision==_revision)setState(()=>plan=result);
+      if(mounted&&revision==_revision){
+        setState(()=>plan=result);
+        final excess=posDecimal(result['paid'])-total;
+        // Exact same-currency cash overpayment can propose change immediately.
+        // Foreign cash change stays an explicit choice and is validated by RPC.
+        if(autoChange&&excess>Decimal.zero&&_change()==null){
+          final parent=tenders.indexWhere((t)=>t.method=='CASH'&&account(t.account)['currency_id']==currency
+            && posDecimal(posNumber(t.amount.text))>=excess);
+          if(parent>=0){
+            setState((){
+              changeParent=parent;changeAccount=tenders[parent].account;change.text=excess.toString();
+              autoChange=false;
+            });
+            _dirty();
+          }
+        }
+      }
     }catch(e){c.report(e);}
-    finally{if(mounted)setState(()=>busy=false);}
+    finally{
+      if(mounted){
+        setState(()=>busy=false);
+        if(revision!=_revision&&debounce?.isActive!=true&&tenders.every((t)=>t.amount.text.trim().isNotEmpty))_dirty();
+      }
+    }
   }
   Future<void> _complete() async {
     if(busy||plan==null||!c.online)return;
@@ -108,6 +138,10 @@ class _PosPaymentState extends State<PosPayment> {
       content:SizedBox(width:AppComponentSize.transactionDialogWidth.of(context),
         child:SingleChildScrollView(child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
           posMoney(c,Money(total,currency),large:true),
+          const AppText(PosKeys.tax),
+          posMoney(c,Money.fromRaw(widget.draft['tax'],currency)),
+          const AppText(PosKeys.rounding),
+          posMoney(c,Money.fromRaw(widget.draft['rounding_amount'],currency)),
           if(c.basket!.customerName!=null)AppText.raw(c.basket!.customerName!),
           for(var i=0;i<tenders.length;i++) _line(i),
           AppButton(PosKeys.addTender,onPressed:busy||widget.accounts.isEmpty?null:(){
@@ -119,7 +153,7 @@ class _PosPaymentState extends State<PosPayment> {
             PosPicker<int>(label:PosKeys.change,selected:changeAccount,clearable:true,
               options:cash.map((a)=>AppEntityOption(value:a['account_id'] as int,
                 label:posCurrencyName(c,a['currency_id'] as int))).toList(),
-              onChanged:(v){changeAccount=v;_dirty();},enabled:!busy),
+              onChanged:(v){autoChange=false;changeAccount=v;_dirty();},enabled:!busy),
             if(changeAccount!=null)...[
               PosPicker<int>(label:PosKeys.account,selected:changeParent,
                 options:[for(var i=0;i<tenders.length;i++)if(tenders[i].method=='CASH')
@@ -140,13 +174,23 @@ class _PosPaymentState extends State<PosPayment> {
               const AppText(PosKeys.change),
               posMoney(c,Money.fromRaw(v['amount'],v['currency_id'] as int),large:true),
             ],
-            if(remaining!=null&&remaining>Decimal.zero&&c.basket!.customerId!=null)
+            if(remaining>Decimal.zero&&c.basket!.customerId!=null)...[
+              if(c.customerContext case final info?)...[
+                const AppText(PosKeys.previousBalance),
+                posMoney(c,Money.fromRaw(info['balance'],currency)),
+                const AppText(PosKeys.newBalance),
+                posMoney(c,Money(posDecimal(info['balance'])+remaining,currency)),
+                if(info['credit_limit']!=null&&info['invoice_to_limit_rate']!=null&&
+                  posDecimal(info['credit_used'])+remaining*posDecimal(info['invoice_to_limit_rate'])>posDecimal(info['credit_limit']))
+                    const AppText(PosKeys.creditWarning,type:AppTextType.titleSmall),
+              ],
               AppTextField(controller:dueDate,labelKey:PosKeys.dueDate,textDirection:TextDirection.ltr,
                 onTap:()async{
                   final now=DateTime.now();
                   final date=await showDatePicker(context:context,initialDate:now,firstDate:now,lastDate:DateTime(now.year+5));
                   if(date!=null)dueDate.text=date.toIso8601String().substring(0,10);
                 },readOnly:true),
+            ],
           ],
           PosNotice(controller:c),
         ]))),
@@ -173,8 +217,18 @@ class _PosPaymentState extends State<PosPayment> {
       AppMoneyInput.amount(controller:t.amount,amountLabel:PosKeys.amount,enabled:!busy,onAmountChanged:(_)=>_dirty()),
       Wrap(spacing:context.ui.spacing.sm,children:[
         if(a['currency_id']==currency)
-          AppButton(PosKeys.exact,onPressed:busy?null:(){t.amount.text=total.toString();_dirty();},
+          AppButton(PosKeys.exact,onPressed:busy?null:(){
+            final others=plan==null?Decimal.zero:posRows(plan!['tenders']).asMap().entries
+              .where((e)=>e.key!=index).fold(Decimal.zero,(sum,e)=>sum+posDecimal(e.value['settled']));
+            final remaining=total-others;
+            t.amount.text=(remaining.sign>0?remaining:total).toString();_dirty();
+          },
             variant:AppButtonVariant.outlined),
+        if(t.method=='CASH')for(final denomination in [5,10,20,50,100])
+          AppButton.raw('+$denomination',onPressed:busy?null:(){
+            final old=t.amount.text.trim().isEmpty?Decimal.zero:posDecimal(posNumber(t.amount.text));
+            t.amount.text=(old+Decimal.fromInt(denomination)).toString();_dirty();
+          },variant:AppButtonVariant.outlined,size:AppButtonSize.large),
         AppButton(PosKeys.delete,onPressed:busy?null:(){tenders.removeAt(index).dispose();changeParent=null;_dirty();},
           variant:AppButtonVariant.outlined),
       ]),

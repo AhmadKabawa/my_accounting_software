@@ -10,6 +10,7 @@ import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
 import 'pos_controller.dart';
 import 'pos_widgets.dart';
+import 'pos_variant_matrix.dart';
 
 class PosCatalog extends StatefulWidget {
   const PosCatalog({super.key,required this.controller,required this.focus,required this.onAdded});
@@ -41,7 +42,7 @@ class _PosCatalogState extends State<PosCatalog> {
     setState(()=>busy=true);
     try{
       final result=await c.repo.catalog(c.session!,c.basket!.listId,search.text,
-        available:available,category:category,color:color,size:size,offset:more?products.length:0);
+        available:available,category:category,color:color,size:size,invoiceCurrency:c.basket!.currency,offset:more?products.length:0);
       if(mounted&&revision==_revision)setState((){
         products=more?[...products,...result]:result;hasMore=result.length==60;
       });
@@ -76,13 +77,17 @@ class _PosCatalogState extends State<PosCatalog> {
         onChanged:(v){size=v;_load();})),
     ]),
     if(busy)const LinearProgressIndicator(),
+    if(!busy&&products.isEmpty)const AppText(PosKeys.noResults),
     Expanded(child:ListView.builder(itemCount:products.length+(hasMore?1:0),
       itemBuilder:(context,index){
         if(index==products.length)return AppButton(PosKeys.more,onPressed:busy?null:()=>_load(more:true));
         final item=products[index];
         return Padding(padding:EdgeInsets.only(bottom:context.ui.spacing.xs),
-          child:AppCard(onTap:item.price==null||!c.editable?null:()async{
-            await c.add(item);widget.onAdded();
+          child:AppCard(onTap:!c.editable?null:()async{
+            try{
+              final chosen=await showPosMatrix(context,c,item);
+              if(chosen!=null){await c.add(chosen);widget.onAdded();}
+            }catch(e){c.report(e);}
           },child:Row(children:[
             if(item.json['image_url'] case final String url)
               SizedBox(width:AppComponentSize.large.of(context),height:AppComponentSize.large.of(context),
@@ -91,6 +96,8 @@ class _PosCatalogState extends State<PosCatalog> {
               AppText.raw(item.title,type:AppTextType.titleMedium,maxLines:2),
               AppText.raw(item.details,maxLines:2),
               Row(children:[const AppText(PosKeys.stock),AppText.raw(' ${item.available}')]),
+              if(item.available.sign<=0&&c.can('inventory.view_other_branches'))
+                AppButton(PosKeys.otherBranches,onPressed:()=>showOtherBranches(context,c,item),variant:AppButtonVariant.text),
             ])),
             if(item.price case final price?)posMoney(c,price)
             else const AppText(PosKeys.noPrice),

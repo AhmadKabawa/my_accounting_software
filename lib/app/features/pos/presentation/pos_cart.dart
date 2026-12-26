@@ -6,16 +6,15 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import '../domain/pos_keys.dart';
-import '../domain/pos_models.dart';
 import 'pos_controller.dart';
 import 'pos_widgets.dart';
 
 class PosCart extends StatelessWidget {
   const PosCart({super.key,required this.controller,required this.selected,required this.onSelected,
-    required this.onQuantity,required this.onDiscount,required this.onStock,required this.onRemove});
+    required this.onQuantity,required this.onDiscount,required this.onStock,required this.onRemove,required this.onVariant});
   final PosController controller;
   final int selected;
-  final ValueChanged<int> onSelected,onQuantity,onDiscount,onStock,onRemove;
+  final ValueChanged<int> onSelected,onQuantity,onDiscount,onStock,onRemove,onVariant;
   @override
   Widget build(BuildContext context) {
     final c=controller;
@@ -44,6 +43,8 @@ class PosCart extends StatelessWidget {
                   AppButton.raw(line.quantity.toString(),onPressed:c.editable?()=>onQuantity(index):null,
                     size:AppButtonSize.large,variant:AppButtonVariant.outlined),
                   AppButton.raw('+',onPressed:c.editable?()=>c.quantity(index,line.quantity+Decimal.one):null,
+                    size:AppButtonSize.large,variant:AppButtonVariant.outlined),
+                  AppButton(PosKeys.selectVariant,onPressed:c.editable?()=>onVariant(index):null,
                     size:AppButtonSize.large,variant:AppButtonVariant.outlined),
                   if(c.can('sales.discount'))AppButton(PosKeys.lineDiscount,onPressed:c.editable?()=>onDiscount(index):null,
                     size:AppButtonSize.large,variant:AppButtonVariant.outlined),

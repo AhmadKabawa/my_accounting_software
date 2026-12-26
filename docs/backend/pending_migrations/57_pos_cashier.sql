@@ -226,6 +226,7 @@ as $$
     'rounding_amount',s.rounding_amount::text,'total_amount',s.total_amount::text,
     'items',coalesce((select jsonb_agg(jsonb_build_object(
       'id',i.id,'variant_id',i.variant_id,'warehouse_id',i.warehouse_id,
+      'product_id',(select v.product_id from public.product_variants v where v.id=i.variant_id),
       'product_name',(select p.name from public.products p join public.product_variants v on v.product_id=p.id where v.id=i.variant_id),
       'sku',(select v.sku from public.product_variants v where v.id=i.variant_id),
       'color_name',(select c.name from public.product_colors c join public.product_variants v on v.product_color_id=c.id where v.id=i.variant_id),
@@ -523,6 +524,7 @@ declare r erp.pos_checkout_requests; s public.sales;
 begin
   if auth.uid() is null then perform erp.raise_err('ERP16','PERMISSION_DENIED','Authentication required'); end if;
   perform erp.require_perm(array['sales.post']);
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('pos-sale:'||p_uuid::text,0));
   select * into r from erp.pos_checkout_requests where uuid=p_uuid;
   if r.uuid is null then return jsonb_build_object('status','NOT_FOUND'); end if;
   if r.cashier_user_id is distinct from auth.uid() then
@@ -941,10 +943,16 @@ end $$;
 create function public.pos_reverse_reconciliation(p_id bigint,p_reason text) returns jsonb
 language plpgsql security definer set search_path to ''
 as $$
+declare v_branch bigint;
 begin
   if auth.uid() is null or nullif(btrim(p_reason),'') is null then
     perform erp.raise_err('ERP22','INVALID_STATE','سبب العكس مطلوب');
   end if;
+  select t.branch_id into v_branch from public.cash_reconciliations r
+    join public.pos_sessions s on s.id=r.pos_session_id
+    join public.pos_terminals t on t.id=s.pos_terminal_id where r.id=p_id;
+  if v_branch is null then perform erp.raise_err('ERP22','INVALID_STATE','Invalid POS reconciliation'); end if;
+  perform erp.require_branch(v_branch);
   return public.reverse_cash_reconciliation(p_id,p_reason);
 end $$;
 
@@ -952,12 +960,12 @@ end $$;
 create function public.pos_catalog_lookup(p_session bigint,p_list bigint,p_query text default '',
   p_barcode boolean default false,p_available boolean default true,
   p_category bigint default null,p_color text default null,p_size text default null,
-  p_offset integer default 0)
+  p_offset integer default 0,p_product bigint default null,p_invoice_currency bigint default null)
 returns table(variant_id bigint,product_id bigint,product_name text,sku text,color_name text,
   size_name text,warehouse_id bigint,available text,unit_price text,currency_id bigint,image_url text)
 language plpgsql security definer set search_path to ''
 as $$
-declare t public.pos_terminals; v_currency bigint;
+declare t public.pos_terminals; v_currency bigint; v_invoice_currency bigint; v_rate numeric;
 begin
   perform erp.require_perm(array['sales.create']);
   t:=erp.pos_require_session(p_session,false);
@@ -971,10 +979,18 @@ begin
     perform erp.raise_err('ERP11','WAREHOUSE_NOT_ALLOWED','Invalid POS warehouse');
   end if;
   perform erp.require_warehouse(t.default_warehouse_id);
+  v_invoice_currency:=coalesce(p_invoice_currency,v_currency);
+  if not exists(select 1 from public.currencies c where c.id=v_invoice_currency and c.is_active) then
+    perform erp.raise_err('ERP10','CURRENCY_MISMATCH','Invalid invoice currency');
+  end if;
+  if v_invoice_currency<>v_currency then
+    v_rate:=(erp.fx_operational_conversion(v_currency,v_invoice_currency,now(),t.branch_id,'PRICE')->>'rate')::numeric;
+  end if;
   return query
     select v.id,p.id,p.name::text,v.sku::text,c.name::text,z.name::text,t.default_warehouse_id,
       (coalesce(b.quantity_on_hand,0)-coalesce(b.quantity_reserved,0))::text,
-      q.amount::text,v_currency,
+      (case when q.amount is null then null when v_rate is null then round(q.amount,4)
+        else round(erp.round_currency(round(q.amount,4)*v_rate,v_invoice_currency),4) end)::text,v_invoice_currency,
       (select im.image_url::text from public.product_images im where im.product_id=p.id
         order by im.is_primary desc,im.sort_order,im.id limit 1)
     from public.product_variants v join public.products p on p.id=v.product_id
@@ -983,6 +999,7 @@ begin
     left join public.inventory_balances b on b.variant_id=v.id and b.warehouse_id=t.default_warehouse_id
     left join lateral public.resolve_price_detail(v.id,p_list,v_currency,now()) q on true
     where p.status='published' and v.is_active
+      and (p_product is null or p.id=p_product)
       and (not p_available or coalesce(b.quantity_on_hand,0)>coalesce(b.quantity_reserved,0))
       and (p_category is null or exists(select 1 from public.product_categories pc
         where pc.product_id=p.id and pc.category_id=p_category))
@@ -1007,17 +1024,105 @@ begin
   t:=erp.pos_require_session(p_session,false);
   return query select s.uuid,s.invoice_number::text,s.updated_at,p.name::text,
     coalesce((select sum(i.quantity) from public.sale_items i where i.sale_id=s.id),0)::text,
-    s.total_amount::text,s.currency_id,s.created_by::text
-    from public.sales s left join public.customers c on c.id=s.customer_id
+    s.total_amount::text,s.currency_id,coalesce(vs.cashier_username,s.created_by::text)
+    from public.sales s left join public.v_pos_session_summary vs on vs.pos_session_id=s.pos_session_id left join public.customers c on c.id=s.customer_id
     left join public.parties p on p.id=c.party_id
     where s.pos_session_id=p_session and s.doc_status='DRAFT' and s.created_by=auth.uid()
     order by s.updated_at desc;
 end $$;
 
-revoke all on function public.pos_catalog_lookup(bigint,bigint,text,boolean,boolean,bigint,text,text,integer) from public, anon, authenticated;
-grant execute on function public.pos_catalog_lookup(bigint,bigint,text,boolean,boolean,bigint,text,text,integer) to authenticated;
+revoke all on function public.pos_catalog_lookup(bigint,bigint,text,boolean,boolean,bigint,text,text,integer,bigint,bigint) from public, anon, authenticated;
+grant execute on function public.pos_catalog_lookup(bigint,bigint,text,boolean,boolean,bigint,text,text,integer,bigint,bigint) to authenticated;
 revoke all on function public.pos_held_drafts(bigint) from public, anon, authenticated;
 grant execute on function public.pos_held_drafts(bigint) to authenticated;
+
+create function public.pos_customer_search(p_session bigint,p_query text default '',p_offset integer default 0)
+returns table(id bigint,name text,phone text,default_price_list_id bigint)
+language plpgsql security definer set search_path to ''
+as $$
+declare t public.pos_terminals;
+begin
+  perform erp.require_perm(array['sales.create']);
+  t:=erp.pos_require_session(p_session,false);
+  return query select c.id,p.name::text,p.phone::text,c.default_price_list_id
+    from public.customers c join public.parties p on p.id=c.party_id
+    where c.is_active and p.is_active and (
+      coalesce(p_query,'')='' or position(lower(p_query) in lower(p.name))>0
+      or position(p_query in coalesce(p.phone,''))>0)
+    order by p.name,c.id limit 60 offset greatest(0,least(coalesce(p_offset,0),10000));
+end $$;
+
+create function public.pos_sale_policy(p_session bigint)
+returns jsonb language plpgsql security definer set search_path to ''
+as $$
+declare t public.pos_terminals;
+begin
+  perform erp.require_perm(array['sales.create']);
+  t:=erp.pos_require_session(p_session,false);
+  return jsonb_build_object('discount_cap_percent',erp.discount_cap_percent(t.branch_id)::text,
+    'exceptional',erp.has_permission('discount.exceptional'));
+end $$;
+
+create function public.pos_customer_context(p_session bigint,p_customer bigint,p_currency bigint)
+returns jsonb language plpgsql security definer set search_path to ''
+as $$
+declare t public.pos_terminals; c public.customers; p public.parties;
+  debt numeric; v_limit numeric; v_rate numeric; v_total numeric:=0; b record;
+begin
+  perform erp.require_perm(array['sales.create']);
+  t:=erp.pos_require_session(p_session,false);
+  select * into c from public.customers where id=p_customer and is_active;
+  select * into p from public.parties where id=c.party_id and is_active;
+  if p.id is null then perform erp.raise_err('ERP22','INVALID_STATE','Invalid customer'); end if;
+  select coalesce(sum(e.debit-e.credit),0) into debt from public.party_ledger_entries e
+    where e.party_id=p.id and e.currency_id=p_currency;
+  -- Credit limits span currencies; quote with approved book rates, never add
+  -- native amounts in different currencies. The comparison is advisory only.
+  if c.credit_limit_currency_id is not null then
+    begin
+    v_rate:=erp.resolve_rate(c.credit_limit_currency_id,null,now());
+    for b in select e.currency_id,sum(e.debit-e.credit) balance from public.party_ledger_entries e
+      where e.party_id=p.id group by e.currency_id loop
+      v_total:=v_total+b.balance*erp.resolve_rate(b.currency_id,null,now())/v_rate;
+    end loop;
+    v_limit:=c.credit_limit;
+    exception when others then v_limit:=null;v_rate:=null;v_total:=0;
+    end;
+  end if;
+  return jsonb_build_object('id',c.id,'name',p.name,'balance',debt::text,'currency_id',p_currency,
+    'credit_limit',v_limit::text,'credit_limit_currency_id',c.credit_limit_currency_id,
+    'credit_used',v_total::text,'invoice_to_limit_rate',
+      case when c.credit_limit_currency_id is not null and v_rate is not null then
+        (erp.resolve_rate(p_currency,null,now())/v_rate)::text else null end);
+end $$;
+
+create function public.pos_reconciliations(p_branch bigint)
+returns table(id bigint,session_id bigint,currency_id bigint,count_date timestamptz,
+  expected_amount text,counted_amount text,difference_amount text,status text,reason text,reversal_of_id bigint)
+language plpgsql security definer set search_path to ''
+as $$
+begin
+  if auth.uid() is null or not (erp.has_permission('accounting.post') or
+       (erp.has_permission('reconcile.cash') and erp.has_permission('pos.manage'))) then
+    perform erp.raise_err('ERP16','PERMISSION_DENIED','Reconciliation reversal permission required');
+  end if;
+  perform erp.require_branch(p_branch);
+  return query select r.id,r.pos_session_id,a.currency_id,r.count_date,r.expected_amount::text,
+    r.counted_amount::text,r.difference_amount::text,r.status::text,r.reason,r.reversal_of_id
+    from public.cash_reconciliations r join public.pos_sessions s on s.id=r.pos_session_id
+    join public.pos_terminals t on t.id=s.pos_terminal_id and t.branch_id=p_branch
+    join public.financial_accounts a on a.id=r.financial_account_id
+    order by r.count_date desc,r.id desc limit 100;
+end $$;
+
+revoke all on function public.pos_customer_search(bigint,text,integer) from public, anon, authenticated;
+grant execute on function public.pos_customer_search(bigint,text,integer) to authenticated;
+revoke all on function public.pos_sale_policy(bigint) from public, anon, authenticated;
+grant execute on function public.pos_sale_policy(bigint) to authenticated;
+revoke all on function public.pos_customer_context(bigint,bigint,bigint) from public, anon, authenticated;
+grant execute on function public.pos_customer_context(bigint,bigint,bigint) to authenticated;
+revoke all on function public.pos_reconciliations(bigint) from public, anon, authenticated;
+grant execute on function public.pos_reconciliations(bigint) to authenticated;
 
 -- Private helper functions must not be invocable via Data API or SQL by app roles.
 

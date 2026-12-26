@@ -4,13 +4,13 @@ import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
 import 'pos_controller.dart';
 import 'pos_widgets.dart';
+import 'pos_big_number_input.dart';
 
 class PosClose extends StatefulWidget {
   const PosClose({super.key,required this.controller,required this.session});
@@ -81,6 +81,11 @@ class _PosCloseState extends State<PosClose> {
           AppText.raw('${PosKeys.invoiceCount.tr(context:context)}: ${summary!['invoice_count']}'),
           if((summary!['held_count'] as int)>0)const AppText(PosKeys.heldBeforeClose),
           // Do not display cash tender totals before the cashier submits counts.
+          if(review!=null)for(final row in posRows(summary!['sales']))
+            Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
+              const AppText(PosKeys.total),
+              posMoney(c,Money.fromRaw(row['amount'],row['currency_id'] as int)),
+            ]),
           if(review!=null)for(final row in posRows(summary!['tenders']))
             Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
               AppText.raw(row['payment_method'].toString()),
@@ -90,7 +95,7 @@ class _PosCloseState extends State<PosClose> {
         const AppText(PosKeys.blind),
         for(final entry in counts.entries)...[
           AppText.raw(posCurrencyName(c,entry.key),type:AppTextType.titleMedium),
-          AppMoneyInput.amount(controller:entry.value,amountLabel:PosKeys.count,
+          BigNumberInput(controller:entry.value,label:PosKeys.count,
             enabled:!busy&&review==null),
         ],
         if(review!=null)for(final row in review!)...[

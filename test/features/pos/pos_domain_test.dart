@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/localization/keys/erp_error_keys.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_checkout_recovery.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_models.dart';
 
@@ -58,6 +60,11 @@ void main() {
       submit:(actual)async{order.add('submit');expect(identical(actual,request),isTrue);return {'status':'POSTED'};});
     expect((await recovery.retry(request))['status'],'POSTED');
     expect(order,['status','submit']);
+  });
+  test('ERP rejection with verified NOT_FOUND unlocks only the rejected request', () async {
+    final recovery=PosCheckoutRecovery(status:(_)async=>{'status':'NOT_FOUND'},
+      submit:(_)async=>throw ValidationFailure(messageKey:ErpErrorKeys.fromCode('ERP26')));
+    await expectLater(recovery.first({'p_uuid':posUuid()}),throwsA(isA<PosCheckoutRejected>()));
   });
   test('unavailable status never triggers a retry', () async {
     final recovery=PosCheckoutRecovery(status:(_)async=>throw TimeoutException('status'),

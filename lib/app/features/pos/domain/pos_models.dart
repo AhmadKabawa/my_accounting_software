@@ -44,6 +44,7 @@ final class PosVariant {
   PosVariant(this.json);
   final PosJson json;
   int get id => json['variant_id'] as int;
+  int? get productId => json['product_id'] as int?;
   int get warehouse => json['warehouse_id'] as int;
   int get currency => json['currency_id'] as int;
   String get title => json['product_name']?.toString() ?? '#$id';
@@ -60,7 +61,8 @@ final class PosLine {
   final Decimal discount;
   Money get total => variant.price!.times(quantity) - Money(discount, variant.currency);
   PosJson toRequest() => {'variant_id':variant.id,'warehouse_id':variant.warehouse,
-    'quantity':quantity.toString(),'discount':discount.toString(),'unit_price':variant.price!.amount.toString()};
+    'quantity':quantity.toString(),'discount':discount.toString(),'unit_price':variant.price!.amount.toString(),
+    if(variant.json['tax_rate_id']!=null)'tax_rate_id':variant.json['tax_rate_id']};
   PosJson toJson() => {'variant':variant.json,'quantity':quantity.toString(),'discount':discount.toString()};
   factory PosLine.fromJson(PosJson j) => PosLine(variant:PosVariant(Map<String,dynamic>.from(j['variant'] as Map)),
     quantity:posDecimal(j['quantity']),discount:posDecimal(j['discount']));

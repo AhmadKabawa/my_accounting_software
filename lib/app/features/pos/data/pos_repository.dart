@@ -21,18 +21,19 @@ class PosRepository {
       _get(PosEndpoints.sessions,{'select':'id,uuid,pos_terminal_id,cashier_user_id,opened_at,status,pos_terminals!inner(name,branch_id)',
         'status':'eq.OPEN',if(!manager)'cashier_user_id':'eq.$user','order':'opened_at.desc'});
   Future<List<PosJson>> currencies() => _get(PosEndpoints.currencies,
-    {'select':'id,code,name,symbol,decimal_places,rounding_method,is_base','is_active':'eq.true','order':'is_base.desc,code'});
-  Future<List<PosJson>> customers() => _get(PosEndpoints.customers,
-    {'select':'id,default_price_list_id,credit_limit,credit_limit_currency_id,parties!inner(name,phone)',
-      'is_active':'eq.true','parties.is_active':'eq.true','limit':'500'});
+    {'select':'id,code,name,symbol,decimal_places,rounding_method,is_base,is_active','order':'is_base.desc,code'});
+  Future<List<PosJson>> customers(int session,String query,{int offset=0}) =>
+      rows('pos_customer_search',{'p_session':session,'p_query':query,'p_offset':offset});
+  Future<PosJson> customerContext(int session,int customer,int currency) =>
+      rpc('pos_customer_context',{'p_session':session,'p_customer':customer,'p_currency':currency});
   Future<List<PosJson>> categories() => _get(PosEndpoints.categories,{'select':'id,name','order':'name'});
   Future<List<PosJson>> lists(int branch,int terminal,{int? customer}) =>
       rows('get_allowed_price_lists',{'p_branch':branch,'p_terminal':terminal,'p_customer':customer});
   Future<List<PosVariant>> catalog(int session,int list,String query,
-      {bool barcode=false,bool available=true,int? category,String? color,String? size,int offset=0}) async =>
+      {bool barcode=false,bool available=true,int? category,String? color,String? size,int offset=0,int? product,int? invoiceCurrency}) async =>
       (await rows('pos_catalog_lookup',{'p_session':session,'p_list':list,'p_query':query,
         'p_barcode':barcode,'p_available':available,'p_category':category,'p_color':color,
-        'p_size':size,'p_offset':offset})).map(PosVariant.new).toList();
+        'p_size':size,'p_offset':offset,'p_product':product,'p_invoice_currency':invoiceCurrency})).map(PosVariant.new).toList();
   Future<PosJson> save(int session,PosBasket basket) => rpc('pos_save_draft',{
     'p_session':session,'p_uuid':basket.uuid,'p_header':basket.header,'p_items':basket.items});
   Future<PosJson> status(String uuid) => rpc('pos_checkout_status',{'p_uuid':uuid});

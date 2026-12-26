@@ -3,13 +3,14 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
 import 'pos_controller.dart';
 import 'pos_widgets.dart';
+import 'pos_big_number_input.dart';
+import 'pos_reconciliations.dart';
 
 class PosShiftOpen extends StatefulWidget {
   const PosShiftOpen({super.key,required this.controller,required this.onClose});
@@ -61,6 +62,9 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
     final visible=c.sessions.where((s)=>(s['pos_terminals'] as Map)['branch_id']==branch).toList();
     return ListView(children:[
       AppText(PosKeys.open,type:AppTextType.headlineMedium),
+      if(c.can('accounting.post')||(c.can('reconcile.cash')&&c.can('pos.manage')))
+        AppButton(PosKeys.reconcileHistory,onPressed:c.busy?null:()=>showDialog<void>(
+          context:context,builder:(_)=>PosReconciliations(controller:c)),variant:AppButtonVariant.outlined),
       context.ui.spacing.gap(AppSpacing.md),
       for(final session in visible) AppCard(child:Column(
         crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -84,7 +88,7 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
             padding:EdgeInsets.only(top:context.ui.spacing.sm),
             child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               AppText.raw('${PosKeys.opening.tr(context:context)} · ${posCurrencyName(c,entry.key)}'),
-              AppMoneyInput.amount(controller:entry.value,amountLabel:PosKeys.amount,enabled:!c.busy),
+              BigNumberInput(controller:entry.value,label:PosKeys.amount,enabled:!c.busy),
             ]),
           ),
           context.ui.spacing.gap(AppSpacing.md),

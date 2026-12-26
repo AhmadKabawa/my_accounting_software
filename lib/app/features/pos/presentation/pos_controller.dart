@@ -32,6 +32,8 @@ class PosController extends Cubit<int> {
   PosJson? draft;
   PosLine? removed;
   AppKey? notice;
+  Decimal? capPercent;
+  PosJson? customerContext;
   bool busy=false, online=true, sound=true;
   late final String _user = access.state.snapshot!.userId;
   int? get session => shift?['id'] as int?;
@@ -41,7 +43,7 @@ class PosController extends Cubit<int> {
   bool get canPay => editable && online && can('sales.post') && can('finance.payments') && (basket?.lines.isNotEmpty??false);
   StorageKey get _storageKey => StorageKey('pos.v57.$_user.$session');
   void changed() { if (!isClosed) emit(state+1); }
-  void report(Object e) { notice=e is Failure?e.messageKey:PosKeys.error; changed(); }
+  void report(Object e) { if(e is NetworkFailure)online=false; notice=e is Failure?e.messageKey:PosKeys.error; changed(); }
   Future<void> checkNetwork() async {
     try { online=await network.isConnected; } catch (_) { online=false; }
     changed();
@@ -82,6 +84,9 @@ class PosController extends Cubit<int> {
       final list=priceLists.firstWhere((p)=>p['is_default']==true,orElse:()=>priceLists.first);
       basket=PosBasket(uuid:posUuid(),listId:list['price_list_id'] as int,currency:list['currency_id'] as int);
     }
+    final policy=await repo.rpc('pos_sale_policy',{'p_session':session});
+    capPercent=policy['discount_cap_percent']==null?null:posDecimal(policy['discount_cap_percent']);
+    if(basket!.customerId!=null)customerContext=await repo.customerContext(session!,basket!.customerId!,basket!.currency);
     _barcodeCache.clear(); draft=null; await persist(); changed();
   }
   Future<void> _persistTail=Future<void>.value();
@@ -104,7 +109,7 @@ class PosController extends Cubit<int> {
       for(final code in posBarcodeCandidates(raw)) {
         var variant=_barcodeCache[code];
         if(variant==null) {
-          final matches=await repo.catalog(session!,basket!.listId,code,barcode:true,available:false);
+          final matches=await repo.catalog(session!,basket!.listId,code,barcode:true,available:false,invoiceCurrency:basket!.currency);
           if(matches.length!=1) continue;
           variant=matches.single;
           _barcodeCache[code]=variant;
@@ -128,6 +133,21 @@ class PosController extends Cubit<int> {
       lines[index]=lines[index].change(quantity:qty);
     }
     notice=null;
+    await _update(basket!.change(lines:lines));
+  }
+  Future<void> replaceVariant(int index,PosVariant variant) async {
+    if(!editable||variant.price==null)return;
+    final lines=basket!.lines.toList();
+    final old=lines[index];
+    if(old.variant.id==variant.id)return;
+    final existing=lines.indexWhere((l)=>l.variant.id==variant.id);
+    final quantity=old.quantity+(existing<0?Decimal.zero:lines[existing].quantity);
+    if(quantity>variant.available){notice=PosKeys.lowStock;changed();return;}
+    final discount=old.discount+(existing<0?Decimal.zero:lines[existing].discount);
+    final next=PosLine(variant:variant,quantity:quantity,discount:discount);
+    if(next.total.isNegative){notice=PosKeys.invalidAmount;changed();return;}
+    if(existing<0){lines[index]=next;}else{lines[existing]=next;lines.removeAt(index);}
+    _barcodeCache.clear();
     await _update(basket!.change(lines:lines));
   }
   Future<void> quantity(int index,Decimal value) async {
@@ -158,8 +178,24 @@ class PosController extends Cubit<int> {
     removed=null;
     await _update(basket!.change(lines:lines));
   }
+  Decimal gross({int? index}) {
+    if(index!=null)return basket!.lines[index].variant.price!.amount*basket!.lines[index].quantity;
+    return basket!.lines.fold(Decimal.zero,(sum,l)=>sum+l.variant.price!.amount*l.quantity);
+  }
+  Decimal discountAllowance({int? index}) {
+    final current=basket!;
+    final allDiscount=current.lines.fold(Decimal.zero,(sum,l)=>sum+l.discount)+posDecimal(current.discount);
+    final existing=index==null?posDecimal(current.discount):current.lines[index].discount;
+    final limit=capPercent==null||can('discount.exceptional')?gross():gross()*capPercent!*Decimal.parse('0.01');
+    final remaining=limit-allDiscount+existing;
+    final rowLimit=index==null?gross()-current.lines.fold(Decimal.zero,(sum,l)=>sum+l.discount):
+      gross(index:index)*(capPercent==null||can('discount.exceptional')?Decimal.one:capPercent!*Decimal.parse('0.01'));
+    final result=remaining<rowLimit?remaining:rowLimit;
+    return result<Decimal.zero?Decimal.zero:result;
+  }
   Future<void> discount(Decimal amount,{int? index}) async {
     if(!editable||!can('sales.discount')||amount<Decimal.zero)return;
+    if(amount>discountAllowance(index:index)){notice=PosKeys.discountCap;changed();return;}
     final lines=basket!.lines.toList();
     if(index!=null) {
       final next=lines[index].change(discount:amount);
@@ -175,16 +211,22 @@ class PosController extends Cubit<int> {
     final branch=(shift!['pos_terminals'] as Map)['branch_id'] as int;
     final lists=await repo.lists(branch,shift!['pos_terminal_id'] as int,customer:id);
     priceLists..clear()..addAll(lists);
+    customerContext=id==null?null:await repo.customerContext(session!,id,basket!.currency);
     await _update(basket!.change(customerId:id,customerName:name,clearCustomer:id==null));
   }
-  Future<void> changeList(PosJson list) => perform(() async {
+  Future<void> changeList(PosJson list,{int? invoiceCurrency}) => perform(() async {
     if(basket?.pending!=null)return;
-    final next=basket!.change(listId:list['price_list_id'] as int,currency:list['currency_id'] as int);
+    final currency=invoiceCurrency??list['currency_id'] as int;
+    final changedCurrency=currency!=basket!.currency;
+    final next=basket!.change(listId:list['price_list_id'] as int,currency:currency,
+      discount:changedCurrency?'0':null,
+      lines:changedCurrency?basket!.lines.map((l)=>l.change(discount:Decimal.zero)).toList():null);
     if(next.lines.isEmpty) {await _update(next);return;}
     final result=await repo.rpc('pos_save_draft',{'p_session':session,'p_uuid':next.uuid,
       'p_header':next.header,'p_items':next.items.map((line)=>line..remove('unit_price')).toList()});
     _barcodeCache.clear();
     await _update(PosBasket.fromDraft(result));
+    if(basket!.customerId!=null)customerContext=await repo.customerContext(session!,basket!.customerId!,basket!.currency);
   });
   Future<void> resumeHeld(String uuid,{bool refresh=false}) => perform(() async {
     if(basket?.pending!=null || basket!.lines.isNotEmpty)return;
@@ -203,13 +245,18 @@ class PosController extends Cubit<int> {
   });
   Future<void> newSale() async {
     final previous=basket!;
-    removed=null; _barcodeCache.clear();
+    removed=null; customerContext=null; _barcodeCache.clear();
     await _update(PosBasket(uuid:posUuid(),listId:previous.listId,currency:previous.currency));
   }
   Future<void> save() async {
     await scans.drained;
+    draft=null;
     draft=await repo.save(session!,basket!);
     basket=PosBasket.fromDraft(draft!);
+    if(basket!.customerId!=null){
+      try{customerContext=await repo.customerContext(session!,basket!.customerId!,basket!.currency);}
+      catch(_){customerContext=null;}
+    }
     await persist(); changed();
   }
   Future<void> hold() => perform(() async {
@@ -225,6 +272,8 @@ class PosController extends Cubit<int> {
     final recovery=PosCheckoutRecovery(status:repo.status,submit:repo.checkout);
     try {
       await _acceptReceipt(await recovery.first(request));
+    } on PosCheckoutRejected catch(e) {
+      basket=basket!.change(clearPending:true);await persist();report(e.failure);
     } catch(e) { notice=PosKeys.uncertain; changed(); if(e is Failure)report(e); }
   });
   Future<void> recover() => perform(() async {
@@ -233,7 +282,10 @@ class PosController extends Cubit<int> {
     if(!await network.isConnected){online=false;notice=PosKeys.offline;return;}
     await persist();
     final recovery=PosCheckoutRecovery(status:repo.status,submit:repo.checkout);
-    await _acceptReceipt(await recovery.retry(pending));
+    try{await _acceptReceipt(await recovery.retry(pending));}
+    on PosCheckoutRejected catch(e){
+      basket=basket!.change(clearPending:true);await persist();report(e.failure);
+    }
   });
   Future<void> verifyNotPosted() => perform(() async {
     if(basket?.pending==null)return;
