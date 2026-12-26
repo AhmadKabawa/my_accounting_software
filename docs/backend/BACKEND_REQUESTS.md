@@ -791,3 +791,8 @@ B-78 يعيد السعر الحالي المحلول بعملة القائمة،
 - المطلوب عقد خادمي ذري يتحقق من الصلاحية والحالة والنسخة والتبعيات (المخزون، المبيعات، المشتريات، الحركات، التكاليف والأسعار، القواعد، المراجع polymorphic وسجل التدقيق)، يمنع حذف التاريخ أو حدوث سجلات يتيمة، ويعيد سبباً ثابتاً عند الرفض. تحديد سياسة تنظيف صور Storage المشتركة دون حذف ملف ما زال مستخدماً.
 - اختبار REST/JWT: مستخدم مخوّل وغير مخوّل، منتج جديد بلا مراجع، منتج له تاريخ، تزامن إضافة مرجع، فشل في منتصف العملية مع rollback. لا DELETE مباشر من Flutter ولا زر حذف قبل تحقق العقد. تبقى أرشفة/استعادة المنتج عبر مسار المراجعة الحالي.
 **FX Phase 0:** [Implementation notes, migration scope, and verification status](FX_PHASE_0_INTEGRITY.md).
+
+
+## Screen standard finance summaries and category context — open
+
+Expense and payment voucher lists need branch-scoped, permission-checked server counts and monetary aggregates grouped by currency. Expense categories need a payee-kind and an optional default financial account. The [pending migration, tests and rollback](pending_migrations/finance_inventory_screen_standard.md) are ready for isolated database verification. No live database change was made.
