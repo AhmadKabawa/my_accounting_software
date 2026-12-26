@@ -42,6 +42,19 @@ class PriceListListCubit
 
   Future<void> setType(PriceListTypeFilter value) =>
       applyQueryAndLoad(state.query.copyWith(type: value, page: 1));
+  Future<List<int?>> countByStatus(PriceListQuery query) => Future.wait([
+    for (final status in [
+      PriceListStatusFilter.active,
+      PriceListStatusFilter.inactive,
+    ])
+      fetch(query.copyWith(status: status, page: 1, pageSize: 1)).then(
+        (result) => result.fold(
+          (_) => null,
+          (page) => page.totalIsExact ? page.totalCount : null,
+        ),
+      ),
+  ]);
+
   Future<void> setStatus(PriceListStatusFilter value) =>
       applyQueryAndLoad(state.query.copyWith(status: value, page: 1));
   Future<void> setShowMerged(bool value) =>

@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_query_stats.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
@@ -48,6 +52,37 @@ get priceListsListConfig => CrudListConfig(
     },
     applyTable: (cubit, sort) => cubit.setSort(sort.key, sort.ascending),
   ),
+  statsBuilder: (slot) {
+    final q = slot.state.query;
+    return ListQueryStats<PriceListStatusFilter>(
+      requestKey: (
+        slot.cubit,
+        q.copyWith(status: PriceListStatusFilter.all, page: 1, pageSize: 1),
+      ),
+      selected: q.status,
+      refreshing: slot.state.isRefreshing,
+      items: const [
+        StatItem(
+          labelKey: PricingKeys.active,
+          value: null,
+          icon: AppIcons.check,
+          tone: AppBadgeTone.success,
+          filter: PriceListStatusFilter.active,
+        ),
+        StatItem(
+          labelKey: PricingKeys.inactive,
+          value: null,
+          icon: AppIcons.close,
+          tone: AppBadgeTone.neutral,
+          filter: PriceListStatusFilter.inactive,
+        ),
+      ],
+      loadCounts: () => slot.cubit.countByStatus(q),
+      onSelected: (status) => slot.cubit.setStatus(
+        q.status == status ? PriceListStatusFilter.all : status,
+      ),
+    );
+  },
   filterControls: (slot) => [
     AppSwitch(
       value: slot.state.query.showMerged,

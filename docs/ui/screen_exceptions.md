@@ -10,7 +10,6 @@ The records below freeze existing violations from the integration baseline. Coun
 | Source | Rule | Count | Reason and retirement condition |
 |---|---|---:|---|
 | `lib/app/features/costs/presentation/costs_history_list_config.dart` | empty-sort | 1 | Fixed-order RPC. Retire when the [server sorting request](../backend/pending_migrations/list_sorting_request.md) supports two keys before paging. |
-| `lib/app/features/pricing/price_lists/presentation/price_lists_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
 | `lib/app/features/pricing/price_rules/presentation/price_rules_list_config.dart` | empty-sort | 1 | Pre-existing integration debt. Replace the empty handler with two real query sort keys. |
 | `lib/app/features/pricing/price_rules/presentation/price_rules_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
 | `lib/app/features/print_templates/presentation/print_templates_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
