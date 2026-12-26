@@ -152,6 +152,7 @@ void main() {
       '/finance/payments',
       '/finance/expenses',
       '/finance/expenses/review',
+      '/finance/payroll',
       '/finance/categories-reasons',
       '/finance/balances',
     ]);
@@ -238,6 +239,30 @@ void main() {
       );
     },
   );
+
+  test('payroll has one sidebar entry and requires payroll read access', () {
+    Iterable<String?> financeChildren(Permission grant) =>
+        filterDestinations(appDestinations, grant.covers)
+            .singleWhere(
+              (destination) => destination.item.label == NavKeys.finance,
+            )
+            .item
+            .children
+            .map((child) => child.path);
+
+    expect(
+      financeChildren(const Permission('finance.view')),
+      isNot(contains('/finance/payroll')),
+    );
+    expect(
+      financeChildren(const Permission('finance.manage')),
+      contains('/finance/payroll'),
+    );
+    expect(
+      financeChildren(const Permission('accounting.manage')),
+      contains('/finance/payroll'),
+    );
+  });
 
   test('filters destinations for each documented system role', () {
     expect(rolePermissions.keys, {

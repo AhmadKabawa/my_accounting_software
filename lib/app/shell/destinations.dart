@@ -1,3 +1,6 @@
+import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_keys.dart';
+import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_page.dart';
+import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
 import 'package:accounting_software/app/features/inventory/presentation/inventory_keys.dart';
 import 'package:accounting_software/app/features/inventory/domain/inventory_models.dart';
@@ -339,6 +342,12 @@ final appDestinations = List<AppDestination>.unmodifiable([
         ),
         NavBarChild(
           group: FinanceKeys.groupAccounting,
+          label: PayrollKeys.title,
+          icon: AppIcons.payment,
+          path: FinanceRoutes.payroll.path,
+        ),
+        NavBarChild(
+          group: FinanceKeys.groupAccounting,
           label: FinanceMasterKeys.title,
           icon: AppIcons.attributes,
           path: '/finance/categories-reasons',
@@ -359,6 +368,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
       '/finance/balances': BalanceScope.readPermission,
       '/finance/expenses': ExpenseAccess.read,
       '/finance/expenses/review': ExpenseReviewAccess.read,
+      FinanceRoutes.payroll.path: PayrollPage.read,
     },
   ),
   AppDestination(
