@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/contracts/purchasing/purchase_proposal.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
@@ -25,7 +26,9 @@ List<RouteBase> buildPurchaseInvoicesGoRoutes({
   GoRoute(
     path: PurchaseInvoicesRoutes.create.path,
     name: PurchaseInvoicesRoutes.create.name,
-    builder: (_, _) => const PurchaseInvoiceFormScreen(),
+    builder: (_, state) => PurchaseInvoiceFormScreen(
+      proposal: state.extra is PurchaseProposal ? state.extra as PurchaseProposal : null,
+    ),
   ),
   GoRoute(
     path: PurchaseInvoicesRoutes.edit.path,

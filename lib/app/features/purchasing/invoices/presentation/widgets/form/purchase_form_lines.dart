@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:flutter/material.dart';
 
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -193,7 +194,9 @@ class PurchaseFormLines extends StatelessWidget {
                               spacing: context.ui.spacing.xs,
                               children: [
                                 AppText.raw('${line.quantity} ×'),
-                                if (currency != null)
+                                if (line.needsCost)
+                                  const AppText(CommonKeys.noValue)
+                                else if (currency != null)
                                   PurchaseAmountText(
                                     Money(line.unitCost, currency.id),
                                     currency,
@@ -203,7 +206,9 @@ class PurchaseFormLines extends StatelessWidget {
                           ],
                         ),
                       ),
-                      if (currency != null)
+                      if (line.needsCost)
+                        const AppText(CommonKeys.noValue)
+                      else if (currency != null)
                         PurchaseAmountText(
                           Money(line.quantity * line.unitCost, currency.id),
                           currency,

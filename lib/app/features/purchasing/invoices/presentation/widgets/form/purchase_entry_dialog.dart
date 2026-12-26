@@ -87,7 +87,10 @@ class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
             quantity: line.quantity,
             unitCost: line.unitCost,
           ),
-    ]);
+    ], missingCostVariantIds: {
+      for (final line in widget.form.lines)
+        if (line.productId == widget.productId && line.needsCost) line.variantId,
+    });
     setState(() => _plan = plan);
   }
 
