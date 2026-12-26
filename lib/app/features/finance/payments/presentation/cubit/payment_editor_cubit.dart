@@ -30,10 +30,13 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
     this.invoice,
     this.supplier,
     this.openingParty,
+    this.userId,
   }) : super(const PaymentEditorLoading());
   final PaymentVouchersRepository repo;
   final PaymentLookups refs;
   final int? invoice, supplier, openingParty;
+  final String? userId;
+  int? _lastCashAccount;
   int? id, party, reason;
   int branch;
   PaymentVoucherType type;
@@ -50,6 +53,7 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
   List<Doc> docs = [];
   List<FinancialAccountOption> accounts = [];
   List<PartyBalance> balances = [];
+  Map<int, List<Money>> pickerBalances = const {};
   List<PaymentEntry> lines = [PaymentEntry()];
   final quotes = <(int, String), PaymentExchangeRate>{};
   final originals = <int, Decimal>{};
@@ -88,7 +92,10 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
 
   FinancialAccountOption? get defaultCashAccount {
     final cash = accounts.where((account) => account.type == 'CASH');
-    return cash.where((account) => account.branchId == branch).firstOrNull ??
+    return cash
+            .where((account) => account.id == _lastCashAccount)
+            .firstOrNull ??
+        cash.where((account) => account.branchId == branch).firstOrNull ??
         cash.firstOrNull;
   }
 
@@ -157,8 +164,17 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
         throw const PermissionFailure();
       }
       party = seed;
-      reason = eligibleReasons.keys.firstOrNull;
+      final (lastCash, lastReason) = await refs.lastChoices(
+        userId,
+        branch,
+        type,
+      );
+      _lastCashAccount = lastCash;
+      reason = eligibleReasons.containsKey(lastReason)
+          ? lastReason
+          : eligibleReasons.keys.firstOrNull;
     }
+    if (editable) await _loadPickerBalances();
     await details();
     if (saved == null) lines.single.account = defaultCashAccount;
     if (saved != null && editable) {
@@ -200,13 +216,27 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
     }
     ready = false;
     party = partyId;
+    final branchChanged = branchId != null && branchId != branch;
     branch = branchId ?? branch;
+    if (branchChanged) {
+      final (lastCash, _) = await refs.lastChoices(userId, branch, type);
+      _lastCashAccount = lastCash;
+      await _loadPickerBalances();
+    }
     dirty = true;
     manual = false;
     lines = [PaymentEntry()];
     await details();
     lines.single.account = defaultCashAccount;
     ready = true;
+  }
+
+  Future<void> _loadPickerBalances() async {
+    try {
+      pickerBalances = await refs.balancesForBranch(branch);
+    } catch (_) {
+      pickerBalances = const {};
+    }
   }
 
   Future<void> details() async {
@@ -233,6 +263,7 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
     if (party == null) return;
     balances = (await repo.getPartyBalances(
       party!,
+      branchId: branch,
     )).fold((f) => throw f, (v) => v);
     if (refund) {
       final returns = await refs.returns(party!, branch, customerRefund);
@@ -294,6 +325,26 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
     }
   }
 
+  void addLine() {
+    final account = lines.lastOrNull?.account ?? defaultCashAccount;
+    final remaining = account == null
+        ? null
+        : unallocatedInCurrency(account.currencyId);
+    lines.add(
+      PaymentEntry(
+        account: account,
+        text: remaining?.isPositive == true ? remaining!.toPlainString() : '',
+      ),
+    );
+    amountChanged();
+  }
+
+  void removeLine(PaymentEntry line) {
+    if (lines.length <= 1) return;
+    lines.remove(line);
+    amountChanged();
+  }
+
   void amountChanged() {
     change();
     if (!manual) auto();
@@ -342,6 +393,21 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
     id = saved!.id;
     dirty = false;
     partial = false;
+    await refs.rememberChoices(
+      userId,
+      branch,
+      type,
+      cash: lines
+          .where(
+            (line) =>
+                line.method == PaymentMethod.cash &&
+                line.account?.type == 'CASH',
+          )
+          .firstOrNull
+          ?.account
+          ?.id,
+      reason: reason,
+    );
     if (post) {
       final result = await repo.postPayment(id!);
       await reread();

@@ -28,6 +28,9 @@ class VoucherRefs extends PaymentLookups {
     });
   }
   @override
+  Future<Map<int, List<Money>>> balancesForBranch(int branch) async => const {};
+
+  @override
   Future<void> load({bool filters = false}) async {
     base = 1;
     parties.addAll({1: longName, 2: 'Customer', 3: 'Dual role'});
@@ -99,8 +102,9 @@ class VoucherRepo extends Fake implements PaymentVouchersRepository {
   ) async => const Right([account]);
   @override
   Future<Either<Failure, List<PartyBalance>>> getPartyBalances(
-    int partyId,
-  ) async => const Right([]);
+    int partyId, {
+    int? branchId,
+  }) async => const Right([]);
   @override
   Future<Either<Failure, List<OpenPaymentDocument>>> getOpenDocuments({
     required int partyId,

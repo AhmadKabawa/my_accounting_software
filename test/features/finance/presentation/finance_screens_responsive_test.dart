@@ -82,7 +82,9 @@ void main() {
     for (final direction in [TextDirection.rtl, TextDirection.ltr]) {
       for (final dark in [false, true]) {
         for (final screen in <Widget>[
-          const PaymentVouchersScreen(),
+          PaymentVouchersScreen(
+            createCubit: () => sl<PaymentVouchersListCubit>(),
+          ),
           PaymentEditorScreen(
             id: 5,
             repository: VoucherRepo(),
@@ -106,6 +108,7 @@ void main() {
               () => PaymentVouchersListCubit(
                 repository: sl(),
                 flashMessages: FlashMessages(),
+                createLookups: VoucherRefs.new,
               ),
             );
             addTearDown(() async {

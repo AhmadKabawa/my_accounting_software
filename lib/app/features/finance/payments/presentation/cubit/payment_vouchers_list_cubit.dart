@@ -1,4 +1,3 @@
-import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/features/finance/payments/data/payment_lookups.dart';
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -31,7 +30,9 @@ class PaymentVouchersListCubit
   PaymentVouchersListCubit({
     required PaymentVouchersRepository repository,
     required FlashMessages flashMessages,
+    required PaymentLookups Function() createLookups,
   }) : _repository = repository,
+       _createLookups = createLookups,
        super(
          initialQuery: const PaymentVoucherListQuery(
            page: AppConfig.defaultPage,
@@ -40,9 +41,10 @@ class PaymentVouchersListCubit
          flashMessages: flashMessages,
        );
   final PaymentVouchersRepository _repository;
+  final PaymentLookups Function() _createLookups;
   PaymentLookups? filterNames;
   late final lookups = () async {
-    final refs = sl<PaymentLookups>();
+    final refs = _createLookups();
     await refs.load(filters: true);
     filterNames = refs;
     return refs;

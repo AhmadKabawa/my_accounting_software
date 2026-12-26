@@ -22,7 +22,10 @@ abstract interface class PaymentVouchersRepository {
   Future<Either<Failure, List<FinancialAccountOption>>> getFinancialAccounts(
     int branchId,
   );
-  Future<Either<Failure, List<PartyBalance>>> getPartyBalances(int partyId);
+  Future<Either<Failure, List<PartyBalance>>> getPartyBalances(
+    int partyId, {
+    int? branchId,
+  });
   Future<Either<Failure, MoneyRounding>> getCurrencyRounding(int currencyId);
   Future<Either<Failure, PaymentExchangeRate>> getLatestApprovedRate({
     required int fromCurrencyId,

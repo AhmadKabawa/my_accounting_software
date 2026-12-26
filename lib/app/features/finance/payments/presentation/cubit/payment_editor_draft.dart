@@ -1,6 +1,35 @@
 part of 'payment_editor_cubit.dart';
 
 extension PaymentDraftBuilder on PaymentEditorCubit {
+  Money? allocationEquivalent(PaymentEntry line, Doc doc) {
+    try {
+      final source = line.account!.currencyId;
+      return Money.fromRaw(line.sources[doc.id] ?? '0', source)
+          .convert(
+            rate: plan.rate(source, doc.currencyId),
+            toCurrencyId: doc.currencyId,
+          )
+          .rounded(refs.rounding[doc.currencyId]!);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Money? unallocatedInCurrency(int currencyId) {
+    try {
+      final total = docs
+          .where((document) => document.currencyId == currencyId)
+          .fold(
+            Money.zero(currencyId),
+            (sum, document) => sum + document.remaining,
+          );
+      final applied = summary.applied[currencyId] ?? Money.zero(currencyId);
+      return total - applied;
+    } catch (_) {
+      return null;
+    }
+  }
+
   PaymentSummaryAmounts get summary =>
       plan.summarize(lines, docs, balances, customerRefund: customerRefund);
 

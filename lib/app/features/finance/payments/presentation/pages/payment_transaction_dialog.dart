@@ -17,6 +17,7 @@ import 'package:accounting_software/app/core/presentation/widgets/status_stepper
 import 'package:accounting_software/app/features/finance/payments/presentation/cubit/payment_editor_cubit.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart';
 import 'payment_editor_lines.dart';
+import 'payment_party_picker.dart';
 import 'payment_summary.dart';
 import 'voucher_input.dart';
 
@@ -125,16 +126,7 @@ class _VoucherForm extends StatelessWidget {
           ),
         FormFieldRow(
           children: [
-            paymentPicker(
-              context,
-              K.party,
-              c.eligibleParties,
-              c.party,
-              (value) => c.select(partyId: value),
-              enabled:
-                  c.invoice == null &&
-                  (!c.refund || c.refundToCustomer != null),
-            ),
+            PaymentPartyPicker(editor: c),
             paymentPicker(
               context,
               K.branch,

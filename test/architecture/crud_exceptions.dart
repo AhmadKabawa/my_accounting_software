@@ -67,6 +67,8 @@ const listExceptions = <CrudException>[
 // These are nested detail tables, not independent screens. Their exact
 // classification is checked against the screen registry and actual code.
 const embeddedListContexts = <String, String>{
+  'lib/app/features/finance/payments/presentation/pages/payment_voucher_detail.dart':
+      'Displays the fixed allocations of one posted voucher. The parent document owns identity, scope and lifecycle.',
   'lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_overview_section_content.part.dart':
       'Pricing overview rows share parent product scope, selection and detail state; no independent paged route.',
   'lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_rules_management_body.part.dart':

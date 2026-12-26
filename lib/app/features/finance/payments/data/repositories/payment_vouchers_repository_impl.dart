@@ -69,9 +69,10 @@ class PaymentVouchersRepositoryImpl implements PaymentVouchersRepository {
 
   @override
   Future<Either<Failure, List<PartyBalance>>> getPartyBalances(
-    int partyId,
-  ) async {
-    final r = await _remote.getPartyBalances(partyId);
+    int partyId, {
+    int? branchId,
+  }) async {
+    final r = await _remote.getPartyBalances(partyId, branchId: branchId);
     return r.when(
       success: (v) => Right(v),
       failure: (e) => Left(ExceptionMapper.map(e)),

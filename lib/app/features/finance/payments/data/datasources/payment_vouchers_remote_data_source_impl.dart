@@ -130,13 +130,17 @@ class PaymentVouchersRemoteDataSourceImpl
   );
   @override
   Future<ApiResult<List<PartyBalance>>> getPartyBalances(
-    int partyId,
-  ) => _api.get(
-    PaymentVouchersEndpoint.partyBalances,
+    int partyId, {
+    int? branchId,
+  }) => _api.get(
+    branchId == null
+        ? PaymentVouchersEndpoint.partyBalances
+        : PaymentVouchersEndpoint.branchPartyBalances,
     queryParameters: {
       'select':
           'party_id,party_name,party_type,currency_id,currency_code,total_debit,total_credit,balance,last_entry_date',
       'party_id': 'eq.$partyId',
+      if (branchId != null) 'branch_id': 'eq.$branchId',
       'order': 'currency_id.asc',
     },
     fromJsonList: (rows) => [for (final r in rows) _partyBalance(r)],

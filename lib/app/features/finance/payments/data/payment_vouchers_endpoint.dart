@@ -6,6 +6,9 @@ abstract final class PaymentVouchersEndpoint {
   static const allocations = AppEndpoint('/rest/v1/payment_allocations');
   static const openDocuments = AppEndpoint('/rest/v1/v_open_documents');
   static const partyBalances = AppEndpoint('/rest/v1/v_party_balances');
+  static const branchPartyBalances = AppEndpoint(
+    '/rest/v1/v_party_balances_by_branch',
+  );
   static const financialAccounts = AppEndpoint('/rest/v1/financial_accounts');
   static const currencies = AppEndpoint('/rest/v1/currencies');
   static const exchangeRates = AppEndpoint('/rest/v1/exchange_rates');

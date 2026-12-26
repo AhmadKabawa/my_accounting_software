@@ -22,7 +22,10 @@ abstract interface class PaymentVouchersRemoteDataSource {
   Future<ApiResult<List<FinancialAccountOption>>> getFinancialAccounts(
     int branchId,
   );
-  Future<ApiResult<List<PartyBalance>>> getPartyBalances(int partyId);
+  Future<ApiResult<List<PartyBalance>>> getPartyBalances(
+    int partyId, {
+    int? branchId,
+  });
   Future<ApiResult<MoneyRounding>> getCurrencyRounding(int currencyId);
   Future<ApiResult<PaymentExchangeRate>> getLatestApprovedRate({
     required int fromCurrencyId,

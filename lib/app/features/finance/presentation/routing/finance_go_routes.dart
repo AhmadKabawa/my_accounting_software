@@ -2,6 +2,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_message/fl
 import 'package:accounting_software/app/features/finance/payments/domain/payment_vouchers_repository.dart';
 import 'package:accounting_software/app/features/finance/payments/data/payment_lookups.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart';
+import 'package:accounting_software/app/features/finance/payments/presentation/cubit/payment_vouchers_list_cubit.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/pages/payment_editor_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/features/finance/presentation/finance_overview_screen.dart';
@@ -37,7 +38,9 @@ List<RouteBase> buildFinanceGoRoutes() => [
   GoRoute(
     path: FinanceRoutes.payments.path,
     name: FinanceRoutes.payments.name,
-    builder: (_, state) => const PaymentVouchersScreen(),
+    builder: (_, _) => PaymentVouchersScreen(
+      createCubit: () => sl<PaymentVouchersListCubit>(),
+    ),
   ),
   GoRoute(
     path: FinanceRoutes.newPayment.path,

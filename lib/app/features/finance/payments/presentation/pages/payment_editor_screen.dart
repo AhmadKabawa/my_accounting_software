@@ -71,6 +71,7 @@ class PaymentEditorScreen extends StatelessWidget {
             PaymentVoucherType.supplierPayment,
         supplier: param('supplier'),
         openingParty: param('party'),
+        userId: access.state.snapshot?.userId,
         invoice: param('invoice'),
       )..load(),
       child: _PaymentRoute(access: access),

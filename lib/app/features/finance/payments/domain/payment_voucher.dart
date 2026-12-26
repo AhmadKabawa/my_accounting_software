@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_allocation_plan.dart';
 
 enum PaymentVoucherType { supplierPayment, customerReceipt, refund }
@@ -50,6 +51,17 @@ class PaymentVoucherLine {
   final Decimal? exchangeRate;
   final String? referenceNumber;
   final String? notes;
+
+  /// The posting routine stores the accounting multiplier on each line and
+  /// books the base amount at four decimal places.
+  Money? savedBaseAmount(int baseCurrencyId) {
+    if (currencyId == baseCurrencyId) return amount;
+    final multiplier = exchangeRate;
+    if (multiplier == null || multiplier <= Decimal.zero) return null;
+    return amount
+        .convert(rate: multiplier, toCurrencyId: baseCurrencyId)
+        .rounded(MoneyRounding(decimalPlaces: 4));
+  }
 }
 
 class PaymentVoucherAllocation {
@@ -110,6 +122,18 @@ class PaymentVoucher {
   final int? reversalOfPaymentId;
   final List<PaymentVoucherLine> lines;
   final List<PaymentVoucherAllocation> allocations;
+
+  Money? savedBaseTotal(int sourceCurrencyId, int baseCurrencyId) {
+    var total = Money.zero(baseCurrencyId);
+    for (final line in lines.where(
+      (line) => line.currencyId == sourceCurrencyId,
+    )) {
+      final value = line.savedBaseAmount(baseCurrencyId);
+      if (value == null) return null;
+      total += line.lineType == PaymentLineType.changeGiven ? -value : value;
+    }
+    return total;
+  }
 
   /// Net native amount within each currency of this voucher.
   Map<PaymentVoucherLine, Money> get nativeTotals {

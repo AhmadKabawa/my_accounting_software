@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
@@ -54,9 +56,10 @@ class PaymentVoucherDetail extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final total in voucher.nativeTotals.values)
-                  AppBatchedMoneyText.resolved(
-                    money: total,
-                    currency: paymentCurrency(context, editor, total),
+                  _savedAmount(
+                    context,
+                    total,
+                    voucher.savedBaseTotal(total.currencyId, editor.refs.base),
                     textType: AppTextType.amountKpi,
                   ),
               ],
@@ -119,13 +122,10 @@ class PaymentVoucherDetail extends StatelessWidget {
                         ),
                         AppDetailField(
                           _K.amount,
-                          AppBatchedMoneyText.resolved(
-                            money: line.amount,
-                            currency: paymentCurrency(
-                              context,
-                              editor,
-                              line.amount,
-                            ),
+                          _savedAmount(
+                            context,
+                            line.amount,
+                            line.savedBaseAmount(editor.refs.base),
                           ),
                         ),
                         AppDetailField(
@@ -170,6 +170,42 @@ class PaymentVoucherDetail extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _savedAmount(
+    BuildContext context,
+    Money amount,
+    Money? base, {
+    AppTextType textType = AppTextType.bodyMedium,
+  }) {
+    final target = AppMoneyDisplayPreferences.maybeOf(
+      context,
+    )?.preferences?.primary;
+    final unavailable =
+        target != null &&
+        target != amount.currencyId &&
+        target != base?.currencyId;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AppBatchedMoneyText.resolved(
+          money: amount,
+          currency: paymentCurrency(context, editor, amount),
+          textType: textType,
+          keepNative: false,
+          equivalents: {
+            if (base != null && base.currencyId != amount.currencyId)
+              base.currencyId: AppMoneySecondary(
+                money: base,
+                currency: paymentCurrency(context, editor, base),
+                approximate: false,
+              ),
+          },
+        ),
+        if (unavailable) const AppText(_K.savedEquivalentUnavailable),
+      ],
     );
   }
 

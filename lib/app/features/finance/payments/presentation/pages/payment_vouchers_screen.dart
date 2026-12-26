@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -46,7 +45,8 @@ typedef Q = PaymentVoucherListQuery;
 typedef C = PaymentVouchersListCubit;
 
 class PaymentVouchersScreen extends StatelessWidget {
-  const PaymentVouchersScreen({super.key});
+  const PaymentVouchersScreen({super.key, required this.createCubit});
+  final C Function() createCubit;
   @override
   Widget build(BuildContext context) {
     final access = context.watch<AccessCubit>();
@@ -62,7 +62,7 @@ class PaymentVouchersScreen extends StatelessWidget {
     }
     return CrudListScreen(
       key: ValueKey(access.state.snapshot),
-      config: _config,
+      config: _config(createCubit),
     );
   }
 }
@@ -107,7 +107,9 @@ PaymentVoucherSort _sortForKey(String? key) =>
         .firstOrNull ??
     PaymentVoucherSort.date;
 
-final _config = CrudListConfig<V, Q, C, PaymentVouchersListEffect>(
+CrudListConfig<V, Q, C, PaymentVouchersListEffect> _config(
+  C Function() createCubit,
+) => CrudListConfig(
   screenId: 'finance.payments',
   titleKey: K.title,
   manageAccess: Permissions.finance.payments,
@@ -130,7 +132,7 @@ final _config = CrudListConfig<V, Q, C, PaymentVouchersListEffect>(
             _navigate(s.context, '/finance/payments/new?type=${t.name}'),
       ),
   ],
-  createCubit: () => sl<C>(),
+  createCubit: createCubit,
   rowId: (v) => v.id,
   itemLabel: (v) => v.partyName ?? '',
   capabilities: const CrudCapabilities(
