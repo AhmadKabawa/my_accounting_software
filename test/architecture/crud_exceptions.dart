@@ -56,17 +56,13 @@ const listExceptions = <CrudException>[
     CrudExceptionType.compositeDocument,
     'One composite purchase document; index is registered read-only list.',
   ),
-  CrudException(
-    'lib/app/features/finance/revaluation/presentation/revaluation_page.dart',
-    CrudExceptionType.compositeDocument,
-    'Reviews one fiscal-period draft and transitions its posting and reversal lifecycle.',
-    addedOn: '2026-12-25',
-  ),
 ];
 
 // These are nested detail tables, not independent screens. Their exact
 // classification is checked against the screen registry and actual code.
 const embeddedListContexts = <String, String>{
+  'lib/app/features/finance/revaluation/presentation/revaluation_positions.dart':
+      'Positions belong to a single selected fiscal period and use the persisted snapshot.',
   'lib/app/features/finance/payments/presentation/pages/payment_voucher_detail.dart':
       'Displays the fixed allocations of one posted voucher. The parent document owns identity, scope and lifecycle.',
   'lib/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_overview_section_content.part.dart':

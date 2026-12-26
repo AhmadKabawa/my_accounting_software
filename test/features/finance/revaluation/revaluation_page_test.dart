@@ -11,14 +11,15 @@ import 'package:accounting_software/app/core/access/models/access_snapshot.dart'
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/features/finance/revaluation/data/revaluation_remote.dart';
 import 'package:accounting_software/app/features/finance/revaluation/domain/revaluation.dart';
 import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_keys.dart';
 import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_page.dart';
 
 import '../../../helpers/localized_app.dart';
+import '../../../helpers/screen_matrix.dart';
 
 class _Access extends Mock implements AccessRepository {}
 
@@ -92,54 +93,89 @@ class _Remote extends RevaluationRemote {
   }
 }
 
+Future<AccessCubit> _access() async {
+  final repo = _Access();
+  when(repo.getMyAccess).thenAnswer(
+    (_) async => const Right(
+      AccessSnapshot(
+        userId: 'user',
+        username: 'operator',
+        email: null,
+        isSuperAdmin: false,
+        roles: [],
+        permissions: {Permission('accounting.post')},
+        branches: [
+          AccessBranch(
+            id: 4,
+            code: 'A',
+            name: 'Branch',
+            canView: true,
+            canOperate: true,
+          ),
+        ],
+        warehouses: [],
+        posTerminals: [],
+      ),
+    ),
+  );
+  final access = AccessCubit(getMyAccess: GetMyAccessUseCase(repo));
+  addTearDown(access.close);
+  await access.load();
+  return access;
+}
+
 void main() {
+  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+    for (final direction in TextDirection.values) {
+      for (final dark in [false, true]) {
+        testWidgets('revaluation positions at $width $direction dark=$dark', (
+          tester,
+        ) async {
+          useTranslations(Locale(direction == TextDirection.rtl ? 'ar' : 'en'));
+          final access = await _access();
+          final remote = _Remote()..actions.add(RevaluationAction.draft);
+          await pumpScreenMatrix(
+            tester,
+            width: width,
+            direction: direction,
+            dark: dark,
+            home: BlocProvider.value(
+              value: access,
+              child: Scaffold(
+                body: RevaluationPage(
+                  remote: remote,
+                  messages: FlashMessages(),
+                  period: 5,
+                ),
+              ),
+            ),
+          );
+          expect(find.byType(AppBatchedMoneyText), findsNWidgets(3));
+        });
+      }
+    }
+  }
   testWidgets(
     'review precedes posting and the reversal uses its own confirmed action',
     (tester) async {
       setScreenSize(tester, const Size(980, 1350));
       useTranslations(const Locale('en'));
-      final repo = _Access();
-      when(repo.getMyAccess).thenAnswer(
-        (_) async => const Right(
-          AccessSnapshot(
-            userId: 'user',
-            username: 'operator',
-            email: null,
-            isSuperAdmin: false,
-            roles: [],
-            permissions: {Permission('accounting.post')},
-            branches: [
-              AccessBranch(
-                id: 4,
-                code: 'A',
-                name: 'Branch',
-                canView: true,
-                canOperate: true,
-              ),
-            ],
-            warehouses: [],
-            posTerminals: [],
-          ),
-        ),
-      );
-      final access = AccessCubit(getMyAccess: GetMyAccessUseCase(repo));
-      addTearDown(access.close);
-      await access.load();
+      final access = await _access();
       final remote = _Remote();
       await tester.pumpWidget(
         buildTestApp(
           home: BlocProvider.value(
             value: access,
-            child: Scaffold(body: RevaluationPage(remote: remote)),
+            child: Scaffold(
+              body: RevaluationPage(
+                remote: remote,
+                messages: FlashMessages(),
+                period: 5,
+              ),
+            ),
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      tester
-          .widget<CoreEntityPickerField<int>>(
-            find.byType(CoreEntityPickerField<int>),
-          )
-          .onChanged([5]);
       await tester.pumpAndSettle();
       expect(find.text(RevaluationKeys.postAction.en), findsNothing);
       Future<void> run(RevaluationKeys action) async {
@@ -152,7 +188,7 @@ void main() {
       }
 
       await run(RevaluationKeys.draftAction);
-      expect(find.byType(AppMoneyText), findsNWidgets(3));
+      expect(find.byType(AppBatchedMoneyText), findsNWidgets(3));
       await run(RevaluationKeys.postAction);
       expect(find.text(RevaluationKeys.posted.en), findsOneWidget);
       await run(RevaluationKeys.reverseAction);

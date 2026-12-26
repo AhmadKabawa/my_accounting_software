@@ -61,7 +61,8 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/finance/expenses/presentation/expense_review_page.dart | read-only | `/finance/expenses/review`; cashier expense review RPC and scoped mark action |
 | lib/app/features/finance/expenses/presentation/expense_detail_page.dart | detail | `/finance/expenses/:id`; scoped amount, receipt and reversal |
 | lib/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart | crud | Existing accrual index with scoped creation and settlement dialogs. [Brief](../briefs/finance-accrual-revaluation-lists.md) |
-| lib/app/features/finance/revaluation/presentation/revaluation_page.dart | document | `/finance/fx-revaluation`; fiscal-period draft, posting and opening-day reversal |
+| lib/app/features/finance/revaluation/presentation/revaluation_page.dart | read-only | Fiscal period index and linked lifecycle detail. [Brief](../briefs/finance-accrual-revaluation-lists.md) |
+| lib/app/features/finance/revaluation/presentation/revaluation_positions.dart | embedded | Account and party positions within a single period detail. |
 | lib/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart | read-only | CrudListScreen with split create and detail routes |
 | lib/app/features/finance/payments/presentation/pages/payment_editor_screen.dart | document | Direct voucher routes open the shared transaction dialog for drafts and the detail template for posted documents |
 | lib/app/features/finance/payments/presentation/pages/payment_voucher_detail.dart | embedded | Posted voucher fields and its fixed allocations table under the voucher route |

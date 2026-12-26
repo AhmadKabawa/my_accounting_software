@@ -2,12 +2,17 @@ import 'package:accounting_software/app/core/foundation/money/amount_formatter.d
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding_method.dart';
 
+enum RevaluationStatus { notStarted, draft, posted, reversed }
+
+enum RevaluationSort { end, name, status }
+
 typedef RevaluationPeriod = ({
   int id,
   String label,
   DateTime end,
   bool canDraft,
   bool canReverse,
+  RevaluationStatus? status,
 });
 
 class RevaluationPosition {
@@ -43,7 +48,12 @@ class RevaluationDraft {
 
 class RevaluationData {
   RevaluationData.fromJson(Map<String, dynamic> json)
-    : periods = [
+    : exactCount = json['exact_count'] as int?,
+      statusCounts = {
+        for (final status in RevaluationStatus.values)
+          status: (json['status_counts'] as Map?)?[status.name] as int?,
+      },
+      periods = [
         for (final row in _rows(json, 'periods'))
           (
             id: row['id'] as int,
@@ -51,6 +61,9 @@ class RevaluationData {
             end: DateTime.parse(row['end_date'] as String),
             canDraft: row['can_draft'] == true,
             canReverse: row['can_reverse'] == true,
+            status: RevaluationStatus.values
+                .where((status) => status.name == row['revaluation_status'])
+                .firstOrNull,
           ),
       ],
       draft = json['draft'] == null
@@ -76,6 +89,8 @@ class RevaluationData {
     String key,
   ) => (json[key] as List).cast<Map<String, dynamic>>();
 
+  final int? exactCount;
+  final Map<RevaluationStatus, int?> statusCounts;
   final List<RevaluationPeriod> periods;
   final RevaluationDraft? draft;
   final Map<int, CurrencyDisplay> currencies;

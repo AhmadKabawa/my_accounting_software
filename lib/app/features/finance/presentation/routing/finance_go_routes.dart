@@ -152,8 +152,11 @@ List<RouteBase> buildFinanceGoRoutes() => [
   GoRoute(
     path: FinanceRoutes.revaluation.path,
     name: FinanceRoutes.revaluation.name,
-    builder: (_, _) =>
-        RevaluationPage(remote: RevaluationRemote(sl<IApiClient>())),
+    builder: (_, state) => RevaluationPage(
+      remote: RevaluationRemote(sl<IApiClient>()),
+      messages: sl<FlashMessages>(),
+      period: int.tryParse(state.uri.queryParameters['period'] ?? ''),
+    ),
   ),
   GoRoute(
     path: FinanceRoutes.payroll.path,

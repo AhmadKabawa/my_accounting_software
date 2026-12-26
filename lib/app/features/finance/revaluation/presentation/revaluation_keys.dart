@@ -1,6 +1,16 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum RevaluationKeys implements AppKey {
+  search(
+    ar: 'ابحث باسم الفترة أو رقمها',
+    en: 'Search fiscal period name or ID',
+  ),
+  endDate(ar: 'نهاية الفترة', en: 'Period end'),
+  status(ar: 'الحالة', en: 'Status'),
+  account(ar: 'الحساب', en: 'Account'),
+  party(ar: 'الطرف', en: 'Party'),
+  noPeriods(ar: 'لا توجد فترات مطابقة', en: 'No matching fiscal periods'),
+
   title(ar: 'إعادة تقييم العملات', en: 'FX revaluation'),
   description(
     ar: 'تقييم أرصدة نهاية الفترة وترحيل فروق الصرف',
