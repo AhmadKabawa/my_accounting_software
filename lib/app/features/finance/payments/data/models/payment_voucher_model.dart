@@ -54,6 +54,7 @@ class PaymentVoucherModel {
       id: id,
       financialAccountId: account,
       currencyCode: _map(j['currency'])?['code'] as String?,
+      currencyDecimalPlaces: _int(_map(j['currency'])?['decimal_places']),
       accountName: _map(j['account'])?['name'] as String?,
       quote: Decimal.tryParse('${j['fx_quote']}'),
       side: j['fx_side'] as String?,

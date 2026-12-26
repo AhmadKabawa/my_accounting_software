@@ -29,6 +29,7 @@ class PaymentVoucherLine {
     required this.lineType,
     required this.method,
     this.currencyCode,
+    this.currencyDecimalPlaces,
     this.accountName,
     this.quote,
     this.side,
@@ -44,6 +45,7 @@ class PaymentVoucherLine {
   final PaymentLineType lineType;
   final PaymentMethod method;
   final String? currencyCode, accountName, side;
+  final int? currencyDecimalPlaces;
   final Decimal? quote;
   final Decimal? exchangeRate;
   final String? referenceNumber;
@@ -108,4 +110,21 @@ class PaymentVoucher {
   final int? reversalOfPaymentId;
   final List<PaymentVoucherLine> lines;
   final List<PaymentVoucherAllocation> allocations;
+
+  /// Net native amount within each currency of this voucher.
+  Map<PaymentVoucherLine, Money> get nativeTotals {
+    final metadata = <int, PaymentVoucherLine>{};
+    final totals = <int, Money>{};
+    for (final line in lines) {
+      final id = line.currencyId;
+      metadata[id] = line;
+      final signed = line.lineType == PaymentLineType.changeGiven
+          ? -line.amount
+          : line.amount;
+      totals[id] = (totals[id] ?? Money.zero(id)) + signed;
+    }
+    return {
+      for (final entry in totals.entries) metadata[entry.key]!: entry.value,
+    };
+  }
 }

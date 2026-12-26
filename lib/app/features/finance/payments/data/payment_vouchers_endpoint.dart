@@ -14,7 +14,7 @@ abstract final class PaymentVouchersEndpoint {
   static const reversePayment = AppEndpoint('/rest/v1/rpc/reverse_payment');
   static const applyAdvance = AppEndpoint('/rest/v1/rpc/apply_advance');
   static const lineSelect =
-      'payment_lines(id,payment_id,account:financial_accounts(name),currency:currencies(code),financial_account_id,currency_id,amount,direction,line_type,payment_method,exchange_rate,fx_quote,fx_side,reference_number,notes)';
+      'payment_lines(id,payment_id,account:financial_accounts(name),currency:currencies(code,decimal_places),financial_account_id,currency_id,amount,direction,line_type,payment_method,exchange_rate,fx_quote,fx_side,reference_number,notes)';
   static const listSelect =
       'id,reason_id,branch:branches(name),party_id,branch_id,payment_type,payment_context,status,payment_date,reference_number,reversal_of_payment_id,notes,party:parties(name),$lineSelect';
   static const detailSelect =

@@ -59,12 +59,12 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/finance/categories_reasons/presentation/finance_master.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/finance/currencies/presentation/pages/currencies/currencies_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/finance/exchange_rates/presentation/pages/exchange_rates/exchange_rates_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
-| `lib/app/features/finance/expenses/presentation/expenses_page.dart` | Gap | Gap | Wired; verify two keys | Gap | Core inputs; review | Review |
-| `lib/app/features/finance/expenses/presentation/expense_review_page.dart` | Gap | Gap | Gap | Gap | Core inputs; review | N/A |
+| `lib/app/features/finance/expenses/presentation/expenses_page.dart` | Gap | Gap | Wired; verify two keys | Batch; historical native fallback | Core inputs; review | Review |
+| `lib/app/features/finance/expenses/presentation/expense_review_page.dart` | Gap | Gap | Gap | Batch; historical native fallback | Core inputs; review | N/A |
 | `lib/app/features/finance/expenses/presentation/expense_detail_page.dart` | N/A | N/A | N/A | Gap | Core inputs; review | Review |
 | `lib/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart` | N/A | N/A | N/A | Gap | Core inputs; review | Review |
 | `lib/app/features/finance/revaluation/presentation/revaluation_page.dart` | N/A | N/A | N/A | Gap | Core inputs; review | Review |
-| `lib/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart` | Gap | Engine | Gap | Gap | Core inputs; review | N/A |
+| `lib/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart` | Gap | Engine | Gap | Batch; historical native fallback | Core inputs; review | N/A |
 | `lib/app/features/finance/payments/presentation/pages/payment_editor_screen.dart` | N/A | N/A | N/A | Gap | Core inputs; review | Review |
 | `lib/app/features/finance/payroll/presentation/payroll_page.dart` | N/A | N/A | N/A | Gap | Core inputs; review | Review |
 | `lib/app/features/finance/shared/presentation/finance_access_page.dart` | N/A | N/A | N/A | N/A | N/A | N/A |

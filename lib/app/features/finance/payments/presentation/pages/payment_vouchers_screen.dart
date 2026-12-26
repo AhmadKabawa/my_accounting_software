@@ -17,8 +17,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_date_text/
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -32,7 +32,10 @@ import 'package:accounting_software/app/features/finance/payments/domain/payment
 import 'package:accounting_software/app/features/finance/payments/presentation/cubit/payment_vouchers_list_cubit.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
 import 'package:accounting_software/app/features/finance/payments/data/payment_lookups.dart';
-import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 
 part 'payment_filters.dart';
 
@@ -64,21 +67,30 @@ class PaymentVouchersScreen extends StatelessWidget {
 }
 
 K _label(Enum type) => K.values.byName(type.name);
-Widget _amount(V v) {
-  final sums = <int, Money>{};
-  final codes = <int, String>{};
-  for (final l in v.lines) {
-    final id = l.currencyId;
-    sums[id] =
-        (sums[id] ?? Money.zero(id)) +
-        (l.lineType == PaymentLineType.changeGiven ? -l.amount : l.amount);
-    codes[id] = l.currencyCode ?? '';
-  }
-  return AppText.raw(
-    [for (final e in sums.entries) '${e.value.toPlainString()} ${codes[e.key]}']
-        .join(' · '),
-  );
-}
+Widget _amount(V voucher) => Column(
+  mainAxisSize: MainAxisSize.min,
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    for (final MapEntry(key: line, value: money)
+        in voucher.nativeTotals.entries)
+      Builder(
+        builder: (context) {
+          final currency = CurrencyDisplay(
+            currencyId: money.currencyId,
+            decimalPlaces:
+                line.currencyDecimalPlaces ??
+                money.amount.scale.clamp(0, MoneyRounding.maxDecimalPlaces),
+            label:
+                line.currencyCode ??
+                CommonKeys.unavailable.tr(context: context),
+          );
+          return voucher.status == PaymentVoucherStatus.draft
+              ? AppBatchedMoneyText(money: money, currency: currency)
+              : AppBatchedMoneyText.resolved(money: money, currency: currency);
+        },
+      ),
+  ],
+);
 
 Future<void> _navigate(BuildContext context, String path) async {
   final cubit = context.read<C>();
@@ -99,6 +111,14 @@ final _config = CrudListConfig<V, Q, C, PaymentVouchersListEffect>(
     for (final t in PaymentVoucherType.values)
       AppMenuEntry(
         label: _label(t),
+        icon: t == PaymentVoucherType.refund
+            ? AppIcons.restartAlt
+            : AppIcons.payment,
+        description: switch (t) {
+          PaymentVoucherType.supplierPayment => K.supplierPaymentDescription,
+          PaymentVoucherType.customerReceipt => K.customerReceiptDescription,
+          PaymentVoucherType.refund => K.refundDescription,
+        },
         onSelected: () =>
             _navigate(s.context, '/finance/payments/new?type=${t.name}'),
       ),
@@ -123,27 +143,38 @@ final _config = CrudListConfig<V, Q, C, PaymentVouchersListEffect>(
   activeFilters: _active,
   breadcrumb: (_) =>
       const AppBreadcrumb(items: [AppBreadcrumbItem(label: K.title)]),
-  dataSection: (d) => CrudDataSection<V, Q, C>(
-    data: d,
-    columns: [
-      for (final e in _cells.entries)
-        DataTableColumn<V>(labelKey: e.key, cellBuilder: (_, v) => e.value(v)),
+  dataSection: (d) => AppMoneyDisplayBatch(
+    kind: AppMoneyBatchKind.book,
+    amounts: [
+      for (final voucher in d.rows)
+        if (voucher.status == PaymentVoucherStatus.draft)
+          ...voucher.nativeTotals.values,
     ],
-    labels: const CrudLabels(edit: K.title),
-    cardBuilder: (context, v) => AppCard(
-      onTap: () => _open(context, v),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: context.ui.spacing.xs,
-        children: [for (final cell in _cells.values) cell(v)],
+    child: CrudDataSection<V, Q, C>(
+      data: d,
+      columns: [
+        for (final e in _cells.entries)
+          DataTableColumn<V>(
+            labelKey: e.key,
+            cellBuilder: (_, v) => e.value(v),
+          ),
+      ],
+      labels: const CrudLabels(edit: K.title),
+      cardBuilder: (context, v) => AppCard(
+        onTap: () => _open(context, v),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: context.ui.spacing.xs,
+          children: [for (final cell in _cells.values) cell(v)],
+        ),
       ),
+      icon: AppIcons.payment,
+      emptyTitleKey: K.noResults,
+      emptyDescriptionKey: K.description,
+      noResultsTitleKey: K.noMatch,
+      noResultsDescriptionKey: K.clear,
+      onRowTap: (v) => _open(d.context!, v),
     ),
-    icon: AppIcons.payment,
-    emptyTitleKey: K.noResults,
-    emptyDescriptionKey: K.description,
-    noResultsTitleKey: K.noMatch,
-    noResultsDescriptionKey: K.clear,
-    onRowTap: (v) => _open(d.context!, v),
   ),
 );
 final _cells = <K, Widget Function(V)>{

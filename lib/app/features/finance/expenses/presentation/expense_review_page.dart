@@ -10,7 +10,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_table
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
@@ -123,89 +123,91 @@ _config(ExpenseReviewCubit Function() createCubit) => CrudListConfig(
   ],
   activeFilters: (_) => const [],
   onPageSizeChanged: (cubit, size) => cubit.setPageSize(size),
-  dataSection: (data) =>
-      CrudDataSection<ExpenseReview, ReviewQuery, ExpenseReviewCubit>(
-        data: data,
-        labels: const CrudLabels(edit: ExpenseReviewKeys.mark),
-        icon: AppIcons.payment,
-        emptyTitleKey: ExpenseReviewKeys.empty,
-        emptyDescriptionKey: ExpenseReviewKeys.emptyDescription,
-        noResultsTitleKey: ExpenseReviewKeys.empty,
-        noResultsDescriptionKey: ExpenseReviewKeys.emptyDescription,
-        columns: [
-          DataTableColumn(
-            labelKey: ExpenseReviewKeys.cashier,
-            priority: DataTableColumnPriority.primary,
-            cellBuilder: (_, row) => expenseText(row.cashier),
-          ),
-          DataTableColumn(
-            labelKey: ExpenseReviewKeys.session,
-            cellBuilder: (_, row) => AppDateText(value: row.sessionOpened),
-          ),
-          DataTableColumn(
-            labelKey: ExpenseKeys.category,
-            cellBuilder: (_, row) => expenseText(row.category),
-          ),
-          DataTableColumn(
-            labelKey: ExpenseKeys.date,
-            cellBuilder: (_, row) =>
-                AppDateText(value: row.date, dateOnly: true),
-          ),
-          DataTableColumn(
-            labelKey: ExpenseKeys.amount,
-            numeric: true,
-            cellBuilder: (_, row) => _amount(row),
-          ),
-          DataTableColumn(
-            labelKey: ExpenseKeys.status,
-            cellBuilder: (_, row) => _badge(row),
-          ),
-          if (data.query.reviewed) ...[
-            DataTableColumn(
-              labelKey: ExpenseReviewKeys.reviewer,
-              cellBuilder: (_, row) => expenseText(row.reviewer),
-            ),
-            DataTableColumn(
-              labelKey: ExpenseReviewKeys.reviewedAt,
-              cellBuilder: (_, row) => AppDateText(value: row.reviewedAt),
-            ),
-          ],
-        ],
-        cardBuilder: (_, row) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            expenseText(row.cashier),
-            expenseText(row.category),
-            _amount(row),
-            AppDateText(value: row.date, dateOnly: true),
-            _badge(row),
-            if (row.sessionOpened != null)
-              AppDateText(value: row.sessionOpened),
-            if (row.reviewed) ...[
-              expenseText(row.reviewer),
-              AppDateText(value: row.reviewedAt),
-            ],
-          ],
+  dataSection: (data) => AppMoneyDisplayBatch(
+    amounts: const [],
+    kind: AppMoneyBatchKind.book,
+    child: CrudDataSection<ExpenseReview, ReviewQuery, ExpenseReviewCubit>(
+      data: data,
+      labels: const CrudLabels(edit: ExpenseReviewKeys.mark),
+      icon: AppIcons.payment,
+      emptyTitleKey: ExpenseReviewKeys.empty,
+      emptyDescriptionKey: ExpenseReviewKeys.emptyDescription,
+      noResultsTitleKey: ExpenseReviewKeys.empty,
+      noResultsDescriptionKey: ExpenseReviewKeys.emptyDescription,
+      columns: [
+        DataTableColumn(
+          labelKey: ExpenseReviewKeys.cashier,
+          priority: DataTableColumnPriority.primary,
+          cellBuilder: (_, row) => expenseText(row.cashier),
         ),
-        onRowTap: (row) async {
-          final context = data.context;
-          if (context == null) return;
-          await context.push('/finance/expenses/${row.id}');
-          if (!data.cubit.isClosed) await data.cubit.refresh();
-        },
-        extraRowActions: (context, row) => [
-          if (data.cubit.canMark(row))
-            AppRowAction(
-              icon: AppIcons.check,
-              labelKey: ExpenseReviewKeys.mark,
-              onPressed: () =>
-                  showExpenseReviewDialog(context, data.cubit, row),
-            ),
+        DataTableColumn(
+          labelKey: ExpenseReviewKeys.session,
+          cellBuilder: (_, row) => AppDateText(value: row.sessionOpened),
+        ),
+        DataTableColumn(
+          labelKey: ExpenseKeys.category,
+          cellBuilder: (_, row) => expenseText(row.category),
+        ),
+        DataTableColumn(
+          labelKey: ExpenseKeys.date,
+          cellBuilder: (_, row) => AppDateText(value: row.date, dateOnly: true),
+        ),
+        DataTableColumn(
+          labelKey: ExpenseKeys.amount,
+          numeric: true,
+          cellBuilder: (_, row) => _amount(row),
+        ),
+        DataTableColumn(
+          labelKey: ExpenseKeys.status,
+          cellBuilder: (_, row) => _badge(row),
+        ),
+        if (data.query.reviewed) ...[
+          DataTableColumn(
+            labelKey: ExpenseReviewKeys.reviewer,
+            cellBuilder: (_, row) => expenseText(row.reviewer),
+          ),
+          DataTableColumn(
+            labelKey: ExpenseReviewKeys.reviewedAt,
+            cellBuilder: (_, row) => AppDateText(value: row.reviewedAt),
+          ),
+        ],
+      ],
+      cardBuilder: (_, row) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          expenseText(row.cashier),
+          expenseText(row.category),
+          _amount(row),
+          AppDateText(value: row.date, dateOnly: true),
+          _badge(row),
+          if (row.sessionOpened != null) AppDateText(value: row.sessionOpened),
+          if (row.reviewed) ...[
+            expenseText(row.reviewer),
+            AppDateText(value: row.reviewedAt),
+          ],
         ],
       ),
+      onRowTap: (row) async {
+        final context = data.context;
+        if (context == null) return;
+        await context.push('/finance/expenses/${row.id}');
+        if (!data.cubit.isClosed) await data.cubit.refresh();
+      },
+      extraRowActions: (context, row) => [
+        if (data.cubit.canMark(row))
+          AppRowAction(
+            icon: AppIcons.check,
+            labelKey: ExpenseReviewKeys.mark,
+            onPressed: () => showExpenseReviewDialog(context, data.cubit, row),
+          ),
+      ],
+    ),
+  ),
 );
-Widget _amount(ExpenseReview row) =>
-    AppMoneyText(money: row.money, currency: row.currency.display);
+Widget _amount(ExpenseReview row) => AppBatchedMoneyText.resolved(
+  money: row.money,
+  currency: row.currency.display,
+);
 Widget _badge(ExpenseReview row) => AppBadge(
   label: row.reviewed ? ExpenseReviewKeys.reviewed : ExpenseReviewKeys.pending,
   tone: row.reviewed ? AppBadgeTone.success : AppBadgeTone.warning,

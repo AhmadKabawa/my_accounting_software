@@ -10,7 +10,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_date_picke
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -84,81 +84,88 @@ expensesListConfig(
   activeFilters: (slot) => _chips(slot, lookups),
   onPageSizeChanged: (cubit, size) =>
       cubit.setQuery(cubit.state.query.copyWith(page: 1, pageSize: size)),
-  dataSection: (data) => CrudDataSection<Expense, ExpenseQuery, ExpensesCubit>(
-    data: data,
-    labels: const CrudLabels(edit: ExpenseKeys.detail),
-    icon: AppIcons.payment,
-    emptyTitleKey: ExpenseKeys.empty,
-    emptyDescriptionKey: ExpenseKeys.emptyDescription,
-    noResultsTitleKey: ExpenseKeys.noResults,
-    noResultsDescriptionKey: ExpenseKeys.clearFilters,
-    columns: [
-      DataTableColumn(
-        labelKey: ExpenseKeys.date,
-        sortKey: 'date',
-        priority: DataTableColumnPriority.primary,
-        cellBuilder: (_, row) => AppDateText(value: row.date, dateOnly: true),
-      ),
-      DataTableColumn(
-        labelKey: ExpenseKeys.category,
-        cellBuilder: (_, row) => expenseText(row.category),
-      ),
-      DataTableColumn(
-        labelKey: ExpenseKeys.payee,
-        cellBuilder: (_, row) => expenseText(row.payee),
-      ),
-      DataTableColumn(
-        labelKey: ExpenseKeys.amount,
-        numeric: true,
-        cellBuilder: (_, row) => expenseAmount(row),
-      ),
-      DataTableColumn(
-        labelKey: ExpenseKeys.account,
-        cellBuilder: (_, row) => expenseText(row.account),
-      ),
-      DataTableColumn(
-        labelKey: ExpenseKeys.status,
-        cellBuilder: (_, row) => expenseStatus(row),
-      ),
-      DataTableColumn(
-        labelKey: ExpenseKeys.receipt,
-        cellBuilder: (_, row) => AppText(
-          row.receipt == null
-              ? ExpenseKeys.receiptAbsent
-              : ExpenseKeys.receiptPresent,
-        ),
-      ),
+  dataSection: (data) => AppMoneyDisplayBatch(
+    kind: AppMoneyBatchKind.book,
+    amounts: [
+      for (final row in data.rows)
+        if (row.draft) row.money,
     ],
-    cardBuilder: (_, row) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        expenseText(row.category),
-        expenseAmount(row),
-        expenseStatus(row),
-        AppDateText(value: row.date, dateOnly: true),
-        expenseText(row.account),
-        expenseText(row.payee),
-        AppText(
-          row.receipt == null
-              ? ExpenseKeys.receiptAbsent
-              : ExpenseKeys.receiptPresent,
+    child: CrudDataSection<Expense, ExpenseQuery, ExpensesCubit>(
+      data: data,
+      labels: const CrudLabels(edit: ExpenseKeys.detail),
+      icon: AppIcons.payment,
+      emptyTitleKey: ExpenseKeys.empty,
+      emptyDescriptionKey: ExpenseKeys.emptyDescription,
+      noResultsTitleKey: ExpenseKeys.noResults,
+      noResultsDescriptionKey: ExpenseKeys.clearFilters,
+      columns: [
+        DataTableColumn(
+          labelKey: ExpenseKeys.date,
+          sortKey: 'date',
+          priority: DataTableColumnPriority.primary,
+          cellBuilder: (_, row) => AppDateText(value: row.date, dateOnly: true),
+        ),
+        DataTableColumn(
+          labelKey: ExpenseKeys.category,
+          cellBuilder: (_, row) => expenseText(row.category),
+        ),
+        DataTableColumn(
+          labelKey: ExpenseKeys.payee,
+          cellBuilder: (_, row) => expenseText(row.payee),
+        ),
+        DataTableColumn(
+          labelKey: ExpenseKeys.amount,
+          numeric: true,
+          cellBuilder: (_, row) => expenseAmount(row),
+        ),
+        DataTableColumn(
+          labelKey: ExpenseKeys.account,
+          cellBuilder: (_, row) => expenseText(row.account),
+        ),
+        DataTableColumn(
+          labelKey: ExpenseKeys.status,
+          cellBuilder: (_, row) => expenseStatus(row),
+        ),
+        DataTableColumn(
+          labelKey: ExpenseKeys.receipt,
+          cellBuilder: (_, row) => AppText(
+            row.receipt == null
+                ? ExpenseKeys.receiptAbsent
+                : ExpenseKeys.receiptPresent,
+          ),
         ),
       ],
+      cardBuilder: (_, row) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          expenseText(row.category),
+          expenseAmount(row),
+          expenseStatus(row),
+          AppDateText(value: row.date, dateOnly: true),
+          expenseText(row.account),
+          expenseText(row.payee),
+          AppText(
+            row.receipt == null
+                ? ExpenseKeys.receiptAbsent
+                : ExpenseKeys.receiptPresent,
+          ),
+        ],
+      ),
+      onRowTap: (row) async {
+        final context = data.context;
+        if (context == null) return;
+        await context.push('/finance/expenses/${row.id}');
+        if (!data.cubit.isClosed) await data.cubit.refresh();
+      },
+      extraRowActions: (context, row) => [
+        if (data.cubit.canWrite && row.draft)
+          AppRowAction(
+            icon: AppIcons.edit,
+            labelKey: ExpenseKeys.saveDraft,
+            onPressed: () => _edit(context, data.cubit, lookups, row),
+          ),
+      ],
     ),
-    onRowTap: (row) async {
-      final context = data.context;
-      if (context == null) return;
-      await context.push('/finance/expenses/${row.id}');
-      if (!data.cubit.isClosed) await data.cubit.refresh();
-    },
-    extraRowActions: (context, row) => [
-      if (data.cubit.canWrite && row.draft)
-        AppRowAction(
-          icon: AppIcons.edit,
-          labelKey: ExpenseKeys.saveDraft,
-          onPressed: () => _edit(context, data.cubit, lookups, row),
-        ),
-    ],
   ),
 );
 
@@ -182,8 +189,12 @@ Future<void> _edit(
 Widget expenseText(String? value) => (value == null || value.isEmpty)
     ? const AppText(CommonKeys.noValue)
     : AppText.raw(value);
-Widget expenseAmount(Expense row) =>
-    AppMoneyText(money: row.money, currency: row.currency.display);
+Widget expenseAmount(Expense row) => row.draft
+    ? AppBatchedMoneyText(money: row.money, currency: row.currency.display)
+    : AppBatchedMoneyText.resolved(
+        money: row.money,
+        currency: row.currency.display,
+      );
 Widget expenseStatus(Expense row) => AppBadge(
   label: ExpenseKeys.statusKey(row.status),
   tone: row.posted

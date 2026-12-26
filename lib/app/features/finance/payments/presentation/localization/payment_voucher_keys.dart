@@ -1,6 +1,18 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum PaymentVoucherKeys implements AppKey {
+  supplierPaymentDescription(
+    ar: 'سداد مستحقات المورد أو تسجيل دفعة مقدمة',
+    en: 'Settle a supplier balance or record an advance',
+  ),
+  customerReceiptDescription(
+    ar: 'قبض مبلغ من الزبون',
+    en: 'Receive a customer payment',
+  ),
+  refundDescription(
+    ar: 'تسجيل استرداد مرتبط بالطرف',
+    en: 'Record a refund for the party',
+  ),
   unavailable(ar: 'غير متاح', en: 'Unavailable'),
   noMatch(ar: 'لا توجد سندات مطابقة', en: 'No matching vouchers'),
   fullyAllocate(

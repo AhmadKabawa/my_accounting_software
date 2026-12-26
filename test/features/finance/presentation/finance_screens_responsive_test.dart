@@ -118,7 +118,10 @@ void main() {
                 child: Scaffold(body: screen),
               ),
             );
-            expect(find.textContaining('123456789012'), findsWidgets);
+            final amount = screen is PaymentVouchersScreen
+                ? '123,456,789,012.34'
+                : '123456789012';
+            expect(find.textContaining(amount), findsWidgets);
           });
         }
         testWidgets('expense editor $width / $direction / dark=$dark', (

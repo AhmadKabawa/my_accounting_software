@@ -3,11 +3,9 @@ part of '../expense_editor.dart';
 extension _ExpenseEditorFields on _ExpenseEditorState {
   Widget _buildFields(
     BuildContext context,
-    GlobalKey<FormState> formKey,
     ExpenseSubmissionState state, {
     required bool authorized,
     required bool locking,
-    required bool valid,
     required ExpenseKeys? reason,
   }) => FormSection(
     children: [
@@ -149,23 +147,6 @@ extension _ExpenseEditorFields on _ExpenseEditorState {
       if (state.failure != null) AppText(state.failure!),
       if (_receiptPath != null && !state.posted)
         const AppText(ExpenseKeys.attachAfterPost),
-      if (!state.posted)
-        AppButtonGroup(
-          buttons: [
-            AppButton(
-              ExpenseKeys.saveDraft,
-              variant: AppButtonVariant.outlined,
-              onPressed: locking || !valid || _receiptPath != null
-                  ? null
-                  : () async {
-                      if (formKey.currentState?.validate() != true) return;
-                      final outcome = await _save(post: false);
-                      if (context.mounted && outcome is EntityEditorSuccess)
-                        Navigator.of(context).pop(true);
-                    },
-            ),
-          ],
-        ),
     ],
   );
 }

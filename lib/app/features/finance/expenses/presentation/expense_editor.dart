@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -43,7 +44,7 @@ Future<bool> showExpenseEditor(
     originalId: original?.id,
   );
   try {
-    final result = await showAppFormDialog<bool>(
+    final result = await showTransactionDialog<bool>(
       context,
       (_) => ExpenseEditor(
         submission: submission,
@@ -202,6 +203,8 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
               : !valid
               ? ExpenseKeys.required
               : null;
+          final money = _money;
+          final currencyDisplay = lookups.currency(currency)?.display;
           return EntityEditor(
             config: EntityEditorConfig(
               titleKey: widget.original == null
@@ -216,13 +219,28 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
               canSave: authorized && valid && !_loading,
               isEditing: widget.original != null,
               onSave: () => _save(post: true),
+              secondaryAction: state.posted
+                  ? null
+                  : EntityEditorSecondaryAction(
+                      labelKey: ExpenseKeys.saveDraft,
+                      enabled: !locking && valid && _receiptPath == null,
+                      submit: () => _save(post: false),
+                    ),
+              footerSummary: money != null && currencyDisplay != null
+                  ? AppMoneyDisplayBatch(
+                      amounts: const [],
+                      kind: AppMoneyBatchKind.book,
+                      child: AppBatchedMoneyText.resolved(
+                        money: money,
+                        currency: currencyDisplay,
+                      ),
+                    )
+                  : null,
               builder: (context, scope) => _buildFields(
                 context,
-                scope.formKey,
                 state,
                 authorized: authorized,
                 locking: locking,
-                valid: valid,
                 reason: reason,
               ),
             ),
