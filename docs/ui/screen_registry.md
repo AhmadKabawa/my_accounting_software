@@ -65,6 +65,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/home/presentation/pages/home_screen.dart | report | Dashboard only; navigation in shell, not CRUD |
 | lib/app/features/on_boarding/presentation/pages/on_boarding_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/on_boarding/presentation/pages/widgets/on_boarding_page.dart | utility | Non-CRUD access/authentication/navigation workflow |
+| lib/app/features/inventory/presentation/inventory_page.dart | read-only | `/inventory/balances` and `/inventory/variants/:variantId`; warehouse-scoped stock views and movements |
 | lib/app/features/org/employees/presentation/employees_page.dart | crud | `/org/employees`; employee role and party editor, deactivate only |
 | lib/app/features/org/presentation/org_screen.dart | crud | Branch index and setup offer in [ORG redesign](../design/specs/V2_ORG_REDESIGN.md) |
 | lib/app/features/org/presentation/pages/branch_details_page.dart | detail | Scoped branch identity, actions and warehouse navigation in [ORG redesign](../design/specs/V2_ORG_REDESIGN.md) |

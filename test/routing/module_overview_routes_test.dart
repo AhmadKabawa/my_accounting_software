@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
 import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
@@ -27,6 +28,8 @@ void main() {
         PurchaseInvoicesRoutes.overview.path,
         OrgRoutes.overview.path,
         OrgRoutes.employees.path,
+        InventoryRoutes.balances.path,
+        InventoryRoutes.history.path,
         SystemSettingsRoutes.overview.path,
       ]),
     );

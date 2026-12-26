@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/inventory/di/inventory_di.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/purchase_quick_create.dart';
 import 'package:accounting_software/app/purchase_quick_create_impl.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -59,6 +60,7 @@ Future<void> initServiceLocator() async {
   initFinanceMasterDI();
   initBalancesDI();
   initExpensesDI();
+  initInventoryDI();
   initPurchaseInvoicesDI();
   initPricingDI();
   initCostsDI();

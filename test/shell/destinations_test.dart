@@ -130,12 +130,13 @@ void main() {
   });
 
   test('ERP modules and routes have one sidebar owner each', () {
-    expect(appDestinations.map((d) => d.branchIndex), List.generate(9, (i) => i));
+    expect(appDestinations.map((d) => d.branchIndex), List.generate(10, (i) => i));
     expect(appDestinations.first.item.children, isEmpty);
     final children = {
       for (final d in appDestinations)
         d.item.label.key: d.item.children.map((c) => c.path).toList(),
     };
+    expect(children['nav.inventory'], ['/inventory/balances']);
     expect(children['nav.parties'], ['/parties/customers', '/parties/suppliers']);
     expect(children['nav.purchasing'], ['/purchasing/invoices']);
     expect(children['nav.finance'], [

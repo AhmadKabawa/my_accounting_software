@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/inventory/presentation/inventory_keys.dart';
+import 'package:accounting_software/app/features/inventory/domain/inventory_models.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
@@ -428,6 +430,13 @@ final appDestinations = List<AppDestination>.unmodifiable([
       label: NavKeys.person,
     ),
     branchIndex: 8,
+  ),
+  AppDestination(
+    item: NavBarItem.icons(icon: AppIcons.warehouses, label: NavKeys.inventory, children: [
+      NavBarChild(group: NavKeys.inventory, label: InventoryKeys.title, icon: AppIcons.warehouses, path: '/inventory/balances'),
+    ]),
+    branchIndex: 9,
+    permission: InventoryScope.read,
   ),
 ]);
 
