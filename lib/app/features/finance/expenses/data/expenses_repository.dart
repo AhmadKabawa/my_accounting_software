@@ -99,7 +99,11 @@ class ExpensesRepository {
         'expense_category_id': 'eq.${query.categoryId}',
       if (query.accountId != null)
         'financial_account_id': 'eq.${query.accountId}',
-      if (query.status != null) 'status': 'eq.${query.status}',
+      if (query.unreviewed) 'reviewed_at': 'is.null',
+      if (query.unreviewed)
+        'status': 'eq.POSTED'
+      else if (query.status != null)
+        'status': 'eq.${query.status}',
       if (start != null && end != null)
         'and':
             '(expense_date.gte.${DateTime(start.year, start.month, start.day).toUtc().toIso8601String()},'

@@ -44,13 +44,15 @@ List<AppMenuEntry> _createEntries(
         icon: AppIcons.cash,
         onSelected: () => context.push(FinanceRoutes.payroll.path),
       ),
-    if (cubit.access.canOperate(Permissions.finance.payments))
+    if (FinanceRoutes.paymentBranch(cubit.access, branch: cubit.branch) != null)
       AppMenuEntry(
         label: ExpenseKeys.supplierPaymentShortcut,
         description: ExpenseKeys.supplierPaymentShortcutHint,
         icon: AppIcons.payment,
-        onSelected: () => context.push(
-          FinanceRoutes.openNewPayment(branch: cubit.branch, customer: false),
+        onSelected: () => FinanceRoutes.launchPayment(
+          context,
+          branch: cubit.branch,
+          customer: false,
         ),
       ),
   ];

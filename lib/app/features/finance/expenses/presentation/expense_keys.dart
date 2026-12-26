@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum ExpenseKeys implements AppKey {
+  unreviewed(ar: 'مرحّل بلا مراجعة', en: 'Posted without review'),
   title(ar: 'المصروفات', en: 'Expenses'),
   description(
     ar: 'تسجيل المصروفات الفورية وترحيلها',

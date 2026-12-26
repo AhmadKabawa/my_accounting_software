@@ -1,11 +1,11 @@
-import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
 import 'package:accounting_software/app/features/finance/expenses/data/expense_receipts.dart';
 import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_page.dart';
 import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
 import 'package:accounting_software/app/core/localization/keys/date_picker_keys.dart';
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/features/finance/shared/presentation/finance_count_summary.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_query_stats.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';

@@ -165,6 +165,7 @@ class ExpenseQuery extends Equatable implements PagedQuery<ExpenseQuery> {
     this.categoryId,
     this.accountId,
     this.status,
+    this.unreviewed = false,
     this.date,
     this.dateThrough,
     this.ascending = false,
@@ -176,6 +177,7 @@ class ExpenseQuery extends Equatable implements PagedQuery<ExpenseQuery> {
   final int page, pageSize;
   final int? categoryId, accountId;
   final String? status;
+  final bool unreviewed;
   final DateTime? date, dateThrough;
   final bool ascending;
   final ExpenseSort sort;
@@ -187,6 +189,7 @@ class ExpenseQuery extends Equatable implements PagedQuery<ExpenseQuery> {
     int? categoryId,
     int? accountId,
     String? status,
+    bool? unreviewed,
     DateTime? date,
     DateTime? dateThrough,
     bool? ascending,
@@ -202,6 +205,7 @@ class ExpenseQuery extends Equatable implements PagedQuery<ExpenseQuery> {
     categoryId: clearCategory ? null : categoryId ?? this.categoryId,
     accountId: clearAccount ? null : accountId ?? this.accountId,
     status: clearStatus ? null : status ?? this.status,
+    unreviewed: unreviewed ?? this.unreviewed,
     date: clearDate ? null : date ?? this.date,
     dateThrough: clearDate ? null : dateThrough ?? this.dateThrough,
     ascending: ascending ?? this.ascending,
@@ -213,6 +217,7 @@ class ExpenseQuery extends Equatable implements PagedQuery<ExpenseQuery> {
       categoryId != null ||
       accountId != null ||
       status != null ||
+      unreviewed ||
       date != null ||
       dateThrough != null;
   @override
@@ -230,6 +235,7 @@ class ExpenseQuery extends Equatable implements PagedQuery<ExpenseQuery> {
     categoryId,
     accountId,
     status,
+    unreviewed,
     date,
     dateThrough,
     ascending,

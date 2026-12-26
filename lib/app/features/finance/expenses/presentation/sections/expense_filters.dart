@@ -47,6 +47,7 @@ List<Widget> _filters(_Slot slot, ExpenseLookups lookups) {
           page: 1,
           status: values.firstOrNull,
           clearStatus: values.isEmpty,
+          unreviewed: false,
         ),
       ),
     ),
@@ -99,6 +100,14 @@ List<FilterBarFilter> _chips(_Slot slot, ExpenseLookups lookups) {
         onRemove: () =>
             slot.cubit.setQuery(q.copyWith(page: 1, clearStatus: true)),
       ),
+    if (q.unreviewed)
+      FilterBarFilter(
+        id: 'unreviewed',
+        label: ExpenseKeys.unreviewed,
+        value: ExpenseKeys.posted.tr(context: slot.context),
+        onRemove: () =>
+            slot.cubit.setQuery(q.copyWith(page: 1, unreviewed: false)),
+      ),
     if (q.date != null)
       FilterBarFilter(
         id: 'date',
@@ -110,34 +119,58 @@ List<FilterBarFilter> _chips(_Slot slot, ExpenseLookups lookups) {
   ];
 }
 
+enum _ExpenseCount { draft, posted, unreviewed }
+
 Widget _expenseCounts(_Slot slot) {
   final query = slot.state.query;
-  return FinanceCountSummary(
+  final selected = query.unreviewed
+      ? _ExpenseCount.unreviewed
+      : switch (query.status) {
+          'DRAFT' => _ExpenseCount.draft,
+          'POSTED' => _ExpenseCount.posted,
+          _ => null,
+        };
+  return ListQueryStats<_ExpenseCount>(
     requestKey: (
-      slot.cubit.branch,
+      slot.cubit,
       query.search,
       query.categoryId,
       query.accountId,
       query.date,
       query.dateThrough,
     ),
-    totalLabel: ExpenseKeys.title,
-    draftLabel: ExpenseKeys.draft,
-    total: slot.state.result?.totalCount,
-    loading: slot.state.isInitialLoading,
     refreshing: slot.state.isRefreshing,
-    draftSelected: query.status == 'DRAFT',
-    loadDraftCount: () async {
-      final result = await slot.cubit.fetch(
-        query.copyWith(status: 'DRAFT', page: 1, pageSize: 1),
-      );
-      return result.fold((_) => null, (page) => page.totalCount);
-    },
-    toggleDraft: () => slot.cubit.setQuery(
+    selected: selected,
+    items: const [
+      StatItem(
+        labelKey: ExpenseKeys.draft,
+        value: null,
+        icon: AppIcons.edit,
+        tone: AppBadgeTone.warning,
+        filter: _ExpenseCount.draft,
+      ),
+      StatItem(
+        labelKey: ExpenseKeys.posted,
+        value: null,
+        icon: AppIcons.check,
+        tone: AppBadgeTone.success,
+        filter: _ExpenseCount.posted,
+      ),
+      StatItem(
+        labelKey: ExpenseKeys.unreviewed,
+        value: null,
+        icon: AppIcons.checklist,
+        tone: AppBadgeTone.info,
+        filter: _ExpenseCount.unreviewed,
+      ),
+    ],
+    loadCounts: () => slot.cubit.counts(query),
+    onSelected: (filter) => slot.cubit.setQuery(
       query.copyWith(
-        status: 'DRAFT',
-        clearStatus: query.status == 'DRAFT',
         page: 1,
+        status: filter == _ExpenseCount.draft ? 'DRAFT' : 'POSTED',
+        clearStatus: filter == selected || filter == _ExpenseCount.unreviewed,
+        unreviewed: filter != selected && filter == _ExpenseCount.unreviewed,
       ),
     ),
   );

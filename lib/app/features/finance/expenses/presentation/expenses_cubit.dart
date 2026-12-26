@@ -38,6 +38,23 @@ class ExpensesCubit
         : const Left(PermissionFailure());
   }
 
+  Future<List<int?>> counts(ExpenseQuery query) {
+    final scope = query.copyWith(page: 1, pageSize: 1, unreviewed: false);
+    return Future.wait([
+      for (final countQuery in [
+        scope.copyWith(status: 'DRAFT'),
+        scope.copyWith(status: 'POSTED'),
+        scope.copyWith(status: 'POSTED', unreviewed: true),
+      ])
+        fetch(countQuery).then(
+          (result) => result.fold(
+            (_) => null,
+            (page) => page.totalIsExact ? page.totalCount : null,
+          ),
+        ),
+    ]);
+  }
+
   Future<void> setQuery(ExpenseQuery query) => applyQueryAndLoad(query);
   @override
   Future<Either<Failure, Unit>> deleteItem(Expense item) async =>
