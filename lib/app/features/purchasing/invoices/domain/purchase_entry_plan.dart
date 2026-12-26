@@ -108,7 +108,7 @@ class PurchaseEntryPlan {
 
   /// Prefills from saved lines (one per variant), at the coarsest level that
   /// represents them exactly. Variants without a line start excluded.
-  void prefill(List<PurchaseEntryLine> lines) {
+  void prefill(List<PurchaseEntryLine> lines, {Set<int> missingCostVariantIds = const {}}) {
     if (lines.isEmpty) return;
     final byVariant = {for (final line in lines) line.variantId: line};
     excluded
@@ -120,7 +120,7 @@ class PurchaseEntryPlan {
     for (final field in PurchaseEntryField.values) {
       String read(PurchaseEntryLine line) => switch (field) {
         PurchaseEntryField.quantity => line.quantity.toString(),
-        PurchaseEntryField.cost => line.unitCost.toString(),
+        PurchaseEntryField.cost => missingCostVariantIds.contains(line.variantId) ? '' : line.unitCost.toString(),
         PurchaseEntryField.warehouse => '${line.warehouseId}',
       };
       for (final level in availableLevels) {

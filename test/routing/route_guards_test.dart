@@ -68,6 +68,7 @@ void main() {
       '/finance/expenses/review',
       '/org/employees',
       '/inventory/balances',
+      '/inventory/reorder-levels',
       '/inventory/variants/7',
     ]) {
       expect(run(path), '/login', reason: path);
