@@ -14,7 +14,7 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
-- 2026-12-26 — `PlatformCapabilities.supportsDesktopEditing` owns native desktop/web editor availability; `ListPageTemplate` wraps labelled extra actions outside the search group to prevent desktop overflows. [B9 brief](../briefs/inventory-reorder-levels-b9.md) · [platform test](../../test/core/platform/platform_capabilities_test.dart) · [layout matrix](../../test/features/inventory/reorder_levels/reorder_layout_test.dart).
+- 2026-12-26 — `PlatformCapabilities.supportsDesktopEditing` owns native desktop/web editor availability; `FilterBar` lets the complete search suffix wrap at its natural width instead of forcing it into the search-field width; `ListPageTemplate` retains its existing selection/extra-action ordering and slot contract. [B9 brief](../briefs/inventory-reorder-levels-b9.md) · [platform test](../../test/core/platform/platform_capabilities_test.dart) · [layout matrix](../../test/features/inventory/reorder_levels/reorder_layout_test.dart).
 
 - 2026-12-26 — Add `ProductLineDocumentAdapter.stockCountLine` to reuse the existing catalog ProductLine expansion chrome for B7 without cross-feature imports or combining unlike units. [Product-line contract](../ui/product_line.md).
 

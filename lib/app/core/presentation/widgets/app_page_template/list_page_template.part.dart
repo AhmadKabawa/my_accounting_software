@@ -192,19 +192,10 @@ class ListPageTemplate extends StatelessWidget {
                   onChanged: config.onViewModeChanged!,
                 )
               : null,
-          // The search group is sized for input and compact icon controls,
-          // not arbitrarily wide labelled feature actions. Wrap such actions
-          // as independent toolbar items so search never overflows.
-          trailing: config.extraActions.isEmpty
-              ? null
-              : Wrap(
-                  spacing: context.ui.spacing.sm,
-                  runSpacing: context.ui.spacing.sm,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: config.extraActions,
-                ),
           searchSuffix:
-              config.onRefresh == null && config.onSelectionModeToggle == null
+              config.onRefresh == null &&
+                  config.onSelectionModeToggle == null &&
+                  config.extraActions.isEmpty
               ? null
               : Row(
                   mainAxisSize: MainAxisSize.min,
@@ -229,6 +220,7 @@ class ListPageTemplate extends StatelessWidget {
                           onPressed: config.onSelectionModeToggle,
                         ),
                       ),
+                    ...config.extraActions,
                   ],
                 ),
         );
