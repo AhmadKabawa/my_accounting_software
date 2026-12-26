@@ -1,4 +1,6 @@
 import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
+import 'package:accounting_software/app/features/inventory/presentation/inventory_keys.dart';
+import 'package:accounting_software/app/features/inventory/domain/inventory_models.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
@@ -33,6 +35,12 @@ import 'package:accounting_software/app/features/finance/exchange_rates/presenta
 import 'package:accounting_software/app/features/finance/categories_reasons/presentation/finance_master_keys.dart';
 import 'package:accounting_software/app/features/finance/balances/presentation/balance_keys.dart';
 import 'package:accounting_software/app/features/finance/balances/domain/balance_scope.dart';
+import 'package:accounting_software/app/features/finance/expenses/domain/expense_access.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_keys.dart';
+import 'package:accounting_software/app/features/finance/expenses/domain/expense_review.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_review_keys.dart';
+import 'package:accounting_software/app/features/org/employees/domain/employee_access.dart';
+import 'package:accounting_software/app/features/org/employees/presentation/employee_keys.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
@@ -319,6 +327,18 @@ final appDestinations = List<AppDestination>.unmodifiable([
         ),
         NavBarChild(
           group: FinanceKeys.groupAccounting,
+          label: ExpenseKeys.title,
+          icon: AppIcons.payment,
+          path: '/finance/expenses',
+        ),
+        NavBarChild(
+          group: FinanceKeys.groupAccounting,
+          label: ExpenseReviewKeys.title,
+          icon: AppIcons.checklist,
+          path: '/finance/expenses/review',
+        ),
+        NavBarChild(
+          group: FinanceKeys.groupAccounting,
           label: FinanceMasterKeys.title,
           icon: AppIcons.attributes,
           path: '/finance/categories-reasons',
@@ -337,6 +357,8 @@ final appDestinations = List<AppDestination>.unmodifiable([
       '/finance/cashboxes': FinancePermissions.financialRead,
       '/finance/payments': const Permission('finance.payments'),
       '/finance/balances': BalanceScope.readPermission,
+      '/finance/expenses': ExpenseAccess.read,
+      '/finance/expenses/review': ExpenseReviewAccess.read,
     },
   ),
   AppDestination(
@@ -349,6 +371,12 @@ final appDestinations = List<AppDestination>.unmodifiable([
           label: OrgKeys.title,
           icon: AppIcons.warehouses,
           path: OrgRoutes.managementPath,
+        ),
+        NavBarChild(
+          group: OrgKeys.overviewGroup,
+          label: EmployeeKeys.title,
+          icon: AppIcons.person,
+          path: '/org/employees',
         ),
         NavBarChild(
           group: OrgKeys.currenciesGroup,
@@ -366,6 +394,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
     ),
     branchIndex: 6,
     childPermissions: {
+      OrgRoutes.employees.path: EmployeeAccess.read,
       OrgRoutes.managementPath: Permission(
         'org.manage|warehouse.central.access',
       ),
@@ -409,6 +438,13 @@ final appDestinations = List<AppDestination>.unmodifiable([
       label: NavKeys.person,
     ),
     branchIndex: 8,
+  ),
+  AppDestination(
+    item: NavBarItem.icons(icon: AppIcons.warehouses, label: NavKeys.inventory, children: [
+      NavBarChild(group: NavKeys.inventory, label: InventoryKeys.title, icon: AppIcons.warehouses, path: '/inventory/balances'),
+    ]),
+    branchIndex: 9,
+    permission: InventoryScope.read,
   ),
 ]);
 

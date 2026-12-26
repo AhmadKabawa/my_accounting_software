@@ -9,6 +9,9 @@ import 'package:accounting_software/app/features/finance/shared/currency_options
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:accounting_software/app/features/finance/expenses/di/expenses_di.dart';
+import 'package:accounting_software/app/features/finance/expenses/data/expenses_repository.dart';
+
 class _ApiClient extends Mock implements IApiClient {}
 
 class _AccessCubit extends Mock implements AccessCubit {}
@@ -27,6 +30,11 @@ void main() {
       sl<PaymentVouchersRepository>(),
       same(sl<PaymentVouchersRepository>()),
     );
+  });
+
+  test('expenses repository uses the shared API client', () {
+    initExpensesDI();
+    expect(sl<ExpensesRepository>().api, same(sl<IApiClient>()));
   });
 
   test(

@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/routing/print_templates_routes.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/features/access/presentation/routing/access_routes.dart';
@@ -79,6 +80,9 @@ List<RouteItem> buildRouteRegistry({
   ...CollectionsRoutes.all,
   FinanceRoutes.overview,
   FinanceRoutes.deferredExpenses,
+  FinanceRoutes.expenses,
+  FinanceRoutes.expenseDetail,
+  FinanceRoutes.expenseReview,
   FinanceRoutes.revaluation,
   FinanceRoutes.payments,
   FinanceRoutes.newPayment,
@@ -93,6 +97,7 @@ List<RouteItem> buildRouteRegistry({
   ...SizeSystemsRoutes.all,
   ...SystemSettingsRoutes.all,
   ...OrgRoutes.all,
+  OrgRoutes.employees,
   ...PartiesRoutes.all,
   ...BanksRoutes.all,
   ...CashboxesRoutes.all,
@@ -100,6 +105,7 @@ List<RouteItem> buildRouteRegistry({
   ...FinanceMasterRoutes.all,
   BalancesRoutes.balances,
   ...PurchaseInvoicesRoutes.all,
+  InventoryRoutes.balances,
 ];
 
 /// Every GoRouter destination, including dynamic detail paths that are not
@@ -129,6 +135,7 @@ List<RouteItem> buildRegisteredRouteRegistry({
   PurchaseInvoicesRoutes.edit,
   PurchaseInvoicesRoutes.detail,
   PrintRoutes.editor,
+  InventoryRoutes.history,
 ];
 
 /// Stable feature destinations (dynamic detail routes are excluded).

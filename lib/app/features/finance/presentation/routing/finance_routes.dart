@@ -5,6 +5,9 @@ abstract final class FinanceRoutes {
   static const choosePayment = chooseReceiptPayment;
   static String supplierPayment(int branch, int supplier, int invoice) =>
       '/finance/payments/new?branch=$branch&supplier=$supplier&invoice=$invoice';
+  static const expenses = RouteItem('/finance/expenses', 'finance.expenses');
+  static const expenseReview = RouteItem('/finance/expenses/review', 'finance.expenseReview');
+  static const expenseDetail = RouteItem('/finance/expenses/:id', 'finance.expenseDetail');
   static const deferredExpenses = RouteItem(
     '/finance/deferred-expenses',
     'finance.deferredExpenses',

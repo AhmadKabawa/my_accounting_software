@@ -29,6 +29,14 @@ bool _requiresRegistration(String path, String source) =>
 bool _requiresEngine(String type) => type == 'crud' || type == 'read-only';
 
 void main() {
+  test('B feature list and detail roots have the required classifications', () {
+    final registry = {for (final row in _rows(_registry)) row[0]: row[1]};
+    expect(registry['lib/app/features/finance/expenses/presentation/expenses_page.dart'], 'crud');
+    expect(registry['lib/app/features/finance/expenses/presentation/expense_review_page.dart'], 'read-only');
+    expect(registry['lib/app/features/finance/expenses/presentation/expense_detail_page.dart'], 'detail');
+    expect(registry['lib/app/features/org/employees/presentation/employees_page.dart'], 'crud');
+    expect(registry['lib/app/features/inventory/presentation/inventory_page.dart'], 'read-only');
+  });
   test('all screen and list roots have a valid registry classification', () {
     final sources = readFeatureSources();
     final records = _rows(_registry);

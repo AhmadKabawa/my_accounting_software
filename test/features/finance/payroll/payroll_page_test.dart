@@ -169,6 +169,18 @@ void main() {
     expect(find.byType(CoreEntityPickerField<int>), findsNothing);
   });
 
+  testWidgets('employee creation link requires HR and party management', (tester) async {
+    final remote = _Payroll();
+    await _pump(tester, remote, {
+      const Permission('finance.manage'),
+      const Permission('hr.view'),
+      const Permission('hr.manage'),
+      const Permission('parties.view'),
+      const Permission('parties.manage'),
+    });
+    expect(find.text(PayrollKeys.addEmployee.en), findsOneWidget);
+  });
+
   testWidgets('applying an advance refreshes the selected employee salary', (
     tester,
   ) async {

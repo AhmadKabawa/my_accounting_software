@@ -1,6 +1,8 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum PayrollKeys implements AppKey {
+  addEmployee(ar: 'إضافة موظف', en: 'Add employee'),
+  employeeManagePermission(ar: 'إضافة موظف تتطلب صلاحيات إدارة الموظفين والأطراف.', en: 'Adding an employee requires HR and party management permissions.'),
   title(ar: 'الرواتب', en: 'Payroll'),
   description(
     ar: 'ضبط الرواتب وترحيل الاستحقاق وتسديده',

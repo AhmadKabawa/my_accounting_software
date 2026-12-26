@@ -1,0 +1,5 @@
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/features/inventory/data/inventory_repository.dart';
+
+void initInventoryDI() => sl.registerLazySingleton<InventoryRepository>(() => InventoryRepository(sl<IApiClient>()));
