@@ -1,0 +1,49 @@
+part of 'payment_editor_cubit.dart';
+
+extension PaymentDraftBuilder on PaymentEditorCubit {
+  PaymentVoucherDraft draft() {
+    final allocations = plan.distribute(lines, docs);
+    PaymentVoucherLineDraft build(int i) {
+      final l = lines[i], a = l.account!;
+      final incoming =
+          type == PaymentVoucherType.customerReceipt ||
+          refund && !customerRefund;
+      final rates = {
+        for (final x in allocations)
+          if (x.paymentLineIndex == i && x.documentId != null)
+            originals[x.documentId],
+      };
+      if (refund && rates.length != 1) throw ArgumentError();
+      return PaymentVoucherLineDraft(
+        financialAccountId: a.id,
+        currencyId: a.currencyId,
+        amount: l.amount,
+        direction: incoming
+            ? PaymentLineDirection.incoming
+            : PaymentLineDirection.outgoing,
+        lineType: !refund
+            ? PaymentLineType.payment
+            : customerRefund
+            ? PaymentLineType.customerRefund
+            : PaymentLineType.supplierRefund,
+        method: l.method,
+        referenceNumber: l.reference,
+        notes: l.notes,
+        exchangeRate: refund ? rates.single : null,
+      );
+    }
+
+    return PaymentVoucherDraft(
+      type: type,
+      context: saved?.context ?? PaymentVoucherContext.regularPayment,
+      branchId: branch,
+      paymentDate: date,
+      partyId: party,
+      reasonId: reason,
+      referenceNumber: reference,
+      notes: saved?.notes,
+      lines: [for (var i = 0; i < lines.length; i++) build(i)],
+      allocations: allocations,
+    )..validate();
+  }
+}

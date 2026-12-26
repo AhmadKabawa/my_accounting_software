@@ -1,6 +1,12 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum PaymentVoucherKeys implements AppKey {
+  unavailable(ar: 'غير متاح', en: 'Unavailable'),
+  noMatch(ar: 'لا توجد سندات مطابقة', en: 'No matching vouchers'),
+  fullyAllocate(
+    ar: 'وزّع كامل الاسترداد على المرتجعات',
+    en: 'Allocate the entire refund to returns',
+  ),
   type(ar: 'النوع', en: 'Type'),
   reason(ar: 'السبب', en: 'Reason'),
   pick(

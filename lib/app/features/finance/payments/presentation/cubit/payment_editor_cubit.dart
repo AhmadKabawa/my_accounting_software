@@ -13,6 +13,8 @@ import 'package:accounting_software/app/features/finance/payments/domain/payment
 import 'package:accounting_software/app/features/finance/payments/domain/payment_reference_data.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/advance_application_draft.dart';
 
+part 'payment_editor_draft.dart';
+
 typedef KeyText = PaymentVoucherKeys;
 
 class PaymentEditorCubit extends Cubit<int> {
@@ -34,12 +36,14 @@ class PaymentEditorCubit extends Cubit<int> {
   PaymentVoucher? saved;
   DateTime date = DateTime.now();
   String reference = '', reverseReason = '';
+  bool manual = false;
+  final advanceInputs = <int, String>{};
   bool customerRefund = false,
       busy = false,
       dirty = false,
       ready = false,
       partial = false;
-  AppKey? error;
+  AppKey? error, notice;
   List<Doc> docs = [];
   List<FinancialAccountOption> accounts = [];
   List<PartyBalance> balances = [];
@@ -50,19 +54,21 @@ class PaymentEditorCubit extends Cubit<int> {
   bool get editable =>
       saved == null || saved!.status == PaymentVoucherStatus.draft;
   PaymentDistribution get plan =>
-      PaymentDistribution(type, refs.base, refs.rounding, quotes);
+      PaymentDistribution(type, refs.base, refs.rounding, quotes, refs.policy);
   void refresh() {
     if (!isClosed) emit(state + 1);
   }
 
   void change() {
     dirty = true;
+    notice = null;
     error = null;
     refresh();
   }
 
   Future<void> run(Future<void> Function() task) async {
     if (busy || isClosed) return;
+    notice = null;
     busy = true;
     error = null;
     refresh();
@@ -86,6 +92,7 @@ class PaymentEditorCubit extends Cubit<int> {
     if (id != null) {
       final v = (await repo.getVoucher(id!)).fold((f) => throw f, (v) => v);
       saved = v;
+      manual = true;
       party = v.partyId;
       branch = v.branchId;
       type = v.type;
@@ -106,6 +113,8 @@ class PaymentEditorCubit extends Cubit<int> {
               text: l.amount.toPlainString(),
               method: l.method,
             )
+            ..reference = l.referenceNumber
+            ..notes = l.notes
             ..sources.addAll({
               for (final a in saved!.allocations)
                 if (a.paymentLineId == l.id && a.documentId != null)
@@ -121,6 +130,7 @@ class PaymentEditorCubit extends Cubit<int> {
     party = partyId;
     branch = branchId ?? branch;
     dirty = true;
+    manual = false;
     lines = [PaymentEntry()];
     await details();
     ready = true;
@@ -167,9 +177,24 @@ class PaymentEditorCubit extends Cubit<int> {
     if (editable && !refund) await rates();
   }
 
-  Future<void> rates() async {
+  Future<void> prepareReceipt(int currencyId) => run(() async {
+    await refs.load();
+    party = await refs.supplierParty(supplier!);
+    accounts = (await repo.getFinancialAccounts(branch)).fold(
+      (f) => throw f,
+      (v) => v
+          .where(
+            (a) => a.isActive && (a.branchId == null || a.branchId == branch),
+          )
+          .toList(),
+    );
+    await rates(extra: currencyId);
+    ready = true;
+  });
+  Future<void> rates({int? extra}) async {
     quotes.clear();
     for (final id in {
+      ?extra,
       ...accounts.map((a) => a.currencyId),
       ...docs.map((d) => d.currencyId),
     }) {
@@ -187,7 +212,13 @@ class PaymentEditorCubit extends Cubit<int> {
     }
   }
 
+  void amountChanged() {
+    change();
+    if (!manual) auto();
+  }
+
   void auto() {
+    manual = false;
     try {
       plan.distribute(lines, docs, auto: true);
       change();
@@ -195,50 +226,6 @@ class PaymentEditorCubit extends Cubit<int> {
       error = KeyText.fxRequired;
       refresh();
     }
-  }
-
-  PaymentVoucherDraft draft() {
-    final allocations = plan.distribute(lines, docs);
-    PaymentVoucherLineDraft build(int i) {
-      final l = lines[i], a = l.account!;
-      final incoming =
-          type == PaymentVoucherType.customerReceipt ||
-          refund && !customerRefund;
-      final rates = {
-        for (final x in allocations)
-          if (x.paymentLineIndex == i && x.documentId != null)
-            originals[x.documentId],
-      };
-      if (refund && rates.length != 1) throw ArgumentError();
-      return PaymentVoucherLineDraft(
-        financialAccountId: a.id,
-        currencyId: a.currencyId,
-        amount: l.amount,
-        direction: incoming
-            ? PaymentLineDirection.incoming
-            : PaymentLineDirection.outgoing,
-        lineType: !refund
-            ? PaymentLineType.payment
-            : customerRefund
-            ? PaymentLineType.customerRefund
-            : PaymentLineType.supplierRefund,
-        method: l.method,
-        exchangeRate: refund ? rates.single : null,
-      );
-    }
-
-    return PaymentVoucherDraft(
-      type: type,
-      context: saved?.context ?? PaymentVoucherContext.regularPayment,
-      branchId: branch,
-      paymentDate: date,
-      partyId: party,
-      reasonId: reason,
-      referenceNumber: reference,
-      notes: saved?.notes,
-      lines: [for (var i = 0; i < lines.length; i++) build(i)],
-      allocations: allocations,
-    )..validate();
   }
 
   Future<void> save(bool post) => run(() async {
@@ -250,7 +237,7 @@ class PaymentEditorCubit extends Cubit<int> {
         lines.any(
           (l) =>
               l.account!.currencyId != refs.base &&
-              !quotes.containsKey((l.account!.currencyId, 'SELL')),
+              !quotes.containsKey((l.account!.currencyId, plan.lineSide)),
         ))
       throw const ValidationFailure(messageKey: KeyText.fxRequired);
     final d = draft();
@@ -269,6 +256,9 @@ class PaymentEditorCubit extends Cubit<int> {
       final result = await repo.postPayment(id!);
       await reread();
       result.fold((f) => throw f, (_) {});
+      notice = KeyText.postedMessage;
+    } else {
+      notice = KeyText.saved;
     }
   });
   Future<void> reread() async {
@@ -286,9 +276,12 @@ class PaymentEditorCubit extends Cubit<int> {
       reverseReason,
     )).fold((f) => throw f, (_) {});
     await reread();
+    notice = KeyText.reversedMessage;
   });
   Future<void> apply(AdvanceApplicationDraft d) => run(() async {
     (await repo.applyAdvance(d)).fold((f) => throw f, (_) {});
+    advanceInputs.clear();
     await details();
+    notice = KeyText.postedMessage;
   });
 }

@@ -41,24 +41,25 @@ class PaymentSummary extends StatelessWidget {
     } catch (_) {
       problem = K.fxRequired;
     }
+    if (c.refund && advance.isNotEmpty) problem = K.fullyAllocate;
     final after = {...before};
     final out =
         c.type == PaymentVoucherType.supplierPayment ||
         c.refund && c.customerRefund;
     for (final m in [...applied.values, ...advance.values]) {
-      add(after, out ? m : -m);
+      if (before.containsKey(m.currencyId)) add(after, out ? m : -m);
     }
     StickySummaryItem item(K k, Map<int, Money> values) => StickySummaryItem(
       label: k,
-      value: AppText.raw(
-        values.isEmpty
-            ? '0'
-            : values.values
+      value: values.isEmpty
+          ? const AppText(K.unavailable)
+          : AppText.raw(
+              values.values
                   .map(
                     (m) => '${m.toPlainString()} ${c.refs.codes[m.currencyId]}',
                   )
                   .join(' · '),
-      ),
+            ),
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -121,9 +122,9 @@ class PaymentAdvance extends StatelessWidget {
             ),
             VoucherInput(
               K.advance,
-              c.lines.first.sources[d.id] ?? '',
+              c.advanceInputs[d.id] ?? '',
               (s) {
-                c.lines.first.sources[d.id] = s;
+                c.advanceInputs[d.id] = s;
                 c.refresh();
               },
               code: c.refs.codes[d.currencyId],
@@ -133,8 +134,7 @@ class PaymentAdvance extends StatelessWidget {
               variant: AppButtonVariant.outlined,
               onPressed: () async {
                 final amount = Money(
-                  Decimal.tryParse(c.lines.first.sources[d.id] ?? '') ??
-                      Decimal.zero,
+                  Decimal.tryParse(c.advanceInputs[d.id] ?? '') ?? Decimal.zero,
                   d.currencyId,
                 );
                 if (!amount.isPositive || amount > d.remaining) {

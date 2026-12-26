@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_fx_rate/app_fx_rate_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -72,7 +74,7 @@ class PaymentEditorLines extends StatelessWidget {
                           .where((a) => a.id == id)
                           .firstOrNull;
                       l.sources.clear();
-                      c.change();
+                      c.amountChanged();
                     },
                   ),
                 ],
@@ -85,7 +87,7 @@ class PaymentEditorLines extends StatelessWidget {
                         width: AppFieldWidth.small.of(context),
                         child: VoucherInput(K.amount, l.text, (s) {
                           l.text = s;
-                          c.change();
+                          c.amountChanged();
                         }, code: refs.codes[a.currencyId]),
                       ),
                       if (l.text.isNotEmpty && !l.amount.isPositive)
@@ -95,10 +97,23 @@ class PaymentEditorLines extends StatelessWidget {
                           children: [
                             for (final side in ['BUY', 'BOOK', 'SELL'])
                               if (c.quotes[(a.currencyId, side)] case final q?)
-                                AppText.raw(
-                                  '$side · 1 ${refs.codes[refs.base]} = ${q.rate} ${refs.codes[a.currencyId]} · ${q.source}',
+                                Wrap(
+                                  spacing: context.ui.spacing.xs,
+                                  children: [
+                                    AppFxRateBadge(
+                                      side: FxRateSide.values.byName(
+                                        side.toLowerCase(),
+                                      ),
+                                    ),
+                                    AppText.raw(
+                                      '${side == c.plan.lineSide ? '✓ ' : ''}1 ${refs.codes[refs.base]} = ${q.rate} ${refs.codes[a.currencyId]} · ${q.source}',
+                                    ),
+                                  ],
                                 ),
-                            if (!c.quotes.containsKey((a.currencyId, 'SELL')))
+                            if (!c.quotes.containsKey((
+                              a.currencyId,
+                              c.plan.lineSide,
+                            )))
                               const AppText(K.fxRequired),
                           ],
                         ),
@@ -109,7 +124,7 @@ class PaymentEditorLines extends StatelessWidget {
                         variant: AppButtonVariant.outlined,
                         onPressed: () {
                           c.lines.remove(l);
-                          c.change();
+                          c.amountChanged();
                         },
                       ),
                   ],
@@ -137,6 +152,7 @@ class PaymentEditorLines extends StatelessWidget {
               K.clear,
               variant: AppButtonVariant.outlined,
               onPressed: () {
+                c.manual = true;
                 for (final l in c.lines) {
                   l.sources.clear();
                 }
@@ -172,10 +188,17 @@ class PaymentEditorLines extends StatelessWidget {
                           if (l.account case final a?)
                             if (!c.refund || a.currencyId == d.currencyId) ...[
                               AppText.raw(a.name),
+                              if (c.refund &&
+                                  d.currencyId != refs.base &&
+                                  c.originals[d.id] != null)
+                                AppText.raw(
+                                  '1 ${refs.codes[d.currencyId]} = ${c.originals[d.id]} ${refs.codes[refs.base]}',
+                                ),
                               VoucherInput(
                                 K.sourceAmount,
                                 l.sources[d.id] ?? '',
                                 (s) {
+                                  c.manual = true;
                                   l.sources[d.id] = s;
                                   c.change();
                                 },

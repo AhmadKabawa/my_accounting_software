@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -32,6 +33,8 @@ import 'package:accounting_software/app/features/finance/payments/presentation/c
 import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
 import 'package:accounting_software/app/features/finance/payments/data/payment_lookups.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
+
+part 'payment_filters.dart';
 
 typedef K = PaymentVoucherKeys;
 typedef V = PaymentVoucher;
@@ -77,21 +80,27 @@ Widget _amount(V v) {
   );
 }
 
+Future<void> _navigate(BuildContext context, String path) async {
+  final cubit = context.read<C>();
+  await context.push(path);
+  if (!cubit.isClosed) await cubit.refresh();
+}
+
 void _open(BuildContext context, V v) =>
-    context.push('/finance/payments/${v.id}');
+    _navigate(context, '/finance/payments/${v.id}');
 final _config = CrudListConfig<V, Q, C, PaymentVouchersListEffect>(
   screenId: 'finance.payments',
   titleKey: K.title,
   manageAccess: Permissions.finance.payments,
   searchHintKey: K.search,
   addLabelKey: K.supplierPayment,
-  onAdd: (context) => context.push('/finance/payments/new'),
+  onAdd: (context) => _navigate(context, '/finance/payments/new'),
   addMenuEntries: (s) => [
     for (final t in PaymentVoucherType.values)
       AppMenuEntry(
         label: _label(t),
         onSelected: () =>
-            s.context.push('/finance/payments/new?type=${t.name}'),
+            _navigate(s.context, '/finance/payments/new?type=${t.name}'),
       ),
   ],
   createCubit: () => sl<C>(),
@@ -111,7 +120,7 @@ final _config = CrudListConfig<V, Q, C, PaymentVouchersListEffect>(
     applyTable: (_, _) {},
   ),
   filterControls: _filters,
-  activeFilters: (_) => [],
+  activeFilters: _active,
   breadcrumb: (_) =>
       const AppBreadcrumb(items: [AppBreadcrumbItem(label: K.title)]),
   dataSection: (d) => CrudDataSection<V, Q, C>(
@@ -132,7 +141,7 @@ final _config = CrudListConfig<V, Q, C, PaymentVouchersListEffect>(
     icon: AppIcons.payment,
     emptyTitleKey: K.noResults,
     emptyDescriptionKey: K.description,
-    noResultsTitleKey: K.noResults,
+    noResultsTitleKey: K.noMatch,
     noResultsDescriptionKey: K.clear,
     onRowTap: (v) => _open(d.context!, v),
   ),
@@ -151,95 +160,3 @@ final _cells = <K, Widget Function(V)>{
   K.branch: (v) => ValueOrDash(value: v.branchName),
   K.reference: (v) => ValueOrDash(value: v.referenceNumber),
 };
-
-List<Widget> _filters(CrudSlotContext<V, Q, C> s) {
-  final c = s.cubit, q = s.state.query;
-  final branches = s.context
-      .watch<AccessCubit>()
-      .state
-      .snapshot!
-      .viewableBranches;
-  Widget choose<T extends Enum>(
-    K key,
-    List<T> values,
-    T current,
-    ValueChanged<T> update,
-  ) => SearchableDropdown<T>(
-    labelKey: key,
-    options: values.skip(1).toList(),
-    optionLabel: (v) => _label(v).tr(context: s.context),
-    value: current == values.first ? null : current,
-    onChanged: (v) => update(v ?? values.first),
-    mode: SearchableDropdownMode.panel,
-    searchable: false,
-  );
-  return [
-    choose(K.type, PaymentVoucherTypeFilter.values, q.type, c.setType),
-    choose(K.status, PaymentVoucherStatusFilter.values, q.status, c.setStatus),
-    _LookupFilter(c, q.partyId, K.party, c.setParty),
-    paymentPicker(
-      s.context,
-      K.branch,
-      {for (final b in branches) b.id: b.name},
-      q.branchId,
-      c.setBranch,
-    ),
-    _LookupFilter(c, q.financialAccountId, K.account, c.setFinancialAccount),
-    AppDatePickerField(
-      label: K.from,
-      clearable: true,
-      value: q.dateFrom,
-      lastDate: q.dateTo,
-      onChanged: (v) => c.setDates(from: v, to: q.dateTo),
-    ),
-    AppDatePickerField(
-      label: K.to,
-      clearable: true,
-      value: q.dateTo,
-      firstDate: q.dateFrom,
-      onChanged: (v) => c.setDates(from: q.dateFrom, to: v),
-    ),
-  ];
-}
-
-Widget paymentPicker(
-  BuildContext context,
-  K key,
-  Map<int, String> names,
-  int? value,
-  ValueChanged<int?> change, {
-  bool enabled = true,
-}) => CoreEntityPickerField<int>(
-  label: key.tr(context: context),
-  enabled: enabled,
-  options: [
-    for (final e in names.entries)
-      AppEntityOption(value: e.key, label: e.value),
-  ],
-  selected: [if (value != null) value],
-  onChanged: (v) => change(v.firstOrNull),
-);
-
-class _LookupFilter extends StatelessWidget {
-  const _LookupFilter(this.c, this.value, this.label, this.change);
-  final C c;
-  final int? value;
-  final K label;
-  final ValueChanged<int?> change;
-  @override
-  Widget build(BuildContext context) => FutureBuilder<PaymentLookups>(
-    future: c.lookups,
-    builder: (context, s) {
-      if (s.hasError) return const AppText(ErrorKeys.server);
-      final data = s.data;
-      return paymentPicker(
-        context,
-        label,
-        (label == K.party ? data?.parties : data?.accounts) ?? {},
-        value,
-        change,
-        enabled: data != null,
-      );
-    },
-  );
-}

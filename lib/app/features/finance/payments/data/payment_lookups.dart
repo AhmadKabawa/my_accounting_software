@@ -16,6 +16,7 @@ class PaymentLookups {
       reasons = <int, String>{};
   final rounding = <int, MoneyRounding>{};
   final reasonTypes = <int, String?>{};
+  final policy = <String, String>{};
   late int base;
   Future<List<Map<String, dynamic>>> rows(
     String table,
@@ -45,6 +46,26 @@ class PaymentLookups {
         accounts[r['id'] as int] = r['name'] as String;
       }
       return;
+    }
+    final sides = await api.post<Map<String, String>>(
+      const AppEndpoint('/rest/v1/rpc/get_fx_side_policy'),
+      data: const <String, dynamic>{},
+      fromJson: (r) => r.cast<String, String>(),
+    );
+    policy.addAll(
+      sides.when(
+        success: (v) => v,
+        failure: (e) => throw ExceptionMapper.map(e),
+      ),
+    );
+    for (final key in [
+      'PAYMENT_USD',
+      'PAYMENT_LOCAL',
+      'RECEIPT_USD',
+      'RECEIPT_LOCAL',
+    ]) {
+      if (!['BUY', 'SELL', 'BOOK'].contains(policy[key]))
+        throw const FormatException('Invalid payment side policy');
     }
     for (final r in await rows(
       'currencies',
@@ -98,7 +119,9 @@ class PaymentLookups {
                 : PaymentAllocationDocumentKind.purchaseReturn,
             documentNumber: r['return_number'],
           ),
-          Decimal.parse('${r['original']['exchange_rate'] ?? 1}'),
+          r['currency_id'] == base
+              ? Decimal.one
+              : Decimal.parse('${r['original']['exchange_rate']}'),
         ),
     ];
   }

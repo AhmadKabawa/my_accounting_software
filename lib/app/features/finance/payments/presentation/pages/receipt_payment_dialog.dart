@@ -46,7 +46,11 @@ Future<({PaymentTask? pay})?> chooseReceiptPayment(
         bloc: c,
         builder: (context, _) {
           final a = entry.account;
-          final accountReady = a != null && entry.amount.isPositive;
+          final hasQuote =
+              a == null ||
+              a.currencyId == c.refs.base ||
+              c.quotes.containsKey((a.currencyId, c.plan.lineSide));
+          final accountReady = a != null && hasQuote && entry.amount.isPositive;
           return AppFormDialog(
             titleKey: title,
             saveLabelKey: post,
@@ -111,7 +115,7 @@ Future<({PaymentTask? pay})?> chooseReceiptPayment(
                   onChanged: (v) {
                     now = v == true;
                     if (now && !c.ready) {
-                      c.load();
+                      c.prepareReceipt(total.currencyId);
                     } else {
                       c.refresh();
                     }
@@ -160,16 +164,20 @@ Future<({PaymentTask? pay})?> chooseReceiptPayment(
                       code: c.refs.codes[a?.currencyId ?? total.currencyId],
                     ),
                     if (a != null && a.currencyId != c.refs.base)
-                      if (c.quotes[(a.currencyId, 'SELL')] case final q?)
+                      if (c.quotes[(a.currencyId, c.plan.lineSide)]
+                          case final q?)
                         AppText.raw(
                           '1 ${c.refs.codes[c.refs.base]} = ${q.rate} ${c.refs.codes[a.currencyId]} · ${q.source}',
                         )
                       else
                         const AppText(K.fxRequired),
-                    if (!accountReady)
+                    if (!accountReady && hasQuote)
                       AppText(a == null ? K.required : K.positiveAmount),
                   ] else
-                    AppButton(K.now, onPressed: c.load),
+                    AppButton(
+                      K.now,
+                      onPressed: () => c.prepareReceipt(total.currencyId),
+                    ),
               ],
             ),
           );

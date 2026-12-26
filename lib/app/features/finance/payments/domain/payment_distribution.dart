@@ -15,6 +15,7 @@ class PaymentEntry {
   FinancialAccountOption? account;
   String text;
   PaymentMethod method;
+  String? reference, notes;
   final sources = <int, String>{};
   Money get amount =>
       Money(Decimal.tryParse(text) ?? Decimal.zero, account!.currencyId);
@@ -24,18 +25,36 @@ typedef Doc = OpenPaymentDocument;
 typedef Allocation = PaymentVoucherAllocationDraft;
 
 class PaymentDistribution {
-  PaymentDistribution(this.type, this.base, this.rounding, this.quotes);
+  PaymentDistribution(
+    this.type,
+    this.base,
+    this.rounding,
+    this.quotes,
+    this.policy,
+  );
   final PaymentVoucherType type;
   final int base;
   final Map<int, MoneyRounding> rounding;
   final Map<(int, String), PaymentExchangeRate> quotes;
+  final Map<String, String> policy;
+  String get operation =>
+      type == PaymentVoucherType.customerReceipt ? 'RECEIPT' : 'PAYMENT';
+  String get lineSide => policy['${operation}_LOCAL']!;
   Decimal rate(int from, int to) {
     if (from == to) return Decimal.one;
     final receipt = type == PaymentVoucherType.customerReceipt;
     Decimal quote(int id, String side) =>
         id == base ? Decimal.one : quotes[(id, side)]!.rate;
-    final source = quote(from, !receipt && to != base ? 'BUY' : 'SELL');
-    final target = quote(to, receipt ? 'BUY' : 'SELL');
+    // Migration 66 reverses the source side only for local-to-local payments.
+    final side = !receipt && from != base && to != base
+        ? switch (lineSide) {
+            'SELL' => 'BUY',
+            'BUY' => 'SELL',
+            _ => lineSide,
+          }
+        : lineSide;
+    final source = quote(from, side);
+    final target = quote(to, policy['${operation}_USD']!);
     return (target / source).toDecimal(scaleOnInfinitePrecision: 24);
   }
 
@@ -54,6 +73,8 @@ class PaymentDistribution {
         return c == 0 ? a.id.compareTo(b.id) : c;
       });
     for (final (index, line) in lines.indexed) {
+      if (!auto && line.sources.keys.any((id) => !left.containsKey(id)))
+        throw ArgumentError('document no longer open');
       if (auto) line.sources.clear();
       if (line.account == null) continue;
       var available = line.amount;

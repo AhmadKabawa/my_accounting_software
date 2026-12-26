@@ -40,9 +40,11 @@ class PaymentVouchersListCubit
          flashMessages: flashMessages,
        );
   final PaymentVouchersRepository _repository;
+  PaymentLookups? filterNames;
   late final lookups = () async {
     final refs = sl<PaymentLookups>();
     await refs.load(filters: true);
+    filterNames = refs;
     return refs;
   }();
   @override

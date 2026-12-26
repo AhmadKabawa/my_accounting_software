@@ -46,6 +46,8 @@ class PaymentEditorScreen extends StatelessWidget {
       return const AppPageBody(child: AppText(ErrorKeys.permission));
     int? param(String name) => int.tryParse(params[name] ?? '');
     final branch = param('branch') ?? access.state.selectedBranchId;
+    if (param('branch') != null && !branches.any((b) => b.id == branch))
+      return const AppPageBody(child: AppText(ErrorKeys.permission));
     return BlocProvider(
       key: ValueKey((id, access.state.snapshot, params.toString())),
       create: (_) => PaymentEditorCubit(
@@ -87,6 +89,7 @@ class PaymentEditorScreen extends StatelessWidget {
                   messageKey: K.discard,
                 ))
               return;
+            c.dirty = false;
             if (context.mounted) {
               if (context.canPop()) {
                 context.pop();
@@ -117,6 +120,9 @@ class PaymentEditorScreen extends StatelessWidget {
                             breadcrumb: AppBreadcrumb(
                               items: [
                                 AppBreadcrumbItem(label: K.title, onTap: leave),
+                                AppBreadcrumbItem(
+                                  label: c.id == null ? K.add : K.voucher,
+                                ),
                               ],
                             ),
                           ),
@@ -272,6 +278,7 @@ class PaymentEditorScreen extends StatelessWidget {
                     ),
                   ),
                   if (c.busy) const LinearProgressIndicator(),
+                  if (c.notice != null) InlineBanner(messageKey: c.notice!),
                   if (c.partial) const AppText(K.partial),
                   if (c.error != null)
                     InlineBanner(

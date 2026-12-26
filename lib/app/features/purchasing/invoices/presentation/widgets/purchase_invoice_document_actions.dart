@@ -1,5 +1,6 @@
 import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
@@ -38,12 +39,14 @@ class PurchaseInvoiceDocumentActions extends StatelessWidget {
         children: [
           PurchaseInvoicePrintAction(id: invoice.id, enabled: !state.isBusy),
           if (editor.canPay(invoice.branchId))
-            if (editor.pendingPayment(invoice.id))
+            if (editor.pendingPayment(invoice.id)) ...[
               AppButton(
                 PurchasingInvoiceKeys.retryPayment,
                 onPressed: state.isBusy ? null : editor.retryPayment,
-              )
-            else
+              ),
+              if (!state.isBusy)
+                const AppText(PurchasingInvoiceKeys.paymentRetry),
+            ] else
               AppButton(
                 PurchasingInvoiceKeys.paymentVoucher,
                 variant: AppButtonVariant.outlined,

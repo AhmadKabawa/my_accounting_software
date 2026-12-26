@@ -19,7 +19,14 @@ const longName =
     'مستودع المدينة الرئيسي للعمليات التجارية الدولية · International trading and financial services';
 
 class VoucherRefs extends PaymentLookups {
-  VoucherRefs() : super(_Api());
+  VoucherRefs() : super(_Api()) {
+    policy.addAll({
+      'PAYMENT_LOCAL': 'SELL',
+      'PAYMENT_USD': 'SELL',
+      'RECEIPT_LOCAL': 'SELL',
+      'RECEIPT_USD': 'BUY',
+    });
+  }
   @override
   Future<void> load({bool filters = false}) async {
     base = 1;
