@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 
-enum CashboxSort { name, branch }
+enum CashboxSort { name, branch, currencyCode }
 
 class CashboxQuery extends Equatable implements PagedQuery<CashboxQuery> {
   const CashboxQuery({
@@ -47,8 +47,11 @@ class CashboxQuery extends Equatable implements PagedQuery<CashboxQuery> {
   );
 
   @override
-  bool get hasActiveFilters => search.isNotEmpty || active != null ||
-      branchId != null || currencyId != null;
+  bool get hasActiveFilters =>
+      search.isNotEmpty ||
+      active != null ||
+      branchId != null ||
+      currencyId != null;
 
   @override
   CashboxQuery withSearch(String value) => copyWith(search: value, page: 1);
@@ -78,9 +81,7 @@ class CashboxQuery extends Equatable implements PagedQuery<CashboxQuery> {
 }
 
 class CashboxReference extends Equatable {
-  const CashboxReference({
-    required this.id, required this.name, this.code,
-  });
+  const CashboxReference({required this.id, required this.name, this.code});
   final int id;
   final String name;
   final String? code;
@@ -93,15 +94,20 @@ enum CashboxReferenceKind { branch, currency }
 
 class CashboxDraft extends Equatable {
   const CashboxDraft({
-    required this.branchId, required this.name, required this.code,
+    required this.branchId,
+    required this.name,
+    required this.code,
   });
   final int branchId;
   final String name;
   final String code;
 
-  bool get isValid => branchId > 0 &&
-      name.trim().isNotEmpty && name.trim().length <= 100 &&
-      code.trim().isNotEmpty && code.trim().length <= 50;
+  bool get isValid =>
+      branchId > 0 &&
+      name.trim().isNotEmpty &&
+      name.trim().length <= 100 &&
+      code.trim().isNotEmpty &&
+      code.trim().length <= 50;
 
   @override
   List<Object?> get props => [branchId, name, code];
@@ -109,7 +115,9 @@ class CashboxDraft extends Equatable {
 
 class Cashbox extends Equatable {
   const Cashbox({
-    required this.id, required this.draft, required this.active,
+    required this.id,
+    required this.draft,
+    required this.active,
     this.branch,
   });
   final int id;
@@ -138,4 +146,3 @@ class CashboxCurrency extends Equatable {
   @override
   List<Object?> get props => [id, cashboxId, currencyId, active, currency];
 }
-

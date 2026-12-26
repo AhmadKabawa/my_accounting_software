@@ -55,7 +55,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/finance/banks/presentation/pages/banks_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/finance/cashboxes/presentation/pages/cashboxes_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/finance/banks/presentation/pages/bank_accounts_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
-| `lib/app/features/finance/cashboxes/presentation/pages/cashbox_currencies_page.dart` | Gap | Gap | Gap | N/A | Core inputs; review | Review |
+| `lib/app/features/finance/cashboxes/presentation/pages/cashbox_currencies_page.dart` | Server count by currency link status | Currency name and code | Currency name and code | N/A | Core inputs; review | Review |
 | `lib/app/features/finance/categories_reasons/presentation/finance_master.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/finance/currencies/presentation/pages/currencies/currencies_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/finance/exchange_rates/presentation/pages/exchange_rates/exchange_rates_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
