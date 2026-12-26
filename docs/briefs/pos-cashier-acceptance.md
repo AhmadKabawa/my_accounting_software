@@ -1,7 +1,10 @@
 # POS cashier — owner review and manual acceptance
 Base: 6661866e5. Branch: feat/pos-cashier. Migration 57 remains pending; do not merge/deploy before owner approval and isolated database checks.
 
-## Implementation and decisions
+## Redesign review gate (fix/pos-cashier-ux)
+Base `34270b7f673eae9d99d6c4e5fafafcce3bdb1f92`. See [updated Brief](pos-cashier.md) and [phase 1 contract review](pos-cashier-ux-phase1.md). Acceptance below records the pre-redesign implementation; not evidence of passing the redesign. Pause after each of the five stages; no deployment/migration or merge without approval. Each of the eleven defects needs a failing regression before fix, then passing regression or an explicit non-reproduction report. Add 1920 width and 1366×768 (≥5 cart rows + pinned pay/total), focus/overlay-only Escape, disabled pay reasons, stable filters, hold ordering, continuous receipt preview and before/after actual screenshots to the checks. Real devices and signed JWT remain required.
+
+## Prior implementation and decisions
 - Standalone POS layout, shift opening/continuation, ordered scanner queue, Arabic keyboard candidate fallback, cashier/session-scoped encrypted local basket, catalog/category/colour/size search, variant matrix, line quantity/discount/removal/undo, allowed lists and invoice currency, price change review.
 - Draft/held, payment preview/native/foreign tenders, typed server errors, atomic checkout, frozen same-UUID request, status check after uncertain response, receipt and shared print role; credit context is advisory and uses approved book FX for the limit.
 - Blind count first, then expected/actual difference and reason; no cross-currency totals. Server rechecks under lock; manager branch-scoped closing and reversal history.
