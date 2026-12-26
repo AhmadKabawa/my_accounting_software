@@ -42,7 +42,7 @@ class ExpenseSubmission extends Cubit<ExpenseSubmissionState> {
     }
     bool getPermission() => !isClosed && ExpenseAccess.canWrite(access, branch);
     if (id != null && !posted) {
-      final current = await repository.detail(branch, id!);
+      final current = await repository.detail(branch, id);
       final error = current.fold((failure) => failure, (_) => null);
       if (error != null) return failed(error.messageKey);
       posted = current.fold((_) => false, (row) => row.posted);
@@ -58,7 +58,7 @@ class ExpenseSubmission extends Cubit<ExpenseSubmissionState> {
       id = saved.fold((_) => null, (value) => value)!;
       if (post) {
         if (!getPermission()) return failed(ExpenseKeys.draftRetained);
-        final result = await repository.post(id!);
+        final result = await repository.post(id);
         if (result.isLeft()) return failed(ExpenseKeys.draftRetained);
         posted = true;
       }
