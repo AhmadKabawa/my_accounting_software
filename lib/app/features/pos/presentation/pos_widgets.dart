@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/foundation/money/money_rounding_met
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
@@ -64,7 +65,7 @@ Future<String?> posAmountDialog(
   BuildContext context,
   AppKey label,
   String initial,
-) => showAppFormDialog<String>(
+) => showTransactionDialog<String>(
   context,
   (_) => _PosValueDialog(title: label, label: label, initial: initial, quantity: true),
 );
@@ -123,23 +124,50 @@ class _PosValueDialogState extends State<_PosValueDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AppFormDialog(
-    titleKey: widget.title,
-    saveLabelKey: PosKeys.confirm,
-    cancelLabelKey: PosKeys.cancel,
-    requireDirtyToSave: false,
-    saveEnabled: _valid,
-    errorKey: widget.quantity && !_valid ? PosKeys.invalidQuantity : null,
-    onSave: () async => _finish(),
-    child: AppTextField(
-      controller: value,
-      labelKey: widget.label,
-      isRequired: true,
-      textDirection: widget.quantity ? TextDirection.ltr : null,
-      keyboardType: widget.quantity
-          ? const TextInputType.numberWithOptions(decimal: true) : null,
-      onChanged: (_) => setState(() {}),
-      onSubmitted: _finish,
+  Widget build(BuildContext context) => AppCard(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppText(widget.title, type: AppTextType.titleLarge),
+        context.ui.spacing.gap(AppSpacing.sm),
+        AppTextField(
+          controller: value,
+          labelKey: widget.label,
+          isRequired: true,
+          textDirection: widget.quantity ? TextDirection.ltr : null,
+          keyboardType: widget.quantity
+              ? const TextInputType.numberWithOptions(decimal: true)
+              : null,
+          onChanged: (_) => setState(() {}),
+          onSubmitted: _finish,
+        ),
+        if (widget.quantity && !_valid)
+          AppText(
+            PosKeys.invalidQuantity,
+            type: AppTextType.bodySmall,
+            color: Theme.of(context).colorScheme.error,
+          ),
+        context.ui.spacing.gap(AppSpacing.md),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: context.ui.spacing.sm,
+          runSpacing: context.ui.spacing.xs,
+          children: [
+            AppButton(
+              PosKeys.cancel,
+              onPressed: () => Navigator.of(context).pop(),
+              variant: AppButtonVariant.outlined,
+              size: AppButtonSize.large,
+            ),
+            AppButton(
+              PosKeys.confirm,
+              onPressed: _valid ? _finish : null,
+              size: AppButtonSize.large,
+            ),
+          ],
+        ),
+      ],
     ),
   );
 }
