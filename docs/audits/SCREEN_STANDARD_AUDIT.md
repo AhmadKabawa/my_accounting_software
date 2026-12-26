@@ -69,7 +69,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/finance/payments/presentation/pages/payment_voucher_detail.dart` | N/A | N/A | N/A | Saved line snapshots and native fallback | Detail header, fields and allocations table | N/A |
 | `lib/app/features/finance/payroll/presentation/payroll_page.dart` | N/A | N/A | N/A | Gap | Core inputs; review | Review |
 | `lib/app/features/finance/shared/presentation/finance_access_page.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
-| `lib/app/features/finance/financial_accounts/presentation/pages/financial_accounts_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | Gap | Core inputs; review | Review |
+| `lib/app/features/finance/financial_accounts/presentation/pages/financial_accounts_page.dart` | Wired; verify scope | Engine | Name and type | Batch for authorized balances and totals | Core inputs; review | Review |
 | `lib/app/features/home/presentation/pages/home_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
 | `lib/app/features/on_boarding/presentation/pages/on_boarding_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
 | `lib/app/features/on_boarding/presentation/pages/widgets/on_boarding_page.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
