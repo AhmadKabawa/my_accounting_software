@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/app_field_shell.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_density_scope.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/helper/responsive_helper.dart';
@@ -105,8 +106,15 @@ class AppTextFieldStyle {
     String? helper,
     Widget? prefix,
     Widget? suffix,
+    bool standardBox = false,
   }) {
     final disabled = _scheme.onSurface.withValues(alpha: 0.12);
+    final standardHeight = standardBox
+        ? AppFieldShell.boxHeight(context)
+        : null;
+    final suffixConstraints = standardHeight == null
+        ? (isDense ? _compactIconConstraints : null)
+        : BoxConstraints(minHeight: standardHeight);
     return InputDecoration(
       labelText: label,
       hintText: hint,
@@ -114,11 +122,13 @@ class AppTextFieldStyle {
       helperStyle: helperStyle,
       helperMaxLines: 2,
       prefixIcon: prefix,
-      suffixIcon: suffix,
-      isDense: isDense ? true : null,
+      suffixIcon: suffix ?? (standardBox ? const SizedBox.shrink() : null),
+      isDense: isDense || standardBox ? true : null,
       prefixIconConstraints: isDense ? _compactIconConstraints : null,
-      suffixIconConstraints: isDense ? _compactIconConstraints : null,
-      contentPadding: contentPadding,
+      suffixIconConstraints: suffixConstraints,
+      contentPadding: standardBox
+          ? contentPadding.copyWith(top: 0, bottom: 0)
+          : contentPadding,
       labelStyle: labelStyle,
       floatingLabelStyle: floatingLabelStyle,
       errorStyle: errorStyle,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/app_field_shell.dart';
 import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:accounting_software/app/core/localization/keys/date_picker_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -23,6 +24,7 @@ class AppDatePickerField extends StatelessWidget implements FormWidthAware {
     this.helper,
     this.enabled = true,
     this.clearable = false,
+    this.isRequired = false,
     this.fieldWidth,
   });
 
@@ -36,6 +38,7 @@ class AppDatePickerField extends StatelessWidget implements FormWidthAware {
   final AppKey? helper;
   final bool enabled;
   final bool clearable;
+  final bool isRequired;
 
   @override
   final AppFieldWidth? fieldWidth;
@@ -67,7 +70,7 @@ class AppDatePickerField extends StatelessWidget implements FormWidthAware {
     final validationError = errorText ?? validator?.call(value);
     final decoration = style
         .decoration(
-          label: label.tr(context: context),
+          standardBox: !style.isDense,
           suffix: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -104,6 +107,14 @@ class AppDatePickerField extends StatelessWidget implements FormWidthAware {
       style: style.textStyle,
       decoration: decoration,
     );
-    return FormFieldConstraint.apply(fieldWidth, field);
+    final localizedLabel = label.tr(context: context);
+    return FormFieldConstraint.apply(
+      fieldWidth,
+      AppFieldShell(
+        label: localizedLabel,
+        isRequired: isRequired,
+        child: Semantics(label: localizedLabel, child: field),
+      ),
+    );
   }
 }

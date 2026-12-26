@@ -2,9 +2,9 @@
 
 Read [DESIGN_SYSTEM](../architecture/DESIGN_SYSTEM.md) and the actual [responsive engine](../../lib/app/core/presentation/design_system/responsive/engine/) before choosing layout. Do not create a local spacing or size system. All values below are token baselines (mobile/tablet/desktop), not literal values to paste into Features; resolve through context.ui or token.of(context), which may scale.
 
-## AppTextField helper text
+## Standard field shell
 
-Use `AppTextField.helperKey` for concise, localized explanations that clarify a non-obvious field or its effect. Core renders it below the input using the shared body-small style and limits it to two lines. Prefer a helper over a placeholder when the explanation must remain visible after typing; keep field-specific meaning in the owning feature. Do not add helper text to self-explanatory fields or repeat section-level instructions.
+Text, date, picker, dropdown, money and rate controls share an external label and the standard single-line box height. Multiline and compact controls retain their specific sizing. Use `isRequired` for the label mark where the field supports required input. Use `AppTextField.helperKey` for concise, localized explanations that clarify a non-obvious field or its effect. Core renders it below the input using the shared body-small style and limits it to two lines. Prefer a helper over a placeholder when the explanation must remain visible after typing; keep field-specific meaning in the owning feature. Do not add helper text to self-explanatory fields or repeat section-level instructions.
 
 ## Spacing: never glue unrelated UI together
 
