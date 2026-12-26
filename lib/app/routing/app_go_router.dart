@@ -1,3 +1,10 @@
+import 'package:accounting_software/app/features/access/presentation/routing/access_routes.dart';
+import 'package:accounting_software/app/features/pos/presentation/routing/pos_routes.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_workspace_page.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
+import 'package:accounting_software/app/core/platform/scan/scan.dart';
+import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/data/count_repository.dart';
 import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/routing/reorder_routes.dart';
 import 'package:accounting_software/app/features/inventory/reorder_levels/data/reorder_repository.dart';
@@ -136,6 +143,9 @@ class AppRouter {
       ...buildAccessGoRoutes(),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
+          if (state.uri.path == PosRoutes.home.path || state.uri.path == PosRoutes.sale.path) {
+            return FlashMessageListener(child: navigationShell);
+          }
           if (OrgAccess(accessCubit).hasStandaloneDestination(state.uri.path)) {
             return FlashMessageListener(
               child: Scaffold(body: SafeArea(child: navigationShell)),
@@ -358,6 +368,21 @@ class AppRouter {
                       -1,
                 ),
               ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              for (final route in [PosRoutes.home, PosRoutes.sale])
+                GoRoute(path: route.path, name: route.name,
+                  redirect: (_, _) => accessCubit.state.isReady &&
+                    !accessCubit.canAny(const [Permission('pos.session'), Permission('pos.manage')])
+                    ? AccessRoutes.denied.path : null,
+                  builder: (_, _) => PosWorkspacePage(
+                    createController: () => sl<PosController>(),
+                    scanService: sl<ScanService>(), printer: sl<PrintDocumentService>(),
+                    saleRoute: route == PosRoutes.sale,
+                  ),
+                ),
             ],
           ),
         ],

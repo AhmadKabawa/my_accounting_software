@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/domain/stock_adjustment.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
 import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/reorder_keys.dart';
@@ -513,6 +514,11 @@ final appDestinations = List<AppDestination>.unmodifiable([
       '/inventory/adjustments': CountScope.read,
       ReorderRoutes.list.path: ReorderScope.read,
     },
+  ),
+  AppDestination(
+    item: NavBarItem.icons(icon: AppIcons.cash, label: PosKeys.title),
+    branchIndex: 10,
+    permission: Permission('pos.session|pos.manage'),
   ),
 ]);
 

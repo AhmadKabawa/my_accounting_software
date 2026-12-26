@@ -9,6 +9,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 
 | Screen | Cards | Search | Sort | Currency | Fields | Defaults |
 |---|---|---|---|---|---|---|
+| `lib/app/features/pos/presentation/pos_workspace_page.dart` | Transaction | Server search; review | Held newest; review | Batch/native + server settlement; review | Core inputs + touch keypad; verify | Assigned default terminal/list; review |
 | `lib/app/features/access/presentation/pages/access_denied_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
 | `lib/app/features/auth/presentation/pages/change_password/force_password_change_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
 | `lib/app/features/auth/presentation/pages/forgot_password/forgot_password_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
