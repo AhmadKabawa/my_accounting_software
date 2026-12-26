@@ -20,11 +20,43 @@ import 'package:accounting_software/app/features/finance/revaluation/presentatio
 import 'package:accounting_software/app/features/finance/payroll/data/payroll_remote.dart';
 import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_page.dart';
 
+import 'package:accounting_software/app/features/finance/expenses/data/expenses_repository.dart';
+import 'package:accounting_software/app/features/finance/expenses/data/expense_receipts.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expenses_page.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_detail_page.dart';
+
+import 'package:accounting_software/app/features/finance/expenses/data/expense_review_repository.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_review_page.dart';
+
 List<RouteBase> buildFinanceGoRoutes() => [
   GoRoute(
     path: FinanceRoutes.overview.path,
     name: FinanceRoutes.overview.name,
     builder: (_, _) => const FinanceOverviewScreen(),
+  ),
+  GoRoute(
+    path: FinanceRoutes.expenses.path,
+    name: FinanceRoutes.expenses.name,
+    builder: (_, _) => ExpensesPage(
+      repository: sl<ExpensesRepository>(), access: sl<AccessCubit>(),
+    ),
+  ),
+  GoRoute(
+    path: FinanceRoutes.expenseReview.path,
+    name: FinanceRoutes.expenseReview.name,
+    builder: (_, _) => ExpenseReviewPage(
+      access: sl<AccessCubit>(), repository: sl<ExpenseReviewRepository>(),
+      expenses: sl<ExpensesRepository>(),
+    ),
+  ),
+  GoRoute(
+    path: FinanceRoutes.expenseDetail.path,
+    name: FinanceRoutes.expenseDetail.name,
+    builder: (_, state) => ExpenseDetailPage(
+      id: int.tryParse(state.pathParameters['id'] ?? ''),
+      repository: sl<ExpensesRepository>(), receipts: sl<ExpenseReceipts>(),
+      access: sl<AccessCubit>(),
+    ),
   ),
   GoRoute(
     path: FinanceRoutes.deferredExpenses.path,

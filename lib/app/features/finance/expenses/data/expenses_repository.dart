@@ -1,0 +1,135 @@
+import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/api_end_points.dart';
+import 'package:accounting_software/app/features/finance/expenses/domain/expense.dart';
+
+class ExpensesRepository {
+  const ExpensesRepository(this.api);
+  final IApiClient api;
+  static const endpoint = AppEndpoint('/rest/v1/expenses');
+  static const fields = 'id,branch_id,expense_category_id,financial_account_id,'
+      'payee_party_id,reference_number,amount,currency_id,expense_date,status,'
+      'notes,receipt_image_path,reviewed_at,review_note,reversal_of_id,fx_quote,'
+      'category:expense_categories(name),account:financial_accounts(name),'
+      'payee:parties(name),currency:currencies(id,code,decimal_places)';
+
+  static Expense decode(Map<String, dynamic> json) {
+    final currency = json['currency'] as Map<String, dynamic>;
+    final currencyId = json['currency_id'] as int;
+    return Expense(
+      id: json['id'] as int, branchId: json['branch_id'] as int,
+      categoryId: json['expense_category_id'] as int, accountId: json['financial_account_id'] as int,
+      payeeId: json['payee_party_id'] as int?,
+      money: Money.fromRaw(json['amount'], currencyId),
+      currency: ExpenseCurrency(currencyId, currency['code'] as String, currency['decimal_places'] as int),
+      date: DateTime.parse(json['expense_date'] as String).toLocal(),
+      status: json['status'] as String,
+      category: (json['category'] as Map?)?['name'] as String? ?? '',
+      account: (json['account'] as Map?)?['name'] as String? ?? '',
+      payee: (json['payee'] as Map?)?['name'] as String?,
+      reference: json['reference_number'] as String?, notes: json['notes'] as String?,
+      receipt: json['receipt_image_path'] as String?, reviewed: json['reviewed_at'] != null,
+      reversal: json['reversal_of_id'] != null, quote: json['fx_quote']?.toString(),
+      reviewedAt: DateTime.tryParse(json['reviewed_at']?.toString() ?? '')?.toLocal(), reviewNote: json['review_note'] as String?,
+    );
+  }
+
+  static Map<String, dynamic> listParameters(int branch, ExpenseQuery query) {
+    final day = query.date;
+    return {
+      'select': fields, 'branch_id': 'eq.$branch',
+      'order': 'expense_date.${query.ascending ? 'asc' : 'desc'},id.desc',
+      if (query.categoryId != null) 'expense_category_id': 'eq.${query.categoryId}',
+      if (query.accountId != null) 'financial_account_id': 'eq.${query.accountId}',
+      if (query.status != null) 'status': 'eq.${query.status}',
+      if (day != null) 'and': '(expense_date.gte.${DateTime(day.year, day.month, day.day).toUtc().toIso8601String()},'
+          'expense_date.lt.${DateTime(day.year, day.month, day.day + 1).toUtc().toIso8601String()})',
+    };
+  }
+
+  Future<Either<Failure, PaginatedResult<Expense>>> list(int branch, ExpenseQuery query) async =>
+      (await api.getPaginated(endpoint, fromJson: decode,
+        queryParameters: listParameters(branch, query),
+        parser: PaginatedParserPresets.supabase, page: query.page, limit: query.pageSize)).toEither();
+
+  Future<Either<Failure, Expense>> detail(int branch, int id) async {
+    final result = await api.get<List<Expense>>(endpoint,
+      queryParameters: {'select': fields, 'branch_id': 'eq.$branch', 'id': 'eq.$id'},
+      fromJsonList: (rows) => rows.map((row) => decode(Map<String, dynamic>.from(row as Map))).toList());
+    return result.toEither().fold(Left.new, (rows) => rows.length == 1
+        ? Right(rows.single) : const Left(NotFoundFailure()));
+  }
+
+  Future<Either<Failure, int>> saveDraft(ExpenseDraft draft, {int? id}) async {
+    final options = Options(headers: {'Prefer': 'return=representation'});
+    int readId(List<dynamic> rows) => (rows.single as Map)['id'] as int;
+    final result = id == null
+        ? await api.post<int>(endpoint, data: {...draft.fields, 'status': 'DRAFT'},
+            queryParameters: {'select': 'id'}, options: options, fromJsonList: readId)
+        : await api.patch<int>(endpoint, data: draft.fields,
+            queryParameters: {'select': 'id', 'id': 'eq.$id', 'branch_id': 'eq.${draft.branchId}', 'status': 'eq.DRAFT'},
+            options: options, fromJsonList: readId);
+    return result.toEither();
+  }
+
+  Future<Either<Failure, Unit>> _rpc(String name, Map<String, Object?> body) async =>
+      (await api.post<Map<String, dynamic>>(AppEndpoint('/rest/v1/rpc/$name'),
+        data: body, fromJson: (json) => json)).toEither().map((_) => unit);
+
+  Future<Either<Failure, Unit>> post(int id) => _rpc('post_expense', {'p_expense_id': id});
+  Future<Either<Failure, Unit>> reverse(int id, String reason) =>
+      _rpc('reverse_expense', {'p_expense_id': id, 'p_reason': reason});
+  Future<Either<Failure, Unit>> attach(int id, String path) =>
+      _rpc('attach_expense_receipt', {'p_expense_id': id, 'p_path': path});
+
+  Future<Either<Failure, ExpenseQuote>> quote(int branch, int currency, DateTime date) async =>
+      (await api.post<ExpenseQuote>(const AppEndpoint('/rest/v1/rpc/fx_quote'),
+        data: {'p_currency_id': currency, 'p_side': 'BOOK',
+          'p_branch_id': branch, 'p_at': date.toUtc().toIso8601String()},
+        fromJson: (json) => ExpenseQuote(
+          baseCurrencyId: json['base_currency_id'] as int,
+          quote: json['quote'].toString(), multiplier: json['exchange_rate'].toString(),
+        ))).toEither();
+
+  Future<Either<Failure, List<T>>> _all<T>(
+    String table, Map<String, dynamic> filter, T Function(Map<String, dynamic>) decode,
+  ) async {
+    final rows = <T>[];
+    for (var page = 1;; page++) {
+      final result = await api.getPaginated<T>(AppEndpoint('/rest/v1/$table'),
+        fromJson: decode, queryParameters: {...filter, 'order': 'id.asc'},
+        parser: PaginatedParserPresets.supabase, page: page, limit: 100);
+      switch (result) {
+        case ApiFailure<PaginatedResult<T>>():
+          return result.toEither().map((_) => rows);
+        case ApiSuccess<PaginatedResult<T>>(:final data):
+          rows.addAll(data.items);
+          if (!data.hasNextPage) return Right(List.unmodifiable(rows));
+      }
+    }
+  }
+
+  Future<Either<Failure, ExpenseLookups>> lookups(int branch, {required bool readParties}) async {
+    ExpenseOption option(Map<String, dynamic> j) => ExpenseOption(
+      j['id'] as int, j['name'] as String, currencyId: j['currency_id'] as int?,
+      active: j['is_active'] as bool,
+    );
+    final cats = await _all('expense_categories', {'select': 'id,name,is_active'}, option);
+    final accounts = await _all('financial_accounts', {
+      'select': 'id,name,is_active,currency_id', 'branch_id': 'eq.$branch',
+    }, option);
+    final parties = readParties
+        ? await _all('parties', {'select': 'id,name,is_active', 'is_active': 'eq.true'}, option)
+        : const Right<Failure, List<ExpenseOption>>([]);
+    final currencies = await _all('currencies', {'select': 'id,code,decimal_places'}, (j) =>
+        ExpenseCurrency(j['id'] as int, j['code'] as String, j['decimal_places'] as int));
+    return cats.flatMap((c) => accounts.flatMap((a) => parties.flatMap((p) =>
+        currencies.map((fx) => ExpenseLookups(c, a, p, fx)))));
+  }
+}

@@ -1,0 +1,125 @@
+import 'package:equatable/equatable.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
+
+class ExpenseOption {
+  const ExpenseOption(this.id, this.name, {this.currencyId, this.active = true});
+  final int id;
+  final String name;
+  final int? currencyId;
+  final bool active;
+}
+
+class ExpenseCurrency {
+  const ExpenseCurrency(this.id, this.code, this.scale);
+  final int id, scale;
+  final String code;
+  CurrencyDisplay get display => CurrencyDisplay(
+    currencyId: id, decimalPlaces: scale, label: code,
+  );
+}
+
+class ExpenseLookups {
+  const ExpenseLookups(this.categories, this.accounts, this.parties, this.currencies);
+  final List<ExpenseOption> categories, accounts, parties;
+  final List<ExpenseCurrency> currencies;
+  ExpenseCurrency? currency(int? id) => currencies.where((c) => c.id == id).firstOrNull;
+}
+
+class Expense {
+  const Expense({
+    required this.id, required this.branchId, required this.categoryId,
+    required this.accountId, required this.money, required this.currency,
+    required this.date, required this.status, required this.category,
+    required this.account, this.payeeId, this.payee, this.reference,
+    this.notes, this.receipt, this.reviewed = false, this.reversal = false,
+    this.quote, this.reviewedAt, this.reviewNote,
+  });
+  final int id, branchId, categoryId, accountId;
+  final int? payeeId;
+  final Money money;
+  final ExpenseCurrency currency;
+  final DateTime date;
+  final String status, category, account;
+  final String? payee, reference, notes, receipt, quote, reviewNote;
+  final DateTime? reviewedAt;
+  final bool reviewed, reversal;
+  bool get draft => status == 'DRAFT';
+  bool get posted => status == 'POSTED';
+  bool get canAttach => posted && !reviewed && !reversal;
+}
+
+class ExpenseQuote {
+  const ExpenseQuote({required this.baseCurrencyId, required this.quote, required this.multiplier});
+  final int baseCurrencyId;
+  final String quote, multiplier;
+}
+
+class ExpenseDraft {
+  const ExpenseDraft({
+    required this.branchId, required this.categoryId, required this.accountId,
+    required this.amount, required this.date, required this.rate,
+    this.payeeId, this.reference, this.notes,
+  });
+  final int branchId, categoryId, accountId;
+  final int? payeeId;
+  final Money amount;
+  final DateTime date;
+  final ExpenseQuote rate;
+  final String? reference, notes;
+
+  Map<String, Object?> get fields => {
+    'branch_id': branchId,
+    'expense_category_id': categoryId,
+    'financial_account_id': accountId,
+    'payee_party_id': payeeId,
+    'reference_number': reference,
+    'amount': amount.toPlainString(),
+    'currency_id': amount.currencyId,
+    'exchange_rate': rate.multiplier,
+    'expense_date': date.toUtc().toIso8601String(),
+    'notes': notes,
+  };
+}
+
+class ExpenseQuery extends Equatable implements PagedQuery<ExpenseQuery> {
+  const ExpenseQuery({
+    this.search = '', this.page = 1, this.pageSize = 25,
+    this.categoryId, this.accountId, this.status, this.date, this.ascending = false,
+  });
+  @override
+  final String search;
+  @override
+  final int page, pageSize;
+  final int? categoryId, accountId;
+  final String? status;
+  final DateTime? date;
+  final bool ascending;
+
+  ExpenseQuery copyWith({
+    String? search, int? page, int? pageSize, int? categoryId, int? accountId,
+    String? status, DateTime? date, bool? ascending,
+    bool clearCategory = false, bool clearAccount = false,
+    bool clearStatus = false, bool clearDate = false,
+  }) => ExpenseQuery(
+    search: search ?? this.search, page: page ?? this.page,
+    pageSize: pageSize ?? this.pageSize,
+    categoryId: clearCategory ? null : categoryId ?? this.categoryId,
+    accountId: clearAccount ? null : accountId ?? this.accountId,
+    status: clearStatus ? null : status ?? this.status,
+    date: clearDate ? null : date ?? this.date,
+    ascending: ascending ?? this.ascending,
+  );
+  @override
+  bool get hasActiveFilters => search.isNotEmpty || categoryId != null ||
+      accountId != null || status != null || date != null;
+  @override
+  ExpenseQuery withSearch(String value) => copyWith(search: value, page: 1);
+  @override
+  ExpenseQuery withPage(int value) => copyWith(page: value);
+  @override
+  ExpenseQuery cleared() => ExpenseQuery(pageSize: pageSize, ascending: ascending);
+  @override
+  List<Object?> get props => [search, page, pageSize, categoryId, accountId, status, date, ascending];
+}

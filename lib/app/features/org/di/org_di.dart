@@ -10,7 +10,10 @@ import 'package:accounting_software/app/features/org/presentation/branch_detail_
 import 'package:accounting_software/app/features/org/presentation/org_access.dart';
 import 'package:accounting_software/app/features/org/presentation/org_list_cubits.dart';
 
+import 'package:accounting_software/app/features/org/employees/data/employees_repository.dart';
+
 void initOrgDI() {
+  sl.registerLazySingleton<EmployeesRepository>(() => EmployeesRepository(sl<IApiClient>()));
   sl.registerLazySingleton(() => OrgRemote(sl<IApiClient>()));
   sl.registerLazySingleton<OrgRepository>(
     () => OrgRepositoryImpl(sl<OrgRemote>()),

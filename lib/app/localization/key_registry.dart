@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/inventory/presentation/inventory_keys.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_quantity_keys.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_price_keys.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_cost_keys.dart';
@@ -128,6 +129,9 @@ import 'package:accounting_software/app/features/finance/categories_reasons/pres
 import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_keys.dart';
 import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_keys.dart';
 import 'package:accounting_software/app/features/finance/deferred_expenses/presentation/deferred_expense_keys.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_keys.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_review_keys.dart';
+import 'package:accounting_software/app/features/org/employees/presentation/employee_keys.dart';
 import 'package:accounting_software/app/features/finance/balances/presentation/balance_keys.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_failure_keys.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
@@ -195,6 +199,10 @@ final List<AppKey> allKeys = <AppKey>[
   // [catalogD:end]
   ...FinanceKeys.values,
   ...DeferredExpenseKeys.values,
+  ...ExpenseKeys.values,
+  ...ExpenseReviewKeys.values,
+  ...EmployeeKeys.values,
+  ...InventoryKeys.values,
   ...RevaluationKeys.values,
   ...PayrollKeys.values,
   ...CurrenciesKeys.values,

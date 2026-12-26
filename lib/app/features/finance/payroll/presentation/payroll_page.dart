@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -50,6 +51,10 @@ class PayrollPage extends StatelessWidget {
       create: (_) => PayrollEditorCubit(remote, branch)..read(null),
       child: _PayrollContent(
         canSave: operating,
+        canAddEmployee: access.canOperateInSelectedBranch && access.canAll(const [
+          Permission('hr.view'), Permission('hr.manage'),
+          Permission('parties.view'), Permission('parties.manage'),
+        ]),
         canAccrue: operating && access.can(post),
         canPay: operating && access.can(pay),
       ),
@@ -60,10 +65,11 @@ class PayrollPage extends StatelessWidget {
 class _PayrollContent extends StatefulWidget {
   const _PayrollContent({
     required this.canSave,
+    required this.canAddEmployee,
     required this.canAccrue,
     required this.canPay,
   });
-  final bool canSave, canAccrue, canPay;
+  final bool canSave, canAccrue, canPay, canAddEmployee;
   @override
   State<_PayrollContent> createState() => _PayrollContentState();
 }
@@ -136,9 +142,16 @@ class _PayrollContentState extends State<_PayrollContent> {
               cubit.read(date);
             },
           ),
-          if (data.employees.isEmpty)
-            const AppText(PayrollKeys.noEmployees)
-          else
+          if (widget.canAddEmployee)
+            AppButton(PayrollKeys.addEmployee, variant: AppButtonVariant.outlined,
+              onPressed: () async {
+                await context.push(OrgRoutes.employees.path);
+                if (!cubit.isClosed) await cubit.read(data.month);
+              }),
+          if (data.employees.isEmpty) ...[
+            const AppText(PayrollKeys.noEmployees),
+            if (!widget.canAddEmployee) const AppText(PayrollKeys.employeeManagePermission),
+          ] else
             CoreEntityPickerField<int>(
               label: PayrollKeys.employee.tr(context: context),
               options: [

@@ -114,6 +114,13 @@ Map<String, String> _readCoreSources() => {
 };
 
 void main() {
+  test('payroll links employee administration through routing only', () {
+    final sources = _readFeatureSources();
+    final payroll = sources['lib/app/features/finance/payroll/presentation/payroll_page.dart']!;
+    expect(payroll, contains('OrgRoutes.employees'));
+    final violations = crossFeatureViolations(sources);
+    expect(violations.where((v) => v.contains('/employees/') || v.contains('/inventory/')), isEmpty);
+  });
   test('features import each other only through routes files', () {
     final sources = _readFeatureSources();
     expect(sources, isNotEmpty, reason: 'no feature source was found');

@@ -1,0 +1,98 @@
+import 'package:dartz/dartz.dart';
+import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/api_end_points.dart';
+import 'package:accounting_software/app/features/inventory/domain/inventory_models.dart';
+
+typedef StockRow = Map<String, dynamic>;
+class InventoryRepository {
+  const InventoryRepository(this.api);
+  final IApiClient api;
+  static const balanceColumns = 'warehouse_id,warehouse_name,variant_id,sku,variant_name,product_id,product_name,quantity_available,quantity_reserved,min_quantity';
+  static const transitColumns = 'transfer_item_id,transfer_number,from_warehouse_id,to_warehouse_id,variant_id,sku,variant_name,quantity_in_transit,shipped_at';
+  static const movementColumns = 'id,variant_id,warehouse_id,movement_type,direction,quantity,reference_type,reference_id,movement_date';
+  static String endpoint(InventoryQuery q) => q.history ? 'stock_movements' : switch(q.tab) {
+    StockTab.balances => 'v_stock_available', StockTab.low => 'v_low_stock', StockTab.transit => 'v_stock_in_transit',
+  };
+  static Map<String, dynamic> parameters(InventoryQuery q, List<int> warehouses, StockLookups lookups) {
+    final ids = warehouses.join(',');
+    final transit = !q.history && q.tab == StockTab.transit;
+    final variants = lookups.variants.where((v) => v.product == q.product).map((v) => v.id).join(',');
+    return {
+      'select': q.history ? movementColumns : transit ? transitColumns : balanceColumns,
+      if (transit) 'or': '(from_warehouse_id.in.($ids),to_warehouse_id.in.($ids))' else 'warehouse_id': 'in.($ids)',
+      if (q.variant != null) 'variant_id': 'eq.${q.variant}' else if (transit && q.product != null) 'variant_id': 'in.($variants)',
+      if (!transit && !q.history && q.product != null) 'product_id': 'eq.${q.product}',
+      'order': q.history ? 'movement_date.desc,id.desc' : transit ? 'shipped_at.desc,transfer_item_id.desc' : 'product_name.asc,variant_id.asc,warehouse_id.asc',
+    };
+  }
+  Future<Either<Failure, PaginatedResult<StockRow>>> read(InventoryQuery q, InventoryScope scope, StockLookups options) async {
+    if (!scope.canRead) return const Left(PermissionFailure());
+    final ids = scope.ids(q);
+    if (ids.isEmpty || (q.tab == StockTab.transit && q.product != null && !options.variants.any((v) => v.product == q.product))) {
+      return Right(PaginatedResult(items: const [], totalCount: 0, currentPage: q.page, totalPages: 1));
+    }
+    final page = await api.getPaginated<StockRow>(AppEndpoint('/rest/v1/${endpoint(q)}'),
+      fromJson: (j) => j, queryParameters: parameters(q, ids, options),
+      parser: PaginatedParserPresets.supabase, page: q.page, limit: q.pageSize);
+    return page.toEither();
+  }
+  Future<Either<Failure, List<StockRow>>> _all(String table, Map<String, dynamic> params) async {
+    final rows = <StockRow>[];
+    for (var index = 1;; index++) {
+      final result = await api.getPaginated<StockRow>(AppEndpoint('/rest/v1/$table'), fromJson: (j) => j,
+        queryParameters: params, parser: PaginatedParserPresets.supabase, page: index, limit: 100);
+      switch (result) {
+        case ApiFailure<PaginatedResult<StockRow>>() : return result.toEither().map((_) => rows);
+        case ApiSuccess<PaginatedResult<StockRow>>(:final data):
+          rows.addAll(data.items);
+          if (!data.hasNextPage) return Right(rows);
+      }
+    }
+  }
+  Future<Either<Failure, StockLookups>> lookups(InventoryScope scope) async {
+    if (!scope.canRead) return const Left(PermissionFailure());
+    final products = await _all('products', {'select': 'id,name', 'order': 'id.asc'});
+    return products.fold<Future<Either<Failure, StockLookups>>>((e) async => Left(e), (p) async {
+      final variants = await _all('product_variants', {'select': 'id,product_id,variant_name,sku,product_color_id,size_id', 'order': 'id.asc'});
+      return variants.fold<Future<Either<Failure, StockLookups>>>((e) async => Left(e), (v) async {
+        final colors = await _all('product_colors', {'select': 'id,name', 'order': 'id.asc'});
+        final sizes = await _all('sizes', {'select': 'id,name', 'order': 'id.asc'});
+        return colors.fold<Either<Failure, StockLookups>>((e) => Left(e), (c) => sizes.map((s) {
+          final colorNames = {for (final row in c) row['id']: row['name'] as String};
+          final sizeNames = {for (final row in s) row['id']: row['name'] as String};
+          return StockLookups(p.map((j) => StockProduct(j['id'] as int, j['name'] as String)).toList(),
+            v.map((j) => StockVariant(j['id'] as int, j['product_id'] as int,
+              j['variant_name'] as String? ?? '', j['sku'] as String,
+              color: colorNames[j['product_color_id']], size: sizeNames[j['size_id']])).toList());
+        }));
+      });
+    });
+  }
+  Future<Either<Failure, Map<int, String>>> costs(InventoryScope scope, List<StockRow> rows, bool Function() current) async {
+    if (!scope.canSeeCosts || !current() || rows.isEmpty) return const Right({});
+    final ids = rows.map((r) => r['id']).join(',');
+    final costs = await _all('v_stock_movements_costs', {'select': 'id,unit_cost,currency_id',
+      'id': 'in.($ids)', 'warehouse_id': 'in.(${scope.warehouses.map((w) => w.id).join(',')})', 'order': 'id.asc'});
+    if (!current()) return const Left(PermissionFailure());
+    if (costs.isLeft()) return costs.map((_) => <int, String>{});
+    final currencies = await _all('currencies', {'select': 'id,code', 'order': 'id.asc'});
+    return currencies.map((all) {
+      final codes = {for (final c in all) c['id']: c['code']};
+      return {for (final c in costs.getOrElse(() => []))
+        if (c['unit_cost'] != null && codes[c['currency_id']] != null)
+          c['id'] as int: '${c['unit_cost']} ${codes[c['currency_id']]}' };
+    });
+  }
+  Future<Either<Failure, String>> summary(int variant, InventoryScope scope) async {
+    if (!scope.canRead) return const Left(PermissionFailure());
+    if (scope.warehouses.isEmpty) return const Right('0');
+    final rows = await _all('v_stock_available', {'select': 'warehouse_id,quantity_available', 'variant_id': 'eq.$variant',
+      'warehouse_id': 'in.(${scope.warehouses.map((w) => w.id).join(',')})', 'order': 'warehouse_id.asc'});
+    return rows.map((r) => r.fold(Decimal.zero, (sum, j) => sum + Decimal.parse(j['quantity_available'].toString())).toString());
+  }
+}
