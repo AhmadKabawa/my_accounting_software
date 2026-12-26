@@ -150,7 +150,7 @@ begin
     select 1 from public.stock_adjustments a
     where a.id=p_adjustment_id and erp.can_access_warehouse(a.warehouse_id,false)
   ) then
-    perform erp.raise_err('ERP01','PERMISSION_DENIED','لا يوجد وصول إلى مستند الجرد');
+    perform erp.raise_err('ERP16','PERMISSION_DENIED','لا يوجد وصول إلى مستند الجرد');
   end if;
   return query select m.id,m.variant_id,m.quantity::text,m.direction::text,m.movement_date
     from public.stock_movements m
@@ -255,4 +255,3 @@ end $function$;
 revoke execute on function public.post_stock_adjustment(bigint) from public, anon;
 grant execute on function public.post_stock_adjustment(bigint) to authenticated;
 commit;
-

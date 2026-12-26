@@ -71,4 +71,3 @@ begin
   return jsonb_build_object('adjustment_id', a.id, 'movements', v_moves, 'gain_base', v_gain, 'loss_base', v_loss, 'journal_id', v_jid);
 end $function$;
 commit;
-
