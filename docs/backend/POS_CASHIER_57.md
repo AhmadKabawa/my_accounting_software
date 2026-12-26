@@ -1,0 +1,41 @@
+# POS contract — migration 57 (pending, not deployed)
+2026-12-26 · base 6661866e5. No schema writes performed on the connected Supabase project.
+
+## Evidence and contracts
+Read-only catalog inspection of the live target verified the columns, constraints, RLS policy predicates, trigger functions, and full `erp.post_payment_core` body. The migration is deliberately pending in `pending_migrations/57_pos_cashier.sql`; neither it nor its tests have been executed.
+
+| RPC | Parameters and behavior |
+|---|---|
+| pos_opening_currencies | p_terminal bigint; assigned active terminal's eligible cash account/currency pairs, base first |
+| pos_open_shift | p_uuid uuid, p_terminal bigint, p_opening array of currency_id, amount (decimal string); one open shift; retry identical UUID returns same session |
+| pos_save_draft | p_session bigint, p_uuid uuid, p_header {price_list_id,currency_id,customer_id?,discount,due_date?,expected_updated_at?}, p_items array {variant_id,warehouse_id?,quantity,discount,tax_rate_id?,unit_price?}; atomic full replacement preserving unchanged server prices; header and items returned without cost |
+| pos_read_draft / pos_discard_draft | p_session, p_uuid; same user's open shift only; discard only DRAFT |
+| pos_refresh_draft_prices | p_session,p_uuid; wraps deployed refresh_draft_line_prices; returns refresh summary and recalculated draft |
+| pos_payment_accounts | p_session; account_id,currency_id,account_name,account_type limited to terminal cashbox and default bank account |
+| pos_payment_preview | p_session,p_currency,p_tenders,p_change; server-calculated settlement plan incl. quote times and amount paid in invoice currency |
+| pos_checkout | p_session,p_uuid,p_header,p_items,p_tenders,p_change,p_expected_total,p_accept_credit; atomic draft + posting + receipt + allocations; identical UUID/JSON retry returns committed snapshot |
+| pos_checkout_status | p_uuid; same owner + operate branch, POSTED snapshot or NOT_FOUND; lookup before any uncertain retry |
+| pos_cash_currencies | p_session; account/currency only; no expected value |
+| pos_shift_summary | p_session; invoice_count, held_count, grouped sales and net tender method/currency arrays |
+| pos_expected_cash | p_session,p_counts array of currency_id,counted_amount; every required count required; returns expected/count/difference per currency |
+| pos_close_shift | p_session,p_counts with currency_id,counted_amount,expected_amount,reason; compare reviewed expected vs freshly locked calculation, post each, close in one transaction |
+| pos_reverse_reconciliation | p_id,p_reason; existing reverse_cash_reconciliation permission checks and accounting behavior; requires reason |
+
+All new exposed RPCs explicitly grant EXECUTE only to authenticated; private helpers and private checkout-request table unavailable to app roles. Search path empty. All amounts in RPC snapshots are strings to retain numeric precision. Caller derives list from get_allowed_price_lists and uses server-returned totals; no client-supplied cost, tax amount, posting status, account currency, branch, dates of posting, or journal data. Tax rate ID must be an active actual rate if provided; no product-to-tax-rate relation exists in inspected catalog.
+
+## Payment and cash semantics
+- Deployed payment type CUSTOMER_RECEIPT, context SALE_RECEIPT, input line PAYMENT / IN, change CHANGE_GIVEN / OUT with parent cash line, allocation DEBT tied to incoming line, exactly one sale. Payment core validates accounting rates, cross-currency settlement and source/settled amounts. No cash tender or outstanding balance on anonymous unpaid sale.
+- Operational RECEIPT conversion is used for invoice settlement; accounting cash movement uses approved book multiplier. Cross-currency change reduces original cash parent's source allocation by book-equivalent rounded to stored precision. If incompatible rounding/FX or remaining debt occurs, the transaction refuses rather than guessing; verify with real approved BUY/SELL/BOOK quotes. No card change.
+- Only account types CASH and BANK exist. Cash belongs to terminal's active cashbox/currency; bank must be terminal's configured default active bank account. Card, bank transfer and wallet are methods against that configured bank account; there is no separate wallet/device mapping.
+- Expected cash uses opening cash plus signed session/account financial transactions, including expenses and prior posted/reversed differences, excluding the current recon's own generated movement when verifying post. Multiple cashboxes or missing currency accounts block close instead of hiding money.
+- The previous unique recon index excluded only CANCELLED, making a reversal/new count impossible. Replacement permits one active original (DRAFT/POSTED), retains reversed audit rows, and allows one reversal per original (existing separate unique index).
+- POS status posting now requires checkout and direct authenticated POS draft DML is blocked; use POS save/discard/refresh RPCs. Existing non-POS document operations and posting core remain unchanged. Opening cash and shift identity are immutable; POS close must use atomic close.
+- Owner must review compatibility with external integrations that used direct POS DML or old post_sale/refresh_draft_line_prices for POS. Migration 57 is intentionally a coordinated API change for POS (not inventory).
+- Drafts are same-shift only. Warning before close with held invoices is required; owner must establish operational procedure to discard or resume prior to close. No automatic transfer of a draft to another cashier.
+
+## Apply (owner only)
+1. Merge no UI until the backend contract is approved and verified. Confirm migration 56 and 57 ordering, snapshot schema/permissions/index definitions, open periods, accounts, approved FX and a recoverable backup. No live database change during development.
+2. On isolated disposable test DB matching current production schema, apply 57 in its transaction. Run self-contained rollback-only `57_pos_cashier_tests.sql` after supplying the explicit fixture settings. No test fixture is auto-selected from production.
+3. Exercise real authenticated REST/JWT roles: assigned cashiers, another cashier, manager on correct/wrong branch, no permission, anon. Confirm unauthorized function/table calls, old direct DML failures, error codes, concurrent checkout on last stock, same UUID timeout, different UUID, concurrent posting and closing, cash discrepancy tamper, reversal before and after close.
+4. Reconcile journals (debits=credits), sale/payment allocation sums, stock and party ledger before/after, per-currency actual cash including opening and expenses, both FX directions and rounding. Test cross-currency change in an independent fixture with non-identical operational/book quotes.
+5. Owner approves controlled deployment; run advisors, enable feature only after confirmed RPCs, smoke-test cashier flow. Rollback `57_pos_cashier_rollback.sql` restores old functions/guards/index and retains committed request records. If reconciliation reversals/new counts have created history incompatible with the old index, rollback refuses; use a forward fix rather than delete accounting history.
