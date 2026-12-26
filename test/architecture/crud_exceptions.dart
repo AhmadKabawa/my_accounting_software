@@ -29,6 +29,12 @@ const _debt = CrudExceptionType.temporaryDebt;
 
 const listExceptions = <CrudException>[
   CrudException(
+    'lib/app/features/pos/presentation/pos_workspace_page.dart',
+    CrudExceptionType.compositeDocument,
+    'POS shift, basket, payment, receipt and reconciliation are one transactional workspace.',
+    addedOn: '2026-12-26',
+  ),
+  CrudException(
     'lib/app/features/inventory/adjustments/presentation/count_document_page.dart',
     CrudExceptionType.compositeDocument,
     'B7 routes own a single count snapshot and choose editor or detail; index uses CrudListScreen.',

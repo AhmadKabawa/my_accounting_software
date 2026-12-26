@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
 import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustment_keys.dart';
 import 'package:accounting_software/app/features/finance/statements/presentation/statement_keys.dart';
@@ -279,6 +280,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...AppStepperKeys.values,
   ...AppTabsKeys.values,
   // [cat02:end]
+  ...PosKeys.values,
   ...HomeKeys.values,
   ...OnboardingKeys.values,
 ];

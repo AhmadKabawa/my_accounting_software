@@ -4,6 +4,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 
 | File | Type | Purpose / scope |
 |---|---|---|
+| lib/app/features/pos/presentation/pos_workspace_page.dart | document | POS-01–05, 07, 09: single cashier transaction lifecycle; [brief](../briefs/pos-cashier.md) |
 | lib/app/features/access/presentation/pages/access_denied_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/auth/presentation/pages/change_password/force_password_change_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/auth/presentation/pages/forgot_password/forgot_password_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |

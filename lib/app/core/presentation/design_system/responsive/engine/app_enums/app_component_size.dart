@@ -45,6 +45,9 @@ class AppComponentSize extends ResponsiveToken {
   /// Mobile: 56px | Tablet: 60px | Desktop: 64px
   static const xLarge = AppComponentSize(56, 60, 64);
 
+  /// Cashier settlement touch target; never below 64 dp.
+  static const posPay = AppComponentSize(64, 64, 64);
+
   /// Collapsed desktop navigation sidebar.
   /// Mobile: 72px | Tablet: 80px | Desktop: 88px
   static const sidebarCollapsed = AppComponentSize(72, 80, 88);
