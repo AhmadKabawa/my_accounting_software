@@ -153,6 +153,8 @@ void main() {
       '/finance/expenses',
       '/finance/expenses/review',
       '/finance/payroll',
+      '/finance/deferred-expenses',
+      '/finance/fx-revaluation',
       '/finance/categories-reasons',
       '/finance/balances',
     ]);

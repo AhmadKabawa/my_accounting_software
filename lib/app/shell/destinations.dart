@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_keys.dart';
+import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_page.dart';
+import 'package:accounting_software/app/features/finance/deferred_expenses/presentation/deferred_expense_keys.dart';
+import 'package:accounting_software/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart';
 import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_keys.dart';
 import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_page.dart';
 import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
@@ -348,6 +352,18 @@ final appDestinations = List<AppDestination>.unmodifiable([
         ),
         NavBarChild(
           group: FinanceKeys.groupAccounting,
+          label: DeferredExpenseKeys.title,
+          icon: AppIcons.payment,
+          path: FinanceRoutes.deferredExpenses.path,
+        ),
+        NavBarChild(
+          group: FinanceKeys.groupAccounting,
+          label: RevaluationKeys.title,
+          icon: AppIcons.attributes,
+          path: FinanceRoutes.revaluation.path,
+        ),
+        NavBarChild(
+          group: FinanceKeys.groupAccounting,
           label: FinanceMasterKeys.title,
           icon: AppIcons.attributes,
           path: '/finance/categories-reasons',
@@ -368,6 +384,8 @@ final appDestinations = List<AppDestination>.unmodifiable([
       '/finance/balances': BalanceScope.readPermission,
       '/finance/expenses': ExpenseAccess.read,
       '/finance/expenses/review': ExpenseReviewAccess.read,
+      FinanceRoutes.deferredExpenses.path: DeferredExpensePage.read,
+      FinanceRoutes.revaluation.path: RevaluationPage.read,
       FinanceRoutes.payroll.path: PayrollPage.read,
     },
   ),
