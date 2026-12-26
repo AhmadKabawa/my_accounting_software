@@ -79,7 +79,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/org/presentation/pages/branch_warehouses_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/org/presentation/pages/central_warehouses_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/parties/presentation/pages/party_detail_page.dart` | N/A | N/A | N/A | Batch credit and authorized ledger fields | Detail header and field grid | Launch uses operating branch and actual party role |
-| `lib/app/features/parties/presentation/pages/party_list_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | Gap | Core inputs; review | Review |
+| `lib/app/features/parties/presentation/pages/party_list_page.dart` | Scoped counts | Role search | Name and role code | Batch credit limit; net balance unavailable per contract | Core fields | Launch uses operating branch and actual party role |
 | `lib/app/features/pricing/price_alerts/presentation/price_alerts_screen.dart` | Gap | Review custom | Review custom | N/A | Core inputs; review | N/A |
 | `lib/app/features/pricing/price_lists/presentation/price_lists_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/pricing/price_rules/presentation/price_rules_screen.dart` | Gap | Engine | Gap | N/A | Core inputs; review | Review |
