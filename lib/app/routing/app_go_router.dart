@@ -1,4 +1,8 @@
 import 'package:accounting_software/app/features/inventory/adjustments/data/count_repository.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/reorder_routes.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/data/reorder_repository.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/reorder_page.dart';
+import 'package:accounting_software/app/core/contracts/purchasing/purchase_proposal.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_list_page.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_document_page.dart';
 import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
@@ -300,6 +304,22 @@ class AppRouter {
                 name: InventoryRoutes.adjustments.name,
                 builder: (_, _) => CountListPage(repository: sl<CountRepository>(),
                   access: accessCubit, messages: sl<FlashMessages>()),
+              ),
+              GoRoute(
+                path: ReorderRoutes.list.path,
+                name: ReorderRoutes.list.name,
+                onExit: (context, state) async {
+                  final scope = UnsavedChangesGuardScope.maybeOf(context);
+                  if (scope == null) return true;
+                  final allowed = await scope.guard.confirmBranch(scope.activeBranchIndex);
+                  if (!allowed || !context.mounted) return false;
+                  scope.guard.discardBranch(scope.activeBranchIndex);
+                  return true;
+                },
+                builder: (_, state) => ReorderPage(repository: sl<ReorderRepository>(),
+                  access: accessCubit, messages: sl<FlashMessages>(),
+                  launcher: sl<PurchaseProposalLauncher>(),
+                  contextWarehouse: int.tryParse(state.uri.queryParameters['warehouse'] ?? '')),
               ),
               GoRoute(
                 path: InventoryRoutes.newAdjustment.path,

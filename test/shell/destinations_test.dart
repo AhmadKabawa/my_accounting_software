@@ -142,6 +142,7 @@ void main() {
     expect(children['nav.inventory'], [
       '/inventory/balances',
       '/inventory/adjustments',
+      '/inventory/reorder-levels',
     ]);
     expect(children['nav.parties'], [
       '/parties/customers',

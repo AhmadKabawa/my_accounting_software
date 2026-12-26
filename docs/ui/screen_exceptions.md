@@ -38,3 +38,5 @@ The records below freeze existing violations from the integration baseline. Coun
 | `lib/app/features/print_templates/presentation/print_templates_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |
 
 - 2026-12-26 — B7 count document route and editor: owner brief requires a composite count snapshot with pinned scanner, summary and grouped variant lines, not an independently paged index. [Brief](../briefs/inventory-adjustments-b7.md). Index uses CrudListScreen; no flat-list exception. Review after B7 owner verification.
+
+- 2026-12-26 — B9 bulk fill/copy use Core transaction dialogs because they stage multiple variants without persistence; list uses CrudListScreen and the existing pinned table. [Brief](../briefs/inventory-reorder-levels-b9.md).

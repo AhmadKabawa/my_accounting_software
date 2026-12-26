@@ -1,5 +1,7 @@
 import 'package:accounting_software/app/features/inventory/adjustments/domain/stock_adjustment.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/reorder_keys.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/domain/reorder_level.dart';
 import 'package:accounting_software/app/features/finance/balance_adjustments/domain/adjustment_access.dart';
 import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustment_keys.dart';
 import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_keys.dart';
@@ -491,11 +493,14 @@ final appDestinations = List<AppDestination>.unmodifiable([
         ),
         NavBarChild(group: NavKeys.inventory,label: CountKeys.title,icon: AppIcons.checklist,
           path: '/inventory/adjustments'),
+        NavBarChild(group: NavKeys.inventory,label: ReorderKeys.title,icon: AppIcons.products,
+          path: '/inventory/reorder-levels'),
       ],
     ),
     branchIndex: 9,
     permission: CountScope.read,
     childPermissions: {'/inventory/balances': InventoryScope.read,
+      '/inventory/reorder-levels': ReorderScope.read,
       '/inventory/adjustments': CountScope.read},
   ),
 ]);

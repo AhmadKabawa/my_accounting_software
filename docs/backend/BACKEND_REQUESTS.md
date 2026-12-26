@@ -793,3 +793,4 @@ B-78 يعيد السعر الحالي المحلول بعملة القائمة،
 **FX Phase 0:** [Implementation notes, migration scope, and verification status](FX_PHASE_0_INTEGRITY.md).
 **B7 — Atomic count and posting guard (pending / not deployed):** [Contract, scoped reads, verification and rollback](B7_STOCK_ADJUSTMENT_CONTRACT.md).
 **B7 — Separate cost projection access request:** [Restrict direct unit_cost access](B7_STOCK_ADJUSTMENT_CONTRACT.md#b7--cost-projection-access-separate-backend-request).
+- B9 / CAT-09: [pending migration 56 contract, tests and rollback](pending_migrations/56_reorder_levels.md); do not apply without owner approval.

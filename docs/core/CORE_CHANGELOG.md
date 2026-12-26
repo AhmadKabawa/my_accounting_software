@@ -140,3 +140,5 @@ The documentation policy update itself changed no Core code. The following entri
 - AppPageHeader stacks content-width actions when the available width is mobile to preserve the title and count.
 
 - B7 — Added `AppIcons.remove` for decrementing count fields through the shared `AppIconButton` contract. No existing icon or sizing changes.
+
+- B9 — CrudDataSection/AppDataView expose the existing `pinFirstColumn` opt-in (default unchanged); neutral PurchaseProposal contract carries only identities, warehouse and quantities to composition-root purchasing launcher. [Brief](../briefs/inventory-reorder-levels-b9.md).

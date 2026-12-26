@@ -97,6 +97,12 @@ const embeddedListContexts = <String, String>{
 
 const editorExceptions = <CrudException>[
   CrudException(
+    'lib/app/features/inventory/reorder_levels/presentation/reorder_dialogs.dart',
+    CrudExceptionType.compositeDocument,
+    'B9 bulk fill and source-copy preview stage many cells; no entity writes inside the dialogs.',
+    addedOn: '2026-12-26',
+  ),
+  CrudException(
     'lib/app/features/catalog/products/details/barcodes/presentation/sections/barcode_factory_dialog.dart',
     CrudExceptionType.compositeDocument,
     'Existing product-dependent editor/preview with local lifecycle; retain detail context, review shared editor fit.',
