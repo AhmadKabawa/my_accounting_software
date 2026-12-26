@@ -20,7 +20,8 @@ export 'package:accounting_software/app/core/presentation/widgets/app_entity_pic
 
 /// Core façade for features that consume the shared entity picker without
 /// depending on the catalog feature's template boundary.
-class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware {
+class CoreEntityPickerField<T> extends StatelessWidget
+    implements FormWidthAware {
   const CoreEntityPickerField({
     super.key,
     required this.options,
@@ -40,6 +41,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
     this.maxSelected,
     this.filters,
     this.sorts,
+    this.initialLocalSortId,
     this.quickAdd,
     this.canQuickAdd = true,
     this.isLoading = false,
@@ -95,6 +97,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
     maxSelected: maxSelected,
     filters: source.canRead ? source.resolvedFilters : null,
     sorts: source.canRead ? source.sorts : null,
+    initialLocalSortId: source.canRead ? source.initialLocalSortId : null,
     quickAdd: source.canRead ? source.quickAdd : null,
     canQuickAdd: source.canRead && source.canQuickAdd,
     isLoading: source.canRead && source.isLoading,
@@ -127,6 +130,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
   final bool showSelectAll;
   final List<AppEntityFilter<T>>? filters;
   final List<AppEntitySort<T>>? sorts;
+  final String? initialLocalSortId;
   final AppEntityQuickAdd<T>? quickAdd;
   final bool canQuickAdd;
   final bool isLoading;
@@ -149,6 +153,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
     options: options,
     filters: filters,
     sorts: sorts,
+    initialLocalSortId: initialLocalSortId,
     quickAdd: quickAdd,
     canQuickAdd: canQuickAdd,
     isLoading: isLoading,
@@ -183,6 +188,7 @@ class CoreEntityPickerField<T> extends StatelessWidget implements FormWidthAware
       showSelectAll: showSelectAll,
       filters: source.resolvedFilters,
       sorts: source.sorts,
+      initialLocalSortId: source.initialLocalSortId,
       quickAdd: source.quickAdd,
       canQuickAdd: source.canQuickAdd,
       isLoading: source.isLoading,

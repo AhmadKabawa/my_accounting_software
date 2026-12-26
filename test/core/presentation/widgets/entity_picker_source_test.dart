@@ -12,46 +12,105 @@ const _option = AppEntityOption<int>(value: 1, label: 'Alpha');
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  test('named registration resolves the latest source, not a cached copy', () async {
-    final locator = GetIt.asNewInstance();
-    addTearDown(locator.reset);
-    var loading = true;
-    registerEntityPickerSource<int>(
-      locator,
-      'currency',
-      () => EntityPickerSource<int>(options: const [_option], isLoading: loading),
-    );
-    expect(resolveEntityPickerSource<int>(locator, 'currency').isLoading, isTrue);
-    loading = false;
-    expect(resolveEntityPickerSource<int>(locator, 'currency').isLoading, isFalse);
-  });
+  test(
+    'named registration resolves the latest source, not a cached copy',
+    () async {
+      final locator = GetIt.asNewInstance();
+      addTearDown(locator.reset);
+      var loading = true;
+      registerEntityPickerSource<int>(
+        locator,
+        'currency',
+        () => EntityPickerSource<int>(
+          options: const [_option],
+          isLoading: loading,
+        ),
+      );
+      expect(
+        resolveEntityPickerSource<int>(locator, 'currency').isLoading,
+        isTrue,
+      );
+      loading = false;
+      expect(
+        resolveEntityPickerSource<int>(locator, 'currency').isLoading,
+        isFalse,
+      );
+    },
+  );
 
-  testWidgets('legacy callers share source forwarding without changing options', (
-    tester,
-  ) async {
-    final query = <String>[];
-    await tester.pumpWidget(
-      buildTestApp(
-        home: Scaffold(
-          body: CoreEntityPickerField<int>(
-            options: const [_option],
-            selected: const [1],
-            enabled: false,
-            onSearchChanged: query.add,
-            onChanged: (_) {},
+  testWidgets(
+    'legacy callers share source forwarding without changing options',
+    (tester) async {
+      final query = <String>[];
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: CoreEntityPickerField<int>(
+              options: const [_option],
+              selected: const [1],
+              enabled: false,
+              onSearchChanged: query.add,
+              onChanged: (_) {},
+            ),
           ),
         ),
-      ),
-    );
-    final picker = tester.widget<AppEntityPicker<int>>(
-      find.byType(AppEntityPicker<int>),
-    );
-    expect(picker.options, const [_option]);
-    expect(picker.selected, const [1]);
-    expect(picker.enabled, isFalse);
-    picker.onSearchChanged!('alpha');
-    expect(query, ['alpha']);
-  });
+      );
+      final picker = tester.widget<AppEntityPicker<int>>(
+        find.byType(AppEntityPicker<int>),
+      );
+      expect(picker.options, const [_option]);
+      expect(picker.selected, const [1]);
+      expect(picker.enabled, isFalse);
+      picker.onSearchChanged!('alpha');
+      expect(query, ['alpha']);
+    },
+  );
+
+  testWidgets(
+    'a bounded source shows secondary text and opens in its selected sort',
+    (tester) async {
+      setScreenSize(tester, const Size(900, 900));
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: CoreEntityPickerField<int>.fromSource(
+              label: 'Account',
+              source: EntityPickerSource<int>(
+                options: const [
+                  AppEntityOption(value: 2, label: 'Zebra', subtitle: 'USD'),
+                  AppEntityOption(value: 1, label: 'Alpha', subtitle: 'EUR'),
+                ],
+                sorts: [
+                  AppEntitySort(
+                    id: 'name',
+                    label: 'Name',
+                    compare: (a, b) => a.label.compareTo(b.label),
+                  ),
+                ],
+                initialLocalSortId: 'name',
+              ),
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(AppEntityPicker<int>),
+              matching: find.byType(InkWell),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('USD'), findsOneWidget);
+      expect(find.text('EUR'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Alpha')).dy,
+        lessThan(tester.getTopLeft(find.text('Zebra')).dy),
+      );
+    },
+  );
 
   test('branch, status and currency filters use normal query identifiers', () {
     const branch = AppEntityFilter<int>(
@@ -76,10 +135,11 @@ void main() {
       currencyFilter: currency,
       filters: [branch],
     );
-    expect(
-      source.resolvedFilters!.map((filter) => filter.id),
-      ['branch', 'status', 'currency'],
-    );
+    expect(source.resolvedFilters!.map((filter) => filter.id), [
+      'branch',
+      'status',
+      'currency',
+    ]);
   });
 
   for (final width in [360.0, 800.0, 1200.0]) {
@@ -110,10 +170,9 @@ void main() {
           await tester.pump();
         }
 
-        AppEntityPicker<int> picker() =>
-            tester.widget<AppEntityPicker<int>>(
-              find.byType(AppEntityPicker<int>),
-            );
+        AppEntityPicker<int> picker() => tester.widget<AppEntityPicker<int>>(
+          find.byType(AppEntityPicker<int>),
+        );
 
         await render(
           EntityPickerSource<int>(
@@ -155,10 +214,7 @@ void main() {
         expect(paged, isTrue);
 
         await render(
-          const EntityPickerSource<int>(
-            options: [_option],
-            canRead: false,
-          ),
+          const EntityPickerSource<int>(options: [_option], canRead: false),
         );
         expect(picker().enabled, isFalse);
         expect(picker().options, isEmpty);

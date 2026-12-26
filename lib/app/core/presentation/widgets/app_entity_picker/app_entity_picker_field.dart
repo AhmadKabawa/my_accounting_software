@@ -20,6 +20,7 @@ class AppEntityPicker<T> extends StatefulWidget {
     this.showSelectAll = false,
     this.filters,
     this.sorts,
+    this.initialLocalSortId,
     this.quickAdd,
     this.canQuickAdd = true,
     this.isLoading = false,
@@ -68,6 +69,9 @@ class AppEntityPicker<T> extends StatefulWidget {
   final bool showSelectAll;
   final List<AppEntityFilter<T>>? filters;
   final List<AppEntitySort<T>>? sorts;
+
+  /// An initial order for bounded options. Remote sources own initial ordering.
+  final String? initialLocalSortId;
   final AppEntityQuickAdd<T>? quickAdd;
 
   /// يُخفي الإضافة إذا لم يملك المستخدم الصلاحية.
@@ -158,6 +162,13 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     GestureBinding.instance.pointerRouter.addGlobalRoute(
       _handleGlobalPointerEvent,
     );
+    final initialSort = widget.initialLocalSortId;
+    if (initialSort != null &&
+        widget.onSearchChanged == null &&
+        widget.onQueryChanged == null &&
+        (widget.sorts?.any((sort) => sort.id == initialSort) ?? false)) {
+      _sortId = initialSort;
+    }
     _pickerWidget = ValueNotifier<AppEntityPicker<T>>(widget);
     _scheduleDefaultIfEmpty();
   }
