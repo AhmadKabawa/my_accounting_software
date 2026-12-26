@@ -1,9 +1,7 @@
 # DATA_MODEL.md — نموذج بيانات النظام المحاسبي/ERP
-
 > **مُستخرَج مباشرةً من قاعدة البيانات** (مشروع Supabase `test vaude store with claude`، المعرّف `mgtkjmkaydqrugvhplci`) بتاريخ **2026-12-02**، بعد تطبيق الدفعات `s1`–`s6` و`cat07_01`–`cat07_04c` وDEV-03 ودفعة CAT-02/Backend بتاريخ 2026-12-02. راجع «سجل التطويرات» و§16–§19 لحالة التحقق وحدودها. طُبّقت على القاعدة الحية migrations: `cat07_01_storage_masterdata_image_folders`, `cat07_02_created_at_brands_colors`, `cat07_03_stats_rpcs_and_color_usage_view`, `cat07_04a_categories_cycle_guard`, `cat07_04b_discount_target_delete_guards`, `cat07_04c_slug_format_and_default_size_group_index`, `dev03_01_cat02_save_product_definition`, `dev03_02_cat02_seed_t43`, `cat02_barcode_source_factory_internal`, `backend_requests_b35_b39_b51_b54_decisions`, `cat02_barcode_type_more_symbologies`, `b49_create_product_draft`, `b60_guard_new_inactive_color_component_links`, `b57_atomic_product_definition_full_save`, `b57_preserve_variant_option_identity_and_default`, `b57_report_applied_sections_and_safe_storage_cleanup`, `b57_include_all_sections_in_applied_response`, `b57_generate_internal_barcode_inside_atomic_save`, `b57_return_generated_internal_barcode_values`. لا شيء هنا مكتوب من الذاكرة: الأعمدة والعلاقات والقيود والسياسات والدوال والـ Views مقروءة من `pg_catalog`.
 > **تحديث جزئي 2026-12-20:** أضيفت مطابقة B2/B-71 من سجل migrations وتعريفات الدوال/المشغلات الحية؛ بقية اللقطة ليست تصديراً كاملاً جديداً. راجع §24–§25 وسجلي [2026-12-19](applied_migrations/2026-12-19/README.md) و[2026-12-20](applied_migrations/2026-12-20/README.md). SQL مُحاكى/rollback فقط؛ REST/JWT غير متحقق.
 > التنسيق مضغوط عمداً (سطر لكل جدول). اقرأ **§1 الاصطلاحات** أولاً.
-
 ## الفهرس
 0. سجل التطويرات
 1. الاصطلاحات ورموز الاختصار
@@ -27,11 +25,9 @@
 19. B-57 الحفظ الكامل وB-60 حماية الألوان — 2026-12-02
 24. دفعة A-76/B-75/B-73/B-71 — 2026-12-19 (تحديث جزئي)
 25. متابعة B2/B-71 — 2026-12-20 (تحديث جزئي)
-
+26. FX-71 — اختيار سعر العملية وسجل السعر اليدوي — 2026-12-26
 ---
-
 ## سجل التطويرات
-
 | المعرّف | التاريخ | المضمون في سطر | migrations | الكائنات المتأثرة (أسماء فقط) | الحالة | التفصيل |
 |---|---|---|---|---|---|---|
 | DEV-01 | — | دفعة s1–s6 | `s1`–`s6` | دوال العكس، `v_open_documents`، `apply_advance`، `list_party_advances`، `attach_expense_receipt` | مطبَّق؛ راجع §14 | §14 |
@@ -42,23 +38,17 @@
 | DEV-06 | 2026-12-12 | العملات والتسعير: country_id/created_at وأسعار الصرف والقوائم وتبويب التسعير والقواعد | migrations 08–12 | `currencies.country_id`, `currencies.created_at`, `finance_currency_update_guard`, `v_latest_approved_exchange_rates`, pricing RPCs | مطبّق على مشروع الاختبار فقط؛ REST/JWT والتطبيق غير متحققين | §21 |
 | INTAKE-2026-12-19 | 2026-12-19 | A-76 نطاق الأرصدة، B-75 حفظ الطرف، B-73 عقد الخصومات، B-71 حراسة الحالة | `a76_01_branch_scoped_party_ledger`, `b75_01_save_party_role`, `b73_01_document_purchase_invoice_totals_contract`, `b71_01_block_direct_status_transitions` | `party_ledger_entries.p_read`, `v_party_balances_by_branch`, `save_party_role`, `ERP33`, تعليقات purchase totals، `trg_b71_status_context` | مطبَّق + مختبَر SQL مُحاكى — غير متحقَّق REST/JWT | §24 |
 | INTAKE-B2-2026-12-20 | 2026-12-20 | حفظ فاتورة الشراء ذرياً، تكلفة افتتاح موجبة، حارس مستودع البند، تقوية حماية البنود المرحلة | `b2_purchase_invoice_atomic_save_and_guards`, `b2_fix_save_draft_keep_new_items`, `b71_harden_protect_posted_children_invoker` | `save_purchase_invoice_draft`, `post_opening_stock`, `guard_purchase_item_warehouse`, `protect_posted_children` | مطبّق على مشروع الاختبار؛ SQL rollback/فحص كتالوج؛ REST/JWT غير متحقق | §25 |
-
 ---
-
 ## 1) الاصطلاحات ورموز الاختصار
-
 **أنواع الأعمدة:** `i8`=bigint · `i4`=integer · `i2`=smallint · `t`=text · `v(n)`=varchar(n) (`v` بلا طول = varchar غير محدود) · `n(p,s)`=numeric · `b`=boolean · `ts`=timestamptz · `tsn`=timestamp بلا منطقة · `d`=date · `u`=uuid · `j`=jsonb · `f8`=double.
-
 **رموز العمود:** `name:type[*][!][=default]`
 - `*` جزء من المفتاح الأساسي (PK) · `!` NOT NULL · `=ID` عمود identity (`GENERATED ... AS IDENTITY`) · `=now` اختصار `now()` · `=uuid` اختصار `gen_random_uuid()`.
 - **`+std`** في نهاية سطر `cols`: للجدول **ثلاثة أعمدة مزامنة قياسية محذوفة من القائمة اختصاراً**: `updated_at:ts!=now`, `uuid:u!=uuid` (مع فهرس فريد `ux_<table>_uuid`), `origin_node_id:i8!=1` (FK→`sync_nodes`). يملكها 115 جدولاً. الجداول التي لا تملكها كلها (`audit_logs`، `cost_adjustments`، `error_codes`، `document_sequences`، `sync_nodes`، `users`) تُسرد أعمدتها كاملة.
-
 **أسطر الجدول:**
 - `fk:` علاقات `col→جدول[.عمود_مرجعي]` (المرجعي `id` يُحذف) مع `/cascade` أو `/setnull` أو `/restrict` عند وجود قاعدة DELETE غير الافتراضية (الافتراضي NO ACTION). `users.id→auth.users` يعني schema `auth`. علاقة `origin_node_id→sync_nodes` محذوفة لجداول `+std`.
 - `uq` قيود UNIQUE · `ux:` فهارس فريدة/جزئية (غير مرتبطة بقيد) مع شرط `WHERE` · `ck:` قيود CHECK (**باستثناء قوائم القيم المعدودة**، فهي في §4).
 - `tg:` triggers بصيغة `الاسم[=الدالة(وسائط)]@توقيت+أحداث`: `B`=BEFORE `A`=AFTER · `i`=INSERT `u`=UPDATE `d`=DELETE · `(of col)`=UPDATE OF. الاسم بلا بادئة `trg_`. الدوال في schema `erp` ما لم يُذكر.
 - `rls:` حالة RLS ثم سياسات مُطبَّعة: `read` (SELECT) و`write` (INSERT/UPDATE/DELETE متطابقة) أو `ins/upd/del` عند اختلافها.
-
 **اختصارات تعابير RLS:**
 - `perm[a,b]` = `erp.has_any_permission(array['a','b'])` (يكفي واحد). `perm[a]` = `erp.has_permission('a')`.
 - `can_access_branch(x)` = قراءة/تشغيل على الفرع `x` · `can_access_branch(x, operate)` = صلاحية تشغيل (`p_operate=true`). `branch(x)` = نفس الدالة داخل `SELECT` مُغلَّف.
@@ -1910,3 +1900,13 @@ This section records the confirmed function behavior supplied after direct Supab
 ## 25) متابعة B2/B-71 — 2026-12-20
 
 [تفاصيل متابعة B2 والبنود المحمية والتحقق وحدوده](INTAKE_DATA_MODEL_UPDATES.md#25-متابعة-b2b-71--2026-12-20).
+
+
+## 26) FX-71 — اختيار سعر العملية وسجل السعر اليدوي — 2026-12-26
+
+- Migration `fx_rate_field`، الإصدار `20261226000932`، مطبّقة على `mgtkjmkaydqrugvhplci`؛ ملف SQL مطابق حرفياً لـ`schema_migrations.statements`.
+- `purchase_invoices.fx_selection jsonb` يحفظ اختيار المسودة (`side`, `quote`, `rate_id`).
+- `cost_adjustments.fx_manual_by uuid` يسجل المنفذ، و`fx_reference_quote numeric` يحفظ السعر المرجعي المعتمد عند توفره.
+- الاختيارات `BUY` و`BOOK` و`SELL` و`MANUAL`. السعر اليدوي المختلف يتطلب `fx.rate.manual`؛ سبب التجاوز اختياري، بينما سبب تعديل التكلفة الأساسي مطلوب.
+- يغيّر FX-71 القرار السابق الذي كان يشترط سبباً للتجاوز اليدوي في فواتير الشراء.
+- اختبار SQL rollback-only اجتاز دون SQL error؛ لم يُنفّذ تحقق REST/PostgREST أو JWT عبر HTTP.

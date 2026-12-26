@@ -24,18 +24,21 @@ New draft documents capture their selected quote and source identity. The
 legacy exchange_rate columns keep their old reciprocal meaning. Existing
 documents remain null and are not backfilled.
 
-Purchase invoice manual overrides snapshot the reciprocal of the manually
-entered legacy exchange_rate and retain the approved reference id. Reversals
-and returns copy the original snapshot; where the source predates this model,
-the new reversal derives a BOOK snapshot from the original exchange_rate
-without changing the original document.
+Purchase invoice FX-71 selections are stored in `purchase_invoices.fx_selection`
+(`side`, `quote`, `rate_id`) while `exchange_rate` retains its reciprocal meaning.
+The selected quote is snapshotted in `fx_quote`, `fx_side`, `fx_rate_id` and
+`fx_at`; posting consumes that saved quote. A manual selection records the actor
+and approved reference when present. Its reason is optional. Reversals and
+returns copy the original snapshot; where the source predates this model, the
+new reversal derives a BOOK snapshot from the original exchange_rate without
+changing the original document.
 
 General cash expenses use BOOK_VALUATION=BOOK. Payroll-specific expenses use
 EXPENSE_SALARY=SELL in Phase 5.
 
 ## Files and migrations
 
-The [applied FX migration archive](applied_migrations/2026-12-25/README.md) records the SQL files, tests and database versions.
+The [December 25 archive](applied_migrations/2026-12-25/README.md) and [December 26 FX-71 archive](applied_migrations/2026-12-26/README.md) record the SQL files, tests and database versions.
 
 | File | Ledger name | Purpose |
 |---|---|---|
@@ -58,3 +61,12 @@ money inputs and posting paths to consume fx_quote directly so base amounts
 are calculated as amount / book_quote, never from a rounded reciprocal.
 The Flutter analyzer and full test suite are scheduled at the phase 1+2
 checkpoint; local Flutter/Dart executables are unavailable in this workspace.
+
+
+## FX-71 — Operation selection and manual audit
+
+- `purchase_invoices.fx_selection jsonb` stores the draft selection. Supported sides are `BUY`, `BOOK`, `SELL` and `MANUAL`; approved numeric matches are canonicalized to the approved side.
+- `cost_adjustments.fx_manual_by uuid` records the actor and `fx_reference_quote numeric` records the approved reference quote when one exists. `fx_book_quote` remains the book comparison value.
+- A distinct manual quote requires `fx.rate.manual` and must satisfy the configured inclusive deviation bounds. The FX override reason is optional; the cost adjustment's business reason remains required.
+- This supersedes the earlier Phase 0 decision that required a reason for a manual purchase-invoice override.
+- Migration `fx_rate_field` was recorded as `20261226000932`. The migration file matches the recorded `schema_migrations.statements` exactly. Its rollback-only SQL acceptance test ran after application and returned without SQL error; this does not establish REST/PostgREST or HTTP JWT verification.
