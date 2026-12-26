@@ -57,7 +57,10 @@ enum PaymentVoucherKeys implements AppKey {
     en: 'Record payments, receipts and refunds',
   ),
   title(ar: 'سندات الدفع والقبض', en: 'Payment and receipt vouchers'),
-  search(ar: 'ابحث بالمرجع', en: 'Search by reference'),
+  search(
+    ar: 'ابحث برقم السند أو المرجع أو الطرف',
+    en: 'Search by voucher, reference or party',
+  ),
   add(ar: 'سند جديد', en: 'New voucher'),
   supplierPayment(ar: 'دفع لمورد', en: 'Supplier payment'),
   customerReceipt(ar: 'قبض من عميل', en: 'Customer receipt'),

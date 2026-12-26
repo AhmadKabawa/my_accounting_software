@@ -27,10 +27,17 @@ class PaymentVouchersRemoteDataSourceImpl
   Future<ApiResult<PaginatedResult<PaymentVoucherModel>>> getVouchers(
     PaymentVoucherListQuery q,
   ) {
-    final term = PostgrestValue.escapeLike(q.search.trim());
-    final select = q.financialAccountId == null
-        ? PaymentVouchersEndpoint.listSelect
-        : '${PaymentVouchersEndpoint.listSelect},matched:payment_lines!inner(financial_account_id)';
+    final search = q.search.trim();
+    final term = PostgrestValue.escapeLike(search);
+    final number = int.tryParse(
+      search.replaceFirst(RegExp('^PAY-', caseSensitive: false), ''),
+    );
+    final select = [
+      PaymentVouchersEndpoint.listSelect,
+      if (q.financialAccountId != null)
+        'matched:payment_lines!inner(financial_account_id)',
+      if (term.isNotEmpty) 'party_search:parties()',
+    ].join(',');
     return _api.getPaginated(
       PaymentVouchersEndpoint.vouchers,
       fromJson: PaymentVoucherModel.fromJson,
@@ -40,7 +47,10 @@ class PaymentVouchersRemoteDataSourceImpl
       queryParameters: {
         'select': select,
         'order': paymentVoucherOrder(q),
-        if (term.isNotEmpty) 'reference_number': 'ilike.*$term*',
+        if (term.isNotEmpty) 'party_search.name': 'ilike."*$term*"',
+        if (term.isNotEmpty)
+          'or':
+              '(${['reference_number.ilike."*$term*"', 'party_search.not.is.null', if (number != null && number > 0) 'id.eq.$number'].join(',')})',
         if (q.partyId != null) 'party_id': 'eq.${q.partyId}',
         if (q.branchId != null) 'branch_id': 'eq.${q.branchId}',
         if (q.financialAccountId != null)
@@ -560,6 +570,8 @@ String paymentVoucherOrder(PaymentVoucherListQuery query) {
   final column = switch (query.sort) {
     PaymentVoucherSort.date => 'payment_date',
     PaymentVoucherSort.reference => 'reference_number',
+    PaymentVoucherSort.status => 'status',
+    PaymentVoucherSort.type => 'payment_type',
   };
   final direction = query.ascending ? 'asc' : 'desc';
   final nulls = query.sort == PaymentVoucherSort.reference ? '.nullslast' : '';

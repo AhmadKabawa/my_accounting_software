@@ -64,7 +64,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/finance/expenses/presentation/expense_detail_page.dart` | N/A | N/A | N/A | Batch; saved quote and native amount | Detail header, field grid and aside | Review |
 | `lib/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart` | N/A | N/A | N/A | Gap | Core inputs; review | Review |
 | `lib/app/features/finance/revaluation/presentation/revaluation_page.dart` | N/A | N/A | N/A | Gap | Core inputs; review | Review |
-| `lib/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart` | Server counts | Server reference search | Date and reference | Batch; historical native fallback | Core inputs; review | N/A |
+| `lib/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart` | Server counts | Server voucher ID, reference and party name | Date, reference, type and status | Batch; historical native fallback | Core inputs; review | N/A |
 | `lib/app/features/finance/payments/presentation/pages/payment_editor_screen.dart` | N/A | N/A | N/A | Gap | Core inputs; review | Review |
 | `lib/app/features/finance/payroll/presentation/payroll_page.dart` | N/A | N/A | N/A | Gap | Core inputs; review | Review |
 | `lib/app/features/finance/shared/presentation/finance_access_page.dart` | N/A | N/A | N/A | N/A | N/A | N/A |

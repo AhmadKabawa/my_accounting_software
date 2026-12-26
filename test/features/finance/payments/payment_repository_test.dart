@@ -23,6 +23,16 @@ void main() {
       ),
       'reference_number.asc.nullslast,id.desc',
     );
+    expect(
+      paymentVoucherOrder(query.copyWith(sort: PaymentVoucherSort.type)),
+      'payment_type.desc,id.desc',
+    );
+    expect(
+      paymentVoucherOrder(
+        query.copyWith(sort: PaymentVoucherSort.status, ascending: true),
+      ),
+      'status.asc,id.desc',
+    );
   });
 
   test(

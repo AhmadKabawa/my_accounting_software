@@ -33,19 +33,10 @@ List<Widget> _filters(CrudSlotContext<V, Q, C> s) {
       c.setBranch,
     ),
     _LookupFilter(c, q.financialAccountId, K.account, c.setFinancialAccount),
-    AppDatePickerField(
-      label: K.from,
-      clearable: true,
-      value: q.dateFrom,
-      lastDate: q.dateTo,
-      onChanged: (v) => c.setDates(from: v, to: q.dateTo),
-    ),
-    AppDatePickerField(
-      label: K.to,
-      clearable: true,
-      value: q.dateTo,
-      firstDate: q.dateFrom,
-      onChanged: (v) => c.setDates(from: q.dateFrom, to: v),
+    AppDateRangeField.openEnded(
+      start: q.dateFrom,
+      end: q.dateTo,
+      onDatesChanged: (start, end) => c.setDates(from: start, to: end),
     ),
   ];
 }
@@ -150,39 +141,4 @@ List<FilterBarFilter> _active(CrudSlotContext<V, Q, C> slot) {
         () => c.setFinancialAccount(null),
       ),
   ];
-}
-
-Widget _voucherCounts(CrudSlotContext<V, Q, C> slot) {
-  final query = slot.state.query;
-  final draft = query.status == PaymentVoucherStatusFilter.draft;
-  return FinanceCountSummary(
-    requestKey: (
-      query.branchId,
-      query.search,
-      query.partyId,
-      query.financialAccountId,
-      query.type,
-      query.dateFrom,
-      query.dateTo,
-    ),
-    totalLabel: K.title,
-    draftLabel: K.draft,
-    total: slot.state.result?.totalCount,
-    loading: slot.state.isInitialLoading,
-    refreshing: slot.state.isRefreshing,
-    draftSelected: draft,
-    loadDraftCount: () async {
-      final result = await slot.cubit.fetch(
-        query.copyWith(
-          status: PaymentVoucherStatusFilter.draft,
-          page: 1,
-          pageSize: 1,
-        ),
-      );
-      return result.fold((_) => null, (page) => page.totalCount);
-    },
-    toggleDraft: () => slot.cubit.setStatus(
-      draft ? PaymentVoucherStatusFilter.all : PaymentVoucherStatusFilter.draft,
-    ),
-  );
 }

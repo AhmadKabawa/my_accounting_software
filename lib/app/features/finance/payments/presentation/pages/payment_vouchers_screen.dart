@@ -1,6 +1,6 @@
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/features/finance/shared/presentation/finance_count_summary.dart';
+import 'payment_voucher_counts.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -15,7 +15,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_range_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
@@ -102,7 +102,10 @@ Future<void> _navigate(BuildContext context, String path) async {
 void _open(BuildContext context, V v) =>
     _navigate(context, '/finance/payments/${v.id}');
 PaymentVoucherSort _sortForKey(String? key) =>
-    key == 'reference' ? PaymentVoucherSort.reference : PaymentVoucherSort.date;
+    PaymentVoucherSort.values
+        .where((option) => option.name == key)
+        .firstOrNull ??
+    PaymentVoucherSort.date;
 
 final _config = CrudListConfig<V, Q, C, PaymentVouchersListEffect>(
   screenId: 'finance.payments',
@@ -140,6 +143,8 @@ final _config = CrudListConfig<V, Q, C, PaymentVouchersListEffect>(
     options: const [
       FilterBarSortOption(key: 'date', label: K.paymentDate),
       FilterBarSortOption(key: 'reference', label: K.reference),
+      FilterBarSortOption(key: 'status', label: K.status),
+      FilterBarSortOption(key: 'type', label: K.type),
     ],
     maxSorts: 1,
     current: (query) => [FilterBarSort(query.sort.name, query.ascending)],
@@ -152,7 +157,11 @@ final _config = CrudListConfig<V, Q, C, PaymentVouchersListEffect>(
     applyTable: (cubit, sort) =>
         cubit.setSort(_sortForKey(sort.key), sort.ascending),
   ),
-  statsBuilder: _voucherCounts,
+  statsBuilder: (slot) => PaymentVoucherCounts(
+    cubit: slot.cubit,
+    query: slot.state.query,
+    refreshing: slot.state.isRefreshing,
+  ),
   filterControls: _filters,
   activeFilters: _active,
   breadcrumb: (_) =>
@@ -173,6 +182,8 @@ final _config = CrudListConfig<V, Q, C, PaymentVouchersListEffect>(
             sortKey: switch (e.key) {
               K.paymentDate => 'date',
               K.reference => 'reference',
+              K.status => 'status',
+              K.type => 'type',
               _ => null,
             },
             cellBuilder: (_, v) => e.value(v),
@@ -208,5 +219,5 @@ final _cells = <K, Widget Function(V)>{
         : AppBadgeTone.neutral,
   ),
   K.branch: (v) => ValueOrDash(value: v.branchName),
-  K.reference: (v) => ValueOrDash(value: v.referenceNumber),
+  K.reference: (v) => ValueOrDash(value: v.referenceNumber ?? 'PAY-${v.id}'),
 };

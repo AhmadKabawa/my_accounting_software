@@ -8,3 +8,4 @@
 - With a payment account filter, counts include matching vouchers and financial totals include only lines for that account.
 - Existing categories begin with `ANY` and a null default account. The proposed account is an editable default and must be usable in the active branch. Existing clients can continue reading and writing the previous projection.
 - Verify representative authorized data across two branches and currencies, date boundaries, filtered account/line totals, no matches, and JWT transport before connecting the RPCs to list cards.
+- Voucher search uses the existing ID, reference and related party name. A separate system-generated voucher number and external document number require a backend contract for generation, uniqueness, legacy fallback and history. See DATA_MODEL.md for the current shared reference column.

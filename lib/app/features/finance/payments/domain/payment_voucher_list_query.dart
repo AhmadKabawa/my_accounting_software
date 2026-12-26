@@ -2,7 +2,7 @@ import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 
 enum PaymentVoucherTypeFilter { all, supplierPayment, customerReceipt, refund }
 
-enum PaymentVoucherSort { date, reference }
+enum PaymentVoucherSort { date, reference, status, type }
 
 enum PaymentVoucherStatusFilter { all, draft, posted, reversed, cancelled }
 
