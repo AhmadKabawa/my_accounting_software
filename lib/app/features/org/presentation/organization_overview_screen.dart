@@ -20,10 +20,13 @@ class OrganizationOverviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canListBranches =
-        OrgAccess(context.watch<AccessCubit>()).canListBranches;
+    final canListBranches = OrgAccess(
+      context.watch<AccessCubit>(),
+    ).canListBranches;
 
-    final canReadEmployees = context.watch<AccessCubit>().can(EmployeeAccess.read);
+    final canReadEmployees = context.watch<AccessCubit>().can(
+      EmployeeAccess.read,
+    );
     return AppModuleOverviewTemplate(
       titleKey: NavKeys.organization,
       subtitle: const AppText(OrgKeys.overviewSubtitle),
@@ -35,12 +38,13 @@ class OrganizationOverviewScreen extends StatelessWidget {
           AppModuleOverviewSection(
             titleKey: OrgKeys.overviewGroup,
             entries: [
-              if (canListBranches) AppModuleOverviewEntry(
-                icon: AppIcons.warehouses,
-                titleKey: OrgKeys.title,
-                descriptionKey: OrgKeys.branchesDescription,
-                onOpen: () => context.go(OrgRoutes.management.path),
-              ),
+              if (canListBranches)
+                AppModuleOverviewEntry(
+                  icon: AppIcons.warehouses,
+                  titleKey: OrgKeys.title,
+                  descriptionKey: OrgKeys.branchesDescription,
+                  onOpen: () => context.go(OrgRoutes.management.path),
+                ),
               if (canReadEmployees)
                 AppModuleOverviewEntry(
                   icon: AppIcons.person,

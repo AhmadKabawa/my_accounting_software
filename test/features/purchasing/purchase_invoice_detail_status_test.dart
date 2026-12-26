@@ -110,7 +110,14 @@ void main() {
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);
             expect(find.text(rtl ? status.ar : status.en), findsOneWidget);
-            expect(find.text(rtl ? PurchasingInvoiceKeys.paymentVoucher.ar : PurchasingInvoiceKeys.paymentVoucher.en),findsNothing);
+            expect(
+              find.text(
+                rtl
+                    ? PurchasingInvoiceKeys.paymentVoucher.ar
+                    : PurchasingInvoiceKeys.paymentVoucher.en,
+              ),
+              findsNothing,
+            );
             expect(
               repo.reads,
               status == PurchasingInvoiceKeys.detailNotFound ||

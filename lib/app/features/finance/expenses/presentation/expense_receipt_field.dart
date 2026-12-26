@@ -10,8 +10,14 @@ import 'package:accounting_software/app/features/finance/expenses/data/expense_r
 import 'package:accounting_software/app/features/finance/expenses/presentation/expense_keys.dart';
 
 class ExpenseReceiptField extends StatefulWidget {
-  const ExpenseReceiptField({super.key, required this.receipts, required this.branch,
-    required this.value, required this.onChanged, required this.onBusy});
+  const ExpenseReceiptField({
+    super.key,
+    required this.receipts,
+    required this.branch,
+    required this.value,
+    required this.onChanged,
+    required this.onBusy,
+  });
   final ExpenseReceipts receipts;
   final int branch;
   final String? value;
@@ -31,16 +37,22 @@ class _ExpenseReceiptFieldState extends State<ExpenseReceiptField> {
       return signed;
     });
   }
+
   @override
   Widget build(BuildContext context) => AppImageUploadField(
     value: widget.value,
     onChanged: (url) => widget.onChanged(url == null ? null : _path, url),
     label: ExpenseKeys.receipt.tr(context: context),
-    policy: expenseReceiptPolicy, uploader: _upload,
+    policy: expenseReceiptPolicy,
+    uploader: _upload,
     labels: const AppImageUploadFieldLabels(
-      sectionTitle: ExpenseKeys.receipt, upload: ExpenseKeys.upload,
-      replace: ExpenseKeys.replace, remove: ExpenseKeys.remove, dropHint: ImageKeys.dropHint,
+      sectionTitle: ExpenseKeys.receipt,
+      upload: ExpenseKeys.upload,
+      replace: ExpenseKeys.replace,
+      remove: ExpenseKeys.remove,
+      dropHint: ImageKeys.dropHint,
     ),
-    previewSize: AppLogoSize.large, onBusyChanged: widget.onBusy,
+    previewSize: AppLogoSize.large,
+    onBusyChanged: widget.onBusy,
   );
 }

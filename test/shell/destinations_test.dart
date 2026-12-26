@@ -130,14 +130,20 @@ void main() {
   });
 
   test('ERP modules and routes have one sidebar owner each', () {
-    expect(appDestinations.map((d) => d.branchIndex), List.generate(10, (i) => i));
+    expect(
+      appDestinations.map((d) => d.branchIndex),
+      List.generate(10, (i) => i),
+    );
     expect(appDestinations.first.item.children, isEmpty);
     final children = {
       for (final d in appDestinations)
         d.item.label.key: d.item.children.map((c) => c.path).toList(),
     };
     expect(children['nav.inventory'], ['/inventory/balances']);
-    expect(children['nav.parties'], ['/parties/customers', '/parties/suppliers']);
+    expect(children['nav.parties'], [
+      '/parties/customers',
+      '/parties/suppliers',
+    ]);
     expect(children['nav.purchasing'], ['/purchasing/invoices']);
     expect(children['nav.finance'], [
       '/finance/accounts',
@@ -165,7 +171,6 @@ void main() {
     expect(registeredRoutes.map((r) => r.path), containsAll(paths));
   });
 
-
   test('every module child is assigned to a collapsible section group', () {
     for (final destination in appDestinations) {
       for (final child in destination.item.children) {
@@ -181,10 +186,10 @@ void main() {
   test('branch read grants Org visibility without org.manage', () {
     List<String> orgPaths(Set<Permission> grants, {bool branchRead = false}) =>
         filterDestinations(
-          appDestinations,
-          (required) => grants.any((grant) => grant.covers(required)),
-          hasBranchRead: branchRead,
-        )
+              appDestinations,
+              (required) => grants.any((grant) => grant.covers(required)),
+              hasBranchRead: branchRead,
+            )
             .singleWhere((d) => d.item.label == NavKeys.organization)
             .item
             .children
@@ -192,26 +197,47 @@ void main() {
             .toList();
     expect(orgPaths({}), isNot(contains('/org/branches')));
     expect(orgPaths({}, branchRead: true), contains('/org/branches'));
-    expect(orgPaths({const Permission('org.manage')}), contains('/org/branches'));
+    expect(
+      orgPaths({const Permission('org.manage')}),
+      contains('/org/branches'),
+    );
     expect(
       orgPaths({const Permission('warehouse.central.access')}),
       contains('/org/branches'),
     );
   });
 
-  test('restricted children follow read permissions, not manage-only rights', () {
-    final visible = filterDestinations(
-      appDestinations,
-      (required) => const Permission('finance.view').covers(required),
-    );
-    final finance = visible.singleWhere((d) => d.item.label == NavKeys.finance);
-    expect(finance.item.children.map((c) => c.path), contains('/finance/accounts'));
-    expect(finance.item.children.map((c) => c.path), contains('/finance/cashboxes'));
-    final admin = visible.singleWhere((d) => d.item.label == NavKeys.administration);
-    expect(admin.item.children.map((c) => c.path),
-        isNot(contains('/settings/printing/templates')));
-    expect(visible.map((d) => d.item.label), isNot(contains(NavKeys.parties)));
-  });
+  test(
+    'restricted children follow read permissions, not manage-only rights',
+    () {
+      final visible = filterDestinations(
+        appDestinations,
+        (required) => const Permission('finance.view').covers(required),
+      );
+      final finance = visible.singleWhere(
+        (d) => d.item.label == NavKeys.finance,
+      );
+      expect(
+        finance.item.children.map((c) => c.path),
+        contains('/finance/accounts'),
+      );
+      expect(
+        finance.item.children.map((c) => c.path),
+        contains('/finance/cashboxes'),
+      );
+      final admin = visible.singleWhere(
+        (d) => d.item.label == NavKeys.administration,
+      );
+      expect(
+        admin.item.children.map((c) => c.path),
+        isNot(contains('/settings/printing/templates')),
+      );
+      expect(
+        visible.map((d) => d.item.label),
+        isNot(contains(NavKeys.parties)),
+      );
+    },
+  );
 
   test('filters destinations for each documented system role', () {
     expect(rolePermissions.keys, {

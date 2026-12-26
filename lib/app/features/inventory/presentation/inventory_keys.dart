@@ -40,6 +40,7 @@ enum InventoryKeys implements AppKey {
   salesReturn(ar: 'مرتجع بيع', en: 'Sales return'),
   purchaseReturn(ar: 'مرتجع شراء', en: 'Purchase return'),
   opening(ar: 'رصيد افتتاحي', en: 'Opening balance');
+
   const InventoryKeys({required this.ar, required this.en});
   @override
   final String ar;

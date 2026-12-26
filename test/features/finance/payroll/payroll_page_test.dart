@@ -169,7 +169,9 @@ void main() {
     expect(find.byType(CoreEntityPickerField<int>), findsNothing);
   });
 
-  testWidgets('employee creation link requires HR and party management', (tester) async {
+  testWidgets('employee creation link requires HR and party management', (
+    tester,
+  ) async {
     final remote = _Payroll();
     await _pump(tester, remote, {
       const Permission('finance.manage'),

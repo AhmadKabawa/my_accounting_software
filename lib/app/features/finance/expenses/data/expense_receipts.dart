@@ -22,7 +22,8 @@ class ExpenseReceipts {
 
   Future<Either<Failure, String>> upload(int branch, ImageUpload image) async =>
       (await uploader.uploadObjectKey(
-        target: StorageTarget(bucket: bucket, folder: '$branch'), image: image,
+        target: StorageTarget(bucket: bucket, folder: '$branch'),
+        image: image,
       )).toEither();
 
   Future<Either<Failure, String>> preview(int branch, String path) async {

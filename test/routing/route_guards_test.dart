@@ -21,13 +21,19 @@ Iterable<File> _featureRouteFiles() => Directory('lib/app/features')
     .where((f) {
       final path = f.path.replaceAll(r'\', '/');
       return path.contains('/presentation/routing/') &&
-          (path.endsWith('_routes.dart') ||
-              path.endsWith('_route_items.dart'));
+          (path.endsWith('_routes.dart') || path.endsWith('_route_items.dart'));
     });
 
 void main() {
   test('voucher routes require a session', () {
-    expect(protectedRoutes, containsAll(['/finance/payments','/finance/payments/new','/finance/payments/:id']));
+    expect(
+      protectedRoutes,
+      containsAll([
+        '/finance/payments',
+        '/finance/payments/new',
+        '/finance/payments/:id',
+      ]),
+    );
   });
   const unauth = SessionUnauthenticated();
 
@@ -56,9 +62,20 @@ void main() {
   final authed = SessionAuthenticated(_user());
 
   test('B features require an authenticated session and selected branch', () {
-    for (final path in ['/finance/expenses', '/finance/expenses/7', '/finance/expenses/review', '/org/employees', '/inventory/balances', '/inventory/variants/7']) {
+    for (final path in [
+      '/finance/expenses',
+      '/finance/expenses/7',
+      '/finance/expenses/review',
+      '/org/employees',
+      '/inventory/balances',
+      '/inventory/variants/7',
+    ]) {
       expect(run(path), '/login', reason: path);
-      expect(run(path, auth: authed, branchRequired: true), '/select-branch', reason: path);
+      expect(
+        run(path, auth: authed, branchRequired: true),
+        '/select-branch',
+        reason: path,
+      );
     }
   });
 

@@ -440,9 +440,18 @@ final appDestinations = List<AppDestination>.unmodifiable([
     branchIndex: 8,
   ),
   AppDestination(
-    item: NavBarItem.icons(icon: AppIcons.warehouses, label: NavKeys.inventory, children: [
-      NavBarChild(group: NavKeys.inventory, label: InventoryKeys.title, icon: AppIcons.warehouses, path: '/inventory/balances'),
-    ]),
+    item: NavBarItem.icons(
+      icon: AppIcons.warehouses,
+      label: NavKeys.inventory,
+      children: [
+        NavBarChild(
+          group: NavKeys.inventory,
+          label: InventoryKeys.title,
+          icon: AppIcons.warehouses,
+          path: '/inventory/balances',
+        ),
+      ],
+    ),
     branchIndex: 9,
     permission: InventoryScope.read,
   ),

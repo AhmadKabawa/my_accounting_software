@@ -22,13 +22,29 @@ import 'expense_test_support.dart';
 class _ReviewRepository extends ExpenseReviewRepository {
   _ReviewRepository() : super(ExpenseApiFake());
   @override
-  Future<Either<Failure, PaginatedResult<ExpenseReview>>> list(int branch, ReviewQuery query) async =>
-    Right(PaginatedResult(items: [
-      ExpenseReview(id: 8, branch: branch, cashierId: 'cashier',
-        cashier: 'Very long cashier name for review',
-        category: 'Very long category label for expenses',
-        money: expenseMoney, currency: expenseCurrency, date: DateTime(2026, 12, 25), reviewed: query.reviewed),
-    ], totalCount: 1, totalPages: 1, currentPage: query.page));
+  Future<Either<Failure, PaginatedResult<ExpenseReview>>> list(
+    int branch,
+    ReviewQuery query,
+  ) async => Right(
+    PaginatedResult(
+      items: [
+        ExpenseReview(
+          id: 8,
+          branch: branch,
+          cashierId: 'cashier',
+          cashier: 'Very long cashier name for review',
+          category: 'Very long category label for expenses',
+          money: expenseMoney,
+          currency: expenseCurrency,
+          date: DateTime(2026, 12, 25),
+          reviewed: query.reviewed,
+        ),
+      ],
+      totalCount: 1,
+      totalPages: 1,
+      currentPage: query.page,
+    ),
+  );
 }
 
 void main() {
@@ -40,31 +56,80 @@ void main() {
           final access = await expenseAccess();
           final repo = ExpensesFake();
           sl.registerFactory<FlashMessages>(FlashMessages.new);
-          sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage: MemoryStorage()));
-          addTearDown(() async { await access.close(); await sl.reset(); });
-          await pumpScreenMatrix(tester, width: width, direction: direction, dark: dark,
-            home: Scaffold(body: ExpensesPage(repository: repo, access: access)));
-          expect(find.byWidgetPredicate((w) => w is CrudListScreen), findsOneWidget);
+          sl.registerSingleton<AppSettingsManager>(
+            AppSettingsManager(storage: MemoryStorage()),
+          );
+          addTearDown(() async {
+            await access.close();
+            await sl.reset();
+          });
+          await pumpScreenMatrix(
+            tester,
+            width: width,
+            direction: direction,
+            dark: dark,
+            home: Scaffold(
+              body: ExpensesPage(repository: repo, access: access),
+            ),
+          );
+          expect(
+            find.byWidgetPredicate((w) => w is CrudListScreen),
+            findsOneWidget,
+          );
         });
-        testWidgets('expense review $width $direction dark=$dark', (tester) async {
+        testWidgets('expense review $width $direction dark=$dark', (
+          tester,
+        ) async {
           useTranslations(Locale(direction == TextDirection.rtl ? 'ar' : 'en'));
           final access = await expenseAccess();
           sl.registerFactory<FlashMessages>(FlashMessages.new);
-          sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage: MemoryStorage()));
-          addTearDown(() async { await access.close(); await sl.reset(); });
-          await pumpScreenMatrix(tester, width: width, direction: direction, dark: dark,
-            home: Scaffold(body: ExpenseReviewPage(access: access, repository: _ReviewRepository(), expenses: ExpensesFake())));
-          expect(find.byWidgetPredicate((w) => w is CrudListScreen), findsOneWidget);
+          sl.registerSingleton<AppSettingsManager>(
+            AppSettingsManager(storage: MemoryStorage()),
+          );
+          addTearDown(() async {
+            await access.close();
+            await sl.reset();
+          });
+          await pumpScreenMatrix(
+            tester,
+            width: width,
+            direction: direction,
+            dark: dark,
+            home: Scaffold(
+              body: ExpenseReviewPage(
+                access: access,
+                repository: _ReviewRepository(),
+                expenses: ExpensesFake(),
+              ),
+            ),
+          );
+          expect(
+            find.byWidgetPredicate((w) => w is CrudListScreen),
+            findsOneWidget,
+          );
         });
-        testWidgets('expense detail $width $direction dark=$dark', (tester) async {
+        testWidgets('expense detail $width $direction dark=$dark', (
+          tester,
+        ) async {
           useTranslations(Locale(direction == TextDirection.rtl ? 'ar' : 'en'));
           final access = await expenseAccess();
           final repo = ExpensesFake();
           final api = ExpenseApiFake();
           addTearDown(access.close);
-          await pumpScreenMatrix(tester, width: width, direction: direction, dark: dark,
-            home: Scaffold(body: ExpenseDetailPage(id: 8, access: access, repository: repo,
-              receipts: ExpenseReceipts(api, StorageImageUploader(api)))));
+          await pumpScreenMatrix(
+            tester,
+            width: width,
+            direction: direction,
+            dark: dark,
+            home: Scaffold(
+              body: ExpenseDetailPage(
+                id: 8,
+                access: access,
+                repository: repo,
+                receipts: ExpenseReceipts(api, StorageImageUploader(api)),
+              ),
+            ),
+          );
           expect(find.byType(ExpenseDetailPage), findsOneWidget);
         });
       }

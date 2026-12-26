@@ -13,7 +13,11 @@ import 'package:accounting_software/app/features/org/employees/presentation/empl
 import 'package:accounting_software/app/features/org/employees/presentation/employees_list_config.dart';
 
 class EmployeesPage extends StatelessWidget {
-  const EmployeesPage({super.key, required this.repository, required this.access});
+  const EmployeesPage({
+    super.key,
+    required this.repository,
+    required this.access,
+  });
   final EmployeesRepository repository;
   final AccessCubit access;
   @override
@@ -21,17 +25,32 @@ class EmployeesPage extends StatelessWidget {
     bloc: access,
     builder: (context, state) {
       if (!state.isReady || !access.can(EmployeeAccess.read)) {
-        return DetailPageTemplate(titleKey: EmployeeKeys.title, sections: const [],
-          state: state.status == AccessStatus.loading || state.status == AccessStatus.initial
-            ? AppPageState.loading : AppPageState.error,
-          errorKey: ErrorKeys.permission, onRetry: access.retry);
+        return DetailPageTemplate(
+          titleKey: EmployeeKeys.title,
+          sections: const [],
+          state:
+              state.status == AccessStatus.loading ||
+                  state.status == AccessStatus.initial
+              ? AppPageState.loading
+              : AppPageState.error,
+          errorKey: ErrorKeys.permission,
+          onRetry: access.retry,
+        );
       }
-      final canAdd = EmployeeAccess.canManage(access) &&
-        (state.snapshot?.branches.any((b) => b.canView && b.canOperate) ?? false);
-      return BlocProvider.value(value: access, child: CrudListScreen(
-        key: ValueKey(state), config: employeesListConfig(
-          () => EmployeesCubit(repository, access, sl<FlashMessages>()), canAdd: canAdd),
-      ));
+      final canAdd =
+          EmployeeAccess.canManage(access) &&
+          (state.snapshot?.branches.any((b) => b.canView && b.canOperate) ??
+              false);
+      return BlocProvider.value(
+        value: access,
+        child: CrudListScreen(
+          key: ValueKey(state),
+          config: employeesListConfig(
+            () => EmployeesCubit(repository, access, sl<FlashMessages>()),
+            canAdd: canAdd,
+          ),
+        ),
+      );
     },
   );
 }

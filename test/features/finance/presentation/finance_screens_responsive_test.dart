@@ -121,16 +121,40 @@ void main() {
             expect(find.textContaining('123456789012'), findsWidgets);
           });
         }
-        testWidgets('expense editor $width / $direction / dark=$dark', (tester) async {
+        testWidgets('expense editor $width / $direction / dark=$dark', (
+          tester,
+        ) async {
           final access = await expenseAccess();
           final repository = ExpensesFake();
-          final submission = ExpenseSubmission(repository, access, 4, originalId: 8);
-          final lookups = (await repository.lookups(4, readParties: true)).getOrElse(() => throw StateError('lookups'));
+          final submission = ExpenseSubmission(
+            repository,
+            access,
+            4,
+            originalId: 8,
+          );
+          final lookups = (await repository.lookups(
+            4,
+            readParties: true,
+          )).getOrElse(() => throw StateError('lookups'));
           final api = ExpenseApiFake();
-          addTearDown(() async { await submission.close(); await access.close(); });
-          await pumpScreenMatrix(tester, width: width, direction: direction, dark: dark,
-            home: Scaffold(body: ExpenseEditor(submission: submission, lookups: lookups,
-              receipts: ExpenseReceipts(api, StorageImageUploader(api)), original: sampleExpense())));
+          addTearDown(() async {
+            await submission.close();
+            await access.close();
+          });
+          await pumpScreenMatrix(
+            tester,
+            width: width,
+            direction: direction,
+            dark: dark,
+            home: Scaffold(
+              body: ExpenseEditor(
+                submission: submission,
+                lookups: lookups,
+                receipts: ExpenseReceipts(api, StorageImageUploader(api)),
+                original: sampleExpense(),
+              ),
+            ),
+          );
           expect(find.byType(ExpenseEditor), findsOneWidget);
         });
         testWidgets(

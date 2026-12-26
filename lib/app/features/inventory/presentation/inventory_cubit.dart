@@ -9,41 +9,82 @@ import 'package:accounting_software/app/core/presentation/widgets/app_message/fl
 import 'package:accounting_software/app/features/inventory/data/inventory_repository.dart';
 import 'package:accounting_software/app/features/inventory/domain/inventory_models.dart';
 
-class InventoryCubit extends PagedListCubit<StockRow, InventoryQuery, PagedMutationKind> {
-  InventoryCubit(this.repository, this.access, this.options, FlashMessages messages, {int? variant}) :
-    super(initialQuery: InventoryQuery(history: variant != null, variant: variant), flashMessages: messages);
+class InventoryCubit
+    extends PagedListCubit<StockRow, InventoryQuery, PagedMutationKind> {
+  InventoryCubit(
+    this.repository,
+    this.access,
+    this.options,
+    FlashMessages messages, {
+    int? variant,
+  }) : super(
+         initialQuery: InventoryQuery(
+           history: variant != null,
+           variant: variant,
+         ),
+         flashMessages: messages,
+       );
   final InventoryRepository repository;
   final AccessCubit access;
   final StockLookups options;
-  InventoryScope get scope => InventoryScope(access.state.isReady ? access.state.snapshot : null);
+  InventoryScope get scope =>
+      InventoryScope(access.state.isReady ? access.state.snapshot : null);
   int? lowCount;
   String? summary;
   @override
-  Future<Either<Failure, PaginatedResult<StockRow>>> fetch(InventoryQuery query) async {
+  Future<Either<Failure, PaginatedResult<StockRow>>> fetch(
+    InventoryQuery query,
+  ) async {
     final current = scope;
-    bool allowed() => !isClosed && access.state.isReady && access.state.snapshot == current.snapshot;
+    bool allowed() =>
+        !isClosed &&
+        access.state.isReady &&
+        access.state.snapshot == current.snapshot;
     final result = await repository.read(query, current, options);
     if (!allowed()) return const Left(PermissionFailure());
     if (result.isLeft()) return result;
     if (query.history) {
       final record = await repository.summary(query.variant!, current);
       if (!allowed()) return const Left(PermissionFailure());
-      if (record.isLeft()) return record.map((_) => throw StateError('unreachable'));
+      if (record.isLeft())
+        return record.map((_) => throw StateError('unreachable'));
       summary = record.getOrElse(() => '');
       if (current.canSeeCosts) {
-        final costs = await repository.costs(current, result.getOrElse(() => throw StateError('unreachable')).items, allowed);
+        final costs = await repository.costs(
+          current,
+          result.getOrElse(() => throw StateError('unreachable')).items,
+          allowed,
+        );
         if (!allowed()) return const Left(PermissionFailure());
-        if (costs.isLeft()) return costs.map((_) => throw StateError('unreachable'));
+        if (costs.isLeft())
+          return costs.map((_) => throw StateError('unreachable'));
         final values = costs.getOrElse(() => {});
-        return result.map((p) => p.copyWith(items: [for (final row in p.items) {...row, 'display_cost': values[row['id']]}]));
+        return result.map(
+          (p) => p.copyWith(
+            items: [
+              for (final row in p.items)
+                {...row, 'display_cost': values[row['id']]},
+            ],
+          ),
+        );
       }
     } else {
-      final low = query.tab == StockTab.low ? result : await repository.read(query.change(tab: StockTab.low, pageSize: 1), current, options);
+      final low = query.tab == StockTab.low
+          ? result
+          : await repository.read(
+              query.change(tab: StockTab.low, pageSize: 1),
+              current,
+              options,
+            );
       if (!allowed()) return const Left(PermissionFailure());
-      lowCount = low.fold((_) => null, (p) => p.totalIsExact ? p.totalCount : null);
+      lowCount = low.fold(
+        (_) => null,
+        (p) => p.totalIsExact ? p.totalCount : null,
+      );
     }
     return result;
   }
+
   @override
   void applyQuery(InventoryQuery query) {
     if (query.withPage(1) != state.query.withPage(1)) {
@@ -53,9 +94,11 @@ class InventoryCubit extends PagedListCubit<StockRow, InventoryQuery, PagedMutat
       super.applyQuery(query);
     }
   }
+
   Future<void> setQuery(InventoryQuery query) => applyQueryAndLoad(query);
   @override
-  Future<Either<Failure, Unit>> deleteItem(StockRow item) async => const Left(PermissionFailure());
+  Future<Either<Failure, Unit>> deleteItem(StockRow item) async =>
+      const Left(PermissionFailure());
   @override
   AppKey get deletedMessageKey => CommonKeys.unknownError;
   @override

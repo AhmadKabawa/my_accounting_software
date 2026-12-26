@@ -23,64 +23,145 @@ import 'package:accounting_software/app/features/org/employees/presentation/empl
 import 'package:accounting_software/app/features/org/employees/presentation/employees_cubit.dart';
 import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
 
-CrudListConfig<Employee, EmployeeQuery, EmployeesCubit, PagedMutationKind> employeesListConfig(
-    EmployeesCubit Function() createCubit, {required bool canAdd}) => CrudListConfig(
-  screenId: 'org.employees', titleKey: EmployeeKeys.title,
-  manageAccess: EmployeeAccess.hrManage, searchHintKey: EmployeeKeys.name, addLabelKey: EmployeeKeys.add,
-  createCubit: createCubit, rowId: (row) => row.id, itemLabel: (row) => row.party?.name ?? '',
-  capabilities: CrudCapabilities(showAddAction: canAdd, showSearch: false, showStats: false,
-    showRowActions: false, duplicate: false, bulkSelection: false),
+CrudListConfig<Employee, EmployeeQuery, EmployeesCubit, PagedMutationKind>
+employeesListConfig(
+  EmployeesCubit Function() createCubit, {
+  required bool canAdd,
+}) => CrudListConfig(
+  screenId: 'org.employees',
+  titleKey: EmployeeKeys.title,
+  manageAccess: EmployeeAccess.hrManage,
+  searchHintKey: EmployeeKeys.name,
+  addLabelKey: EmployeeKeys.add,
+  createCubit: createCubit,
+  rowId: (row) => row.id,
+  itemLabel: (row) => row.party?.name ?? '',
+  capabilities: CrudCapabilities(
+    showAddAction: canAdd,
+    showSearch: false,
+    showStats: false,
+    showRowActions: false,
+    duplicate: false,
+    bulkSelection: false,
+  ),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   onAdd: (context) => _edit(context, context.read<EmployeesCubit>()),
   headerExtras: (slot) => [
-    if (!EmployeeAccess.canManage(slot.cubit.access)) const AppText(EmployeeKeys.missingPermissions)
-    else if (!slot.cubit.canAdd) const AppText(EmployeeKeys.noBranch),
+    if (!EmployeeAccess.canManage(slot.cubit.access))
+      const AppText(EmployeeKeys.missingPermissions)
+    else if (!slot.cubit.canAdd)
+      const AppText(EmployeeKeys.noBranch),
   ],
-  breadcrumb: (context) => AppBreadcrumb(items: [
-    AppBreadcrumbItem(label: NavKeys.organization, onTap: () => context.go(OrgRoutes.overview.path)),
-    const AppBreadcrumbItem(label: EmployeeKeys.title),
-  ]),
-  sort: CrudSortConfig(current: (_) => const [], tableKey: (_) => null,
-    tableAscending: (_) => true, apply: (_, _) {}, applyTable: (_, _) {}),
-  filterControls: (slot) => [
-    CoreEntityPickerField<bool>(label: EmployeeKeys.status.tr(context: slot.context),
-      selected: slot.state.query.active == null ? const [] : [slot.state.query.active!],
-      options: [
-        AppEntityOption(value: true, label: EmployeeKeys.active.tr(context: slot.context)),
-        AppEntityOption(value: false, label: EmployeeKeys.inactive.tr(context: slot.context)),
-      ],
-      onChanged: (values) => slot.cubit.setQuery(EmployeeQuery(active: values.firstOrNull,
-        pageSize: slot.state.query.pageSize))),
-  ],
-  activeFilters: (_) => const [],
-  onPageSizeChanged: (cubit, size) => cubit.setQuery(EmployeeQuery(active: cubit.state.query.active, pageSize: size)),
-  dataSection: (data) => CrudDataSection<Employee, EmployeeQuery, EmployeesCubit>(
-    data: data, labels: const CrudLabels(edit: EmployeeKeys.edit),
-    icon: AppIcons.person, emptyTitleKey: EmployeeKeys.empty, emptyDescriptionKey: EmployeeKeys.emptyDescription,
-    noResultsTitleKey: EmployeeKeys.noResults, noResultsDescriptionKey: EmployeeKeys.clearFilters,
-    columns: [
-      DataTableColumn(labelKey: EmployeeKeys.name, priority: DataTableColumnPriority.primary,
-        cellBuilder: (_, row) => _value(row.party?.name)),
-      DataTableColumn(labelKey: EmployeeKeys.code, cellBuilder: (_, row) => _value(row.code)),
-      DataTableColumn(labelKey: EmployeeKeys.job, cellBuilder: (_, row) => _value(row.job)),
-      DataTableColumn(labelKey: EmployeeKeys.branch, cellBuilder: (_, row) => _value(row.branchName)),
-      DataTableColumn(labelKey: EmployeeKeys.status, cellBuilder: (_, row) => _status(row)),
-    ],
-    cardBuilder: (_, row) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _value(row.party?.name), _value(row.code), _value(row.job), _value(row.branchName), _status(row),
-    ]),
-    extraRowActions: (context, row) => [
-      if (data.cubit.canEdit(row)) AppRowAction(icon: AppIcons.edit, labelKey: EmployeeKeys.edit,
-        onPressed: () => _edit(context, data.cubit, row)),
+  breadcrumb: (context) => AppBreadcrumb(
+    items: [
+      AppBreadcrumbItem(
+        label: NavKeys.organization,
+        onTap: () => context.go(OrgRoutes.overview.path),
+      ),
+      const AppBreadcrumbItem(label: EmployeeKeys.title),
     ],
   ),
+  sort: CrudSortConfig(
+    current: (_) => const [],
+    tableKey: (_) => null,
+    tableAscending: (_) => true,
+    apply: (_, _) {},
+    applyTable: (_, _) {},
+  ),
+  filterControls: (slot) => [
+    CoreEntityPickerField<bool>(
+      label: EmployeeKeys.status.tr(context: slot.context),
+      selected: slot.state.query.active == null
+          ? const []
+          : [slot.state.query.active!],
+      options: [
+        AppEntityOption(
+          value: true,
+          label: EmployeeKeys.active.tr(context: slot.context),
+        ),
+        AppEntityOption(
+          value: false,
+          label: EmployeeKeys.inactive.tr(context: slot.context),
+        ),
+      ],
+      onChanged: (values) => slot.cubit.setQuery(
+        EmployeeQuery(
+          active: values.firstOrNull,
+          pageSize: slot.state.query.pageSize,
+        ),
+      ),
+    ),
+  ],
+  activeFilters: (_) => const [],
+  onPageSizeChanged: (cubit, size) => cubit.setQuery(
+    EmployeeQuery(active: cubit.state.query.active, pageSize: size),
+  ),
+  dataSection: (data) =>
+      CrudDataSection<Employee, EmployeeQuery, EmployeesCubit>(
+        data: data,
+        labels: const CrudLabels(edit: EmployeeKeys.edit),
+        icon: AppIcons.person,
+        emptyTitleKey: EmployeeKeys.empty,
+        emptyDescriptionKey: EmployeeKeys.emptyDescription,
+        noResultsTitleKey: EmployeeKeys.noResults,
+        noResultsDescriptionKey: EmployeeKeys.clearFilters,
+        columns: [
+          DataTableColumn(
+            labelKey: EmployeeKeys.name,
+            priority: DataTableColumnPriority.primary,
+            cellBuilder: (_, row) => _value(row.party?.name),
+          ),
+          DataTableColumn(
+            labelKey: EmployeeKeys.code,
+            cellBuilder: (_, row) => _value(row.code),
+          ),
+          DataTableColumn(
+            labelKey: EmployeeKeys.job,
+            cellBuilder: (_, row) => _value(row.job),
+          ),
+          DataTableColumn(
+            labelKey: EmployeeKeys.branch,
+            cellBuilder: (_, row) => _value(row.branchName),
+          ),
+          DataTableColumn(
+            labelKey: EmployeeKeys.status,
+            cellBuilder: (_, row) => _status(row),
+          ),
+        ],
+        cardBuilder: (_, row) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _value(row.party?.name),
+            _value(row.code),
+            _value(row.job),
+            _value(row.branchName),
+            _status(row),
+          ],
+        ),
+        extraRowActions: (context, row) => [
+          if (data.cubit.canEdit(row))
+            AppRowAction(
+              icon: AppIcons.edit,
+              labelKey: EmployeeKeys.edit,
+              onPressed: () => _edit(context, data.cubit, row),
+            ),
+        ],
+      ),
 );
-Future<void> _edit(BuildContext context, EmployeesCubit cubit, [Employee? employee]) async {
+Future<void> _edit(
+  BuildContext context,
+  EmployeesCubit cubit, [
+  Employee? employee,
+]) async {
   if (employee == null ? !cubit.canAdd : !cubit.canEdit(employee)) return;
   await showEmployeeEditor(context, cubit.repository, cubit.access, employee);
   if (!cubit.isClosed) await cubit.refresh();
 }
+
 Widget _value(String? value) => (value == null || value.isEmpty)
-  ? const AppText(CommonKeys.noValue) : AppText.raw(value);
-Widget _status(Employee row) => AppBadge(label: row.active ? EmployeeKeys.active : EmployeeKeys.inactive,
-  tone: row.active ? AppBadgeTone.success : AppBadgeTone.neutral);
+    ? const AppText(CommonKeys.noValue)
+    : AppText.raw(value);
+Widget _status(Employee row) => AppBadge(
+  label: row.active ? EmployeeKeys.active : EmployeeKeys.inactive,
+  tone: row.active ? AppBadgeTone.success : AppBadgeTone.neutral,
+);

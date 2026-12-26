@@ -8,17 +8,25 @@ import 'package:accounting_software/app/features/finance/expenses/domain/expense
 import 'expense_test_support.dart';
 
 void main() {
-  test('draft uses the legacy multiplier, never writes server FX snapshots or status for edits', () {
-    final body = sampleDraft.fields;
-    expect(body['exchange_rate'], '0.00006667');
-    expect(body['amount'], '123456789012.1234');
-    expect(body, isNot(contains('fx_quote')));
-    expect(body, isNot(contains('status')));
-    expect(body['branch_id'], 4);
-  });
+  test(
+    'draft uses the legacy multiplier, never writes server FX snapshots or status for edits',
+    () {
+      final body = sampleDraft.fields;
+      expect(body['exchange_rate'], '0.00006667');
+      expect(body['amount'], '123456789012.1234');
+      expect(body, isNot(contains('fx_quote')));
+      expect(body, isNot(contains('status')));
+      expect(body['branch_id'], 4);
+    },
+  );
 
   test('list filters remain scoped and stable on server', () {
-    final query = ExpenseQuery(categoryId: 1, accountId: 2, status: 'DRAFT', date: DateTime(2026, 12, 25));
+    final query = ExpenseQuery(
+      categoryId: 1,
+      accountId: 2,
+      status: 'DRAFT',
+      date: DateTime(2026, 12, 25),
+    );
     final params = ExpensesRepository.listParameters(4, query);
     expect(params['branch_id'], 'eq.4');
     expect(params['expense_category_id'], 'eq.1');
@@ -31,18 +39,30 @@ void main() {
   test('reversal and attachment use only their RPCs', () async {
     final api = ExpenseApiFake();
     final repository = ExpensesRepository(api);
-    when(() => api.post<Map<String, dynamic>>(const AppEndpoint('/rest/v1/rpc/reverse_expense'),
-      data: {'p_expense_id': 8, 'p_reason': 'Correction'}, fromJson: any(named: 'fromJson')))
-      .thenAnswer((_) async => const ApiSuccess({'ok': true}));
-    when(() => api.post<Map<String, dynamic>>(const AppEndpoint('/rest/v1/rpc/attach_expense_receipt'),
-      data: {'p_expense_id': 8, 'p_path': '4/image.png'}, fromJson: any(named: 'fromJson')))
-      .thenAnswer((_) async => const ApiSuccess({'ok': true}));
+    when(
+      () => api.post<Map<String, dynamic>>(
+        const AppEndpoint('/rest/v1/rpc/reverse_expense'),
+        data: {'p_expense_id': 8, 'p_reason': 'Correction'},
+        fromJson: any(named: 'fromJson'),
+      ),
+    ).thenAnswer((_) async => const ApiSuccess({'ok': true}));
+    when(
+      () => api.post<Map<String, dynamic>>(
+        const AppEndpoint('/rest/v1/rpc/attach_expense_receipt'),
+        data: {'p_expense_id': 8, 'p_path': '4/image.png'},
+        fromJson: any(named: 'fromJson'),
+      ),
+    ).thenAnswer((_) async => const ApiSuccess({'ok': true}));
     expect((await repository.reverse(8, 'Correction')).isRight(), isTrue);
     expect((await repository.attach(8, '4/image.png')).isRight(), isTrue);
   });
 
   test('receipt size and formats mirror storage policy', () {
     expect(expenseReceiptPolicy.maxBytes, 5242880);
-    expect(expenseReceiptPolicy.allowedMimeTypes, {'image/jpeg', 'image/png', 'image/webp'});
+    expect(expenseReceiptPolicy.allowedMimeTypes, {
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+    });
   });
 }

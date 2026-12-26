@@ -13,7 +13,9 @@ import 'package:accounting_software/app/features/org/presentation/org_list_cubit
 import 'package:accounting_software/app/features/org/employees/data/employees_repository.dart';
 
 void initOrgDI() {
-  sl.registerLazySingleton<EmployeesRepository>(() => EmployeesRepository(sl<IApiClient>()));
+  sl.registerLazySingleton<EmployeesRepository>(
+    () => EmployeesRepository(sl<IApiClient>()),
+  );
   sl.registerLazySingleton(() => OrgRemote(sl<IApiClient>()));
   sl.registerLazySingleton<OrgRepository>(
     () => OrgRepositoryImpl(sl<OrgRemote>()),

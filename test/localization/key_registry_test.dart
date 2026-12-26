@@ -7,14 +7,25 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('payment keys have both languages', () {
-    final keys=allKeys.where((k)=>k.key.startsWith('finance.payments.'));
-    expect(keys,isNotEmpty);
-    for(final key in keys){expect(key.ar.trim(),isNotEmpty);expect(key.en.trim(),isNotEmpty);}
+    final keys = allKeys.where((k) => k.key.startsWith('finance.payments.'));
+    expect(keys, isNotEmpty);
+    for (final key in keys) {
+      expect(key.ar.trim(), isNotEmpty);
+      expect(key.en.trim(), isNotEmpty);
+    }
   });
 
   test('B feature titles are translated by the central registry', () {
     final keys = allKeys.map((key) => key.key).toSet();
-    expect(keys, containsAll(['expenses.title', 'expenseReview.title', 'employees.title', 'inventory.title']));
+    expect(
+      keys,
+      containsAll([
+        'expenses.title',
+        'expenseReview.title',
+        'employees.title',
+        'inventory.title',
+      ]),
+    );
   });
   test('keys are unique across the whole registry', () {
     final seen = <String>{};

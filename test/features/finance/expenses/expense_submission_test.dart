@@ -3,29 +3,40 @@ import 'package:accounting_software/app/features/finance/expenses/presentation/e
 import 'expense_test_support.dart';
 
 void main() {
-  test('failed post retains draft identity and retries without another insert', () async {
-    final access = await expenseAccess();
-    final repo = ExpensesFake();
-    final cubit = ExpenseSubmission(repo, access, 4);
-    expect(await cubit.submit(sampleDraft, post: true), isFalse);
-    expect(cubit.state.id, 8);
-    expect(repo.inserts, 1);
-    repo.failPost = false;
-    expect(await cubit.submit(sampleDraft, post: true), isTrue);
-    expect(repo.inserts, 1);
-    expect(repo.posts, 2);
-    await cubit.close();
-    await access.close();
-  });
+  test(
+    'failed post retains draft identity and retries without another insert',
+    () async {
+      final access = await expenseAccess();
+      final repo = ExpensesFake();
+      final cubit = ExpenseSubmission(repo, access, 4);
+      expect(await cubit.submit(sampleDraft, post: true), isFalse);
+      expect(cubit.state.id, 8);
+      expect(repo.inserts, 1);
+      repo.failPost = false;
+      expect(await cubit.submit(sampleDraft, post: true), isTrue);
+      expect(repo.inserts, 1);
+      expect(repo.posts, 2);
+      await cubit.close();
+      await access.close();
+    },
+  );
 
   test('attachment retry after a confirmed post does not post again', () async {
     final access = await expenseAccess();
-    final repo = ExpensesFake()..failPost = false..failAttach = true;
+    final repo = ExpensesFake()
+      ..failPost = false
+      ..failAttach = true;
     final cubit = ExpenseSubmission(repo, access, 4);
-    expect(await cubit.submit(sampleDraft, post: true, receipt: '4/a.png'), isFalse);
+    expect(
+      await cubit.submit(sampleDraft, post: true, receipt: '4/a.png'),
+      isFalse,
+    );
     expect(cubit.state.posted, isTrue);
     repo.failAttach = false;
-    expect(await cubit.submit(sampleDraft, post: true, receipt: '4/a.png'), isTrue);
+    expect(
+      await cubit.submit(sampleDraft, post: true, receipt: '4/a.png'),
+      isTrue,
+    );
     expect(repo.posts, 1);
     expect(repo.inserts, 1);
     expect(repo.attaches, 2);

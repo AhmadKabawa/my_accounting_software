@@ -7,7 +7,13 @@ import 'package:accounting_software/app/features/finance/expenses/data/expense_r
 import 'package:accounting_software/app/features/finance/expenses/data/expense_review_repository.dart';
 
 void initExpensesDI() {
-  sl.registerLazySingleton<ExpenseReviewRepository>(() => ExpenseReviewRepository(sl<IApiClient>()));
-  sl.registerLazySingleton<ExpensesRepository>(() => ExpensesRepository(sl<IApiClient>()));
-  sl.registerLazySingleton<ExpenseReceipts>(() => ExpenseReceipts(sl<IApiClient>(), sl<StorageImageUploader>()));
+  sl.registerLazySingleton<ExpenseReviewRepository>(
+    () => ExpenseReviewRepository(sl<IApiClient>()),
+  );
+  sl.registerLazySingleton<ExpensesRepository>(
+    () => ExpensesRepository(sl<IApiClient>()),
+  );
+  sl.registerLazySingleton<ExpenseReceipts>(
+    () => ExpenseReceipts(sl<IApiClient>(), sl<StorageImageUploader>()),
+  );
 }

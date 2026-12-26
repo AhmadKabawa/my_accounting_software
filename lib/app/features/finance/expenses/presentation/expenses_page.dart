@@ -15,7 +15,11 @@ import 'package:accounting_software/app/features/finance/expenses/presentation/e
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_access_page.dart';
 
 class ExpensesPage extends StatelessWidget {
-  const ExpensesPage({super.key, required this.repository, required this.access});
+  const ExpensesPage({
+    super.key,
+    required this.repository,
+    required this.access,
+  });
   final ExpensesRepository repository;
   final AccessCubit access;
   @override
@@ -27,18 +31,31 @@ class ExpensesPage extends StatelessWidget {
         return FinanceAccessPage(titleKey: ExpenseKeys.title, access: access);
       }
       if (branch == null) {
-        return const FinanceStatusPage(titleKey: ExpenseKeys.title, messageKey: ExpenseKeys.noBranch);
+        return const FinanceStatusPage(
+          titleKey: ExpenseKeys.title,
+          messageKey: ExpenseKeys.noBranch,
+        );
       }
       if (!ExpenseAccess.canRead(access, branch)) {
         return FinanceAccessPage(titleKey: ExpenseKeys.title, access: access);
       }
-      return _ExpenseList(key: ValueKey(state), repository: repository, access: access, branch: branch);
+      return _ExpenseList(
+        key: ValueKey(state),
+        repository: repository,
+        access: access,
+        branch: branch,
+      );
     },
   );
 }
 
 class _ExpenseList extends StatefulWidget {
-  const _ExpenseList({super.key, required this.repository, required this.access, required this.branch});
+  const _ExpenseList({
+    super.key,
+    required this.repository,
+    required this.access,
+    required this.branch,
+  });
   final ExpensesRepository repository;
   final AccessCubit access;
   final int branch;
@@ -49,28 +66,43 @@ class _ExpenseList extends StatefulWidget {
 class _ExpenseListState extends State<_ExpenseList> {
   late Future<Either<Failure, ExpenseLookups>> _lookups = _load();
   Future<Either<Failure, ExpenseLookups>> _load() => widget.repository.lookups(
-    widget.branch, readParties: widget.access.can(ExpenseAccess.parties),
+    widget.branch,
+    readParties: widget.access.can(ExpenseAccess.parties),
   );
   @override
-  Widget build(BuildContext context) => FutureBuilder<Either<Failure, ExpenseLookups>>(
-    future: _lookups,
-    builder: (context, snapshot) {
-      final data = snapshot.data;
-      if (data == null) {
-        return FinanceStatusPage(titleKey: ExpenseKeys.title, loading: !snapshot.hasError,
-          onRetry: () => setState(() => _lookups = _load()));
-      }
-      return data.fold(
-        (failure) => FinanceStatusPage(titleKey: ExpenseKeys.title, messageKey: failure.messageKey,
-          onRetry: () => setState(() => _lookups = _load())),
-        (lookups) => BlocProvider.value(
-          value: widget.access,
-          child: CrudListScreen(config: expensesListConfig(
-            () => ExpensesCubit(widget.repository, widget.access, widget.branch, sl<FlashMessages>()),
-            lookups,
-          )),
-        ),
+  Widget build(BuildContext context) =>
+      FutureBuilder<Either<Failure, ExpenseLookups>>(
+        future: _lookups,
+        builder: (context, snapshot) {
+          final data = snapshot.data;
+          if (data == null) {
+            return FinanceStatusPage(
+              titleKey: ExpenseKeys.title,
+              loading: !snapshot.hasError,
+              onRetry: () => setState(() => _lookups = _load()),
+            );
+          }
+          return data.fold(
+            (failure) => FinanceStatusPage(
+              titleKey: ExpenseKeys.title,
+              messageKey: failure.messageKey,
+              onRetry: () => setState(() => _lookups = _load()),
+            ),
+            (lookups) => BlocProvider.value(
+              value: widget.access,
+              child: CrudListScreen(
+                config: expensesListConfig(
+                  () => ExpensesCubit(
+                    widget.repository,
+                    widget.access,
+                    widget.branch,
+                    sl<FlashMessages>(),
+                  ),
+                  lookups,
+                ),
+              ),
+            ),
+          );
+        },
       );
-    },
-  );
 }

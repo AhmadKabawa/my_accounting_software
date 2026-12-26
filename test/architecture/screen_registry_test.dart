@@ -7,8 +7,17 @@ import 'crud_exceptions.dart';
 
 const _registry = 'docs/ui/screen_registry.md';
 const _supportedTypes = {
-  'crud', 'read-only', 'hierarchy', 'document', 'detail',
-  'settings', 'report', 'wizard', 'utility', 'embedded', 'module-overview',
+  'crud',
+  'read-only',
+  'hierarchy',
+  'document',
+  'detail',
+  'settings',
+  'report',
+  'wizard',
+  'utility',
+  'embedded',
+  'module-overview',
 };
 
 final _spacing = RegExp(
@@ -18,24 +27,44 @@ final _spacing = RegExp(
 List<List<String>> _rows(String path) => [
   for (final line in File(path).readAsLinesSync())
     if (line.startsWith('| lib/app/features/'))
-      line.split('|').skip(1).takeWhile((part) => part.isNotEmpty)
-          .map((part) => part.trim()).toList(),
+      line
+          .split('|')
+          .skip(1)
+          .takeWhile((part) => part.isNotEmpty)
+          .map((part) => part.trim())
+          .toList(),
 ];
 
 bool _requiresRegistration(String path, String source) =>
     (path.contains('/presentation/') && screenName.hasMatch(path)) ||
-    engineConstruction.hasMatch(source) || directListConstruction.hasMatch(source);
+    engineConstruction.hasMatch(source) ||
+    directListConstruction.hasMatch(source);
 
 bool _requiresEngine(String type) => type == 'crud' || type == 'read-only';
 
 void main() {
   test('B feature list and detail roots have the required classifications', () {
     final registry = {for (final row in _rows(_registry)) row[0]: row[1]};
-    expect(registry['lib/app/features/finance/expenses/presentation/expenses_page.dart'], 'crud');
-    expect(registry['lib/app/features/finance/expenses/presentation/expense_review_page.dart'], 'read-only');
-    expect(registry['lib/app/features/finance/expenses/presentation/expense_detail_page.dart'], 'detail');
-    expect(registry['lib/app/features/org/employees/presentation/employees_page.dart'], 'crud');
-    expect(registry['lib/app/features/inventory/presentation/inventory_page.dart'], 'read-only');
+    expect(
+      registry['lib/app/features/finance/expenses/presentation/expenses_page.dart'],
+      'crud',
+    );
+    expect(
+      registry['lib/app/features/finance/expenses/presentation/expense_review_page.dart'],
+      'read-only',
+    );
+    expect(
+      registry['lib/app/features/finance/expenses/presentation/expense_detail_page.dart'],
+      'detail',
+    );
+    expect(
+      registry['lib/app/features/org/employees/presentation/employees_page.dart'],
+      'crud',
+    );
+    expect(
+      registry['lib/app/features/inventory/presentation/inventory_page.dart'],
+      'read-only',
+    );
   });
   test('all screen and list roots have a valid registry classification', () {
     final sources = readFeatureSources();
@@ -43,7 +72,10 @@ void main() {
     final registry = <String, String>{
       for (final record in records) record[0]: record[1],
     };
-    expect(registry['lib/app/features/finance/payments/presentation/pages/payment_editor_screen.dart'], 'document');
+    expect(
+      registry['lib/app/features/finance/payments/presentation/pages/payment_editor_screen.dart'],
+      'document',
+    );
     expect(registry.length, records.length, reason: 'Duplicate registry path');
     for (final record in records) {
       expect(record, hasLength(3));
@@ -77,14 +109,19 @@ void main() {
     for (final entry in registry.entries) {
       final source = sources[entry.key]!;
       final exception = exceptions[entry.key];
-      if (_requiresEngine(entry.value) && !engineConstruction.hasMatch(source)) {
+      if (_requiresEngine(entry.value) &&
+          !engineConstruction.hasMatch(source)) {
         expect(exception, CrudExceptionType.temporaryDebt, reason: entry.key);
       }
       if (entry.value == 'hierarchy') {
         expect(exception, CrudExceptionType.hierarchy, reason: entry.key);
       }
       if (entry.value == 'document') {
-        expect(exception, CrudExceptionType.compositeDocument, reason: entry.key);
+        expect(
+          exception,
+          CrudExceptionType.compositeDocument,
+          reason: entry.key,
+        );
       }
       if (directListConstruction.hasMatch(source) &&
           !engineConstruction.hasMatch(source)) {
@@ -120,23 +157,37 @@ void main() {
         }
       }
     }
-    expect(actual, existing, reason: 'Use AppSpacing tokens; remove retired baseline findings.');
+    expect(
+      actual,
+      existing,
+      reason: 'Use AppSpacing tokens; remove retired baseline findings.',
+    );
   });
 
-  test('registration and spacing guards catch standalone list and new literal', () {
-    expect(
-      _requiresRegistration('lib/app/features/demo/presentation/rows.dart',
-          'return AppDataView<int>(rows: rows);'),
-      isTrue,
-    );
-    expect(
-      _requiresRegistration('lib/app/features/demo/presentation/demo_screen.dart',
-          'return CustomList();'),
-      isTrue,
-    );
-    expect(_spacing.hasMatch('Wrap(spacing: 12)'), isTrue);
-    expect(_spacing.hasMatch('Wrap(spacing: context.ui.spacing.sm)'), isFalse);
-    expect(_requiresEngine('read-only'), isTrue);
-    expect(_requiresEngine('hierarchy'), isFalse);
-  });
+  test(
+    'registration and spacing guards catch standalone list and new literal',
+    () {
+      expect(
+        _requiresRegistration(
+          'lib/app/features/demo/presentation/rows.dart',
+          'return AppDataView<int>(rows: rows);',
+        ),
+        isTrue,
+      );
+      expect(
+        _requiresRegistration(
+          'lib/app/features/demo/presentation/demo_screen.dart',
+          'return CustomList();',
+        ),
+        isTrue,
+      );
+      expect(_spacing.hasMatch('Wrap(spacing: 12)'), isTrue);
+      expect(
+        _spacing.hasMatch('Wrap(spacing: context.ui.spacing.sm)'),
+        isFalse,
+      );
+      expect(_requiresEngine('read-only'), isTrue);
+      expect(_requiresEngine('hierarchy'), isFalse);
+    },
+  );
 }

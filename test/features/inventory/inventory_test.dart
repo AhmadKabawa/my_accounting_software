@@ -23,58 +23,185 @@ import '../../helpers/memory_storage.dart';
 import '../../helpers/screen_matrix.dart';
 
 class _Access extends Mock implements AccessRepository {}
+
 class _Api extends Mock implements IApiClient {}
-const _lookups = StockLookups([StockProduct(1, 'Extremely long product name in the inventory catalogue')],
-  [StockVariant(2, 1, 'Dark blue with an unusually long size descriptor', 'LONG-SKU-000001')]);
-AccessSnapshot _snapshot({bool cost = false, bool central = false}) => AccessSnapshot(
-  userId: 'u', username: 'test', email: null, isSuperAdmin: false, roles: const [],
-  permissions: {const Permission('inventory.view'), if (cost) const Permission('costs.view'), if (central) const Permission('warehouse.central.access')},
-  branches: const [AccessBranch(id: 1, code: 'A', name: 'Branch', canView: true, canOperate: false)],
-  warehouses: const [AccessWarehouse(id: 2, code: 'W', name: 'Very long warehouse name', type: 'GENERAL', branchId: 1, isSellable: true),
-    AccessWarehouse(id: 3, code: 'D', name: 'Damaged', type: 'DAMAGED', branchId: 1, isSellable: false),
-    AccessWarehouse(id: 8, code: 'C', name: 'Central', type: 'CENTRAL', branchId: null, isSellable: true),
-    AccessWarehouse(id: 9, code: 'N', name: 'Other branch', type: 'GENERAL', branchId: 7, isSellable: true)], posTerminals: const []);
+
+const _lookups = StockLookups(
+  [StockProduct(1, 'Extremely long product name in the inventory catalogue')],
+  [
+    StockVariant(
+      2,
+      1,
+      'Dark blue with an unusually long size descriptor',
+      'LONG-SKU-000001',
+    ),
+  ],
+);
+AccessSnapshot _snapshot({bool cost = false, bool central = false}) =>
+    AccessSnapshot(
+      userId: 'u',
+      username: 'test',
+      email: null,
+      isSuperAdmin: false,
+      roles: const [],
+      permissions: {
+        const Permission('inventory.view'),
+        if (cost) const Permission('costs.view'),
+        if (central) const Permission('warehouse.central.access'),
+      },
+      branches: const [
+        AccessBranch(
+          id: 1,
+          code: 'A',
+          name: 'Branch',
+          canView: true,
+          canOperate: false,
+        ),
+      ],
+      warehouses: const [
+        AccessWarehouse(
+          id: 2,
+          code: 'W',
+          name: 'Very long warehouse name',
+          type: 'GENERAL',
+          branchId: 1,
+          isSellable: true,
+        ),
+        AccessWarehouse(
+          id: 3,
+          code: 'D',
+          name: 'Damaged',
+          type: 'DAMAGED',
+          branchId: 1,
+          isSellable: false,
+        ),
+        AccessWarehouse(
+          id: 8,
+          code: 'C',
+          name: 'Central',
+          type: 'CENTRAL',
+          branchId: null,
+          isSellable: true,
+        ),
+        AccessWarehouse(
+          id: 9,
+          code: 'N',
+          name: 'Other branch',
+          type: 'GENERAL',
+          branchId: 7,
+          isSellable: true,
+        ),
+      ],
+      posTerminals: const [],
+    );
+
 class _Repository extends InventoryRepository {
   _Repository() : super(_Api());
   @override
-  Future<Either<Failure, StockLookups>> lookups(InventoryScope scope) async => const Right(_lookups);
+  Future<Either<Failure, StockLookups>> lookups(InventoryScope scope) async =>
+      const Right(_lookups);
   @override
-  Future<Either<Failure, String>> summary(int variant, InventoryScope scope) async => const Right('123456789012.1234');
+  Future<Either<Failure, String>> summary(
+    int variant,
+    InventoryScope scope,
+  ) async => const Right('123456789012.1234');
   @override
-  Future<Either<Failure, PaginatedResult<StockRow>>> read(InventoryQuery q, InventoryScope scope, StockLookups options) async => Right(PaginatedResult(items: [
-    if (q.history) {'id': 5, 'variant_id': 2, 'warehouse_id': 2, 'movement_type': 'PURCHASE_IN', 'direction': 'IN', 'quantity': '123456789012.1234', 'movement_date': '2026-12-25T10:00:00Z'}
-    else if (q.tab == StockTab.transit) {'transfer_item_id': 9, 'variant_id': 2, 'sku': 'LONG-SKU-000001', 'from_warehouse_id': 2, 'to_warehouse_id': 3, 'quantity_in_transit': '123456789012.1234'}
-    else {'warehouse_id': 2, 'variant_id': 2, 'sku': 'LONG-SKU-000001', 'product_name': options.products.first.name,
-      'variant_name': options.variants.first.name, 'quantity_available': '123456789012.1234', 'quantity_reserved': '1234.1234', 'min_quantity': '223456789012.1234'},
-    ], totalCount: 1, currentPage: q.page, totalPages: 1));
+  Future<Either<Failure, PaginatedResult<StockRow>>> read(
+    InventoryQuery q,
+    InventoryScope scope,
+    StockLookups options,
+  ) async => Right(
+    PaginatedResult(
+      items: [
+        if (q.history)
+          {
+            'id': 5,
+            'variant_id': 2,
+            'warehouse_id': 2,
+            'movement_type': 'PURCHASE_IN',
+            'direction': 'IN',
+            'quantity': '123456789012.1234',
+            'movement_date': '2026-12-25T10:00:00Z',
+          }
+        else if (q.tab == StockTab.transit)
+          {
+            'transfer_item_id': 9,
+            'variant_id': 2,
+            'sku': 'LONG-SKU-000001',
+            'from_warehouse_id': 2,
+            'to_warehouse_id': 3,
+            'quantity_in_transit': '123456789012.1234',
+          }
+        else
+          {
+            'warehouse_id': 2,
+            'variant_id': 2,
+            'sku': 'LONG-SKU-000001',
+            'product_name': options.products.first.name,
+            'variant_name': options.variants.first.name,
+            'quantity_available': '123456789012.1234',
+            'quantity_reserved': '1234.1234',
+            'min_quantity': '223456789012.1234',
+          },
+      ],
+      totalCount: 1,
+      currentPage: q.page,
+      totalPages: 1,
+    ),
+  );
 }
+
 void main() {
-  test('scope, server view and projections never expose costs without permission', () async {
-    final scope = InventoryScope(_snapshot());
-    expect(scope.ids(const InventoryQuery()), [2, 3]);
-    expect(scope.ids(const InventoryQuery(damaged: true)), [3]);
-    expect(scope.ids(const InventoryQuery(warehouse: 9)), isEmpty);
-    expect(InventoryScope(_snapshot(central: true)).ids(const InventoryQuery()), [2, 3, 8]);
-    final repo = _Api();
-    expect((await InventoryRepository(repo).costs(scope, [{'id': 5}], () => true)).getOrElse(() => {5: 'unexpected'}), isEmpty);
-    verifyZeroInteractions(repo);
-    for (final tab in StockTab.values) {
-      final q = InventoryQuery(tab: tab, product: 1);
-      final p = InventoryRepository.parameters(q, scope.ids(q), _lookups);
-      expect(p['select'], isNot(contains('unit_cost')));
-      expect(p['order'], isNotEmpty);
-      if (tab == StockTab.transit) {
-        expect(p['or'], contains('from_warehouse_id.in.(2,3)'));
-        expect(p['variant_id'], 'in.(2)');
-      } else {
-        expect(p['warehouse_id'], 'in.(2,3)');
-        expect(p['product_id'], 'eq.1');
+  test(
+    'scope, server view and projections never expose costs without permission',
+    () async {
+      final scope = InventoryScope(_snapshot());
+      expect(scope.ids(const InventoryQuery()), [2, 3]);
+      expect(scope.ids(const InventoryQuery(damaged: true)), [3]);
+      expect(scope.ids(const InventoryQuery(warehouse: 9)), isEmpty);
+      expect(
+        InventoryScope(_snapshot(central: true)).ids(const InventoryQuery()),
+        [2, 3, 8],
+      );
+      final repo = _Api();
+      expect(
+        (await InventoryRepository(repo).costs(scope, [
+          {'id': 5},
+        ], () => true)).getOrElse(() => {5: 'unexpected'}),
+        isEmpty,
+      );
+      verifyZeroInteractions(repo);
+      for (final tab in StockTab.values) {
+        final q = InventoryQuery(tab: tab, product: 1);
+        final p = InventoryRepository.parameters(q, scope.ids(q), _lookups);
+        expect(p['select'], isNot(contains('unit_cost')));
+        expect(p['order'], isNotEmpty);
+        if (tab == StockTab.transit) {
+          expect(p['or'], contains('from_warehouse_id.in.(2,3)'));
+          expect(p['variant_id'], 'in.(2)');
+        } else {
+          expect(p['warehouse_id'], 'in.(2,3)');
+          expect(p['product_id'], 'eq.1');
+        }
       }
-    }
-    expect(InventoryRepository.movementColumns, isNot(contains('unit_cost')));
-    expect(const StockVariant(2, 1, '', 'SKU', color: 'Blue', size: 'XL').displayName, 'Blue / XL');
-    expect(InventoryRepository.endpoint(const InventoryQuery(tab: StockTab.low)), 'v_low_stock');
-  });
+      expect(InventoryRepository.movementColumns, isNot(contains('unit_cost')));
+      expect(
+        const StockVariant(
+          2,
+          1,
+          '',
+          'SKU',
+          color: 'Blue',
+          size: 'XL',
+        ).displayName,
+        'Blue / XL',
+      );
+      expect(
+        InventoryRepository.endpoint(const InventoryQuery(tab: StockTab.low)),
+        'v_low_stock',
+      );
+    },
+  );
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final direction in TextDirection.values) {
       for (final variant in <int?>[null, 2]) {
@@ -85,20 +212,45 @@ void main() {
           final access = AccessCubit(getMyAccess: GetMyAccessUseCase(repo));
           await access.load();
           sl.registerFactory<FlashMessages>(FlashMessages.new);
-          sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage: MemoryStorage()));
-          addTearDown(() async { await access.close(); await sl.reset(); });
-          await pumpScreenMatrix(tester, width: width, direction: direction, dark: false,
-            home: Scaffold(body: InventoryPage(repository: _Repository(), access: access, variant: variant)));
-          expect(find.byWidgetPredicate((w) => w is CrudListScreen), findsOneWidget);
+          sl.registerSingleton<AppSettingsManager>(
+            AppSettingsManager(storage: MemoryStorage()),
+          );
+          addTearDown(() async {
+            await access.close();
+            await sl.reset();
+          });
+          await pumpScreenMatrix(
+            tester,
+            width: width,
+            direction: direction,
+            dark: false,
+            home: Scaffold(
+              body: InventoryPage(
+                repository: _Repository(),
+                access: access,
+                variant: variant,
+              ),
+            ),
+          );
+          expect(
+            find.byWidgetPredicate((w) => w is CrudListScreen),
+            findsOneWidget,
+          );
           if (variant == null) {
             void expectIdentity() {
               expect(find.text(_lookups.products.first.name), findsWidgets);
-              expect(find.text(_lookups.variants.first.displayName), findsWidgets);
+              expect(
+                find.text(_lookups.variants.first.displayName),
+                findsWidgets,
+              );
               expect(find.text('SKU: LONG-SKU-000001'), findsWidgets);
             }
+
             expectIdentity();
             for (final key in [InventoryKeys.low, InventoryKeys.transit]) {
-              final tab = find.text(direction == TextDirection.rtl ? key.ar : key.en).first;
+              final tab = find
+                  .text(direction == TextDirection.rtl ? key.ar : key.en)
+                  .first;
               await tester.ensureVisible(tab);
               await tester.tap(tab);
               await tester.pumpAndSettle();

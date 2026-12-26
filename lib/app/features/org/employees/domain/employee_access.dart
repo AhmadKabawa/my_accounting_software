@@ -9,6 +9,9 @@ abstract final class EmployeeAccess {
   static bool canManage(AccessCubit access) =>
       access.canAll([read, hrManage, partyManage, partyRead]);
   static bool canOperate(AccessCubit access, int branch) =>
-      canManage(access) && (access.state.snapshot?.branches.any(
-        (b) => b.id == branch && b.canView && b.canOperate) ?? false);
+      canManage(access) &&
+      (access.state.snapshot?.branches.any(
+            (b) => b.id == branch && b.canView && b.canOperate,
+          ) ??
+          false);
 }

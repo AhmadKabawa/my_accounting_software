@@ -10,31 +10,50 @@ import 'package:accounting_software/app/features/finance/expenses/data/expense_r
 import 'package:accounting_software/app/features/finance/expenses/data/expenses_repository.dart';
 import 'package:accounting_software/app/features/finance/expenses/domain/expense_review.dart';
 
-class ExpenseReviewCubit extends PagedListCubit<ExpenseReview, ReviewQuery, PagedMutationKind> {
-  ExpenseReviewCubit(this.repository, this.expenses, this.access, this.branch, FlashMessages messages)
-    : super(initialQuery: const ReviewQuery(), flashMessages: messages);
+class ExpenseReviewCubit
+    extends PagedListCubit<ExpenseReview, ReviewQuery, PagedMutationKind> {
+  ExpenseReviewCubit(
+    this.repository,
+    this.expenses,
+    this.access,
+    this.branch,
+    FlashMessages messages,
+  ) : super(initialQuery: const ReviewQuery(), flashMessages: messages);
   final ExpenseReviewRepository repository;
   final ExpensesRepository expenses;
   final AccessCubit access;
   final int branch;
 
   @override
-  Future<Either<Failure, PaginatedResult<ExpenseReview>>> fetch(ReviewQuery query) async {
-    if (!ExpenseReviewAccess.canRead(access, branch)) return const Left(PermissionFailure());
+  Future<Either<Failure, PaginatedResult<ExpenseReview>>> fetch(
+    ReviewQuery query,
+  ) async {
+    if (!ExpenseReviewAccess.canRead(access, branch))
+      return const Left(PermissionFailure());
     final snapshot = access.state.snapshot;
     final result = await repository.list(branch, query);
-    return ExpenseReviewAccess.canRead(access, branch) && snapshot == access.state.snapshot
-      ? result : const Left(PermissionFailure());
+    return ExpenseReviewAccess.canRead(access, branch) &&
+            snapshot == access.state.snapshot
+        ? result
+        : const Left(PermissionFailure());
   }
 
-  bool canMark(ExpenseReview row) => ExpenseReviewAccess.canMark(access, branch, row);
+  bool canMark(ExpenseReview row) =>
+      ExpenseReviewAccess.canMark(access, branch, row);
   Future<void> setReviewed(bool reviewed) async {
-    emit(state.copyWith(query: ReviewQuery(reviewed: reviewed, pageSize: state.query.pageSize),
-      clearResult: true, clearFailure: true));
+    emit(
+      state.copyWith(
+        query: ReviewQuery(reviewed: reviewed, pageSize: state.query.pageSize),
+        clearResult: true,
+        clearFailure: true,
+      ),
+    );
     await load();
   }
-  Future<void> setPageSize(int size) =>
-    applyQueryAndLoad(ReviewQuery(reviewed: state.query.reviewed, pageSize: size));
+
+  Future<void> setPageSize(int size) => applyQueryAndLoad(
+    ReviewQuery(reviewed: state.query.reviewed, pageSize: size),
+  );
 
   Future<Either<Failure, Unit>> mark(ExpenseReview row, String? note) async {
     if (!canMark(row)) return const Left(PermissionFailure());
@@ -47,7 +66,8 @@ class ExpenseReviewCubit extends PagedListCubit<ExpenseReview, ReviewQuery, Page
   }
 
   @override
-  Future<Either<Failure, Unit>> deleteItem(ExpenseReview item) async => const Left(PermissionFailure());
+  Future<Either<Failure, Unit>> deleteItem(ExpenseReview item) async =>
+      const Left(PermissionFailure());
   @override
   AppKey get deletedMessageKey => CommonKeys.unknownError;
   @override

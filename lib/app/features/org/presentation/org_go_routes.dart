@@ -27,7 +27,10 @@ List<RouteBase> buildOrgGoRoutes({required AccessCubit accessCubit}) => [
   GoRoute(
     path: OrgRoutes.employees.path,
     name: OrgRoutes.employees.name,
-    builder: (_, _) => EmployeesPage(access: accessCubit, repository: sl<EmployeesRepository>()),
+    builder: (_, _) => EmployeesPage(
+      access: accessCubit,
+      repository: sl<EmployeesRepository>(),
+    ),
   ),
   GoRoute(
     path: OrgRoutes.legacy.path,

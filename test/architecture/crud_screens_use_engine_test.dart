@@ -32,7 +32,10 @@ void main() {
   late Map<String, String> sources;
   setUpAll(() => sources = readFeatureSources());
   test('voucher list stays on CrudListScreen', () {
-    expect(sources['lib/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart'], contains('CrudListScreen('));
+    expect(
+      sources['lib/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart'],
+      contains('CrudListScreen('),
+    );
   });
 
   test('B feature lists use CrudListScreen', () {
@@ -42,7 +45,11 @@ void main() {
       'lib/app/features/org/employees/presentation/employees_page.dart',
       'lib/app/features/inventory/presentation/inventory_page.dart',
     ]) {
-      expect(engineConstruction.hasMatch(sources[path] ?? ''), isTrue, reason: path);
+      expect(
+        engineConstruction.hasMatch(sources[path] ?? ''),
+        isTrue,
+        reason: path,
+      );
     }
   });
 
@@ -53,7 +60,8 @@ void main() {
     expect(
       violations,
       isEmpty,
-      reason: 'Use CrudListScreen or register a reviewed exception with a '
+      reason:
+          'Use CrudListScreen or register a reviewed exception with a '
           'reason in test/architecture/crud_exceptions.dart.\n'
           '${violations.join('\n')}',
     );
@@ -61,10 +69,15 @@ void main() {
       final source = sources[exception.path];
       expect(source, isNotNull, reason: 'Remove missing: ${exception.path}');
       final current = source ?? '';
-      final matches = isStandaloneList(exception.path, current) ||
+      final matches =
+          isStandaloneList(exception.path, current) ||
           (exception.type == CrudExceptionType.compositeDocument &&
               isCompositeDocument(exception.path, current));
-      expect(matches, isTrue, reason: 'Remove stale exception: ${exception.path}');
+      expect(
+        matches,
+        isTrue,
+        reason: 'Remove stale exception: ${exception.path}',
+      );
     }
     for (final entry in embeddedListContexts.entries) {
       final source = sources[entry.key];
@@ -90,7 +103,8 @@ void main() {
     expect(
       actual,
       expected,
-      reason: 'Use EntityEditor or CrudEditorDialog; review direct '
+      reason:
+          'Use EntityEditor or CrudEditorDialog; review direct '
           'AppFormDialog and remove migrated/deleted exceptions.',
     );
   });
@@ -110,7 +124,8 @@ void main() {
     expect(
       actual,
       expected,
-      reason: 'Use the replacements in AGENTS.md; remove stale debt. '
+      reason:
+          'Use the replacements in AGENTS.md; remove stale debt. '
           'Do not add new deprecated component uses.',
     );
   });
@@ -124,7 +139,8 @@ void main() {
     expect(
       violations,
       isEmpty,
-      reason: 'Split widgets and shared behavior; see AGENTS.md.\n'
+      reason:
+          'Split widgets and shared behavior; see AGENTS.md.\n'
           '${violations.join('\n')}',
     );
   });
@@ -154,11 +170,15 @@ void main() {
       expect(crudScreenEngineViolations({path: source}), {path});
     }
     expect(
-      crudScreenEngineViolations({path: 'return CrudListScreen(config: demo);'}),
+      crudScreenEngineViolations({
+        path: 'return CrudListScreen(config: demo);',
+      }),
       isEmpty,
     );
     expect(
-      crudScreenEngineViolations({path: 'return PageView(onPageChanged: next);'}),
+      crudScreenEngineViolations({
+        path: 'return PageView(onPageChanged: next);',
+      }),
       isEmpty,
     );
     const sharedRoot = 'lib/app/features/demo/shared/shared_table.dart';
@@ -169,7 +189,10 @@ void main() {
       {sharedRoot},
     );
     expect(hasDirectEditor('return AppFormDialog(onSave: save);'), isTrue);
-    expect(hasDirectEditor('return CrudEditorDialog(config: config);'), isFalse);
+    expect(
+      hasDirectEditor('return CrudEditorDialog(config: config);'),
+      isFalse,
+    );
     expect(
       deprecatedUses(path, 'CrudFlowsConfig(hideDeleteWhenCannotDelete: true)'),
       contains('hide_delete'),

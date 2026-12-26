@@ -24,8 +24,13 @@ import 'package:accounting_software/app/features/finance/shared/presentation/fin
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb.dart';
 
 class ExpenseDetailPage extends StatelessWidget {
-  const ExpenseDetailPage({super.key, required this.id, required this.access,
-    required this.repository, required this.receipts});
+  const ExpenseDetailPage({
+    super.key,
+    required this.id,
+    required this.access,
+    required this.repository,
+    required this.receipts,
+  });
   final int? id;
   final AccessCubit access;
   final ExpensesRepository repository;
@@ -40,16 +45,29 @@ class ExpenseDetailPage extends StatelessWidget {
         return FinanceAccessPage(titleKey: ExpenseKeys.detail, access: access);
       }
       final id = this.id;
-      if (id == null) return const FinanceStatusPage(titleKey: ExpenseKeys.detail);
-      return _ExpenseDetail(key: ValueKey((state, id)), id: id, branch: branch,
-        access: access, repository: repository, receipts: receipts);
+      if (id == null)
+        return const FinanceStatusPage(titleKey: ExpenseKeys.detail);
+      return _ExpenseDetail(
+        key: ValueKey((state, id)),
+        id: id,
+        branch: branch,
+        access: access,
+        repository: repository,
+        receipts: receipts,
+      );
     },
   );
 }
 
 class _ExpenseDetail extends StatefulWidget {
-  const _ExpenseDetail({super.key, required this.id, required this.branch,
-    required this.access, required this.repository, required this.receipts});
+  const _ExpenseDetail({
+    super.key,
+    required this.id,
+    required this.branch,
+    required this.access,
+    required this.repository,
+    required this.receipts,
+  });
   final int id, branch;
   final AccessCubit access;
   final ExpensesRepository repository;
@@ -60,24 +78,39 @@ class _ExpenseDetail extends StatefulWidget {
 
 class _ExpenseDetailState extends State<_ExpenseDetail> {
   late Future<Either<Failure, Expense>> _row = _load();
-  Future<Either<Failure, Expense>> _load() => widget.repository.detail(widget.branch, widget.id);
+  Future<Either<Failure, Expense>> _load() =>
+      widget.repository.detail(widget.branch, widget.id);
   AppKey? _actionError;
   bool _busy = false;
-  void _reload() => setState(() { _row = _load(); _actionError = null; });
+  void _reload() => setState(() {
+    _row = _load();
+    _actionError = null;
+  });
   bool get canWrite => ExpenseAccess.canWrite(widget.access, widget.branch);
 
   Future<void> _edit(Expense row) async {
-    setState(() { _busy = true; _actionError = null; });
-    final result = await widget.repository.lookups(widget.branch,
-      readParties: widget.access.can(ExpenseAccess.parties));
+    setState(() {
+      _busy = true;
+      _actionError = null;
+    });
+    final result = await widget.repository.lookups(
+      widget.branch,
+      readParties: widget.access.can(ExpenseAccess.parties),
+    );
     if (!mounted) return;
     final lookups = result.fold((failure) {
       _actionError = failure.messageKey;
       return null;
     }, (lookups) => lookups);
     if (lookups != null) {
-      await showExpenseEditor(context, access: widget.access, branch: widget.branch,
-        lookups: lookups, repository: widget.repository, original: row);
+      await showExpenseEditor(
+        context,
+        access: widget.access,
+        branch: widget.branch,
+        lookups: lookups,
+        repository: widget.repository,
+        original: row,
+      );
     }
     if (!mounted) return;
     setState(() => _busy = false);
@@ -86,63 +119,138 @@ class _ExpenseDetailState extends State<_ExpenseDetail> {
 
   @override
   Widget build(BuildContext context) {
-    final breadcrumb = FinanceBreadcrumb(section: ExpenseKeys.title,
-      onSectionTap: () => context.go('/finance/expenses'), parentName: ExpenseKeys.detail.tr(context: context));
+    final breadcrumb = FinanceBreadcrumb(
+      section: ExpenseKeys.title,
+      onSectionTap: () => context.go('/finance/expenses'),
+      parentName: ExpenseKeys.detail.tr(context: context),
+    );
     return FutureBuilder<Either<Failure, Expense>>(
       future: _row,
       builder: (context, snapshot) {
         final data = snapshot.data;
-        if (data == null) return DetailPageTemplate(titleKey: ExpenseKeys.detail,
-          sections: const [], breadcrumb: breadcrumb,
-          state: snapshot.hasError ? AppPageState.error : AppPageState.loading, onRetry: _reload);
+        if (data == null)
+          return DetailPageTemplate(
+            titleKey: ExpenseKeys.detail,
+            sections: const [],
+            breadcrumb: breadcrumb,
+            state: snapshot.hasError
+                ? AppPageState.error
+                : AppPageState.loading,
+            onRetry: _reload,
+          );
         return data.fold(
-          (failure) => DetailPageTemplate(titleKey: ExpenseKeys.detail, sections: const [],
-            breadcrumb: breadcrumb, state: failure is NotFoundFailure ? AppPageState.empty : AppPageState.error,
-            errorKey: failure.messageKey, onRetry: _reload),
+          (failure) => DetailPageTemplate(
+            titleKey: ExpenseKeys.detail,
+            sections: const [],
+            breadcrumb: breadcrumb,
+            state: failure is NotFoundFailure
+                ? AppPageState.empty
+                : AppPageState.error,
+            errorKey: failure.messageKey,
+            onRetry: _reload,
+          ),
           (row) => DetailPageTemplate(
-            titleKey: ExpenseKeys.detail, breadcrumb: breadcrumb,
-            summary: FormSection(children: [AppText.raw(AppMoneyText.format(row.money, currency: row.currency.display), type: AppTextType.titleLarge), expenseStatus(row)]),
+            titleKey: ExpenseKeys.detail,
+            breadcrumb: breadcrumb,
+            summary: FormSection(
+              children: [
+                AppText.raw(
+                  AppMoneyText.format(
+                    row.money,
+                    currency: row.currency.display,
+                  ),
+                  type: AppTextType.titleLarge,
+                ),
+                expenseStatus(row),
+              ],
+            ),
             actions: [
               if (row.draft && canWrite)
-                AppButton(ExpenseKeys.post, onPressed: _busy ? null : () => _edit(row)),
-              if (row.posted && !row.reversal && ExpenseAccess.canReverse(widget.access, widget.branch))
-                AppButton(ExpenseKeys.reverse, variant: AppButtonVariant.danger,
+                AppButton(
+                  ExpenseKeys.post,
+                  onPressed: _busy ? null : () => _edit(row),
+                ),
+              if (row.posted &&
+                  !row.reversal &&
+                  ExpenseAccess.canReverse(widget.access, widget.branch))
+                AppButton(
+                  ExpenseKeys.reverse,
+                  variant: AppButtonVariant.danger,
                   onPressed: () async {
-                    final reversed = await showExpenseReverse(context, widget.repository,
-                      widget.access, row);
+                    final reversed = await showExpenseReverse(
+                      context,
+                      widget.repository,
+                      widget.access,
+                      row,
+                    );
                     if (mounted && reversed) _reload();
-                  }),
+                  },
+                ),
               if (row.canAttach && canWrite)
-                AppButton(row.receipt == null ? ExpenseKeys.attach : ExpenseKeys.replace,
-                  variant: AppButtonVariant.outlined, onPressed: () async {
-                    final changed = await showExpenseReceiptEditor(context, widget.repository,
-                      widget.receipts, widget.access, row);
+                AppButton(
+                  row.receipt == null
+                      ? ExpenseKeys.attach
+                      : ExpenseKeys.replace,
+                  variant: AppButtonVariant.outlined,
+                  onPressed: () async {
+                    final changed = await showExpenseReceiptEditor(
+                      context,
+                      widget.repository,
+                      widget.receipts,
+                      widget.access,
+                      row,
+                    );
                     if (mounted && changed) _reload();
-                  }),
+                  },
+                ),
             ],
             sections: [
-              AppPageSection(children: [
-                if (_actionError != null) AppText(_actionError!),
-                if (!canWrite) const AppText(ExpenseKeys.readOnly),
-                _field(ExpenseKeys.branch, expenseText(widget.access.state.snapshot?.viewableBranches
-                  .where((b) => b.id == row.branchId).firstOrNull?.name)),
-                _field(ExpenseKeys.date, AppDateText(value: row.date, dateOnly: true)),
-                _field(ExpenseKeys.category, expenseText(row.category)),
-                _field(ExpenseKeys.account, expenseText(row.account)),
-                _field(ExpenseKeys.payee, expenseText(row.payee)),
-                _field(ExpenseKeys.reference, expenseText(row.reference)),
-                if (row.quote != null) _field(ExpenseKeys.rate, expenseText(row.quote)),
-                _field(ExpenseKeys.notes, expenseText(row.notes)),
-                if (row.reviewed) ...[
-                  _field(ExpenseReviewKeys.reviewedAt, AppDateText(value: row.reviewedAt)),
-                  _field(ExpenseReviewKeys.note, expenseText(row.reviewNote)),
+              AppPageSection(
+                children: [
+                  if (_actionError != null) AppText(_actionError!),
+                  if (!canWrite) const AppText(ExpenseKeys.readOnly),
+                  _field(
+                    ExpenseKeys.branch,
+                    expenseText(
+                      widget.access.state.snapshot?.viewableBranches
+                          .where((b) => b.id == row.branchId)
+                          .firstOrNull
+                          ?.name,
+                    ),
+                  ),
+                  _field(
+                    ExpenseKeys.date,
+                    AppDateText(value: row.date, dateOnly: true),
+                  ),
+                  _field(ExpenseKeys.category, expenseText(row.category)),
+                  _field(ExpenseKeys.account, expenseText(row.account)),
+                  _field(ExpenseKeys.payee, expenseText(row.payee)),
+                  _field(ExpenseKeys.reference, expenseText(row.reference)),
+                  if (row.quote != null)
+                    _field(ExpenseKeys.rate, expenseText(row.quote)),
+                  _field(ExpenseKeys.notes, expenseText(row.notes)),
+                  if (row.reviewed) ...[
+                    _field(
+                      ExpenseReviewKeys.reviewedAt,
+                      AppDateText(value: row.reviewedAt),
+                    ),
+                    _field(ExpenseReviewKeys.note, expenseText(row.reviewNote)),
+                  ],
                 ],
-              ]),
-              AppPageSection(titleKey: ExpenseKeys.receipt, children: [
-                if (row.receipt case final path?)
-                  ExpenseReceiptPreview(receipts: widget.receipts, branch: row.branchId, path: path)
-                else const AppText(ExpenseKeys.receiptAbsent),
-              ]),
+              ),
+              AppPageSection(
+                titleKey: ExpenseKeys.receipt,
+                children: [
+                  if (row.receipt case final path?)
+                    ExpenseReceiptPreview(
+                      receipts: widget.receipts,
+                      branch: row.branchId,
+                      path: path,
+                    )
+                  else
+                    const AppText(ExpenseKeys.receiptAbsent),
+                ],
+              ),
             ],
           ),
         );
@@ -152,7 +260,9 @@ class _ExpenseDetailState extends State<_ExpenseDetail> {
 }
 
 Widget _field(AppKey key, Widget value) => Row(
-  crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Expanded(child: AppText(key, type: AppTextType.labelMedium)), Expanded(child: value),
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    Expanded(child: AppText(key, type: AppTextType.labelMedium)),
+    Expanded(child: value),
   ],
 );

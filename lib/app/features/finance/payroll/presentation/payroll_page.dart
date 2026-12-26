@@ -51,10 +51,14 @@ class PayrollPage extends StatelessWidget {
       create: (_) => PayrollEditorCubit(remote, branch)..read(null),
       child: _PayrollContent(
         canSave: operating,
-        canAddEmployee: access.canOperateInSelectedBranch && access.canAll(const [
-          Permission('hr.view'), Permission('hr.manage'),
-          Permission('parties.view'), Permission('parties.manage'),
-        ]),
+        canAddEmployee:
+            access.canOperateInSelectedBranch &&
+            access.canAll(const [
+              Permission('hr.view'),
+              Permission('hr.manage'),
+              Permission('parties.view'),
+              Permission('parties.manage'),
+            ]),
         canAccrue: operating && access.can(post),
         canPay: operating && access.can(pay),
       ),
@@ -143,14 +147,18 @@ class _PayrollContentState extends State<_PayrollContent> {
             },
           ),
           if (widget.canAddEmployee)
-            AppButton(PayrollKeys.addEmployee, variant: AppButtonVariant.outlined,
+            AppButton(
+              PayrollKeys.addEmployee,
+              variant: AppButtonVariant.outlined,
               onPressed: () async {
                 await context.push(OrgRoutes.employees.path);
                 if (!cubit.isClosed) await cubit.read(data.month);
-              }),
+              },
+            ),
           if (data.employees.isEmpty) ...[
             const AppText(PayrollKeys.noEmployees),
-            if (!widget.canAddEmployee) const AppText(PayrollKeys.employeeManagePermission),
+            if (!widget.canAddEmployee)
+              const AppText(PayrollKeys.employeeManagePermission),
           ] else
             CoreEntityPickerField<int>(
               label: PayrollKeys.employee.tr(context: context),

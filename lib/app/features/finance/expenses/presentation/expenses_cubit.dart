@@ -10,9 +10,14 @@ import 'package:accounting_software/app/features/finance/expenses/data/expenses_
 import 'package:accounting_software/app/features/finance/expenses/domain/expense.dart';
 import 'package:accounting_software/app/features/finance/expenses/domain/expense_access.dart';
 
-class ExpensesCubit extends PagedListCubit<Expense, ExpenseQuery, PagedMutationKind> {
-  ExpensesCubit(this.repository, this.access, this.branch, FlashMessages messages)
-      : super(initialQuery: const ExpenseQuery(), flashMessages: messages);
+class ExpensesCubit
+    extends PagedListCubit<Expense, ExpenseQuery, PagedMutationKind> {
+  ExpensesCubit(
+    this.repository,
+    this.access,
+    this.branch,
+    FlashMessages messages,
+  ) : super(initialQuery: const ExpenseQuery(), flashMessages: messages);
 
   final ExpensesRepository repository;
   final AccessCubit access;
@@ -20,17 +25,23 @@ class ExpensesCubit extends PagedListCubit<Expense, ExpenseQuery, PagedMutationK
   bool get canWrite => ExpenseAccess.canWrite(access, branch);
 
   @override
-  Future<Either<Failure, PaginatedResult<Expense>>> fetch(ExpenseQuery query) async {
-    if (!ExpenseAccess.canRead(access, branch)) return const Left(PermissionFailure());
+  Future<Either<Failure, PaginatedResult<Expense>>> fetch(
+    ExpenseQuery query,
+  ) async {
+    if (!ExpenseAccess.canRead(access, branch))
+      return const Left(PermissionFailure());
     final snapshot = access.state.snapshot;
     final result = await repository.list(branch, query);
-    return ExpenseAccess.canRead(access, branch) && snapshot == access.state.snapshot
-        ? result : const Left(PermissionFailure());
+    return ExpenseAccess.canRead(access, branch) &&
+            snapshot == access.state.snapshot
+        ? result
+        : const Left(PermissionFailure());
   }
 
   Future<void> setQuery(ExpenseQuery query) => applyQueryAndLoad(query);
   @override
-  Future<Either<Failure, Unit>> deleteItem(Expense item) async => const Left(PermissionFailure());
+  Future<Either<Failure, Unit>> deleteItem(Expense item) async =>
+      const Left(PermissionFailure());
   @override
   AppKey get deletedMessageKey => CommonKeys.unknownError;
   @override

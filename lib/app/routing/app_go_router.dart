@@ -283,11 +283,25 @@ class AppRouter {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(path: InventoryRoutes.balances.path, name: InventoryRoutes.balances.name,
-                builder: (_, _) => InventoryPage(repository: sl<InventoryRepository>(), access: accessCubit)),
-              GoRoute(path: InventoryRoutes.history.path, name: InventoryRoutes.history.name,
-                builder: (_, state) => InventoryPage(repository: sl<InventoryRepository>(), access: accessCubit,
-                  variant: int.tryParse(state.pathParameters['variantId'] ?? '') ?? -1)),
+              GoRoute(
+                path: InventoryRoutes.balances.path,
+                name: InventoryRoutes.balances.name,
+                builder: (_, _) => InventoryPage(
+                  repository: sl<InventoryRepository>(),
+                  access: accessCubit,
+                ),
+              ),
+              GoRoute(
+                path: InventoryRoutes.history.path,
+                name: InventoryRoutes.history.name,
+                builder: (_, state) => InventoryPage(
+                  repository: sl<InventoryRepository>(),
+                  access: accessCubit,
+                  variant:
+                      int.tryParse(state.pathParameters['variantId'] ?? '') ??
+                      -1,
+                ),
+              ),
             ],
           ),
         ],
