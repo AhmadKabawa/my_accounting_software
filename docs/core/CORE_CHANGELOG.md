@@ -138,3 +138,5 @@ The documentation policy update itself changed no Core code. The following entri
 
 - AllocationTable supports overdue dates and switches to document cards in compact constraints. The feature supplies the currency-aware editor.
 - AppPageHeader stacks content-width actions when the available width is mobile to preserve the title and count.
+
+- B7 — Added `AppIcons.remove` for decrementing count fields through the shared `AppIconButton` contract. No existing icon or sizing changes.
