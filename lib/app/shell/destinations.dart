@@ -36,6 +36,8 @@ import 'package:accounting_software/app/features/finance/expenses/domain/expense
 import 'package:accounting_software/app/features/finance/expenses/presentation/expense_keys.dart';
 import 'package:accounting_software/app/features/finance/expenses/domain/expense_review.dart';
 import 'package:accounting_software/app/features/finance/expenses/presentation/expense_review_keys.dart';
+import 'package:accounting_software/app/features/org/employees/domain/employee_access.dart';
+import 'package:accounting_software/app/features/org/employees/presentation/employee_keys.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
@@ -361,6 +363,12 @@ final appDestinations = List<AppDestination>.unmodifiable([
           path: OrgRoutes.managementPath,
         ),
         NavBarChild(
+          group: OrgKeys.overviewGroup,
+          label: EmployeeKeys.title,
+          icon: AppIcons.person,
+          path: '/org/employees',
+        ),
+        NavBarChild(
           group: OrgKeys.currenciesGroup,
           label: CurrenciesKeys.title,
           icon: AppIcons.cash,
@@ -376,6 +384,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
     ),
     branchIndex: 6,
     childPermissions: {
+      OrgRoutes.employees.path: EmployeeAccess.read,
       OrgRoutes.managementPath: Permission(
         'org.manage|warehouse.central.access',
       ),

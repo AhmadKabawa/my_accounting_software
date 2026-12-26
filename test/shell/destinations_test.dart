@@ -149,6 +149,7 @@ void main() {
     ]);
     expect(children['nav.organization'], [
       '/org/branches',
+      '/org/employees',
       '/finance/currencies',
       '/finance/exchange-rates',
     ]);

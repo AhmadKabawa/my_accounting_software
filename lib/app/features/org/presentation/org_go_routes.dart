@@ -14,11 +14,20 @@ import 'package:accounting_software/app/features/org/presentation/pages/branch_d
 import 'package:accounting_software/app/features/org/presentation/pages/central_warehouses_page.dart';
 import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
 
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/features/org/employees/data/employees_repository.dart';
+import 'package:accounting_software/app/features/org/employees/presentation/employees_page.dart';
+
 List<RouteBase> buildOrgGoRoutes({required AccessCubit accessCubit}) => [
   GoRoute(
     path: OrgRoutes.overview.path,
     name: OrgRoutes.overview.name,
     builder: (_, _) => const OrganizationOverviewScreen(),
+  ),
+  GoRoute(
+    path: OrgRoutes.employees.path,
+    name: OrgRoutes.employees.name,
+    builder: (_, _) => EmployeesPage(access: accessCubit, repository: sl<EmployeesRepository>()),
   ),
   GoRoute(
     path: OrgRoutes.legacy.path,

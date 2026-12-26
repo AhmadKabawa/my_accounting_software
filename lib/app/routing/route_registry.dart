@@ -93,6 +93,7 @@ List<RouteItem> buildRouteRegistry({
   ...SizeSystemsRoutes.all,
   ...SystemSettingsRoutes.all,
   ...OrgRoutes.all,
+  OrgRoutes.employees,
   ...PartiesRoutes.all,
   ...BanksRoutes.all,
   ...CashboxesRoutes.all,

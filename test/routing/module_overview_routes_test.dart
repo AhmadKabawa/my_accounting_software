@@ -26,6 +26,7 @@ void main() {
         PartiesRoutes.overview.path,
         PurchaseInvoicesRoutes.overview.path,
         OrgRoutes.overview.path,
+        OrgRoutes.employees.path,
         SystemSettingsRoutes.overview.path,
       ]),
     );

@@ -130,6 +130,7 @@ import 'package:accounting_software/app/features/finance/revaluation/presentatio
 import 'package:accounting_software/app/features/finance/deferred_expenses/presentation/deferred_expense_keys.dart';
 import 'package:accounting_software/app/features/finance/expenses/presentation/expense_keys.dart';
 import 'package:accounting_software/app/features/finance/expenses/presentation/expense_review_keys.dart';
+import 'package:accounting_software/app/features/org/employees/presentation/employee_keys.dart';
 import 'package:accounting_software/app/features/finance/balances/presentation/balance_keys.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/domain/finance_master_failure_keys.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
@@ -199,6 +200,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...DeferredExpenseKeys.values,
   ...ExpenseKeys.values,
   ...ExpenseReviewKeys.values,
+  ...EmployeeKeys.values,
   ...RevaluationKeys.values,
   ...PayrollKeys.values,
   ...CurrenciesKeys.values,
