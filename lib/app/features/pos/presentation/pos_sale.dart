@@ -70,7 +70,7 @@ class _PosSaleState extends State<PosSale> {
     _focus();
   }
   Future<void> _search()async{
-    if(!context.ui.screen.isMobile){searchFocus.requestFocus();return;}
+    if(!PosLayout.compact(context)){searchFocus.requestFocus();return;}
     await _dialog(()async{
       await showModalBottomSheet<void>(context:context,isScrollControlled:true,builder:(context)=>
         SafeArea(child:FractionallySizedBox(heightFactor:.82,child:Padding(
@@ -160,8 +160,6 @@ class _PosSaleState extends State<PosSale> {
       const SingleActivator(LogicalKeyboardKey.f9):_hold,
       const SingleActivator(LogicalKeyboardKey.numpadAdd):()=>_adjust(true),
       const SingleActivator(LogicalKeyboardKey.numpadSubtract):()=>_adjust(false),
-      const SingleActivator(LogicalKeyboardKey.equal,shift:true):()=>_adjust(true),
-      const SingleActivator(LogicalKeyboardKey.minus):()=>_adjust(false),
       const SingleActivator(LogicalKeyboardKey.delete):(){if(selected<basket.lines.length)_remove(selected);},
       const SingleActivator(LogicalKeyboardKey.escape):widget.onExit,
     },child:PosLayout(
@@ -203,7 +201,7 @@ class _PosSaleState extends State<PosSale> {
               })),
           ]),
         ],
-        if(scanFlash)const Semantics(liveRegion:true,child:AppText(PosKeys.scanned,type:AppTextType.titleSmall)),
+        if(scanFlash)Semantics(liveRegion:true,child:const AppText(PosKeys.scanned,type:AppTextType.titleSmall)),
         PosNotice(controller:c),
       ]),
       cart:PosCart(controller:c,selected:selected,onSelected:(i){setState(()=>selected=i);_focus();},
@@ -220,13 +218,17 @@ class _PosSaleState extends State<PosSale> {
             if(c.removed!=null)AppButton(PosKeys.undo,onPressed:c.editable?c.undo:null,variant:AppButtonVariant.outlined),
             if(c.can('sales.discount'))AppButton(PosKeys.discount,onPressed:c.editable?()=>_discount():null,variant:AppButtonVariant.outlined),
             AppButton(PosKeys.hold,onPressed:c.editable&&basket.lines.isNotEmpty?_hold:null,variant:AppButtonVariant.outlined),
+            AppButton(PosKeys.refreshPrices,onPressed:c.editable&&basket.lines.isNotEmpty?()async{
+              await _dialog(()async{if(await posConfirm(context,PosKeys.priceChanged))await c.refreshPrices();});
+            }:null,variant:AppButtonVariant.outlined),
             AppButton(PosKeys.clear,onPressed:c.editable&&basket.lines.isNotEmpty?()async{
               await _dialog(()async{if(await posConfirm(context,PosKeys.clearConfirm))await c.clear();});}:null,
               variant:AppButtonVariant.outlined),
           ]),
-          PosAction(PosKeys.pay,primary:true,large:true,onPressed:c.canPay?_pay:null),
+          if(c.can('sales.post')&&c.can('finance.payments'))
+            PosAction(PosKeys.pay,primary:true,large:true,onPressed:c.canPay?_pay:null),
         ],
-        if(!context.ui.screen.isMobile)const AppText(PosKeys.shortcuts,type:AppTextType.bodySmall),
+        if(!PosLayout.compact(context))const AppText(PosKeys.shortcuts,type:AppTextType.bodySmall),
       ]),
     ));
   }

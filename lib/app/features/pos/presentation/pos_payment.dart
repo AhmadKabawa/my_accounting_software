@@ -112,7 +112,11 @@ class _PosPaymentState extends State<PosPayment> {
       if(dueDate.text.trim().isEmpty||DateTime.tryParse(dueDate.text)==null){
         c.notice=PosKeys.dueDate;c.changed();return;
       }
-      if(!await posConfirm(context,PosKeys.credit))return;
+      setState(()=>busy=true);
+      if(!await posConfirm(context,PosKeys.credit)){
+        if(mounted)setState(()=>busy=false);
+        return;
+      }
     }
     if(!mounted)return;
     final request=<String,dynamic>{'p_session':c.session,'p_uuid':c.basket!.uuid,

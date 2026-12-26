@@ -15,6 +15,8 @@ import '../domain/pos_checkout_recovery.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
 
+part 'pos_controller_refresh.dart';
+
 class PosController extends Cubit<int> {
   PosController({required this.repo,required this.access,required this.storage,required this.network})
       : super(0);
@@ -23,7 +25,7 @@ class PosController extends Cubit<int> {
   final StorageService storage;
   final NetworkInfo network;
   final PosScanQueue scans = PosScanQueue();
-  final Map<String,PosVariant> _barcodeCache = {};
+  final Map<String,(PosVariant,DateTime)> _barcodeCache = {};
   final Map<int,PosJson> currencies = {};
   final List<PosJson> priceLists = [];
   List<PosJson> sessions = [];
@@ -63,7 +65,7 @@ class PosController extends Cubit<int> {
   Future<void> open(int terminal,List<PosJson> opening,String uuid) => perform(() async {
     final result=await repo.rpc('pos_open_shift',{'p_terminal':terminal,'p_uuid':uuid,'p_opening':opening});
     sessions=await repo.sessions(_user,manager:can('pos.manage'));
-    await _select(sessions.firstWhere((s)=>s['id']==result['session_id']));
+    if(can('sales.create'))await _select(sessions.firstWhere((s)=>s['id']==result['session_id']));
   });
   Future<void> select(PosJson value) => perform(()=>_select(value));
   Future<void> _select(PosJson value) async {
@@ -107,12 +109,13 @@ class PosController extends Cubit<int> {
     if(!editable) return;
     try {
       for(final code in posBarcodeCandidates(raw)) {
-        var variant=_barcodeCache[code];
+        final cached=_barcodeCache[code];
+        var variant=cached!=null&&DateTime.now().difference(cached.$2)<const Duration(seconds:60)?cached.$1:null;
         if(variant==null) {
           final matches=await repo.catalog(session!,basket!.listId,code,barcode:true,available:false,invoiceCurrency:basket!.currency);
           if(matches.length!=1) continue;
           variant=matches.single;
-          _barcodeCache[code]=variant;
+          _barcodeCache[code]=(variant,DateTime.now());
         }
         await add(variant);
         return;
@@ -286,14 +289,6 @@ class PosController extends Cubit<int> {
     on PosCheckoutRejected catch(e){
       basket=basket!.change(clearPending:true);await persist();report(e.failure);
     }
-  });
-  Future<void> verifyNotPosted() => perform(() async {
-    if(basket?.pending==null)return;
-    final status=await repo.status(basket!.uuid);
-    if(status['status']=='POSTED') {await _acceptReceipt(status);return;}
-    // An in-flight request may still commit. Never unlock based on NOT_FOUND;
-    // recovery must submit the identical payload and observe a definitive outcome.
-    notice=PosKeys.uncertain;
   });
   Future<void> _acceptReceipt(PosJson receipt) async {
     if(receipt['status']!='POSTED')throw StateError('Invalid receipt state');

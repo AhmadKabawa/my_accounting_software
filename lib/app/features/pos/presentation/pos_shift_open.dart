@@ -71,7 +71,7 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
           AppText.raw((session['pos_terminals'] as Map)['name'].toString(),type:AppTextType.titleLarge),
           AppText.raw(session['opened_at'].toString()),
           Wrap(spacing:context.ui.spacing.sm,children:[
-            if(session['cashier_user_id']==user&&c.allowed)
+            if(session['cashier_user_id']==user&&c.allowed&&c.can('sales.create'))
               AppButton(PosKeys.resume,onPressed:c.busy?null:()=>c.select(session),size:AppButtonSize.large),
             if(c.can('reconcile.cash'))AppButton(PosKeys.close,onPressed:c.busy?null:()=>widget.onClose(session),
               variant:AppButtonVariant.outlined,size:AppButtonSize.large),

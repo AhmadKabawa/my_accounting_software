@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -30,8 +32,18 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
   late final PosController c=widget.createController();
   bool opening=true;
   bool _saleNavigationScheduled=false;
+  StreamSubscription<AccessState>? accessSubscription;
   @override
-  void initState(){super.initState();_load();}
+  void initState(){
+    super.initState();
+    accessSubscription=c.access.stream.listen((state){
+      if(state.isReady&&c.shift==null&&!opening){_load();}
+      if(state.isReady&&c.shift!=null&&(c.shift!['pos_terminals'] as Map)['branch_id']!=state.selectedBranchId&&mounted){
+        context.go('/home');
+      }
+    });
+    _load();
+  }
   Future<void> _load()async{
     await c.load();
     if(!mounted)return;
@@ -42,7 +54,7 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
     if(mounted)setState(()=>opening=false);
   }
   @override
-  void dispose(){c.close();super.dispose();}
+  void dispose(){accessSubscription?.cancel();c.close();super.dispose();}
   Future<void> _close(PosJson session)async{
     if(c.basket?.pending!=null)return;
     if(c.basket?.lines.isNotEmpty??false){

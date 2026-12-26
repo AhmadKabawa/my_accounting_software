@@ -43,7 +43,8 @@ begin
     where n.nspname='public' and p.proname in ('pos_open_shift','pos_opening_currencies','pos_save_draft',
       'pos_checkout','pos_checkout_status','pos_payment_preview','pos_payment_accounts','pos_expected_cash',
       'pos_cash_currencies','pos_close_shift','pos_read_draft','pos_discard_draft','pos_refresh_draft_prices',
-      'pos_reverse_reconciliation','pos_shift_summary') loop
+      'pos_reverse_reconciliation','pos_shift_summary','pos_catalog_lookup','pos_held_drafts',
+      'pos_customer_search','pos_sale_policy','pos_customer_context','pos_reconciliations') loop
     if has_function_privilege('anon',f.oid,'execute') or
        not has_function_privilege('authenticated',f.oid,'execute') then raise exception 'bad grants: %',f.proname; end if;
   end loop;
@@ -73,6 +74,12 @@ begin
   h:=jsonb_build_object('price_list_id',v_list,'currency_id',cur,'discount','0');
   items:=jsonb_build_array(jsonb_build_object('variant_id',v_variant,'warehouse_id',wh,'quantity','1','discount','0'));
   draft:=public.pos_save_draft(v_session,sale_uuid,h,items);
+  if not exists(select 1 from public.pos_held_drafts(v_session) where uuid=sale_uuid) then
+    raise exception 'held draft lookup did not include saved document';
+  end if;
+  if (public.pos_customer_context(v_session,v_customer,cur)->>'id')::bigint<>v_customer then
+    raise exception 'customer context mismatch';
+  end if;
   if draft->'items'->0 ? 'unit_cost' then raise exception 'cost disclosed'; end if;
   if (public.pos_read_draft(v_session,sale_uuid)->>'id')<>(draft->>'id') then
     raise exception 'could not resume draft';
