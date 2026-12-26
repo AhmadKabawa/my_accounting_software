@@ -166,8 +166,15 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
+    final editing = tester.widget<EditableText>(find.byType(EditableText)).controller;
     await tester.tap(_button(PosKeys.confirm));
     await tester.pump();
+    // The outgoing route is still mounted and its EditableText owns a
+    // listener. The controller must not be disposed at Navigator.pop.
+    expect(find.byType(EditableText), findsOneWidget);
+    void listener() {}
+    expect(() => editing.addListener(listener), returnsNormally);
+    editing.removeListener(listener);
     await tester.pump(const Duration(milliseconds: 60));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

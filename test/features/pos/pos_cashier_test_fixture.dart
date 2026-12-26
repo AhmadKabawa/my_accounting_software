@@ -55,6 +55,8 @@ PosVariant _variant(int id) => PosVariant({
   'available': '100',
   'product_name': 'Item $id',
   'sku': 'SKU-$id',
+  'color_name': id == 10 ? 'Red' : 'Blue',
+  'size_name': id == 10 ? 'M' : 'L',
 });
 
 class _Repo extends PosRepository {
@@ -62,8 +64,45 @@ class _Repo extends PosRepository {
 
   @override
   Future<List<PosJson>> rows(String name, PosJson args) async {
-    if (name == 'pos_held_drafts') return [];
-    throw StateError('Unexpected RPC: $name');
+    switch (name) {
+      case 'pos_held_drafts':
+        return [];
+      case 'pos_cash_currencies':
+        return [{'account_id': 20, 'currency_id': 3}];
+      case 'pos_expected_cash':
+        return [{
+          'account_id': 20,
+          'currency_id': 3,
+          'counted_amount': '5',
+          'expected_amount': '4',
+          'difference': '1',
+        }];
+      case 'pos_reconciliations':
+        return [{
+          'id': 99,
+          'session_id': 7,
+          'count_date': '2026-12-26T08:00:00Z',
+          'currency_id': 3,
+          'difference_amount': '1',
+          'status': 'POSTED',
+        }];
+      default:
+        throw StateError('Unexpected rows RPC: $name');
+    }
+  }
+
+  @override
+  Future<PosJson> rpc(String name, PosJson args) async {
+    switch (name) {
+      case 'pos_shift_summary':
+        return {'invoice_count': 1, 'held_count': 0, 'sales': [], 'tenders': []};
+      case 'pos_payment_preview':
+        return {'paid': '0', 'tenders': [], 'change': null};
+      case 'pos_catalog_facets':
+        return {'colors': ['Blue', 'Red'], 'sizes': ['L', 'M'], 'category_ids': []};
+      default:
+        throw StateError('Unexpected RPC: $name');
+    }
   }
 
   @override
@@ -91,10 +130,17 @@ class _Repo extends PosRepository {
     int offset = 0,
     int? product,
     int? invoiceCurrency,
-  }) async => barcode && query == 'SKU-10' ? [_variant(10)] : [];
+  }) async {
+    if (barcode) return query == 'SKU-10' ? [_variant(10)] : [];
+    return [
+      for (final id in [10, 11])
+        if (color == null || color == _variant(id).json['color_name'])
+          _variant(id),
+    ];
+  }
 }
 
-PosController cashierController() {
+PosController cashierController({bool quickAdd = false}) {
   final access = _Access();
   const snapshot = AccessSnapshot(
     userId: 'cashier',
@@ -126,7 +172,7 @@ PosController cashierController() {
   when(() => access.canOperate(any())).thenAnswer(
     (invocation) => snapshot.permissions.contains(
       invocation.positionalArguments.single,
-    ),
+    ) || (quickAdd && invocation.positionalArguments.single == const Permission('parties.quick_add')),
   );
   final controller = PosController(
     repo: _Repo(),
