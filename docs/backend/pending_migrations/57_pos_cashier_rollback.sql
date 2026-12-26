@@ -17,6 +17,8 @@ drop trigger if exists trg_pos_draft_v57 on public.sales;
 drop trigger if exists trg_pos_ledger_lock_v57 on public.financial_transactions;
 drop trigger if exists trg_pos_opening_v57 on public.pos_session_balances;
 drop trigger if exists trg_pos_shift_v57 on public.pos_sessions;
+drop function if exists public.pos_catalog_lookup(bigint,bigint,text,boolean,boolean,bigint,text,text,integer);
+drop function if exists public.pos_held_drafts(bigint);
 drop function if exists public.pos_close_shift(bigint,jsonb);
 drop function if exists public.pos_expected_cash(bigint,jsonb);
 drop function if exists public.pos_cash_currencies(bigint);

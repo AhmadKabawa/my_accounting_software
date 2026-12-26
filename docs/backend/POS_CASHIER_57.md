@@ -9,6 +9,8 @@ Read-only catalog inspection of the live target verified the columns, constraint
 | pos_opening_currencies | p_terminal bigint; assigned active terminal's eligible cash account/currency pairs, base first |
 | pos_open_shift | p_uuid uuid, p_terminal bigint, p_opening array of currency_id, amount (decimal string); one open shift; retry identical UUID returns same session |
 | pos_save_draft | p_session bigint, p_uuid uuid, p_header {price_list_id,currency_id,customer_id?,discount,due_date?,expected_updated_at?}, p_items array {variant_id,warehouse_id?,quantity,discount,tax_rate_id?,unit_price?}; atomic full replacement preserving unchanged server prices; header and items returned without cost |
+| pos_catalog_lookup | Bounded variant search (barcode/name/SKU, category/color/size/available), authorized terminal warehouse and allowed list, no costs |
+| pos_held_drafts | Same-shift DRAFT invoices; cashier, customer, piece count, currency and total |
 | pos_read_draft / pos_discard_draft | p_session, p_uuid; same user's open shift only; discard only DRAFT |
 | pos_refresh_draft_prices | p_session,p_uuid; wraps deployed refresh_draft_line_prices; returns refresh summary and recalculated draft |
 | pos_payment_accounts | p_session; account_id,currency_id,account_name,account_type limited to terminal cashbox and default bank account |

@@ -1,0 +1,44 @@
+import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/api_end_points.dart';
+import '../domain/pos_models.dart';
+import 'pos_endpoints.dart';
+
+class PosRepository {
+  const PosRepository(this._api);
+  final IApiClient _api;
+  T _unwrap<T>(ApiResult<T> result) =>
+      result.when(success: (value) => value, failure: (error) => throw ExceptionMapper.map(error));
+  Future<PosJson> rpc(String name, PosJson args) async => _unwrap(await _api.post<PosJson>(
+    PosEndpoints.rpc(name),data:args,fromJson:(j)=>j));
+  Future<List<PosJson>> rows(String name, PosJson args) async => _unwrap(await _api.post<List<PosJson>>(
+    PosEndpoints.rpc(name),data:args,fromJsonList:posRows));
+  Future<List<PosJson>> _get(AppEndpoint endpoint, PosJson query) async =>
+      _unwrap(await _api.get<List<PosJson>>(endpoint,queryParameters:query,fromJsonList:posRows));
+  Future<List<PosJson>> sessions(String user, {bool manager=false}) =>
+      _get(PosEndpoints.sessions,{'select':'id,uuid,pos_terminal_id,cashier_user_id,opened_at,status,pos_terminals!inner(name,branch_id)',
+        'status':'eq.OPEN',if(!manager)'cashier_user_id':'eq.$user','order':'opened_at.desc'});
+  Future<List<PosJson>> currencies() => _get(PosEndpoints.currencies,
+    {'select':'id,code,name,symbol,decimal_places,rounding_method,is_base','is_active':'eq.true','order':'is_base.desc,code'});
+  Future<List<PosJson>> customers() => _get(PosEndpoints.customers,
+    {'select':'id,default_price_list_id,credit_limit,credit_limit_currency_id,parties!inner(name,phone)',
+      'is_active':'eq.true','parties.is_active':'eq.true','limit':'500'});
+  Future<List<PosJson>> categories() => _get(PosEndpoints.categories,{'select':'id,name','order':'name'});
+  Future<List<PosJson>> lists(int branch,int terminal,{int? customer}) =>
+      rows('get_allowed_price_lists',{'p_branch':branch,'p_terminal':terminal,'p_customer':customer});
+  Future<List<PosVariant>> catalog(int session,int list,String query,
+      {bool barcode=false,bool available=true,int? category,String? color,String? size,int offset=0}) async =>
+      (await rows('pos_catalog_lookup',{'p_session':session,'p_list':list,'p_query':query,
+        'p_barcode':barcode,'p_available':available,'p_category':category,'p_color':color,
+        'p_size':size,'p_offset':offset})).map(PosVariant.new).toList();
+  Future<PosJson> save(int session,PosBasket basket) => rpc('pos_save_draft',{
+    'p_session':session,'p_uuid':basket.uuid,'p_header':basket.header,'p_items':basket.items});
+  Future<PosJson> status(String uuid) => rpc('pos_checkout_status',{'p_uuid':uuid});
+  Future<PosJson> checkout(PosJson request) => rpc('pos_checkout',request);
+  Future<void> discard(int session,String uuid) async {
+    _unwrap(await _api.post<Unit>(PosEndpoints.rpc('pos_discard_draft'),
+      data:{'p_session': session,'p_uuid':uuid}));
+  }
+}

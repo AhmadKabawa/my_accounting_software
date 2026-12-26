@@ -218,13 +218,21 @@ create function erp.pos_sale_snapshot(p_sale bigint) returns jsonb
 language sql stable security definer set search_path to ''
 as $$
   select jsonb_build_object('id',s.id,'uuid',s.uuid,'invoice_number',s.invoice_number,
-    'session_id',s.pos_session_id,'customer_id',s.customer_id,'price_list_id',s.price_list_id,
+    'session_id',s.pos_session_id,'customer_id',s.customer_id,
+    'customer_name',(select p.name from public.customers c join public.parties p on p.id=c.party_id where c.id=s.customer_id),'price_list_id',s.price_list_id,
     'currency_id',s.currency_id,'sale_date',s.sale_date,'due_date',s.due_date,
     'updated_at',s.updated_at,'status',s.doc_status,'payment_status',s.payment_status,
     'subtotal',s.subtotal::text,'discount',s.discount::text,'tax',s.tax::text,
     'rounding_amount',s.rounding_amount::text,'total_amount',s.total_amount::text,
     'items',coalesce((select jsonb_agg(jsonb_build_object(
       'id',i.id,'variant_id',i.variant_id,'warehouse_id',i.warehouse_id,
+      'product_name',(select p.name from public.products p join public.product_variants v on v.product_id=p.id where v.id=i.variant_id),
+      'sku',(select v.sku from public.product_variants v where v.id=i.variant_id),
+      'color_name',(select c.name from public.product_colors c join public.product_variants v on v.product_color_id=c.id where v.id=i.variant_id),
+      'size_name',(select z.name from public.sizes z join public.product_variants v on v.size_id=z.id where v.id=i.variant_id),
+      'available',coalesce((select (b.quantity_on_hand-b.quantity_reserved)::text from public.inventory_balances b
+        where b.variant_id=i.variant_id and b.warehouse_id=i.warehouse_id),'0'),
+      'currency_id',s.currency_id,
       'quantity',i.quantity::text,'list_price',i.list_price::text,
       'list_price_currency_id',i.list_price_currency_id,'price_exchange_rate',i.price_exchange_rate::text,
       'unit_price',i.unit_price::text,'discount',i.discount::text,'tax_rate_id',i.tax_rate_id,
@@ -939,6 +947,77 @@ begin
   end if;
   return public.reverse_cash_reconciliation(p_id,p_reason);
 end $$;
+
+-- Bounded, terminal-scoped catalog lookup. Never return cost fields.
+create function public.pos_catalog_lookup(p_session bigint,p_list bigint,p_query text default '',
+  p_barcode boolean default false,p_available boolean default true,
+  p_category bigint default null,p_color text default null,p_size text default null,
+  p_offset integer default 0)
+returns table(variant_id bigint,product_id bigint,product_name text,sku text,color_name text,
+  size_name text,warehouse_id bigint,available text,unit_price text,currency_id bigint,image_url text)
+language plpgsql security definer set search_path to ''
+as $$
+declare t public.pos_terminals; v_currency bigint;
+begin
+  perform erp.require_perm(array['sales.create']);
+  t:=erp.pos_require_session(p_session,false);
+  select l.currency_id into v_currency from public.price_lists l where l.id=p_list and l.is_active
+    and exists(select 1 from erp.allowed_price_list_ids(t.branch_id,t.id) a(id) where a.id=l.id);
+  if v_currency is null then
+    perform erp.raise_err('ERP23','PRICE_LIST_NOT_ALLOWED','قائمة الأسعار غير مسموحة');
+  end if;
+  if not exists(select 1 from public.warehouses w where w.id=t.default_warehouse_id
+      and w.branch_id=t.branch_id and w.is_sellable and w.is_active) then
+    perform erp.raise_err('ERP11','WAREHOUSE_NOT_ALLOWED','Invalid POS warehouse');
+  end if;
+  perform erp.require_warehouse(t.default_warehouse_id);
+  return query
+    select v.id,p.id,p.name::text,v.sku::text,c.name::text,z.name::text,t.default_warehouse_id,
+      (coalesce(b.quantity_on_hand,0)-coalesce(b.quantity_reserved,0))::text,
+      q.amount::text,v_currency,
+      (select im.image_url::text from public.product_images im where im.product_id=p.id
+        order by im.is_primary desc,im.sort_order,im.id limit 1)
+    from public.product_variants v join public.products p on p.id=v.product_id
+    left join public.product_colors c on c.id=v.product_color_id
+    left join public.sizes z on z.id=v.size_id
+    left join public.inventory_balances b on b.variant_id=v.id and b.warehouse_id=t.default_warehouse_id
+    left join lateral public.resolve_price_detail(v.id,p_list,v_currency,now()) q on true
+    where p.status='published' and v.is_active
+      and (not p_available or coalesce(b.quantity_on_hand,0)>coalesce(b.quantity_reserved,0))
+      and (p_category is null or exists(select 1 from public.product_categories pc
+        where pc.product_id=p.id and pc.category_id=p_category))
+      and (p_color is null or c.name=p_color) and (p_size is null or z.name=p_size)
+      and (case when p_barcode then exists(select 1 from public.barcodes bc
+         where bc.variant_id=v.id and bc.is_active and bc.barcode=p_query)
+       else coalesce(p_query,'')='' or position(lower(p_query) in lower(p.name))>0
+         or position(lower(p_query) in lower(v.sku))>0
+         or exists(select 1 from public.barcodes bc
+           where bc.variant_id=v.id and bc.is_active and bc.barcode=p_query) end)
+    order by p.name,v.id limit 60 offset greatest(0,least(coalesce(p_offset,0),10000));
+end $$;
+
+create function public.pos_held_drafts(p_session bigint)
+returns table(uuid uuid,invoice_number text,updated_at timestamptz,customer_name text,
+  piece_count text,total_amount text,currency_id bigint,cashier text)
+language plpgsql security definer set search_path to ''
+as $$
+declare t public.pos_terminals;
+begin
+  perform erp.require_perm(array['sales.create']);
+  t:=erp.pos_require_session(p_session,false);
+  return query select s.uuid,s.invoice_number::text,s.updated_at,p.name::text,
+    coalesce((select sum(i.quantity) from public.sale_items i where i.sale_id=s.id),0)::text,
+    s.total_amount::text,s.currency_id,s.created_by::text
+    from public.sales s left join public.customers c on c.id=s.customer_id
+    left join public.parties p on p.id=c.party_id
+    where s.pos_session_id=p_session and s.doc_status='DRAFT' and s.created_by=auth.uid()
+    order by s.updated_at desc;
+end $$;
+
+revoke all on function public.pos_catalog_lookup(bigint,bigint,text,boolean,boolean,bigint,text,text,integer) from public, anon, authenticated;
+grant execute on function public.pos_catalog_lookup(bigint,bigint,text,boolean,boolean,bigint,text,text,integer) to authenticated;
+revoke all on function public.pos_held_drafts(bigint) from public, anon, authenticated;
+grant execute on function public.pos_held_drafts(bigint) to authenticated;
 
 -- Private helper functions must not be invocable via Data API or SQL by app roles.
 
