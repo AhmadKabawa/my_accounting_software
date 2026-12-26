@@ -54,3 +54,5 @@ CoreEntityPickerField<int>.fromSource(
 - Pass canRead from the current access scope. A denied source does not expose options, defaults, selected values or query/quick-add callbacks. Enforce access, tenant and branch constraints in the underlying domain/Backend.
 - Pass canQuickAdd separately; supply isActive on options and inactiveItemLabelKey where appropriate. Existing catalog, Costs and finance reference/currency sources preserve their state/selection and ownership; no new network calls. Existing manage-based enabled policy is not converted into read denial: read and manage are separate permissions.
 - Register only shared sources at the owner DI; a screen-owned snapshot may be supplied directly (Costs currency is the reference). Resolve fresh snapshots rather than caching a user's access-scoped results.
+
+Use `CoreEntityPickerField.optionContentBuilder` for an accessible secondary widget when plain `subtitle` cannot render the value. The shared picker retains search, navigation and selection.

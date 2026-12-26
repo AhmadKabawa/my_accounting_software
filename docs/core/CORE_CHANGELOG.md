@@ -14,6 +14,8 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- 2026-12-26 — `CoreEntityPickerField.optionContentBuilder` exposes the existing picker row rendering hook without replacing search, sorting or selection. [Picker contract](../ui/entity_picker.md).
+
 - 2026-12-26 — `ListQueryStats` binds authorized count requests to `ListStatsBar.standard`, with fresh requests after scope changes and refresh. [Contract](../ui/screen_standard.md) · [Test](../../test/core/presentation/widgets/list_query_stats_test.dart).
 
 - 2026-12-26 — `AppDateRangeField.openEnded` supports a start or end date on its own while keeping preset ranges and clearing. Consumers: payment vouchers. [Contract](../ui/screen_standard.md) · [Test](../../test/core/presentation/widgets/app_date_range_field_test.dart).

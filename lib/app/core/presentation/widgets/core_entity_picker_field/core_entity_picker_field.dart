@@ -10,6 +10,7 @@ export 'entity_picker_source.dart';
 export 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart'
     show
         AppEntityOption,
+        AppEntityOptionContentBuilder,
         AppEntitySelectionMode,
         AppEntityQuickAdd,
         AppEntityFilter,
@@ -53,6 +54,7 @@ class CoreEntityPickerField<T> extends StatelessWidget
     this.onQueryChanged,
     this.unknownItemLabel,
     this.inactiveItemLabelKey,
+    this.optionContentBuilder,
     this.fieldWidth,
     this.singleLine = false,
   });
@@ -76,6 +78,7 @@ class CoreEntityPickerField<T> extends StatelessWidget
     bool clearable = true,
     bool showSelectAll = false,
     int? maxSelected,
+    AppEntityOptionContentBuilder<T>? optionContentBuilder,
     AppFieldWidth? fieldWidth,
     bool singleLine = false,
   }) => CoreEntityPickerField<T>(
@@ -109,6 +112,7 @@ class CoreEntityPickerField<T> extends StatelessWidget
     onQueryChanged: source.canRead ? source.onQueryChanged : null,
     unknownItemLabel: source.unknownItemLabel,
     inactiveItemLabelKey: source.inactiveItemLabelKey,
+    optionContentBuilder: source.canRead ? optionContentBuilder : null,
     fieldWidth: fieldWidth,
     singleLine: singleLine,
   );
@@ -143,6 +147,7 @@ class CoreEntityPickerField<T> extends StatelessWidget
   final String? unknownItemLabel;
   final AppKey? inactiveItemLabelKey;
   final bool singleLine;
+  final AppEntityOptionContentBuilder<T>? optionContentBuilder;
 
   @override
   final AppFieldWidth? fieldWidth;
@@ -172,6 +177,7 @@ class CoreEntityPickerField<T> extends StatelessWidget
     final source = _sourceSnapshot;
     final field = AppEntityPicker<T>(
       options: source.options,
+      optionContentBuilder: optionContentBuilder,
       onChanged: onChanged,
       selectionMode: selectionMode,
       selected: selected,
