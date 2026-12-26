@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_query_stats.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
 import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -53,6 +57,42 @@ get exchangeRatesListConfig => CrudListConfig(
     },
     applyTable: (c, s) => c.setSort(_sortField(s.key), s.ascending),
   ),
+  statsBuilder: (slot) {
+    final q = slot.state.query;
+    return ListQueryStats<ExchangeRateApprovalFilter>(
+      requestKey: (
+        slot.cubit,
+        q.search,
+        q.fromCurrencyId,
+        q.toCurrencyId,
+        q.source,
+        q.dateFrom,
+        q.dateTo,
+      ),
+      selected: q.approval,
+      refreshing: slot.state.isRefreshing,
+      items: const [
+        StatItem(
+          labelKey: ExchangeRatesKeys.approved,
+          value: null,
+          icon: AppIcons.check,
+          tone: AppBadgeTone.success,
+          filter: ExchangeRateApprovalFilter.approved,
+        ),
+        StatItem(
+          labelKey: ExchangeRatesKeys.pending,
+          value: null,
+          icon: AppIcons.close,
+          tone: AppBadgeTone.neutral,
+          filter: ExchangeRateApprovalFilter.pending,
+        ),
+      ],
+      loadCounts: () => slot.cubit.counts(q),
+      onSelected: (value) => slot.cubit.setApproval(
+        q.approval == value ? ExchangeRateApprovalFilter.all : value,
+      ),
+    );
+  },
   filterControls: (slot) => ExchangeRatesFilterBar.controls(
     slot.context,
     slot.state.query,
