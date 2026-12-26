@@ -11,4 +11,3 @@ The records below freeze existing violations from the integration baseline. Coun
 |---|---|---:|---|
 | `lib/app/features/costs/presentation/costs_history_list_config.dart` | empty-sort | 1 | Fixed-order RPC. Retire when the [server sorting request](../backend/pending_migrations/list_sorting_request.md) supports two keys before paging. |
 | `lib/app/features/pricing/price_rules/presentation/price_rules_list_config.dart` | empty-sort | 1 | Fixed-order RPC. Retire when the [server sorting request](../backend/pending_migrations/list_sorting_request.md) supports two keys before paging. |
-| `lib/app/features/print_templates/presentation/print_templates_list_config.dart` | missing-summary | 1 | Pre-existing integration debt. Wire two to four authoritative count/summary cards through statsBuilder. |

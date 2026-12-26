@@ -5,6 +5,9 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
+import 'package:accounting_software/app/features/print_templates/domain/print_template_query.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 
 import 'print_templates_endpoints.dart';
@@ -64,6 +67,36 @@ final class PrintTemplateRemoteDataSource
       ApiSuccess(:final data) => _decodeRows(data),
       ApiFailure(:final exception) => throw exception,
     };
+  }
+
+  Future<int?> countCustom(
+    PrintTemplateQuery query,
+    bool active,
+    Iterable<PrintTemplateKind> matchingKinds,
+  ) async {
+    final term = PostgrestValue.escapeLike(query.search.trim());
+    final kinds = matchingKinds.map(_kindToDb).join(',');
+    final result = await _api.getPaginated<int>(
+      PrintTemplatesEndpoints.templates,
+      queryParameters: {
+        'select': 'id',
+        'order': 'id.asc',
+        'is_active': 'eq.$active',
+        if (query.kind case final kind?) 'kind': 'eq.${_kindToDb(kind)}',
+        if (term.isNotEmpty)
+          'or':
+              '(name.ilike."*$term*"${kinds.isEmpty ? '' : ',kind.in.($kinds)'})',
+      },
+      fromJson: (row) => row['id'] as int,
+      page: 1,
+      limit: 1,
+      parser: PaginatedParserPresets.supabase,
+      requiresAuth: true,
+    );
+    return result.when(
+      success: (page) => page.totalIsExact ? page.totalCount : null,
+      failure: (_) => null,
+    );
   }
 
   @override

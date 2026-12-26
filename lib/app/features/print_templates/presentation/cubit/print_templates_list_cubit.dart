@@ -28,12 +28,51 @@ class PrintTemplatesListCubit
     required PrintTemplateRepository repository,
     required AccessCubit access,
     required FlashMessages messages,
+    Future<int?> Function(
+      PrintTemplateQuery,
+      bool,
+      Iterable<PrintTemplateKind>,
+    )?
+    countCustom,
   }) : _repository = repository,
        _access = access,
+       _countCustom = countCustom,
        super(initialQuery: const PrintTemplateQuery(), flashMessages: messages);
 
   final PrintTemplateRepository _repository;
   final AccessCubit _access;
+  final Future<int?> Function(
+    PrintTemplateQuery,
+    bool,
+    Iterable<PrintTemplateKind>,
+  )?
+  _countCustom;
+
+  Future<List<int?>> customCounts(PrintTemplateQuery query) async {
+    final count = _countCustom;
+    final snapshot = _access.state.snapshot;
+    if (count == null ||
+        snapshot == null ||
+        !_access.can(Permissions.printTemplates.manage) ||
+        query.source == PrintTemplateSource.builtIn)
+      return [null, null];
+    final term = query.search.trim().toLowerCase();
+    final kinds = PrintTemplateKind.values.where(
+      (kind) =>
+          term.isNotEmpty &&
+          (kind.name.toLowerCase().contains(term) ||
+              _kindKey(kind).ar.toLowerCase().contains(term) ||
+              _kindKey(kind).en.toLowerCase().contains(term)),
+    );
+    final result = await Future.wait([
+      count(query, true, kinds),
+      count(query, false, kinds),
+    ]);
+    return !isClosed && _access.state.snapshot == snapshot
+        ? result
+        : [null, null];
+  }
+
   PrintTemplateCollection? _collection;
 
   bool get canManage =>

@@ -85,7 +85,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/pricing/price_lists/presentation/price_lists_screen.dart` | Server counts by active status | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/pricing/price_rules/presentation/price_rules_screen.dart` | Server counts by rule status | Engine | Fixed priority; [priority and name sort requested](../backend/pending_migrations/list_sorting_request.md) | N/A | Core inputs; review | Review |
 | `lib/app/features/print_templates/presentation/print_settings_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
-| `lib/app/features/print_templates/presentation/print_templates_management_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
+| `lib/app/features/print_templates/presentation/print_templates_management_screen.dart` | Server counts of custom active and archived templates | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/print_templates/presentation/print_template_editor_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
 | `lib/app/features/profile/presentation/pages/profile_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
 | `lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_details_screen.dart` | N/A | N/A | N/A | Batch wired; review | Core inputs; review | Review |
