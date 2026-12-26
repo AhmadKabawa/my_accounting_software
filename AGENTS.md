@@ -65,6 +65,8 @@
 
 ## قواعد قاطعة (راجع [enforcement](docs/ui/enforcement.md))
 
+- طبّق [معيار الشاشات الإلزامي](docs/ui/screen_standard.md) للقوائم والتفاصيل وحوارات العمليات.
+  الاستثناء بموافقة المالك ويُسجّل في سجل الاستثناءات؛ اتبع عقد الافتراضيات المرتبط بالمعيار.
 - حدود الأسطر من [ثوابت الاختبارات](test/architecture/architecture_limits.dart): presentation ≤300 سطر (pages/widgets/sections/dialogs)، list config ≤250 سطر (*_list_config.dart). الوثائق الإرشادية الجديدة/المعدلة <150 سطر؛ AGENTS <120 سطر. قسّم بحسب المسؤولية ولا تغيّر المسار للتحايل. المواصفات التاريخية الطويلة القائمة لا تُختصر لمجرد نقلها.
 - الترجمة: enum implements AppKey في feature/presentation/localization أو core/localization/keys؛ اشتق `<section>.<name>` وسجّل ...XKeys.values في [key_registry.dart](lib/app/localization/key_registry.dart). مثال BrandsKeys.brandName مع ar/en؛ متغيرات القيم المتطابقة مثل {count} تُمرر بـ namedArgs؛ لا مفتاح مكرر/غير مسجّل أو نص فارغ أو @name. [اختبار السجل](test/localization/key_registry_test.dart).
 - لا أبعاد/تباعد/ألوان/مدد واجهة ثابتة خارج توكنز Core (حتى widgets المشتركة تستخدمها)؛ صح: context.ui.spacing.md وAppComponentSize وcontext.ui.theme.colors؛ خطأ: SizedBox(width: 12)، Colors.red، Duration ثابتة لتأثير واجهة. المصادر: [app_enums](lib/app/core/presentation/design_system/responsive/engine/app_enums/)، [app_colors.dart](lib/app/core/presentation/design_system/theme/app_colors.dart)، [app_motion.dart](lib/app/core/presentation/design_system/tokens/app_motion.dart). القاعدة أوسع من regex الاختبار؛ لا تخلط أرقام الأعمال مع التوكنز.

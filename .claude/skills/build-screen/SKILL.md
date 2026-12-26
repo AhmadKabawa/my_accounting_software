@@ -22,3 +22,9 @@ description: 'Use when asked to implement, build, redesign or migrate a screen (
 اكتب لكل قرار توصية وأثرًا في «قرارات تحتاج موافقتك» في وصف الـPR وفي [BACKEND_REQUESTS.md](../../../docs/backend/BACKEND_REQUESTS.md)، وأنشئ السجل عند غيابه. إذا منع حارس الحجم إضافة الطلب إلى السجل، أرفقه في وصف الـPR أو تقرير التسليم واذكر قيد السجل.
 
 الحاكمية بالترتيب هي الحراس ثم [AGENTS.md](../../../AGENTS.md) ثم وثائق `docs/ui` ثم مهارات المشروع ثم المهارات الخارجية.
+
+## Screen standard acceptance
+
+- [ ] Follow the [mandatory standard](../../../docs/ui/screen_standard.md) for the selected type. Verify server counts and aggregates, required cards and search, two sorting keys and explicit display currency.
+- [ ] Check the shared field shell, defaults and opening context, detail anatomy and the fixed guarded operation footer where applicable.
+- [ ] Verify permissions, state and responsive behavior, and link any owner-approved exception.

@@ -54,3 +54,9 @@ Baseline: integration/v2-intake-print-picker-combined @ a1102228c81147c121d6473d
 - No standard bulk duplicate/archive/export contract; these are not confirmed required features. Use existing slots only for justified needs, study new shared contracts if real consumers arise.
 
 See [enforcement.md](enforcement.md) for precise test blind spots. Do not implement any gap while changing documentation; use [CORE_CHANGELOG](../core/CORE_CHANGELOG.md) for actual future changes only.
+
+
+## Finance and inventory standard
+
+- Core now supports the field shell, inclusive date range, standard list cards, split-menu descriptions, fixed transaction footer, responsive detail layout and posted-money display. Adoption follows the [screen standard](screen_standard.md).
+- Finance summary cards require scoped server aggregates. Until deployed, use server counts only and track missing financial aggregation in [backend requests](../backend/BACKEND_REQUESTS.md).

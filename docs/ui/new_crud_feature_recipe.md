@@ -34,7 +34,7 @@ lib/app/features/<owner>/<feature>/
 - [ ] Define entity/draft and PagedQuery with search, page/pageSize, active filter detection, clear and sort criteria. Keep query and backend order/paging aligned; stable tie-break, latest request wins.
 - [ ] Implement repository/source, use cases and shared IApiClient; no new Dio. Read server contract, validate feature rules and permissions.
 - [ ] List Cubit extends PagedListCubit: use shared load/search debounce/page/refresh/delete/mutation effects/selection/runBulk. Supply fetch, required deleteItem/deletedMessageKey/buildMutationEffect as appropriate; don't invent deletion for read-only entity.
-- [ ] If stats Yes: wire ListStatsBar/StatItem through statsBuilder + feature stats Cubit/provider; refresh only on confirmed relevant mutations. Only clickable stats that really filter.
+- [ ] Wire required ListStatsBar.standard/StatItem through statsBuilder + feature stats Cubit/provider; refresh only on confirmed relevant mutations. Only clickable stats that really filter.
 - [ ] Wire typed CrudListConfig: identity, query and permissions, search hint, breadcrumb, sort, filterControls/activeFilters and dataSection. Set viewModes and CrudCapabilities based on Brief. Use CrudDataSection for column definitions, optional status, card/grid renderers and standard states/action composition. Same row ID across views.
 - [ ] Use thin page `CrudListScreen(config: featureListConfig)`. Engine owns ListPageTemplate, FilterBar, ListToolbarConfig, ViewModeCubit, states and selection wiring. Do not rebuild those in the feature.
 - [ ] Wire only supported operations in CrudFlowsConfig and CrudBulkConfig, localized labels + permission, row guards and callbacks. Keep one mechanism per purpose; [engine configuration](recipes/crud_engine_configuration.md) explains optional operations/extension slots.
@@ -58,4 +58,4 @@ Use the current limits in [AGENTS.md](../../AGENTS.md) and the tests linked from
 
 No direct ListPageTemplate construction for flat lists. No extra capabilities merely because a different screen uses them. Stop and resolve any missing shared API rather than creating an alternate engine.
 
-- In the Brief decide search, refresh and stats independently; set the corresponding `CrudCapabilities.showSearch/showRefresh/showStats` only when the decision is No. Keep the error retry path enabled. See [configuration](recipes/crud_engine_configuration.md).
+- Search, summary cards and two valid sort keys are required by the [screen standard](screen_standard.md). Decide manual refresh separately and keep the error retry path enabled.

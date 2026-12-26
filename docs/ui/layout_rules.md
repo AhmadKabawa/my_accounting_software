@@ -34,6 +34,7 @@ Source: [app_spacing.dart](../../lib/app/core/presentation/design_system/respons
 |---|---|
 | CRUD / flat history | CrudListScreen → ListPageTemplate → AppPageBody, actual 720/1200 caps (phone fills padded content). |
 | Documents / hierarchy / report | AppPageBody same caps, reduce narrow child form groups; no second scroll around it. Detail panel has AppComponentSize.detailsPanelWidth (360 all). |
+| Short transaction dialog | showTransactionDialog uses the large width token, a full-height phone sheet, one scrolling body, and a fixed summary and actions footer. |
 | Dialog form | showAppFormDialog uses AppComponentSize.formDialogWidth (480/600/720; phone sheet uses available width). |
 | Single-column full-page form / wizard | AppComponentSize.formContentWidth (720) — exact cap applied by FormPageTemplate (including header, state and fixed footer). |
 | Settings page | AppComponentSize.settingsContentWidth (840) — exact cap applied by SettingsPageTemplate. |
@@ -42,7 +43,7 @@ Source: [app_spacing.dart](../../lib/app/core/presentation/design_system/respons
 
 - Center horizontally with AlignmentDirectional.topCenter + constrained content, use AppPageBody for shell pages that fit its single scroll. Do not place vertical Expanded/Flexible or unconstrained scrollable directly inside its unbounded-height child. Do not nest AppPageBody twice.
 - FormPageTemplate uses the AppPageBody horizontal gutter and a centered 720 cap while preserving its bounded scroll body and fixed footer. AppPageHeader supplies vertical header padding; do not stack another page gutter. Pass ScrollView directly when needed (no nested scroll).
-- List content scrolls as a whole; header/toolbar/stats/data in engine. Preserve fixed footer for dialog forms, avoid nested scroll for tables. Use actual width to switch views, not device class alone.
+- List content scrolls as a whole; header/stats/toolbar/data in engine. Preserve fixed footer for dialog forms, avoid nested scroll for tables. Use actual width to switch views, not device class alone.
 
 ## Fit field width to content (semantic width API)
 

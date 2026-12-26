@@ -69,3 +69,10 @@
 - CAT-10 CI 51199302047: `variant_rollup_calculator.dart` inferred a nullable fold accumulator from the conditional nullable sum; specify `fold<Decimal>`. In a Flutter StatefulWidget importing dartz, narrow the import to `show Either` (or hide State) to avoid colliding with Flutter State. Module capability comparisons use string IDs, not unbound identifiers. These failures are covered by analyzer/compilation; formatter alone cannot validate them.
 - CAT-10 CI: unconditional ValueKey(rowId) on grid tiles caused duplicate sibling keys in existing non-expanding views; preserve the old behavior when expansion is absent. Existing responsive grid test reproduces it. Oversized Markdown is frozen to its baseline; split new specs or extract new contract sections rather than growing legacy documents. Validate against docs_size_test.dart.
 - CAT-10 CI 51209753351: replacing a config option must remove the original named argument; explicitly type generic CrudDataSection and row callbacks when feature-gated conditional callbacks defeat inference. Widget tests asserting localized interpolation must call useTranslations(locale) and pass locale to buildTestApp for each direction; otherwise a missing uniformValue translation masks the actual rendered amount.
+
+
+## Screen standard regressions
+
+- Two field treatments, floating labels and external picker labels, misaligned form boxes. Adopt AppFieldShell and verify box tops and heights.
+- Optional display currency led to raw money strings and live conversion of historical postings. Use AppBatchedMoneyText.resolved with the saved snapshot.
+- Empty sort handlers artificially satisfied CrudSortConfig. Bind two real sort keys to the query and verify their server order. See the [screen standard](../ui/screen_standard.md).

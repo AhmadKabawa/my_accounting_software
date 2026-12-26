@@ -7,10 +7,10 @@
 | Capability | Enable when / omit when | Actual activation point or gap |
 |---|---|---|
 | Header count | Count helps judge scope; omit if misleading, unavailable or not a list | CrudCapabilities.showCount; query total |
-| Statistics/KPIs | Meaningful actionable aggregate; omit duplicate/no trustworthy aggregate | CrudCapabilities.showStats, CrudListConfig.statsBuilder, ListStatsBar, StatItem; providersWrapper/onMutated |
-| Search | Users locate records; omit only for bounded fixed values, document reason | CrudCapabilities.showSearch, PagedQuery, PagedListCubit.searchChanged, searchHintKey |
-| Filters / clear chips | Approved types only: server-count cards (up to two rows, five values per dimension) and scoped entity picker; other filters require approval | statsBuilder, selectedFilter, CoreEntityPickerField.fromSource, filterControls/activeFilters; [study rules](screen_study_rules.md#6-طريقة-عرض-الفلاتر--نوعان-فقط) |
-| Sort | Different useful ordering; omit unsupported fields; stable server tie-break | CrudSortConfig, column sortKey, query; empty options if no selectable sort |
+| Statistics/KPIs | Required on standard lists with two to four authorized server metrics | statsBuilder, ListStatsBar.standard and StatItem |
+| Search | Required on standard lists with authorized searchable fields | CrudCapabilities.showSearch, PagedQuery, PagedListCubit.searchChanged |
+| Filters / clear chips | Use summary-card, scoped entity and inclusive date-range controls | statsBuilder, CoreEntityPickerField.fromSource, AppDateRangeField and activeFilters |
+| Sort | Required on standard lists with two selectable keys and a stable server tie-break | CrudSortConfig and server query |
 | Paging / page-size | Large/remote dataset; omit for bounded children only | PagedQuery, PagedListCubit, CrudListConfig.onPageSizeChanged, AppDataView |
 | Table | Compare fields/amounts at width; omit when primarily visual or not feasible | viewModes, CrudDataSection.columns |
 | Cards | Small-screen readability/record identity; omit only if alternate readable representation | viewModes, cardBuilder |
@@ -34,7 +34,7 @@
 | Error / retry / stale | Remote failure; retain usable stale data and explain | CrudListStateView, onRetry, refreshFailure, InlineBanner |
 | Refresh | Remote updates or retry; omit manual on purely static content | CrudCapabilities.showRefresh, PagedListCubit.refresh |
 | Branch/role access | Always study view/manage/action scope; omit branch selector if global only | AccessCubit, access snapshot, manageAccess, feature scoped query/RLS |
-| Currency/units | Amount or unit-sensitive data; omit unrelated entities | Money, AmountFormatter, entity options and backend validation |
+| Currency/units | Required display currency for monetary values | AppMoneyDisplayBatch, AppBatchedMoneyText and server validation |
 | Open detail | More properties/actions/relations than row; omit if simple editor sufficient | CrudDataSection.onRowTap, extraRowActions, route registry |
 | Detail identity / status | Distinguish entity, parent and validity; omit status only if absent | AppPageHeader, AppBadge, AppCard |
 | Detail sections / tabs | Group meaningful independent data; tabs when sections would overwhelm | DetailPageTemplate, AppPageSection, AppTabs, AppDetailsPanel when inline |

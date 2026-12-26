@@ -13,3 +13,9 @@ description: Use when reviewing the visual behavior of an implemented screen.
 4. سلّم جدول النتائج وفق وثيقة التحقق البصري، مع الأدلة لكل حالة وأسباب ما تعذّر التحقق منه.
 
 الحاكمية بالترتيب هي الحراس ثم [AGENTS.md](../../../AGENTS.md) ثم وثائق `docs/ui` ثم المهارات.
+
+## Screen standard acceptance
+
+- [ ] Follow the [mandatory standard](../../../docs/ui/screen_standard.md) for the selected type. Verify server counts and aggregates, required cards and search, two sorting keys and explicit display currency.
+- [ ] Check the shared field shell, defaults and opening context, detail anatomy and the fixed guarded operation footer where applicable.
+- [ ] Verify permissions, state and responsive behavior, and link any owner-approved exception.

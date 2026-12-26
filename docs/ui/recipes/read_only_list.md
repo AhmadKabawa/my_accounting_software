@@ -4,6 +4,8 @@
 
 ## Required
 
+- [ ] Follow the [screen standard](../screen_standard.md) for server-derived summary cards, search, two valid sort keys and monetary display.
+
 - [ ] Establish append-only/read-only semantics and server-scoped view permission. Do not reuse a management permission as proof of read access; query only authorized branches/entities.
 - [ ] Use CrudListScreen + CrudListConfig + CrudDataSection; PagedQuery and PagedListCubit own search/filters, stable sorting and paging. Explicitly set CrudCapabilities(showAddAction: false, showRowActions: false, duplicate: false, bulkSelection: false). Omit flows/bulk if there are no mutations. If there is a permitted read-only row link, configure onRowTap or a specific extraRowActions entry.
 - [ ] Header/breadcrumb and readable row identity; date/time, actor and action/result only when in the audit contract; show loading, retry, empty vs no matching results and stale-data warning.
@@ -13,7 +15,7 @@
 ## Optional — decide before implementing
 
 - Date range, actor, reference/branch/type filters if users actually investigate those attributes; provide server query support.
-- Count/summary if meaningful within scope; export/print only when approved and permission/data masking are defined. Link to source record if the user can still read it.
+- Export/print only when approved and permission/data masking are defined. Link to source record if the user can still read it.
 
 ## Prohibited
 
