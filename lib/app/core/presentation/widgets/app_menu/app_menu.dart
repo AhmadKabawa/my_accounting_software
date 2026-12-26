@@ -10,6 +10,7 @@ class AppMenuEntry {
     required this.onSelected,
     this.icon,
     this.enabled = true,
+    this.labelArgs,
     this.description,
     this.descriptionArgs,
     this.requiresUnsavedChangesCheck = false,
@@ -18,6 +19,7 @@ class AppMenuEntry {
   });
 
   final AppKey label;
+  final Map<String, String>? labelArgs;
   final AppIconData? icon;
   final VoidCallback onSelected;
   final bool enabled;
@@ -111,12 +113,20 @@ class AppMenuEntryContent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppText(
-              entry.label,
-              type: AppTextType.bodyMedium,
-              maxLines: 1,
-              useEllipsis: true,
-            ),
+            if (entry.labelArgs case final args?)
+              AppText.raw(
+                entry.label.tr(context: context, namedArgs: args),
+                type: AppTextType.bodyMedium,
+                maxLines: 1,
+                useEllipsis: true,
+              )
+            else
+              AppText(
+                entry.label,
+                type: AppTextType.bodyMedium,
+                maxLines: 1,
+                useEllipsis: true,
+              ),
             if (entry.description != null)
               AppText.raw(
                 entry.description!.tr(

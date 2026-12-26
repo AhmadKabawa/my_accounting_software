@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_split_button.dart';
@@ -140,4 +141,31 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('a split menu title accepts a localized dynamic value', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppSplitButton.raw(
+            'Primary',
+            onPressed: () {},
+            menuTooltipKey: const TestKey('More'),
+            entries: [
+              AppMenuEntry(
+                label: CatalogUiKeys.showingOf,
+                labelArgs: const {'shown': '2', 'total': '8'},
+                onSelected: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('Showing 2 of 8'), findsOneWidget);
+  });
 }

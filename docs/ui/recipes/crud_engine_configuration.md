@@ -19,7 +19,7 @@ Use only after the [Brief](../screen_capabilities.md) and [CRUD recipe](../new_c
 | Empty/content/header extras | emptyStateBuilder, headerExtras; dataSection for genuinely unusual section |
 | Image | [image fields](crud_image_fields.md) |
 
-`addMenuEntries` and `addMenuTooltipKey` configure a split create action. Supply a localized title and short description plus an icon on each menu entry. `addEnabled` controls the primary action state. `headerExtras` size to their content within the available width. Statistics keep the full width.
+`addMenuEntries` and `addMenuTooltipKey` configure a split create action. Supply a localized title and short description plus an icon on each menu entry. AppMenuEntry.labelArgs fills localized titles with live entity names. `addEnabled` controls the primary action state. `headerExtras` size to their content within the available width. Statistics keep the full width.
 
 ## Optional operations
 
