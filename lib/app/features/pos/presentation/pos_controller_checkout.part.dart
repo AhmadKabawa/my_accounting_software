@@ -1,6 +1,6 @@
 part of 'pos_controller.dart';
 
-extension _PosControllerCheckout on PosController {
+extension PosControllerCheckoutExtension on PosController {
   Future<void> save() async {
     await scans.drained;
     draft = null;

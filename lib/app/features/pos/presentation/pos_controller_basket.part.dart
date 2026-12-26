@@ -1,6 +1,6 @@
 part of 'pos_controller.dart';
 
-extension _PosControllerBasket on PosController {
+extension PosControllerBasketExtension on PosController {
   Future<void> replaceVariant(int index, PosVariant variant) async {
     if (!editable || variant.price == null) return;
     final lines = basket!.lines.toList();
