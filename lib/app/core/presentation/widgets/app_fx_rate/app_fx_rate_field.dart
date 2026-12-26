@@ -5,7 +5,6 @@ import '../../../foundation/money/fx_rate.dart';
 import '../../../localization/keys/money_keys.dart';
 import '../../../localization/translations/app_key.dart';
 import '../../design_system/responsive/extension/ui_extension.dart';
-import '../../design_system/responsive/engine/app_enums.dart';
 import '../app_button/app_button.dart';
 import '../app_chip_select/app_chip_select.dart';
 import '../app_text/app_text.dart';
