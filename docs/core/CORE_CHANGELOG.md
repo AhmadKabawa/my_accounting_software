@@ -14,6 +14,8 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- 2026-12-26 — Add `ProductLineDocumentAdapter.stockCountLine` to reuse the existing catalog ProductLine expansion chrome for B7 without cross-feature imports or combining unlike units. [Product-line contract](../ui/product_line.md).
+
 - 2026-12-26 — `CoreEntityPickerField.optionContentBuilder` exposes the existing picker row rendering hook without replacing search, sorting or selection. [Picker contract](../ui/entity_picker.md).
 
 - 2026-12-26 — `ListQueryStats` binds authorized count requests to `ListStatsBar.standard`, with fresh requests after scope changes and refresh. [Contract](../ui/screen_standard.md) · [Test](../../test/core/presentation/widgets/list_query_stats_test.dart).
