@@ -8,6 +8,49 @@ import 'package:accounting_software/app/features/finance/expenses/domain/expense
 import 'expense_test_support.dart';
 
 void main() {
+  test(
+    'expense cash defaults respect category, valid prior choice, and stable order',
+    () {
+      const lookups = ExpenseLookups(
+        [ExpenseOption(7, 'Rent', defaultAccountId: 3)],
+        [
+          ExpenseOption(9, 'Cash 9', cash: true),
+          ExpenseOption(2, 'Cash 2', cash: true),
+          ExpenseOption(3, 'Assigned bank'),
+          ExpenseOption(1, 'Inactive cash', active: false, cash: true),
+        ],
+        [],
+        [],
+      );
+      expect(lookups.accountDefault(7, 9), 3);
+      expect(lookups.accountDefault(null, 9), 9);
+      expect(lookups.accountDefault(null, 1), 2);
+      expect(lookups.accountDefault(null, 3), 2);
+    },
+  );
+
+  test('legacy expense options exclude customer-only parties', () {
+    const lookups = ExpenseLookups([], [], [
+      ExpenseOption(1, 'Customer', customer: true),
+      ExpenseOption(2, 'Supplier', supplier: true, customer: true),
+      ExpenseOption(3, 'Employee', employee: true),
+    ], []);
+    expect(lookups.eligiblePayees(null).map((party) => party.id), [2, 3]);
+    expect(
+      lookups
+          .eligiblePayees(ExpensePayeeKind.supplier)
+          .map((party) => party.id),
+      [2],
+    );
+    expect(
+      lookups
+          .eligiblePayees(ExpensePayeeKind.employee)
+          .map((party) => party.id),
+      [3],
+    );
+    expect(lookups.eligiblePayees(ExpensePayeeKind.none), isEmpty);
+  });
+
   test('search and reference sorting are part of the server query', () {
     final parameters = ExpensesRepository.listParameters(
       4,

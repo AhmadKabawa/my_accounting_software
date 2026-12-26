@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
@@ -34,9 +33,19 @@ Future<bool> showExpenseEditor(
   required int branch,
   required ExpenseLookups lookups,
   required ExpensesRepository repository,
+  required ExpenseReceipts receipts,
   Expense? original,
+  int? categoryId,
 }) async {
   if (!ExpenseAccess.canWrite(access, branch)) return false;
+  final user = access.state.snapshot?.userId;
+  final lastAccount = user == null || original != null
+      ? null
+      : await repository.lastCashAccount(user, branch);
+  if (!context.mounted ||
+      access.state.snapshot?.userId != user ||
+      !ExpenseAccess.canWrite(access, branch))
+    return false;
   final submission = ExpenseSubmission(
     repository,
     access,
@@ -49,7 +58,9 @@ Future<bool> showExpenseEditor(
       (_) => ExpenseEditor(
         submission: submission,
         lookups: lookups,
-        receipts: sl<ExpenseReceipts>(),
+        receipts: receipts,
+        categoryId: categoryId,
+        lastCashAccount: lastAccount,
         original: original,
       ),
     );
@@ -67,11 +78,14 @@ class ExpenseEditor extends StatefulWidget {
     required this.lookups,
     required this.receipts,
     this.original,
+    this.categoryId,
+    this.lastCashAccount,
   });
   final ExpenseSubmission submission;
   final ExpenseLookups lookups;
   final ExpenseReceipts receipts;
   final Expense? original;
+  final int? categoryId, lastCashAccount;
   @override
   State<ExpenseEditor> createState() => _ExpenseEditorState();
 }
@@ -84,8 +98,15 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
     text: widget.original?.reference,
   );
   late final _notes = TextEditingController(text: widget.original?.notes);
-  late int? _category = widget.original?.categoryId;
-  late int? _account = widget.original?.accountId;
+  late int? _category =
+      widget.original?.categoryId ??
+      (lookups.category(widget.categoryId)?.active == true
+          ? widget.categoryId
+          : null);
+  late int? _account =
+      widget.original?.accountId ??
+      lookups.accountDefault(_category, widget.lastCashAccount);
+  bool _showLegacyPayee = false;
   late int? _payee = widget.original?.payeeId;
   late DateTime _date = widget.original?.date ?? DateTime.now();
   ExpenseQuote? _quote;
@@ -97,6 +118,31 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
   ExpenseOption? get account =>
       lookups.accounts.where((a) => a.id == _account && a.active).firstOrNull;
   int? get currency => account?.currencyId;
+
+  ExpensePayeeKind? get _payeeKind => lookups.category(_category)?.payeeKind;
+
+  Iterable<ExpenseOption> get _eligiblePayees sync* {
+    final eligible = lookups.eligiblePayees(_payeeKind);
+    yield* eligible;
+    final original = widget.original;
+    final savedPayee = original?.payeeId;
+    if (savedPayee != null &&
+        _payee == savedPayee &&
+        !eligible.any((option) => option.id == savedPayee)) {
+      final label = original?.payee;
+      if (label != null) yield ExpenseOption(savedPayee, label);
+    }
+  }
+
+  void _selectCategory(int? category) {
+    setState(() {
+      _category = category;
+      _dirty = true;
+      if (_payee != widget.original?.payeeId &&
+          !_eligiblePayees.any((option) => option.id == _payee))
+        _payee = null;
+    });
+  }
 
   @override
   void initState() {
@@ -178,6 +224,14 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
       post: post,
       receipt: _receiptPath,
     );
+    final user = submission.access.state.snapshot?.userId;
+    if (success && user != null && account?.cash == true) {
+      await submission.repository.rememberCashAccount(
+        user,
+        submission.branch,
+        draft.accountId,
+      );
+    }
     return success
         ? const EntityEditorSuccess(true)
         : EntityEditorFailure(submission.state.failure ?? ExpenseKeys.readOnly);

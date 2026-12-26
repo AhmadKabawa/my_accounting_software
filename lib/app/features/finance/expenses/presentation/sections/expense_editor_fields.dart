@@ -91,10 +91,7 @@ extension _ExpenseEditorFields on _ExpenseEditorState {
             lookups.categories.where((a) => a.active),
             _category,
             !locking && !state.posted,
-            (id) => _updateFields(() {
-              _category = id;
-              _dirty = true;
-            }),
+            _selectCategory,
           ),
           AppDatePickerField(
             label: ExpenseKeys.date,
@@ -114,16 +111,29 @@ extension _ExpenseEditorFields on _ExpenseEditorState {
       ),
       FormFieldRow(
         children: [
-          _picker(
-            ExpenseKeys.payee,
-            lookups.parties,
-            _payee,
-            !locking && !state.posted,
-            (id) => _updateFields(() {
-              _payee = id;
-              _dirty = true;
-            }),
-          ),
+          if (_payee != null ||
+              (_payeeKind != ExpensePayeeKind.none &&
+                  (_payeeKind != null || _showLegacyPayee)))
+            _picker(
+              ExpenseKeys.payee,
+              _eligiblePayees,
+              _payee,
+              !locking && !state.posted && _payeeKind != ExpensePayeeKind.none,
+              (id) => _updateFields(() {
+                _payee = id;
+                _dirty = true;
+              }),
+            )
+          else if (_payeeKind == null &&
+              !state.posted &&
+              _eligiblePayees.isNotEmpty)
+            AppButton(
+              ExpenseKeys.addOptionalPayee,
+              variant: AppButtonVariant.outlined,
+              onPressed: !locking
+                  ? () => _updateFields(() => _showLegacyPayee = true)
+                  : null,
+            ),
           AppTextField(
             controller: _reference,
             labelKey: ExpenseKeys.reference,

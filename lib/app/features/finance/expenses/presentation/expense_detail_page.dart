@@ -107,6 +107,7 @@ class _ExpenseDetailState extends State<_ExpenseDetail> {
         access: widget.access,
         branch: widget.branch,
         lookups: lookups,
+        receipts: widget.receipts,
         repository: widget.repository,
         original: row,
       );

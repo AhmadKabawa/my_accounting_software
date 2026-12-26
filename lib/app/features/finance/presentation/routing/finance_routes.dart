@@ -5,6 +5,19 @@ abstract final class FinanceRoutes {
   static const choosePayment = chooseReceiptPayment;
   static String supplierPayment(int branch, int supplier, int invoice) =>
       '/finance/payments/new?branch=$branch&supplier=$supplier&invoice=$invoice';
+  static String openNewPayment({
+    required int branch,
+    required bool customer,
+    int? partyId,
+  }) => Uri(
+    path: newPayment.path,
+    queryParameters: {
+      'branch': '$branch',
+      'type': customer ? 'customerReceipt' : 'supplierPayment',
+      if (partyId != null) 'party': '$partyId',
+    },
+  ).toString();
+
   static const expenses = RouteItem('/finance/expenses', 'finance.expenses');
   static const expenseReview = RouteItem(
     '/finance/expenses/review',

@@ -3,17 +3,28 @@ import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 
+enum ExpensePayeeKind { none, supplier, employee, any }
+
 class ExpenseOption {
   const ExpenseOption(
     this.id,
     this.name, {
     this.currencyId,
     this.active = true,
+    this.cash = false,
+    this.payeeKind,
+    this.defaultAccountId,
+    this.supplier = false,
+    this.employee = false,
+    this.customer = false,
   });
   final int id;
   final String name;
   final int? currencyId;
   final bool active;
+  final bool cash, supplier, employee, customer;
+  final ExpensePayeeKind? payeeKind;
+  final int? defaultAccountId;
 }
 
 class ExpenseCurrency {
@@ -33,6 +44,33 @@ class ExpenseLookups {
   );
   final List<ExpenseOption> categories, accounts, parties;
   final List<ExpenseCurrency> currencies;
+  ExpenseOption? category(int? id) =>
+      categories.where((item) => item.id == id).firstOrNull;
+
+  int? accountDefault(int? categoryId, int? lastCashAccount) {
+    final active = accounts.where((account) => account.active).toList();
+    final explicit = category(categoryId)?.defaultAccountId;
+    if (active.any((account) => account.id == explicit)) return explicit;
+    final cash = active.where((account) => account.cash).toList()
+      ..sort((a, b) => a.id.compareTo(b.id));
+    if (cash.any((account) => account.id == lastCashAccount))
+      return lastCashAccount;
+    return cash.firstOrNull?.id;
+  }
+
+  Iterable<ExpenseOption> eligiblePayees(ExpensePayeeKind? kind) =>
+      parties.where(
+        (party) =>
+            party.active &&
+            switch (kind) {
+              ExpensePayeeKind.none => false,
+              ExpensePayeeKind.supplier => party.supplier,
+              ExpensePayeeKind.employee => party.employee,
+              ExpensePayeeKind.any => true,
+              null => !party.customer || party.supplier || party.employee,
+            },
+      );
+
   ExpenseCurrency? currency(int? id) =>
       currencies.where((c) => c.id == id).firstOrNull;
 }

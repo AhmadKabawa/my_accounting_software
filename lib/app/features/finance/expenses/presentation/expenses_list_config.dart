@@ -1,3 +1,8 @@
+import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
+import 'package:accounting_software/app/features/finance/expenses/data/expense_receipts.dart';
+import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_page.dart';
+import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
 import 'package:accounting_software/app/core/localization/keys/date_picker_keys.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_count_summary.dart';
@@ -28,6 +33,7 @@ import 'package:accounting_software/app/features/finance/expenses/presentation/e
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb.dart';
 
 part 'sections/expense_filters.dart';
+part 'sections/expense_create_actions.dart';
 
 typedef _Slot = CrudSlotContext<Expense, ExpenseQuery, ExpensesCubit>;
 
@@ -35,6 +41,7 @@ CrudListConfig<Expense, ExpenseQuery, ExpensesCubit, PagedMutationKind>
 expensesListConfig(
   ExpensesCubit Function() createCubit,
   ExpenseLookups lookups,
+  ExpenseReceipts receipts,
 ) => CrudListConfig(
   screenId: 'finance.expenses',
   titleKey: ExpenseKeys.title,
@@ -62,7 +69,9 @@ expensesListConfig(
     else if (!lookups.categories.any((a) => a.active))
       const AppText(ExpenseKeys.noCategories),
   ],
-  onAdd: (context) => _edit(context, context.read<ExpensesCubit>(), lookups),
+  addMenuEntries: (slot) => _createEntries(slot, lookups, receipts),
+  onAdd: (context) =>
+      _edit(context, context.read<ExpensesCubit>(), lookups, receipts),
   breadcrumb: (_) => const FinanceBreadcrumb(section: ExpenseKeys.title),
   sort: CrudSortConfig(
     options: const [
@@ -180,29 +189,13 @@ expensesListConfig(
           AppRowAction(
             icon: AppIcons.edit,
             labelKey: ExpenseKeys.saveDraft,
-            onPressed: () => _edit(context, data.cubit, lookups, row),
+            onPressed: () =>
+                _edit(context, data.cubit, lookups, receipts, row: row),
           ),
       ],
     ),
   ),
 );
-
-Future<void> _edit(
-  BuildContext context,
-  ExpensesCubit cubit,
-  ExpenseLookups lookups, [
-  Expense? row,
-]) async {
-  final changed = await showExpenseEditor(
-    context,
-    access: cubit.access,
-    branch: cubit.branch,
-    lookups: lookups,
-    repository: cubit.repository,
-    original: row,
-  );
-  if (changed && !cubit.isClosed) await cubit.refresh();
-}
 
 ExpenseSort _expenseSort(String? key) => switch (key) {
   'reference' => ExpenseSort.reference,

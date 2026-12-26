@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/pages/payment_editor_screen.dart';
 import 'package:go_router/go_router.dart';
@@ -59,6 +60,8 @@ List<RouteBase> buildFinanceGoRoutes() => [
     name: FinanceRoutes.expenses.name,
     builder: (_, _) => ExpensesPage(
       repository: sl<ExpensesRepository>(),
+      receipts: sl<ExpenseReceipts>(),
+      flashMessages: sl<FlashMessages>(),
       access: sl<AccessCubit>(),
     ),
   ),

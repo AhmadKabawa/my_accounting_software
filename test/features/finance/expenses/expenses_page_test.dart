@@ -69,7 +69,15 @@ void main() {
             direction: direction,
             dark: dark,
             home: Scaffold(
-              body: ExpensesPage(repository: repo, access: access),
+              body: ExpensesPage(
+                repository: repo,
+                access: access,
+                flashMessages: FlashMessages(),
+                receipts: ExpenseReceipts(
+                  repo.api,
+                  StorageImageUploader(repo.api),
+                ),
+              ),
             ),
           );
           expect(

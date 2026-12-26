@@ -1,8 +1,8 @@
+import 'package:accounting_software/app/features/finance/expenses/data/expense_receipts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
@@ -18,9 +18,13 @@ class ExpensesPage extends StatelessWidget {
   const ExpensesPage({
     super.key,
     required this.repository,
+    required this.receipts,
+    required this.flashMessages,
     required this.access,
   });
   final ExpensesRepository repository;
+  final ExpenseReceipts receipts;
+  final FlashMessages flashMessages;
   final AccessCubit access;
   @override
   Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
@@ -42,6 +46,8 @@ class ExpensesPage extends StatelessWidget {
       return _ExpenseList(
         key: ValueKey(state),
         repository: repository,
+        receipts: receipts,
+        flashMessages: flashMessages,
         access: access,
         branch: branch,
       );
@@ -53,10 +59,14 @@ class _ExpenseList extends StatefulWidget {
   const _ExpenseList({
     super.key,
     required this.repository,
+    required this.receipts,
+    required this.flashMessages,
     required this.access,
     required this.branch,
   });
   final ExpensesRepository repository;
+  final ExpenseReceipts receipts;
+  final FlashMessages flashMessages;
   final AccessCubit access;
   final int branch;
   @override
@@ -96,9 +106,10 @@ class _ExpenseListState extends State<_ExpenseList> {
                     widget.repository,
                     widget.access,
                     widget.branch,
-                    sl<FlashMessages>(),
+                    widget.flashMessages,
                   ),
                   lookups,
+                  widget.receipts,
                 ),
               ),
             ),

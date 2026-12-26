@@ -1,3 +1,6 @@
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
+import 'package:accounting_software/app/core/storage/storage_key.dart';
+import 'package:accounting_software/app/core/storage/storage_service.dart';
 import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
@@ -11,7 +14,28 @@ import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/finance/expenses/domain/expense.dart';
 
 class ExpensesRepository {
-  const ExpensesRepository(this.api);
+  const ExpensesRepository(this.api, {this.preferences});
+  final StorageService? preferences;
+
+  StorageKey _cashAccountKey(String user, int branch) =>
+      StorageKey('finance.expense.cash_account.$user.$branch');
+
+  Future<int?> lastCashAccount(String user, int branch) async {
+    try {
+      return await preferences?.read<int>(_cashAccountKey(user, branch));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> rememberCashAccount(String user, int branch, int account) async {
+    try {
+      await preferences?.write<int>(_cashAccountKey(user, branch), account);
+    } catch (_) {
+      // A local preference failure cannot reverse a durable expense save.
+    }
+  }
+
   final IApiClient api;
   static const endpoint = AppEndpoint('/rest/v1/expenses');
   static const fields =
@@ -178,8 +202,9 @@ class ExpensesRepository {
   Future<Either<Failure, List<T>>> _all<T>(
     String table,
     Map<String, dynamic> filter,
-    T Function(Map<String, dynamic>) decode,
-  ) async {
+    T Function(Map<String, dynamic>) decode, {
+    Map<String, dynamic>? legacyFilter,
+  }) async {
     final rows = <T>[];
     for (var page = 1; ; page++) {
       final result = await api.getPaginated<T>(
@@ -191,7 +216,13 @@ class ExpensesRepository {
         limit: 100,
       );
       switch (result) {
-        case ApiFailure<PaginatedResult<T>>():
+        case ApiFailure<PaginatedResult<T>>(:final exception):
+          if (page == 1 &&
+              legacyFilter != null &&
+              exception is ApiException &&
+              const {'42703', 'PGRST204'}.contains(exception.errorCode)) {
+            return _all(table, legacyFilter, decode);
+          }
           return result.toEither().map((_) => rows);
         case ApiSuccess<PaginatedResult<T>>(:final data):
           rows.addAll(data.items);
@@ -204,22 +235,39 @@ class ExpensesRepository {
     int branch, {
     required bool readParties,
   }) async {
+    Map? role(Object? value) => switch (value) {
+      Map data => data,
+      [final Map data] => data,
+      _ => null,
+    };
     ExpenseOption option(Map<String, dynamic> j) => ExpenseOption(
       j['id'] as int,
       j['name'] as String,
       currencyId: j['currency_id'] as int?,
       active: j['is_active'] as bool,
+      cash: j['type'] == 'CASH',
+      payeeKind: ExpensePayeeKind.values
+          .where((kind) => kind.name.toUpperCase() == j['payee_kind'])
+          .firstOrNull,
+      defaultAccountId: j['default_financial_account_id'] as int?,
+      customer: role(j['customer']) != null,
+      supplier: role(j['supplier'])?['is_active'] == true,
+      employee: role(j['employee'])?['is_active'] == true,
     );
-    final cats = await _all('expense_categories', {
-      'select': 'id,name,is_active',
-    }, option);
+    final cats = await _all(
+      'expense_categories',
+      {'select': 'id,name,is_active,payee_kind,default_financial_account_id'},
+      option,
+      legacyFilter: {'select': 'id,name,is_active'},
+    );
     final accounts = await _all('financial_accounts', {
-      'select': 'id,name,is_active,currency_id',
+      'select': 'id,name,is_active,currency_id,type',
       'branch_id': 'eq.$branch',
     }, option);
     final parties = readParties
         ? await _all('parties', {
-            'select': 'id,name,is_active',
+            'select':
+                'id,name,is_active,customer:customers(is_active),supplier:suppliers(is_active),employee:employees(is_active)',
             'is_active': 'eq.true',
           }, option)
         : const Right<Failure, List<ExpenseOption>>([]);
