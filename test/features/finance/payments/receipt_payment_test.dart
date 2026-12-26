@@ -1,3 +1,6 @@
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/features/finance/payments/domain/payment_allocation_plan.dart';
+import 'package:accounting_software/app/features/finance/payments/domain/payment_distribution.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_voucher.dart';
@@ -52,6 +55,40 @@ class _PaymentRepo extends VoucherRepo {
 }
 
 void main() {
+  test('two purchase payment lines preserve the remaining invoice balance', () {
+    final refs = VoucherRefs()..base = 1;
+    final total = Money.parse('100', 1);
+    final plan = ReceiptPaymentPlan(
+      PaymentDistribution(
+        PaymentVoucherType.supplierPayment,
+        1,
+        refs.rounding,
+        {},
+        refs.policy,
+      ),
+      OpenPaymentDocument(
+        id: 15,
+        documentDate: DateTime(2026),
+        currencyId: 1,
+        remaining: total,
+        documentKind: PaymentAllocationDocumentKind.purchaseInvoice,
+      ),
+    );
+    final first = PaymentEntry(account: account, text: '35');
+    final second = PaymentEntry(account: account, text: '25');
+    final draft = plan.prepare(
+      [first, second],
+      party: 1,
+      branch: 1,
+      reference: 'test',
+    )!;
+    expect(draft.lines.length, 2);
+    expect(draft.allocations.map((row) => row.paymentLineIndex), [0, 1]);
+    expect(plan.remaining([first, second]), Money.parse('40', 1));
+    second.text = '70';
+    expect(() => plan.remaining([first, second]), throwsArgumentError);
+  });
+
   test('retry posts the same ON_PURCHASE_RECEIPT draft', () async {
     final repo = _PaymentRepo();
     final c = PaymentEditorCubit(repo, VoucherRefs(), 1, id: 5);

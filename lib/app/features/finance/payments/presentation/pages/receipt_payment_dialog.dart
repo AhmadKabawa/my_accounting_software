@@ -1,24 +1,27 @@
-import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
-import 'package:accounting_software/app/features/finance/payments/presentation/cubit/payment_editor_cubit.dart';
-import 'package:accounting_software/app/features/finance/payments/data/payment_lookups.dart';
-import 'package:accounting_software/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart';
-import 'package:accounting_software/app/features/finance/payments/presentation/pages/voucher_input.dart';
-import 'package:accounting_software/app/features/finance/payments/domain/receipt_payment.dart';
-import 'package:accounting_software/app/features/finance/payments/domain/payment_voucher_draft.dart';
-import 'package:accounting_software/app/features/finance/payments/domain/payment_voucher.dart';
-import 'package:accounting_software/app/features/finance/payments/domain/payment_distribution.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/variant_choice_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/finance/payments/data/payment_lookups.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_allocation_plan.dart';
+import 'package:accounting_software/app/features/finance/payments/domain/payment_distribution.dart';
+import 'package:accounting_software/app/features/finance/payments/domain/payment_voucher_draft.dart';
+import 'package:accounting_software/app/features/finance/payments/domain/receipt_payment.dart';
+import 'package:accounting_software/app/features/finance/payments/presentation/cubit/payment_editor_cubit.dart';
+import 'payment_line_card.dart';
+import 'payment_summary.dart';
+import 'payment_vouchers_screen.dart';
 
 typedef PaymentTask = Future<void> Function();
+
 Future<({PaymentTask? pay})?> chooseReceiptPayment(
   BuildContext context, {
   required int branch,
@@ -29,162 +32,222 @@ Future<({PaymentTask? pay})?> chooseReceiptPayment(
   required AppKey impact,
   required AppKey post,
 }) async {
-  final c = PaymentEditorCubit(
+  final editor = PaymentEditorCubit(
     sl(),
     sl<PaymentLookups>(),
     branch,
     supplier: supplier,
     invoice: invoice,
   );
-  bool now = false;
-  final entry = c.lines.single..text = total.toPlainString();
-  final token = 'PI-$invoice-${DateTime.now().microsecondsSinceEpoch}';
   try {
-    return await showAppFormDialog<({PaymentTask? pay})>(
+    return await showTransactionDialog<({PaymentTask? pay})>(
       context,
-      (context) => BlocBuilder<PaymentEditorCubit, PaymentEditorState>(
-        bloc: c,
-        builder: (context, _) {
-          final a = entry.account;
-          final hasQuote =
-              a == null ||
-              a.currencyId == c.refs.base ||
-              c.quotes.containsKey((a.currencyId, c.plan.lineSide));
-          final accountReady = a != null && hasQuote && entry.amount.isPositive;
-          return AppFormDialog(
-            titleKey: title,
-            saveLabelKey: post,
-            requireDirtyToSave: false,
-            errorKey: c.error,
-            saveEnabled: !now || accountReady,
-            onSave: () async {
-              if (!now) {
-                Navigator.of(context).pop((pay: null as PaymentTask?));
-                return;
-              }
-              try {
-                final doc = Doc(
-                  id: invoice,
-                  documentDate: c.date,
-                  currencyId: total.currencyId,
-                  remaining: total,
-                  documentKind: PaymentAllocationDocumentKind.purchaseInvoice,
-                );
-                entry.sources[invoice] = entry.text;
-                final allocations = c.plan.distribute([entry], [doc]);
-                final draft = PaymentVoucherDraft(
-                  type: c.type,
-                  context: PaymentVoucherContext.onPurchaseReceipt,
-                  branchId: branch,
-                  paymentDate: c.date,
-                  partyId: c.party,
-                  referenceNumber: token,
-                  lines: [
-                    PaymentVoucherLineDraft(
-                      financialAccountId: a!.id,
-                      currencyId: a.currencyId,
-                      amount: entry.amount,
-                      direction: PaymentLineDirection.outgoing,
-                      lineType: PaymentLineType.payment,
-                      method: entry.method,
-                    ),
-                  ],
-                  allocations: allocations,
-                )..validate();
-                Navigator.of(
-                  context,
-                ).pop((pay: ReceiptPayment(c.repo, draft).call));
-              } on ArgumentError {
-                c.error = K.overAllocated;
-                c.refresh();
-              } catch (_) {
-                c.error = K.fxRequired;
-                c.refresh();
-              }
-            },
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppText(impact),
-                SearchableDropdown<bool>(
-                  labelKey: K.method,
-                  options: const [false, true],
-                  optionLabel: (v) =>
-                      (v ? K.now : K.credit).tr(context: context),
-                  value: now,
-                  onChanged: (v) {
-                    now = v == true;
-                    if (now && !c.ready) {
-                      c.prepareReceipt(total.currencyId);
-                    } else {
-                      c.refresh();
-                    }
-                  },
-                ),
-                if (now)
-                  if (c.busy)
-                    const LinearProgressIndicator()
-                  else if (c.ready) ...[
-                    paymentPicker(
-                      context,
-                      K.account,
-                      {
-                        for (final x in c.accounts)
-                          x.id: '${x.name} · ${c.refs.codes[x.currencyId]}',
-                      },
-                      a?.id,
-                      (id) {
-                        entry.account = c.accounts
-                            .where((x) => x.id == id)
-                            .firstOrNull;
-                        if (entry.account case final selected?) {
-                          try {
-                            final from = selected.currencyId;
-                            final rate = c.plan.rate(from, total.currencyId);
-                            entry.text = Money(
-                              (total.amount / rate).toDecimal(
-                                scaleOnInfinitePrecision: 24,
-                              ),
-                              from,
-                            ).rounded(c.refs.rounding[from]!).toPlainString();
-                          } catch (_) {
-                            entry.text = '';
-                          }
-                        }
-                        c.change();
-                      },
-                    ),
-                    VoucherInput(
-                      K.amount,
-                      entry.text,
-                      (s) {
-                        entry.text = s;
-                        c.change();
-                      },
-                      code: c.refs.codes[a?.currencyId ?? total.currencyId],
-                    ),
-                    if (a != null && a.currencyId != c.refs.base)
-                      if (c.quotes[(a.currencyId, c.plan.lineSide)]
-                          case final q?)
-                        AppText.raw(
-                          '1 ${c.refs.codes[c.refs.base]} = ${q.rate} ${c.refs.codes[a.currencyId]} · ${q.source}',
-                        )
-                      else
-                        const AppText(K.fxRequired),
-                    if (!accountReady && hasQuote)
-                      AppText(a == null ? K.required : K.positiveAmount),
-                  ] else
-                    AppButton(
-                      K.now,
-                      onPressed: () => c.prepareReceipt(total.currencyId),
-                    ),
-              ],
-            ),
-          );
-        },
+      (_) => _ReceiptPaymentDialog(
+        editor: editor,
+        total: total,
+        invoice: invoice,
+        title: title,
+        impact: impact,
+        post: post,
       ),
     );
   } finally {
-    if (!c.isClosed) await c.close();
+    await editor.close();
   }
+}
+
+class _ReceiptPaymentDialog extends StatefulWidget {
+  const _ReceiptPaymentDialog({
+    required this.editor,
+    required this.total,
+    required this.invoice,
+    required this.title,
+    required this.impact,
+    required this.post,
+  });
+
+  final PaymentEditorCubit editor;
+  final Money total;
+  final int invoice;
+  final AppKey title, impact, post;
+
+  @override
+  State<_ReceiptPaymentDialog> createState() => _ReceiptPaymentDialogState();
+}
+
+class _ReceiptPaymentDialogState extends State<_ReceiptPaymentDialog> {
+  bool _payNow = false;
+  late final _reference =
+      'PI-${widget.invoice}-${DateTime.now().microsecondsSinceEpoch}';
+  PaymentEditorCubit get _editor => widget.editor;
+
+  ReceiptPaymentPlan get _plan => ReceiptPaymentPlan(
+    _editor.plan,
+    OpenPaymentDocument(
+      id: widget.invoice,
+      documentDate: _editor.date,
+      currencyId: widget.total.currencyId,
+      remaining: widget.total,
+      documentKind: PaymentAllocationDocumentKind.purchaseInvoice,
+    ),
+  );
+
+  (PaymentVoucherDraft?, Money?, K?) _payment() {
+    try {
+      final plan = _plan;
+      return (
+        plan.prepare(
+          _editor.lines,
+          party: _editor.party,
+          branch: _editor.branch,
+          reference: _reference,
+        ),
+        plan.remaining(_editor.lines),
+        null,
+      );
+    } on ArgumentError {
+      return (null, null, K.overAllocated);
+    } on StateError {
+      return (null, null, K.fxRequired);
+    } on TypeError {
+      return (null, null, K.fxRequired);
+    }
+  }
+
+  void _suggest(PaymentEntry line, int? currencyId) {
+    if (currencyId == null) return;
+    try {
+      line.text = _plan.suggest(
+        _editor.lines.where((other) => !identical(line, other)).toList(),
+        currencyId,
+      );
+    } catch (_) {
+      line.text = '';
+    }
+  }
+
+  @override
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<PaymentEditorCubit, PaymentEditorState>(
+    bloc: _editor,
+    builder: (context, _) {
+      final ready = _payNow && _editor.ready && !_editor.busy;
+      final (draft, remaining, failure) = ready
+          ? _payment()
+          : (null, null, null);
+      return AppFormDialog(
+        titleKey: widget.title,
+        saveLabelKey: widget.post,
+        requireDirtyToSave: false,
+        dirty: _payNow && _editor.dirty,
+        busy: _editor.busy,
+        errorKey: failure ?? (_payNow ? _editor.error : null),
+        saveEnabled: !_payNow || draft != null,
+        onSave: () async {
+          if (!_payNow) {
+            Navigator.of(context).pop((pay: null as PaymentTask?));
+          } else if (draft != null) {
+            Navigator.of(
+              context,
+            ).pop((pay: ReceiptPayment(_editor.repo, draft).call));
+          }
+        },
+        footerSummary: remaining == null
+            ? null
+            : AppMoneyDisplayBatch(
+                kind: AppMoneyBatchKind.book,
+                amounts: [remaining],
+                child: Wrap(
+                  spacing: context.ui.spacing.sm,
+                  children: [
+                    const AppText(K.remaining),
+                    AppBatchedMoneyText(
+                      money: remaining,
+                      currency: paymentCurrency(context, _editor, remaining),
+                      keepNative: true,
+                    ),
+                  ],
+                ),
+              ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: context.ui.spacing.sm,
+          children: [
+            AppText(widget.impact),
+            VariantChoiceField<bool>(
+              selected: _payNow,
+              options: [
+                AppChipOption(
+                  value: false,
+                  label: K.credit.tr(context: context),
+                ),
+                AppChipOption(value: true, label: K.now.tr(context: context)),
+              ],
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() => _payNow = value);
+                if (value && !_editor.ready) {
+                  _editor.prepareReceipt(widget.total.currencyId);
+                }
+              },
+            ),
+            if (ready)
+              AppMoneyDisplayBatch(
+                kind: AppMoneyBatchKind.book,
+                amounts: [
+                  for (final line in _editor.lines)
+                    if (line.account != null && line.amount.isPositive)
+                      line.amount,
+                ],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: context.ui.spacing.sm,
+                  children: [
+                    for (final line in _editor.lines)
+                      PaymentLineCard(
+                        key: ObjectKey(line),
+                        editor: _editor,
+                        line: line,
+                        onRemove: _editor.lines.length <= 1
+                            ? null
+                            : () {
+                                _editor.lines.remove(line);
+                                _editor.change();
+                              },
+                        onAccountChanged: (account) {
+                          _suggest(line, account?.currencyId);
+                          _editor.change();
+                        },
+                        onAmountChanged: _editor.change,
+                      ),
+                    AppButton(
+                      K.addLine,
+                      variant: AppButtonVariant.outlined,
+                      onPressed: () {
+                        final entry = PaymentEntry(
+                          account:
+                              _editor.lines.last.account ??
+                              _editor.defaultCashAccount,
+                        );
+                        _suggest(entry, entry.account?.currencyId);
+                        _editor.lines.add(entry);
+                        _editor.change();
+                      },
+                    ),
+                  ],
+                ),
+              )
+            else if (_payNow && !_editor.busy)
+              AppButton(
+                K.now,
+                onPressed: () =>
+                    _editor.prepareReceipt(widget.total.currencyId),
+              ),
+          ],
+        ),
+      );
+    },
+  );
 }

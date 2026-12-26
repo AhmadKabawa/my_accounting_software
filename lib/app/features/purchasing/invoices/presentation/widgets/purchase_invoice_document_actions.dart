@@ -53,12 +53,12 @@ class PurchaseInvoiceDocumentActions extends StatelessWidget {
                 onPressed: state.isBusy
                     ? null
                     : () async {
-                        await context.push(
-                          FinanceRoutes.supplierPayment(
-                            invoice.branchId,
-                            invoice.supplierId,
-                            invoice.id,
-                          ),
+                        await FinanceRoutes.launchPayment(
+                          context,
+                          customer: false,
+                          branch: invoice.branchId,
+                          supplierRoleId: invoice.supplierId,
+                          invoiceId: invoice.id,
                         );
                         if (!editor.isClosed) await editor.load(invoice.id);
                       },
