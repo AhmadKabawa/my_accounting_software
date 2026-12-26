@@ -14,6 +14,8 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- 2026-12-26 — `AppDateRangeField.openEnded` supports a start or end date on its own while keeping preset ranges and clearing. Consumers: payment vouchers. [Contract](../ui/screen_standard.md) · [Test](../../test/core/presentation/widgets/app_date_range_field_test.dart).
+
 - 2026-12-25 — `AppFxRateField` shows the approved sides as always-visible chips instead of a popup; `FxRateInputFormatter` now groups thousands (parse controller text through `FxRateInputFormatter.ungroup`) and `AppFxRateBadge` shows grouped quotes. Consumers: exchange-rate editor and list, purchase invoice, cost editor. [Test](../../test/core/presentation/widgets/app_fx_rate_field_test.dart).
 - 2026-12-25 — `AppFxRateBadge`, `FxRateOptions`, and `AppFxRateField` share quote formatting, approved-side choices, and inline manual entry across exchange rates, purchasing and costs. [Core map](../architecture/CORE_MAP.md) · [Test](../../test/core/presentation/widgets/app_fx_rate_field_test.dart).
 - 2026-12-25 — `AppShellTopBar.displayCurrencyAction` hosts the shell-owned display currency button across layouts. [Shell usage](../architecture/core_usage/shell_auth_catalog.md) · [Test](../../test/features/system_settings/display_preferences_test.dart).

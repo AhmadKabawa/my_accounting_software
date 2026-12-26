@@ -9,6 +9,8 @@ enum DatePickerKeys implements AppKey {
   today(ar: 'اليوم', en: 'Today'),
   thisMonth(ar: 'هذا الشهر', en: 'This month'),
   previousMonth(ar: 'الشهر السابق', en: 'Previous month'),
+  fromValue(ar: 'من {date}', en: 'From {date}'),
+  throughValue(ar: 'إلى {date}', en: 'Through {date}'),
   rangeValue(ar: '{start} – {end}', en: '{start} – {end}');
 
   const DatePickerKeys({required this.ar, required this.en});

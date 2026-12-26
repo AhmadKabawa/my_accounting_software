@@ -22,10 +22,48 @@ class AppDateRangeField extends StatefulWidget {
     this.lastDate,
     this.today,
     this.enabled = true,
-  });
+  }) : _start = null,
+       _end = null,
+       _onDatesChanged = null;
+
+  /// Preserves filters that permit a start or end date on its own.
+  const AppDateRangeField.openEnded({
+    super.key,
+    required DateTime? start,
+    required DateTime? end,
+    required void Function(DateTime? start, DateTime? end) onDatesChanged,
+    this.label = DatePickerKeys.range,
+    this.firstDate,
+    this.lastDate,
+    this.today,
+    this.enabled = true,
+  }) : value = null,
+       onChanged = null,
+       _start = start,
+       _end = end,
+       _onDatesChanged = onDatesChanged;
 
   final DateTimeRange? value;
-  final ValueChanged<DateTimeRange?> onChanged;
+  final ValueChanged<DateTimeRange?>? onChanged;
+  final DateTime? _start, _end;
+  final void Function(DateTime? start, DateTime? end)? _onDatesChanged;
+
+  DateTime? get _from => value?.start ?? _start;
+  DateTime? get _through => value?.end ?? _end;
+  bool get _hasDates => _from != null || _through != null;
+
+  void _update(DateTime? start, DateTime? end) {
+    if (_onDatesChanged case final update?) {
+      update(start, end);
+    } else {
+      onChanged!(
+        start == null || end == null
+            ? null
+            : DateTimeRange(start: start, end: end),
+      );
+    }
+  }
+
   final AppKey label;
   final DateTime? firstDate, lastDate, today;
   final bool enabled;
@@ -46,20 +84,33 @@ class _AppDateRangeFieldState extends State<AppDateRangeField> {
   @override
   void didUpdateWidget(covariant AppDateRangeField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.value != oldWidget.value) _setText();
+    if (widget._from != oldWidget._from ||
+        widget._through != oldWidget._through) {
+      _setText();
+    }
   }
 
   void _setText() {
-    final range = widget.value;
-    _text.text = range == null
-        ? ''
-        : DatePickerKeys.rangeValue.tr(
-            context: context,
-            namedArgs: {
-              'start': DateOnly.format(context, range.start),
-              'end': DateOnly.format(context, range.end),
-            },
-          );
+    final start = widget._from;
+    final end = widget._through;
+    _text.text = switch ((start, end)) {
+      (final from?, final through?) => DatePickerKeys.rangeValue.tr(
+        context: context,
+        namedArgs: {
+          'start': DateOnly.format(context, from),
+          'end': DateOnly.format(context, through),
+        },
+      ),
+      (final from?, null) => DatePickerKeys.fromValue.tr(
+        context: context,
+        namedArgs: {'date': DateOnly.format(context, from)},
+      ),
+      (null, final through?) => DatePickerKeys.throughValue.tr(
+        context: context,
+        namedArgs: {'date': DateOnly.format(context, through)},
+      ),
+      (null, null) => '',
+    };
   }
 
   @override
@@ -73,9 +124,9 @@ class _AppDateRangeFieldState extends State<AppDateRangeField> {
     final last = DateOnly.normalize(widget.lastDate ?? DateTime(2100, 12, 31));
     final today = DateOnly.normalize(widget.today ?? DateTime.now());
     final startOfMonth = DateTime(today.year, today.month);
-    DateTime? start = widget.value?.start;
-    DateTime? end = widget.value?.end;
-    final result = await showAppFormDialog<DateTimeRange>(
+    DateTime? start = widget._from;
+    DateTime? end = widget._through;
+    final result = await showAppFormDialog<(DateTime?, DateTime?)>(
       context,
       (_) => StatefulBuilder(
         builder: (context, setState) {
@@ -93,20 +144,18 @@ class _AppDateRangeFieldState extends State<AppDateRangeField> {
                       },
               );
           final valid =
-              start != null &&
-              end != null &&
-              !start!.isBefore(first) &&
-              !end!.isAfter(last) &&
-              !end!.isBefore(start!);
+              (widget._onDatesChanged != null
+                  ? start != null || end != null
+                  : start != null && end != null) &&
+              !(start?.isBefore(first) ?? false) &&
+              !(end?.isAfter(last) ?? false) &&
+              (start == null || end == null || !end!.isBefore(start!));
           return AppFormDialog(
             titleKey: widget.label,
             saveLabelKey: CommonKeys.confirm,
             saveEnabled: valid,
             onSave: () async {
-              if (valid)
-                Navigator.of(
-                  context,
-                ).pop(DateTimeRange(start: start!, end: end!));
+              if (valid) Navigator.of(context).pop((start, end));
             },
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -131,6 +180,7 @@ class _AppDateRangeFieldState extends State<AppDateRangeField> {
                 ),
                 AppDatePickerField(
                   label: DatePickerKeys.from,
+                  clearable: widget._onDatesChanged != null,
                   value: start,
                   firstDate: first,
                   lastDate: last,
@@ -142,6 +192,7 @@ class _AppDateRangeFieldState extends State<AppDateRangeField> {
                 ),
                 AppDatePickerField(
                   label: DatePickerKeys.through,
+                  clearable: widget._onDatesChanged != null,
                   value: end,
                   firstDate: first,
                   lastDate: last,
@@ -153,7 +204,7 @@ class _AppDateRangeFieldState extends State<AppDateRangeField> {
         },
       ),
     );
-    if (mounted && result != null) widget.onChanged(result);
+    if (mounted && result != null) widget._update(result.$1, result.$2);
   }
 
   @override
@@ -164,15 +215,15 @@ class _AppDateRangeFieldState extends State<AppDateRangeField> {
     enabled: widget.enabled,
     onTap: widget.enabled ? _open : null,
     suffix: AppIconButton(
-      widget.value == null ? AppIcons.calendar : AppIcons.close,
-      tooltipKey: widget.value == null
+      !widget._hasDates ? AppIcons.calendar : AppIcons.close,
+      tooltipKey: !widget._hasDates
           ? DatePickerKeys.open
           : DatePickerKeys.clear,
       onPressed: !widget.enabled
           ? null
-          : widget.value == null
+          : !widget._hasDates
           ? _open
-          : () => widget.onChanged(null),
+          : () => widget._update(null, null),
     ),
   );
 }

@@ -37,4 +37,35 @@ void main() {
       expect(value, isNull);
     },
   );
+  testWidgets('a one-sided range remains one-sided on confirmation', (
+    tester,
+  ) async {
+    useTranslations(const Locale('en'));
+    DateTime? start = DateTime(2026, 1, 12);
+    DateTime? end;
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => AppDateRangeField.openEnded(
+              start: start,
+              end: end,
+              onDatesChanged: (from, through) => setState(() {
+                start = from;
+                end = through;
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(TextFormField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(CommonKeys.confirm.en));
+    await tester.pumpAndSettle();
+    expect(start, DateTime(2026, 1, 12));
+    expect(end, isNull);
+    await tester.tap(find.byTooltip(DatePickerKeys.clear.en));
+    expect(start, isNull);
+  });
 }
