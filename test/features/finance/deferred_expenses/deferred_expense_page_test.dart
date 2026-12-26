@@ -10,10 +10,16 @@ import 'package:accounting_software/app/core/access/domain/get_my_access_usecase
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
+import 'package:accounting_software/app/features/finance/deferred_expenses/domain/deferred_expense_query.dart';
+import '../../../helpers/memory_storage.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/features/finance/deferred_expenses/data/deferred_expense_remote.dart';
 import 'package:accounting_software/app/features/finance/deferred_expenses/domain/deferred_expense.dart';
@@ -21,6 +27,7 @@ import 'package:accounting_software/app/features/finance/deferred_expenses/prese
 import 'package:accounting_software/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart';
 
 import '../../../helpers/localized_app.dart';
+import '../../../helpers/screen_matrix.dart';
 
 class _Access extends Mock implements AccessRepository {}
 
@@ -31,6 +38,17 @@ class _Expenses extends DeferredExpenseRemote {
 
   int reads = 0;
   Money? paid;
+
+  @override
+  Future<({DeferredExpenseBatch batch, List<DeferredExpense> rows})> page(
+    int branch,
+    DeferredExpenseQuery query,
+  ) async {
+    final batch = (await read(
+      branch,
+    )).when(success: (batch) => batch, failure: (error) => throw error);
+    return (batch: batch, rows: batch.documents);
+  }
 
   @override
   Future<ApiResult<DeferredExpenseBatch>> read(
@@ -98,10 +116,16 @@ class _Expenses extends DeferredExpenseRemote {
 Future<void> _pump(
   WidgetTester tester,
   _Expenses expenses,
-  Set<Permission> permissions,
-) async {
-  setScreenSize(tester, const Size(980, 1250));
-  useTranslations(const Locale('en'));
+  Set<Permission> permissions, {
+  double width = 980,
+  TextDirection direction = TextDirection.ltr,
+  bool dark = false,
+}) async {
+  sl.registerSingleton<AppSettingsManager>(
+    AppSettingsManager(storage: MemoryStorage()),
+  );
+  addTearDown(() => sl.unregister<AppSettingsManager>());
+  useTranslations(Locale(direction == TextDirection.rtl ? 'ar' : 'en'));
   final repo = _Access();
   when(repo.getMyAccess).thenAnswer(
     (_) async => Right(
@@ -129,32 +153,54 @@ Future<void> _pump(
   final access = AccessCubit(getMyAccess: GetMyAccessUseCase(repo));
   addTearDown(access.close);
   await access.load();
-  await tester.pumpWidget(
-    buildTestApp(
-      home: BlocProvider.value(
-        value: access,
-        child: Scaffold(body: DeferredExpensePage(remote: expenses)),
+  await pumpScreenMatrix(
+    tester,
+    width: width,
+    height: 1250,
+    direction: direction,
+    dark: dark,
+    home: BlocProvider.value(
+      value: access,
+      child: Scaffold(
+        body: DeferredExpensePage(remote: expenses, messages: FlashMessages()),
       ),
     ),
   );
-  await tester.pumpAndSettle();
 }
 
 void main() {
+  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+    for (final direction in TextDirection.values) {
+      for (final dark in [false, true]) {
+        testWidgets('deferred expenses at $width $direction dark=$dark', (
+          tester,
+        ) async {
+          final expenses = _Expenses();
+          await _pump(
+            tester,
+            expenses,
+            {const Permission('accounting.view')},
+            width: width,
+            direction: direction,
+            dark: dark,
+          );
+          expect(find.byType(AppBatchedMoneyText), findsWidgets);
+          expect(expenses.reads, 1);
+        });
+      }
+    }
+  }
   testWidgets('viewer sees the outstanding amount without a posting action', (
     tester,
   ) async {
     final expenses = _Expenses();
     await _pump(tester, expenses, {const Permission('accounting.view')});
-    tester
-        .widget<CoreEntityPickerField<int>>(
-          find.byType(CoreEntityPickerField<int>),
-        )
-        .onChanged([9]);
-    await tester.pumpAndSettle();
+    expect(find.byTooltip(CatalogUiKeys.moreActions.en), findsNothing);
     expect(
-      tester.widget<AppMoneyText>(find.byType(AppMoneyText)).money,
-      Money.parse('3100', 2),
+      tester
+          .widgetList<AppBatchedMoneyText>(find.byType(AppBatchedMoneyText))
+          .any((text) => text.money == Money.parse('3100', 2)),
+      isTrue,
     );
     expect(find.byType(AppMoneyInput), findsNothing);
     expect(expenses.reads, 1);
@@ -168,12 +214,11 @@ void main() {
         DeferredExpensePage.accrue,
         DeferredExpensePage.pay,
       });
-      final initial = tester.widgetList<CoreEntityPickerField<int>>(
-        find.byType(CoreEntityPickerField<int>),
-      );
-      initial
-          .singleWhere((field) => field.options.any((item) => item.value == 9))
-          .onChanged([9]);
+      final menu = find.byTooltip(CatalogUiKeys.moreActions.en);
+      await tester.ensureVisible(menu);
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(DeferredExpenseKeys.settle.en));
       await tester.pumpAndSettle();
       final selected = tester.widgetList<CoreEntityPickerField<int>>(
         find.byType(CoreEntityPickerField<int>),
@@ -192,15 +237,20 @@ void main() {
       final settle = find.text(DeferredExpenseKeys.settle.en).last;
       await tester.ensureVisible(settle);
       await tester.tap(settle);
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
       await tester.tap(find.text(DeferredExpenseKeys.confirmTarget.en));
       await tester.pumpAndSettle();
 
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
       expect(expenses.paid, Money.parse('10', 1));
       expect(expenses.reads, 2);
       expect(
-        tester.widget<AppMoneyText>(find.byType(AppMoneyText)).money,
-        Money.parse('1550', 2),
+        tester
+            .widgetList<AppBatchedMoneyText>(find.byType(AppBatchedMoneyText))
+            .any((text) => text.money == Money.parse('1550', 2)),
+        isTrue,
       );
     },
   );

@@ -8,12 +8,14 @@ class DeferredExpense {
   DeferredExpense.fromJson(Map<String, dynamic> json)
     : id = json['id'] as int,
       name = json['notes'] as String,
+      category = json['category'] as String?,
       date = DateTime.parse(json['expense_date'] as String),
       amount = Money.fromRaw(json['amount'], json['currency_id'] as int),
       remaining = Money.fromRaw(json['remaining'], json['currency_id'] as int);
 
   final int id;
   final String name;
+  final String? category;
   final DateTime date;
   final Money amount;
   final Money remaining;
@@ -22,10 +24,17 @@ class DeferredExpense {
 class DeferredExpenseBatch {
   DeferredExpenseBatch.fromJson(Map<String, dynamic> json)
     : businessDate = DateTime.parse(json['business_date'] as String),
-      documents = _rows(
-        json,
-        'documents',
-      ).take(pageSize).map(DeferredExpense.fromJson).toList(),
+      exactCount = json['exact_count'] as int?,
+      openCount = json['open_count'] as int?,
+      settledCount = json['settled_count'] as int?,
+      documents = _rows(json, 'documents')
+          .take(
+            json['exact_count'] == null
+                ? pageSize
+                : _rows(json, 'documents').length,
+          )
+          .map(DeferredExpense.fromJson)
+          .toList(),
       hasNext = _rows(json, 'documents').length > pageSize,
       categories = _lookups(json, 'categories'),
       accounts = _lookups(json, 'accounts'),
@@ -48,6 +57,7 @@ class DeferredExpenseBatch {
   static const pageSize = 25;
   final DateTime businessDate;
   final bool hasNext;
+  final int? exactCount, openCount, settledCount;
   final List<DeferredExpense> documents;
   final List<ExpenseLookup> categories;
   final List<ExpenseLookup> accounts;

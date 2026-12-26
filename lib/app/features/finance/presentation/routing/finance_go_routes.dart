@@ -144,8 +144,10 @@ List<RouteBase> buildFinanceGoRoutes() => [
   GoRoute(
     path: FinanceRoutes.deferredExpenses.path,
     name: FinanceRoutes.deferredExpenses.name,
-    builder: (_, _) =>
-        DeferredExpensePage(remote: DeferredExpenseRemote(sl<IApiClient>())),
+    builder: (_, _) => DeferredExpensePage(
+      remote: DeferredExpenseRemote(sl<IApiClient>()),
+      messages: sl<FlashMessages>(),
+    ),
   ),
   GoRoute(
     path: FinanceRoutes.revaluation.path,

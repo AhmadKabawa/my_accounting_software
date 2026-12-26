@@ -3,12 +3,14 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
+import 'deferred_expense_page.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
@@ -23,13 +25,13 @@ class DeferredExpenseForm extends StatefulWidget {
     required this.batch,
     required this.cubit,
     this.expense,
-    required this.onPosted,
+    required this.access,
   });
 
   final DeferredExpenseBatch batch;
   final DeferredExpenseEditorCubit cubit;
   final DeferredExpense? expense;
-  final VoidCallback onPosted;
+  final AccessCubit access;
 
   @override
   State<DeferredExpenseForm> createState() => _DeferredExpenseFormState();
@@ -44,7 +46,7 @@ class _DeferredExpenseFormState extends State<DeferredExpenseForm> {
   DateTime? _date;
   Object? _lastPayload;
   String? _requestId;
-  bool _invalid = false;
+  bool _dirty = false;
   bool _confirming = false;
 
   DeferredExpenseBatch get batch => widget.batch;
@@ -60,8 +62,14 @@ class _DeferredExpenseFormState extends State<DeferredExpenseForm> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    if (_confirming) return;
+  bool get _authorized =>
+      widget.access.state.selectedBranchId == widget.cubit.branch &&
+      widget.access.canOperate(DeferredExpensePage.accrue) &&
+      (expense == null || widget.access.can(DeferredExpensePage.pay));
+
+  Future<EntityEditorOutcome?> _submit() async {
+    if (_confirming) return null;
+    if (!_authorized) return const EntityEditorFailure(ErrorKeys.permission);
     final target = expense;
     final category = _category;
     final account = _account;
@@ -80,8 +88,7 @@ class _DeferredExpenseFormState extends State<DeferredExpenseForm> {
         (target == null
             ? category == null || notes.isEmpty || notes.length > 500
             : account == null)) {
-      setState(() => _invalid = true);
-      return;
+      return const EntityEditorFailure(DeferredExpenseKeys.invalid);
     }
     final amount = money;
     final at = date;
@@ -93,7 +100,6 @@ class _DeferredExpenseFormState extends State<DeferredExpenseForm> {
     final request = _requestId!;
     final cubit = widget.cubit;
     setState(() {
-      _invalid = false;
       _confirming = true;
     });
     final posted = await showConfirmDialog(
@@ -102,34 +108,32 @@ class _DeferredExpenseFormState extends State<DeferredExpenseForm> {
       messageKey: DeferredExpenseKeys.readyToPost,
       severity: ConfirmDialogSeverity.warning,
       confirmLabelKey: DeferredExpenseKeys.confirmTarget,
-      onConfirm: () => cubit.submit(
-        () => target == null
-            ? cubit.remote.post(
-                branch: cubit.branch,
-                category: category!,
-                money: amount,
-                date: at,
-                description: notes,
-                requestId: request,
-              )
-            : cubit.remote.settle(
-                branch: cubit.branch,
-                accrual: target.id,
-                account: account!.id,
-                source: amount,
-                date: at,
-                requestId: request,
-              ),
-      ),
+      onConfirm: () async {
+        if (!_authorized) return ErrorKeys.permission;
+        return cubit.submit(
+          () => target == null
+              ? cubit.remote.post(
+                  branch: cubit.branch,
+                  category: category!,
+                  money: amount,
+                  date: at,
+                  description: notes,
+                  requestId: request,
+                )
+              : cubit.remote.settle(
+                  branch: cubit.branch,
+                  accrual: target.id,
+                  account: account!.id,
+                  source: amount,
+                  date: at,
+                  requestId: request,
+                ),
+        );
+      },
     );
-    if (!mounted) return;
+    if (!mounted) return null;
     setState(() => _confirming = false);
-    if (posted) {
-      _amount.clear();
-      _notes.clear();
-      _lastPayload = null;
-      widget.onPosted();
-    }
+    return posted ? const EntityEditorSuccess(true) : null;
   }
 
   String _newRequestId() {
@@ -154,7 +158,10 @@ class _DeferredExpenseFormState extends State<DeferredExpenseForm> {
     options: options,
     selected: selected == null ? const [] : [selected],
     enabled: !_confirming,
-    onChanged: (values) => setState(() => onChanged(values.firstOrNull)),
+    onChanged: (values) => setState(() {
+      onChanged(values.firstOrNull);
+      _dirty = true;
+    }),
   );
 
   @override
@@ -163,81 +170,95 @@ class _DeferredExpenseFormState extends State<DeferredExpenseForm> {
     final canSubmit = target == null
         ? batch.categories.isNotEmpty && batch.activeCurrencies.isNotEmpty
         : batch.accounts.isNotEmpty;
-    return AppCard(
-      child: FormSection(
-        title: action,
-        children: [
-          if (target == null) ...[
-            _picker(
-              DeferredExpenseKeys.category,
-              [
-                for (final item in batch.categories)
-                  AppEntityOption(value: item.id, label: item.label),
-              ],
-              _category,
-              (id) => _category = id,
-            ),
-            _picker(
-              DeferredExpenseKeys.currency,
-              [
-                for (final id in batch.activeCurrencies)
-                  AppEntityOption(
-                    value: id,
-                    label: batch.currencies[id]!.label!,
+    return EntityEditor(
+      config: EntityEditorConfig(
+        titleKey: action,
+        saveLabelKey: action,
+        canSave: canSubmit && _authorized,
+        onSave: _submit,
+        saving: _confirming,
+        isDirty: () => _dirty,
+        footerSummary: target == null
+            ? null
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const AppText(DeferredExpenseKeys.remaining),
+                  AppBatchedMoneyText.resolved(
+                    money: target.remaining,
+                    currency: batch.currencies[target.remaining.currencyId]!,
                   ),
-              ],
-              _currency,
-              (id) => _currency = id,
-            ),
-            AppTextField(
-              controller: _notes,
-              labelKey: DeferredExpenseKeys.notes,
+                ],
+              ),
+        builder: (_, _) => FormSection(
+          children: [
+            if (target == null) ...[
+              _picker(
+                DeferredExpenseKeys.category,
+                [
+                  for (final item in batch.categories)
+                    AppEntityOption(value: item.id, label: item.label),
+                ],
+                _category,
+                (id) => _category = id,
+              ),
+              _picker(
+                DeferredExpenseKeys.currency,
+                [
+                  for (final id in batch.activeCurrencies)
+                    AppEntityOption(
+                      value: id,
+                      label: batch.currencies[id]!.label!,
+                    ),
+                ],
+                _currency,
+                (id) => _currency = id,
+              ),
+              AppTextField(
+                controller: _notes,
+                labelKey: DeferredExpenseKeys.notes,
+                enabled: !_confirming,
+                onChanged: (_) => _dirty = true,
+              ),
+            ] else ...[
+              AppText.raw(target.name),
+              _picker(
+                DeferredExpenseKeys.cash,
+                [
+                  for (final item in batch.accounts)
+                    AppEntityOption(
+                      value: item.id,
+                      label: item.label,
+                      subtitle: batch.currencies[item.currencyId]?.label,
+                    ),
+                ],
+                _account?.id,
+                (id) {
+                  _account = batch.accounts
+                      .where((account) => account.id == id)
+                      .firstOrNull;
+                },
+              ),
+            ],
+            AppDatePickerField(
+              label: DeferredExpenseKeys.date,
+              value: date,
+              firstDate: target?.date,
+              lastDate: batch.businessDate,
               enabled: !_confirming,
+              onChanged: (value) => setState(() {
+                _date = value;
+                _dirty = true;
+              }),
             ),
-          ] else ...[
-            AppText.raw(target.name),
-            const AppText(DeferredExpenseKeys.remaining),
-            AppMoneyText(
-              money: target.remaining,
-              currency: batch.currencies[target.remaining.currencyId]!,
-            ),
-            _picker(
-              DeferredExpenseKeys.cash,
-              [
-                for (final item in batch.accounts)
-                  AppEntityOption(
-                    value: item.id,
-                    label: item.label,
-                    subtitle: batch.currencies[item.currencyId]?.label,
-                  ),
-              ],
-              _account?.id,
-              (id) {
-                _account = batch.accounts
-                    .where((account) => account.id == id)
-                    .firstOrNull;
-              },
+            AppMoneyInput.amount(
+              controller: _amount,
+              amountLabel: DeferredExpenseKeys.amount,
+              enabled: !_confirming,
+              onAmountChanged: (_) => _dirty = true,
             ),
           ],
-          AppDatePickerField(
-            label: DeferredExpenseKeys.date,
-            value: date,
-            firstDate: target?.date,
-            lastDate: batch.businessDate,
-            enabled: !_confirming,
-            onChanged: (value) => setState(() => _date = value),
-          ),
-          AppMoneyInput.amount(
-            controller: _amount,
-            amountLabel: DeferredExpenseKeys.amount,
-            enabled: !_confirming,
-          ),
-          if (_invalid) const AppText(DeferredExpenseKeys.invalid),
-          AppButton(
-            action,
-            onPressed: canSubmit && !_confirming ? _submit : null,
-          ),
-        ],
+        ),
       ),
     );
   }
