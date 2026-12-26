@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
@@ -312,6 +313,12 @@ final appDestinations = List<AppDestination>.unmodifiable([
         ),
         NavBarChild(
           group: FinanceKeys.groupAccounting,
+          label: PaymentVoucherKeys.title,
+          icon: AppIcons.payment,
+          path: '/finance/payments',
+        ),
+        NavBarChild(
+          group: FinanceKeys.groupAccounting,
           label: FinanceMasterKeys.title,
           icon: AppIcons.attributes,
           path: '/finance/categories-reasons',
@@ -328,6 +335,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
     childPermissions: {
       '/finance/accounts': FinancePermissions.financialRead,
       '/finance/cashboxes': FinancePermissions.financialRead,
+      '/finance/payments': const Permission('finance.payments'),
       '/finance/balances': BalanceScope.readPermission,
     },
   ),

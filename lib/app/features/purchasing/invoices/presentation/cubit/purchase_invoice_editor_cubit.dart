@@ -9,6 +9,8 @@ import 'package:accounting_software/app/features/purchasing/invoices/domain/purc
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoices_repository.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoice_editor_state.dart';
 
+part 'purchase_invoice_payment.dart';
+
 class PurchaseInvoiceEditorCubit
     extends BaseCubit<PurchaseInvoiceEditorState, PurchaseInvoiceEditorEffect> {
   PurchaseInvoiceEditorCubit({
@@ -21,6 +23,10 @@ class PurchaseInvoiceEditorCubit
   final PurchaseInvoicesRepository _repository;
   final AccessSnapshot? Function() _readAccess;
   int _request = 0;
+  Future<void> Function()? _payment;
+  int? _paymentInvoice;
+  void _startPayment(PurchaseInvoiceEditorReady current) =>
+      emit(_busy(current, PurchaseInvoiceEditorOperation.posting));
 
   /// New forms may be incomplete; only save sends a complete validated draft.
   void startNew(int branchId) {

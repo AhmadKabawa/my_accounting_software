@@ -58,6 +58,15 @@ AccessSnapshot _snapshot({
 );
 
 void main() {
+  test("payment requires an operating branch and an explicit grant", () {
+    const pay = PurchaseInvoiceAccess.paymentsPermission;
+    final access = _snapshot(
+      permissions: const {pay, Permission("purchasing.view")},
+    );
+    expect(PurchaseInvoiceAccess.canOperate(null, 1, pay), isFalse);
+    expect(PurchaseInvoiceAccess.canOperate(access, 1, pay), isTrue);
+    expect(PurchaseInvoiceAccess.canOperate(access, 2, pay), isFalse);
+  });
   for (final code in [
     'purchasing.view',
     'purchasing.create',

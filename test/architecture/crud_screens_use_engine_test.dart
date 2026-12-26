@@ -31,6 +31,9 @@ void _validateRecords(List<CrudException> records) {
 void main() {
   late Map<String, String> sources;
   setUpAll(() => sources = readFeatureSources());
+  test('voucher list stays on CrudListScreen', () {
+    expect(sources['lib/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart'], contains('CrudListScreen('));
+  });
 
   test('CRUD screens use the engine or a reviewed exact-file exception', () {
     expect(sources, isNotEmpty, reason: 'No feature sources found.');

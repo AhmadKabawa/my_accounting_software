@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
+import 'package:accounting_software/app/core/access/permissions.dart' show Permissions;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -75,6 +77,13 @@ class FinanceOverviewScreen extends StatelessWidget {
         AppModuleOverviewSection(
           titleKey: FinanceKeys.groupAccounting,
           entries: [
+            if (access.can(Permissions.finance.payments))
+              AppModuleOverviewEntry(
+                icon: AppIcons.payment,
+                titleKey: PaymentVoucherKeys.title,
+                descriptionKey: PaymentVoucherKeys.description,
+                onOpen: () => context.go(FinanceRoutes.payments.path),
+              ),
             if (access.can(PayrollPage.read))
               AppModuleOverviewEntry(
                 icon: AppIcons.payment,

@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -28,8 +29,39 @@ class PurchaseInvoiceDocumentActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final invoice = state.invoice;
-    if (invoice != null && invoice.isPosted && canSeeCosts && !state.requiresReview) {
-      return PurchaseInvoicePrintAction(id: invoice.id, enabled: !state.isBusy);
+    if (invoice != null &&
+        invoice.isPosted &&
+        canSeeCosts &&
+        !state.requiresReview) {
+      return Wrap(
+        spacing: context.ui.spacing.sm,
+        children: [
+          PurchaseInvoicePrintAction(id: invoice.id, enabled: !state.isBusy),
+          if (editor.canPay(invoice.branchId))
+            if (editor.pendingPayment(invoice.id))
+              AppButton(
+                PurchasingInvoiceKeys.retryPayment,
+                onPressed: state.isBusy ? null : editor.retryPayment,
+              )
+            else
+              AppButton(
+                PurchasingInvoiceKeys.paymentVoucher,
+                variant: AppButtonVariant.outlined,
+                onPressed: state.isBusy
+                    ? null
+                    : () async {
+                        await context.push(
+                          FinanceRoutes.supplierPayment(
+                            invoice.branchId,
+                            invoice.supplierId,
+                            invoice.id,
+                          ),
+                        );
+                        if (!editor.isClosed) await editor.load(invoice.id);
+                      },
+              ),
+        ],
+      );
     }
     if (invoice == null || !invoice.isDraft || state.requiresReview) {
       return const SizedBox.shrink();
@@ -71,6 +103,26 @@ class PurchaseInvoiceDocumentActions extends StatelessWidget {
   }
 
   Future<void> _post(BuildContext context) async {
+    final invoice = state.invoice!;
+    if (canSeeCosts && editor.canPay(invoice.branchId)) {
+      final action = await FinanceRoutes.choosePayment(
+        context,
+        branch: invoice.branchId,
+        supplier: invoice.supplierId,
+        invoice: invoice.id,
+        total: invoice.total,
+        title: PurchasingInvoiceKeys.postConfirmTitle,
+        impact: PurchasingInvoiceKeys.postConfirmMessage,
+        post: PurchasingInvoiceKeys.post,
+      );
+      if (action == null || editor.isClosed) return;
+      if (action.pay == null) {
+        await editor.postOnCredit();
+      } else {
+        await editor.postWithPayment(action.pay!);
+      }
+      return;
+    }
     final confirmed = await showConfirmDialog(
       context,
       titleKey: PurchasingInvoiceKeys.postConfirmTitle,

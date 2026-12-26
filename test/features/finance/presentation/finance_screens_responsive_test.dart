@@ -1,3 +1,11 @@
+import '../payments/payment_fixture.dart';
+import 'package:accounting_software/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart'
+    show PaymentVouchersScreen;
+import 'package:accounting_software/app/features/finance/payments/presentation/pages/payment_editor_screen.dart';
+import 'package:accounting_software/app/features/finance/payments/presentation/cubit/payment_vouchers_list_cubit.dart';
+import 'package:accounting_software/app/features/finance/payments/domain/payment_vouchers_repository.dart';
+import 'package:accounting_software/app/features/finance/payments/data/payment_lookups.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -68,6 +76,46 @@ void main() {
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final direction in [TextDirection.rtl, TextDirection.ltr]) {
       for (final dark in [false, true]) {
+        for (final screen in const <Widget>[
+          PaymentVouchersScreen(),
+          PaymentEditorScreen(id: 5),
+        ]) {
+          testWidgets('voucher ${screen.runtimeType} $width $direction $dark', (
+            tester,
+          ) async {
+            final access = AccessCubit(
+              getMyAccess: GetMyAccessUseCase(_VoucherAccess()),
+            );
+            await access.load();
+            sl.registerSingleton<AccessCubit>(access);
+            sl.registerSingleton<AppSettingsManager>(
+              AppSettingsManager(storage: MemoryStorage()),
+            );
+            sl.registerSingleton<PaymentVouchersRepository>(VoucherRepo());
+            sl.registerFactory<PaymentLookups>(VoucherRefs.new);
+            sl.registerFactory(
+              () => PaymentVouchersListCubit(
+                repository: sl(),
+                flashMessages: FlashMessages(),
+              ),
+            );
+            addTearDown(() async {
+              await access.close();
+              await sl.reset();
+            });
+            await pumpScreenMatrix(
+              tester,
+              width: width,
+              direction: direction,
+              dark: dark,
+              home: BlocProvider.value(
+                value: access,
+                child: Scaffold(body: screen),
+              ),
+            );
+            expect(find.textContaining('123456789012'), findsWidgets);
+          });
+        }
         testWidgets(
           'currencies screen renders at $width / $direction / dark=$dark',
           (tester) async {
@@ -111,9 +159,11 @@ void main() {
             sl.registerSingleton<AppSettingsManager>(
               AppSettingsManager(storage: MemoryStorage()),
             );
-            sl.registerFactory<AccessCubit>(() => AccessCubit(
-              getMyAccess: GetMyAccessUseCase(_NoopAccessRepository()),
-            )..load());
+            sl.registerFactory<AccessCubit>(
+              () => AccessCubit(
+                getMyAccess: GetMyAccessUseCase(_NoopAccessRepository()),
+              )..load(),
+            );
             sl.registerFactory<CurrencyOptionsCubit>(
               () => _StaticCurrencyOptionsCubit(sl<AccessCubit>()),
             );
@@ -148,4 +198,29 @@ void main() {
       }
     }
   }
+}
+
+class _VoucherAccess extends _NoopAccessRepository {
+  @override
+  Future<Either<Failure, AccessSnapshot>> getMyAccess() async => const Right(
+    AccessSnapshot(
+      userId: 'user',
+      username: 'user',
+      email: null,
+      isSuperAdmin: false,
+      roles: [],
+      permissions: {Permission('finance.payments')},
+      branches: [
+        AccessBranch(
+          id: 1,
+          name: longName,
+          code: 'A',
+          canOperate: true,
+          canView: true,
+        ),
+      ],
+      warehouses: [],
+      posTerminals: [],
+    ),
+  );
 }
