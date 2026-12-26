@@ -1,0 +1,76 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
+import 'package:accounting_software/app/features/finance/expenses/data/expenses_repository.dart';
+import 'package:accounting_software/app/features/finance/expenses/domain/expense.dart';
+import 'package:accounting_software/app/features/finance/expenses/domain/expense_access.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_keys.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expenses_cubit.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expenses_list_config.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_access_page.dart';
+
+class ExpensesPage extends StatelessWidget {
+  const ExpensesPage({super.key, required this.repository, required this.access});
+  final ExpensesRepository repository;
+  final AccessCubit access;
+  @override
+  Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
+    bloc: access,
+    builder: (context, state) {
+      final branch = state.selectedBranchId;
+      if (!access.can(ExpenseAccess.read)) {
+        return FinanceAccessPage(titleKey: ExpenseKeys.title, access: access);
+      }
+      if (branch == null) {
+        return const FinanceStatusPage(titleKey: ExpenseKeys.title, messageKey: ExpenseKeys.noBranch);
+      }
+      if (!ExpenseAccess.canRead(access, branch)) {
+        return FinanceAccessPage(titleKey: ExpenseKeys.title, access: access);
+      }
+      return _ExpenseList(key: ValueKey(state), repository: repository, access: access, branch: branch);
+    },
+  );
+}
+
+class _ExpenseList extends StatefulWidget {
+  const _ExpenseList({super.key, required this.repository, required this.access, required this.branch});
+  final ExpensesRepository repository;
+  final AccessCubit access;
+  final int branch;
+  @override
+  State<_ExpenseList> createState() => _ExpenseListState();
+}
+
+class _ExpenseListState extends State<_ExpenseList> {
+  late Future<Either<Failure, ExpenseLookups>> _lookups = _load();
+  Future<Either<Failure, ExpenseLookups>> _load() => widget.repository.lookups(
+    widget.branch, readParties: widget.access.can(ExpenseAccess.parties),
+  );
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Either<Failure, ExpenseLookups>>(
+    future: _lookups,
+    builder: (context, snapshot) {
+      final data = snapshot.data;
+      if (data == null) {
+        return FinanceStatusPage(titleKey: ExpenseKeys.title, loading: !snapshot.hasError,
+          onRetry: () => setState(() => _lookups = _load()));
+      }
+      return data.fold(
+        (failure) => FinanceStatusPage(titleKey: ExpenseKeys.title, messageKey: failure.messageKey,
+          onRetry: () => setState(() => _lookups = _load())),
+        (lookups) => BlocProvider.value(
+          value: widget.access,
+          child: CrudListScreen(config: expensesListConfig(
+            () => ExpensesCubit(widget.repository, widget.access, widget.branch, sl<FlashMessages>()),
+            lookups,
+          )),
+        ),
+      );
+    },
+  );
+}

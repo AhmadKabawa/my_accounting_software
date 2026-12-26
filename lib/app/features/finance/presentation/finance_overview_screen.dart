@@ -29,6 +29,9 @@ import 'package:accounting_software/app/features/finance/revaluation/presentatio
 import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_keys.dart';
 import 'package:accounting_software/app/features/finance/payroll/presentation/payroll_page.dart';
 
+import 'package:accounting_software/app/features/finance/expenses/domain/expense_access.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_keys.dart';
+
 class FinanceOverviewScreen extends StatelessWidget {
   const FinanceOverviewScreen({super.key});
 
@@ -88,6 +91,13 @@ class FinanceOverviewScreen extends StatelessWidget {
                 titleKey: RevaluationKeys.title,
                 descriptionKey: RevaluationKeys.description,
                 onOpen: () => context.go(FinanceRoutes.revaluation.path),
+              ),
+            if (access.can(ExpenseAccess.read))
+              AppModuleOverviewEntry(
+                icon: AppIcons.payment,
+                titleKey: ExpenseKeys.title,
+                descriptionKey: ExpenseKeys.description,
+                onOpen: () => context.go(FinanceRoutes.expenses.path),
               ),
             if (access.can(DeferredExpensePage.read))
               AppModuleOverviewEntry(

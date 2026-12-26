@@ -35,6 +35,7 @@ import 'package:accounting_software/app/features/finance/cashboxes/di/cashboxes_
 import 'package:accounting_software/app/features/finance/financial_accounts/di/financial_accounts_di.dart';
 import 'package:accounting_software/app/features/finance/categories_reasons/di/finance_master_di.dart';
 import 'package:accounting_software/app/features/finance/balances/di/balances_di.dart';
+import 'package:accounting_software/app/features/finance/expenses/di/expenses_di.dart';
 
 /// Composition root: infrastructure first, then core access and features.
 Future<void> initServiceLocator() async {
@@ -57,6 +58,7 @@ Future<void> initServiceLocator() async {
   initFinancialAccountsDI();
   initFinanceMasterDI();
   initBalancesDI();
+  initExpensesDI();
   initPurchaseInvoicesDI();
   initPricingDI();
   initCostsDI();
