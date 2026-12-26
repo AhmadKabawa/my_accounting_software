@@ -84,6 +84,32 @@ class CostsHistoryCubit
     );
   }
 
+  Future<List<int?>> periodCounts(
+    CostsHistoryQuery query,
+    List<(DateTime, DateTime)> periods,
+  ) => Future.wait([
+    for (final (start, end) in periods) _countWithin(query, start, end),
+  ]);
+
+  Future<int?> _countWithin(
+    CostsHistoryQuery query,
+    DateTime start,
+    DateTime end,
+  ) async {
+    final from = query.from != null && query.from!.isAfter(start)
+        ? query.from!
+        : start;
+    final to = query.to != null && query.to!.isBefore(end) ? query.to! : end;
+    if (from.isAfter(to)) return 0;
+    final result = await fetch(
+      query.copyWith(page: 1, pageSize: 1, from: from, to: to),
+    );
+    return result.fold(
+      (_) => null,
+      (page) => page.totalIsExact ? page.totalCount : null,
+    );
+  }
+
   DateTime? _startOfBusinessDay(DateTime? date) => date == null
       ? null
       : DateTime.utc(

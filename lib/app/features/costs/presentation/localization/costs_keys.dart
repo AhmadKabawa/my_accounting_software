@@ -1,6 +1,11 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum CostsKeys implements AppKey {
+  costedProducts(ar: 'المنتجات ذات التكلفة', en: 'Products with costs'),
+  baseCurrencyCosts(
+    ar: 'بتكلفة بالعملة الأساسية',
+    en: 'Costs in base currency',
+  ),
   title(ar: 'التكاليف', en: 'Costs'),
   historyTitle(ar: 'سجل تعديلات التكلفة', en: 'Cost change history'),
   historyUnavailable(
@@ -90,7 +95,10 @@ enum CostsKeys implements AppKey {
     en: 'Read only; you do not have permission to change costs',
   ),
   manualCostRate(ar: 'سعر يدوي: 1 USD =', en: 'Manual rate: 1 USD ='),
-  manualCostRateInvalid(ar: 'السعر اليدوي خارج الحد المسموح أو السبب مفقود', en: 'Manual rate exceeds the allowed deviation or lacks a reason'),
+  manualCostRateInvalid(
+    ar: 'السعر اليدوي خارج الحد المسموح أو السبب مفقود',
+    en: 'Manual rate exceeds the allowed deviation or lacks a reason',
+  ),
   currencyRequired(ar: 'اختر عملة نشطة', en: 'Choose an active currency'),
   previewBaseOnly(
     ar: 'معاينة الأثر متاحة عند اختيار العملة الأساسية فقط',

@@ -49,7 +49,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/catalog/sports/presentation/pages/sports_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/catalog/tags/presentation/pages/tags_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/catalog/units/presentation/pages/units_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
-| `lib/app/features/costs/presentation/costs_history_screen.dart` | Gap | Engine | Gap | Gap | Core inputs; review | N/A |
+| `lib/app/features/costs/presentation/costs_history_screen.dart` | Server current and previous month counts | Product ID | Batch cursor; [date and product sort requested](../backend/pending_migrations/list_sorting_request.md) | Saved costs through batch | Core inputs; review | N/A |
 | `lib/app/features/costs/presentation/costs_screen.dart` | Gap | Engine | Wired; verify two keys | Gap | Core inputs; review | Review |
 | `lib/app/features/finance/balances/presentation/balances_page.dart` | Scoped counts; branch party counts need backend | Name | Name and currency | Batch wired | Core inputs; review | N/A |
 | `lib/app/features/finance/banks/presentation/pages/banks_page.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
