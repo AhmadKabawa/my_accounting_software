@@ -36,7 +36,7 @@ The unnumbered read scripts are inspection queries, never migrations. FX-58/59 a
 
 - Confirm the global defaults `FX_MAX_DEVIATION_PERCENT=2` and `FX_MAX_AGE_HOURS=24`. The test project currently stores these values globally; this is not approval for production.
 - Confirm stale approved quotes are warnings, not automatic blockers; a missing approved quote remains a blocker.
-- Confirm manual override remains limited to purchase invoice drafts and requires `fx.rate.manual`, a reason and the configured deviation cap.
+- FX-71 supersedes the earlier reason requirement: a distinct manual purchase-invoice quote requires `fx.rate.manual` and the configured deviation cap; its reason is optional. The required cost-adjustment business reason remains separate.
 
 See [FX Phase 0 integrity](../backend/FX_PHASE_0_INTEGRITY.md) for the migration ledger and verification record.
 
@@ -76,8 +76,7 @@ book quote separately; valuation divides by book (manual uses supplied quote).
 Preserve four-argument RPCs and add explicit seven-argument overloads. Historic
 cost adjustments stay null; rollback refuses to erase recorded snapshots.
 
-Cost editor uses its existing required adjustment reason also as the manual FX reason.
-Only users with fx.rate.manual see the optional canonical manual quote input.
+Cost editor retains its required adjustment reason as the business reason. The manual FX override reason is a separate optional audit field. Only users with fx.rate.manual may enter a distinct manual quote.
 The server remains authoritative; the client checks the exact percentage boundary.
 Cost preview results are extracted to preserve the presentation size guard.
 
@@ -110,3 +109,11 @@ equivalents in the summary. Old records without a stored quote time show
 unknown time, not a current invented rate. Product prices use server conversion
 with source/target quote dates. New wrapper preserves existing print RPCs
 because the test project still has the older four-argument implementation.
+
+
+## FX-71 — Operation selection and audit decision
+
+- Purchase drafts store the selected `side`, `quote` and `rate_id` in `purchase_invoices.fx_selection`. Supported sides are `BUY`, `BOOK`, `SELL` and `MANUAL`.
+- Cost audit snapshots add `cost_adjustments.fx_manual_by` and `fx_reference_quote`; the former records the actor, the latter the approved reference quote when available.
+- A distinct manual quote requires `fx.rate.manual` and the inclusive configured deviation bounds. The manual FX reason is optional; the purchase/cost business reason remains governed by its own requirement.
+- This is an explicit change from the prior Phase 0 decision requiring a reason for manual invoice overrides. The change is recorded by applied migration `fx_rate_field` (`20261226000932`).
