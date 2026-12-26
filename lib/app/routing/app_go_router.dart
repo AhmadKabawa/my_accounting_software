@@ -298,22 +298,33 @@ class AppRouter {
               GoRoute(
                 path: InventoryRoutes.adjustments.path,
                 name: InventoryRoutes.adjustments.name,
-                builder: (_, _) => CountListPage(repository: sl<CountRepository>(),
-                  access: accessCubit, messages: sl<FlashMessages>()),
+                builder: (_, _) => CountListPage(
+                  repository: sl<CountRepository>(),
+                  access: accessCubit,
+                  messages: sl<FlashMessages>(),
+                ),
               ),
               GoRoute(
                 path: InventoryRoutes.newAdjustment.path,
                 name: InventoryRoutes.newAdjustment.name,
-                builder: (_, state) => CountDocumentPage(repository: sl<CountRepository>(),
-                  access: accessCubit, messages: sl<FlashMessages>(),
-                  warehouse: int.tryParse(state.uri.queryParameters['warehouse'] ?? '')),
+                builder: (_, state) => CountDocumentPage(
+                  repository: sl<CountRepository>(),
+                  access: accessCubit,
+                  messages: sl<FlashMessages>(),
+                  warehouse: int.tryParse(
+                    state.uri.queryParameters['warehouse'] ?? '',
+                  ),
+                ),
               ),
               GoRoute(
                 path: InventoryRoutes.adjustment.path,
                 name: InventoryRoutes.adjustment.name,
-                builder: (_, state) => CountDocumentPage(repository: sl<CountRepository>(),
-                  access: accessCubit, messages: sl<FlashMessages>(),
-                  id: int.tryParse(state.pathParameters['id'] ?? '') ?? -1),
+                builder: (_, state) => CountDocumentPage(
+                  repository: sl<CountRepository>(),
+                  access: accessCubit,
+                  messages: sl<FlashMessages>(),
+                  id: int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
+                ),
               ),
               GoRoute(
                 path: InventoryRoutes.history.path,

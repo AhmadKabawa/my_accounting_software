@@ -36,7 +36,9 @@ class AdjustmentRepository {
         currency['code'] as String,
         currency['decimal_places'] as int,
       ),
-      side: AdjustmentSide.values.byName((json['side'] as String).toLowerCase()),
+      side: AdjustmentSide.values.byName(
+        (json['side'] as String).toLowerCase(),
+      ),
       amount: Money.fromRaw(json['amount'], currencyId),
       reasonId: json['reason_id'] as int,
       reason: (json['reason'] as Map?)?['name'] as String?,
@@ -48,8 +50,9 @@ class AdjustmentRepository {
   }
 
   static Map<String, dynamic> parameters(
-    AdjustmentQuery query, {bool countOnly = false}
-  ) {
+    AdjustmentQuery query, {
+    bool countOnly = false,
+  }) {
     final term = PostgrestValue.escapeLike(query.search.trim());
     final direction = query.ascending ? 'asc' : 'desc';
     final sort = switch (query.sort) {
@@ -61,7 +64,8 @@ class AdjustmentRepository {
     final from = query.from;
     final through = query.through;
     return {
-      'select': '${countOnly ? 'id' : fields}'
+      'select':
+          '${countOnly ? 'id' : fields}'
           '${term.isEmpty ? '' : ',party_search:parties()'}',
       'order': '$sort,id.asc',
       if (term.isNotEmpty) ...{
@@ -73,18 +77,14 @@ class AdjustmentRepository {
       if (query.side != null) 'side': 'eq.${query.side!.name.toUpperCase()}',
       if (query.status != null) 'status': 'eq.${query.status}',
       if (from != null || through != null)
-        'and': '(${[
-          if (from != null)
-            'adjustment_date.gte.${DateTime(from.year, from.month, from.day).toUtc().toIso8601String()}',
-          if (through != null)
-            'adjustment_date.lt.${DateTime(through.year, through.month, through.day + 1).toUtc().toIso8601String()}',
-        ].join(',')})',
+        'and':
+            '(${[if (from != null) 'adjustment_date.gte.${DateTime(from.year, from.month, from.day).toUtc().toIso8601String()}', if (through != null) 'adjustment_date.lt.${DateTime(through.year, through.month, through.day + 1).toUtc().toIso8601String()}'].join(',')})',
     };
   }
 
   Future<Either<Failure, PaginatedResult<BalanceAdjustment>>> list(
     AdjustmentQuery query, {
-      CancelToken? cancelToken,
+    CancelToken? cancelToken,
   }) async => (await api.getPaginated(
     endpoint,
     fromJson: decode,
@@ -97,7 +97,7 @@ class AdjustmentRepository {
 
   Future<Either<Failure, int?>> count(
     AdjustmentQuery query, {
-      CancelToken? cancelToken,
+    CancelToken? cancelToken,
   }) async => (await api.getPaginated(
     endpoint,
     fromJson: (row) => row['id'] as int,
@@ -110,28 +110,29 @@ class AdjustmentRepository {
 
   Future<Either<Failure, BalanceAdjustment>> detail(
     int id, {
-      CancelToken? cancelToken,
+    CancelToken? cancelToken,
   }) async {
     final result = await api.get<List<BalanceAdjustment>>(
       endpoint,
       queryParameters: {'select': fields, 'id': 'eq.$id'},
-      fromJsonList: (rows) => rows.map((r) => decode(r as Map<String, dynamic>)).toList(),
+      fromJsonList: (rows) =>
+          rows.map((r) => decode(r as Map<String, dynamic>)).toList(),
       cancelToken: cancelToken,
     );
-    return result.toEither().flatMap((rows) => rows.length == 1
-        ? Right(rows.single)
-        : const Left(NotFoundFailure()));
+    return result.toEither().flatMap(
+      (rows) =>
+          rows.length == 1 ? Right(rows.single) : const Left(NotFoundFailure()),
+    );
   }
 
-  Future<Either<Failure, BalanceAdjustment?>> reversalFor(int originalId) async =>
-      (await api.get<List<BalanceAdjustment>>(
-        endpoint,
-        queryParameters: {
-          'select': fields,
-          'reversal_of_id': 'eq.$originalId',
-        },
-        fromJsonList: (rows) => rows.map((r) => decode(r as Map<String, dynamic>)).toList(),
-      )).toEither().map((rows) => rows.firstOrNull);
+  Future<Either<Failure, BalanceAdjustment?>> reversalFor(
+    int originalId,
+  ) async => (await api.get<List<BalanceAdjustment>>(
+    endpoint,
+    queryParameters: {'select': fields, 'reversal_of_id': 'eq.$originalId'},
+    fromJsonList: (rows) =>
+        rows.map((r) => decode(r as Map<String, dynamic>)).toList(),
+  )).toEither().map((rows) => rows.firstOrNull);
 
   static Map<String, Object?> draftFields(AdjustmentDraft draft) => {
     'party_id': draft.partyId,
@@ -145,12 +146,14 @@ class AdjustmentRepository {
 
   Future<Either<Failure, int>> saveDraft(
     AdjustmentDraft draft, {
-      int? id,
+    int? id,
   }) async {
     if (!draft.isValid) return const Left(ValidationFailure());
     final options = Options(headers: {'Prefer': 'return=representation'});
     int readId(List<dynamic> rows) => PostgrestValue.single(
-      rows, (row) => row['id'] as int, what: 'balance adjustment draft',
+      rows,
+      (row) => row['id'] as int,
+      what: 'balance adjustment draft',
     );
     final result = id == null
         ? await api.post<int>(
@@ -163,7 +166,11 @@ class AdjustmentRepository {
         : await api.patch<int>(
             endpoint,
             data: draftFields(draft),
-            queryParameters: {'select': 'id', 'id': 'eq.$id', 'status': 'eq.DRAFT'},
+            queryParameters: {
+              'select': 'id',
+              'id': 'eq.$id',
+              'status': 'eq.DRAFT',
+            },
             options: options,
             fromJsonList: readId,
           );
@@ -171,7 +178,8 @@ class AdjustmentRepository {
   }
 
   Future<Either<Failure, Unit>> _rpc(
-    String name, Map<String, Object?> body,
+    String name,
+    Map<String, Object?> body,
   ) async => (await api.post<Map<String, dynamic>>(
     AppEndpoint('/rest/v1/rpc/$name'),
     data: body,
@@ -185,7 +193,8 @@ class AdjustmentRepository {
     final trimmed = reason.trim();
     if (trimmed.isEmpty) return Future.value(const Left(ValidationFailure()));
     return _rpc('reverse_balance_adjustment', {
-      'p_adjustment_id': id, 'p_reason': trimmed,
+      'p_adjustment_id': id,
+      'p_reason': trimmed,
     });
   }
 }

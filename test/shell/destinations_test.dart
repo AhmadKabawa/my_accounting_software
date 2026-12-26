@@ -270,26 +270,64 @@ void main() {
     );
   });
 
-  test('balance adjustments have one owner and follow the real read grants', () {
-    const path = '/finance/balance-adjustments';
-    Iterable<String?> financeChildren(Permission grant) =>
-        filterDestinations(appDestinations, grant.covers)
-            .singleWhere((destination) => destination.item.label == NavKeys.finance)
-            .item
-            .children
-            .map((child) => child.path);
-    for (final grant in [
-      'accounting.view',
-      'parties.view',
-      'balance.adjust',
-      'finance.view',
-    ]) {
-      expect(financeChildren(Permission(grant)).where((p) => p == path),
-          hasLength(1), reason: grant);
-    }
-    expect(financeChildren(const Permission('reports.view')), isNot(contains(path)));
-    expect(financeChildren(const Permission('accounting.post')), isNot(contains(path)));
-  });
+  test(
+    'inventory sidebar maintains separate grants for balances and counts',
+    () {
+      Iterable<String?> inventoryChildren(String grant) =>
+          filterDestinations(appDestinations, Permission(grant).covers)
+              .where(
+                (destination) => destination.item.label == NavKeys.inventory,
+              )
+              .expand((destination) => destination.item.children)
+              .map((child) => child.path);
+
+      expect(inventoryChildren('inventory.view'), [
+        '/inventory/balances',
+        '/inventory/adjustments',
+      ]);
+      for (final grant in ['inventory.adjust', 'accounting.view']) {
+        expect(inventoryChildren(grant), [
+          '/inventory/adjustments',
+        ], reason: grant);
+      }
+      expect(inventoryChildren('reports.view'), isEmpty);
+    },
+  );
+
+  test(
+    'balance adjustments have one owner and follow the real read grants',
+    () {
+      const path = '/finance/balance-adjustments';
+      Iterable<String?> financeChildren(Permission grant) =>
+          filterDestinations(appDestinations, grant.covers)
+              .singleWhere(
+                (destination) => destination.item.label == NavKeys.finance,
+              )
+              .item
+              .children
+              .map((child) => child.path);
+      for (final grant in [
+        'accounting.view',
+        'parties.view',
+        'balance.adjust',
+        'finance.view',
+      ]) {
+        expect(
+          financeChildren(Permission(grant)).where((p) => p == path),
+          hasLength(1),
+          reason: grant,
+        );
+      }
+      expect(
+        financeChildren(const Permission('reports.view')),
+        isNot(contains(path)),
+      );
+      expect(
+        financeChildren(const Permission('accounting.post')),
+        isNot(contains(path)),
+      );
+    },
+  );
 
   test('filters destinations for each documented system role', () {
     expect(rolePermissions.keys, {

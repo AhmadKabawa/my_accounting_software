@@ -16,8 +16,9 @@ import '../domain/statement_access.dart';
 import '../domain/statement_documents.dart';
 import '../domain/statement_query.dart';
 
-class StatementListCubit extends PagedListCubit<StatementMovement,
-    StatementQuery, PagedMutationKind> {
+class StatementListCubit
+    extends
+        PagedListCubit<StatementMovement, StatementQuery, PagedMutationKind> {
   StatementListCubit({
     required this.repository,
     required this.documentsRepository,
@@ -41,15 +42,18 @@ class StatementListCubit extends PagedListCubit<StatementMovement,
 
   StatementCurrency get currency =>
       currencies.firstWhere((c) => c.id == state.query.currencyId);
-  bool get canRead => access.can(StatementAccess.read) &&
+  bool get canRead =>
+      access.can(StatementAccess.read) &&
       access.state.snapshot?.isSuperAdmin == true;
   Set<int> get operableBranches => {
     if (access.can(StatementAccess.applyAdvance))
       for (final b in access.state.snapshot?.viewableBranches ?? [])
         if (b.canOperate) b.id,
   };
-  Money? get advanceBalance => advances?.fold((_) => null,
-    (rows) => StatementAdvance.balance(currency.id, rows));
+  Money? get advanceBalance => advances?.fold(
+    (_) => null,
+    (rows) => StatementAdvance.balance(currency.id, rows),
+  );
 
   @override
   Future<Either<Failure, PaginatedResult<StatementMovement>>> fetch(
@@ -60,39 +64,65 @@ class StatementListCubit extends PagedListCubit<StatementMovement,
     _token?.cancel();
     final token = _token = CancelToken();
     final data = await repository.statement(
-      party.id, query.currencyId, query.period, cancelToken: token,
+      party.id,
+      query.currencyId,
+      query.period,
+      cancelToken: token,
     );
-    if (isClosed || token.isCancelled || !canRead ||
-        snapshot != access.state.snapshot) return const Left(PermissionFailure());
+    if (isClosed ||
+        token.isCancelled ||
+        !canRead ||
+        snapshot != access.state.snapshot)
+      return const Left(PermissionFailure());
     final failure = data.fold((f) => f, (_) => null);
     if (failure != null) return Left(failure);
     final open = await documentsRepository.openDocuments(
-      party.id, query.currencyId, cancelToken: token,
+      party.id,
+      query.currencyId,
+      cancelToken: token,
     );
-    if (isClosed || token.isCancelled || !canRead ||
-        snapshot != access.state.snapshot) return const Left(PermissionFailure());
+    if (isClosed ||
+        token.isCancelled ||
+        !canRead ||
+        snapshot != access.state.snapshot)
+      return const Left(PermissionFailure());
     final advanceRows = access.can(StatementAccess.readAdvances)
         ? await documentsRepository.advances(
-            party.id, query.currencyId, cancelToken: token)
+            party.id,
+            query.currencyId,
+            cancelToken: token,
+          )
         : const Left<Failure, List<StatementAdvance>>(PermissionFailure());
-    if (isClosed || token.isCancelled || !canRead ||
-        snapshot != access.state.snapshot) return const Left(PermissionFailure());
+    if (isClosed ||
+        token.isCancelled ||
+        !canRead ||
+        snapshot != access.state.snapshot)
+      return const Left(PermissionFailure());
     totals = data.fold((_) => null, (value) => value)!;
     documents = open;
     advances = advanceRows;
     _loaded = query;
-    final rows = totals!.filter(sort: query.sort, ascending: query.ascending,
-      type: query.type, search: query.search);
-    return Right(PaginatedResult(
-      items: rows.skip((query.page - 1) * query.pageSize)
-          .take(query.pageSize).toList(),
-      totalCount: rows.length,
-      currentPage: query.page,
-      totalPages: rows.isEmpty ? 1 : (rows.length / query.pageSize).ceil(),
-    ));
+    final rows = totals!.filter(
+      sort: query.sort,
+      ascending: query.ascending,
+      type: query.type,
+      search: query.search,
+    );
+    return Right(
+      PaginatedResult(
+        items: rows
+            .skip((query.page - 1) * query.pageSize)
+            .take(query.pageSize)
+            .toList(),
+        totalCount: rows.length,
+        currentPage: query.page,
+        totalPages: rows.isEmpty ? 1 : (rows.length / query.pageSize).ceil(),
+      ),
+    );
   }
 
-  bool get hasCurrentData => _loaded?.currencyId == state.query.currencyId &&
+  bool get hasCurrentData =>
+      _loaded?.currencyId == state.query.currencyId &&
       _loaded?.period == state.query.period;
 
   @override

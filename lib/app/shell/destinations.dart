@@ -489,14 +489,20 @@ final appDestinations = List<AppDestination>.unmodifiable([
           icon: AppIcons.warehouses,
           path: '/inventory/balances',
         ),
-        NavBarChild(group: NavKeys.inventory,label: CountKeys.title,icon: AppIcons.checklist,
-          path: '/inventory/adjustments'),
+        NavBarChild(
+          group: NavKeys.inventory,
+          label: CountKeys.title,
+          icon: AppIcons.checklist,
+          path: '/inventory/adjustments',
+        ),
       ],
     ),
     branchIndex: 9,
     permission: CountScope.read,
-    childPermissions: {'/inventory/balances': InventoryScope.read,
-      '/inventory/adjustments': CountScope.read},
+    childPermissions: {
+      '/inventory/balances': InventoryScope.read,
+      '/inventory/adjustments': CountScope.read,
+    },
   ),
 ]);
 

@@ -14,40 +14,71 @@ import 'adjustment_keys.dart';
 import 'adjustment_options_cubit.dart';
 import 'adjustment_editor_form.dart';
 
-Future<bool?> showAdjustmentEditor(BuildContext context, {
-  required AccessCubit access, required AdjustmentRepository repository,
-  required AdjustmentLookups lookups, int? partyId, int? currencyId,
+Future<bool?> showAdjustmentEditor(
+  BuildContext context, {
+  required AccessCubit access,
+  required AdjustmentRepository repository,
+  required AdjustmentLookups lookups,
+  int? partyId,
+  int? currencyId,
   BalanceAdjustment? original,
 }) {
-  if (!access.can(AdjustmentAccess.manage) || (original != null && !original.draft)) {
+  if (!access.can(AdjustmentAccess.manage) ||
+      (original != null && !original.draft)) {
     return Future.value(false);
   }
-  return showTransactionDialog<bool>(context, (_) => BlocBuilder<AccessCubit, AccessState>(
-    bloc: access, builder: (_, state) {
-      if (!access.can(AdjustmentAccess.manage)) {
-        return EntityEditor(config: EntityEditorConfig(
-          titleKey: AdjustmentKeys.title, canSave: false, isDirty: () => false,
-          onSave: () async => const EntityEditorFailure(ErrorKeys.permission),
-          builder: (_, _) => const AppText(ErrorKeys.permission)));
-      }
-      return BlocProvider(key: ValueKey(state.snapshot),
-        create: (_) => AdjustmentOptionsCubit(lookups, access, forEditor: true)..load(),
-        child: BlocBuilder<AdjustmentOptionsCubit, AdjustmentOptionsState>(
-          builder: (context, state) => switch (state) {
-            AdjustmentOptionsReady() => AdjustmentEditorForm(
-              access: access, repository: repository, lookups: lookups,
-              options: state, original: original, partyId: partyId,
-              currencyId: currencyId),
-            _ => EntityEditor(config: EntityEditorConfig(
-              titleKey: AdjustmentKeys.add, canSave: false, isDirty: () => false,
-              onSave: () async => null,
-              state: state is AdjustmentOptionsLoading ? AppPageState.loading : AppPageState.error,
-              loadError: state is AdjustmentOptionsFailure ? state.failure.messageKey : null,
-              onRetry: context.read<AdjustmentOptionsCubit>().load,
-              builder: (_, _) => const SizedBox.shrink())),
-          },
-        ),
-      );
-    },
-  ));
+  return showTransactionDialog<bool>(
+    context,
+    (_) => BlocBuilder<AccessCubit, AccessState>(
+      bloc: access,
+      builder: (_, state) {
+        if (!access.can(AdjustmentAccess.manage)) {
+          return EntityEditor(
+            config: EntityEditorConfig(
+              titleKey: AdjustmentKeys.title,
+              canSave: false,
+              isDirty: () => false,
+              onSave: () async =>
+                  const EntityEditorFailure(ErrorKeys.permission),
+              builder: (_, _) => const AppText(ErrorKeys.permission),
+            ),
+          );
+        }
+        return BlocProvider(
+          key: ValueKey(state.snapshot),
+          create: (_) =>
+              AdjustmentOptionsCubit(lookups, access, forEditor: true)..load(),
+          child: BlocBuilder<AdjustmentOptionsCubit, AdjustmentOptionsState>(
+            builder: (context, state) => switch (state) {
+              AdjustmentOptionsReady() => AdjustmentEditorForm(
+                access: access,
+                repository: repository,
+                lookups: lookups,
+                options: state,
+                original: original,
+                partyId: partyId,
+                currencyId: currencyId,
+              ),
+              _ => EntityEditor(
+                config: EntityEditorConfig(
+                  titleKey: AdjustmentKeys.add,
+                  canSave: false,
+                  isDirty: () => false,
+                  onSave: () async => null,
+                  state: state is AdjustmentOptionsLoading
+                      ? AppPageState.loading
+                      : AppPageState.error,
+                  loadError: state is AdjustmentOptionsFailure
+                      ? state.failure.messageKey
+                      : null,
+                  onRetry: context.read<AdjustmentOptionsCubit>().load,
+                  builder: (_, _) => const SizedBox.shrink(),
+                ),
+              ),
+            },
+          ),
+        );
+      },
+    ),
+  );
 }

@@ -105,12 +105,20 @@ class PartyDetailPage extends StatelessWidget {
                                 if (!cubit.isClosed) await cubit.load();
                               },
                       ),
-                    if (role.party != null && FinanceRoutes.canStatement(context.read<AccessCubit?>()))
-                      AppButton(FinanceRoutes.statementLabel, icon: AppIcons.info,
+                    if (role.party != null &&
+                        FinanceRoutes.canStatement(
+                          context.read<AccessCubit?>(),
+                        ))
+                      AppButton(
+                        FinanceRoutes.statementLabel,
+                        icon: AppIcons.info,
                         onPressed: () async {
-                          await context.push(FinanceRoutes.statementPath(role.partyId));
+                          await context.push(
+                            FinanceRoutes.statementPath(role.partyId),
+                          );
                           if (!cubit.isClosed) await cubit.load();
-                        }),
+                        },
+                      ),
                     if (cubit.access.write(cubit.kind)) ...[
                       AppButton(
                         PartyKeys.edit,

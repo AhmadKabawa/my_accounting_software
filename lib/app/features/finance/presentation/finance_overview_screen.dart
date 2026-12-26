@@ -141,17 +141,21 @@ class FinanceOverviewScreen extends StatelessWidget {
           AppModuleOverviewSection(
             titleKey: FinanceKeys.groupBalances,
             entries: [
-              if (canReadBalances) AppModuleOverviewEntry(
-                icon: AppIcons.payment,
-                titleKey: BalanceKeys.title,
-                descriptionKey: FinanceKeys.balancesDescription,
-                onOpen: () => context.go(BalancesRoutes.balances.path),
-              ),
-              if (access.can(AdjustmentAccess.read)) AppModuleOverviewEntry(
-                icon: AppIcons.payment, titleKey: AdjustmentKeys.title,
-                descriptionKey: AdjustmentKeys.nativeOnly,
-                onOpen: () => context.go(FinanceRoutes.balanceAdjustments.path),
-              ),
+              if (canReadBalances)
+                AppModuleOverviewEntry(
+                  icon: AppIcons.payment,
+                  titleKey: BalanceKeys.title,
+                  descriptionKey: FinanceKeys.balancesDescription,
+                  onOpen: () => context.go(BalancesRoutes.balances.path),
+                ),
+              if (access.can(AdjustmentAccess.read))
+                AppModuleOverviewEntry(
+                  icon: AppIcons.payment,
+                  titleKey: AdjustmentKeys.title,
+                  descriptionKey: AdjustmentKeys.nativeOnly,
+                  onOpen: () =>
+                      context.go(FinanceRoutes.balanceAdjustments.path),
+                ),
             ],
           ),
       ],

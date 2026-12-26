@@ -31,8 +31,10 @@ class StatementDocumentsRepository {
   final IApiClient api;
 
   Future<Either<Failure, List<StatementOpenDocument>>> openDocuments(
-    int party, int currency, {CancelToken? cancelToken}
-  ) async {
+    int party,
+    int currency, {
+    CancelToken? cancelToken,
+  }) async {
     final documents = <StatementOpenDocument>[];
     for (var page = 1; ; page++) {
       final response = await api.getPaginated<StatementOpenDocument>(
@@ -48,7 +50,8 @@ class StatementDocumentsRepository {
           due: DateTime.tryParse(row['due_date']?.toString() ?? ''),
         ),
         queryParameters: {
-          'select': 'doc_id,doc_type,party_id,branch_id,doc_number,'
+          'select':
+              'doc_id,doc_type,party_id,branch_id,doc_number,'
               'remaining_amount:remaining_amount::text,days_overdue,due_date',
           'party_id': 'eq.$party',
           'currency_id': 'eq.$currency',
@@ -71,15 +74,18 @@ class StatementDocumentsRepository {
   }
 
   Future<Either<Failure, List<StatementAdvance>>> advances(
-    int party, int currency, {CancelToken? cancelToken}
-  ) async {
+    int party,
+    int currency, {
+    CancelToken? cancelToken,
+  }) async {
     final advances = <StatementAdvance>[];
     for (var page = 1; ; page++) {
       final result = await api.postPaginated<StatementAdvance>(
         const AppEndpoint('/rest/v1/rpc/list_party_advances'),
         data: {'p_party_id': party, 'p_currency_id': currency},
         queryParameters: {
-          'select': 'advance_allocation_id,payment_id,payment_number,'
+          'select':
+              'advance_allocation_id,payment_id,payment_number,'
               'payment_date,original_amount:original_amount::text,'
               'applied_amount:applied_amount::text,remaining_amount:remaining_amount::text',
           'order': 'payment_date.asc,advance_allocation_id.asc',
@@ -107,9 +113,11 @@ class StatementDocumentsRepository {
   }
 
   Future<Either<Failure, int>> apply(
-    StatementAdvanceApplication draft, Set<int> operableBranches,
+    StatementAdvanceApplication draft,
+    Set<int> operableBranches,
   ) async {
-    if (!draft.isValid(operableBranches)) return const Left(ValidationFailure());
+    if (!draft.isValid(operableBranches))
+      return const Left(ValidationFailure());
     final date = draft.date.toIso8601String().split('T').first;
     final result = await api.post<int>(
       const AppEndpoint('/rest/v1/rpc/apply_advance'),
@@ -121,7 +129,9 @@ class StatementDocumentsRepository {
           for (final allocation in draft.allocations)
             {
               (allocation.document.kind == 'SALE'
-                  ? 'sale_id' : 'purchase_invoice_id'): allocation.document.id,
+                      ? 'sale_id'
+                      : 'purchase_invoice_id'):
+                  allocation.document.id,
               'amount': allocation.amount.toPlainString(),
             },
         ],
@@ -136,16 +146,21 @@ class StatementDocumentsRepository {
             '(?:^|[;,\\s])$field\\s*[=:]\\s*'
             '([0-9]+(?:\\.[0-9]+)?)(?=\$|[;,\\s])',
           ).firstMatch(details);
-          return match == null ? null : Money.parse(match.group(1)!, draft.currencyId);
+          return match == null
+              ? null
+              : Money.parse(match.group(1)!, draft.currencyId);
         }
+
         final available = read('available');
         final requested = read('requested');
         if (available != null && requested != null) {
-          return Left(AdvanceApplicationFailure(
-            available: available,
-            requested: requested,
-            messageKey: ErpErrorKeys.fromCode('ERP22'),
-          ));
+          return Left(
+            AdvanceApplicationFailure(
+              available: available,
+              requested: requested,
+              messageKey: ErpErrorKeys.fromCode('ERP22'),
+            ),
+          );
         }
       }
     }

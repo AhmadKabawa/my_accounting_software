@@ -90,7 +90,14 @@ class LedgerEntry extends Equatable {
 
   @override
   List<Object?> get props => [
-    id, date, type, debit, credit, sourceType, sourceId, documentNumber,
+    id,
+    date,
+    type,
+    debit,
+    credit,
+    sourceType,
+    sourceId,
+    documentNumber,
   ];
 }
 
@@ -162,8 +169,11 @@ class StatementTotals extends Equatable {
     required bool ascending,
     String? type,
     String search = '',
-  }) => sort == StatementSort.date &&
-      ascending && type == null && search.trim().isEmpty;
+  }) =>
+      sort == StatementSort.date &&
+      ascending &&
+      type == null &&
+      search.trim().isEmpty;
 
   List<StatementMovement> filter({
     required StatementSort sort,

@@ -57,8 +57,19 @@ class BalanceAdjustment extends Equatable {
 
   @override
   List<Object?> get props => [
-    id, number, partyId, partyName, currency, side, amount, reasonId, reason,
-    status, date, notes, reversalOfId,
+    id,
+    number,
+    partyId,
+    partyName,
+    currency,
+    side,
+    amount,
+    reasonId,
+    reason,
+    status,
+    date,
+    notes,
+    reversalOfId,
   ];
 }
 

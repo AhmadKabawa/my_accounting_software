@@ -67,34 +67,62 @@ abstract final class FinanceRoutes {
     await context.push(path);
   }
 
-  static const statement = RouteItem('/finance/statements/:partyId', 'finance.statement');
+  static const statement = RouteItem(
+    '/finance/statements/:partyId',
+    'finance.statement',
+  );
   static const statementLabel = StatementKeys.title;
-  static bool canStatement(AccessCubit? access) => access?.can(StatementAccess.read) ?? false;
+  static bool canStatement(AccessCubit? access) =>
+      access?.can(StatementAccess.read) ?? false;
   static String statementPath(int id, {int? currencyId}) => Uri(
     path: '/finance/statements/$id',
     queryParameters: currencyId == null ? null : {'currency': '$currencyId'},
   ).toString();
 
-  static String? statementSourcePath(AccessCubit access, String? type,
-    int? id, String? number) {
+  static String? statementSourcePath(
+    AccessCubit access,
+    String? type,
+    int? id,
+    String? number,
+  ) {
     if (id == null || number == null) return null;
     return switch (type) {
       'PAYMENT' when paymentBranch(access) != null => '/finance/payments/$id',
-      'PURCHASE' when access.can(Permissions.purchases.view) => '/purchasing/invoices/$id',
-      'BALANCE_ADJUSTMENT' when access.can(AdjustmentAccess.read) => adjustmentPath(id),
+      'PURCHASE' when access.can(Permissions.purchases.view) =>
+        '/purchasing/invoices/$id',
+      'BALANCE_ADJUSTMENT' when access.can(AdjustmentAccess.read) =>
+        adjustmentPath(id),
       _ => null,
     };
   }
 
-  static const balanceAdjustments = RouteItem('/finance/balance-adjustments', 'finance.balanceAdjustments');
-  static const adjustmentDetail = RouteItem('/finance/balance-adjustments/:id', 'finance.adjustmentDetail');
+  static const balanceAdjustments = RouteItem(
+    '/finance/balance-adjustments',
+    'finance.balanceAdjustments',
+  );
+  static const adjustmentDetail = RouteItem(
+    '/finance/balance-adjustments/:id',
+    'finance.adjustmentDetail',
+  );
   static String adjustmentPath(int id) => '/finance/balance-adjustments/$id';
-  static bool canAdjust(AccessCubit access) => access.can(AdjustmentAccess.manage);
-  static Future<bool?> launchAdjustment(BuildContext context, AccessCubit access,
-    {required int partyId, int? currencyId}) => showAdjustmentEditor(context,
-      access: access, repository: AdjustmentRepository(sl<IApiClient>()),
-      lookups: AdjustmentLookups(sl<IApiClient>(), preferences: sl<PrefsStorageService>()),
-      partyId: partyId, currencyId: currencyId);
+  static bool canAdjust(AccessCubit access) =>
+      access.can(AdjustmentAccess.manage);
+  static Future<bool?> launchAdjustment(
+    BuildContext context,
+    AccessCubit access, {
+    required int partyId,
+    int? currencyId,
+  }) => showAdjustmentEditor(
+    context,
+    access: access,
+    repository: AdjustmentRepository(sl<IApiClient>()),
+    lookups: AdjustmentLookups(
+      sl<IApiClient>(),
+      preferences: sl<PrefsStorageService>(),
+    ),
+    partyId: partyId,
+    currencyId: currencyId,
+  );
 
   static const expenses = RouteItem('/finance/expenses', 'finance.expenses');
   static const expenseReview = RouteItem(

@@ -82,15 +82,17 @@ class _ReverseEditorState extends State<_ReverseEditor> {
       saveLabelKey: AdjustmentKeys.reverse,
       changes: _reason,
       isDirty: () => _reason.text.trim().isNotEmpty,
-      builder: (_, scope) => FormSection(children: [
-        AppTextField(
-          controller: _reason,
-          labelKey: AdjustmentKeys.reverseReason,
-          isRequired: true,
-          maxLines: 3,
-          enabled: !scope.busy,
-        ),
-      ]),
+      builder: (_, scope) => FormSection(
+        children: [
+          AppTextField(
+            controller: _reason,
+            labelKey: AdjustmentKeys.reverseReason,
+            isRequired: true,
+            maxLines: 3,
+            enabled: !scope.busy,
+          ),
+        ],
+      ),
       onSave: _submit,
     ),
   );

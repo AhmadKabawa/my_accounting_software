@@ -6,6 +6,13 @@ import 'package:accounting_software/app/core/storage/shared_preferences/app_sett
 import '../adjustments/data/count_repository.dart';
 
 void initInventoryDI() {
-  sl.registerLazySingleton<InventoryRepository>(() => InventoryRepository(sl<IApiClient>()));
-  sl.registerLazySingleton<CountRepository>(() => CountRepository(sl<IApiClient>(),preferences:sl<AppSettingsManager>().storage));
+  sl.registerLazySingleton<InventoryRepository>(
+    () => InventoryRepository(sl<IApiClient>()),
+  );
+  sl.registerLazySingleton<CountRepository>(
+    () => CountRepository(
+      sl<IApiClient>(),
+      preferences: sl<AppSettingsManager>().storage,
+    ),
+  );
 }

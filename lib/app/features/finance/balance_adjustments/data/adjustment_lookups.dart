@@ -17,7 +17,8 @@ class AdjustmentLookups {
   final StorageService? preferences;
 
   Future<Either<Failure, List<AdjustmentOption>>> parties({
-    CancelToken? cancelToken, bool activeOnly = false,
+    CancelToken? cancelToken,
+    bool activeOnly = false,
   }) => readFinanceKeyset(
     api,
     const AppEndpoint('/rest/v1/parties'),
@@ -28,7 +29,8 @@ class AdjustmentLookups {
   );
 
   Future<Either<Failure, List<AdjustmentCurrency>>> currencies({
-    CancelToken? cancelToken, bool activeOnly = false,
+    CancelToken? cancelToken,
+    bool activeOnly = false,
   }) => readFinanceKeyset(
     api,
     const AppEndpoint('/rest/v1/currencies'),
@@ -37,7 +39,9 @@ class AdjustmentLookups {
       if (activeOnly) 'is_active': 'eq.true',
     },
     decode: (row) => AdjustmentCurrency(
-      row['id'] as int, row['code'] as String, row['decimal_places'] as int,
+      row['id'] as int,
+      row['code'] as String,
+      row['decimal_places'] as int,
     ),
     id: (row) => row.id,
     cancelToken: cancelToken,
@@ -58,7 +62,9 @@ class AdjustmentLookups {
     cancelToken: cancelToken,
   );
 
-  Future<Either<Failure, Money?>> balance(int party, int currency, {
+  Future<Either<Failure, Money?>> balance(
+    int party,
+    int currency, {
     CancelToken? cancelToken,
   }) async => (await api.get<List<Money>>(
     const AppEndpoint('/rest/v1/v_party_balances'),
@@ -67,13 +73,14 @@ class AdjustmentLookups {
       'party_id': 'eq.$party',
       'currency_id': 'eq.$currency',
     },
-    fromJsonList: (rows) => rows.map(
-      (row) => Money.fromRaw((row as Map)['balance'], currency),
-    ).toList(),
+    fromJsonList: (rows) => rows
+        .map((row) => Money.fromRaw((row as Map)['balance'], currency))
+        .toList(),
     cancelToken: cancelToken,
   )).toEither().map((rows) => rows.singleOrNull);
 
-  StorageKey _reasonKey(String user) => StorageKey('finance.adjustment.reason.$user');
+  StorageKey _reasonKey(String user) =>
+      StorageKey('finance.adjustment.reason.$user');
 
   Future<int?> lastReason(String user) async {
     try {
@@ -92,6 +99,9 @@ class AdjustmentLookups {
   }
 
   static int? defaultReason(List<AdjustmentOption> reasons, int? last) =>
-      reasons.any((reason) => reason.id == last) ? last :
-      reasons.length == 1 ? reasons.single.id : null;
+      reasons.any((reason) => reason.id == last)
+      ? last
+      : reasons.length == 1
+      ? reasons.single.id
+      : null;
 }

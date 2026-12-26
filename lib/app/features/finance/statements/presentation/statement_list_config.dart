@@ -23,10 +23,18 @@ import 'statement_data_section.dart';
 import 'statement_header.dart';
 import 'statement_totals.dart';
 
-typedef _Slot = CrudSlotContext<StatementMovement, StatementQuery, StatementListCubit>;
+typedef _Slot =
+    CrudSlotContext<StatementMovement, StatementQuery, StatementListCubit>;
 
-CrudListConfig<StatementMovement, StatementQuery, StatementListCubit, PagedMutationKind>
-statementListConfig(StatementListCubit Function() createCubit) => CrudListConfig(
+CrudListConfig<
+  StatementMovement,
+  StatementQuery,
+  StatementListCubit,
+  PagedMutationKind
+>
+statementListConfig(
+  StatementListCubit Function() createCubit,
+) => CrudListConfig(
   screenId: 'finance.statement',
   titleKey: StatementKeys.title,
   manageAccess: StatementAccess.read,
@@ -35,8 +43,13 @@ statementListConfig(StatementListCubit Function() createCubit) => CrudListConfig
   createCubit: createCubit,
   rowId: (row) => row.entry.id,
   itemLabel: (row) => row.entry.documentNumber ?? '',
-  capabilities: const CrudCapabilities(showCount: false, showAddAction: false, showRowActions: false,
-    duplicate: false, bulkSelection: false),
+  capabilities: const CrudCapabilities(
+    showCount: false,
+    showAddAction: false,
+    showRowActions: false,
+    duplicate: false,
+    bulkSelection: false,
+  ),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   sort: CrudSortConfig(
     options: const [
@@ -47,48 +60,84 @@ statementListConfig(StatementListCubit Function() createCubit) => CrudListConfig
     current: (q) => [FilterBarSort(q.sort.name, q.ascending)],
     tableKey: (q) => q.sort.name,
     tableAscending: (q) => q.ascending,
-    apply: (cubit, sorts) => cubit.setQuery(cubit.state.query.copyWith(
-      page: 1, sort: sorts.isEmpty ? StatementSort.date :
-        StatementSort.values.byName(sorts.first.key),
-      ascending: sorts.isEmpty || sorts.first.ascending)),
-    applyTable: (cubit, sort) => cubit.setQuery(cubit.state.query.copyWith(
-      page: 1, sort: StatementSort.values.byName(sort.key),
-      ascending: sort.ascending)),
+    apply: (cubit, sorts) => cubit.setQuery(
+      cubit.state.query.copyWith(
+        page: 1,
+        sort: sorts.isEmpty
+            ? StatementSort.date
+            : StatementSort.values.byName(sorts.first.key),
+        ascending: sorts.isEmpty || sorts.first.ascending,
+      ),
+    ),
+    applyTable: (cubit, sort) => cubit.setQuery(
+      cubit.state.query.copyWith(
+        page: 1,
+        sort: StatementSort.values.byName(sort.key),
+        ascending: sort.ascending,
+      ),
+    ),
   ),
-  statsBuilder: (slot) => Column(children: [
-    StatementHeader(party: slot.cubit.party, access: slot.cubit.access,
-      currencyId: slot.state.query.currencyId,
-      onChanged: slot.cubit.refresh),
-    statementTotals(slot.context, slot.cubit),
-  ]),
+  statsBuilder: (slot) => Column(
+    children: [
+      StatementHeader(
+        party: slot.cubit.party,
+        access: slot.cubit.access,
+        currencyId: slot.state.query.currencyId,
+        onChanged: slot.cubit.refresh,
+      ),
+      statementTotals(slot.context, slot.cubit),
+    ],
+  ),
   toolbarViewSelector: (slot) => AppTabs(
     selectedIndex: slot.cubit.currencies.indexWhere(
-      (c) => c.id == slot.state.query.currencyId),
-    tabs: [for (final c in slot.cubit.currencies)
-      AppTab.selector(label: _CurrencyLabel(c.code))],
-    onChanged: (index) => slot.cubit.setQuery(slot.state.query.copyWith(
-      page: 1, currencyId: slot.cubit.currencies[index].id)),
+      (c) => c.id == slot.state.query.currencyId,
+    ),
+    tabs: [
+      for (final c in slot.cubit.currencies)
+        AppTab.selector(label: _CurrencyLabel(c.code)),
+    ],
+    onChanged: (index) => slot.cubit.setQuery(
+      slot.state.query.copyWith(
+        page: 1,
+        currencyId: slot.cubit.currencies[index].id,
+      ),
+    ),
   ),
   headerExtras: (slot) => [
     const AppText(StatementKeys.scoped),
     const AppText(StatementKeys.nativeOnly),
-    if (!slot.state.query.showRunning) const AppText(StatementKeys.runningHidden),
+    if (!slot.state.query.showRunning)
+      const AppText(StatementKeys.runningHidden),
   ],
   filterControls: _filters,
   activeFilters: (slot) => [
     if (slot.state.query.period != StatementPeriod.thisMonth(DateTime.now()))
-      FilterBarFilter(id: 'period', label: StatementKeys.period,
-        value: '${DateOnly.format(slot.context, slot.state.query.period.start)} – ${DateOnly.format(slot.context, slot.state.query.period.through)}',
-        onRemove: () => slot.cubit.setQuery(slot.state.query.copyWith(page: 1,
-          period: StatementPeriod.thisMonth(DateTime.now())))),
+      FilterBarFilter(
+        id: 'period',
+        label: StatementKeys.period,
+        value:
+            '${DateOnly.format(slot.context, slot.state.query.period.start)} – ${DateOnly.format(slot.context, slot.state.query.period.through)}',
+        onRemove: () => slot.cubit.setQuery(
+          slot.state.query.copyWith(
+            page: 1,
+            period: StatementPeriod.thisMonth(DateTime.now()),
+          ),
+        ),
+      ),
     if (slot.state.query.type != null)
-      FilterBarFilter(id: 'type', label: StatementKeys.type,
-        value: StatementKeys.entryType(slot.state.query.type!).tr(context: slot.context),
-        onRemove: () => slot.cubit.setQuery(slot.state.query.copyWith(
-          page: 1, clearType: true))),
+      FilterBarFilter(
+        id: 'type',
+        label: StatementKeys.type,
+        value: StatementKeys.entryType(
+          slot.state.query.type!,
+        ).tr(context: slot.context),
+        onRemove: () => slot.cubit.setQuery(
+          slot.state.query.copyWith(page: 1, clearType: true),
+        ),
+      ),
   ],
-  onPageSizeChanged: (cubit, size) => cubit.setQuery(
-    cubit.state.query.copyWith(page: 1, pageSize: size)),
+  onPageSizeChanged: (cubit, size) =>
+      cubit.setQuery(cubit.state.query.copyWith(page: 1, pageSize: size)),
   breadcrumb: (context) => FinanceBreadcrumb(
     section: BalanceKeys.title,
     parentName: context.read<StatementListCubit>().party.name,
@@ -100,22 +149,45 @@ statementListConfig(StatementListCubit Function() createCubit) => CrudListConfig
 List<Widget> _filters(_Slot slot) {
   final q = slot.state.query;
   return [
-    AppDateRangeField(label: StatementKeys.period,
+    AppDateRangeField(
+      label: StatementKeys.period,
       value: DateTimeRange(start: q.period.start, end: q.period.through),
-      onChanged: (range) => slot.cubit.setQuery(q.copyWith(page: 1,
-        period: range == null ? StatementPeriod.thisMonth(DateTime.now()) :
-          StatementPeriod(range.start, range.end)))),
+      onChanged: (range) => slot.cubit.setQuery(
+        q.copyWith(
+          page: 1,
+          period: range == null
+              ? StatementPeriod.thisMonth(DateTime.now())
+              : StatementPeriod(range.start, range.end),
+        ),
+      ),
+    ),
     CoreEntityPickerField<String>(
       label: StatementKeys.type.tr(context: slot.context),
       selected: q.type == null ? const [] : [q.type!],
       options: [
-        for (final type in ['OPENING','SALE','SALE_RETURN','PURCHASE',
-          'PURCHASE_RETURN','PAYMENT','ADVANCE','ADJUSTMENT'])
-          AppEntityOption(value: type,
-            label: StatementKeys.entryType(type).tr(context: slot.context)),
+        for (final type in [
+          'OPENING',
+          'SALE',
+          'SALE_RETURN',
+          'PURCHASE',
+          'PURCHASE_RETURN',
+          'PAYMENT',
+          'ADVANCE',
+          'ADJUSTMENT',
+        ])
+          AppEntityOption(
+            value: type,
+            label: StatementKeys.entryType(type).tr(context: slot.context),
+          ),
       ],
-      onChanged: (values) => slot.cubit.setQuery(q.copyWith(page: 1,
-        type: values.firstOrNull, clearType: values.isEmpty))),
+      onChanged: (values) => slot.cubit.setQuery(
+        q.copyWith(
+          page: 1,
+          type: values.firstOrNull,
+          clearType: values.isEmpty,
+        ),
+      ),
+    ),
   ];
 }
 

@@ -20,7 +20,8 @@ class StatementRepository {
     final result = await api.get<List<StatementParty>>(
       const AppEndpoint('/rest/v1/parties'),
       queryParameters: {
-        'select': 'id,name,phone,customer:customers(is_active),'
+        'select':
+            'id,name,phone,customer:customers(is_active),'
             'supplier:suppliers(is_active),employee:employees(is_active)',
         'id': 'eq.$id',
       },
@@ -42,54 +43,62 @@ class StatementRepository {
         );
       }).toList(),
     );
-    return result.toEither().flatMap((rows) => rows.length == 1
-        ? Right(rows.single)
-        : const Left(NotFoundFailure()));
+    return result.toEither().flatMap(
+      (rows) =>
+          rows.length == 1 ? Right(rows.single) : const Left(NotFoundFailure()),
+    );
   }
 
   Future<Either<Failure, List<StatementCurrency>>> currencies(
     int partyId, {
     CancelToken? cancelToken,
-  }) => readFinanceKeyset(
-    api,
-    const AppEndpoint('/rest/v1/v_party_balances'),
-    parameters: {
-      'select': 'currency_id,currency_code',
-      'party_id': 'eq.$partyId',
-    },
-    decode: (row) => (
-      id: row['currency_id'] as int,
-      code: row['currency_code'] as String,
-    ),
-    id: (row) => row.id,
-    idColumn: 'currency_id',
-    cancelToken: cancelToken,
-  ).then((result) async {
-    final error = result.fold((failure) => failure, (_) => null);
-    if (error != null) return Left(error);
-    final ids = result.fold((_) => <int>[], (rows) => rows.map((r) => r.id).toList());
-    if (ids.isEmpty) return const Right([]);
-    return readFinanceKeyset(
-      api,
-      const AppEndpoint('/rest/v1/currencies'),
-      parameters: {
-        'select': 'id,code,decimal_places',
-        'id': 'in.(${ids.join(',')})',
-      },
-      decode: (row) => StatementCurrency(
-        row['id'] as int,
-        row['code'] as String,
-        row['decimal_places'] as int,
-      ),
-      id: (row) => row.id,
-      cancelToken: cancelToken,
-    );
-  });
+  }) =>
+      readFinanceKeyset(
+        api,
+        const AppEndpoint('/rest/v1/v_party_balances'),
+        parameters: {
+          'select': 'currency_id,currency_code',
+          'party_id': 'eq.$partyId',
+        },
+        decode: (row) => (
+          id: row['currency_id'] as int,
+          code: row['currency_code'] as String,
+        ),
+        id: (row) => row.id,
+        idColumn: 'currency_id',
+        cancelToken: cancelToken,
+      ).then((result) async {
+        final error = result.fold((failure) => failure, (_) => null);
+        if (error != null) return Left(error);
+        final ids = result.fold(
+          (_) => <int>[],
+          (rows) => rows.map((r) => r.id).toList(),
+        );
+        if (ids.isEmpty) return const Right([]);
+        return readFinanceKeyset(
+          api,
+          const AppEndpoint('/rest/v1/currencies'),
+          parameters: {
+            'select': 'id,code,decimal_places',
+            'id': 'in.(${ids.join(',')})',
+          },
+          decode: (row) => StatementCurrency(
+            row['id'] as int,
+            row['code'] as String,
+            row['decimal_places'] as int,
+          ),
+          id: (row) => row.id,
+          cancelToken: cancelToken,
+        );
+      });
 
   static Map<String, dynamic> ledgerParameters(
-    int partyId, int currencyId, StatementPeriod period,
+    int partyId,
+    int currencyId,
+    StatementPeriod period,
   ) => {
-    'select': 'id,entry_date,entry_type,currency_id,debit:debit::text,'
+    'select':
+        'id,entry_date,entry_type,currency_id,debit:debit::text,'
         'credit:credit::text,source_type,source_id',
     'party_id': 'eq.$partyId',
     'currency_id': 'eq.$currencyId',
@@ -130,13 +139,15 @@ class StatementRepository {
       rows.where((row) => !row.date.isBefore(period.start)),
       cancelToken,
     );
-    return numbers.map((values) => StatementTotals.calculate(
-      currencyId: currencyId,
-      period: period,
-      entries: rows.map((row) => row.withDocument(
-        values[(row.sourceType, row.sourceId)],
-      )),
-    ));
+    return numbers.map(
+      (values) => StatementTotals.calculate(
+        currencyId: currencyId,
+        period: period,
+        entries: rows.map(
+          (row) => row.withDocument(values[(row.sourceType, row.sourceId)]),
+        ),
+      ),
+    );
   }
 
   static const sources = <String, (String, String)>{
@@ -149,12 +160,17 @@ class StatementRepository {
   };
 
   Future<Either<Failure, Map<(String?, int?), String>>> _documentNumbers(
-    Iterable<LedgerEntry> entries, CancelToken? cancelToken,
+    Iterable<LedgerEntry> entries,
+    CancelToken? cancelToken,
   ) async {
     final numbers = <(String?, int?), String>{};
     for (final source in sources.entries) {
-      final ids = entries.where((r) => r.sourceType == source.key)
-          .map((r) => r.sourceId).whereType<int>().toSet().toList();
+      final ids = entries
+          .where((r) => r.sourceType == source.key)
+          .map((r) => r.sourceId)
+          .whereType<int>()
+          .toSet()
+          .toList();
       for (var offset = 0; offset < ids.length; offset += 50) {
         final batch = ids.skip(offset).take(50);
         final page = await api.get<List<Map<String, dynamic>>>(
@@ -171,7 +187,10 @@ class StatementRepository {
         // A ledger may be readable even if a source document is not.
         if (error is PermissionFailure) continue;
         if (error != null) return Left(error);
-        for (final row in result.fold((_) => <Map<String, dynamic>>[], (r) => r)) {
+        for (final row in result.fold(
+          (_) => <Map<String, dynamic>>[],
+          (r) => r,
+        )) {
           final number = row[source.value.$2] as String?;
           if (number != null) numbers[(source.key, row['id'] as int)] = number;
         }

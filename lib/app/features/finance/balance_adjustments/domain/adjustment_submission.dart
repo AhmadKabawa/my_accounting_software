@@ -3,11 +3,10 @@ import 'package:dartz/dartz.dart';
 
 import 'balance_adjustment.dart';
 
-typedef ReadAdjustment = Future<Either<Failure, BalanceAdjustment>> Function(int);
-typedef SaveAdjustment = Future<Either<Failure, int>> Function(
-  AdjustmentDraft draft, {
-    int? id,
-});
+typedef ReadAdjustment =
+    Future<Either<Failure, BalanceAdjustment>> Function(int);
+typedef SaveAdjustment =
+    Future<Either<Failure, int>> Function(AdjustmentDraft draft, {int? id});
 typedef PostAdjustment = Future<Either<Failure, Unit>> Function(int);
 
 /// Transaction lifecycle independent of the UI. Persist the draft identifier
@@ -36,7 +35,7 @@ class AdjustmentSubmission {
 
   Future<Either<Failure, int>> submit(
     AdjustmentDraft draft, {
-      required bool shouldPost,
+    required bool shouldPost,
   }) async {
     if (_busy || _completed || !draft.isValid) {
       return const Left(ValidationFailure());

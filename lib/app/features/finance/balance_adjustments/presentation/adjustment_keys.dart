@@ -32,13 +32,22 @@ enum AdjustmentKeys implements AppKey {
   unavailable(ar: 'غير متاح ضمن صلاحياتك', en: 'Unavailable in your scope'),
   saveDraft(ar: 'حفظ مسودة', en: 'Save draft'),
   post(ar: 'ترحيل', en: 'Post'),
-  confirmPost(ar: 'ترحيل التسوية يؤثر مباشرة على دفتر الطرف. متابعة؟', en: 'Posting changes the party ledger. Continue?'),
+  confirmPost(
+    ar: 'ترحيل التسوية يؤثر مباشرة على دفتر الطرف. متابعة؟',
+    en: 'Posting changes the party ledger. Continue?',
+  ),
   reverse(ar: 'عكس', en: 'Reverse'),
   reverseReason(ar: 'سبب العكس', en: 'Reversal reason'),
-  confirmReverse(ar: 'سيُنشأ قيد معاكس للتسوية. متابعة؟', en: 'An offsetting adjustment will be posted. Continue?'),
+  confirmReverse(
+    ar: 'سيُنشأ قيد معاكس للتسوية. متابعة؟',
+    en: 'An offsetting adjustment will be posted. Continue?',
+  ),
   original(ar: 'التسوية الأصلية', en: 'Original adjustment'),
   reversal(ar: 'التسوية المعاكسة', en: 'Reversal adjustment'),
-  nativeOnly(ar: 'المبلغ المرحّل بالعملة الأصلية دون سعر اليوم', en: 'Posted amount in native currency, without current-rate conversion'),
+  nativeOnly(
+    ar: 'المبلغ المرحّل بالعملة الأصلية دون سعر اليوم',
+    en: 'Posted amount in native currency, without current-rate conversion',
+  ),
   owedBy(ar: 'عليه', en: 'Owed to us'),
   owedTo(ar: 'له', en: 'Owed by us'),
   settled(ar: 'متوازن', en: 'Settled');
@@ -49,9 +58,12 @@ enum AdjustmentKeys implements AppKey {
   @override
   String get key => 'balanceAdjustment.${this.name}';
   static AdjustmentKeys sideKey(AdjustmentSide side) =>
-    side == AdjustmentSide.debit ? debit : credit;
+      side == AdjustmentSide.debit ? debit : credit;
   static AdjustmentKeys statusKey(String? status) => switch (status) {
-    'DRAFT' => draft, 'POSTED' => posted, 'REVERSED' => reversed,
-    null => all, _ => unavailable,
+    'DRAFT' => draft,
+    'POSTED' => posted,
+    'REVERSED' => reversed,
+    null => all,
+    _ => unavailable,
   };
 }

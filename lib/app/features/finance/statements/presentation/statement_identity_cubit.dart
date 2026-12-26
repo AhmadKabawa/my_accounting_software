@@ -58,10 +58,12 @@ class StatementIdentityCubit extends Cubit<StatementIdentityState> {
     if (isClosed || token.isCancelled || !allowed()) return;
     currencies.fold(
       (f) => emit(StatementIdentityError(f)),
-      (rows) => emit(StatementIdentityReady(
-        party.fold((_) => throw StateError('Party read failed'), (p) => p),
-        rows,
-      )),
+      (rows) => emit(
+        StatementIdentityReady(
+          party.fold((_) => throw StateError('Party read failed'), (p) => p),
+          rows,
+        ),
+      ),
     );
   }
 

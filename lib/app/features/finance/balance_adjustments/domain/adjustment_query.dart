@@ -63,9 +63,14 @@ class AdjustmentQuery extends Equatable implements PagedQuery<AdjustmentQuery> {
   );
 
   @override
-  bool get hasActiveFilters => search.isNotEmpty || status != null ||
-      partyId != null || currencyId != null || side != null ||
-      from != null || through != null;
+  bool get hasActiveFilters =>
+      search.isNotEmpty ||
+      status != null ||
+      partyId != null ||
+      currencyId != null ||
+      side != null ||
+      from != null ||
+      through != null;
 
   @override
   AdjustmentQuery withSearch(String value) => copyWith(search: value, page: 1);
@@ -74,13 +79,21 @@ class AdjustmentQuery extends Equatable implements PagedQuery<AdjustmentQuery> {
   AdjustmentQuery withPage(int value) => copyWith(page: value);
 
   @override
-  AdjustmentQuery cleared() => AdjustmentQuery(
-    pageSize: pageSize, sort: sort, ascending: ascending,
-  );
+  AdjustmentQuery cleared() =>
+      AdjustmentQuery(pageSize: pageSize, sort: sort, ascending: ascending);
 
   @override
   List<Object?> get props => [
-    search, page, pageSize, status, partyId, currencyId, side, from, through,
-    sort, ascending,
+    search,
+    page,
+    pageSize,
+    status,
+    partyId,
+    currencyId,
+    side,
+    from,
+    through,
+    sort,
+    ascending,
   ];
 }

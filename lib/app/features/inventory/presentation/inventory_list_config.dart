@@ -104,9 +104,13 @@ inventoryConfig(
         ),
     ] else ...[
       const AppText(InventoryKeys.scoped),
-      if(CountScope(slot.cubit.scope.snapshot).writable.isNotEmpty)
-        AppButton(CountKeys.detail,onPressed:()=>slot.context.push(
-          InventoryRoutes.newAdjustmentPath(slot.state.query.warehouse))),
+      if (CountScope(slot.cubit.scope.snapshot).writable.isNotEmpty)
+        AppButton(
+          CountKeys.detail,
+          onPressed: () => slot.context.push(
+            InventoryRoutes.newAdjustmentPath(slot.state.query.warehouse),
+          ),
+        ),
     ],
   ],
   filterControls: (slot) => _filters(slot, options, variant),

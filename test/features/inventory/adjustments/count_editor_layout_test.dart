@@ -24,34 +24,92 @@ import '../../../helpers/screen_matrix.dart';
 import 'count_domain_test.dart' show fixtureScope;
 
 class _Access extends Mock implements AccessRepository {}
+
 class _Api extends Fake implements IApiClient {}
 
-void main(){
-  for(final width in [360.0,600.0,900.0,1200.0]){
-    for(final direction in TextDirection.values){
-      for(final dark in [false,true]){
-        testWidgets('B7 editor $width $direction dark=$dark',(tester)async{
-          useTranslations(Locale(direction==TextDirection.rtl?'ar':'en'));
-          final repo=_Access();
-          when(repo.getMyAccess).thenAnswer((_)async=>Right(fixtureScope().snapshot!));
-          final access=AccessCubit(getMyAccess:GetMyAccessUseCase(repo));
+void main() {
+  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+    for (final direction in TextDirection.values) {
+      for (final dark in [false, true]) {
+        testWidgets('B7 editor $width $direction dark=$dark', (tester) async {
+          useTranslations(Locale(direction == TextDirection.rtl ? 'ar' : 'en'));
+          final repo = _Access();
+          when(
+            repo.getMyAccess,
+          ).thenAnswer((_) async => Right(fixtureScope().snapshot!));
+          final access = AccessCubit(getMyAccess: GetMyAccessUseCase(repo));
           await access.load();
           sl.registerSingleton<ScanService>(const KeyboardOnlyScanService());
-          sl.registerSingleton<ProductLineDocumentAdapter>(const ProductLineDocumentAdapterImpl());
-          const catalog=CountCatalog({
-            1:CountVariant(id:1,product:1,sku:'LONG-SKU-001',name:'Variant',active:true,unitId:1,unit:'pcs'),
-            2:CountVariant(id:2,product:1,sku:'LONG-SKU-002',name:'Variant',active:true,unitId:2,unit:'kg'),
-          },{1:'Counted product'},{},{});
-          final editor=CountEditorCubit(CountRepository(_Api()),access,catalog,
-            CountDraft(uuid:CountDraft.newUuid(),warehouse:1,date:CountDates.today(),initial:[
-              CountLine(variantId:1,expected:Decimal.one,counted:Decimal.zero),
-              CountLine(variantId:2,expected:Decimal.one,counted:Decimal.parse('2')),
-            ]))..balancesReady=true;
-          addTearDown(()async{await editor.close();await access.close();await sl.reset();});
-          await pumpScreenMatrix(tester,width:width,direction:direction,dark:dark,
-            home:Scaffold(body:CountEditorPage(editor:editor,onSaved:(_,_) {},onDelete:(_) async=>null)));
-          expect(find.byType(AppScanInput),findsOneWidget);
-          expect(find.byType(StickySummaryBar),findsOneWidget);
+          sl.registerSingleton<ProductLineDocumentAdapter>(
+            const ProductLineDocumentAdapterImpl(),
+          );
+          const catalog = CountCatalog(
+            {
+              1: CountVariant(
+                id: 1,
+                product: 1,
+                sku: 'LONG-SKU-001',
+                name: 'Variant',
+                active: true,
+                unitId: 1,
+                unit: 'pcs',
+              ),
+              2: CountVariant(
+                id: 2,
+                product: 1,
+                sku: 'LONG-SKU-002',
+                name: 'Variant',
+                active: true,
+                unitId: 2,
+                unit: 'kg',
+              ),
+            },
+            {1: 'Counted product'},
+            {},
+            {},
+          );
+          final editor = CountEditorCubit(
+            CountRepository(_Api()),
+            access,
+            catalog,
+            CountDraft(
+              uuid: CountDraft.newUuid(),
+              warehouse: 1,
+              date: CountDates.today(),
+              initial: [
+                CountLine(
+                  variantId: 1,
+                  expected: Decimal.one,
+                  counted: Decimal.zero,
+                ),
+                CountLine(
+                  variantId: 2,
+                  expected: Decimal.one,
+                  counted: Decimal.parse('2'),
+                ),
+              ],
+            ),
+          )..balancesReady = true;
+          addTearDown(() async {
+            await editor.close();
+            await access.close();
+            await sl.reset();
+          });
+          await pumpScreenMatrix(
+            tester,
+            width: width,
+            direction: direction,
+            dark: dark,
+            home: Scaffold(
+              body: CountEditorPage(
+                editor: editor,
+                onSaved: (_, _) {},
+                onDelete: (_) async => null,
+              ),
+            ),
+          );
+          expect(find.byType(AppScanInput), findsOneWidget);
+          expect(find.byType(StickySummaryBar), findsOneWidget);
         });
       }
     }

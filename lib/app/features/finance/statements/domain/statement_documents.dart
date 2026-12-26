@@ -20,7 +20,14 @@ class StatementOpenDocument extends Equatable {
 
   @override
   List<Object?> get props => [
-    id, kind, partyId, branchId, number, remaining, overdueDays, due,
+    id,
+    kind,
+    partyId,
+    branchId,
+    number,
+    remaining,
+    overdueDays,
+    due,
   ];
 }
 
@@ -45,7 +52,13 @@ class StatementAdvance extends Equatable {
 
   @override
   List<Object?> get props => [
-    id, paymentId, date, number, original, applied, remaining,
+    id,
+    paymentId,
+    date,
+    number,
+    original,
+    applied,
+    remaining,
   ];
 }
 
@@ -75,14 +88,17 @@ class StatementAdvanceApplication {
   Money get total => Money.sum(currencyId, allocations.map((a) => a.amount));
 
   /// Preview of invoice remainders, not of cross-branch advance consumption.
-  Money get documentsRemainingAfter => Money.sum(currencyId,
-    allocations.map((a) => a.document.remaining - a.amount));
+  Money get documentsRemainingAfter => Money.sum(
+    currencyId,
+    allocations.map((a) => a.document.remaining - a.amount),
+  );
 
   bool isValid(Set<int> operableBranches) {
     if (allocations.isEmpty) return false;
     final first = allocations.first.document;
     if (!operableBranches.contains(first.branchId) ||
-        !const {'SALE', 'PURCHASE'}.contains(first.kind)) return false;
+        !const {'SALE', 'PURCHASE'}.contains(first.kind))
+      return false;
     final seen = <int>{};
     for (final allocation in allocations) {
       final doc = allocation.document;
@@ -95,7 +111,8 @@ class StatementAdvanceApplication {
           !amount.isPositive ||
           amount > doc.remaining ||
           amount.amount.scale > 4 ||
-          !seen.add(doc.id)) return false;
+          !seen.add(doc.id))
+        return false;
     }
     return true;
   }

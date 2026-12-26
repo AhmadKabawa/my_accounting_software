@@ -16,8 +16,13 @@ import 'adjustments_cubit.dart';
 import 'adjustments_list_config.dart';
 
 class AdjustmentsPage extends StatelessWidget {
-  const AdjustmentsPage({super.key, required this.access, required this.repository,
-    required this.lookups, required this.messages});
+  const AdjustmentsPage({
+    super.key,
+    required this.access,
+    required this.repository,
+    required this.lookups,
+    required this.messages,
+  });
   final AccessCubit access;
   final AdjustmentRepository repository;
   final AdjustmentLookups lookups;
@@ -25,26 +30,48 @@ class AdjustmentsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
-    bloc: access, builder: (_, state) {
+    bloc: access,
+    builder: (_, state) {
       if (!access.can(AdjustmentAccess.read)) {
-        return FinanceAccessPage(titleKey: AdjustmentKeys.title, access: access);
+        return FinanceAccessPage(
+          titleKey: AdjustmentKeys.title,
+          access: access,
+        );
       }
-      return MultiBlocProvider(key: ValueKey(state.snapshot), providers: [
-        BlocProvider.value(value: access),
-        BlocProvider(create: (_) => AdjustmentOptionsCubit(lookups, access)..load()),
-      ], child: BlocBuilder<AdjustmentOptionsCubit, AdjustmentOptionsState>(
-        builder: (context, state) => switch (state) {
-          AdjustmentOptionsLoading() => const FinanceStatusPage(
-            titleKey: AdjustmentKeys.title, loading: true),
-          AdjustmentOptionsFailure(:final failure) => FinanceStatusPage(
-            titleKey: AdjustmentKeys.title, messageKey: failure.messageKey,
-            onRetry: context.read<AdjustmentOptionsCubit>().load),
-          AdjustmentOptionsReady() => CrudListScreen<BalanceAdjustment,
-            AdjustmentQuery, AdjustmentsCubit, PagedMutationKind>(
-            config: adjustmentsListConfig(
-              () => AdjustmentsCubit(repository, lookups, access, messages), state)),
-        },
-      ));
+      return MultiBlocProvider(
+        key: ValueKey(state.snapshot),
+        providers: [
+          BlocProvider.value(value: access),
+          BlocProvider(
+            create: (_) => AdjustmentOptionsCubit(lookups, access)..load(),
+          ),
+        ],
+        child: BlocBuilder<AdjustmentOptionsCubit, AdjustmentOptionsState>(
+          builder: (context, state) => switch (state) {
+            AdjustmentOptionsLoading() => const FinanceStatusPage(
+              titleKey: AdjustmentKeys.title,
+              loading: true,
+            ),
+            AdjustmentOptionsFailure(:final failure) => FinanceStatusPage(
+              titleKey: AdjustmentKeys.title,
+              messageKey: failure.messageKey,
+              onRetry: context.read<AdjustmentOptionsCubit>().load,
+            ),
+            AdjustmentOptionsReady() =>
+              CrudListScreen<
+                BalanceAdjustment,
+                AdjustmentQuery,
+                AdjustmentsCubit,
+                PagedMutationKind
+              >(
+                config: adjustmentsListConfig(
+                  () => AdjustmentsCubit(repository, lookups, access, messages),
+                  state,
+                ),
+              ),
+          },
+        ),
+      );
     },
   );
 }

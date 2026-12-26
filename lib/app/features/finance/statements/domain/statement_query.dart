@@ -46,21 +46,38 @@ class StatementQuery extends Equatable implements PagedQuery<StatementQuery> {
     pageSize: pageSize ?? this.pageSize,
   );
 
-  bool get showRunning => sort == StatementSort.date && ascending &&
-      type == null && search.trim().isEmpty;
+  bool get showRunning =>
+      sort == StatementSort.date &&
+      ascending &&
+      type == null &&
+      search.trim().isEmpty;
 
   @override
-  bool get hasActiveFilters => type != null || search.trim().isNotEmpty ||
+  bool get hasActiveFilters =>
+      type != null ||
+      search.trim().isNotEmpty ||
       period != StatementPeriod.thisMonth(DateTime.now());
   @override
   StatementQuery withSearch(String value) => copyWith(search: value, page: 1);
   @override
   StatementQuery withPage(int value) => copyWith(page: value);
   @override
-  StatementQuery cleared() => copyWith(search: '', clearType: true, page: 1,
-    period: StatementPeriod.thisMonth(DateTime.now()));
+  StatementQuery cleared() => copyWith(
+    search: '',
+    clearType: true,
+    page: 1,
+    period: StatementPeriod.thisMonth(DateTime.now()),
+  );
 
   @override
-  List<Object?> get props => [currencyId, period, search, type, sort,
-    ascending, page, pageSize];
+  List<Object?> get props => [
+    currencyId,
+    period,
+    search,
+    type,
+    sort,
+    ascending,
+    page,
+    pageSize,
+  ];
 }

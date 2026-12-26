@@ -88,13 +88,19 @@ Widget balanceDataSection(
           ),
       ],
       extraRowActions: (context, row) => [
-        if (!account && !row.isAccount && FinanceRoutes.canStatement(data.cubit.access))
-          AppRowAction(icon: AppIcons.info, labelKey: FinanceRoutes.statementLabel,
+        if (!account &&
+            !row.isAccount &&
+            FinanceRoutes.canStatement(data.cubit.access))
+          AppRowAction(
+            icon: AppIcons.info,
+            labelKey: FinanceRoutes.statementLabel,
             onPressed: () async {
-              await context.push(FinanceRoutes.statementPath(row.id,
-                currencyId: row.currencyId));
+              await context.push(
+                FinanceRoutes.statementPath(row.id, currencyId: row.currencyId),
+              );
               if (!data.cubit.isClosed) await data.cubit.refresh();
-            }),
+            },
+          ),
         if (!account &&
             !row.isAccount &&
             FinanceRoutes.paymentBranch(

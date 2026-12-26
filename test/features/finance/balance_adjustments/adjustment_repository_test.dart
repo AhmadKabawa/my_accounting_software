@@ -24,7 +24,11 @@ class _Api extends Fake implements IApiClient {
   }) async {
     requests.add(('POST', path.toStringPath(), data, queryParameters));
     if (fromJsonList != null) {
-      return ApiSuccess(fromJsonList([{'id': 81}]));
+      return ApiSuccess(
+        fromJsonList([
+          {'id': 81},
+        ]),
+      );
     }
     return ApiSuccess(fromJson!({'adjustment_id': 81}));
   }
@@ -41,7 +45,11 @@ class _Api extends Fake implements IApiClient {
     bool requiresAuth = true,
   }) async {
     requests.add(('PATCH', path.toStringPath(), data, queryParameters));
-    return ApiSuccess(fromJsonList!([{'id': 81}]));
+    return ApiSuccess(
+      fromJsonList!([
+        {'id': 81},
+      ]),
+    );
   }
 }
 
@@ -57,7 +65,10 @@ void main() {
   test('creation and update only mutate draft fields, not status', () async {
     final api = _Api();
     final repository = AdjustmentRepository(api);
-    expect((await repository.saveDraft(draft)).fold((_) => null, (id) => id), 81);
+    expect(
+      (await repository.saveDraft(draft)).fold((_) => null, (id) => id),
+      81,
+    );
     expect((await repository.saveDraft(draft, id: 81)).isRight(), isTrue);
     expect(api.requests.map((r) => r.$1), ['POST', 'PATCH']);
     for (final request in api.requests) {
@@ -67,26 +78,35 @@ void main() {
       expect((request.$3 as Map)['amount'], '0.1234');
     }
     expect(api.requests.last.$4, {
-      'select': 'id', 'id': 'eq.81', 'status': 'eq.DRAFT',
+      'select': 'id',
+      'id': 'eq.81',
+      'status': 'eq.DRAFT',
     });
   });
 
-  test('post and reverse use RPC only; blank reversal reason never sends', () async {
-    final api = _Api();
-    final repository = AdjustmentRepository(api);
-    expect((await repository.reverse(81, '   ')).isLeft(), isTrue);
-    expect(api.requests, isEmpty);
-    expect((await repository.post(81)).isRight(), isTrue);
-    expect((await repository.reverse(81, '  correction  ')).isRight(), isTrue);
-    expect(api.requests.map((r) => r.$1), ['POST', 'POST']);
-    expect(api.requests.map((r) => r.$2), [
-      '/rest/v1/rpc/post_balance_adjustment',
-      '/rest/v1/rpc/reverse_balance_adjustment',
-    ]);
-    expect(api.requests.first.$3, {'p_adjustment_id': 81});
-    expect(api.requests.last.$3, {
-      'p_adjustment_id': 81, 'p_reason': 'correction',
-    });
-    expect(api.requests.every((r) => r.$4 == null), isTrue);
-  });
+  test(
+    'post and reverse use RPC only; blank reversal reason never sends',
+    () async {
+      final api = _Api();
+      final repository = AdjustmentRepository(api);
+      expect((await repository.reverse(81, '   ')).isLeft(), isTrue);
+      expect(api.requests, isEmpty);
+      expect((await repository.post(81)).isRight(), isTrue);
+      expect(
+        (await repository.reverse(81, '  correction  ')).isRight(),
+        isTrue,
+      );
+      expect(api.requests.map((r) => r.$1), ['POST', 'POST']);
+      expect(api.requests.map((r) => r.$2), [
+        '/rest/v1/rpc/post_balance_adjustment',
+        '/rest/v1/rpc/reverse_balance_adjustment',
+      ]);
+      expect(api.requests.first.$3, {'p_adjustment_id': 81});
+      expect(api.requests.last.$3, {
+        'p_adjustment_id': 81,
+        'p_reason': 'correction',
+      });
+      expect(api.requests.every((r) => r.$4 == null), isTrue);
+    },
+  );
 }

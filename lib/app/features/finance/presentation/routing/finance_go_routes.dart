@@ -44,18 +44,30 @@ import 'package:accounting_software/app/features/finance/expenses/presentation/e
 
 List<RouteBase> buildFinanceGoRoutes() => [
   GoRoute(
-    path: FinanceRoutes.balanceAdjustments.path, name: FinanceRoutes.balanceAdjustments.name,
-    builder: (_, _) => AdjustmentsPage(access: sl<AccessCubit>(),
+    path: FinanceRoutes.balanceAdjustments.path,
+    name: FinanceRoutes.balanceAdjustments.name,
+    builder: (_, _) => AdjustmentsPage(
+      access: sl<AccessCubit>(),
       repository: AdjustmentRepository(sl<IApiClient>()),
-      lookups: AdjustmentLookups(sl<IApiClient>(), preferences: sl<PrefsStorageService>()),
-      messages: sl<FlashMessages>()),
+      lookups: AdjustmentLookups(
+        sl<IApiClient>(),
+        preferences: sl<PrefsStorageService>(),
+      ),
+      messages: sl<FlashMessages>(),
+    ),
   ),
   GoRoute(
-    path: FinanceRoutes.adjustmentDetail.path, name: FinanceRoutes.adjustmentDetail.name,
+    path: FinanceRoutes.adjustmentDetail.path,
+    name: FinanceRoutes.adjustmentDetail.name,
     builder: (_, state) => AdjustmentDetailPage(
       id: int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
-      access: sl<AccessCubit>(), repository: AdjustmentRepository(sl<IApiClient>()),
-      lookups: AdjustmentLookups(sl<IApiClient>(), preferences: sl<PrefsStorageService>())),
+      access: sl<AccessCubit>(),
+      repository: AdjustmentRepository(sl<IApiClient>()),
+      lookups: AdjustmentLookups(
+        sl<IApiClient>(),
+        preferences: sl<PrefsStorageService>(),
+      ),
+    ),
   ),
   GoRoute(
     path: FinanceRoutes.statement.path,

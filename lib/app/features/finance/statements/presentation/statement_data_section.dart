@@ -23,58 +23,101 @@ Widget statementDataSection(
 ) {
   final c = data.cubit.currency;
   final running = data.query.showRunning;
-  return AppMoneyDisplayBatch(amounts: const [], kind: AppMoneyBatchKind.book,
-    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      CrudDataSection<StatementMovement, StatementQuery, StatementListCubit>(
-        data: data,
-        labels: const CrudLabels(edit: StatementKeys.title),
-        icon: AppIcons.payment,
-        emptyTitleKey: StatementKeys.empty,
-        emptyDescriptionKey: StatementKeys.empty,
-        noResultsTitleKey: StatementKeys.noResults,
-        noResultsDescriptionKey: StatementKeys.clearFilters,
-        columns: [
-          DataTableColumn<StatementMovement>(labelKey: StatementKeys.date,
-            sortKey: 'date', priority: DataTableColumnPriority.primary,
-            cellBuilder: (_, r) => AppDateText(value: r.entry.date, dateOnly: true)),
-          DataTableColumn<StatementMovement>(labelKey: StatementKeys.type,
-            cellBuilder: (_, r) => AppText(StatementKeys.entryType(r.entry.type))),
-          DataTableColumn<StatementMovement>(labelKey: StatementKeys.document,
-            cellBuilder: (_, r) => _document(r)),
-          DataTableColumn<StatementMovement>(labelKey: StatementKeys.debit,
-            numeric: true, sortKey: 'amount',
-            cellBuilder: (_, r) => statementAmount(r.entry.debit, c)),
-          DataTableColumn<StatementMovement>(labelKey: StatementKeys.credit,
-            numeric: true,
-            cellBuilder: (_, r) => statementAmount(r.entry.credit, c)),
-          if (running) DataTableColumn<StatementMovement>(
-            labelKey: StatementKeys.running, numeric: true,
-            cellBuilder: (_, r) => statementAmount(r.running, c, balance: true)),
-        ],
-        onRowTap: (r) {
-          final path = FinanceRoutes.statementSourcePath(data.cubit.access,
-            r.entry.sourceType, r.entry.sourceId, r.entry.documentNumber);
-          if (path != null) data.context?.push(path);
-        },
-        cardBuilder: (_, r) => Column(crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AppDateText(value: r.entry.date, dateOnly: true),
-            AppText(StatementKeys.entryType(r.entry.type)),
-            _document(r),
-            statementField(StatementKeys.debit, statementAmount(r.entry.debit, c)),
-            statementField(StatementKeys.credit, statementAmount(r.entry.credit, c)),
-            if (running) statementField(StatementKeys.running,
-              statementAmount(r.running, c, balance: true)),
-          ]),
-      ),
-      if (data.cubit.hasCurrentData) StatementRelated(cubit: data.cubit),
-    ]));
+  return AppMoneyDisplayBatch(
+    amounts: const [],
+    kind: AppMoneyBatchKind.book,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CrudDataSection<StatementMovement, StatementQuery, StatementListCubit>(
+          data: data,
+          labels: const CrudLabels(edit: StatementKeys.title),
+          icon: AppIcons.payment,
+          emptyTitleKey: StatementKeys.empty,
+          emptyDescriptionKey: StatementKeys.empty,
+          noResultsTitleKey: StatementKeys.noResults,
+          noResultsDescriptionKey: StatementKeys.clearFilters,
+          columns: [
+            DataTableColumn<StatementMovement>(
+              labelKey: StatementKeys.date,
+              sortKey: 'date',
+              priority: DataTableColumnPriority.primary,
+              cellBuilder: (_, r) =>
+                  AppDateText(value: r.entry.date, dateOnly: true),
+            ),
+            DataTableColumn<StatementMovement>(
+              labelKey: StatementKeys.type,
+              cellBuilder: (_, r) =>
+                  AppText(StatementKeys.entryType(r.entry.type)),
+            ),
+            DataTableColumn<StatementMovement>(
+              labelKey: StatementKeys.document,
+              cellBuilder: (_, r) => _document(r),
+            ),
+            DataTableColumn<StatementMovement>(
+              labelKey: StatementKeys.debit,
+              numeric: true,
+              sortKey: 'amount',
+              cellBuilder: (_, r) => statementAmount(r.entry.debit, c),
+            ),
+            DataTableColumn<StatementMovement>(
+              labelKey: StatementKeys.credit,
+              numeric: true,
+              cellBuilder: (_, r) => statementAmount(r.entry.credit, c),
+            ),
+            if (running)
+              DataTableColumn<StatementMovement>(
+                labelKey: StatementKeys.running,
+                numeric: true,
+                cellBuilder: (_, r) =>
+                    statementAmount(r.running, c, balance: true),
+              ),
+          ],
+          onRowTap: (r) {
+            final path = FinanceRoutes.statementSourcePath(
+              data.cubit.access,
+              r.entry.sourceType,
+              r.entry.sourceId,
+              r.entry.documentNumber,
+            );
+            if (path != null) data.context?.push(path);
+          },
+          cardBuilder: (_, r) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppDateText(value: r.entry.date, dateOnly: true),
+              AppText(StatementKeys.entryType(r.entry.type)),
+              _document(r),
+              statementField(
+                StatementKeys.debit,
+                statementAmount(r.entry.debit, c),
+              ),
+              statementField(
+                StatementKeys.credit,
+                statementAmount(r.entry.credit, c),
+              ),
+              if (running)
+                statementField(
+                  StatementKeys.running,
+                  statementAmount(r.running, c, balance: true),
+                ),
+            ],
+          ),
+        ),
+        if (data.cubit.hasCurrentData) StatementRelated(cubit: data.cubit),
+      ],
+    ),
+  );
 }
 
 Widget _document(StatementMovement row) => row.entry.documentNumber == null
-  ? const AppText(CommonKeys.noValue) : AppText.raw(row.entry.documentNumber!);
+    ? const AppText(CommonKeys.noValue)
+    : AppText.raw(row.entry.documentNumber!);
 
 Widget statementField(AppKey label, Widget value) => Row(
-  crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Expanded(child: AppText(label)), Expanded(child: value),
-  ]);
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    Expanded(child: AppText(label)),
+    Expanded(child: value),
+  ],
+);

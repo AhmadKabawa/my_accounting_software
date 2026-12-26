@@ -60,7 +60,8 @@ class ProductLineDocumentAdapterImpl
     required VoidCallback onToggle,
   }) => ProductLine(
     profile: const ProductLineProfile(
-      measures: {}, detail: ProductLineDetail.matrix,
+      measures: {},
+      detail: ProductLineDetail.matrix,
     ),
     identity: identity,
     rollups: const [],

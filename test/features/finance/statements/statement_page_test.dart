@@ -20,31 +20,56 @@ import 'package:accounting_software/app/features/finance/statements/presentation
 import '../../../helpers/localized_app.dart';
 
 class _Access extends Mock implements AccessRepository {}
+
 class _Settings extends Mock implements AppSettingsManager {}
+
 class _Ledger extends Mock implements StatementRepository {}
+
 class _Documents extends Mock implements StatementDocumentsRepository {}
 
 Future<AccessCubit> _access(bool admin) async {
   final repo = _Access();
-  when(repo.getMyAccess).thenAnswer((_) async => Right(AccessSnapshot(
-    userId: 'u', username: 'test', email: null, isSuperAdmin: admin,
-    roles: [], permissions: {Permissions.finance.view},
-    branches: [], warehouses: [], posTerminals: [],
-  )));
+  when(repo.getMyAccess).thenAnswer(
+    (_) async => Right(
+      AccessSnapshot(
+        userId: 'u',
+        username: 'test',
+        email: null,
+        isSuperAdmin: admin,
+        roles: [],
+        permissions: {Permissions.finance.view},
+        branches: [],
+        warehouses: [],
+        posTerminals: [],
+      ),
+    ),
+  );
   final access = AccessCubit(getMyAccess: GetMyAccessUseCase(repo));
   await access.load();
   return access;
 }
 
 void main() {
-  setUpAll(() => registerFallbackValue(StatementPeriod.thisMonth(DateTime.now())));
+  setUpAll(
+    () => registerFallbackValue(StatementPeriod.thisMonth(DateTime.now())),
+  );
   testWidgets('restricted statement never invokes repository', (tester) async {
     useTranslations(const Locale('en'));
     final access = await _access(false);
     final ledger = _Ledger();
-    await tester.pumpWidget(buildTestApp(home: Scaffold(body: StatementPage(
-      partyId: 1, access: access, repository: ledger, documents: _Documents(),
-      messages: FlashMessages()))));
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: StatementPage(
+            partyId: 1,
+            access: access,
+            repository: ledger,
+            documents: _Documents(),
+            messages: FlashMessages(),
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text(StatementKeys.scopePending.en), findsOneWidget);
     verifyZeroInteractions(ledger);
@@ -55,37 +80,97 @@ void main() {
     for (final direction in TextDirection.values) {
       testWidgets('statement $width $direction', (tester) async {
         setScreenSize(tester, Size(width, 900));
-        final locale = direction == TextDirection.rtl ? const Locale('ar') : const Locale('en');
+        final locale = direction == TextDirection.rtl
+            ? const Locale('ar')
+            : const Locale('en');
         useTranslations(locale);
         final access = await _access(true);
         final settings = _Settings();
-        when(() => settings.getViewMode(any(), deviceClass: any(named: 'deviceClass')))
-          .thenAnswer((_) async => null);
+        when(
+          () => settings.getViewMode(
+            any(),
+            deviceClass: any(named: 'deviceClass'),
+          ),
+        ).thenAnswer((_) async => null);
         sl.registerSingleton<AppSettingsManager>(settings);
-        addTearDown(() async { await sl.unregister<AppSettingsManager>(); await access.close(); });
+        addTearDown(() async {
+          await sl.unregister<AppSettingsManager>();
+          await access.close();
+        });
         final ledger = _Ledger(), docs = _Documents();
-        when(() => ledger.party(1, cancelToken: any(named: 'cancelToken')))
-          .thenAnswer((_) async => const Right(StatementParty(id: 1, name: 'Party A',
-            customer: true, supplier: false, employee: false)));
-        when(() => ledger.currencies(1, cancelToken: any(named: 'cancelToken')))
-          .thenAnswer((_) async => const Right([StatementCurrency(2, 'USD', 2),
-            StatementCurrency(3, 'EUR', 2)]));
-        when(() => ledger.statement(1, any(), any(), cancelToken: any(named: 'cancelToken')))
-          .thenAnswer((invocation) async {
-            final currency = invocation.positionalArguments[1] as int;
-            final period = invocation.positionalArguments[2] as StatementPeriod;
-            return Right(StatementTotals.calculate(currencyId: currency, period: period,
-              entries: [LedgerEntry(id: 1, date: period.start, type: 'SALE',
-                debit: Money.parse('25', currency), credit: Money.zero(currency),
-                documentNumber: 'S-1')]));
-          });
-        when(() => docs.openDocuments(1, any(), cancelToken: any(named: 'cancelToken')))
-          .thenAnswer((_) async => const Right(<StatementOpenDocument>[]));
-        when(() => docs.advances(1, any(), cancelToken: any(named: 'cancelToken')))
-          .thenAnswer((_) async => const Right(<StatementAdvance>[]));
-        await tester.pumpWidget(buildTestApp(locale: locale, direction: direction,
-          home: Scaffold(body: StatementPage(partyId: 1, access: access,
-            repository: ledger, documents: docs, messages: FlashMessages()))));
+        when(
+          () => ledger.party(1, cancelToken: any(named: 'cancelToken')),
+        ).thenAnswer(
+          (_) async => const Right(
+            StatementParty(
+              id: 1,
+              name: 'Party A',
+              customer: true,
+              supplier: false,
+              employee: false,
+            ),
+          ),
+        );
+        when(
+          () => ledger.currencies(1, cancelToken: any(named: 'cancelToken')),
+        ).thenAnswer(
+          (_) async => const Right([
+            StatementCurrency(2, 'USD', 2),
+            StatementCurrency(3, 'EUR', 2),
+          ]),
+        );
+        when(
+          () => ledger.statement(
+            1,
+            any(),
+            any(),
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer((invocation) async {
+          final currency = invocation.positionalArguments[1] as int;
+          final period = invocation.positionalArguments[2] as StatementPeriod;
+          return Right(
+            StatementTotals.calculate(
+              currencyId: currency,
+              period: period,
+              entries: [
+                LedgerEntry(
+                  id: 1,
+                  date: period.start,
+                  type: 'SALE',
+                  debit: Money.parse('25', currency),
+                  credit: Money.zero(currency),
+                  documentNumber: 'S-1',
+                ),
+              ],
+            ),
+          );
+        });
+        when(
+          () => docs.openDocuments(
+            1,
+            any(),
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer((_) async => const Right(<StatementOpenDocument>[]));
+        when(
+          () => docs.advances(1, any(), cancelToken: any(named: 'cancelToken')),
+        ).thenAnswer((_) async => const Right(<StatementAdvance>[]));
+        await tester.pumpWidget(
+          buildTestApp(
+            locale: locale,
+            direction: direction,
+            home: Scaffold(
+              body: StatementPage(
+                partyId: 1,
+                access: access,
+                repository: ledger,
+                documents: docs,
+                messages: FlashMessages(),
+              ),
+            ),
+          ),
+        );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(find.text('Party A'), findsWidgets);
