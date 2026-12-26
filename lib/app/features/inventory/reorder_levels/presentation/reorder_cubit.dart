@@ -85,6 +85,7 @@ class ReorderCubit extends PagedListCubit<ReorderLevel,ReorderQuery,PagedMutatio
     Failure? failure;
     try{
       final r=await repository.upsert(target,upserts,scope);
+      if(isClosed)return;
       r.fold((f)=>failure=f,(_){saved+=upserts.length;draft.removeSaved(upserts.map((e)=>e.variantId));});
       // Separate HTTP mutations: keep the failed part pending; never say all
       // succeeded. Delete bounded batches to avoid URL length limits.
@@ -92,6 +93,7 @@ class ReorderCubit extends PagedListCubit<ReorderLevel,ReorderQuery,PagedMutatio
         for(var start=0;start<deletes.length;start+=100){
           final batch=deletes.skip(start).take(100).toList();
           final d=await repository.delete(target,batch,scope);
+          if(isClosed)return;
           d.fold((f)=>failure=f,(_){saved+=batch.length;draft.removeSaved(batch);});
           if(failure!=null)break;
         }
