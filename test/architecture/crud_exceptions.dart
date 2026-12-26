@@ -68,12 +68,6 @@ const listExceptions = <CrudException>[
     'Reviews one fiscal-period draft and transitions its posting and reversal lifecycle.',
     addedOn: '2026-12-25',
   ),
-  CrudException(
-    'lib/app/features/finance/payroll/presentation/payroll_page.dart',
-    CrudExceptionType.compositeDocument,
-    'Combines the selected employee and month with accrual, payments and advance application.',
-    addedOn: '2026-12-25',
-  ),
 ];
 
 // These are nested detail tables, not independent screens. Their exact

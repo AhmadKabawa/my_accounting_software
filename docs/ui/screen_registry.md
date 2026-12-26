@@ -65,7 +65,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/finance/payments/presentation/pages/payment_vouchers_screen.dart | read-only | CrudListScreen with split create and detail routes |
 | lib/app/features/finance/payments/presentation/pages/payment_editor_screen.dart | document | Direct voucher routes open the shared transaction dialog for drafts and the detail template for posted documents |
 | lib/app/features/finance/payments/presentation/pages/payment_voucher_detail.dart | embedded | Posted voucher fields and its fixed allocations table under the voucher route |
-| lib/app/features/finance/payroll/presentation/payroll_page.dart | document | `/finance/payroll`; employee salary terms, monthly accrual, payments and advance application |
+| lib/app/features/finance/payroll/presentation/payroll_page.dart | crud | `/finance/payroll`; monthly payroll list and linked employee detail with scoped operations. [Brief](../briefs/finance-payroll-month.md) |
 | lib/app/features/finance/shared/presentation/finance_access_page.dart | utility | Shared finance pending, denied and lookup error states |
 | lib/app/features/finance/financial_accounts/presentation/pages/financial_accounts_page.dart | crud | `/finance/accounts`; Financial accounts; [Brief](../briefs/finance-accounts.md) |
 | lib/app/features/home/presentation/pages/home_screen.dart | report | Dashboard only; navigation in shell, not CRUD |

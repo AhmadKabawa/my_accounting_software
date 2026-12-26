@@ -1,6 +1,17 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum PayrollKeys implements AppKey {
+  search(ar: 'ابحث باسم الموظف أو رقمه', en: 'Search by employee name or ID'),
+  salary(ar: 'الراتب', en: 'Salary'),
+  paid(ar: 'المدفوع', en: 'Paid'),
+  accruedCount(ar: 'الموظفون ذوو الاستحقاق', en: 'Employees with accruals'),
+  outstandingCount(ar: 'الرواتب غير المسددة', en: 'Outstanding salaries'),
+  notPosted(ar: 'بلا استحقاق', en: 'No accrual'),
+  settled(ar: 'مسدّد', en: 'Settled'),
+  outstanding(ar: 'متبقٍ', en: 'Outstanding'),
+  status(ar: 'الحالة', en: 'Status'),
+  details(ar: 'تفاصيل الموظف', en: 'Employee details'),
+  totals(ar: 'مجاميع الرواتب حسب العملة', en: 'Salary totals by currency'),
   addEmployee(ar: 'إضافة موظف', en: 'Add employee'),
   employeeManagePermission(
     ar: 'إضافة موظف تتطلب صلاحيات إدارة الموظفين والأطراف.',

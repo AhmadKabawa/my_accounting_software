@@ -156,7 +156,12 @@ List<RouteBase> buildFinanceGoRoutes() => [
   GoRoute(
     path: FinanceRoutes.payroll.path,
     name: FinanceRoutes.payroll.name,
-    builder: (_, _) => PayrollPage(remote: PayrollRemote(sl<IApiClient>())),
+    builder: (_, state) => PayrollPage(
+      remote: PayrollRemote(sl<IApiClient>()),
+      messages: sl<FlashMessages>(),
+      employee: int.tryParse(state.uri.queryParameters['employee'] ?? ''),
+      month: DateTime.tryParse(state.uri.queryParameters['month'] ?? ''),
+    ),
   ),
   GoRoute(
     path: BalancesRoutes.balances.path,

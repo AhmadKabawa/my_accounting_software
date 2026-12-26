@@ -1,6 +1,8 @@
 import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
+import 'package:accounting_software/app/features/finance/payroll/domain/payroll_query.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/finance/payroll/domain/payroll.dart';
@@ -19,6 +21,32 @@ class PayrollRemote {
     },
     fromJson: PayrollData.fromJson,
   );
+
+  Future<ApiResult<PayrollData>> page(int branch, PayrollQuery query) async {
+    final data = await api.post(
+      const AppEndpoint('/rest/v1/rpc/get_payroll_month_page'),
+      data: {
+        'p_branch': branch,
+        'p_month': query.month == null
+            ? null
+            : DateOnly.toApiString(query.month!),
+        'p_search': query.search.trim(),
+        'p_employee': query.employee,
+        'p_status': query.filter?.name,
+        'p_sort': query.sort.name,
+        'p_ascending': query.ascending,
+        'p_page': query.page,
+        'p_limit': query.pageSize,
+      },
+      fromJson: PayrollData.fromJson,
+    );
+    if (data case ApiFailure<PayrollData>(
+      exception: final ApiException error,
+    ) when error.statusCode == 404) {
+      return read(branch, query.month);
+    }
+    return data;
+  }
 
   Future<ApiResult<int>> save(
     int branch,
