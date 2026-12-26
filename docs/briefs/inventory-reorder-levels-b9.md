@@ -49,3 +49,9 @@ UI does, and backend hardening is a separate owner decision.
 Verification: unit/repository/UI tests, RTL/LTR breakpoints, CI, migration
 rollback and isolated SQL tests. Target branch feat/b9-reorder-levels; shared
 registrations additive in a separate commit. No modifications to B7 or B6.
+
+### CI correction
+
+- Preserve the CAT-09 warehouse/variant identity as a narrowly reviewed raw SKU list: unlike a catalog rollup, every row edits its own independent thresholds. The existing guard still rejects every other unreviewed variant-keyed CRUD list.
+- Labelled toolbar operations wrap outside the compact search input group. Keep inline editors and pinned identity; no feature removal. Device permission is resolved by Core platform capability.
+- Purchase proposals retain the established strictly positive unit-cost rule: the regression test asserts blank and zero are rejected, then verifies an explicitly entered positive cost succeeds.

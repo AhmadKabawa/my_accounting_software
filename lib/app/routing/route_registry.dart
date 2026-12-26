@@ -1,5 +1,5 @@
 import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
-import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/reorder_routes.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/routing/reorder_routes.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/routing/print_templates_routes.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/features/access/presentation/routing/access_routes.dart';

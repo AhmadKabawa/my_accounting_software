@@ -1,5 +1,5 @@
 import "package:accounting_software/app/core/access/permission.dart";
-import 'package:flutter/foundation.dart';
+import 'package:accounting_software/app/core/platform/platform_capabilities.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/contracts/purchasing/purchase_proposal.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -33,9 +33,8 @@ import 'reorder_filters.dart';
 import 'reorder_keys.dart';
 
 typedef ReorderSlot=CrudSlotContext<ReorderLevel,ReorderQuery,ReorderCubit>;
-bool reorderEditingDevice(BuildContext context)=>!context.ui.screen.isMobile&&
-  (kIsWeb||defaultTargetPlatform==TargetPlatform.windows||
-    defaultTargetPlatform==TargetPlatform.linux||defaultTargetPlatform==TargetPlatform.macOS);
+bool reorderEditingDevice(BuildContext context) =>
+    !context.ui.screen.isMobile && PlatformCapabilities.supportsDesktopEditing;
 
 CrudListConfig<ReorderLevel,ReorderQuery,ReorderCubit,PagedMutationKind> reorderListConfig(
   ReorderCubit cubit,PurchaseProposalLauncher launcher,{required bool editDevice})=>CrudListConfig(

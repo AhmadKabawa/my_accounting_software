@@ -23,8 +23,12 @@ void main(){
     expect(plan.value(PurchaseEntryField.cost,group),isEmpty);
     expect(plan.build(),isNull);
     plan.setValue(PurchaseEntryField.cost,group,'0');
+    // Existing purchase contract requires a positive cost for nonzero quantity.
+    expect(plan.build(),isNull);
+    plan.setValue(PurchaseEntryField.cost,group,'2.50');
     final priced=form.applyProduct(productId:1,productName:'Product',variantLabels:{2:'Blue'},entries:plan.build()!);
     expect(priced.lines.single.needsCost,isFalse);
+    expect(priced.lines.single.unitCost,Decimal.parse('2.50'));
     expect(priced.toDraft(),isNotNull);
   });
 }
