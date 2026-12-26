@@ -23,7 +23,7 @@ enum PosKeys implements AppKey {
   otherBranches('الفروع الأخرى','Other branches'),
   customer('الزبون · F4','Customer · F4'),
   quickCustomer('إضافة زبون سريعاً','Quick add customer'),
-  name('الاسم','Name'),
+  customerName('الاسم','Name'),
   phone('الهاتف','Phone'),
   priceList('قائمة الأسعار','Price list'),
   retail('تجزئة','Retail'),

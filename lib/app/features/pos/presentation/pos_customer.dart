@@ -85,7 +85,7 @@ Future<PosJson?> _quick(BuildContext context,PosController c)async{
     final accepted=await showDialog<bool>(context:context,builder:(context)=>AlertDialog(
       title:const AppText(PosKeys.quickCustomer),
       content:Column(mainAxisSize:MainAxisSize.min,children:[
-        AppTextField(controller:name,labelKey:PosKeys.name,isRequired:true),
+        AppTextField(controller:name,labelKey:PosKeys.customerName,isRequired:true),
         AppTextField(controller:phone,labelKey:PosKeys.phone,keyboardType:TextInputType.phone,isRequired:true),
       ]),
       actions:[
