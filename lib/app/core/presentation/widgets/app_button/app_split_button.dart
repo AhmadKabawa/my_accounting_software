@@ -144,25 +144,7 @@ class AppSplitButton extends StatelessWidget {
                       PopupMenuItem<int>(
                         value: i,
                         enabled: entries[i].enabled,
-                        child: Row(
-                          children: [
-                            if (entries[i].icon != null) ...[
-                              AppIcon(entries[i].icon!, size: AppIconSize.md),
-                              context.ui.spacing.gap(
-                                AppSpacing.sm,
-                                axis: Axis.horizontal,
-                              ),
-                            ],
-                            Flexible(
-                              child: AppText(
-                                entries[i].label,
-                                type: AppTextType.bodyMedium,
-                                maxLines: 1,
-                                useEllipsis: true,
-                              ),
-                            ),
-                          ],
-                        ),
+                        child: AppMenuEntryContent(entry: entries[i]),
                       ),
                   ],
                   child: ConstrainedBox(

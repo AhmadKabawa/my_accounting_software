@@ -24,6 +24,8 @@ void main() {
             entries: [
               AppMenuEntry(
                 label: const TestKey('Add price'),
+                description: const TestKey('Set a selling price'),
+                icon: AppIcons.payment,
                 onSelected: () => secondaryTapped++,
               ),
             ],
@@ -39,6 +41,13 @@ void main() {
 
     await tester.tap(find.byTooltip('More add actions'));
     await tester.pumpAndSettle();
+    expect(find.text('Set a selling price'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is AppIcon && widget.icon == AppIcons.payment,
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Add price'));
     await tester.pumpAndSettle();
     expect(secondaryTapped, 1);
