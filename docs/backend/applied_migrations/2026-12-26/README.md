@@ -8,7 +8,7 @@ Project: Supabase `mgtkjmkaydqrugvhplci`.
 
 ## Migration file integrity
 
-`migrations/71_fx_rate_field.sql` was compared byte-for-byte with the `statements` value recorded for version `20261226000932` in `supabase_migrations.schema_migrations`. The contents match exactly (29,889 UTF-8 characters); no SQL was changed while archiving it. The recorded migration was not reapplied during this task.
+`migrations/71_fx_rate_field.sql` was compared byte-for-byte with the `statements` value recorded for version `20261226000932` in `supabase_migrations.schema_migrations`. The contents match byte-for-byte; no SQL was changed while archiving it. The recorded migration was not reapplied during this task.
 
 ## SQL acceptance test
 
