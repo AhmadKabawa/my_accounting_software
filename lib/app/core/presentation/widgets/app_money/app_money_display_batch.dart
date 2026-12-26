@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:flutter/foundation.dart';
@@ -140,6 +141,7 @@ class AppBatchedMoneyText extends StatelessWidget {
     this.keepNative = false,
     this.nativeApproximate = false,
     this.rateSource,
+    this.textType = AppTextType.bodyMedium,
   }) : _resolved = null,
        _resolvedMode = null;
 
@@ -154,6 +156,7 @@ class AppBatchedMoneyText extends StatelessWidget {
     this.keepNative = true,
     this.nativeApproximate = false,
     this.rateSource,
+    this.textType = AppTextType.bodyMedium,
   }) : _resolved = equivalents,
        _resolvedMode = displayMode;
 
@@ -162,6 +165,7 @@ class AppBatchedMoneyText extends StatelessWidget {
   final bool keepNative;
   final bool nativeApproximate;
   final String? rateSource;
+  final AppTextType textType;
   final Map<int, AppMoneySecondary>? _resolved;
   final AppMoneyDisplayMode? _resolvedMode;
 
@@ -172,12 +176,13 @@ class AppBatchedMoneyText extends StatelessWidget {
     final values = _resolved ?? batch?.values[money];
     final mode = _resolvedMode ?? preferences?.mode;
     if (_resolved != null && _resolvedMode != null) {
-      final secondary = values?.values.firstOrNull;
+      final secondary = values?.length == 1 ? values!.values.single : null;
       return AppMoneyText(
         money: money,
         currency: currency,
         approximate: nativeApproximate,
         rateSource: rateSource,
+        textType: textType,
         displayMode: _resolvedMode,
         secondary: secondary?.money.currencyId == money.currencyId
             ? null
@@ -190,6 +195,7 @@ class AppBatchedMoneyText extends StatelessWidget {
         currency: currency,
         approximate: nativeApproximate,
         rateSource: rateSource,
+        textType: textType,
       );
     }
     final native = AppMoneySecondary(
@@ -213,6 +219,7 @@ class AppBatchedMoneyText extends StatelessWidget {
           nativeApproximate || primary.money.currencyId != money.currencyId,
       displayMode: mode ?? preferences.mode,
       rateSource: primary.rateSource,
+      textType: textType,
       secondary: secondary?.money.currencyId == primary.money.currencyId
           ? null
           : secondary,

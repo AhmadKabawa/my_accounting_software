@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:accounting_software/app/features/finance/expenses/data/expense_receipts.dart';
 import 'package:accounting_software/app/features/finance/expenses/data/expenses_repository.dart';
 import 'package:accounting_software/app/features/finance/expenses/domain/expense.dart';
@@ -152,92 +151,131 @@ class _ExpenseDetailState extends State<_ExpenseDetail> {
           (row) => DetailPageTemplate(
             titleKey: ExpenseKeys.detail,
             breadcrumb: breadcrumb,
-            summary: FormSection(
-              children: [
-                AppText.raw(
-                  AppMoneyText.format(
-                    row.money,
-                    currency: row.currency.display,
+            detailHeader: AppDetailHeader(
+              titleKey: ExpenseKeys.detail,
+              identity: row.reference == null
+                  ? null
+                  : expenseText(row.reference),
+              status: expenseStatus(row),
+              amount: AppMoneyDisplayBatch(
+                kind: AppMoneyBatchKind.book,
+                amounts: row.draft ? [row.money] : const [],
+                child: row.draft
+                    ? AppBatchedMoneyText(
+                        money: row.money,
+                        currency: row.currency.display,
+                        textType: AppTextType.amountKpi,
+                      )
+                    : AppBatchedMoneyText.resolved(
+                        money: row.money,
+                        currency: row.currency.display,
+                        textType: AppTextType.amountKpi,
+                      ),
+              ),
+              actions: [
+                if (row.draft && canWrite)
+                  AppButton(
+                    ExpenseKeys.post,
+                    onPressed: _busy ? null : () => _edit(row),
                   ),
-                  type: AppTextType.titleLarge,
-                ),
-                expenseStatus(row),
+                if (row.posted &&
+                    !row.reversal &&
+                    ExpenseAccess.canReverse(widget.access, widget.branch))
+                  AppButton(
+                    ExpenseKeys.reverse,
+                    variant: AppButtonVariant.danger,
+                    onPressed: () async {
+                      final reversed = await showExpenseReverse(
+                        context,
+                        widget.repository,
+                        widget.access,
+                        row,
+                      );
+                      if (mounted && reversed) _reload();
+                    },
+                  ),
+                if (row.canAttach && canWrite)
+                  AppButton(
+                    row.receipt == null
+                        ? ExpenseKeys.attach
+                        : ExpenseKeys.replace,
+                    variant: AppButtonVariant.outlined,
+                    onPressed: () async {
+                      final changed = await showExpenseReceiptEditor(
+                        context,
+                        widget.repository,
+                        widget.receipts,
+                        widget.access,
+                        row,
+                      );
+                      if (mounted && changed) _reload();
+                    },
+                  ),
               ],
             ),
-            actions: [
-              if (row.draft && canWrite)
-                AppButton(
-                  ExpenseKeys.post,
-                  onPressed: _busy ? null : () => _edit(row),
-                ),
-              if (row.posted &&
-                  !row.reversal &&
-                  ExpenseAccess.canReverse(widget.access, widget.branch))
-                AppButton(
-                  ExpenseKeys.reverse,
-                  variant: AppButtonVariant.danger,
-                  onPressed: () async {
-                    final reversed = await showExpenseReverse(
-                      context,
-                      widget.repository,
-                      widget.access,
-                      row,
-                    );
-                    if (mounted && reversed) _reload();
-                  },
-                ),
-              if (row.canAttach && canWrite)
-                AppButton(
-                  row.receipt == null
-                      ? ExpenseKeys.attach
-                      : ExpenseKeys.replace,
-                  variant: AppButtonVariant.outlined,
-                  onPressed: () async {
-                    final changed = await showExpenseReceiptEditor(
-                      context,
-                      widget.repository,
-                      widget.receipts,
-                      widget.access,
-                      row,
-                    );
-                    if (mounted && changed) _reload();
-                  },
-                ),
-            ],
             sections: [
               AppPageSection(
                 children: [
                   if (_actionError != null) AppText(_actionError!),
                   if (!canWrite) const AppText(ExpenseKeys.readOnly),
-                  _field(
-                    ExpenseKeys.branch,
-                    expenseText(
-                      widget.access.state.snapshot?.viewableBranches
-                          .where((b) => b.id == row.branchId)
-                          .firstOrNull
-                          ?.name,
-                    ),
+                  AppDetailFields(
+                    fields: [
+                      AppDetailField(
+                        ExpenseKeys.branch,
+                        expenseText(
+                          widget.access.state.snapshot?.viewableBranches
+                              .where((b) => b.id == row.branchId)
+                              .firstOrNull
+                              ?.name,
+                        ),
+                      ),
+                      AppDetailField(
+                        ExpenseKeys.date,
+                        AppDateText(value: row.date, dateOnly: true),
+                      ),
+                      AppDetailField(
+                        ExpenseKeys.category,
+                        expenseText(row.category),
+                      ),
+                      AppDetailField(
+                        ExpenseKeys.account,
+                        expenseText(row.account),
+                      ),
+                      AppDetailField(ExpenseKeys.payee, expenseText(row.payee)),
+                      AppDetailField(
+                        ExpenseKeys.reference,
+                        expenseText(row.reference),
+                      ),
+                      if (row.quote != null)
+                        AppDetailField(
+                          ExpenseKeys.rate,
+                          expenseText(row.quote),
+                        ),
+                      AppDetailField(ExpenseKeys.notes, expenseText(row.notes)),
+                    ],
                   ),
-                  _field(
-                    ExpenseKeys.date,
-                    AppDateText(value: row.date, dateOnly: true),
-                  ),
-                  _field(ExpenseKeys.category, expenseText(row.category)),
-                  _field(ExpenseKeys.account, expenseText(row.account)),
-                  _field(ExpenseKeys.payee, expenseText(row.payee)),
-                  _field(ExpenseKeys.reference, expenseText(row.reference)),
-                  if (row.quote != null)
-                    _field(ExpenseKeys.rate, expenseText(row.quote)),
-                  _field(ExpenseKeys.notes, expenseText(row.notes)),
-                  if (row.reviewed) ...[
-                    _field(
-                      ExpenseReviewKeys.reviewedAt,
-                      AppDateText(value: row.reviewedAt),
-                    ),
-                    _field(ExpenseReviewKeys.note, expenseText(row.reviewNote)),
-                  ],
                 ],
               ),
+            ],
+            sideSections: [
+              if (row.reviewed)
+                AppPageSection(
+                  titleKey: ExpenseReviewKeys.title,
+                  children: [
+                    AppDetailFields(
+                      fields: [
+                        AppDetailField(
+                          ExpenseReviewKeys.reviewedAt,
+                          AppDateText(value: row.reviewedAt),
+                        ),
+                        AppDetailField(
+                          ExpenseReviewKeys.note,
+                          expenseText(row.reviewNote),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               AppPageSection(
                 titleKey: ExpenseKeys.receipt,
                 children: [
@@ -258,11 +296,3 @@ class _ExpenseDetailState extends State<_ExpenseDetail> {
     );
   }
 }
-
-Widget _field(AppKey key, Widget value) => Row(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    Expanded(child: AppText(key, type: AppTextType.labelMedium)),
-    Expanded(child: value),
-  ],
-);

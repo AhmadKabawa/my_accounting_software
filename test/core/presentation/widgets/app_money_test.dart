@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
@@ -300,4 +302,27 @@ void main() {
       expect(display.last.money, money);
     },
   );
+  testWidgets('a resolved detail amount uses the supplied typography role', (
+    tester,
+  ) async {
+    final money = Money.parse('10', 1);
+    const currency = CurrencyDisplay(
+      currencyId: 1,
+      decimalPlaces: 2,
+      label: 'USD',
+    );
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: AppBatchedMoneyText.resolved(
+            money: money,
+            currency: currency,
+            textType: AppTextType.amountKpi,
+          ),
+        ),
+      ),
+    );
+    final amount = tester.widget<AppText>(find.byType(AppText));
+    expect(amount.type, AppTextType.amountKpi);
+  });
 }

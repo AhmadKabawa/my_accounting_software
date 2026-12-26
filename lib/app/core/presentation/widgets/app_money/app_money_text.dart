@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -28,6 +29,7 @@ class AppMoneyText extends StatelessWidget {
     this.rateSource,
     this.secondary,
     this.displayMode = AppMoneyDisplayMode.primaryOnly,
+    this.textType = AppTextType.bodyMedium,
   });
 
   final Money money;
@@ -36,6 +38,7 @@ class AppMoneyText extends StatelessWidget {
   final String? rateSource;
   final AppMoneySecondary? secondary;
   final AppMoneyDisplayMode displayMode;
+  final AppTextType textType;
 
   static String format(
     Money money, {
@@ -65,6 +68,7 @@ class AppMoneyText extends StatelessWidget {
             : '$secondaryText · $source',
         child: AppText.raw(
           text,
+          type: textType,
           style: const TextStyle(
             decoration: TextDecoration.underline,
             decorationStyle: TextDecorationStyle.dotted,
@@ -82,6 +86,7 @@ class AppMoneyText extends StatelessWidget {
             currency: currency,
             approximate: approximate,
             rateSource: rateSource,
+            textType: textType,
           ),
           AppMoneyText(
             money: second.money,
@@ -92,7 +97,7 @@ class AppMoneyText extends StatelessWidget {
         ],
       );
     }
-    final value = AppText.raw(text);
+    final value = AppText.raw(text, type: textType);
     final source = rateSource;
     return source == null || source.isEmpty
         ? value

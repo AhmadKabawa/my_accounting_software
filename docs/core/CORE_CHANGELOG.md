@@ -56,6 +56,7 @@ The documentation policy update itself changed no Core code. The following entri
 
 | Date (YYYY-MM-DD) | Component/path | Type | Reason | Affected screens/consumers | Doc update required? |
 |---|---|---|---|---|---|
+| 2026-12-25 | AppBatchedMoneyText.textType | additive | Style header amounts through the shared formatter and retain the saved-value path | Expense detail title card | Yes — [detail recipe](../ui/recipes/detail.md) |
 | 2026-12-25 | EntityPickerSource.initialLocalSortId | additive | Reuse the existing sort and filter contract with an optional bounded-source initial sort and verified secondary text | AppEntityPicker and CoreEntityPickerField | Yes — [picker contract](../ui/entity_picker.md) |
 | 2026-12-25 | AppBatchedMoneyText.resolved / AppMoneyInput | additive | Render immutable or owner-resolved equivalents without using the current quote or changing the input currency | Posted documents and read-only input equivalents | Yes — [document recipe](../ui/recipes/composite_document.md) |
 | 2026-12-25 | DetailPageTemplate / AppDetailHeader / AppDetailFields | additive | Compose a summary card, responsive field grid and optional attachment and event aside | Entity and document detail pages | Yes — [detail recipe](../ui/recipes/detail.md) |
