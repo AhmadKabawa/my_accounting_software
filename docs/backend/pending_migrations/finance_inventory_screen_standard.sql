@@ -17,13 +17,14 @@ create function public.expense_list_summary(
   p_until timestamptz default null,
   p_category bigint default null,
   p_account bigint default null,
-  p_status text default null
+  p_status text default null,
+  p_reference text default null
 ) returns jsonb
 language plpgsql stable security invoker set search_path = ''
 as $$
 begin
   perform erp.require_perm(array['finance.view', 'finance.expenses', 'accounting.view', 'reports.view']);
-  if erp.can_access_branch(p_branch, false) is not true then
+  if p_branch is null or erp.can_access_branch(p_branch, false) is not true then
     perform erp.raise_err('ERP16', 'PERMISSION_DENIED', 'Branch is not accessible');
   end if;
   if p_from >= p_until then
@@ -40,6 +41,8 @@ begin
         and (p_category is null or e.expense_category_id = p_category)
         and (p_account is null or e.financial_account_id = p_account)
         and (p_status is null or e.status = p_status)
+        and (nullif(btrim(p_reference), '') is null
+          or strpos(lower(e.reference_number), lower(btrim(p_reference))) > 0)
     ), statuses as (
       select status, count(*) as count from scoped group by status
     ), totals as (
@@ -72,7 +75,7 @@ language plpgsql stable security invoker set search_path = ''
 as $$
 begin
   perform erp.require_perm(array['finance.payments']);
-  if erp.can_access_branch(p_branch, false) is not true then
+  if p_branch is null or erp.can_access_branch(p_branch, false) is not true then
     perform erp.raise_err('ERP16', 'PERMISSION_DENIED', 'Branch is not accessible');
   end if;
   if p_from >= p_until then
@@ -116,9 +119,9 @@ begin
 end;
 $$;
 
-revoke all on function public.expense_list_summary(bigint,timestamptz,timestamptz,bigint,bigint,text) from public, anon;
+revoke all on function public.expense_list_summary(bigint,timestamptz,timestamptz,bigint,bigint,text,text) from public, anon;
 revoke all on function public.payment_voucher_list_summary(bigint,timestamptz,timestamptz,text,text,bigint,bigint,text) from public, anon;
-grant execute on function public.expense_list_summary(bigint,timestamptz,timestamptz,bigint,bigint,text) to authenticated;
+grant execute on function public.expense_list_summary(bigint,timestamptz,timestamptz,bigint,bigint,text,text) to authenticated;
 grant execute on function public.payment_voucher_list_summary(bigint,timestamptz,timestamptz,text,text,bigint,bigint,text) to authenticated;
 
 notify pgrst, 'reload schema';

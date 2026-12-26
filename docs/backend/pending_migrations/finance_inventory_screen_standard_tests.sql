@@ -3,7 +3,7 @@ begin;
 
 do $$
 declare
-  expense_fn regprocedure := 'public.expense_list_summary(bigint,timestamptz,timestamptz,bigint,bigint,text)'::regprocedure;
+  expense_fn regprocedure := 'public.expense_list_summary(bigint,timestamptz,timestamptz,bigint,bigint,text,text)'::regprocedure;
   voucher_fn regprocedure := 'public.payment_voucher_list_summary(bigint,timestamptz,timestamptz,text,text,bigint,bigint,text)'::regprocedure;
   category_id bigint;
 begin

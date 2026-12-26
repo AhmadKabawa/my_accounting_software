@@ -1,6 +1,6 @@
 begin;
 drop function public.payment_voucher_list_summary(bigint,timestamptz,timestamptz,text,text,bigint,bigint,text);
-drop function public.expense_list_summary(bigint,timestamptz,timestamptz,bigint,bigint,text);
+drop function public.expense_list_summary(bigint,timestamptz,timestamptz,bigint,bigint,text,text);
 -- Preserve category choices if the new metadata has been used.
 do $$
 begin
