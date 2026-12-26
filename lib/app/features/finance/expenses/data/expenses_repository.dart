@@ -55,27 +55,31 @@ class ExpensesRepository {
   }
 
   static Map<String, dynamic> listParameters(int branch, ExpenseQuery query) {
-    final day = query.date;
+    final start = query.date;
+    final end = query.dateThrough ?? start;
     final term = PostgrestValue.escapeLike(query.search.trim());
     final direction = query.ascending ? 'asc' : 'desc';
     final order = switch (query.sort) {
       ExpenseSort.date => 'expense_date.$direction',
       ExpenseSort.reference => 'reference_number.$direction.nullslast',
+      ExpenseSort.amount => 'currency_id.asc,amount.$direction',
+      ExpenseSort.status => 'status.$direction',
     };
     return {
       'select': fields,
       'branch_id': 'eq.$branch',
       'order': '$order,id.desc',
-      if (term.isNotEmpty) 'reference_number': 'ilike.*$term*',
+      if (term.isNotEmpty)
+        'or': '(reference_number.ilike."*$term*",notes.ilike."*$term*")',
       if (query.categoryId != null)
         'expense_category_id': 'eq.${query.categoryId}',
       if (query.accountId != null)
         'financial_account_id': 'eq.${query.accountId}',
       if (query.status != null) 'status': 'eq.${query.status}',
-      if (day != null)
+      if (start != null && end != null)
         'and':
-            '(expense_date.gte.${DateTime(day.year, day.month, day.day).toUtc().toIso8601String()},'
-            'expense_date.lt.${DateTime(day.year, day.month, day.day + 1).toUtc().toIso8601String()})',
+            '(expense_date.gte.${DateTime(start.year, start.month, start.day).toUtc().toIso8601String()},'
+            'expense_date.lt.${DateTime(end.year, end.month, end.day + 1).toUtc().toIso8601String()})',
     };
   }
 

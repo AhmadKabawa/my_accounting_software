@@ -15,6 +15,7 @@ extension _ExpenseEditorFields on _ExpenseEditorState {
           AppTextField(
             controller: _amount,
             labelKey: ExpenseKeys.amount,
+            autofocus: widget.original == null && !locking,
             fieldWidth: AppFieldWidth.medium,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             enabled: !locking && !state.posted,
@@ -126,6 +127,7 @@ extension _ExpenseEditorFields on _ExpenseEditorState {
           AppTextField(
             controller: _reference,
             labelKey: ExpenseKeys.reference,
+            helperKey: ExpenseKeys.referenceHelp,
             fieldWidth: AppFieldWidth.medium,
             enabled: !locking && !state.posted,
             onChanged: (_) => _changed(),

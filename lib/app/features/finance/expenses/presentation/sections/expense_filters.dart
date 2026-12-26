@@ -3,12 +3,15 @@ part of '../expenses_list_config.dart';
 List<Widget> _filters(_Slot slot, ExpenseLookups lookups) {
   final q = slot.state.query;
   return [
-    AppDatePickerField(
+    AppDateRangeField(
       label: ExpenseKeys.date,
-      value: q.date,
-      clearable: true,
-      onChanged: (value) => slot.cubit.setQuery(
-        q.copyWith(page: 1, date: value, clearDate: value == null),
+      value: q.date == null
+          ? null
+          : DateTimeRange(start: q.date!, end: q.dateThrough ?? q.date!),
+      onChanged: (range) => slot.cubit.setQuery(
+        range == null
+            ? q.copyWith(page: 1, clearDate: true)
+            : q.copyWith(page: 1, date: range.start, dateThrough: range.end),
       ),
     ),
     _optionFilter(
@@ -100,9 +103,7 @@ List<FilterBarFilter> _chips(_Slot slot, ExpenseLookups lookups) {
       FilterBarFilter(
         id: 'date',
         label: ExpenseKeys.date,
-        value: MaterialLocalizations.of(
-          slot.context,
-        ).formatCompactDate(q.date!),
+        value: _expenseDateLabel(slot.context, q.date!, q.dateThrough),
         onRemove: () =>
             slot.cubit.setQuery(q.copyWith(page: 1, clearDate: true)),
       ),
@@ -118,6 +119,7 @@ Widget _expenseCounts(_Slot slot) {
       query.categoryId,
       query.accountId,
       query.date,
+      query.dateThrough,
     ),
     totalLabel: ExpenseKeys.title,
     draftLabel: ExpenseKeys.draft,
@@ -139,4 +141,15 @@ Widget _expenseCounts(_Slot slot) {
       ),
     ),
   );
+}
+
+String _expenseDateLabel(BuildContext context, DateTime start, DateTime? end) {
+  final dates = MaterialLocalizations.of(context);
+  final from = dates.formatCompactDate(start);
+  return end == null || start == end
+      ? from
+      : DatePickerKeys.rangeValue.tr(
+          context: context,
+          namedArgs: {'start': from, 'end': dates.formatCompactDate(end)},
+        );
 }

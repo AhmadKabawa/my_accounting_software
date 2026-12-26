@@ -117,7 +117,7 @@ class ExpenseDraft {
   };
 }
 
-enum ExpenseSort { date, reference }
+enum ExpenseSort { date, reference, amount, status }
 
 class ExpenseQuery extends Equatable implements PagedQuery<ExpenseQuery> {
   const ExpenseQuery({
@@ -128,6 +128,7 @@ class ExpenseQuery extends Equatable implements PagedQuery<ExpenseQuery> {
     this.accountId,
     this.status,
     this.date,
+    this.dateThrough,
     this.ascending = false,
     this.sort = ExpenseSort.date,
   });
@@ -137,7 +138,7 @@ class ExpenseQuery extends Equatable implements PagedQuery<ExpenseQuery> {
   final int page, pageSize;
   final int? categoryId, accountId;
   final String? status;
-  final DateTime? date;
+  final DateTime? date, dateThrough;
   final bool ascending;
   final ExpenseSort sort;
 
@@ -149,6 +150,7 @@ class ExpenseQuery extends Equatable implements PagedQuery<ExpenseQuery> {
     int? accountId,
     String? status,
     DateTime? date,
+    DateTime? dateThrough,
     bool? ascending,
     ExpenseSort? sort,
     bool clearCategory = false,
@@ -163,6 +165,7 @@ class ExpenseQuery extends Equatable implements PagedQuery<ExpenseQuery> {
     accountId: clearAccount ? null : accountId ?? this.accountId,
     status: clearStatus ? null : status ?? this.status,
     date: clearDate ? null : date ?? this.date,
+    dateThrough: clearDate ? null : dateThrough ?? this.dateThrough,
     ascending: ascending ?? this.ascending,
     sort: sort ?? this.sort,
   );
@@ -172,7 +175,8 @@ class ExpenseQuery extends Equatable implements PagedQuery<ExpenseQuery> {
       categoryId != null ||
       accountId != null ||
       status != null ||
-      date != null;
+      date != null ||
+      dateThrough != null;
   @override
   ExpenseQuery withSearch(String value) => copyWith(search: value, page: 1);
   @override
@@ -189,6 +193,7 @@ class ExpenseQuery extends Equatable implements PagedQuery<ExpenseQuery> {
     accountId,
     status,
     date,
+    dateThrough,
     ascending,
     sort,
   ];

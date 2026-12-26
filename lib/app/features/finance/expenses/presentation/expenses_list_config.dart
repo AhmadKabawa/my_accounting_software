@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/date_picker_keys.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_count_summary.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,7 +8,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_range_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -38,7 +39,7 @@ expensesListConfig(
   screenId: 'finance.expenses',
   titleKey: ExpenseKeys.title,
   manageAccess: ExpenseAccess.manage,
-  searchHintKey: ExpenseKeys.reference,
+  searchHintKey: ExpenseKeys.searchDocuments,
   addLabelKey: ExpenseKeys.add,
   createCubit: createCubit,
   rowId: (row) => row.id,
@@ -67,6 +68,8 @@ expensesListConfig(
     options: const [
       FilterBarSortOption(key: 'date', label: ExpenseKeys.date),
       FilterBarSortOption(key: 'reference', label: ExpenseKeys.reference),
+      FilterBarSortOption(key: 'amount', label: ExpenseKeys.amountByCurrency),
+      FilterBarSortOption(key: 'status', label: ExpenseKeys.status),
     ],
     maxSorts: 1,
     current: (query) => [FilterBarSort(query.sort.name, query.ascending)],
@@ -128,6 +131,7 @@ expensesListConfig(
         ),
         DataTableColumn(
           labelKey: ExpenseKeys.amount,
+          sortKey: 'amount',
           numeric: true,
           cellBuilder: (_, row) => expenseAmount(row),
         ),
@@ -137,6 +141,7 @@ expensesListConfig(
         ),
         DataTableColumn(
           labelKey: ExpenseKeys.status,
+          sortKey: 'status',
           cellBuilder: (_, row) => expenseStatus(row),
         ),
         DataTableColumn(
@@ -199,8 +204,12 @@ Future<void> _edit(
   if (changed && !cubit.isClosed) await cubit.refresh();
 }
 
-ExpenseSort _expenseSort(String? key) =>
-    key == 'reference' ? ExpenseSort.reference : ExpenseSort.date;
+ExpenseSort _expenseSort(String? key) => switch (key) {
+  'reference' => ExpenseSort.reference,
+  'amount' => ExpenseSort.amount,
+  'status' => ExpenseSort.status,
+  _ => ExpenseSort.date,
+};
 
 Widget expenseText(String? value) => (value == null || value.isEmpty)
     ? const AppText(CommonKeys.noValue)

@@ -59,7 +59,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/finance/categories_reasons/presentation/finance_master.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/finance/currencies/presentation/pages/currencies/currencies_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/finance/exchange_rates/presentation/pages/exchange_rates/exchange_rates_screen.dart` | Gap | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
-| `lib/app/features/finance/expenses/presentation/expenses_page.dart` | Server counts | Server reference search | Date and reference | Batch; historical native fallback | Core inputs; review | Review |
+| `lib/app/features/finance/expenses/presentation/expenses_page.dart` | Server counts | Server document and note search | Date, reference, amount within currency, status | Batch; historical native fallback | Core inputs; review | Review |
 | `lib/app/features/finance/expenses/presentation/expense_review_page.dart` | Gap | Gap | Gap | Batch; historical native fallback | Core inputs; review | N/A |
 | `lib/app/features/finance/expenses/presentation/expense_detail_page.dart` | N/A | N/A | N/A | Batch; saved quote and native amount | Detail header, field grid and aside | Review |
 | `lib/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart` | N/A | N/A | N/A | Gap | Core inputs; review | Review |

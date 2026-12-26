@@ -18,7 +18,10 @@ void main() {
       ),
     );
     expect(parameters['branch_id'], 'eq.4');
-    expect(parameters['reference_number'], 'ilike.*receipt*');
+    expect(
+      parameters['or'],
+      '(reference_number.ilike."*receipt*",notes.ilike."*receipt*")',
+    );
     expect(parameters['order'], 'reference_number.asc.nullslast,id.desc');
   });
 
@@ -31,6 +34,23 @@ void main() {
       expect(body, isNot(contains('fx_quote')));
       expect(body, isNot(contains('status')));
       expect(body['branch_id'], 4);
+    },
+  );
+
+  test(
+    'inclusive dates and currency-separated amount sort are server parameters',
+    () {
+      final parameters = ExpensesRepository.listParameters(
+        4,
+        ExpenseQuery(
+          sort: ExpenseSort.amount,
+          date: DateTime(2026, 12, 1),
+          dateThrough: DateTime(2026, 12, 9),
+        ),
+      );
+      final exclusiveEnd = DateTime(2026, 12, 10).toUtc().toIso8601String();
+      expect(parameters['and'], contains('expense_date.lt.$exclusiveEnd'));
+      expect(parameters['order'], 'currency_id.asc,amount.desc,id.desc');
     },
   );
 
