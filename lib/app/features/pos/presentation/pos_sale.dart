@@ -1,0 +1,200 @@
+import 'dart:async';
+import 'package:decimal/decimal.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/platform/scan/scan.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/pos_layout/pos_layout.dart';
+import '../domain/pos_keys.dart';
+import '../domain/pos_models.dart';
+import 'pos_cart.dart';
+import 'pos_catalog.dart';
+import 'pos_controller.dart';
+import 'pos_customer.dart';
+import 'pos_held.dart';
+import 'pos_payment.dart';
+import 'pos_widgets.dart';
+
+class PosSale extends StatefulWidget {
+  const PosSale({super.key,required this.controller,required this.scanService,required this.onExit,
+    required this.onClose});
+  final PosController controller;
+  final ScanService scanService;
+  final VoidCallback onExit,onClose;
+  @override
+  State<PosSale> createState()=>_PosSaleState();
+}
+class _PosSaleState extends State<PosSale> {
+  PosController get c=>widget.controller;
+  final scanFocus=FocusNode(),searchFocus=FocusNode();
+  int selected=0;
+  bool modal=false;
+  int heldCount=0;
+  Timer? timer;
+  @override
+  void initState(){
+    super.initState();
+    _focus();_heldCount();
+    timer=Timer.periodic(const Duration(seconds:15),(_){if(mounted)c.checkNetwork();});
+  }
+  @override
+  void dispose(){timer?.cancel();scanFocus.dispose();searchFocus.dispose();super.dispose();}
+  void _focus()=>WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted&&!modal&&c.editable)scanFocus.requestFocus();});
+  Future<void> _heldCount()async{
+    try{final rows=await c.repo.rows('pos_held_drafts',{'p_session':c.session});
+      if(mounted)setState(()=>heldCount=rows.length);}catch(e){c.report(e);}
+  }
+  Future<void> _dialog(Future<void> Function() task)async{
+    if(modal||c.busy)return;
+    modal=true;
+    try{await task();}catch(e){c.report(e);}
+    finally{modal=false;_focus();}
+  }
+  Future<void> _scan(ScanEvent event)async{
+    await c.scan(event.value);
+    if(!mounted)return;
+    if(c.sound)await SystemSound.play(c.notice==null?SystemSoundType.click:SystemSoundType.alert);
+    if(c.basket!.lines.isNotEmpty)setState(()=>selected=c.basket!.lines.length-1);
+    _focus();
+  }
+  Future<void> _search()async{
+    if(!context.ui.screen.isMobile){searchFocus.requestFocus();return;}
+    await _dialog(()async{
+      await showModalBottomSheet<void>(context:context,isScrollControlled:true,builder:(context)=>
+        SafeArea(child:FractionallySizedBox(heightFactor:.82,child:Padding(
+          padding:EdgeInsets.all(context.ui.spacing.sm),
+          child:PosCatalog(controller:c,focus:searchFocus,onAdded:()=>Navigator.pop(context))))));
+    });
+  }
+  Future<void> _pay()async{
+    if(!c.canPay)return;
+    await _dialog(()async{
+      await c.scans.drained;
+      await c.perform(c.save);
+      final draft=c.draft;
+      if(draft==null||!mounted)return;
+      final accounts=await c.repo.rows('pos_payment_accounts',{'p_session':c.session});
+      if(!mounted)return;
+      await showDialog<void>(context:context,barrierDismissible:false,
+        builder:(context)=>PosPayment(controller:c,accounts:accounts,draft:draft));
+    });
+  }
+  Future<void> _discount([int? index])async{
+    if(!c.can('sales.discount')||!c.editable)return;
+    await _dialog(()async{
+      final initial=index==null?c.basket!.discount:c.basket!.lines[index].discount.toString();
+      final amount=await posAmountDialog(context,PosKeys.discount,initial);
+      if(amount!=null)await c.discount(posDecimal(amount),index:index);
+    });
+  }
+  Future<void> _qty(int index)async{
+    await _dialog(()async{
+      final value=await posAmountDialog(context,PosKeys.quantity,c.basket!.lines[index].quantity.toString());
+      if(value!=null)await c.quantity(index,posDecimal(value));
+    });
+  }
+  Future<void> _stock(int index)async{
+    await _dialog(()async{
+      final result=await c.repo.rows('branch_stock_lookup',{'p_variant':c.basket!.lines[index].variant.id,
+        'p_current_branch':c.access.state.selectedBranchId});
+      if(!mounted)return;
+      await showDialog<void>(context:context,builder:(context)=>AlertDialog(
+        title:const AppText(PosKeys.otherBranches),
+        content:SingleChildScrollView(child:Column(children:[
+          for(final row in result)AppText.raw('${row['branch_name']} · ${row['warehouse_name']} · ${row['quantity_available']}'),
+        ])),actions:[AppButton(PosKeys.cancel,onPressed:()=>Navigator.pop(context))]));
+    });
+  }
+  Future<void> _hold()async{if(c.editable&&c.basket!.lines.isNotEmpty){await c.scans.drained;await c.hold();await _heldCount();_focus();}}
+  Future<void> _held()async{
+    await _dialog(()async{await showDialog<void>(context:context,builder:(_)=>PosHeld(controller:c));await _heldCount();});
+  }
+  void _adjust(bool increment){
+    final lines=c.basket!.lines;
+    if(c.editable&&selected<lines.length){
+      final value=lines[selected].quantity+(increment?Decimal.one:-Decimal.one);
+      if(value>Decimal.zero)c.quantity(selected,value);
+    }
+    _focus();
+  }
+  Future<void> _remove(int index)async{await c.remove(index);if(mounted)setState(()=>selected=0);_focus();}
+  @override
+  Widget build(BuildContext context) {
+    final basket=c.basket!;
+    final elapsed=DateTime.now().difference(DateTime.parse(c.shift!['opened_at'] as String));
+    final terminal=(c.shift!['pos_terminals'] as Map)['name'].toString();
+    return CallbackShortcuts(bindings:{
+      const SingleActivator(LogicalKeyboardKey.f2):_search,
+      const SingleActivator(LogicalKeyboardKey.f4):()=>_dialog(()=>showPosCustomer(context,c)),
+      const SingleActivator(LogicalKeyboardKey.f6):()=>_discount(),
+      const SingleActivator(LogicalKeyboardKey.f8):_pay,
+      const SingleActivator(LogicalKeyboardKey.f9):_hold,
+      const SingleActivator(LogicalKeyboardKey.numpadAdd):()=>_adjust(true),
+      const SingleActivator(LogicalKeyboardKey.numpadSubtract):()=>_adjust(false),
+      const SingleActivator(LogicalKeyboardKey.delete):(){if(selected<basket.lines.length)_remove(selected);},
+      const SingleActivator(LogicalKeyboardKey.escape):widget.onExit,
+    },child:PosLayout(
+      header:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        Wrap(spacing:context.ui.spacing.sm,runSpacing:context.ui.spacing.xs,
+          crossAxisAlignment:WrapCrossAlignment.center,children:[
+            AppText.raw(terminal,type:AppTextType.titleMedium),
+            AppText.raw(c.access.state.snapshot!.username),
+            AppText.raw('${elapsed.inHours}:${(elapsed.inMinutes%60).toString().padLeft(2,'0')}'),
+            AppText(c.online?PosKeys.online:PosKeys.offline),
+            AppButton.raw('${PosKeys.held.tr(context:context)} ($heldCount)',onPressed:c.editable?_held:null,
+              variant:AppButtonVariant.outlined),
+            AppButton(PosKeys.exit,onPressed:c.busy?null:widget.onExit,variant:AppButtonVariant.outlined),
+            if(c.can('reconcile.cash'))AppButton(PosKeys.close,onPressed:c.busy||basket.pending!=null?null:widget.onClose,
+              variant:AppButtonVariant.outlined),
+          ]),
+        if(basket.pending==null)...[
+          AppScanInput(scanService:widget.scanService,onScan:_scan,focusNode:scanFocus,enabled:c.editable,labelKey:PosKeys.scan),
+          Wrap(spacing:context.ui.spacing.sm,children:[
+            AppButton.raw(basket.customerName??PosKeys.customer.tr(context:context),
+              onPressed:c.editable?()=>_dialog(()=>showPosCustomer(context,c)):null,variant:AppButtonVariant.outlined),
+            AppButton(PosKeys.sound,onPressed:(){setState(()=>c.sound=!c.sound);_focus();},
+              variant:c.sound?AppButtonVariant.primary:AppButtonVariant.outlined),
+          ]),
+          PosPicker<int>(label:PosKeys.priceList,selected:basket.listId,enabled:c.editable,
+            options:c.priceLists.map((p)=>AppEntityOption(value:p['price_list_id'] as int,
+              label:'${p['name']} · ${p['price_type']}')).toList(),
+            onChanged:(id)async{
+              if(id==null||id==basket.listId)return;
+              await _dialog(()async{
+                if(basket.lines.isNotEmpty&&!await posConfirm(context,PosKeys.priceChanged))return;
+                await c.changeList(c.priceLists.firstWhere((p)=>p['price_list_id']==id));
+              });
+            }),
+        ],
+        PosNotice(controller:c),
+      ]),
+      cart:PosCart(controller:c,selected:selected,onSelected:(i){setState(()=>selected=i);_focus();},
+        onQuantity:_qty,onDiscount:_discount,onStock:_stock,onRemove:_remove),
+      catalog:basket.pending==null?PosCatalog(key:ValueKey(basket.listId),controller:c,focus:searchFocus,onAdded:_focus):null,
+      mobileCatalogAction:basket.pending==null?AppButton(PosKeys.search,onPressed:c.editable?_search:null,
+        size:AppButtonSize.large):null,
+      summary:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        const AppText(PosKeys.estimated),
+        posMoney(c,basket.estimate,large:true,approx:true),
+        if(basket.pending!=null)PosAction(PosKeys.recover,primary:true,large:true,onPressed:c.busy||!c.online?null:c.recover)
+        else...[
+          Wrap(spacing:context.ui.spacing.xs,runSpacing:context.ui.spacing.xs,children:[
+            if(c.removed!=null)AppButton(PosKeys.undo,onPressed:c.editable?c.undo:null,variant:AppButtonVariant.outlined),
+            if(c.can('sales.discount'))AppButton(PosKeys.discount,onPressed:c.editable?()=>_discount():null,variant:AppButtonVariant.outlined),
+            AppButton(PosKeys.hold,onPressed:c.editable&&basket.lines.isNotEmpty?_hold:null,variant:AppButtonVariant.outlined),
+            AppButton(PosKeys.clear,onPressed:c.editable&&basket.lines.isNotEmpty?()async{
+              await _dialog(()async{if(await posConfirm(context,PosKeys.clearConfirm))await c.clear();});}:null,
+              variant:AppButtonVariant.outlined),
+          ]),
+          PosAction(PosKeys.pay,primary:true,large:true,onPressed:c.canPay?_pay:null),
+        ],
+        if(!context.ui.screen.isMobile)const AppText(PosKeys.shortcuts,type:AppTextType.bodySmall),
+      ]),
+    ));
+  }
+}
