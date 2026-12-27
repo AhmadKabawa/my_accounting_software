@@ -134,7 +134,9 @@ class PosCart extends StatelessWidget {
                       children: [
                         AppDropdownItem(
                           label: PosKeys.quantity,
-                          onPressed: c.editable ? () => onQuantity(index) : null,
+                          onPressed: c.editable
+                              ? () => onQuantity(index)
+                              : null,
                         ),
                         AppDropdownItem(
                           label: PosKeys.selectVariant,

@@ -48,13 +48,15 @@ Future<void> _capture(WidgetTester tester, String name) async {
 }
 
 Widget _app(Widget body, {required bool dark, double scale = 1}) {
-  final app = buildTestApp(
-    locale: _locale,
-    direction: TextDirection.rtl,
-    theme: dark ? AppTheme.dark() : AppTheme.light(),
-    textScale: scale,
-    home: body,
-  ) as MaterialApp;
+  final app =
+      buildTestApp(
+            locale: _locale,
+            direction: TextDirection.rtl,
+            theme: dark ? AppTheme.dark() : AppTheme.light(),
+            textScale: scale,
+            home: body,
+          )
+          as MaterialApp;
   return RepaintBoundary(
     key: _key,
     child: MaterialApp(
