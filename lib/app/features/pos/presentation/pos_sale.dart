@@ -175,8 +175,9 @@ class _PosSaleState extends State<PosSale> {
   @override
   Widget build(BuildContext context) {
     final basket=c.basket!;
-    final elapsed=DateTime.now().difference(DateTime.parse(c.shift!['opened_at'] as String));
-    final terminal=(c.shift!['pos_terminals'] as Map)['name'].toString();
+    final openedAt=c.shift!.openedAt;
+    final elapsed=openedAt==null?Duration.zero:DateTime.now().difference(openedAt);
+    final terminal=c.shift!.terminalName;
     return CallbackShortcuts(bindings:{
       const SingleActivator(LogicalKeyboardKey.f2):_search,
       const SingleActivator(LogicalKeyboardKey.f4):()=>_dialog(()=>showPosCustomer(context,c)),
