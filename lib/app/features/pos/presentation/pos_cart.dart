@@ -4,6 +4,9 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import '../domain/pos_keys.dart';
@@ -104,40 +107,50 @@ class PosCart extends StatelessWidget {
                         size: AppButtonSize.large,
                         variant: AppButtonVariant.outlined,
                       ),
-                      AppButton(
-                        PosKeys.selectVariant,
-                        onPressed: c.editable ? () => onVariant(index) : null,
-                        size: AppButtonSize.large,
-                        variant: AppButtonVariant.outlined,
-                      ),
-                      if (c.can('sales.discount'))
-                        AppButton(
-                          PosKeys.lineDiscount,
-                          onPressed: c.editable
-                              ? () => onDiscount(index)
-                              : null,
-                          size: AppButtonSize.large,
-                          variant: AppButtonVariant.outlined,
-                        ),
-                      AppButton(
-                        PosKeys.delete,
-                        onPressed: c.editable ? () => onRemove(index) : null,
-                        size: AppButtonSize.large,
-                        variant: AppButtonVariant.outlined,
+                      AppDropdownMenu(
+                        anchorBuilder: (context, toggle, open) =>
+                            AppIconButton(
+                              AppIcons.more,
+                              tooltipKey: PosKeys.more,
+                              onPressed: toggle,
+                              variant: AppButtonVariant.outlined,
+                              size: AppButtonSize.large,
+                            ),
+                        children: [
+                          AppDropdownItem(
+                            label: PosKeys.selectVariant,
+                            onPressed: c.editable
+                                ? () => onVariant(index)
+                                : null,
+                            icon: AppIcons.products,
+                          ),
+                          if (c.can('sales.discount'))
+                            AppDropdownItem(
+                              label: PosKeys.lineDiscount,
+                              onPressed: c.editable
+                                  ? () => onDiscount(index)
+                                  : null,
+                              icon: AppIcons.payment,
+                            ),
+                          if (c.can('inventory.view_other_branches'))
+                            AppDropdownItem(
+                              label: PosKeys.otherBranches,
+                              onPressed: () => onStock(index),
+                              icon: AppIcons.warehouses,
+                            ),
+                          AppDropdownItem(
+                            label: PosKeys.delete,
+                            onPressed: c.editable
+                                ? () => onRemove(index)
+                                : null,
+                            icon: AppIcons.delete,
+                          ),
+                        ],
                       ),
                     ],
                   ),
                   if (line.quantity > line.variant.available)
                     const AppText(PosKeys.lowStock),
-                  if (c.can('inventory.view_other_branches'))
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: AppButton(
-                        PosKeys.otherBranches,
-                        onPressed: () => onStock(index),
-                        variant: AppButtonVariant.text,
-                      ),
-                    ),
                 ],
               ),
             ),
