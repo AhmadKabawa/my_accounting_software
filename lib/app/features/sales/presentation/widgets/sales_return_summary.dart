@@ -13,7 +13,10 @@ import 'sales_values.dart';
 
 class SalesReturnSummary extends StatelessWidget {
   const SalesReturnSummary({
-    super.key, required this.cubit, required this.state, required this.onSubmit,
+    super.key,
+    required this.cubit,
+    required this.state,
+    required this.onSubmit,
   });
   final SalesReturnCubit cubit;
   final SalesReturnState state;
@@ -22,33 +25,62 @@ class SalesReturnSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final invoice = cubit.context.invoice;
-    final pieces = state.items.values.fold(Decimal.zero,(sum,item) => sum + item.quantity);
+    final pieces = state.items.values.fold(
+      Decimal.zero,
+      (sum, item) => sum + item.quantity,
+    );
     return AppCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: context.ui.spacing.xs, children: [
-        Wrap(spacing: context.ui.spacing.sm, runSpacing: context.ui.spacing.xs, children: [
-          const AppText(SalesKeys.pieces), AppText.raw(pieces.toString(),type: AppTextType.docCode),
-          const AppText(SalesKeys.estimatedRefund), saleAmount(invoice,value: cubit.estimate),
-        ]),
-        Wrap(spacing: context.ui.spacing.sm, runSpacing: context.ui.spacing.xs, children: [
-          const AppText(SalesKeys.cashLimit), saleAmount(invoice,value: cubit.context.cashLimit),
-        ]),
-        AppButtonGroup(buttons: [
-          for (final method in RefundMethod.values)
-            AppButton(refundLabel(method),
-              variant: state.method == method ? AppButtonVariant.primary : AppButtonVariant.outlined,
-              size: AppButtonSize.large,
-              onPressed: state.locked || cubit.blocked(method) != null ? null : () => cubit.choose(method)),
-        ]),
-        if (cubit.blocked(RefundMethod.cash) case final reason?)
-          AppText(reason, type: AppTextType.bodySmall),
-        if (cubit.blocked(RefundMethod.credit) case final reason?)
-          AppText(reason, type: AppTextType.bodySmall),
-        if (state.items.isNotEmpty)
-          if (cubit.validation case final reason?)
-          AppText(reason, type: AppTextType.bodySmall),
-        AppButton(state.retryRequired ? CommonKeys.retry : SalesKeys.postReturn,
-          isLoading: state.submitting, onPressed: cubit.canSubmit ? onSubmit : null),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: context.ui.spacing.xs,
+        children: [
+          Wrap(
+            spacing: context.ui.spacing.sm,
+            runSpacing: context.ui.spacing.xs,
+            children: [
+              const AppText(SalesKeys.pieces),
+              AppText.raw(pieces.toString(), type: AppTextType.docCode),
+              const AppText(SalesKeys.estimatedRefund),
+              saleAmount(invoice, value: cubit.estimate),
+            ],
+          ),
+          Wrap(
+            spacing: context.ui.spacing.sm,
+            runSpacing: context.ui.spacing.xs,
+            children: [
+              const AppText(SalesKeys.cashLimit),
+              saleAmount(invoice, value: cubit.context.cashLimit),
+            ],
+          ),
+          AppButtonGroup(
+            buttons: [
+              for (final method in RefundMethod.values)
+                AppButton(
+                  refundLabel(method),
+                  variant: state.method == method
+                      ? AppButtonVariant.primary
+                      : AppButtonVariant.outlined,
+                  size: AppButtonSize.large,
+                  onPressed: state.locked || cubit.blocked(method) != null
+                      ? null
+                      : () => cubit.choose(method),
+                ),
+            ],
+          ),
+          if (cubit.blocked(RefundMethod.cash) case final reason?)
+            AppText(reason, type: AppTextType.bodySmall),
+          if (cubit.blocked(RefundMethod.credit) case final reason?)
+            AppText(reason, type: AppTextType.bodySmall),
+          if (state.items.isNotEmpty)
+            if (cubit.validation case final reason?)
+              AppText(reason, type: AppTextType.bodySmall),
+          AppButton(
+            state.retryRequired ? CommonKeys.retry : SalesKeys.postReturn,
+            isLoading: state.submitting,
+            onPressed: cubit.canSubmit ? onSubmit : null,
+          ),
+        ],
+      ),
     );
   }
 }

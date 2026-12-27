@@ -20,31 +20,54 @@ import 'package:accounting_software/app/features/sales/presentation/routing/sale
 import 'package:accounting_software/app/features/sales/presentation/widgets/sales_filters.dart';
 import 'package:accounting_software/app/features/sales/presentation/widgets/sales_results.dart';
 
-CrudListConfig<SalesHistoryRow, SalesQuery, SalesListCubit, Unit> salesListConfig({
+CrudListConfig<SalesHistoryRow, SalesQuery, SalesListCubit, Unit>
+salesListConfig({
   required bool returns,
   required ValueChanged<int> selectTab,
 }) => CrudListConfig(
   screenId: returns ? 'sales.returns' : 'sales.history',
-  titleKey: SalesKeys.sales, manageAccess: SalesRoutes.view,
+  titleKey: SalesKeys.sales,
+  manageAccess: SalesRoutes.view,
   searchHintKey: returns ? SalesKeys.searchReturn : SalesKeys.searchInvoice,
   addLabelKey: SalesKeys.newReturn,
-  createCubit: () => SalesListCubit(sl<SalesRepository>(), sl<FlashMessages>(), returns: returns),
-  rowId: (row) => row.id, itemLabel: (row) => row.number,
+  createCubit: () => SalesListCubit(
+    sl<SalesRepository>(),
+    sl<FlashMessages>(),
+    returns: returns,
+  ),
+  rowId: (row) => row.id,
+  itemLabel: (row) => row.number,
   capabilities: const CrudCapabilities(
-    showAddAction: false, showRowActions: false, duplicate: false, bulkSelection: false,
+    showAddAction: false,
+    showRowActions: false,
+    duplicate: false,
+    bulkSelection: false,
   ),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   toolbarViewSelector: (_) => AppTabs(
-    tabs: const [AppTab.selector(label: SalesKeys.invoices), AppTab.selector(label: SalesKeys.returns)],
-    selectedIndex: returns ? 1 : 0, onChanged: selectTab,
+    tabs: const [
+      AppTab.selector(label: SalesKeys.invoices),
+      AppTab.selector(label: SalesKeys.returns),
+    ],
+    selectedIndex: returns ? 1 : 0,
+    onChanged: selectTab,
   ),
-  breadcrumb: (_) => const AppBreadcrumb(items: [AppBreadcrumbItem(label: SalesKeys.sales)]),
+  breadcrumb: (_) =>
+      const AppBreadcrumb(items: [AppBreadcrumbItem(label: SalesKeys.sales)]),
   statsBuilder: (slot) => ListQueryStats<SalesKeys>(
     requestKey: (slot.cubit, slot.state.query.withSize(1)),
     refreshing: slot.state.isRefreshing,
     items: [
-      StatItem(labelKey: returns ? SalesKeys.cash : SalesKeys.invoices, value: null, icon: AppIcons.sale),
-      StatItem(labelKey: returns ? SalesKeys.credit : SalesKeys.hasReturn, value: null, icon: AppIcons.undo),
+      StatItem(
+        labelKey: returns ? SalesKeys.cash : SalesKeys.invoices,
+        value: null,
+        icon: AppIcons.sale,
+      ),
+      StatItem(
+        labelKey: returns ? SalesKeys.credit : SalesKeys.hasReturn,
+        value: null,
+        icon: AppIcons.undo,
+      ),
     ],
     loadCounts: () => slot.cubit.counts(slot.state.query),
   ),
@@ -58,16 +81,25 @@ CrudListConfig<SalesHistoryRow, SalesQuery, SalesListCubit, Unit> salesListConfi
     tableAscending: (query) => query.ascending,
     apply: (cubit, sorts) {
       final current = sorts.firstOrNull;
-      return cubit.applyQueryAndLoad(cubit.state.query.withSort(
-        current == null ? SalesSort.date : SalesSort.values.byName(current.key),
-        current?.ascending ?? false,
-      ));
+      return cubit.applyQueryAndLoad(
+        cubit.state.query.withSort(
+          current == null
+              ? SalesSort.date
+              : SalesSort.values.byName(current.key),
+          current?.ascending ?? false,
+        ),
+      );
     },
     applyTable: (cubit, sort) => cubit.applyQueryAndLoad(
-      cubit.state.query.withSort(SalesSort.values.byName(sort.key),sort.ascending),
+      cubit.state.query.withSort(
+        SalesSort.values.byName(sort.key),
+        sort.ascending,
+      ),
     ),
   ),
-  filterControls: salesFilters, activeFilters: salesFilterChips,
-  onPageSizeChanged: (cubit, size) => cubit.applyQueryAndLoad(cubit.state.query.withSize(size)),
+  filterControls: salesFilters,
+  activeFilters: salesFilterChips,
+  onPageSizeChanged: (cubit, size) =>
+      cubit.applyQueryAndLoad(cubit.state.query.withSize(size)),
   dataSection: (data) => SalesResults(data: data, returns: returns),
 );

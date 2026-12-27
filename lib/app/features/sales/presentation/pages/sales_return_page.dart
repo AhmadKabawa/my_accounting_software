@@ -29,6 +29,7 @@ import 'package:accounting_software/app/features/sales/presentation/localization
 import 'package:accounting_software/app/features/sales/presentation/routing/sales_routes.dart';
 import 'package:accounting_software/app/features/sales/presentation/widgets/sales_return_line_card.dart';
 import 'package:accounting_software/app/features/sales/presentation/widgets/sales_return_summary.dart';
+import 'package:accounting_software/app/features/sales/presentation/widgets/sales_return_success.dart';
 import 'package:accounting_software/app/features/sales/presentation/widgets/sales_values.dart';
 
 class SalesReturnPage extends StatefulWidget {
@@ -42,23 +43,34 @@ class SalesReturnPage extends StatefulWidget {
 class _SalesReturnPageState extends State<SalesReturnPage> {
   late Future<Either<Failure, SalesReturnContext>> _context = _load();
 
-  Future<Either<Failure, SalesReturnContext>> _load() => sl<SalesRepository>().returnContext(widget.id);
+  Future<Either<Failure, SalesReturnContext>> _load() =>
+      sl<SalesRepository>().returnContext(widget.id);
 
   @override
   Widget build(BuildContext context) => FutureBuilder(
     future: _context,
     builder: (context, snapshot) {
       final result = snapshot.data;
-      if (snapshot.connectionState == ConnectionState.waiting || result == null) {
-        return const DetailPageTemplate(titleKey: SalesKeys.returnDocument, sections: [], state: AppPageState.loading);
+      if (snapshot.connectionState == ConnectionState.waiting ||
+          result == null) {
+        return const DetailPageTemplate(
+          titleKey: SalesKeys.returnDocument,
+          sections: [],
+          state: AppPageState.loading,
+        );
       }
       return result.fold(
-        (failure) => DetailPageTemplate(titleKey: SalesKeys.returnDocument, sections: const [],
-          state: AppPageState.error, errorKey: failure.messageKey,
+        (failure) => DetailPageTemplate(
+          titleKey: SalesKeys.returnDocument,
+          sections: const [],
+          state: AppPageState.error,
+          errorKey: failure.messageKey,
           onRetry: failure is PermissionFailure || failure is NotFoundFailure
-              ? null : () => setState(() => _context = _load())),
+              ? null
+              : () => setState(() => _context = _load()),
+        ),
         (data) => BlocProvider(
-          create: (_) => SalesReturnCubit(sl<SalesRepository>(),data),
+          create: (_) => SalesReturnCubit(sl<SalesRepository>(), data),
           child: const _ReturnEditor(),
         ),
       );
@@ -97,14 +109,23 @@ class _ReturnEditorState extends State<_ReturnEditor> {
   void _syncGuard(SalesReturnCubit cubit, SalesReturnState state) {
     final branch = _branch;
     if (branch == null) return;
-    _guard?.updateForm(key: this, branchIndex: branch, dirty: state.dirty,
-      confirm: () => _confirmExit(cubit), discard: cubit.discard);
+    _guard?.updateForm(
+      key: this,
+      branchIndex: branch,
+      dirty: state.dirty,
+      confirm: () => _confirmExit(cubit),
+      discard: cubit.discard,
+    );
   }
 
   Future<bool> _confirmExit(SalesReturnCubit cubit) async {
     if (cubit.state.submitting || _confirming) return false;
-    return !cubit.state.dirty || await showConfirmDialog(context,
-      titleKey: TemplateKeys.discardChanges, messageKey: TemplateKeys.unsavedChanges);
+    return !cubit.state.dirty ||
+        await showConfirmDialog(
+          context,
+          titleKey: TemplateKeys.discardChanges,
+          messageKey: TemplateKeys.unsavedChanges,
+        );
   }
 
   Future<void> _submit(SalesReturnCubit cubit) async {
@@ -115,10 +136,15 @@ class _ReturnEditorState extends State<_ReturnEditor> {
     }
     _confirming = true;
     try {
-      final confirmed = await showConfirmDialog(context,
-        titleKey: SalesKeys.postReturn, messageKey: SalesKeys.confirmReturn,
+      final confirmed = await showConfirmDialog(
+        context,
+        titleKey: SalesKeys.postReturn,
+        messageKey: SalesKeys.confirmReturn,
         messageArgs: {
-          'amount': AmountFormatter.format(cubit.estimate,currency: cubit.context.invoice.currency),
+          'amount': AmountFormatter.format(
+            cubit.estimate,
+            currency: cubit.context.invoice.currency,
+          ),
           'method': refundLabel(cubit.state.method!).tr(context: context),
         },
         severity: ConfirmDialogSeverity.warning,
@@ -143,66 +169,114 @@ class _ReturnEditorState extends State<_ReturnEditor> {
     final cubit = context.read<SalesReturnCubit>();
     final invoice = cubit.context.invoice;
     return BlocConsumer<SalesReturnCubit, SalesReturnState>(
-      listener: (_, state) => _syncGuard(cubit,state),
+      listener: (_, state) => _syncGuard(cubit, state),
       builder: (context, state) {
         if (state.posted case final posted?) {
-          return AppPageBody(child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start, spacing: context.ui.spacing.md,
-            children: [
-              const AppPageHeader(titleKey: SalesKeys.posted),
-              AppText.raw(posted.number,type: AppTextType.docCode),
-              saleAmount(invoice,value: posted.amount,prominent: true),
-              AppButtonGroup(buttons: [
-                AppButton(SalesKeys.printReceipt,onPressed: () => context.push('${SalesRoutes.postedReturn(posted.id)}?print=1&original=1')),
-                AppButton(SalesKeys.backToInvoice,onPressed: () => _back(invoice.id)),
-              ]),
-            ],
-          ));
+          return SalesReturnSuccess(
+            invoice: invoice,
+            posted: posted,
+            onBack: () => _back(invoice.id),
+          );
         }
-        final body = AppPageBody(child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch, spacing: context.ui.spacing.md,
-          children: [
-            AppBreadcrumb(items: [
-              AppBreadcrumbItem(label: SalesKeys.sales,onTap: () => context.go(SalesRoutes.list.path)),
-              AppBreadcrumbItem.text(label: invoice.number,onTap: () => _back(invoice.id)),
-              const AppBreadcrumbItem(label: SalesKeys.returnDocument),
-            ]),
-            const AppPageHeader(titleKey: SalesKeys.returnDocument),
-            AppText.raw(invoice.number,type: AppTextType.docCode),
-            saleAmount(invoice,prominent: true),
-            if (state.error case final error?) InlineBanner(messageKey: error,variant: InlineBannerVariant.error),
-            if (!cubit.hasRemaining)
-              const InlineBanner(messageKey: SalesKeys.noRemaining)
-            else ...[
-              AppScanInput(scanService: sl<ScanService>(),labelKey: SalesKeys.barcode,
-                enabled: !state.locked,focusNode: _scanFocus,onScan: (event) => cubit.scan(event.value)),
-              Align(alignment: AlignmentDirectional.centerStart,
-                child: AppButton(SalesKeys.returnAll,onPressed: state.locked ? null : cubit.all)),
-              for (final line in cubit.context.lines)
-                SalesReturnLineCard(key: ValueKey(line.id),line: line,cubit: cubit,state: state),
+        final body = AppPageBody(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: context.ui.spacing.md,
+            children: [
+              AppBreadcrumb(
+                items: [
+                  AppBreadcrumbItem(
+                    label: SalesKeys.sales,
+                    onTap: () => context.go(SalesRoutes.list.path),
+                  ),
+                  AppBreadcrumbItem.text(
+                    label: invoice.number,
+                    onTap: () => _back(invoice.id),
+                  ),
+                  const AppBreadcrumbItem(label: SalesKeys.returnDocument),
+                ],
+              ),
+              const AppPageHeader(titleKey: SalesKeys.returnDocument),
+              AppText.raw(invoice.number, type: AppTextType.docCode),
+              saleAmount(invoice, prominent: true),
+              if (state.error case final error?)
+                InlineBanner(
+                  messageKey: error,
+                  variant: InlineBannerVariant.error,
+                ),
+              if (!cubit.hasRemaining)
+                const InlineBanner(messageKey: SalesKeys.noRemaining)
+              else ...[
+                AppScanInput(
+                  scanService: sl<ScanService>(),
+                  labelKey: SalesKeys.barcode,
+                  enabled: !state.locked,
+                  focusNode: _scanFocus,
+                  onScan: (event) => cubit.scan(event.value),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: AppButton(
+                    SalesKeys.returnAll,
+                    onPressed: state.locked ? null : cubit.all,
+                  ),
+                ),
+                for (final line in cubit.context.lines)
+                  SalesReturnLineCard(
+                    key: ValueKey(line.id),
+                    line: line,
+                    cubit: cubit,
+                    state: state,
+                  ),
+              ],
             ],
-          ],
-        ));
+          ),
+        );
         return CallbackShortcuts(
-          bindings: {const SingleActivator(LogicalKeyboardKey.escape): () => _back(invoice.id)},
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.escape): () =>
+                _back(invoice.id),
+          },
           child: Focus(
             autofocus: true,
-            child: LayoutBuilder(builder: (context, constraints) {
-              if (!cubit.hasRemaining) return body;
-              final summary = SalesReturnSummary(cubit: cubit,state: state,onSubmit: () => _submit(cubit));
-              final padding = context.ui.padding.all(AppSpacing.md);
-              if (constraints.maxWidth >= ScreenEngine.compactContentBreakpoint) {
-                return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(child: body),
-                  SizedBox(width: AppComponentSize.detailsPanelWidth.of(context),
-                    child: SingleChildScrollView(padding: padding,child: summary)),
-                ]);
-              }
-              return Column(children: [
-                Expanded(child: body),
-                Flexible(child: SingleChildScrollView(padding: padding,child: summary)),
-              ]);
-            }),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                if (!cubit.hasRemaining) return body;
+                final summary = SalesReturnSummary(
+                  cubit: cubit,
+                  state: state,
+                  onSubmit: () => _submit(cubit),
+                );
+                final padding = context.ui.padding.all(AppSpacing.md);
+                if (constraints.maxWidth >=
+                    ScreenEngine.compactContentBreakpoint) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: body),
+                      SizedBox(
+                        width: AppComponentSize.detailsPanelWidth.of(context),
+                        child: SingleChildScrollView(
+                          padding: padding,
+                          child: summary,
+                        ),
+                      ),
+                    ],
+                  );
+                }
+                return Column(
+                  children: [
+                    Expanded(child: body),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        padding: padding,
+                        child: summary,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
         );
       },

@@ -12,7 +12,8 @@ import 'package:accounting_software/app/features/sales/presentation/cubit/sales_
 import 'package:accounting_software/app/features/sales/presentation/localization/sales_keys.dart';
 import 'sales_values.dart';
 
-typedef SalesSlot = CrudSlotContext<SalesHistoryRow, SalesQuery, SalesListCubit>;
+typedef SalesSlot =
+    CrudSlotContext<SalesHistoryRow, SalesQuery, SalesListCubit>;
 
 AppKey _label(SalesFilter filter) => switch (filter) {
   SalesFilter.branch => SalesKeys.branch,
@@ -25,14 +26,22 @@ AppKey _label(SalesFilter filter) => switch (filter) {
 List<Widget> salesFilters(SalesSlot slot) {
   final query = slot.state.query;
   return [
-    AppDateRangeField.openEnded(start: query.from, end: query.to,
-      onDatesChanged: (start, end) => slot.cubit.applyQueryAndLoad(query.withDates(start, end))),
+    AppDateRangeField.openEnded(
+      start: query.from,
+      end: query.to,
+      onDatesChanged: (start, end) =>
+          slot.cubit.applyQueryAndLoad(query.withDates(start, end)),
+    ),
     for (final filter in SalesFilter.values)
       if (!query.returns || filter != SalesFilter.payment)
         _SalesPicker(
-          key: ValueKey(filter), filter: filter, returns: query.returns,
-          cubit: slot.cubit, selected: query.filters[filter],
-          onChanged: (value) => slot.cubit.applyQueryAndLoad(query.withFilter(filter, value)),
+          key: ValueKey(filter),
+          filter: filter,
+          returns: query.returns,
+          cubit: slot.cubit,
+          selected: query.filters[filter],
+          onChanged: (value) =>
+              slot.cubit.applyQueryAndLoad(query.withFilter(filter, value)),
         ),
   ];
 }
@@ -41,23 +50,42 @@ List<FilterBarFilter> salesFilterChips(SalesSlot slot) {
   final query = slot.state.query;
   return [
     for (final entry in query.filters.entries)
-      FilterBarFilter(id: entry.key.name, label: _label(entry.key),
+      FilterBarFilter(
+        id: entry.key.name,
+        label: _label(entry.key),
         value: entry.key == SalesFilter.payment
-            ? paymentLabel(entry.value.id).tr(context: slot.context) : entry.value.label,
-        onRemove: () => slot.cubit.applyQueryAndLoad(query.withFilter(entry.key, null))),
+            ? paymentLabel(entry.value.id).tr(context: slot.context)
+            : entry.value.label,
+        onRemove: () =>
+            slot.cubit.applyQueryAndLoad(query.withFilter(entry.key, null)),
+      ),
     if (query.from case final date?)
-      FilterBarFilter(id: 'from', label: SalesKeys.dateFrom, value: DateOnly.format(slot.context,date),
-        onRemove: () => slot.cubit.applyQueryAndLoad(query.withDates(null,query.to))),
+      FilterBarFilter(
+        id: 'from',
+        label: SalesKeys.dateFrom,
+        value: DateOnly.format(slot.context, date),
+        onRemove: () =>
+            slot.cubit.applyQueryAndLoad(query.withDates(null, query.to)),
+      ),
     if (query.to case final date?)
-      FilterBarFilter(id: 'until', label: SalesKeys.dateTo, value: DateOnly.format(slot.context,date),
-        onRemove: () => slot.cubit.applyQueryAndLoad(query.withDates(query.from,null))),
+      FilterBarFilter(
+        id: 'until',
+        label: SalesKeys.dateTo,
+        value: DateOnly.format(slot.context, date),
+        onRemove: () =>
+            slot.cubit.applyQueryAndLoad(query.withDates(query.from, null)),
+      ),
   ];
 }
 
 class _SalesPicker extends StatefulWidget {
   const _SalesPicker({
-    super.key, required this.filter, required this.returns, required this.cubit,
-    required this.selected, required this.onChanged,
+    super.key,
+    required this.filter,
+    required this.returns,
+    required this.cubit,
+    required this.selected,
+    required this.onChanged,
   });
   final SalesFilter filter;
   final bool returns;
@@ -91,8 +119,12 @@ class _SalesPickerState extends State<_SalesPicker> {
       _failure = null;
       _search = search;
     });
-    final result = await widget.cubit.repository.options(widget.filter,
-      returns: widget.returns, page: page, search: search);
+    final result = await widget.cubit.repository.options(
+      widget.filter,
+      returns: widget.returns,
+      page: page,
+      search: search,
+    );
     if (!mounted || revision != _revision) return;
     setState(() {
       _loading = false;
@@ -123,10 +155,15 @@ class _SalesPickerState extends State<_SalesPicker> {
           for (final option in options.values)
             AppEntityOption(value: option.id, label: option.label),
         ],
-        canQuickAdd: false, isLoading: _loading, loadError: _failure?.tr(context: context),
+        canQuickAdd: false,
+        isLoading: _loading,
+        loadError: _failure?.tr(context: context),
         onSearchChanged: isPayment ? null : (term) => _load(term),
-        onRetry: () => _load(_search), hasMore: _more,
-        onLoadMore: () { if (!_loading) _load(_search,page: _page+1); },
+        onRetry: () => _load(_search),
+        hasMore: _more,
+        onLoadMore: () {
+          if (!_loading) _load(_search, page: _page + 1);
+        },
       ),
       label: _label(widget.filter).tr(context: context),
       selected: selected == null ? null : [selected.id],

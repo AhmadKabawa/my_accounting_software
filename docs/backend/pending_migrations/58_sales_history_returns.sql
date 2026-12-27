@@ -120,7 +120,7 @@ language sql stable security definer set search_path to ''
 as $$
   select i.id,i.variant_id,i.warehouse_id,p.name::text,v.sku::text,c.name::text,z.name::text,
     i.quantity,coalesce(r.quantity,0),i.unit_price,i.discount,i.total_price,
-    coalesce(b.values,'[]'::jsonb),
+    coalesce(b.codes,'[]'::jsonb),
     round(greatest(i.total_price-coalesce(s.discount
       * greatest(round(i.quantity*i.unit_price,4)-i.discount,0)/nullif(s.subtotal,0),0),0)
       /i.quantity,4)
@@ -136,7 +136,7 @@ as $$
     where x.sale_item_id=i.id and sr.sale_id=i.sale_id and sr.branch_id=s.branch_id and sr.status='POSTED'
   ) r on true
   left join lateral (
-    select jsonb_agg(bc.barcode order by bc.id) as values from public.barcodes bc
+    select jsonb_agg(bc.barcode order by bc.id) as codes from public.barcodes bc
     where bc.variant_id=i.variant_id and bc.is_active
   ) b on true
   where i.sale_id=p_sale_id
@@ -192,7 +192,7 @@ create function public.get_sale_return_context(p_sale_id bigint)
 returns jsonb language plpgsql stable security definer set search_path to ''
 as $$
 declare h record; s public.sales; c public.currencies; v_paid numeric; v_refunded numeric;
-  v_session bigint; v_warehouse bigint; v_damaged boolean; v_items jsonb;
+  v_session bigint; v_warehouse bigint; v_damaged boolean; v_items jsonb; v_cash_account boolean;
 begin
   if auth.uid() is null or not erp.has_permission('sales.return') then
     perform erp.raise_err('ERP16','PERMISSION_DENIED','Sale returns require sales.return');
@@ -215,6 +215,13 @@ begin
   select ps.id into v_session from public.pos_sessions ps
     join public.pos_terminals t on t.id=ps.pos_terminal_id
     where ps.cashier_user_id=auth.uid() and ps.status='OPEN' and t.branch_id=s.branch_id;
+  select exists(
+    select 1 from public.pos_sessions ps join public.pos_terminals t on t.id=ps.pos_terminal_id
+    join public.cashbox_accounts ca on ca.cashbox_id=t.cashbox_id and ca.is_active
+    join public.financial_accounts a on a.cashbox_account_id=ca.id and a.currency_id=ca.currency_id
+    where ps.id=v_session and t.is_active and a.currency_id=s.currency_id and a.type='CASH'
+      and a.is_active and a.gl_account_id is not null and (a.branch_id is null or a.branch_id=s.branch_id)
+  ) into v_cash_account;
   select w.id into v_warehouse from public.warehouses w
     where w.branch_id=s.branch_id and w.is_active and w.is_sellable
       and erp.can_access_warehouse(w.id,true)
@@ -230,6 +237,13 @@ begin
     'exchange_rate',s.exchange_rate::text,'paid',v_paid::text,'cash_limit',greatest(v_paid-v_refunded,0)::text,
     'rounding_increment',c.rounding_increment::text,'rounding_method',c.rounding_method,
     'warehouse_id',v_warehouse,'refund_session_id',v_session,'has_damaged_warehouse',v_damaged,
+    'blocked_reasons',to_jsonb(array_remove(array[
+      case when v_session is null then 'NO_SHIFT'
+           when not v_cash_account then 'NO_CASH_ACCOUNT' end,
+      case when v_warehouse is null then 'NO_WAREHOUSE' end,
+      case when s.customer_id is null then 'NO_CUSTOMER' end,
+      case when s.tax>0 and s.discount>0 or s.rounding_amount<>0 then 'ACCOUNTING_POLICY' end
+    ],null)),
     'items',coalesce(v_items,'[]'::jsonb));
 end $$;
 
@@ -346,7 +360,7 @@ declare
   v_method text; v_warehouse bigint; v_session bigint; v_return bigint; v_payment bigint;
   v_context jsonb; v_response jsonb; v_existing jsonb; v_item jsonb; v_line record;
   v_quantity numeric; v_subtotal numeric:=0; v_line_total numeric; v_reason text;
-  v_condition text; v_restock boolean; v_previous_system text:=current_setting('erp.system_post',true);
+  v_condition text; v_restock boolean; v_tax numeric; v_previous_system text:=current_setting('erp.system_post',true);
 begin
   if v_actor is null or not erp.has_permission('sales.return') then
     perform erp.raise_err('ERP16','PERMISSION_DENIED','Sale returns require sales.return');
@@ -359,6 +373,7 @@ begin
   if v_request_id is null then
     perform erp.raise_err('ERP22','INVALID_STATE','Missing request UUID');
   end if;
+  perform pg_advisory_xact_lock(hashtextextended(v_actor::text||v_request_id::text,58));
   select * into s from public.sales where id=(p_request->>'sale_id')::bigint for update;
   if s.id is null or s.doc_status<>'POSTED' then
     perform erp.raise_err('ERP18','DOC_LINK_MISMATCH','Invoice must be posted');
@@ -435,6 +450,12 @@ begin
             *greatest(round(v_line.sold*v_line.price,4)-v_line.discount,0)/nullif(s.subtotal,0),0) then
       perform erp.raise_err('ERP22','INVALID_STATE','This line requires a return rounding policy');
     end if;
+    if v_line.net>0 then
+      select v_line_total*i.tax_amount/v_line.net into v_tax from public.sale_items i where i.id=v_line.id;
+      if v_tax<>round(v_tax,4) then
+        perform erp.raise_err('ERP22','INVALID_STATE','This line requires a tax rounding policy');
+      end if;
+    end if;
     v_subtotal:=v_subtotal+v_line_total;
     insert into public.sales_return_items(sales_return_id,sale_item_id,variant_id,
       quantity,unit_refund_price,total_refund,condition_type,return_reason,restock)
@@ -456,9 +477,8 @@ begin
   end if;
 
   perform set_config('erp.atomic_sales_return',v_return::text,true);
-  v_response:=public.post_sales_return(v_return)
-    || jsonb_build_object('total_refund',v_subtotal::text,'payment_id',v_payment)
-    - array['cogs_reversed_base','journal_id','total_base'];
+  v_response:=(public.post_sales_return(v_return) - array['cogs_reversed_base','journal_id','total_base'])
+    || jsonb_build_object('total_refund',v_subtotal::text,'payment_id',v_payment);
   perform set_config('erp.atomic_sales_return','',true);
   perform set_config('erp.system_post',coalesce(v_previous_system,''),true);
   insert into erp.sales_return_requests(actor,request_id,request,response)

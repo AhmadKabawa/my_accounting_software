@@ -33,7 +33,10 @@ final class SalesQuery extends Equatable implements PagedQuery<SalesQuery> {
 
   @override
   bool get hasActiveFilters =>
-      search.trim().isNotEmpty || filters.isNotEmpty || from != null || to != null;
+      search.trim().isNotEmpty ||
+      filters.isNotEmpty ||
+      from != null ||
+      to != null;
 
   @override
   SalesQuery withSearch(String value) => _copy(search: value);
@@ -43,7 +46,10 @@ final class SalesQuery extends Equatable implements PagedQuery<SalesQuery> {
 
   @override
   SalesQuery cleared() => SalesQuery(
-    returns: returns, pageSize: pageSize, sort: sort, ascending: ascending,
+    returns: returns,
+    pageSize: pageSize,
+    sort: sort,
+    ascending: ascending,
   );
 
   SalesQuery withSort(SalesSort sort, bool ascending) =>
@@ -51,15 +57,20 @@ final class SalesQuery extends Equatable implements PagedQuery<SalesQuery> {
 
   SalesQuery withSize(int size) => _copy(pageSize: size);
 
-  SalesQuery withFilter(SalesFilter filter, SalesFilterOption? option) =>
-      _copy(filters: {
-        ...filters,
-        if (option != null) filter: option,
-      }..removeWhere((key, _) => option == null && key == filter));
+  SalesQuery withFilter(SalesFilter filter, SalesFilterOption? option) => _copy(
+    filters: {...filters, if (option != null) filter: option}
+      ..removeWhere((key, _) => option == null && key == filter),
+  );
 
   SalesQuery withDates(DateTime? from, DateTime? to) => SalesQuery(
-    returns: returns, pageSize: pageSize, search: search, sort: sort,
-    ascending: ascending, filters: filters, from: from, to: to,
+    returns: returns,
+    pageSize: pageSize,
+    search: search,
+    sort: sort,
+    ascending: ascending,
+    filters: filters,
+    from: from,
+    to: to,
   );
 
   SalesQuery _copy({
@@ -70,13 +81,27 @@ final class SalesQuery extends Equatable implements PagedQuery<SalesQuery> {
     bool? ascending,
     Map<SalesFilter, SalesFilterOption>? filters,
   }) => SalesQuery(
-    returns: returns, page: page, pageSize: pageSize ?? this.pageSize,
-    search: search ?? this.search, sort: sort ?? this.sort,
-    ascending: ascending ?? this.ascending, filters: filters ?? this.filters,
-    from: from, to: to,
+    returns: returns,
+    page: page,
+    pageSize: pageSize ?? this.pageSize,
+    search: search ?? this.search,
+    sort: sort ?? this.sort,
+    ascending: ascending ?? this.ascending,
+    filters: filters ?? this.filters,
+    from: from,
+    to: to,
   );
 
   @override
-  List<Object?> get props =>
-      [returns, pageSize, page, search, sort, ascending, filters, from, to];
+  List<Object?> get props => [
+    returns,
+    pageSize,
+    page,
+    search,
+    sort,
+    ascending,
+    filters,
+    from,
+    to,
+  ];
 }

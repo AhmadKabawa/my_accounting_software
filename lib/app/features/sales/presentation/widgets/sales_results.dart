@@ -14,6 +14,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/features/sales/domain/sales_history.dart';
 import 'package:accounting_software/app/features/sales/domain/sales_query.dart';
 import 'package:accounting_software/app/features/sales/presentation/cubit/sales_list_cubit.dart';
@@ -33,19 +34,33 @@ class SalesResults extends StatelessWidget {
   List<AppRowAction> _actions(BuildContext context, SalesHistoryRow row) {
     final access = context.read<AccessCubit>();
     return [
-      AppRowAction(icon: AppIcons.visibility, labelKey: SalesKeys.open,
-        onPressed: () => context.push(_path(row))),
-      AppRowAction(icon: AppIcons.copy, labelKey: SalesKeys.reprint,
-        onPressed: () => context.push('${_path(row)}?print=1')),
-      if (!returns && access.can(SalesRoutes.operate) &&
-          (access.state.snapshot?.branches.any((branch) => branch.id == row.branchId && branch.canOperate) ?? false))
-        AppRowAction(icon: AppIcons.undo, labelKey: SalesKeys.newReturn,
-          onPressed: () => context.push(SalesRoutes.createReturn(row.id))),
+      AppRowAction(
+        icon: AppIcons.visibility,
+        labelKey: SalesKeys.open,
+        onPressed: () => context.push(_path(row)),
+      ),
+      AppRowAction(
+        icon: AppIcons.copy,
+        labelKey: SalesKeys.reprint,
+        onPressed: () => context.push('${_path(row)}?print=1'),
+      ),
+      if (!returns &&
+          access.can(SalesRoutes.operate) &&
+          (access.state.snapshot?.branches.any(
+                (branch) => branch.id == row.branchId && branch.canOperate,
+              ) ??
+              false))
+        AppRowAction(
+          icon: AppIcons.undo,
+          labelKey: SalesKeys.newReturn,
+          onPressed: () => context.push(SalesRoutes.createReturn(row.id)),
+        ),
     ];
   }
 
   Widget _badges(BuildContext context, SalesHistoryRow row) => Wrap(
-    spacing: context.ui.spacing.sm, runSpacing: context.ui.spacing.xs,
+    spacing: context.ui.spacing.sm,
+    runSpacing: context.ui.spacing.xs,
     children: [
       saleBadge(row),
       if (!returns && row.hasReturn) const AppBadge(label: SalesKeys.hasReturn),
@@ -53,36 +68,72 @@ class SalesResults extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => CrudDataSection<SalesHistoryRow, SalesQuery, SalesListCubit>(
-    data: data, icon: AppIcons.sale,
-    emptyTitleKey: SalesKeys.noDocuments, emptyDescriptionKey: SalesKeys.noDocumentsHelp,
-    noResultsTitleKey: SalesKeys.noMatches, noResultsDescriptionKey: SalesKeys.noDocumentsHelp,
-    onRowTap: (row) => context.push(_path(row)), extraRowActions: _actions,
+  Widget build(
+    BuildContext context,
+  ) => CrudDataSection<SalesHistoryRow, SalesQuery, SalesListCubit>(
+    data: data,
+    labels: const CrudLabels(edit: SalesKeys.open),
+    icon: AppIcons.sale,
+    emptyTitleKey: SalesKeys.noDocuments,
+    emptyDescriptionKey: SalesKeys.noDocumentsHelp,
+    noResultsTitleKey: SalesKeys.noMatches,
+    noResultsDescriptionKey: SalesKeys.noDocumentsHelp,
+    onRowTap: (row) => context.push(_path(row)),
+    extraRowActions: _actions,
     columns: [
-      DataTableColumn(labelKey: SalesKeys.number, priority: DataTableColumnPriority.primary,
-        cellBuilder: (_, row) => AppText.raw(row.number)),
-      DataTableColumn(labelKey: SalesKeys.date, sortKey: SalesSort.date.name,
-        cellBuilder: (_, row) => AppDateText(value: row.date.toLocal())),
-      DataTableColumn(labelKey: SalesKeys.customer, cellBuilder: (_, row) => ValueOrDash(value: row.customer)),
-      DataTableColumn(labelKey: SalesKeys.cashier, cellBuilder: (_, row) => ValueOrDash(value: row.cashier)),
-      DataTableColumn(labelKey: SalesKeys.amount, sortKey: SalesSort.amount.name, numeric: true,
-        cellBuilder: (_, row) => saleAmount(row)),
-      DataTableColumn(labelKey: returns ? SalesKeys.refundMethod : SalesKeys.paymentStatus, cellBuilder: _badges),
+      DataTableColumn(
+        labelKey: SalesKeys.number,
+        priority: DataTableColumnPriority.primary,
+        cellBuilder: (_, row) => AppText.raw(row.number),
+      ),
+      DataTableColumn(
+        labelKey: SalesKeys.date,
+        sortKey: SalesSort.date.name,
+        cellBuilder: (_, row) => AppDateText(value: row.date.toLocal()),
+      ),
+      DataTableColumn(
+        labelKey: SalesKeys.customer,
+        cellBuilder: (_, row) => ValueOrDash(value: row.customer),
+      ),
+      DataTableColumn(
+        labelKey: SalesKeys.cashier,
+        cellBuilder: (_, row) => ValueOrDash(value: row.cashier),
+      ),
+      DataTableColumn(
+        labelKey: SalesKeys.amount,
+        sortKey: SalesSort.amount.name,
+        numeric: true,
+        cellBuilder: (_, row) => saleAmount(row),
+      ),
+      DataTableColumn(
+        labelKey: returns ? SalesKeys.refundMethod : SalesKeys.paymentStatus,
+        cellBuilder: _badges,
+      ),
     ],
     cardBuilder: (context, row) => AppCard(
       onTap: () => context.push(_path(row)),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch, spacing: context.ui.spacing.sm,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: context.ui.spacing.sm,
         children: [
-          Row(spacing: context.ui.spacing.sm, children: [
-            Expanded(child: AppText.raw(row.number, type: AppTextType.titleMedium)),
-            Flexible(child: saleAmount(row)),
-          ]),
-          Wrap(spacing: context.ui.spacing.sm, children: [
-            ValueOrDash(value: row.customer), AppDateText(value: row.date.toLocal()),
-          ]),
-          _badges(context,row),
-          AppRowActions(primary: _actions(context,row)),
+          Row(
+            spacing: context.ui.spacing.sm,
+            children: [
+              Expanded(
+                child: AppText.raw(row.number, type: AppTextType.titleMedium),
+              ),
+              Flexible(child: saleAmount(row)),
+            ],
+          ),
+          Wrap(
+            spacing: context.ui.spacing.sm,
+            children: [
+              ValueOrDash(value: row.customer),
+              AppDateText(value: row.date.toLocal()),
+            ],
+          ),
+          _badges(context, row),
+          AppRowActions(primary: _actions(context, row)),
         ],
       ),
     ),

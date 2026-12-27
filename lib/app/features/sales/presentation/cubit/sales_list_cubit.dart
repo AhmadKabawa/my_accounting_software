@@ -11,16 +11,26 @@ import 'package:accounting_software/app/features/sales/domain/sales_history.dart
 import 'package:accounting_software/app/features/sales/domain/sales_query.dart';
 import 'package:accounting_software/app/features/sales/domain/sales_repository.dart';
 
-final class SalesListCubit extends PagedListCubit<SalesHistoryRow, SalesQuery, Unit> {
-  SalesListCubit(this.repository, FlashMessages messages, {required bool returns})
-      : super(initialQuery: SalesQuery(returns: returns, pageSize: AppConfig.defaultPageSize),
-          flashMessages: messages);
+final class SalesListCubit
+    extends PagedListCubit<SalesHistoryRow, SalesQuery, Unit> {
+  SalesListCubit(
+    this.repository,
+    FlashMessages messages, {
+    required bool returns,
+  }) : super(
+         initialQuery: SalesQuery(
+           returns: returns,
+           pageSize: AppConfig.defaultPageSize,
+         ),
+         flashMessages: messages,
+       );
 
   final SalesRepository repository;
 
   @override
-  Future<Either<Failure, PagedResult<SalesHistoryRow>>> fetch(SalesQuery query) async =>
-      (await repository.search(query)).map((result) => result.page);
+  Future<Either<Failure, PagedResult<SalesHistoryRow>>> fetch(
+    SalesQuery query,
+  ) async => (await repository.search(query)).map((result) => result.page);
 
   @override
   Future<Either<Failure, Unit>> deleteItem(SalesHistoryRow item) async =>
@@ -37,7 +47,9 @@ final class SalesListCubit extends PagedListCubit<SalesHistoryRow, SalesQuery, U
         (_) => [null, null],
         (result) => [
           query.returns ? result.secondaryCount : result.page.totalCount,
-          query.returns ? result.page.totalCount - result.secondaryCount : result.secondaryCount,
+          query.returns
+              ? result.page.totalCount - result.secondaryCount
+              : result.secondaryCount,
         ],
       );
 }

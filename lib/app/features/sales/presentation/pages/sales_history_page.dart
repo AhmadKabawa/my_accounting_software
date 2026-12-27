@@ -16,8 +16,11 @@ class _SalesHistoryPageState extends State<SalesHistoryPage> {
   @override
   Widget build(BuildContext context) => CrudListScreen(
     key: ValueKey(_selected),
-    config: salesListConfig(returns: _selected == 1, selectTab: (index) {
-      if (_selected != index) setState(() => _selected = index);
-    }),
+    config: salesListConfig(
+      returns: _selected == 1,
+      selectTab: (index) {
+        if (_selected != index) setState(() => _selected = index);
+      },
+    ),
   );
 }

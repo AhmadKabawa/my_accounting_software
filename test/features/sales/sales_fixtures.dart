@@ -1,0 +1,165 @@
+import 'package:dartz/dartz.dart';
+import 'package:decimal/decimal.dart';
+
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
+import 'package:accounting_software/app/features/sales/domain/sales_history.dart';
+import 'package:accounting_software/app/features/sales/domain/sales_query.dart';
+import 'package:accounting_software/app/features/sales/domain/sales_repository.dart';
+import 'package:accounting_software/app/features/sales/domain/sales_return.dart';
+
+Money dollars(String value) => Money.parse(value, 1);
+
+final fixtureDate = DateTime.utc(2026, 12, 26, 10);
+final SalesHistoryRow invoice = (
+  id: 11,
+  saleId: 11,
+  branchId: 2,
+  customerId: 3,
+  sessionId: 4,
+  number: 'INV-1234',
+  invoiceNumber: 'INV-1234',
+  customer: 'زينة',
+  cashier: 'Ahmad',
+  branch: 'Damascus',
+  date: fixtureDate,
+  currency: const CurrencyDisplay(
+    currencyId: 1,
+    decimalPlaces: 2,
+    label: 'USD',
+  ),
+  total: dollars('24'),
+  paymentStatus: 'PAID',
+  refundMethod: null,
+  hasReturn: false,
+);
+
+final SalesHistoryDocument documentFixture = (
+  row: invoice,
+  invoiceCode: 'CODE-1234',
+  notes: null,
+  dueDate: null,
+  exchangeRate: Decimal.one,
+  subtotal: dollars('24'),
+  discount: dollars('0'),
+  tax: dollars('0'),
+  canReturn: true,
+  lines: [
+    (
+      id: 5,
+      product: 'معطف',
+      sku: 'SKU-1234',
+      color: 'أسود',
+      size: 'M',
+      quantity: Decimal.fromInt(2),
+      returned: Decimal.zero,
+      price: dollars('12'),
+      discount: dollars('0'),
+      net: dollars('24'),
+      condition: null,
+      reason: null,
+      restock: null,
+    ),
+  ],
+  payments: [
+    (
+      id: 6,
+      reference: null,
+      method: 'CASH',
+      type: 'DEBT',
+      date: fixtureDate,
+      amount: dollars('24'),
+    ),
+  ],
+  returns: [],
+);
+
+final SalesReturnContext returnFixture = (
+  invoice: invoice,
+  warehouseId: 8,
+  sessionId: 4,
+  paid: dollars('24'),
+  cashLimit: dollars('24'),
+  rounding: MoneyRounding(decimalPlaces: 2),
+  hasDamagedWarehouse: true,
+  blockedReasons: {},
+  lines: [
+    (
+      id: 5,
+      product: 'معطف',
+      sku: 'SKU-1234',
+      color: 'أسود',
+      size: 'M',
+      sold: Decimal.fromInt(2),
+      returned: Decimal.zero,
+      remaining: Decimal.fromInt(2),
+      refundPrice: dollars('12'),
+      barcodes: ['01234'],
+    ),
+  ],
+);
+
+class TestSalesRepository implements SalesRepository {
+  final searchQueries = <SalesQuery>[];
+  final submitted = <SalesReturnRequest>[];
+  bool failFirst = false;
+
+  @override
+  Future<Either<Failure, SalesPage>> search(SalesQuery query) async {
+    searchQueries.add(query);
+    final found =
+        !query.returns &&
+        invoice.number.toLowerCase().contains(query.search.toLowerCase());
+    return Right((
+      page: PaginatedResult(
+        items: [if (found) invoice],
+        totalCount: found ? 1 : 0,
+        currentPage: query.page,
+        totalPages: found ? 1 : 0,
+      ),
+      secondaryCount: 0,
+    ));
+  }
+
+  @override
+  Future<Either<Failure, PaginatedResult<SalesFilterOption>>> options(
+    SalesFilter filter, {
+    required bool returns,
+    required int page,
+    required String search,
+  }) async => Right(
+    PaginatedResult(
+      items: const [],
+      totalCount: 0,
+      currentPage: page,
+      totalPages: 0,
+    ),
+  );
+
+  @override
+  Future<Either<Failure, SalesHistoryDocument>> document(
+    int id, {
+    required bool returns,
+  }) async => Right(documentFixture);
+
+  @override
+  Future<Either<Failure, SalesReturnContext>> returnContext(int saleId) async =>
+      Right(returnFixture);
+
+  @override
+  Future<Either<Failure, PostedSalesReturn>> submit(
+    SalesReturnRequest request,
+  ) async {
+    submitted.add(request);
+    if (failFirst && submitted.length == 1) return const Left(NetworkFailure());
+    return Right((
+      id: 18,
+      number: 'RET-18',
+      amount: dollars('12'),
+      paymentId: 9,
+    ));
+  }
+}

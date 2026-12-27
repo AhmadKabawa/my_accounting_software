@@ -18,23 +18,42 @@ final class SalesRepositoryImpl implements SalesRepository {
   final IApiClient _client;
 
   Future<Either<Failure, T>> _rpc<T>(
-    String name, SalesJson payload, T Function(SalesJson) decode,
+    String name,
+    SalesJson payload,
+    T Function(SalesJson) decode,
   ) async => (await _client.post<T>(
     AppEndpoint('/rest/v1/rpc/${encodePathSegment(name)}'),
-    data: payload, fromJson: decode,
+    data: payload,
+    fromJson: decode,
   )).toEither();
 
   @override
   Future<Either<Failure, SalesPage>> search(SalesQuery query) => _rpc(
     'get_sales_history',
-    {'p_query': {
-      'returns': query.returns, 'search': query.search,
-      'offset': (query.page - 1) * query.pageSize, 'limit': query.pageSize,
-      'sort': query.sort.name, 'ascending': query.ascending,
-      for (final entry in query.filters.entries) entry.key.field: entry.value.id,
-      if (query.from case final date?) 'from': DateTime.utc(date.year, date.month, date.day).subtract(const Duration(hours: 3)).toIso8601String(),
-      if (query.to case final date?) 'until': DateTime.utc(date.year, date.month, date.day + 1).subtract(const Duration(hours: 3)).toIso8601String(),
-    }},
+    {
+      'p_query': {
+        'returns': query.returns,
+        'search': query.search,
+        'offset': (query.page - 1) * query.pageSize,
+        'limit': query.pageSize,
+        'sort': query.sort.name,
+        'ascending': query.ascending,
+        for (final entry in query.filters.entries)
+          entry.key.field: entry.value.id,
+        if (query.from case final date?)
+          'from': DateTime.utc(
+            date.year,
+            date.month,
+            date.day,
+          ).subtract(const Duration(hours: 3)).toIso8601String(),
+        if (query.to case final date?)
+          'until': DateTime.utc(
+            date.year,
+            date.month,
+            date.day + 1,
+          ).subtract(const Duration(hours: 3)).toIso8601String(),
+      },
+    },
     (json) => (
       page: _page(json, query.page, query.pageSize, salesRow),
       secondaryCount: json['secondary_count'] as int,
@@ -43,44 +62,85 @@ final class SalesRepositoryImpl implements SalesRepository {
 
   @override
   Future<Either<Failure, PaginatedResult<SalesFilterOption>>> options(
-    SalesFilter filter, {required bool returns, required int page, required String search},
-  ) => _rpc(
+    SalesFilter filter, {
+    required bool returns,
+    required int page,
+    required String search,
+  }) => _rpc(
     'get_sales_history_options',
-    {'p_query': {'kind': filter.name, 'returns': returns, 'search': search, 'offset': (page - 1) * 40}},
-    (json) => _page(json, page, 40, (row) => (id: row['id'] as String, label: row['label'] as String)),
+    {
+      'p_query': {
+        'kind': filter.name,
+        'returns': returns,
+        'search': search,
+        'offset': (page - 1) * 40,
+      },
+    },
+    (json) => _page(
+      json,
+      page,
+      40,
+      (row) => (id: row['id'] as String, label: row['label'] as String),
+    ),
   );
 
   @override
-  Future<Either<Failure, SalesHistoryDocument>> document(int id, {required bool returns}) async {
-    final result = await _rpc<SalesHistoryDocument?>('get_sales_history_document',
-      {'p_id': id, 'p_returns': returns}, (json) => json.isEmpty ? null : salesDocument(json));
-    return result.fold(Left.new, (document) => document == null
-      ? const Left(NotFoundFailure()) : Right(document));
+  Future<Either<Failure, SalesHistoryDocument>> document(
+    int id, {
+    required bool returns,
+  }) async {
+    final result = await _rpc<SalesHistoryDocument?>(
+      'get_sales_history_document',
+      {'p_id': id, 'p_returns': returns},
+      (json) => json.isEmpty ? null : salesDocument(json),
+    );
+    return result.fold(
+      Left.new,
+      (document) =>
+          document == null ? const Left(NotFoundFailure()) : Right(document),
+    );
   }
 
   @override
   Future<Either<Failure, SalesReturnContext>> returnContext(int saleId) async {
-    final result = await _rpc<SalesReturnContext?>('get_sale_return_context',
-      {'p_sale_id': saleId}, (json) => json.isEmpty ? null : salesReturnContext(json));
-    return result.fold(Left.new, (context) => context == null
-      ? const Left(NotFoundFailure()) : Right(context));
+    final result = await _rpc<SalesReturnContext?>(
+      'get_sale_return_context',
+      {'p_sale_id': saleId},
+      (json) => json.isEmpty ? null : salesReturnContext(json),
+    );
+    return result.fold(
+      Left.new,
+      (context) =>
+          context == null ? const Left(NotFoundFailure()) : Right(context),
+    );
   }
 
   @override
-  Future<Either<Failure, PostedSalesReturn>> submit(SalesReturnRequest request) => _rpc(
-    'create_and_post_sales_return', {'p_request': salesReturnPayload(request)},
+  Future<Either<Failure, PostedSalesReturn>> submit(
+    SalesReturnRequest request,
+  ) => _rpc(
+    'create_and_post_sales_return',
+    {'p_request': salesReturnPayload(request)},
     (json) => (
-      id: json['return_id'] as int, number: json['return_number'] as String,
+      id: json['return_id'] as int,
+      number: json['return_number'] as String,
       amount: Money.fromRaw(json['total_refund'], request.currencyId),
       paymentId: json['payment_id'] as int?,
     ),
   );
 
-  PaginatedResult<T> _page<T>(SalesJson json, int page, int size, T Function(SalesJson) decode) {
+  PaginatedResult<T> _page<T>(
+    SalesJson json,
+    int page,
+    int size,
+    T Function(SalesJson) decode,
+  ) {
     final count = json['count'] as int;
     return PaginatedResult(
       items: salesRows(json, 'rows').map(decode).toList(growable: false),
-      totalCount: count, currentPage: page, totalPages: (count + size - 1) ~/ size,
+      totalCount: count,
+      currentPage: page,
+      totalPages: (count + size - 1) ~/ size,
     );
   }
 }

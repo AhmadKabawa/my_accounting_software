@@ -6,6 +6,10 @@ import 'package:accounting_software/app/features/sales/domain/sales_repository.d
 import 'package:accounting_software/app/features/sales/presentation/sales_receipt.dart';
 
 void initSalesDI() {
-  sl.registerLazySingleton<SalesRepository>(() => SalesRepositoryImpl(sl<IApiClient>()));
-  sl.registerLazySingleton<SalesReceipt>(() => SalesReceipt(sl<PrintDocumentService>()));
+  sl.registerLazySingleton<SalesRepository>(
+    () => SalesRepositoryImpl(sl<IApiClient>()),
+  );
+  sl.registerLazySingleton<SalesReceipt>(
+    () => SalesReceipt(sl<PrintDocumentService>()),
+  );
 }

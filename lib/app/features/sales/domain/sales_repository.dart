@@ -14,9 +14,15 @@ typedef SalesPage = ({
 abstract interface class SalesRepository {
   Future<Either<Failure, SalesPage>> search(SalesQuery query);
   Future<Either<Failure, PaginatedResult<SalesFilterOption>>> options(
-    SalesFilter filter, {required bool returns, required int page, required String search},
-  );
-  Future<Either<Failure, SalesHistoryDocument>> document(int id, {required bool returns});
+    SalesFilter filter, {
+    required bool returns,
+    required int page,
+    required String search,
+  });
+  Future<Either<Failure, SalesHistoryDocument>> document(
+    int id, {
+    required bool returns,
+  });
   Future<Either<Failure, SalesReturnContext>> returnContext(int saleId);
   Future<Either<Failure, PostedSalesReturn>> submit(SalesReturnRequest request);
 }

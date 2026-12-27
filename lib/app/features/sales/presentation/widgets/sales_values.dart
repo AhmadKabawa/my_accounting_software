@@ -33,17 +33,27 @@ AppKey paymentMethod(SalesHistoryPayment payment) => switch (payment.method) {
   'BANK_TRANSFER' => SalesKeys.bankTransfer,
   'CHEQUE' => SalesKeys.cheque,
   'E_WALLET' => SalesKeys.wallet,
-  _ => payment.type == 'ADVANCE_APPLICATION' ? SalesKeys.advance : BadgeKeys.unknown,
+  _ =>
+    payment.type == 'ADVANCE_APPLICATION'
+        ? SalesKeys.advance
+        : BadgeKeys.unknown,
 };
 
-Widget saleAmount(SalesHistoryRow row, {Money? value, bool prominent = false}) =>
-    AppBatchedMoneyText.resolved(
-      money: value ?? row.total, currency: row.currency,
-      textType: prominent ? AppTextType.amountKpi : AppTextType.amountTable,
-    );
+Widget saleAmount(
+  SalesHistoryRow row, {
+  Money? value,
+  bool prominent = false,
+}) => AppBatchedMoneyText.resolved(
+  money: value ?? row.total,
+  currency: row.currency,
+  textType: prominent ? AppTextType.amountKpi : AppTextType.amountTable,
+);
 
 Widget saleBadge(SalesHistoryRow row) => AppBadge(
   label: row.refundMethod == null
-      ? paymentLabel(row.paymentStatus) : refundLabel(row.refundMethod!),
-  tone: row.paymentStatus == 'PAID' ? AppBadgeTone.success : AppBadgeTone.neutral,
+      ? paymentLabel(row.paymentStatus)
+      : refundLabel(row.refundMethod!),
+  tone: row.paymentStatus == 'PAID'
+      ? AppBadgeTone.success
+      : AppBadgeTone.neutral,
 );
