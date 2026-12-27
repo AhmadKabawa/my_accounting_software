@@ -68,7 +68,7 @@ class _PosSaleState extends State<PosSale> {
   }
   void _focus()=>WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted&&!modal&&c.editable)scanFocus.requestFocus();});
   Future<void> _heldCount()async{
-    try{final rows=await c.repo.rows('pos_held_drafts',{'p_session':c.session});
+    try{final rows=await c.repo.heldDrafts(c.session!);
       if(mounted)setState(()=>heldCount=rows.length);}catch(e){c.report(e);}
   }
   Future<void> _dialog(Future<void> Function() task)async{
@@ -110,7 +110,7 @@ class _PosSaleState extends State<PosSale> {
       await c.perform(c.save);
       final draft=c.draft;
       if(draft==null||!mounted)return;
-      final accounts=await c.repo.rows('pos_payment_accounts',{'p_session':c.session});
+      final accounts=await c.repo.paymentAccounts(c.session!);
       if(!mounted)return;
       await showDialog<void>(context:context,barrierDismissible:false,
         builder:(context)=>PosPayment(controller:c,accounts:accounts,draft:draft));
