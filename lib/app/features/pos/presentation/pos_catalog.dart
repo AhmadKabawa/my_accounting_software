@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -13,7 +12,6 @@ import '../domain/pos_models.dart';
 import 'pos_controller.dart';
 import 'pos_catalog_product_tile.dart';
 import 'pos_widgets.dart';
-import 'pos_variant_matrix.dart';
 
 class PosCatalog extends StatefulWidget {
   const PosCatalog({
