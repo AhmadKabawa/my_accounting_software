@@ -1,0 +1,83 @@
+part of 'pos_payment.dart';
+
+extension _PosPaymentCheckout on _PosPaymentState {
+Future<void> _complete() async {
+  if(busy||plan==null||!c.online)return;
+  final remaining=posDecimal(plan!.remaining);
+  if(remaining<Decimal.zero){c.notice=PosKeys.invalidAmount;c.changed();return;}
+  if(remaining>Decimal.zero){
+    if(c.basket!.customerId==null){c.notice=PosKeys.creditCustomerRequired;c.changed();return;}
+    if(dueDate==null){
+      c.notice=PosKeys.creditDueDateRequired;c.changed();return;
+    }
+    setState(()=>busy=true);
+    if(!await posConfirm(context,PosKeys.credit)){
+      if(mounted)setState(()=>busy=false);
+      return;
+    }
+  }
+  if(!mounted)return;
+  final request=<String,dynamic>{'p_session':c.session,'p_uuid':c.basket!.uuid,
+    'p_header':{...c.basket!.header,if(remaining>Decimal.zero)'due_date':DateOnly.toApiString(dueDate!)},
+    'p_items':c.basket!.items,'p_tenders':_tenders(),'p_change':_change(),
+    'p_expected_total':plan!.total,'p_expected_plan':plan!.plan.json,'p_accept_credit':remaining>Decimal.zero};
+  setState(()=>busy=true);
+  await c.submit(request);
+  if(!mounted)return;
+  if (c.basket!.receipt != null || c.basket!.pending != null) {
+    Navigator.pop(context);
+    return;
+  }
+
+  final failureKey = c.notice;
+  if (failureKey == ErpErrorKeys.priceMismatch ||
+      failureKey == ErpErrorKeys.invalidState) {
+    if (failureKey == ErpErrorKeys.priceMismatch) {
+      final previousTotal = widget.draft['total_amount'];
+      await c.refreshPrices();
+      if (!mounted) return;
+      final refreshed = c.draft;
+      if (refreshed == null) {
+        setState(() { busy = false; plan = null; });
+        return;
+      }
+      final accepted = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          title: const AppText(PosKeys.priceChanged),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            const AppText(PosKeys.oldPrice),
+            posMoney(c,Money.fromRaw(previousTotal,currency)),
+            const AppText(PosKeys.newPrice),
+            posMoney(c,Money.fromRaw(refreshed['total_amount'],currency)),
+          ]),
+          actions: [
+            AppButton(PosKeys.cancel,onPressed:()=>Navigator.pop(context,false),
+              variant:AppButtonVariant.outlined),
+            AppButton(PosKeys.confirm,onPressed:()=>Navigator.pop(context,true)),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      if (accepted != true) {
+        setState(() { busy = false; plan = null; });
+        return;
+      }
+    }
+    setState(() { busy = false; plan = null; });
+    await _preview();
+    if (mounted && plan != null) {
+      c.notice = PosKeys.quoteChanged;
+      c.changed();
+    }
+    return;
+  }
+
+  // A definite rejection stays in the dialog, preserving tender input.
+  setState(() {
+    busy = false;
+    plan = null;
+  });
+}
+}
