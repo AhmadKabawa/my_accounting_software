@@ -24,6 +24,7 @@ import 'pos_payment.dart';
 import 'pos_widgets.dart';
 
 part 'pos_sale_actions.part.dart';
+part 'pos_sale_header.part.dart';
 part 'pos_sale_layout.part.dart';
 
 class PosSale extends StatefulWidget {
