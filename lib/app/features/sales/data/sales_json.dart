@@ -58,6 +58,10 @@ SalesHistoryDocument salesDocument(SalesJson json) {
     subtotal: amount(json['subtotal']),
     discount: amount(json['discount']),
     tax: amount(json['tax']),
+    rounding: amount(json['rounding']),
+    receipt: json['receipt'] == null
+        ? null
+        : _checkoutReceipt(json['receipt'] as SalesJson, currency),
     canReturn: json['can_return'] as bool,
     lines: [
       for (final item in salesRows(json, 'items'))
@@ -100,6 +104,50 @@ SalesHistoryDocument salesDocument(SalesJson json) {
           method: _method(item['refund_method'])!,
         ),
     ],
+  );
+}
+
+SalesCheckoutReceipt _checkoutReceipt(SalesJson json, int currencyId) {
+  Money money(Object? value) => Money.fromRaw(value, currencyId);
+  SalesReceiptAmount native(SalesJson row) {
+    final id = row['currency_id'] as int;
+    return (
+      amount: Money.fromRaw(row['amount'], id),
+      currency: CurrencyDisplay(
+        currencyId: id,
+        decimalPlaces: row['decimals'] as int,
+        label: row['currency'] as String,
+      ),
+    );
+  }
+
+  return (
+    branch: json['branch'] as String?,
+    cashier: json['cashier'] as String?,
+    customer: json['customer'] as String?,
+    paid: money(json['paid']),
+    remaining: money(json['remaining']),
+    lines: [
+      for (final item in salesRows(json, 'items'))
+        (
+          product: item['product'] as String?,
+          sku: item['sku'] as String?,
+          color: item['color'] as String?,
+          size: item['size'] as String?,
+          quantity: _decimal(item['quantity']),
+          price: money(item['price']),
+          net: money(item['net']),
+        ),
+    ],
+    tenders: [
+      for (final row in salesRows(json, 'tenders'))
+        (
+          method: row['method'] as String,
+          tender: native(row),
+          settled: money(row['settled']),
+        ),
+    ],
+    change: json['change'] == null ? null : native(json['change'] as SalesJson),
   );
 }
 

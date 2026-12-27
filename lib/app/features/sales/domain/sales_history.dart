@@ -81,10 +81,36 @@ typedef SalesHistoryDocument = ({
   Money subtotal,
   Money discount,
   Money tax,
+  Money rounding,
+  SalesCheckoutReceipt? receipt,
   bool canReturn,
   List<SalesHistoryLine> lines,
   List<SalesHistoryPayment> payments,
   List<SalesHistoryReturn> returns,
+});
+
+typedef SalesReceiptAmount = ({Money amount, CurrencyDisplay currency});
+
+typedef SalesCheckoutReceipt = ({
+  String? branch,
+  String? cashier,
+  String? customer,
+  Money paid,
+  Money remaining,
+  List<
+    ({
+      String? product,
+      String? sku,
+      String? color,
+      String? size,
+      Decimal quantity,
+      Money price,
+      Money net,
+    })
+  >
+  lines,
+  List<({String method, SalesReceiptAmount tender, Money settled})> tenders,
+  SalesReceiptAmount? change,
 });
 
 typedef SalesFilterOption = ({String id, String label});

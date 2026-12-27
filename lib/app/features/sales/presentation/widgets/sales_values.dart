@@ -27,16 +27,19 @@ SalesKeys conditionLabel(ReturnCondition value) => switch (value) {
   ReturnCondition.defective => SalesKeys.defective,
 };
 
-AppKey paymentMethod(SalesHistoryPayment payment) => switch (payment.method) {
-  'CASH' => payment.type == 'REFUND' ? SalesKeys.cash : SalesKeys.cashPayment,
+AppKey paymentMethod(SalesHistoryPayment payment) {
+  if (payment.type == 'ADVANCE_APPLICATION') return SalesKeys.advance;
+  if (payment.type == 'REFUND') return SalesKeys.cash;
+  return tenderMethod(payment.method);
+}
+
+AppKey tenderMethod(String? method) => switch (method) {
+  'CASH' => SalesKeys.cashPayment,
   'CARD' => SalesKeys.card,
   'BANK_TRANSFER' => SalesKeys.bankTransfer,
   'CHEQUE' => SalesKeys.cheque,
   'E_WALLET' => SalesKeys.wallet,
-  _ =>
-    payment.type == 'ADVANCE_APPLICATION'
-        ? SalesKeys.advance
-        : BadgeKeys.unknown,
+  _ => BadgeKeys.unknown,
 };
 
 Widget saleAmount(

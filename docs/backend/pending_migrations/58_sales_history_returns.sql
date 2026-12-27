@@ -147,6 +147,7 @@ create function public.get_sales_history_document(p_id bigint, p_returns boolean
 returns jsonb language plpgsql stable security definer set search_path to ''
 as $$
 declare h record; s public.sales; r public.sales_returns; v_lines jsonb; v_payments jsonb;
+  v_checkout jsonb;
 begin
   if auth.uid() is null or not erp.has_permission('sales.view') then
     perform erp.raise_err('ERP16','PERMISSION_DENIED','Sales history requires sales.view');
@@ -176,7 +177,28 @@ begin
     left join public.payment_lines l on l.id=a.payment_line_id and l.payment_id=p.id
     where case when p_returns then a.sales_return_id=r.id and p.id=r.refund_payment_id
       else a.sale_id=s.id and a.allocation_type in ('DEBT','ADVANCE_APPLICATION') end;
+  -- v57 stores the original receipt. Only explicit display fields leave
+  -- the private table, and only after the caller was scoped to this invoice.
+  if not p_returns and to_regclass('erp.pos_checkout_requests') is not null then
+    select jsonb_build_object('branch',request.response->>'branch_name',
+      'cashier',request.response->>'cashier_name','customer',request.response->>'customer_name',
+      'paid',request.response->>'paid','remaining',request.response->>'remaining',
+      'items',coalesce((select jsonb_agg(jsonb_build_object(
+        'product',i->>'product_name','sku',i->>'sku','color',i->>'color_name','size',i->>'size_name',
+        'quantity',i->>'quantity','price',i->>'unit_price','net',i->>'total_price') order by ord)
+        from jsonb_array_elements(request.response->'items') with ordinality x(i,ord)),'[]'::jsonb),
+      'tenders',coalesce((select jsonb_agg(jsonb_build_object(
+        'method',i->>'method','amount',i->>'amount','settled',i->>'settled',
+        'currency_id',cur.id,'currency',cur.code,'decimals',cur.decimal_places) order by ord)
+        from jsonb_array_elements(request.response->'tenders') with ordinality x(i,ord)
+        join public.currencies cur on cur.id=(i->>'currency_id')::bigint),'[]'::jsonb),
+      'change',(select jsonb_build_object('amount',request.response->'change'->>'amount',
+        'currency_id',cur.id,'currency',cur.code,'decimals',cur.decimal_places)
+        from public.currencies cur where cur.id=(request.response->'change'->>'currency_id')::bigint)
+    ) into v_checkout from erp.pos_checkout_requests request where request.sale_id=s.id;
+  end if;
   return to_jsonb(h) || jsonb_build_object('amount',h.amount::text,'invoice_code',s.invoice_code,
+    'receipt',v_checkout,'rounding',s.rounding_amount::text,
     'exchange_rate',s.exchange_rate::text,'due_date',s.due_date,'notes',case when p_returns then r.notes else s.notes end,
     'subtotal',s.subtotal::text,'discount',s.discount::text,'tax',s.tax::text,
     'items',coalesce(v_lines,'[]'::jsonb),'payments',coalesce(v_payments,'[]'::jsonb),

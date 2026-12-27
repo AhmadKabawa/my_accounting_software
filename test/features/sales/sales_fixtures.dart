@@ -46,6 +46,33 @@ final SalesHistoryDocument documentFixture = (
   subtotal: dollars('24'),
   discount: dollars('0'),
   tax: dollars('0'),
+  rounding: dollars('0'),
+  receipt: (
+    branch: 'Damascus',
+    cashier: 'Original cashier',
+    customer: 'زينة',
+    paid: dollars('24'),
+    remaining: dollars('0'),
+    lines: [
+      (
+        product: 'معطف وقت البيع',
+        sku: 'SKU-1234',
+        color: 'أسود',
+        size: 'M',
+        quantity: Decimal.fromInt(2),
+        price: dollars('12'),
+        net: dollars('24'),
+      ),
+    ],
+    tenders: [
+      (
+        method: 'CASH',
+        tender: (amount: dollars('25'), currency: invoice.currency),
+        settled: dollars('24'),
+      ),
+    ],
+    change: (amount: dollars('1'), currency: invoice.currency),
+  ),
   canReturn: true,
   lines: [
     (

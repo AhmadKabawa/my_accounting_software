@@ -64,6 +64,9 @@ void main() {
         expect(reprint.replaceFirst('\n$copy\n', '\n'), original);
         expect(repository.submitted, isEmpty);
         expect(original, contains('INV-1234'));
+        expect(original, contains('Original cashier'));
+        expect(original, contains('معطف وقت البيع'));
+        expect(original, contains('25.00'));
       },
     );
   }

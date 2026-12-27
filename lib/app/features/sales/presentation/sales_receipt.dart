@@ -26,6 +26,9 @@ class SalesReceipt {
     );
   }
 
+  static String _native(SalesReceiptAmount value) =>
+      AmountFormatter.format(value.amount, currency: value.currency);
+
   static ComposedDocument compose(
     BuildContext context,
     SalesHistoryDocument document, {
@@ -33,6 +36,7 @@ class SalesReceipt {
   }) {
     final row = document.row;
     final returns = row.refundMethod != null;
+    final snapshot = document.receipt;
     String label(AppKey key) => key.tr(context: context);
     String amount(Money value) =>
         AmountFormatter.format(value, currency: row.currency);
@@ -40,33 +44,48 @@ class SalesReceipt {
     final lines = [
       '$title · ${row.number}',
       if (copy) label(SalesKeys.copy),
-      row.branch,
-      if (row.cashier case final cashier?) cashier,
-      if (row.customer case final customer?) customer,
+      snapshot?.branch ?? row.branch,
+      if (snapshot?.cashier ?? row.cashier case final cashier?) cashier,
+      if (snapshot?.customer ?? row.customer case final customer?) customer,
       AppDateFormatter.format(
         row.date,
         localizations: MaterialLocalizations.of(context),
       ),
       if (returns) '${label(SalesKeys.originalInvoice)} · ${row.invoiceNumber}',
       if (document.invoiceCode case final code? when !returns) code,
-      for (final item in document.lines) ...[
-        [item.product, ?item.color, ?item.size, ?item.sku].join(' · '),
-        '${item.quantity} × ${amount(item.price)} = ${amount(item.net)}',
-        if (item.discount case final discount? when discount.isPositive)
-          '${label(SalesKeys.discount)} · ${amount(discount)}',
-        if (item.condition case final condition?)
-          label(conditionLabel(condition)),
-        if (item.reason case final reason?) reason,
-      ],
+      if (snapshot != null)
+        for (final item in snapshot.lines) ...[
+          [?item.product, ?item.color, ?item.size, ?item.sku].join(' · '),
+          '${item.quantity} × ${amount(item.price)} = ${amount(item.net)}',
+        ]
+      else
+        for (final item in document.lines) ...[
+          [item.product, ?item.color, ?item.size, ?item.sku].join(' · '),
+          '${item.quantity} × ${amount(item.price)} = ${amount(item.net)}',
+          if (item.discount case final discount? when discount.isPositive)
+            '${label(SalesKeys.discount)} · ${amount(discount)}',
+          if (item.condition case final condition?)
+            label(conditionLabel(condition)),
+          if (item.reason case final reason?) reason,
+        ],
       if (!returns) ...[
         '${label(SalesKeys.subtotal)} · ${amount(document.subtotal)}',
         '${label(SalesKeys.discount)} · ${amount(document.discount)}',
         '${label(SalesKeys.tax)} · ${amount(document.tax)}',
+        '${label(SalesKeys.rounding)} · ${amount(document.rounding)}',
       ],
       '${label(SalesKeys.amount)} · ${amount(row.total)}',
       if (row.refundMethod case final method?) label(refundLabel(method)),
-      for (final payment in document.payments)
-        '${label(paymentMethod(payment))} · ${amount(payment.amount)}',
+      if (snapshot != null) ...[
+        '${label(SalesKeys.paidAmount)} · ${amount(snapshot.paid)}',
+        '${label(SalesKeys.remainingBalance)} · ${amount(snapshot.remaining)}',
+        for (final tender in snapshot.tenders)
+          '${label(tenderMethod(tender.method))} · ${_native(tender.tender)} · ${amount(tender.settled)}',
+        if (snapshot.change case final change?)
+          '${label(SalesKeys.changeGiven)} · ${_native(change)}',
+      ] else
+        for (final payment in document.payments)
+          '${label(paymentMethod(payment))} · ${amount(payment.amount)}',
     ];
     return PrintComposer.compose(
       template: PrintTemplate(
