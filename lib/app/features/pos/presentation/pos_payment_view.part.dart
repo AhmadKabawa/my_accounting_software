@@ -1,5 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
-
 part of 'pos_payment.dart';
 
 extension _PosPaymentView on _PosPaymentState {
@@ -98,29 +96,54 @@ extension _PosPaymentView on _PosPaymentState {
                                 ),
                               ],
                             ),
-                          ],
+                            PosCustomerBalances(controller: c),
+                          ] else
+                            const AppText(PosKeys.cashCustomer),
                         ],
                       ),
                     ),
-                    for (var i = 0; i < tenders.length; i++) this._line(i),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: AppButton(
-                        PosKeys.addTender,
-                        icon: AppIcons.add,
-                        onPressed: busy || widget.accounts.isEmpty
-                            ? null
-                            : () {
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final methods = Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (var i = 0; i < tenders.length; i++) _line(i),
+                            AppButton(
+                              PosKeys.addTender,
+                              icon: AppIcons.add,
+                              onPressed: busy || widget.accounts.isEmpty ? null : () {
                                 final a = widget.accounts.first;
-                                setState(
-                                  () => tenders.add(
-                                    _Tender(a.accountId, defaultMethod(a), ''),
-                                  ),
-                                );
-                                this._dirty();
+                                _updateUi(() {
+                                  tenders.add(_Tender(a.accountId, defaultMethod(a), ''));
+                                  activeTender = tenders.length - 1;
+                                });
+                                _dirty();
                               },
-                        variant: AppButtonVariant.outlined,
-                      ),
+                              variant: AppButtonVariant.outlined,
+                            ),
+                          ],
+                        );
+                        final keypad = PosPaymentKeypad(
+                          amount: activeAmount,
+                          enabled: !busy && activeAmount != null,
+                          onKey: _keypadInput,
+                          onRemaining: busy || activeTender < 0 || activeTender >= tenders.length
+                              ? null : () => _remainingTender(activeTender),
+                        );
+                        return constraints.maxWidth >= AppComponentSize.formDialogWidth.tablet
+                            ? Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(flex: 3, child: methods),
+                                  SizedBox(width: context.ui.spacing.sm),
+                                  Expanded(flex: 2, child: keypad),
+                                ],
+                              )
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [methods, keypad],
+                              );
+                      },
                     ),
                     if (cash.isNotEmpty &&
                         tenders.any((t) => t.method == 'CASH'))
@@ -144,6 +167,9 @@ extension _PosPaymentView on _PosPaymentState {
                               onChanged: (v) {
                                 autoChange = false;
                                 changeAccount = v;
+                                if (v != null && changeParent == null) {
+                                  changeParent = tenders.indexWhere((t) => t.method == 'CASH');
+                                }
                                 this._dirty();
                               },
                               enabled: !busy,
@@ -170,11 +196,16 @@ extension _PosPaymentView on _PosPaymentState {
                                 enabled: !busy,
                               ),
                               context.ui.spacing.gap(AppSpacing.sm),
-                              AppMoneyInput.amount(
-                                controller: change,
-                                amountLabel: PosKeys.change,
-                                onAmountChanged: (_) => this._dirty(),
-                                enabled: !busy,
+                              Focus(
+                                onFocusChange: (focused) {
+                                  if (focused) _updateUi(() => activeTender = -1);
+                                },
+                                child: AppMoneyInput.amount(
+                                  controller: change,
+                                  amountLabel: PosKeys.change,
+                                  onAmountChanged: (_) => this._dirty(),
+                                  enabled: !busy,
+                                ),
                               ),
                             ],
                           ],
@@ -215,3 +246,4 @@ extension _PosPaymentView on _PosPaymentState {
     );
   }
 }
+

@@ -66,6 +66,28 @@ class _Repo extends PosRepository {
   @override
   Future<List<PosJson>> rows(String name, PosJson args) async {
     switch (name) {
+      case 'pos_catalog_categories':
+        return [
+          {'category_id': 1, 'name': 'Clothing', 'product_count': 2, 'sold_30d': '9'},
+          {'category_id': 2, 'name': 'Accessories', 'product_count': 1, 'sold_30d': '1'},
+        ];
+      case 'pos_catalog_products':
+        return [
+          for (final id in [10, 11])
+            if (args['p_category'] == null || args['p_category'] == 1)
+              {
+                'product_id': id, 'name': 'Item $id', 'category_id': 1,
+                'image': null, 'price_min': '12.50', 'price_max': '12.50',
+                'available': '100', 'variant_count': 1, 'single_variant_id': id,
+                'matched_variant_id': args['p_query'] == 'SKU-$id' ? id : null,
+              },
+        ];
+      case 'pos_product_variants':
+        return [
+          {'variant_id': args['p_product'], 'color': 'Red', 'size': 'M',
+           'barcode': 'SKU-${args['p_product']}', 'price': '12.50',
+           'available': '100', 'image': null},
+        ];
       case 'pos_opening_currencies':
         return [
           {'account_id': 20, 'currency_id': 3},
@@ -162,13 +184,14 @@ class _Repo extends PosRepository {
     if (barcode) return query == 'SKU-10' ? [_variant(10)] : [];
     return [
       for (final id in [10, 11])
-        if (color == null || color == _variant(id).json['color_name'])
+        if ((product == null || product == id) &&
+            (color == null || color == _variant(id).json['color_name']))
           _variant(id),
     ];
   }
 }
 
-PosController cashierController({bool quickAdd = false}) {
+PosController cashierController({bool quickAdd = false, int lineCount = 2}) {
   final access = _Access();
   const snapshot = AccessSnapshot(
     userId: 'cashier',
@@ -236,7 +259,7 @@ PosController cashierController({bool quickAdd = false}) {
       listId: 5,
       currency: 3,
       lines: [
-        for (final id in [10, 11])
+        for (var id = 10; id < 10 + lineCount; id++)
           PosLine(
             variant: _variant(id),
             quantity: Decimal.fromInt(2),
@@ -261,3 +284,4 @@ PosController cashierController({bool quickAdd = false}) {
   addTearDown(controller.close);
   return controller;
 }
+

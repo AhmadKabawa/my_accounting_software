@@ -1,6 +1,5 @@
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
@@ -47,31 +46,22 @@ void main() {
   setUpAll(() => registerFallbackValue(const Permission('test')));
   setUp(() => useTranslations(const Locale('en')));
 
-  testWidgets('catalog choices survive filtering a color', (tester) async {
+  testWidgets('catalog has independent categories and no color or size filters', (tester) async {
     final controller = cashierController();
     final focus = FocusNode();
     addTearDown(focus.dispose);
-    await _dialog(
-      tester,
-      PosCatalog(controller: controller, focus: focus, onAdded: () {}),
-    );
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AppIconButton && widget.tooltipKey == PosKeys.category,
-      ),
-    );
+    await _dialog(tester, PosCatalog(controller: controller, focus: focus, onAdded: () {}));
+    expect(find.text('Clothing'), findsOneWidget);
+    expect(find.text('Accessories'), findsOneWidget);
+    expect(find.text('Item 10'), findsOneWidget);
+    await tester.tap(find.text('Accessories'));
     await tester.pumpAndSettle();
-    final finder = find.byWidgetPredicate(
-      (widget) => widget is PosPicker<String> && widget.label == PosKeys.color,
-    );
-    final picker = tester.widget<PosPicker<String>>(finder);
-    expect(picker.options.map((o) => o.value), containsAll(['Red', 'Blue']));
-    picker.onChanged('Red');
-    await tester.pumpAndSettle();
-    final after = tester.widget<PosPicker<String>>(finder);
-    expect(after.options.map((o) => o.value), containsAll(['Red', 'Blue']));
-    expect(after.selected, 'Red');
+    expect(find.text('Clothing'), findsOneWidget);
+    expect(find.text('Accessories'), findsOneWidget);
+    expect(find.text('Item 10'), findsNothing);
+    expect(find.byWidgetPredicate((widget) => widget is PosPicker<String> &&
+        (widget.label == PosKeys.color || widget.label == PosKeys.size)), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('closing a partial sale explains that a customer is required', (
@@ -239,3 +229,4 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
+

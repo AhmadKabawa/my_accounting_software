@@ -22,6 +22,8 @@ import 'package:accounting_software/app/core/localization/keys/erp_error_keys.da
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
 import 'pos_controller.dart';
+import 'pos_customer_balances.dart';
+import 'pos_payment_keypad.dart';
 import 'pos_widgets.dart';
 
 part 'pos_payment_logic.part.dart';
@@ -67,6 +69,23 @@ class _PosPaymentState extends State<PosPayment> {
   int _revision = 0;
   Timer? debounce;
   bool autoChange = true;
+  int activeTender = 0;
+  TextEditingController? get activeAmount => activeTender < 0
+      ? change
+      : activeTender < tenders.length ? tenders[activeTender].amount : null;
+
+  void _keypadInput(String key) {
+    final input = activeAmount;
+    if (busy || input == null) return;
+    var value = posNumber(input.text);
+    if (key == '⌫') {
+      if (value.isNotEmpty) value = value.substring(0, value.length - 1);
+    } else if (key != '.' || !value.contains('.')) {
+      value += key;
+    }
+    input.text = value;
+    _dirty();
+  }
   PosPaymentAccount account(int id) =>
       widget.accounts.firstWhere((a) => a.accountId == id);
   String defaultMethod(PosPaymentAccount a) =>
@@ -95,9 +114,14 @@ class _PosPaymentState extends State<PosPayment> {
     super.dispose();
   }
 
+  void _updateUi(VoidCallback change) {
+    if (mounted) setState(change);
+  }
+
   @override
   Widget build(BuildContext context) => BlocBuilder<PosController, int>(
     bloc: c,
     builder: (context, _) => this._buildDialog(context),
   );
 }
+

@@ -1,5 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
-
 part of 'pos_sale.dart';
 
 extension _PosSaleActions on _PosSaleState {
@@ -23,7 +21,7 @@ extension _PosSaleActions on _PosSaleState {
       final index = c.basket!.lines.indexWhere(
         (line) => line.variant.id == changedId,
       );
-      if (index >= 0) setState(() => selected = index);
+      if (index >= 0) _updateUi(() => selected = index);
     }
     if (c.sound) {
       await SystemSound.play(
@@ -33,9 +31,9 @@ extension _PosSaleActions on _PosSaleState {
     if (!mounted) return;
     if (changedId != null) {
       flashTimer?.cancel();
-      setState(() => scanFlash = true);
+      _updateUi(() => scanFlash = true);
       flashTimer = Timer(const Duration(milliseconds: 500), () {
-        if (mounted) setState(() => scanFlash = false);
+        if (mounted) _updateUi(() => scanFlash = false);
       });
     }
     _focus();
@@ -58,6 +56,8 @@ extension _PosSaleActions on _PosSaleState {
               child: PosCatalog(
                 controller: c,
                 focus: searchFocus,
+                scanService: widget.scanService,
+                onScan: _scan,
                 onAdded: () => Navigator.pop(context),
               ),
             ),
@@ -208,7 +208,8 @@ extension _PosSaleActions on _PosSaleState {
 
   Future<void> _remove(int index) async {
     await c.remove(index);
-    if (mounted) setState(() => selected = 0);
+    if (mounted) _updateUi(() => selected = 0);
     _focus();
   }
 }
+

@@ -10,10 +10,10 @@ import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_count_badge/count_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/pos_layout/pos_layout.dart';
@@ -24,6 +24,7 @@ import 'pos_cart.dart';
 import 'pos_catalog.dart';
 import 'pos_controller.dart';
 import 'pos_customer.dart';
+import 'pos_customer_balances.dart';
 import 'pos_held.dart';
 import 'pos_inline_discount.dart';
 import 'pos_discount.dart';
@@ -33,6 +34,7 @@ import 'pos_widgets.dart';
 
 part 'pos_sale_actions.part.dart';
 part 'pos_sale_header.part.dart';
+part 'pos_sale_cart_header.part.dart';
 part 'pos_sale_layout.part.dart';
 
 class PosSale extends StatefulWidget {
@@ -52,14 +54,14 @@ class PosSale extends StatefulWidget {
 
 class _PosSaleState extends State<PosSale> {
   PosController get c => widget.controller;
-  final scanFocus = FocusNode(), searchFocus = FocusNode();
+  final searchFocus = FocusNode();
   int selected = 0;
   bool modal = false;
   int heldCount = 0;
   Timer? timer, flashTimer;
   bool scanFlash = false;
   bool showPricingControls = false;
-  bool showInlineDiscount = false;
+  VoidCallback? _toggleDiscount;
   @override
   void initState() {
     super.initState();
@@ -76,7 +78,6 @@ class _PosSaleState extends State<PosSale> {
     FocusManager.instance.removeListener(_focusChanged);
     timer?.cancel();
     flashTimer?.cancel();
-    scanFocus.dispose();
     searchFocus.dispose();
     super.dispose();
   }
@@ -87,12 +88,18 @@ class _PosSaleState extends State<PosSale> {
         focused?.findAncestorStateOfType<EditableTextState>() != null;
   }
 
+  void _updateUi(VoidCallback change) {
+    if (mounted) setState(change);
+  }
+
   void _focusChanged() {
     if (mounted) setState(() {});
   }
 
   void _focus() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (mounted && !modal && c.editable) scanFocus.requestFocus();
+    if (mounted && !modal && c.editable && !PosLayout.compact(context)) {
+      searchFocus.requestFocus();
+    }
   });
   Future<void> _heldCount() async {
     try {
@@ -106,3 +113,4 @@ class _PosSaleState extends State<PosSale> {
   @override
   Widget build(BuildContext context) => this._buildLayout(context);
 }
+

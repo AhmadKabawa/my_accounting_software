@@ -1,5 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
-
 part of 'pos_payment.dart';
 
 extension _PosPaymentPreview on _PosPaymentState {
@@ -82,67 +80,17 @@ extension _PosPaymentPreview on _PosPaymentState {
   }
 
   Widget _buildCreditSection(BuildContext context) {
-    final info = c.customerContext;
     return AppCard(
       padding: AppSpacing.sm,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (info != null) ...[
-            PosSummaryRow(
-              label: PosKeys.previousBalance,
-              muted: true,
-              value: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  for (final balance in posRows(info['balances'] ?? []))
-                    posMoney(
-                      c,
-                      Money.fromRaw(
-                        balance['balance'],
-                        balance['currency_id'] as int,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (info['credit_limit'] != null &&
-                info['credit_limit_currency_id'] != null) ...[
-              context.ui.spacing.gap(AppSpacing.xs),
-              PosSummaryRow(
-                label: PosKeys.creditLimit,
-                muted: true,
-                value: posMoney(
-                  c,
-                  Money.fromRaw(
-                    info['credit_limit'],
-                    info['credit_limit_currency_id'] as int,
-                  ),
-                ),
-              ),
-              if (info['credit_used'] != null) ...[
-                context.ui.spacing.gap(AppSpacing.xs),
-                PosSummaryRow(
-                  label: PosKeys.creditUsed,
-                  muted: true,
-                  value: posMoney(
-                    c,
-                    Money.fromRaw(
-                      info['credit_used'],
-                      info['credit_limit_currency_id'] as int,
-                    ),
-                  ),
-                ),
-              ],
-            ],
-            context.ui.spacing.gap(AppSpacing.sm),
-          ],
           AppDatePickerField(
             label: PosKeys.dueDate,
             value: dueDate,
             firstDate: DateTime.now(),
             lastDate: DateTime(DateTime.now().year + 5),
-            onChanged: (value) => setState(() => dueDate = value),
+            onChanged: (value) => _updateUi(() => dueDate = value),
             enabled: !busy,
             isRequired: true,
           ),
@@ -151,3 +99,4 @@ extension _PosPaymentPreview on _PosPaymentState {
     );
   }
 }
+

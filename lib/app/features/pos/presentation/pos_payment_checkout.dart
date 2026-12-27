@@ -1,5 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
-
 part of 'pos_payment.dart';
 
 extension _PosPaymentCheckout on _PosPaymentState {
@@ -22,9 +20,9 @@ extension _PosPaymentCheckout on _PosPaymentState {
         c.changed();
         return;
       }
-      setState(() => busy = true);
+      _updateUi(() => busy = true);
       if (!await posConfirm(context, PosKeys.credit)) {
-        if (mounted) setState(() => busy = false);
+        if (mounted) _updateUi(() => busy = false);
         return;
       }
     }
@@ -44,7 +42,7 @@ extension _PosPaymentCheckout on _PosPaymentState {
       'p_expected_plan': plan!.plan.json,
       'p_accept_credit': remaining > Decimal.zero,
     };
-    setState(() => busy = true);
+    _updateUi(() => busy = true);
     await c.submit(request);
     if (!mounted) return;
     if (c.basket!.receipt != null || c.basket!.pending != null) {
@@ -61,7 +59,7 @@ extension _PosPaymentCheckout on _PosPaymentState {
         if (!mounted) return;
         final refreshed = c.draft;
         if (refreshed == null) {
-          setState(() {
+          _updateUi(() {
             busy = false;
             plan = null;
           });
@@ -96,14 +94,14 @@ extension _PosPaymentCheckout on _PosPaymentState {
         );
         if (!mounted) return;
         if (accepted != true) {
-          setState(() {
+          _updateUi(() {
             busy = false;
             plan = null;
           });
           return;
         }
       }
-      setState(() {
+      _updateUi(() {
         busy = false;
         plan = null;
       });
@@ -116,9 +114,10 @@ extension _PosPaymentCheckout on _PosPaymentState {
     }
 
     // A definite rejection stays in the dialog, preserving tender input.
-    setState(() {
+    _updateUi(() {
       busy = false;
       plan = null;
     });
   }
 }
+

@@ -51,6 +51,10 @@ class PosController extends Cubit<int> {
   int? get session => shift?.id;
   bool get allowed => access.canOperate(const Permission('pos.session'));
   bool can(String code) => access.canOperate(Permission(code));
+  bool get canManageBalances => can('pos.manage') || can('accounting.post');
+  bool canViewShiftBalances(PosShiftSession session) =>
+      canManageBalances && session.cashierUserId != _user &&
+      session.branchId == access.state.selectedBranchId;
   bool get editable =>
       !busy &&
       basket?.pending == null &&
@@ -98,19 +102,19 @@ class PosController extends Cubit<int> {
   }
 
   Future<void> load() => perform(() async {
-    if (!allowed && !can('pos.manage')) {
+    if (!allowed && !canManageBalances) {
       notice = PosKeys.noPermission;
       return;
     }
     await checkNetwork();
     final list = await repo.currencies();
     currencies.addEntries(list.map((j) => MapEntry(j['id'] as int, j)));
-    sessions = await repo.sessions(_user, manager: can('pos.manage'));
+    sessions = await repo.sessions(_user, manager: canManageBalances);
   });
   Future<void> open(int terminal, List<PosJson> opening, String uuid) =>
       perform(() async {
         final result = await repo.openShift(terminal, opening, uuid);
-        sessions = await repo.sessions(_user, manager: can('pos.manage'));
+        sessions = await repo.sessions(_user, manager: canManageBalances);
         if (can('sales.create'))
           await _select(sessions.firstWhere((s) => s.id == result.sessionId));
       });

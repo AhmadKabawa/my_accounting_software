@@ -52,30 +52,30 @@ extension _PosPaymentLine on _PosPaymentState {
           ),
       ],
     );
-    final amountField = AppMoneyInput.amount(
-      controller: t.amount,
-      amountLabel: PosKeys.amount,
-      enabled: !busy,
-      onAmountChanged: (_) => this._dirty(),
+    final amountField = Focus(
+      onFocusChange: (focused) {
+        if (focused) _updateUi(() => activeTender = index);
+      },
+      child: AppMoneyInput.amount(
+        controller: t.amount,
+        amountLabel: PosKeys.amount,
+        enabled: !busy,
+        onAmountChanged: (_) => this._dirty(),
+      ),
     );
     final actions = Wrap(
       spacing: context.ui.spacing.sm,
       runSpacing: context.ui.spacing.xs,
       children: [
         AppButton(
-          PosKeys.exact,
-          icon: AppIcons.check,
-          onPressed: busy ? null : () => this._remainingTender(index),
-          variant: AppButtonVariant.outlined,
-          size: AppButtonSize.large,
-        ),
-        AppButton(
           PosKeys.delete,
           icon: AppIcons.delete,
           onPressed: busy
               ? null
               : () {
-                  tenders.removeAt(index).dispose();
+                  final removed = tenders.removeAt(index);
+                  WidgetsBinding.instance.addPostFrameCallback((_) => removed.dispose());
+                  activeTender = 0;
                   changeParent = null;
                   this._dirty();
                 },
@@ -135,3 +135,4 @@ extension _PosPaymentLine on _PosPaymentState {
     );
   }
 }
+

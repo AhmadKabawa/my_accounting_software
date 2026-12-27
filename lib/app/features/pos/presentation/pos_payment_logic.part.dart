@@ -1,5 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
-
 part of 'pos_payment.dart';
 
 extension _PosPaymentLogic on _PosPaymentState {
@@ -26,7 +24,7 @@ extension _PosPaymentLogic on _PosPaymentState {
 
   void _dirty() {
     debounce?.cancel();
-    setState(() {
+    _updateUi(() {
       _revision++;
       plan = null;
     });
@@ -41,7 +39,7 @@ extension _PosPaymentLogic on _PosPaymentState {
   Future<void> _preview() async {
     if (busy) return;
     final revision = _revision;
-    setState(() => busy = true);
+    _updateUi(() => busy = true);
     c.notice = null;
     c.changed();
     try {
@@ -53,7 +51,7 @@ extension _PosPaymentLogic on _PosPaymentState {
         this._change(),
       );
       if (mounted && revision == _revision) {
-        setState(() => plan = result);
+        _updateUi(() => plan = result);
         final excess = -posDecimal(result.remaining);
         // Exact same-currency cash overpayment can propose change immediately.
         // Foreign cash change stays an explicit choice and is validated by RPC.
@@ -65,7 +63,7 @@ extension _PosPaymentLogic on _PosPaymentState {
                 posDecimal(posNumber(t.amount.text)) >= excess,
           );
           if (parent >= 0) {
-            setState(() {
+            _updateUi(() {
               changeParent = parent;
               changeAccount = tenders[parent].account;
               change.text = excess.toString();
@@ -79,7 +77,7 @@ extension _PosPaymentLogic on _PosPaymentState {
       c.report(e);
     } finally {
       if (mounted) {
-        setState(() => busy = false);
+        _updateUi(() => busy = false);
         if (revision != _revision &&
             debounce?.isActive != true &&
             tenders.every((t) => t.amount.text.trim().isNotEmpty))
@@ -91,7 +89,7 @@ extension _PosPaymentLogic on _PosPaymentState {
   Future<void> _remainingTender(int index) async {
     if (busy) return;
     final tender = tenders[index];
-    setState(() => busy = true);
+    _updateUi(() => busy = true);
     try {
       final result = await c.repo.remainingTender(
         c.session!,
@@ -106,7 +104,8 @@ extension _PosPaymentLogic on _PosPaymentState {
     } catch (e) {
       c.report(e);
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) _updateUi(() => busy = false);
     }
   }
 }
+

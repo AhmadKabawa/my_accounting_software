@@ -41,6 +41,7 @@ class _PosReceiptState extends State<PosReceipt> {
     currency: posCurrency(c, id),
   );
   List<String> _lines(BuildContext context) => [
+    if (receipt['trade_name'] case final String name) name,
     '${PosKeys.receipt.tr(context: context)} · ${receipt['invoice_number']}',
     if (receipt['branch_name'] case final String branch)
       '${PosKeys.branch.tr(context: context)}: $branch',
@@ -171,6 +172,10 @@ class _PosReceiptState extends State<PosReceipt> {
                         ),
                       ],
                     ),
+                    if (receipt['trade_name'] case final String name)
+                      AppText.raw(name, type: AppTextType.titleMedium),
+                    if (receipt['branch_name'] case final String branch)
+                      AppText.raw(branch, type: AppTextType.bodySmall),
                     context.ui.spacing.gap(AppSpacing.md),
                     const AppDivider(),
                     context.ui.spacing.gap(AppSpacing.md),
@@ -272,3 +277,4 @@ class _PosReceiptState extends State<PosReceipt> {
     ),
   );
 }
+

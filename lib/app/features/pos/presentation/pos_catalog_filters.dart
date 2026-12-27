@@ -1,163 +1,87 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
-import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
-import 'pos_widgets.dart';
 
-/// Compact horizontal filter row for the POS product catalog.
 class PosCatalogFilters extends StatelessWidget {
   const PosCatalogFilters({
     super.key,
     required this.categories,
-    required this.colors,
-    required this.sizes,
-    required this.category,
-    required this.color,
-    required this.size,
-    required this.loading,
-    required this.failed,
-    required this.onRetry,
-    required this.onCategoryChanged,
-    required this.onColorChanged,
-    required this.onSizeChanged,
-    required this.onClear,
+    required this.selected,
+    required this.pinned,
+    required this.onCategory,
+    required this.onPin,
+    required this.onMoveFirst,
   });
 
   final List<PosJson> categories;
-  final List<String> colors;
-  final List<String> sizes;
-  final int? category;
-  final String? color;
-  final String? size;
-  final bool loading;
-  final bool failed;
-  final VoidCallback onRetry;
-  final ValueChanged<int?> onCategoryChanged;
-  final ValueChanged<String?> onColorChanged;
-  final ValueChanged<String?> onSizeChanged;
-  final VoidCallback onClear;
-
-  bool get _hasActiveFilter =>
-      category != null || color != null || size != null;
+  final int? selected;
+  final List<int> pinned;
+  final ValueChanged<int?> onCategory;
+  final ValueChanged<int> onPin, onMoveFirst;
 
   @override
   Widget build(BuildContext context) {
-    final enabled = !loading && !failed;
-    final categoryPicker = PosPicker<int>(
-      label: PosKeys.category,
-      selected: category,
-      clearable: true,
-      enabled: enabled,
-      options: categories
-          .map(
-            (r) => AppEntityOption(
-              value: r['id'] as int,
-              label: r['name'].toString(),
+    final ordered = [...categories]..sort((a, b) {
+      final aPin = pinned.indexOf(a['category_id'] as int);
+      final bPin = pinned.indexOf(b['category_id'] as int);
+      if (aPin >= 0 && bPin >= 0) return aPin.compareTo(bPin);
+      if (aPin >= 0) return -1;
+      if (bPin >= 0) return 1;
+      final order = posDecimal(b['sold_30d']).compareTo(posDecimal(a['sold_30d']));
+      return order != 0 ? order : a['name'].toString().compareTo(b['name'].toString());
+    });
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          AppButton(
+            PosKeys.all,
+            onPressed: () => onCategory(null),
+            variant: selected == null ? AppButtonVariant.secondary : AppButtonVariant.outlined,
+          ),
+          for (final row in ordered.take(3)) ...[
+            SizedBox(width: context.ui.spacing.xs),
+            AppButton.raw(
+              row['name'].toString(),
+              onPressed: () => onCategory(row['category_id'] as int),
+              variant: selected == row['category_id']
+                  ? AppButtonVariant.secondary : AppButtonVariant.outlined,
             ),
-          )
-          .toList(),
-      onChanged: onCategoryChanged,
-    );
-    final colorPicker = PosPicker<String>(
-      label: PosKeys.color,
-      selected: color,
-      clearable: true,
-      enabled: enabled,
-      options: colors.map((v) => AppEntityOption(value: v, label: v)).toList(),
-      onChanged: onColorChanged,
-    );
-    final sizePicker = PosPicker<String>(
-      label: PosKeys.size,
-      selected: size,
-      clearable: true,
-      enabled: enabled,
-      options: sizes.map((v) => AppEntityOption(value: v, label: v)).toList(),
-      onChanged: onSizeChanged,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (loading) ...[
-          const Center(child: AppLoadingIndicator()),
-          context.ui.spacing.gap(AppSpacing.xs),
-        ],
-        if (failed) ...[
-          Row(
-            children: [
-              const Expanded(
-                child: InlineBanner(
-                  messageKey: PosKeys.filtersLoadFailed,
-                  variant: InlineBannerVariant.warning,
-                  selectable: false,
-                ),
-              ),
-              SizedBox(width: context.ui.spacing.xs),
-              AppIconButton(
-                AppIcons.refresh,
-                tooltipKey: PosKeys.retry,
-                onPressed: onRetry,
-                size: AppButtonSize.small,
+          ],
+          if (ordered.isNotEmpty) ...[
+            SizedBox(width: context.ui.spacing.xs),
+            AppDropdownMenu(
+              anchorBuilder: (context, toggle, open) => AppButton(
+                PosKeys.more, onPressed: toggle, icon: AppIcons.more,
                 variant: AppButtonVariant.outlined,
               ),
-            ],
-          ),
-          context.ui.spacing.gap(AppSpacing.xs),
-        ],
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final singleRow =
-                constraints.maxWidth >= AppComponentSize.formDialogWidth.mobile;
-            if (singleRow) {
-              return Row(
-                children: [
-                  Expanded(flex: 3, child: categoryPicker),
-                  SizedBox(width: context.ui.spacing.xs),
-                  Expanded(flex: 2, child: colorPicker),
-                  SizedBox(width: context.ui.spacing.xs),
-                  Expanded(flex: 2, child: sizePicker),
-                  if (_hasActiveFilter) ...[
-                    SizedBox(width: context.ui.spacing.xs),
-                    AppIconButton(
-                      AppIcons.close,
-                      tooltipKey: PosKeys.clear,
-                      onPressed: onClear,
-                      variant: AppButtonVariant.outlined,
-                    ),
-                  ],
-                ],
-              );
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                categoryPicker,
-                context.ui.spacing.gap(AppSpacing.xs),
-                Row(
-                  children: [
-                    Expanded(child: colorPicker),
-                    SizedBox(width: context.ui.spacing.xs),
-                    Expanded(child: sizePicker),
-                    if (_hasActiveFilter) ...[
-                      SizedBox(width: context.ui.spacing.xs),
-                      AppIconButton(
-                        AppIcons.close,
-                        tooltipKey: PosKeys.clear,
-                        onPressed: onClear,
-                        variant: AppButtonVariant.outlined,
-                      ),
-                    ],
-                  ],
-                ),
+                for (final row in ordered) ...[
+                  AppDropdownItem.raw(
+                    label: '${row['name']} (${row['product_count']})',
+                    selected: row['category_id'] == selected,
+                    onPressed: () => onCategory(row['category_id'] as int),
+                  ),
+                  if (pinned.contains(row['category_id']))
+                    AppDropdownItem(
+                      label: PosKeys.moveFirst,
+                      onPressed: () => onMoveFirst(row['category_id'] as int),
+                    ),
+                  AppDropdownItem(
+                    label: pinned.contains(row['category_id'])
+                        ? PosKeys.unpinCategory : PosKeys.pinCategory,
+                    onPressed: () => onPin(row['category_id'] as int),
+                    icon: AppIcons.pin,
+                  ),
+                ],
               ],
-            );
-          },
-        ),
-      ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

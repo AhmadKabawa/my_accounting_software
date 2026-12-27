@@ -1,5 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
-
 part of 'pos_sale.dart';
 
 extension _PosSaleLayout on _PosSaleState {
@@ -12,7 +10,7 @@ extension _PosSaleLayout on _PosSaleState {
             _dialog(() => showPosCustomer(context, c)),
         const SingleActivator(LogicalKeyboardKey.f6): () {
           if (c.can('sales.discount') && c.editable) {
-            setState(() => showInlineDiscount = !showInlineDiscount);
+            _toggleDiscount?.call();
           }
         },
         const SingleActivator(LogicalKeyboardKey.f8): _pay,
@@ -36,21 +34,12 @@ extension _PosSaleLayout on _PosSaleState {
       },
       child: PosLayout(
         header: _buildHeader(context),
-        scanInput: basket.pending == null && PosLayout.compact(context)
-            ? AppScanInput(
-                scanService: widget.scanService,
-                onScan: _scan,
-                focusNode: scanFocus,
-                enabled: c.editable,
-                labelKey: PosKeys.scan,
-              )
-            : null,
         cartHeader: basket.pending == null ? _buildCartHeader(context) : null,
         cart: PosCart(
           controller: c,
           selected: selected,
           onSelected: (i) {
-            setState(() => selected = i);
+            _updateUi(() => selected = i);
             _focus();
           },
           onQuantity: _qty,
@@ -60,26 +49,13 @@ extension _PosSaleLayout on _PosSaleState {
           onVariant: _variant,
         ),
         catalog: basket.pending == null
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppScanInput(
-                    scanService: widget.scanService,
-                    onScan: _scan,
-                    focusNode: scanFocus,
-                    enabled: c.editable,
-                    labelKey: PosKeys.scan,
-                  ),
-                  context.ui.spacing.gap(AppSpacing.xs),
-                  Expanded(
-                    child: PosCatalog(
-                      key: ValueKey((basket.listId, basket.currency)),
-                      controller: c,
-                      focus: searchFocus,
-                      onAdded: _focus,
-                    ),
-                  ),
-                ],
+            ? PosCatalog(
+                key: ValueKey((basket.listId, basket.currency)),
+                controller: c,
+                focus: searchFocus,
+                scanService: widget.scanService,
+                onScan: _scan,
+                onAdded: _focus,
               )
             : null,
         mobileCatalogAction: basket.pending == null
@@ -107,13 +83,6 @@ extension _PosSaleLayout on _PosSaleState {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (showInlineDiscount && c.can('sales.discount')) ...[
-            PosInlineDiscount(
-              controller: c,
-              onApplied: () => setState(() => showInlineDiscount = false),
-            ),
-            context.ui.spacing.gap(AppSpacing.xs),
-          ],
           if (discountAmount > Decimal.zero) ...[
             PosSummaryRow(
               label: PosKeys.discount,
@@ -173,59 +142,29 @@ extension _PosSaleLayout on _PosSaleState {
                     size: AppButtonSize.small,
                   ),
                 if (c.can('sales.discount'))
-                  AppButton(
-                    PosKeys.discount,
-                    icon: AppIcons.payment,
-                    onPressed: c.editable
-                        ? () => setState(
-                            () => showInlineDiscount = !showInlineDiscount,
-                          )
-                        : null,
-                    variant: showInlineDiscount
-                        ? AppButtonVariant.primary
-                        : AppButtonVariant.outlined,
-                    size: AppButtonSize.small,
+                  AppDropdownMenu(
+                    anchorBuilder: (context, toggle, open) {
+                      _toggleDiscount = toggle;
+                      return AppButton(
+                        PosKeys.discount,
+                        onPressed: c.editable ? toggle : null,
+                        variant: AppButtonVariant.outlined,
+                      );
+                    },
+                    children: [
+                      SizedBox(
+                        width: AppComponentSize.fieldMediumWidth.of(context),
+                        child: PosInlineDiscount(
+                          controller: c,
+                          onApplied: () => _toggleDiscount?.call(),
+                        ),
+                      ),
+                    ],
                   ),
                 AppButton(
                   PosKeys.hold,
                   icon: AppIcons.block,
                   onPressed: c.editable && hasLines ? _hold : null,
-                  variant: AppButtonVariant.outlined,
-                  size: AppButtonSize.small,
-                ),
-                AppButton(
-                  PosKeys.refreshPrices,
-                  icon: AppIcons.refresh,
-                  onPressed: c.editable && hasLines
-                      ? () async {
-                          await _dialog(() async {
-                            if (await posConfirm(
-                              context,
-                              PosKeys.priceChanged,
-                            )) {
-                              await c.refreshPrices();
-                            }
-                          });
-                        }
-                      : null,
-                  variant: AppButtonVariant.outlined,
-                  size: AppButtonSize.small,
-                ),
-                AppButton(
-                  PosKeys.clear,
-                  icon: AppIcons.deleteSweep,
-                  onPressed: c.editable && hasLines
-                      ? () async {
-                          await _dialog(() async {
-                            if (await posConfirm(
-                              context,
-                              PosKeys.clearConfirm,
-                            )) {
-                              await c.clear();
-                            }
-                          });
-                        }
-                      : null,
                   variant: AppButtonVariant.outlined,
                   size: AppButtonSize.small,
                 ),
@@ -241,17 +180,9 @@ extension _PosSaleLayout on _PosSaleState {
               onPressed: c.canPay ? _pay : null,
             ),
           ],
-          if (!PosLayout.compact(context)) ...[
-            context.ui.spacing.gap(AppSpacing.xs),
-            AppText(
-              PosKeys.shortcuts,
-              type: AppTextType.bodySmall,
-              color: muted,
-              textAlign: TextAlign.center,
-            ),
-          ],
         ],
       ),
     );
   }
 }
+
