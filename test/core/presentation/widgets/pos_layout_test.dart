@@ -17,10 +17,10 @@ void main() {
             scanInput: const Text('scan'),
             cartHeader: const Text('cart header'),
             cart: ListView.builder(
-              itemCount: 100,
+              itemCount: width == 1366 ? 5 : 100,
               itemBuilder: (_, index) => Text('line $index'),
             ),
-            summary: const Text('payment'),
+            summary: const Column(\n              crossAxisAlignment: CrossAxisAlignment.stretch,\n              children: [Text('payment'), Text('total'), SizedBox(height: 64, child: Text('pay'))],\n            ),
             catalog: const Text('catalog'),
             mobileCatalogAction: const Text('search catalog'),
           ),
@@ -31,7 +31,7 @@ void main() {
       expect(find.text('shift'), findsOneWidget);
       expect(find.text('scan'), findsOneWidget);
       expect(find.text('cart header'), findsOneWidget);
-      expect(find.text('payment'), findsOneWidget);
+      expect(find.text('payment'), findsOneWidget);\n      if (width == 1366) {\n        for (var index = 0; index < 5; index++) {\n          expect(find.text('line $index'), findsOneWidget);\n        }\n        expect(find.text('total'), findsOneWidget);\n        expect(find.text('pay'), findsOneWidget);\n      }
       expect(find.text('catalog'), compact ? findsNothing : findsOneWidget);
       expect(
         find.text('search catalog'),
