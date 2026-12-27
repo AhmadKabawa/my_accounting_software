@@ -93,10 +93,6 @@ enum SalesKeys implements AppKey {
     ar: 'افتح وردية في فرع الفاتورة للاسترداد النقدي.',
     en: 'Open a shift at the invoice branch for a cash refund.',
   ),
-  accountingPolicy(
-    ar: 'تحتاج الفاتورة إلى قاعدة معتمدة لعكس الضريبة أو التقريب.',
-    en: 'This invoice needs an approved tax or rounding rule before it can be returned.',
-  ),
   noCashAccount(
     ar: 'الصندوق لا يدعم الاسترداد بعملة الفاتورة.',
     en: 'The drawer cannot refund in the invoice currency.',
@@ -108,10 +104,6 @@ enum SalesKeys implements AppKey {
   noDamagedWarehouse(
     ar: 'لا يوجد مستودع تالف فعّال في الفرع.',
     en: 'There is no active damaged warehouse at this branch.',
-  ),
-  noCashAmount(
-    ar: 'يلزم مبلغ موجب للاسترداد النقدي.',
-    en: 'A cash refund requires a positive amount.',
   ),
   overCashLimit(
     ar: 'المبلغ يتجاوز الحد النقدي المتاح.',

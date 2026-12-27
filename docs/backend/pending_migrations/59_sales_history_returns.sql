@@ -1,4 +1,4 @@
--- Pending owner approval. Read contracts for POS-08 and POS-06.
+-- POS-08 / POS-06. Apply after the POS 57 and final cashier migrations.
 begin;
 
 -- Preserve the pending POS blind-count policy even inside definer RPCs.
@@ -127,18 +127,29 @@ create function erp.sales_history_items(p_sale_id bigint)
 returns table (
   id bigint, variant_id bigint, warehouse_id bigint, product text, sku text, color text,
   size text, sold numeric, returned numeric, price numeric, discount numeric, net numeric,
-  barcodes jsonb, refund_price numeric
+  barcodes jsonb, refund_price numeric, refund_value numeric
 )
 language sql stable security definer set search_path to ''
 as $$
+  with weighted as (
+    select i.*,greatest(round(i.quantity*i.unit_price,4)-i.discount,0) as discount_weight
+    from public.sale_items i where i.sale_id=p_sale_id
+  ), cumulative as (
+    select w.*,sum(w.discount_weight) over (order by w.id) as weight_through
+    from weighted w
+  )
   select i.id,i.variant_id,i.warehouse_id,p.name::text,v.sku::text,c.name::text,z.name::text,
     i.quantity,coalesce(r.quantity,0),i.unit_price,i.discount,i.total_price,
     coalesce(b.codes,'[]'::jsonb),
-    round(greatest(i.total_price-coalesce(s.discount
-      * greatest(round(i.quantity*i.unit_price,4)-i.discount,0)/nullif(s.subtotal,0),0),0)
-      /i.quantity,4)
-  from public.sale_items i
+    round(value.net_refundable/i.quantity,4),value.net_refundable
+  from cumulative i
   join public.sales s on s.id=i.sale_id
+  cross join lateral (
+    select i.total_price-coalesce(
+      round(s.discount*i.weight_through/nullif(s.subtotal,0),4)
+      -round(s.discount*(i.weight_through-i.discount_weight)/nullif(s.subtotal,0),4),0
+    ) as net_refundable
+  ) value
   join public.product_variants v on v.id=i.variant_id
   join public.products p on p.id=v.product_id
   left join public.product_colors c on c.id=v.product_color_id
@@ -270,17 +281,19 @@ begin
   select jsonb_agg(jsonb_build_object('id',i.id,'product',i.product,'sku',i.sku,'color',i.color,
     'size',i.size,'sold',i.sold::text,'returned',i.returned::text,
     'remaining',greatest(i.sold-i.returned,0)::text,'refund_price',i.refund_price::text,
+    'refund_value',i.refund_value::text,
     'barcodes',i.barcodes) order by i.id) into v_items from erp.sales_history_items(s.id) i;
   return to_jsonb(h) || jsonb_build_object('amount',h.amount::text,
     'exchange_rate',s.exchange_rate::text,'paid',v_paid::text,'cash_limit',greatest(v_paid-v_refunded,0)::text,
+    'previous_refund',(select coalesce(sum(r.subtotal),0)::text from public.sales_returns r
+      where r.sale_id=s.id and r.status='POSTED'),
     'rounding_increment',c.rounding_increment::text,'rounding_method',c.rounding_method,
     'warehouse_id',v_warehouse,'refund_session_id',v_session,'has_damaged_warehouse',v_damaged,
     'blocked_reasons',to_jsonb(array_remove(array[
       case when v_session is null then 'NO_SHIFT'
            when not v_cash_account then 'NO_CASH_ACCOUNT' end,
       case when v_warehouse is null then 'NO_WAREHOUSE' end,
-      case when s.customer_id is null then 'NO_CUSTOMER' end,
-      case when s.tax>0 and s.discount>0 or s.rounding_amount<>0 then 'ACCOUNTING_POLICY' end
+      case when s.customer_id is null then 'NO_CUSTOMER' end
     ],null)),
     'items',coalesce(v_items,'[]'::jsonb));
 end $$;
@@ -381,14 +394,172 @@ begin
     values(a.id,'PAYMENT','OUT',p_amount,r.currency_id,p_session,v_line,'PAYMENT',v_payment,v_at);
   perform erp.post_journal(erp.local_date(v_at),r.branch_id,'دفعة استرداد '||r.return_number,
     'PAYMENT',v_payment,
-    erp.jl_line(a.gl_account_id,null,r.currency_id,p_exchange_rate,p_amount,true,v_base,'استرداد نقدي')
-    || erp.jl_line(erp.gl('AR_CUSTOMERS',r.branch_id),v_party,r.currency_id,
-      p_exchange_rate,p_amount,false,v_base,'تسوية ذمة الاسترداد',true));
+    jsonb_build_array(
+      erp.jl_line(a.gl_account_id,null,r.currency_id,p_exchange_rate,p_amount,true,v_base,'استرداد نقدي'),
+      erp.jl_line(erp.gl('AR_CUSTOMERS',r.branch_id),v_party,r.currency_id,
+        p_exchange_rate,p_amount,false,v_base,'تسوية ذمة الاسترداد',true)));
   perform erp.ledger_add(v_party,r.currency_id,'PAYMENT',p_amount,0,'PAYMENT',v_payment,v_at);
   update public.payments set status='POSTED' where id=v_payment;
   return v_payment;
 end $$;
 revoke all on function erp.post_sales_return_cash(bigint,bigint,numeric,numeric) from public,anon,authenticated;
+
+-- A zero cash return still requires an open shift and can move stock,
+-- but a payment amount must be positive in the existing payment model.
+alter table public.sales_returns drop constraint ck_sales_ret_refund;
+alter table public.sales_returns add constraint ck_sales_ret_refund check
+  (status<>'POSTED' or refund_method<>'CASH_REFUND' or subtotal=0 or refund_payment_id is not null);
+alter table public.sales_return_items add column refund_tax_amount numeric(20,4)
+  check (refund_tax_amount>=0);
+
+-- Cumulative money is measured against actual posted refunds, including
+-- legacy documents. The last selected quantity uses the original saved total.
+create function erp.sales_return_cumulative_amount(p_sale bigint,p_return bigint)
+returns numeric language plpgsql stable security definer set search_path to ''
+as $$
+declare s public.sales; v_prior numeric; v_raw numeric; v_complete boolean;
+begin
+  select * into strict s from public.sales where id=p_sale;
+  select coalesce(sum(subtotal),0) into v_prior from public.sales_returns
+    where sale_id=p_sale and status='POSTED';
+  if v_prior>s.total_amount then
+    perform erp.raise_err('ERP22','INVALID_STATE','Existing refunds already exceed the invoice total');
+  end if;
+  select coalesce(sum(round(i.refund_value*(i.returned+coalesce(x.quantity,0))/i.sold,4)),0),
+    bool_and(i.returned+coalesce(x.quantity,0)=i.sold)
+    into v_raw,v_complete
+    from erp.sales_history_items(p_sale) i
+    left join public.sales_return_items x on x.sales_return_id=p_return and x.sale_item_id=i.id;
+  return greatest(0,(case when v_complete then s.total_amount else
+    least(s.total_amount,round(erp.round_currency(v_raw,s.currency_id),4)) end)-v_prior);
+end $$;
+revoke all on function erp.sales_return_cumulative_amount(bigint,bigint) from public,anon,authenticated;
+
+CREATE OR REPLACE FUNCTION public.post_sales_return(p_return_id bigint)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  r public.sales_returns; s public.sales; ri record;
+  v_base bigint := erp.base_currency_id(); v_rate numeric; v_party bigint;
+  v_already numeric; v_ref numeric; v_tax numeric; v_sum numeric := 0; v_rev numeric := 0; v_tax_sum numeric := 0;
+  v_unit_base numeric; v_cogs numeric := 0; v_total numeric; v_round numeric; v_lines jsonb; v_jid bigint; v_pay public.payments;
+  v_dmg_wh bigint; v_target_wh bigint; v_tax_already numeric;
+begin
+  select * into r from public.sales_returns where id = p_return_id for update;
+  if r.id is null then perform erp.raise_err('ERP22','INVALID_STATE','مرتجع البيع غير موجود'); end if;
+  perform erp.require_perm(array['sales.return']);
+  perform erp.require_branch(r.branch_id);
+  perform erp.require_warehouse(r.warehouse_id);
+  if current_setting('erp.atomic_sales_return',true) is distinct from r.id::text then
+    perform erp.raise_err('ERP02','DOC_BAD_TRANSITION','Use the atomic return operation');
+  end if;
+  if r.status <> 'DRAFT' then
+    perform erp.raise_err('ERP02','DOC_BAD_TRANSITION', format('لا يمكن ترحيل مرتجع حالته %s', r.status));
+  end if;
+  select * into s from public.sales where id = r.sale_id;
+  if s.doc_status <> 'POSTED' then perform erp.raise_err('ERP18','DOC_LINK_MISMATCH','فاتورة البيع الأصلية غير مُرحَّلة'); end if;
+  if not exists (select 1 from public.sales_return_items where sales_return_id = r.id) then
+    perform erp.raise_err('ERP22','INVALID_STATE','المرتجع بلا بنود');
+  end if;
+  v_rate := s.exchange_rate;
+  select c.party_id into v_party from public.customers c where c.id = s.customer_id;
+  perform erp.sys_begin();
+
+  for ri in
+    select x.*, si.quantity as sold_qty, si.total_price as si_total, si.tax_amount as si_tax,
+           si.unit_cost as si_cost, si.unit_cost_currency_id as si_cost_cur
+      from public.sales_return_items x join public.sale_items si on si.id = x.sale_item_id
+     where x.sales_return_id = r.id order by x.id
+  loop
+    select coalesce(sum(y.quantity), 0) into v_already
+      from public.sales_return_items y join public.sales_returns r2 on r2.id = y.sales_return_id
+     where y.sale_item_id = ri.sale_item_id and r2.status = 'POSTED';
+    if v_already + ri.quantity > ri.sold_qty then
+      perform erp.raise_err('ERP22','INVALID_STATE','كمية المرتجع تتجاوز الكمية المباعة غير المرتجعة', format('sale_item_id=%s;sold=%s;returned=%s;requested=%s', ri.sale_item_id, ri.sold_qty, v_already, ri.quantity));
+    end if;
+    v_ref := ri.total_refund;
+    -- The prior journal of a legacy line used its posted refund as the tax
+    -- basis. New lines retain the exact tax posted by this return routine.
+    select coalesce(sum(coalesce(y.refund_tax_amount,
+      round(y.total_refund*ri.si_tax/nullif(ri.si_total,0),4),0)),0)
+      into v_tax_already
+      from public.sales_return_items y join public.sales_returns r2 on r2.id=y.sales_return_id
+      where y.sale_item_id=ri.sale_item_id and r2.status='POSTED';
+    v_tax := greatest(0,round(ri.si_tax*(v_already+ri.quantity)/ri.sold_qty,4)-v_tax_already);
+    update public.sales_return_items set refund_tax_amount=v_tax where id=ri.id;
+    v_sum := v_sum + v_ref; v_tax_sum := v_tax_sum + v_tax; v_rev := v_rev + (v_ref - v_tax);
+
+    if ri.restock then
+      if ri.condition_type in ('DAMAGED','DEFECTIVE') then
+        -- التالف/المعيب: مستودع DAMAGED في فرع المرتجع حصراً، بغض النظر عن r.warehouse_id
+        if v_dmg_wh is null then
+          select w.id into v_dmg_wh from public.warehouses w
+           where w.warehouse_type = 'DAMAGED' and w.is_active and w.branch_id = r.branch_id
+           order by w.id limit 1;
+          if v_dmg_wh is null then
+            perform erp.raise_err('ERP22','INVALID_STATE','لا يوجد مستودع تالف فعّال في فرع المرتجع؛ أنشئ مستودعاً تالفاً للفرع ثم أعد الترحيل',
+                                  format('branch_id=%s', r.branch_id));
+          end if;
+        end if;
+        v_target_wh := v_dmg_wh;
+        perform erp.stock_move(ri.variant_id, v_target_wh, 'SALES_RETURN', ri.quantity, ri.si_cost, ri.si_cost_cur,
+                               'SALES_RETURN', r.id, ri.id, r.return_date, 'مرتجع ' || ri.condition_type || ' إلى مستودع التالف');
+      else
+        perform erp.stock_move(ri.variant_id, r.warehouse_id, 'SALES_RETURN', ri.quantity, ri.si_cost, ri.si_cost_cur,
+                               'SALES_RETURN', r.id, ri.id, r.return_date, null);
+      end if;
+      if ri.si_cost is not null then
+        v_unit_base := case when ri.si_cost_cur = v_base then ri.si_cost else ri.si_cost * erp.resolve_rate(ri.si_cost_cur, null, r.return_date) end;
+        v_cogs := v_cogs + round(ri.quantity * v_unit_base, 4);
+      end if;
+    end if;
+  end loop;
+
+  v_total := erp.sales_return_cumulative_amount(s.id,r.id);
+  v_round := v_total - v_sum;
+
+  if r.refund_method = 'CASH_REFUND' and v_total>0 then
+    select * into v_pay from public.payments where id = r.refund_payment_id;
+    if v_pay.id is null or v_pay.status <> 'POSTED' or v_pay.payment_type <> 'REFUND' then
+      perform erp.raise_err('ERP18','DOC_LINK_MISMATCH','الاسترداد النقدي يتطلب دفعة REFUND مُرحَّلة');
+    end if;
+    select coalesce(sum(a.settled_amount), 0) into v_ref from public.payment_allocations a
+     where a.payment_id = v_pay.id and a.sales_return_id = r.id and a.allocation_type = 'REFUND';
+    if v_ref<>v_total then
+      perform erp.raise_err('ERP22','INVALID_STATE','مجموع تخصيصات الاسترداد لا يساوي إجمالي المرتجع', format('allocated=%s;total=%s', v_ref, v_total));
+    end if;
+  end if;
+
+  v_lines := jsonb_build_array(
+    jsonb_build_object('acct', erp.gl('SALES_RETURNS', r.branch_id), 'cur', r.currency_id, 'rate', v_rate, 'd', greatest(v_rev,0), 'c', greatest(-v_rev,0), 'desc', 'مردودات المبيعات'),
+    jsonb_build_object('acct', erp.gl('TAX_OUTPUT', r.branch_id), 'cur', r.currency_id, 'rate', v_rate, 'd', v_tax_sum, 'desc', 'عكس ضريبة المبيعات'),
+    jsonb_build_object('acct', erp.gl('AR_CUSTOMERS', r.branch_id), 'party', v_party, 'cur', r.currency_id, 'rate', v_rate, 'c', v_total, 'plug', true, 'desc', 'تخفيض ذمة العميل'),
+    jsonb_build_object('acct', erp.gl('ROUNDING_DIFF', r.branch_id), 'cur', r.currency_id, 'rate', v_rate,
+                       'd', greatest(v_round, 0), 'c', greatest(-v_round, 0), 'desc', 'فرق التقريب'),
+    jsonb_build_object('acct', erp.gl('INVENTORY', r.branch_id), 'd', v_cogs, 'desc', 'إعادة مخزون'),
+    jsonb_build_object('acct', erp.gl('COGS', r.branch_id), 'c', v_cogs, 'desc', 'عكس تكلفة المبيعات')
+  );
+  if v_total<>0 or v_rev<>0 or v_tax_sum<>0 or v_round<>0 or v_cogs<>0 then
+    v_jid := erp.post_journal(erp.local_date(r.return_date), r.branch_id,
+      'مرتجع بيع ' || r.return_number, 'SALES_RETURN', r.id, v_lines);
+  end if;
+
+  if v_total > 0 then
+    perform erp.ledger_add(v_party, r.currency_id, 'SALE_RETURN', 0, v_total, 'SALES_RETURN', r.id, r.return_date);
+  end if;
+
+  update public.sales_returns
+     set subtotal = v_total, total_base = round(v_total * v_rate, 4), status = 'POSTED', posted_at = now()
+   where id = r.id;
+  perform erp.refresh_payment_status('SALE', r.sale_id);
+
+  return jsonb_build_object('return_id', r.id, 'return_number', r.return_number, 'total_refund', v_total,
+    'total_base', round(v_total * v_rate, 4), 'cogs_reversed_base', v_cogs, 'journal_id', v_jid);
+end $function$;
+revoke all on function public.post_sales_return(bigint) from public,anon,authenticated;
 
 create function public.create_and_post_sales_return(p_request jsonb)
 returns jsonb language plpgsql security definer set search_path to ''
@@ -397,8 +568,8 @@ declare
   v_actor uuid:=auth.uid(); v_request_id uuid; s public.sales;
   v_method text; v_warehouse bigint; v_session bigint; v_return bigint; v_payment bigint;
   v_context jsonb; v_response jsonb; v_existing jsonb; v_item jsonb; v_line record;
-  v_quantity numeric; v_subtotal numeric:=0; v_line_total numeric; v_reason text;
-  v_condition text; v_restock boolean; v_tax numeric; v_previous_system text:=current_setting('erp.system_post',true);
+  v_quantity numeric; v_subtotal numeric; v_line_total numeric; v_reason text;
+  v_condition text; v_restock boolean; v_previous_system text:=current_setting('erp.system_post',true);
 begin
   if v_actor is null or not erp.has_permission('sales.return') then
     perform erp.raise_err('ERP16','PERMISSION_DENIED','Sale returns require sales.return');
@@ -449,9 +620,6 @@ begin
   end if;
 
   v_context:=public.get_sale_return_context(s.id);
-  if s.tax>0 and s.discount>0 then
-    perform erp.raise_err('ERP22','INVALID_STATE','Tax on header-discounted invoices requires a return policy');
-  end if;
   insert into public.sales_returns(sale_id,customer_id,branch_id,warehouse_id,currency_id,return_date,refund_method)
     values(s.id,s.customer_id,s.branch_id,v_warehouse,s.currency_id,now(),v_method) returning id into v_return;
   for v_item in select value from jsonb_array_elements(p_request->'items') loop
@@ -479,39 +647,30 @@ begin
       perform erp.raise_err('ERP22','INVALID_STATE','Active damaged warehouse required');
     end if;
 
-    -- Until the rounding policy is confirmed, only exact existing posting is
-    -- supported. This protects split returns and the original invoice total.
-    v_line_total:=v_quantity*v_line.refund_price;
-    if v_line_total<>round(v_line_total,4)
-        or v_line.refund_price*v_line.sold <>
-          v_line.net-coalesce(s.discount
-            *greatest(round(v_line.sold*v_line.price,4)-v_line.discount,0)/nullif(s.subtotal,0),0) then
-      perform erp.raise_err('ERP22','INVALID_STATE','This line requires a return rounding policy');
-    end if;
-    if v_line.net>0 then
-      select v_line_total*i.tax_amount/v_line.net into v_tax from public.sale_items i where i.id=v_line.id;
-      if v_tax<>round(v_tax,4) then
-        perform erp.raise_err('ERP22','INVALID_STATE','This line requires a tax rounding policy');
-      end if;
-    end if;
-    v_subtotal:=v_subtotal+v_line_total;
+    v_line_total:=round(v_line.refund_value*(v_line.returned+v_quantity)/v_line.sold,4)
+      -round(v_line.refund_value*v_line.returned/v_line.sold,4);
     insert into public.sales_return_items(sales_return_id,sale_item_id,variant_id,
       quantity,unit_refund_price,total_refund,condition_type,return_reason,restock)
     values(v_return,v_line.id,v_line.variant_id,v_quantity,v_line.refund_price,
       v_line_total,v_condition,v_reason,v_restock);
   end loop;
 
-  if v_subtotal<>erp.round_currency(v_subtotal,s.currency_id) or s.rounding_amount<>0 or
-     v_subtotal+(select coalesce(sum(r.subtotal),0) from public.sales_returns r
-       where r.sale_id=s.id and r.status='POSTED')>s.total_amount then
-    perform erp.raise_err('ERP22','INVALID_STATE','Return total requires a rounding policy or exceeds the invoice');
-  end if;
+  v_subtotal:=erp.sales_return_cumulative_amount(s.id,v_return);
   if v_method='CASH_REFUND' then
-    if v_session is null or v_subtotal<=0 or v_subtotal>(v_context->>'cash_limit')::numeric then
+    if v_session is null or v_session is distinct from (v_context->>'refund_session_id')::bigint
+      or v_subtotal>(v_context->>'cash_limit')::numeric then
       perform erp.raise_err('ERP22','INVALID_STATE','Cash refund exceeds the available amount or needs an open shift');
     end if;
-    v_payment:=erp.post_sales_return_cash(v_return,v_session,v_subtotal,s.exchange_rate);
-    update public.sales_returns set refund_payment_id=v_payment where id=v_return;
+    perform 1 from public.pos_sessions ps join public.pos_terminals t on t.id=ps.pos_terminal_id
+      where ps.id=v_session and ps.cashier_user_id=v_actor and ps.status='OPEN' and t.branch_id=s.branch_id
+      for update of ps;
+    if not found then
+      perform erp.raise_err('ERP22','INVALID_STATE','Own open shift required');
+    end if;
+    if v_subtotal>0 then
+      v_payment:=erp.post_sales_return_cash(v_return,v_session,v_subtotal,s.exchange_rate);
+      update public.sales_returns set refund_payment_id=v_payment where id=v_return;
+    end if;
   end if;
 
   perform set_config('erp.atomic_sales_return',v_return::text,true);

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:decimal/decimal.dart';
 
 import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/foundation/money/money_decimal_math.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
 import 'package:accounting_software/app/features/sales/domain/sales_history.dart';
 
@@ -16,6 +17,7 @@ typedef ReturnableLine = ({
   Decimal returned,
   Decimal remaining,
   Money refundPrice,
+  Money refundValue,
   List<String> barcodes,
 });
 
@@ -25,6 +27,7 @@ typedef SalesReturnContext = ({
   int? sessionId,
   Money paid,
   Money cashLimit,
+  Money previousRefund,
   MoneyRounding rounding,
   bool hasDamagedWarehouse,
   Set<String> blockedReasons,
@@ -82,12 +85,49 @@ Money returnEstimate(
   SalesReturnContext context,
   Iterable<ReturnSelection> selections,
 ) {
-  final prices = {for (final line in context.lines) line.id: line.refundPrice};
-  final lineRounding = MoneyRounding(decimalPlaces: 4);
-  return Money.sum(context.invoice.currency.currencyId, [
-    for (final selection in selections)
-      prices[selection.saleItemId]!
-          .times(selection.quantity)
-          .rounded(lineRounding),
-  ]).rounded(context.rounding);
+  final quantities = {
+    for (final item in selections) item.saleItemId: item.quantity,
+  };
+  if (quantities.isEmpty)
+    return Money.zero(context.invoice.currency.currencyId);
+
+  final invoiceTotal = context.invoice.total;
+  final after = [
+    for (final line in context.lines)
+      (
+        line: line,
+        quantity: line.returned + (quantities[line.id] ?? Decimal.zero),
+      ),
+  ];
+  final precision = MoneyRounding(decimalPlaces: 4);
+  final Money target;
+  if (after.every((item) => item.quantity == item.line.sold)) {
+    target = invoiceTotal;
+  } else {
+    final raw = Money.sum(invoiceTotal.currencyId, [
+      for (final item in after)
+        Money(
+          (item.line.refundValue.amount * item.quantity / item.line.sold)
+              .toDecimal(scaleOnInfinitePrecision: 32),
+          invoiceTotal.currencyId,
+        ).rounded(precision),
+    ]);
+    final currency = context.rounding;
+    final rounded = currency.roundingIncrement > Decimal.zero
+        ? Money(
+            MoneyDecimalMath.roundToIncrement(
+              raw.amount,
+              currency.roundingIncrement,
+              currency.method,
+            ),
+            raw.currencyId,
+          ).rounded(precision)
+        : raw.rounded(MoneyRounding(decimalPlaces: currency.decimalPlaces));
+    target = rounded > invoiceTotal ? invoiceTotal : rounded;
+  }
+
+  final difference = target - context.previousRefund;
+  return difference.isNegative
+      ? Money.zero(invoiceTotal.currencyId)
+      : difference;
 }

@@ -1,4 +1,5 @@
 import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:accounting_software/app/features/sales/data/sales_json.dart';
@@ -59,6 +60,72 @@ void main() {
       ]);
     },
   );
+
+  test('split returns catch up to the exact original invoice total', () {
+    final source = returnFixture.lines.single;
+    final original = returnFixture.invoice;
+    final invoice = (
+      id: original.id,
+      saleId: original.saleId,
+      number: original.number,
+      date: original.date,
+      branchId: original.branchId,
+      customerId: original.customerId,
+      customer: original.customer,
+      cashier: original.cashier,
+      branch: original.branch,
+      sessionId: original.sessionId,
+      invoiceNumber: original.invoiceNumber,
+      currency: original.currency,
+      total: dollars('10.01'),
+      paymentStatus: original.paymentStatus,
+      refundMethod: original.refundMethod,
+      hasReturn: original.hasReturn,
+    );
+    final sold = Decimal.fromInt(3);
+    var prior = dollars('0');
+    for (final (index, expected) in ['3.34', '3.33', '3.34'].indexed) {
+      final returned = Decimal.fromInt(index);
+      final context = (
+        invoice: invoice,
+        warehouseId: returnFixture.warehouseId,
+        sessionId: returnFixture.sessionId,
+        paid: invoice.total,
+        cashLimit: invoice.total - prior,
+        previousRefund: prior,
+        rounding: MoneyRounding(decimalPlaces: 2),
+        hasDamagedWarehouse: true,
+        blockedReasons: <String>{},
+        lines: [
+          (
+            id: source.id,
+            product: source.product,
+            sku: source.sku,
+            color: source.color,
+            size: source.size,
+            sold: sold,
+            returned: returned,
+            remaining: sold - returned,
+            refundPrice: dollars('3.3367'),
+            refundValue: invoice.total,
+            barcodes: source.barcodes,
+          ),
+        ],
+      );
+      final next = returnEstimate(context, [
+        (
+          saleItemId: source.id,
+          quantity: Decimal.one,
+          condition: ReturnCondition.sellable,
+          reason: 'Fit',
+          restock: true,
+        ),
+      ]);
+      expect(next, dollars(expected));
+      prior += next;
+    }
+    expect(prior, invoice.total);
+  });
 
   test('empty return does not request posting', () async {
     final repository = TestSalesRepository();

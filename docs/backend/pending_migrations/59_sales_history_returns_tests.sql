@@ -1,5 +1,5 @@
 -- Run after staging 57 and 58 in a disposable database. Use psql -v ON_ERROR_STOP=1.
--- Supply fixture IDs in the same connection (see 58_sales_history_returns.md).
+-- Supply fixture IDs in the same connection (see 59_sales_history_returns.md).
 begin;
 do $$
 declare name text;
@@ -63,7 +63,8 @@ declare
   sellable_stock numeric; damaged_stock numeric; damaged_wh bigint; account bigint;
   expected_before numeric; expected_after numeric; count_before bigint;
   cash_before numeric; credit_due numeric; credit_paid numeric; paid_after numeric;
-  p_id bigint; p_amount numeric; remaining numeric;
+  p_id bigint; p_amount numeric; remaining numeric; v_second jsonb; v_last jsonb;
+  v_counts jsonb; v_close jsonb; v_attempt uuid:=gen_random_uuid();
 begin
   if u is null or no_shift is null or forbidden is null or v_cash_sale is null or v_credit_sale is null
     or v_anonymous_sale is null or v_no_damage_sale is null or v_session is null then
@@ -114,8 +115,16 @@ begin
   perform pg_temp.expect_return_error(req||'{"unit_refund_price":"99999"}','ERP22');
   perform pg_temp.expect_return_error(pg_temp.return_request(
     v_anonymous_sale,c.warehouse_id,'CUSTOMER_CREDIT',null,c.id,1),'ERP22');
+  if current_setting('sales.test.synthetic',true)='on' then
+    -- Simulate a branch without a damaged destination, then restore the
+    -- test terminal's existing configuration within the rollback transaction.
+    update public.warehouses set is_active=false where id=damaged_wh;
+  end if;
   perform pg_temp.expect_return_error(pg_temp.return_request(
     v_no_damage_sale,d.warehouse_id,'CUSTOMER_CREDIT',null,d.id,1,'DAMAGED'),'ERP22');
+  if current_setting('sales.test.synthetic',true)='on' then
+    update public.warehouses set is_active=true where id=damaged_wh;
+  end if;
 
   -- S19-AC2: inject failure into the payment post and verify atomic rollback.
   perform set_config('sales.test.block_payment','yes',true);
@@ -163,8 +172,29 @@ begin
   select coalesce((select quantity_on_hand from public.inventory_balances
     where warehouse_id=damaged_wh and variant_id=a.variant_id),0) into damaged_stock;
   remaining:=a.quantity-1;
-  perform public.create_and_post_sales_return(pg_temp.return_request(
-    v_cash_sale,a.warehouse_id,'CASH_REFUND',v_session,a.id,remaining,'DAMAGED'));
+  if current_setting('sales.test.synthetic',true)='on' then
+    v_second:=public.create_and_post_sales_return(pg_temp.return_request(
+      v_cash_sale,a.warehouse_id,'CASH_REFUND',v_session,a.id,1,'DAMAGED'));
+    v_last:=public.create_and_post_sales_return(pg_temp.return_request(
+      v_cash_sale,a.warehouse_id,'CASH_REFUND',v_session,a.id,remaining-1,'DAMAGED'));
+    if p_amount<>3.34 or (v_second->>'total_refund')::numeric<>3.33
+      or (v_last->>'total_refund')::numeric<>3.34 then
+      raise exception 'Cumulative split was not 3.34 + 3.33 + 3.34';
+    end if;
+    if (select count(*)=3 and bool_and(x.refund_tax_amount=0.40)
+        from public.sales_return_items x join public.sales_returns sr on sr.id=x.sales_return_id
+        where sr.sale_id=v_cash_sale and sr.status='POSTED') is distinct from true then
+      raise exception 'Original tax was not reversed in proportion to returned quantity';
+    end if;
+    if (select sum(sr.subtotal) from public.sales_returns sr
+        where sr.sale_id=v_cash_sale and sr.status='POSTED')
+      is distinct from (select total_amount from public.sales where id=v_cash_sale) then
+      raise exception 'Full return does not match the saved invoice total';
+    end if;
+  else
+    perform public.create_and_post_sales_return(pg_temp.return_request(
+      v_cash_sale,a.warehouse_id,'CASH_REFUND',v_session,a.id,remaining,'DAMAGED'));
+  end if;
   if (select quantity_on_hand from public.inventory_balances where warehouse_id=damaged_wh
        and variant_id=a.variant_id) is distinct from damaged_stock+remaining
     or (select quantity_on_hand from public.inventory_balances where warehouse_id=a.warehouse_id
@@ -186,6 +216,24 @@ begin
        is distinct from credit_due-(credit->>'total_refund')::numeric
     or credit->>'payment_id' is not null then
     raise exception 'Credit changed received payments or reduced the net debt twice';
+  end if;
+
+  if current_setting('sales.test.synthetic',true)='on' then
+    -- Actual 57 count and close RPCs, using the expected amounts including
+    -- the posted outbound CUSTOMER_REFUND. No physical counts are fabricated
+    -- for a real drawer: this is a fresh fixture shift.
+    select jsonb_agg(jsonb_build_object('currency_id',currency_id,'counted_amount',
+      erp.pos_expected_for_account(v_session,account_id)::text))
+      into v_counts from erp.pos_cash_accounts_to_count(v_session,
+        (select pos_terminal_id from public.pos_sessions where id=v_session));
+    h:=public.pos_expected_cash(v_session,v_counts,v_attempt);
+    select jsonb_agg(jsonb_build_object('currency_id',x->'currency_id',
+      'counted_amount',x->>'counted_amount','expected_amount',x->>'expected_amount'))
+      into v_counts from jsonb_array_elements(h) x;
+    v_close:=public.pos_close_shift(v_session,v_counts,v_attempt);
+    if not exists(select 1 from public.pos_sessions where id=v_session and status='CLOSED') then
+      raise exception 'Fixture shift did not close: %',v_close;
+    end if;
   end if;
 end $$;
 rollback;

@@ -161,6 +161,7 @@ SalesReturnContext salesReturnContext(SalesJson json) {
     sessionId: json['refund_session_id'] as int?,
     paid: Money.fromRaw(json['paid'], currency),
     cashLimit: Money.fromRaw(json['cash_limit'], currency),
+    previousRefund: Money.fromRaw(json['previous_refund'], currency),
     rounding: MoneyRounding.fromCurrencyRow(
       decimalPlaces: invoice.currency.decimalPlaces,
       roundingIncrement: json['rounding_increment'],
@@ -182,6 +183,7 @@ SalesReturnContext salesReturnContext(SalesJson json) {
           returned: _decimal(item['returned']),
           remaining: _decimal(item['remaining']),
           refundPrice: Money.fromRaw(item['refund_price'], currency),
+          refundValue: Money.fromRaw(item['refund_value'], currency),
           barcodes: (item['barcodes'] as List<dynamic>).cast<String>(),
         ),
     ],

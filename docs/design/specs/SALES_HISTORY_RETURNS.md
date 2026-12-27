@@ -69,11 +69,17 @@ Reads use caller-scoped data and stable paged queries. Project only display fiel
 
 The live project calculates due as original invoice minus posted returns and paid as allocations minus posted cash refunds. A credit reduces due; cash also reduces paid. The live posting path creates signed movements for payment lines. Live reconciliation uses the supplied expected value; the pending v57 expected-cash function subtracts all `OUT` movements. Closing coverage therefore depends on v57, which is not yet installed on the test project.
 
-## Accounting decisions pending
+## Accounting decisions
 
-| Decision | Evidence and consequence |
-|---|---|
-| Tax on invoices with header discounts | `post_sale` calculates tax before the header discount. `post_sales_return` reverses tax in proportion to money refunded, across the original gross line value. A fully returned discounted invoice can retain tax with that rule. Confirm the basis before changing posting. |
-| Rounding across multiple returns | Existing posting rounds each refund independently at currency precision. Splitting identical quantities can yield a different total than returning all at once. Confirm how to allocate the difference. |
+The owner approved reversal of original line tax according to returned
+quantity. A partial return uses the original line tax, independently of the
+invoice discount and cash refunded. Apply currency rounding cumulatively,
+subtract posted refunds, and use the exact saved invoice total when the last
+quantities are returned. The server provides the previous refunded amount and
+each line's total return value so the client preview follows the same rule.
 
-SQL is proposed for review and requires owner approval before installation. Windows printing, native device scanning and database acceptance require runtime evidence.
+A positive cash refund requires a posted cash payment before the return.
+Zero-value cash selections still require the cashier's open shift and produce
+no payment line. See [migration verification](../../backend/pending_migrations/59_sales_history_returns.md).
+
+Windows printing and a physical scanner remain separate device checks.

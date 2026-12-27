@@ -59,20 +59,16 @@ final class SalesReturnCubit extends Cubit<SalesReturnState> {
     RefundMethod.credit when context.invoice.customerId == null =>
       SalesKeys.noCustomer,
     RefundMethod.cash when context.sessionId == null => SalesKeys.noShift,
-    RefundMethod.cash when context.blockedReasons.contains('NO_CASH_ACCOUNT') =>
-      SalesKeys.noCashAccount,
-    RefundMethod.cash when state.items.isNotEmpty && !estimate.isPositive =>
-      SalesKeys.noCashAmount,
     RefundMethod.cash
-        when !context.cashLimit.isPositive || estimate > context.cashLimit =>
+        when estimate.isPositive &&
+            context.blockedReasons.contains('NO_CASH_ACCOUNT') =>
+      SalesKeys.noCashAccount,
+    RefundMethod.cash when estimate > context.cashLimit =>
       SalesKeys.overCashLimit,
     _ => null,
   };
 
   AppKey? get validation {
-    if (context.blockedReasons.contains('ACCOUNTING_POLICY')) {
-      return SalesKeys.accountingPolicy;
-    }
     if (context.warehouseId == null) return SalesKeys.noWarehouse;
     for (final item in state.items.values) {
       if (item.restock &&
