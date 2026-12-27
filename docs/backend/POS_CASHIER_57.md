@@ -68,3 +68,8 @@ The frontend contract says only the assigned cashier is blind before counting, w
 
 
 - Stale checkout quote handling: ERP24 refreshes the saved server draft, shows the old/new server totals and requires cashier confirmation before a new payment preview. ERP22 triggers a fresh server payment preview; the cashier must review the updated tender rates/remaining amount before confirming again.
+
+
+### Backend contract gap — tax-rate assignment
+
+The catalog lookup response does not include `tax_rate_id`, while the draft item contract accepts it optionally and draft tax is only applied when that ID is supplied. The frontend does not infer a tax rate or calculate tax. Backend must identify the authoritative tax-rate assignment source for each variant/branch before tax-inclusive sale acceptance can be claimed complete.
