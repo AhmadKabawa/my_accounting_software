@@ -49,7 +49,7 @@ class _PosPaymentState extends State<PosPayment> {
   Timer? debounce;
   bool autoChange=true;
   PosPaymentAccount account(int id)=>widget.accounts.firstWhere((a)=>a.accountId==id);
-  String defaultMethod(PosJson a)=>a['account_type']=='CASH'?'CASH':'CARD';
+  String defaultMethod(PosPaymentAccount a)=>a.accountType=='CASH'?'CASH':'CARD';
   @override
   void initState(){
     super.initState();
