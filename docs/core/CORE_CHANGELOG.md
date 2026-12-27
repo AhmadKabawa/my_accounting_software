@@ -13,6 +13,7 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 - [ ] If shared behavior changes, add/update appropriate tests in that implementation task and state what verification was actually run.
 
 ## Log
+- 2026-12-27 — Add [AppProductCard](../../lib/app/core/presentation/widgets/app_card/app_product_card.dart) for [cashier and catalog layouts](../briefs/pos-product-cards.md). [Slot tests](../../test/core/presentation/widgets/app_product_card_test.dart).
 - 2026-12-27 — [AppIcons](../../lib/app/core/presentation/widgets/app_icon/app_icons.dart) adds backspace for the [cashier keypad](../../lib/app/features/pos/presentation/pos_payment_keypad.dart); PosLayout uses smaller spacing tokens with the 64 dp settlement target unchanged. Verification: [POS widget evidence](../../test/features/pos/pos_final_visual_evidence_test.dart).
 - 2026-12-27 — AppScanInput supports optional query change/submit callbacks with async success-driven clearing, preserving legacy scanner-only Enter and camera behavior. [POS brief](../briefs/pos-handoff.md).
 - 2026-12-27 — Cashier PosLayout uses a 420dp start basket pane rather than scaling to 40%; new cashier row and shift-form sizing tokens reserve 48dp and 560dp respectively. [Brief](../briefs/pos-handoff.md) · [Layout tests](../../test/core/presentation/widgets/pos_layout_test.dart).
@@ -126,4 +127,3 @@ The documentation policy update itself changed no Core code. The following entri
 
 - B7 — Added `AppIcons.remove` for decrementing count fields through the shared `AppIconButton` contract. No existing icon or sizing changes.
 - B9 — CrudDataSection/AppDataView expose the existing `pinFirstColumn` opt-in (default unchanged); neutral PurchaseProposal contract carries only identities, warehouse and quantities to composition-root purchasing launcher. [Brief](../briefs/inventory-reorder-levels-b9.md).
-
