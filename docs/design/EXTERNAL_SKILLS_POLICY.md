@@ -6,6 +6,7 @@
 
 | المهارة | المصدر المثبّت | SHA | الرخصة | تجاوز المشروع |
 |---|---|---|---|---|
+| [ui-ux-pro-max](../../.agents/skills/ui-ux-pro-max/SKILL.md) | [NextLevelBuilder الرسمي](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/6ee57c6a2942d0ab868b022229f5a20c306e9f9a/src/ui-ux-pro-max) | 6ee57c6a2942d0ab868b022229f5a20c306e9f9a | [MIT](../../.agents/skills/ui-ux-pro-max/LICENSE) | مرجع نصي استشاري لخيارات Flutter والإتاحة. الحراس وAGENTS.md والوصفات وعقود Core تحكم التنفيذ. |
 | [flutter-fix-layout-issues](../../.claude/skills/flutter-fix-layout-issues/SKILL.md) | [flutter/skills الرسمي](https://github.com/flutter/skills/tree/4525385100af3536abbe04230bcf2fea265ae56d/skills/flutter-fix-layout-issues) | `4525385100af3536abbe04230bcf2fea265ae56d` | [BSD-3-Clause](../../.claude/skills/flutter-fix-layout-issues/LICENSE) | الحراس وAGENTS.md أولًا. اختَر مكوّنات وتوكنز Core وأبق أمثلة المصدر مرجعًا للتشخيص. يعتمد التشغيل وhot reload والمعاينة على [قدرات البيئة](../ui/verification_by_capability.md)، ويُستدعى الملف عند خطأ قيود مثبت. |
 
 نُقل ملف المهارة النصي والرخصة فقط. أضيفت فقرة تجاوز بعد الواجهة، مع الاحتفاظ ببقية محتوى المصدر حرفيًا. يقتصر استثناء قواعد النص المحلي على المجلد المنقول المحدد في [حارس الوثائق](../../test/architecture/docs_consistency_test.dart).
