@@ -4,7 +4,9 @@ Pending owner approval. Do not install on the linked project until approved.
 Main at review was `562e407`. The test project's live sale, return, payment and
 shift functions were inspected read-only. Live expected cash does not have the
 v57 counter. Install the approved v57 package first on a disposable database to
-verify the complete cash closing path.
+verify the complete cash closing path. History details and reprints honor the
+v57 blind count on raw shift payment data. The authorized return context still
+provides the invoice-currency refund ceiling required to decide a return.
 
 ## Tests
 
@@ -17,7 +19,7 @@ rolls back its changes and never selects a production fixture on its own.
 | `actor` | Cashier with `sales.view`, `sales.return`, operation grants on the fixture branches/warehouses and no `finance.payments` |
 | `no_shift_actor` | Another cashier with return/branch/warehouse grants but no open shift |
 | `forbidden_actor` | User with `sales.return`, denied operation on the cash invoice's branch |
-| `session` | Actor's open shift at the cash invoice branch with a cash account in the original invoice currency |
+| `session` | Actor's open uncounted shift at the cash invoice branch with a cash account in the original invoice currency |
 | `cash_sale` | One posted line, at least two units, fully paid, no existing returns, active damaged warehouse, and amounts that use exact legacy rounding |
 | `credit_sale` | One posted line, named customer, original total greater than allocated receipts, no prior returns |
 | `anonymous_sale` | Posted cash invoice, walk-in customer, one sale item |

@@ -78,7 +78,10 @@ List<AppPageSection> salesDetailSections(
     AppPageSection(
       titleKey: SalesKeys.payments,
       children: [
-        if (document.payments.isEmpty) const AppText(SalesKeys.noPayments),
+        if (document.paymentsHidden)
+          const AppText(SalesKeys.paymentsHidden)
+        else if (document.payments.isEmpty)
+          const AppText(SalesKeys.noPayments),
         for (final payment in document.payments)
           AppDetailFields(
             fields: [

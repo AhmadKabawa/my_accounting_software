@@ -74,6 +74,7 @@ final SalesHistoryDocument documentFixture = (
     change: (amount: dollars('1'), currency: invoice.currency),
   ),
   canReturn: true,
+  paymentsHidden: false,
   lines: [
     (
       id: 5,

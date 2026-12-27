@@ -1,6 +1,18 @@
 -- Pending owner approval. Read contracts for POS-08 and POS-06.
 begin;
 
+-- Preserve the pending POS blind-count policy even inside definer RPCs.
+create function erp.sales_history_payment_visible(p_session bigint)
+returns boolean language plpgsql stable security definer set search_path to ''
+as $$
+begin
+  if p_session is null or to_regprocedure('erp.pos_hide_uncounted(bigint)') is null then
+    return true;
+  end if;
+  return not erp.pos_hide_uncounted(p_session);
+end $$;
+revoke all on function erp.sales_history_payment_visible(bigint) from public,anon,authenticated;
+
 -- Customer and cashier identities are scoped to visible sales documents.
 -- The entity policies alone hide customer names and other cashiers from some
 -- sales.view users, so these functions project only the permitted identities.
@@ -28,6 +40,7 @@ as $$
   left join public.sales_returns r on p_returns and r.sale_id=s.id and r.status='POSTED'
     and r.branch_id=s.branch_id
   left join public.payments rp on rp.id=r.refund_payment_id and rp.branch_id=s.branch_id
+    and erp.sales_history_payment_visible(rp.pos_session_id)
   left join public.pos_sessions ps on ps.id=s.pos_session_id
   left join public.users u on u.id=coalesce(r.created_by,ps.cashier_user_id,s.created_by)
   left join public.customers cu on cu.id=s.customer_id
@@ -147,7 +160,7 @@ create function public.get_sales_history_document(p_id bigint, p_returns boolean
 returns jsonb language plpgsql stable security definer set search_path to ''
 as $$
 declare h record; s public.sales; r public.sales_returns; v_lines jsonb; v_payments jsonb;
-  v_checkout jsonb;
+  v_checkout jsonb; v_payments_hidden boolean;
 begin
   if auth.uid() is null or not erp.has_permission('sales.view') then
     perform erp.raise_err('ERP16','PERMISSION_DENIED','Sales history requires sales.view');
@@ -172,14 +185,17 @@ begin
   select jsonb_agg(jsonb_build_object('id',a.id,'payment_id',p.id,
     'reference',p.reference_number,'date',p.payment_date,'method',l.payment_method,
     'type',a.allocation_type,'amount',a.settled_amount::text) order by a.id)
-    into v_payments from public.payment_allocations a
+      filter (where erp.sales_history_payment_visible(p.pos_session_id)),
+    coalesce(bool_or(not erp.sales_history_payment_visible(p.pos_session_id)),false)
+    into v_payments,v_payments_hidden from public.payment_allocations a
     join public.payments p on p.id=a.payment_id and p.status='POSTED' and p.branch_id=s.branch_id
     left join public.payment_lines l on l.id=a.payment_line_id and l.payment_id=p.id
     where case when p_returns then a.sales_return_id=r.id and p.id=r.refund_payment_id
       else a.sale_id=s.id and a.allocation_type in ('DEBT','ADVANCE_APPLICATION') end;
   -- v57 stores the original receipt. Only explicit display fields leave
   -- the private table, and only after the caller was scoped to this invoice.
-  if not p_returns and to_regclass('erp.pos_checkout_requests') is not null then
+  if not p_returns and erp.sales_history_payment_visible(s.pos_session_id)
+      and to_regclass('erp.pos_checkout_requests') is not null then
     select jsonb_build_object('branch',request.response->>'branch_name',
       'cashier',request.response->>'cashier_name','customer',request.response->>'customer_name',
       'paid',request.response->>'paid','remaining',request.response->>'remaining',
@@ -198,7 +214,7 @@ begin
     ) into v_checkout from erp.pos_checkout_requests request where request.sale_id=s.id;
   end if;
   return to_jsonb(h) || jsonb_build_object('amount',h.amount::text,'invoice_code',s.invoice_code,
-    'receipt',v_checkout,'rounding',s.rounding_amount::text,
+    'receipt',v_checkout,'rounding',s.rounding_amount::text,'payments_hidden',v_payments_hidden,
     'exchange_rate',s.exchange_rate::text,'due_date',s.due_date,'notes',case when p_returns then r.notes else s.notes end,
     'subtotal',s.subtotal::text,'discount',s.discount::text,'tax',s.tax::text,
     'items',coalesce(v_lines,'[]'::jsonb),'payments',coalesce(v_payments,'[]'::jsonb),

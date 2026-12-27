@@ -63,6 +63,7 @@ SalesHistoryDocument salesDocument(SalesJson json) {
         ? null
         : _checkoutReceipt(json['receipt'] as SalesJson, currency),
     canReturn: json['can_return'] as bool,
+    paymentsHidden: json['payments_hidden'] as bool,
     lines: [
       for (final item in salesRows(json, 'items'))
         (

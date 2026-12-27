@@ -35,7 +35,6 @@
 - **أخرى بلا ملف اختبار مباشر:** `AuthInterceptor` و`ConnectivityInterceptor` و`CancelTokenRegistry` و`AppIcon` و`AppImage` و`BlocEffectListener` و`AppBlocObserver` و`ThemeCubit`. وبالنسبة إلى `BlocEffectListener` تحديداً، تبقى سلامة التحليل وlifecycle `NOT_VERIFIED`؛ يلزم اختبار Widget مخصص.
 
 
-
 ## تغطية AUTH-04 — 2026-11-20
 
 - `test/features/home/dashboard_screen_test.dart`: فلترة البطاقة حسب صلاحية AccessCubit، EmptyState عند غياب الصلاحية، إخفاء الوجهة غير المسجلة، التنقل للمسار المتوقع، semantics كزر، تفعيل Enter وSpace، وعروض 360/600/900/1200 مع RTL/LTR وLight/Dark.

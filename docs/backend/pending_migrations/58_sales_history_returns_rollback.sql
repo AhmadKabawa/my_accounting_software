@@ -33,4 +33,5 @@ drop function if exists public.get_sales_history_options(jsonb);
 drop function if exists public.get_sales_history(jsonb);
 drop function if exists erp.sales_history_items(bigint);
 drop function if exists erp.sales_history_rows(boolean,boolean);
+drop function if exists erp.sales_history_payment_visible(bigint);
 commit;

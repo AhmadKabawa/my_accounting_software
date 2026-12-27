@@ -144,6 +144,10 @@ begin
       and al.sales_return_id=(posted->>'return_id')::bigint and al.settled_amount=p_amount) then
     raise exception 'Return did not have a posted shift-specific cash refund';
   end if;
+  h:=public.get_sales_history_document((posted->>'return_id')::bigint,true);
+  if (h->>'payments_hidden')::boolean is distinct from true or h->'payments'<>'[]'::jsonb then
+    raise exception 'Uncounted shift payment was exposed by the history endpoint';
+  end if;
   expected_after:=erp.pos_expected_for_account(v_session,account);
   if expected_after is distinct from expected_before-p_amount then
     raise exception 'Shift expected cash did not subtract CUSTOMER_REFUND';

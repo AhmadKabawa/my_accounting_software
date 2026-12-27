@@ -84,6 +84,7 @@ typedef SalesHistoryDocument = ({
   Money rounding,
   SalesCheckoutReceipt? receipt,
   bool canReturn,
+  bool paymentsHidden,
   List<SalesHistoryLine> lines,
   List<SalesHistoryPayment> payments,
   List<SalesHistoryReturn> returns,

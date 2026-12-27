@@ -129,6 +129,10 @@ enum SalesKeys implements AppKey {
     en: 'The receipt could not be printed.',
   ),
   noPayments(ar: 'لا توجد دفعات.', en: 'No payments.'),
+  paymentsHidden(
+    ar: 'تظهر تفاصيل دفعات الوردية بعد تسجيل الجرد.',
+    en: 'Shift payment details are visible after the cash count is recorded.',
+  ),
   noReturns(ar: 'لا توجد مرتجعات سابقة.', en: 'No previous returns.'),
   notes(ar: 'الملاحظات', en: 'Notes'),
   dueDate(ar: 'تاريخ الاستحقاق', en: 'Due date'),
