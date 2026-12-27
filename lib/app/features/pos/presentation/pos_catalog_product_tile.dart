@@ -26,70 +26,63 @@ class PosCatalogProductTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = controller;
-    return Padding(
-      padding: EdgeInsets.only(bottom: context.ui.spacing.xs),
-      child: AppCard(
-        onTap: !c.editable
-            ? null
-            : () async {
-                try {
-                  final chosen = await showPosMatrix(context, c, item);
-                  if (chosen != null) {
-                    await c.add(chosen);
-                    onAdded();
-                  }
-                } catch (e) {
-                  c.report(e);
+    final title =
+        item.title ?? PosKeys.unknownProduct.tr(context: context);
+    return AppCard(
+      onTap: !c.editable
+          ? null
+          : () async {
+              try {
+                final chosen = await showPosMatrix(context, c, item);
+                if (chosen != null) {
+                  await c.add(chosen);
+                  onAdded();
                 }
-              },
-        child: Row(
-          children: [
-            if (item.json['image_url'] case final String url)
-              SizedBox(
+              } catch (e) {
+                c.report(e);
+              }
+            },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (item.json['image_url'] case final String url)
+            Center(
+              child: SizedBox(
                 width: AppComponentSize.large.of(context),
                 height: AppComponentSize.large.of(context),
                 child: AppImage.network(
                   url,
                   fit: BoxFit.cover,
-                  semanticsLabel:
-                      (item.title ??
-                      PosKeys.unknownProduct.tr(context: context)),
+                  semanticsLabel: title,
                 ),
               ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppText.raw(
-                    (item.title ??
-                        PosKeys.unknownProduct.tr(context: context)),
-                    type: AppTextType.titleMedium,
-                    maxLines: 2,
-                  ),
-                  AppText.raw(item.details, maxLines: 2),
-                  Row(
-                    children: [
-                      const AppText(PosKeys.stock),
-                      AppText.raw(' ${item.available}'),
-                    ],
-                  ),
-                  if (item.available.sign <= 0 &&
-                      c.can('inventory.view_other_branches'))
-                    AppButton(
-                      PosKeys.otherBranches,
-                      onPressed: () =>
-                          showOtherBranches(context, c, item),
-                      variant: AppButtonVariant.text,
-                    ),
-                ],
-              ),
             ),
-            if (item.price case final price?)
-              posMoney(c, price)
-            else
-              const AppText(PosKeys.noPrice),
-          ],
-        ),
+          AppText.raw(
+            title,
+            type: AppTextType.titleMedium,
+            maxLines: 2,
+          ),
+          AppText.raw(item.details, maxLines: 2),
+          const Spacer(),
+          Row(
+            children: [
+              const AppText(PosKeys.stock),
+              Expanded(child: AppText.raw(' ${item.available}')),
+              if (item.price case final price?)
+                posMoney(c, price)
+              else
+                const AppText(PosKeys.noPrice),
+            ],
+          ),
+          if (item.available.sign <= 0 &&
+              c.can('inventory.view_other_branches'))
+            AppButton(
+              PosKeys.otherBranches,
+              onPressed: () => showOtherBranches(context, c, item),
+              variant: AppButtonVariant.text,
+              size: AppButtonSize.small,
+            ),
+        ],
       ),
     );
   }

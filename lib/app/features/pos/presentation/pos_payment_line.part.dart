@@ -35,24 +35,25 @@ extension _PosPaymentLine on _PosPaymentState {
             }
           },
         ),
-        PosPicker<String>(
-          label: PosKeys.method,
-          selected: t.method,
-          enabled: !busy,
-          options: methods.entries
-              .map(
-                (e) => AppEntityOption(
-                  value: e.key,
-                  label: e.value.tr(context: context),
-                ),
-              )
-              .toList(),
-          onChanged: (v) {
-            if (v != null) {
-              t.method = v;
-              this._dirty();
-            }
-          },
+        Wrap(
+          spacing: context.ui.spacing.xs,
+          runSpacing: context.ui.spacing.xs,
+          children: [
+            for (final method in methods.entries)
+              AppButton(
+                method.value,
+                onPressed: busy
+                    ? null
+                    : () {
+                        t.method = method.key;
+                        this._dirty();
+                      },
+                size: AppButtonSize.large,
+                variant: t.method == method.key
+                    ? AppButtonVariant.primary
+                    : AppButtonVariant.outlined,
+              ),
+          ],
         ),
         AppMoneyInput.amount(
           controller: t.amount,
