@@ -57,9 +57,9 @@ class _PosPaymentState extends State<PosPayment> {
   @override
   void initState(){
     super.initState();
-    final exact=widget.accounts.where((a)=>a['account_type']=='CASH'&&a['currency_id']==currency);
+    final exact=widget.accounts.where((a)=>a.accountType=='CASH'&&a.currencyId==currency);
     if(exact.isNotEmpty){
-      tenders.add(_Tender(exact.first['account_id'] as int,'CASH',total.toString()));
+      tenders.add(_Tender(exact.first.accountId,'CASH',total.toString()));
       WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)_preview();});
     }
   }
@@ -94,7 +94,7 @@ class _PosPaymentState extends State<PosPayment> {
         // Exact same-currency cash overpayment can propose change immediately.
         // Foreign cash change stays an explicit choice and is validated by RPC.
         if(autoChange&&excess>Decimal.zero&&_change()==null){
-          final parent=tenders.indexWhere((t)=>t.method=='CASH'&&account(t.account)['currency_id']==currency
+          final parent=tenders.indexWhere((t)=>t.method=='CASH'&&account(t.account).currencyId==currency
             && posDecimal(posNumber(t.amount.text))>=excess);
           if(parent>=0){
             setState((){
@@ -123,7 +123,7 @@ class _PosPaymentState extends State<PosPayment> {
 
   Widget _buildDialog(BuildContext context) {
     final remaining=plan==null?null:posDecimal(plan!.remaining);
-    final cash=widget.accounts.where((a)=>a['account_type']=='CASH').toList();
+    final cash=widget.accounts.where((a)=>a.accountType=='CASH').toList();
     final canConfirm=remaining!=null && !busy && c.online && remaining>=Decimal.zero &&
       (remaining==Decimal.zero||c.basket!.customerId!=null);
     return CallbackShortcuts(bindings:{
@@ -142,18 +142,18 @@ class _PosPaymentState extends State<PosPayment> {
           for(var i=0;i<tenders.length;i++) _line(i),
           AppButton(PosKeys.addTender,onPressed:busy||widget.accounts.isEmpty?null:(){
             final a=widget.accounts.first;
-            setState(()=>tenders.add(_Tender(a['account_id'] as int,defaultMethod(a),'')));_dirty();
+            setState(()=>tenders.add(_Tender(a.accountId,defaultMethod(a),'')));_dirty();
           },variant:AppButtonVariant.outlined),
           if(cash.isNotEmpty&&tenders.any((t)=>t.method=='CASH'))...[
             const AppDivider(),
             PosPicker<int>(label:PosKeys.change,selected:changeAccount,clearable:true,
               options:cash.map((a)=>AppEntityOption(value:a['account_id'] as int,
-                label:posCurrencyName(c,a['currency_id'] as int))).toList(),
+                label:posCurrencyName(c,a.currencyId))).toList(),
               onChanged:(v){autoChange=false;changeAccount=v;_dirty();},enabled:!busy),
             if(changeAccount!=null)...[
               PosPicker<int>(label:PosKeys.account,selected:changeParent,
                 options:[for(var i=0;i<tenders.length;i++)if(tenders[i].method=='CASH')
-                  AppEntityOption(value:i,label:account(tenders[i].account)['account_name'].toString())],
+                  AppEntityOption(value:i,label:account(tenders[i].account).accountName)],
                 onChanged:(v){changeParent=v;_dirty();},enabled:!busy),
               AppMoneyInput.amount(controller:change,amountLabel:PosKeys.change,onAmountChanged:(_)=>_dirty(),enabled:!busy),
             ],
@@ -162,13 +162,13 @@ class _PosPaymentState extends State<PosPayment> {
           if(plan!=null)...[
             for(final line in plan!.tenders)
               Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                AppText(posMethodKey(line['method'])),
-                posMoney(c,Money.fromRaw(line['amount'],line['currency_id'] as int)),
-                AppText.raw('${PosKeys.exchangeRate.tr(context:context)}: 1 ${posCurrencyName(c,line['currency_id'] as int)} = ${line['settlement_rate']} ${posCurrencyName(c,currency)}'),
-                if(DateTime.tryParse((line['source_rate_at']??line['target_rate_at']).toString()) case final DateTime rateDate)
+                AppText(posMethodKey(line.method)),
+                posMoney(c,Money.fromRaw(line.amount,line.currencyId)),
+                AppText.raw('${PosKeys.exchangeRate.tr(context:context)}: 1 ${posCurrencyName(c,line['currency_id'] as int)} = ${line.settlementRate} ${posCurrencyName(c,currency)}'),
+                if(DateTime.tryParse((line.sourceRateAt??line.targetRateAt).toString()) case final DateTime rateDate)
                   AppDateText(value:rateDate),
                 const AppText(PosKeys.equivalent),
-                posMoney(c,Money.fromRaw(line['settled'],currency)),
+                posMoney(c,Money.fromRaw(line.settled,currency)),
               ]),
             const AppText(PosKeys.paid),
             posMoney(c,Money(posDecimal(plan!.paid),currency)),
@@ -176,7 +176,7 @@ class _PosPaymentState extends State<PosPayment> {
             posMoney(c,Money(remaining!,currency),large:true),
             if(plan!.change case final v?)...[
               const AppText(PosKeys.change),
-              posMoney(c,Money.fromRaw(v['amount'],v['currency_id'] as int),large:true),
+              posMoney(c,Money.fromRaw(v.amount,v.currencyId),large:true),
             ],
             if (remaining>Decimal.zero && c.basket!.customerId==null)
               const AppText(PosKeys.creditCustomerRequired),
@@ -230,7 +230,7 @@ class _PosPaymentState extends State<PosPayment> {
     return Column(children:[
       PosPicker<int>(label:PosKeys.account,selected:t.account,enabled:!busy,
         options:widget.accounts.map((a)=>AppEntityOption(value:a['account_id'] as int,
-          label:'${a['account_name']} · ${posCurrencyName(c,a['currency_id'] as int)}')).toList(),
+          label:'${a.accountName} · ${posCurrencyName(c,a['currency_id'] as int)}')).toList(),
         onChanged:(id){if(id!=null){t.account=id;t.method=defaultMethod(account(id));changeParent=null;_dirty();}}),
       PosPicker<String>(label:PosKeys.method,selected:t.method,enabled:!busy,
         options:methods.entries.map((e)=>AppEntityOption(value:e.key,label:e.value.tr(context:context))).toList(),
