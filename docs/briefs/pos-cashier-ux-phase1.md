@@ -100,3 +100,6 @@ Not verified here: Flutter test execution/formatting, REST/JWT, live Supabase, m
 ### Open backend contract item — manager pre-count view
 
 The UI cannot fulfill manager/accountant pre-count visibility from the present RPC set: `pos_shift_summary` returns null amount arrays before any count for all callers, and `pos_expected_cash` requires and persists a count attempt. No read-only manager expected-cash endpoint is declared. This is reported to backend; no client-side calculation or synthetic count is introduced.
+
+
+- ERP24 handling now refreshes the saved draft and requires explicit old/new server-total confirmation before previewing again. ERP22 re-runs payment preview; updated FX and remaining amounts must be reviewed before checkout is attempted again.
