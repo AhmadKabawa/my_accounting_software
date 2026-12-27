@@ -28,6 +28,7 @@ class PosCatalogProductTile extends StatelessWidget {
     final c = controller;
     final title =
         item.title ?? PosKeys.unknownProduct.tr(context: context);
+    final price = item.price;
     return AppCard(
       onTap: !c.editable
           ? null
@@ -76,7 +77,7 @@ class PosCatalogProductTile extends StatelessWidget {
               ),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
-                child: item.price case final price?
+                child: price != null
                     ? posMoney(c, price)
                     : const AppText(PosKeys.noPrice),
               ),
