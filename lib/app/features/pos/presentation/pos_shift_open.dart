@@ -40,12 +40,12 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
     final request=++_request;
     setState((){terminal=id;loading=true;});
     try {
-      final rows=await c.repo.rows('pos_opening_currencies',{'p_terminal':id});
+      final rows=await c.repo.openingCurrencies(id);
       if(!mounted||request!=_request)return;
       for(final v in counts.values){v.dispose();}
       setState((){
         counts.clear();
-        for(final row in rows){counts[row['currency_id'] as int]=TextEditingController(text:'0');}
+        for(final row in rows){counts[row.currencyId]=TextEditingController(text:'0');}
         uuid=posUuid();
       });
     } catch(e){c.report(e);}
