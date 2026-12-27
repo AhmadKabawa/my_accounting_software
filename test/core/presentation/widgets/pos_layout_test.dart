@@ -82,4 +82,81 @@ void main() {
     expect(find.text('payment'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
+    for (final brightness in [Brightness.light, Brightness.dark]) {
+      testWidgets(
+        'POS layout remains usable in $direction and $brightness',
+        (tester) async {
+          tester.view.physicalSize = const Size(900, 700);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: ThemeData(brightness: brightness),
+              home: Directionality(
+                textDirection: direction,
+                child: MediaQuery(
+                  data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+                  child: PosLayout(
+                    header: const Text('shift'),
+                    scanInput: const Text('scan'),
+                    cartHeader: const Text('cart header'),
+                    cart: ListView(
+                      children: const [Text('line 1'), Text('line 2')],
+                    ),
+                    summary: const Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [Text('total'), SizedBox(height: 64, child: Text('pay'))],
+                    ),
+                    catalog: const Text('catalog'),
+                    mobileCatalogAction: const Text('search'),
+                  ),
+                ),
+              ),
+            ),
+          );
+
+          expect(find.text('shift'), findsOneWidget);
+          expect(find.text('scan'), findsOneWidget);
+          expect(find.text('cart header'), findsOneWidget);
+          expect(find.text('catalog'), findsOneWidget);
+          expect(find.text('total'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
+
+  testWidgets('POS layout tolerates enlarged text on a compact terminal', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+          child: const PosLayout(
+            header: Text('shift'),
+            scanInput: Text('scan'),
+            cartHeader: Text('cart'),
+            cart: Text('basket'),
+            summary: Text('payment'),
+            catalog: Text('catalog'),
+            mobileCatalogAction: Text('search'),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('search'), findsOneWidget);
+    expect(find.text('catalog'), findsNothing);
+    expect(find.text('payment'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
