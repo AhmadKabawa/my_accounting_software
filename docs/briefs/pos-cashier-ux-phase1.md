@@ -81,3 +81,17 @@ Backend request log is already 797 lines (guidance limit <150; grandfathered bas
 | 11 | pos_held warnings, shift opening, payment/close/reconciliation, receipt raw values | localized date/method/status/FX label and variant identity or translated unavailable; never expose internal id substitute |
 
 Preserve existing queue, encrypted user/session basket, exact request/UUID, PosCheckoutRecovery, server scope and no posting offline. UI review/reflow, screenshots, role/JWT, physical scanner/printer, Windows and actual phone remain pending. Stage 1 is **statically reviewed / live metadata verified, database execution blocked**; owner approval required before stage 2.
+
+
+## Frontend contract implementation follow-up (2026-12-26)
+
+This follow-up is frontend-only; it does not change or apply pending SQL.
+
+- Decision A is recorded: hide uncounted expected amounts from the assigned cashier only; do not suppress authorized manager/accountant views. RLS enforcement and SQL fixes are owned separately.
+- Repository boundaries now parse typed shift/session/opening/summary/count/close, payment-account/preview/plan/tender/change/remaining, held-draft and reconciliation responses.
+- The close flow preserves `sales=null` and `tenders=null` before the first count. It reuses the same attempt UUID for an unchanged retry; a recount creates a new UUID with a reason.
+- The payment dialog uses server draft total and preview total/remaining; checkout carries the exact canonical `plan` from preview. Client basket estimates are display-only and no client tax amount is sent.
+- Checkout recovery status-checks before retry and resubmits the unchanged frozen request only on `NOT_FOUND`. Basket persistence and frozen request serialization are unchanged.
+- Added focused contract tests for null pre-count totals, typed count/held/payment responses, server-only tax fields, ERP22/ERP24 mapping and checkout recovery including `NOT_FOUND`.
+
+Not verified here: Flutter test execution/formatting, REST/JWT, live Supabase, migration/RLS behavior, physical scanner/printer, and CI. No database operation was performed.
