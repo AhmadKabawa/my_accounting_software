@@ -127,7 +127,7 @@ class _PosPaymentState extends State<PosPayment> {
     final canConfirm=remaining!=null && !busy && c.online && remaining>=Decimal.zero &&
       (remaining==Decimal.zero||c.basket!.customerId!=null);
     return CallbackShortcuts(bindings:{
-      const SingleActivator(LogicalKeyboardKey.enter):(){if(canConfirm)_complete();},
+      const SingleActivator(LogicalKeyboardKey.enter):(){if(canConfirm)this._complete();},
       const SingleActivator(LogicalKeyboardKey.escape):(){if(!busy)Navigator.pop(context);},
     },child:Focus(autofocus:true,child:AlertDialog(
       title:const AppText(PosKeys.pay),
@@ -204,7 +204,7 @@ class _PosPaymentState extends State<PosPayment> {
       actions:[
         AppButton(PosKeys.cancel,onPressed:busy?null:()=>Navigator.pop(context),variant:AppButtonVariant.outlined),
         AppButton(PosKeys.preview,onPressed:busy?null:_preview,variant:AppButtonVariant.outlined),
-        PosAction(PosKeys.finish,primary:true,large:true,onPressed:canConfirm?_complete:null),
+        PosAction(PosKeys.finish,primary:true,large:true,onPressed:canConfirm?this._complete:null),
       ],
     )));
   }
