@@ -55,6 +55,8 @@ class PosLayout extends StatelessWidget {
                           mobileCatalogAction!,
                         if (cartHeader != null) cartHeader!,
                         Expanded(child: cart),
+                        const Divider(),
+                        summary,
                       ],
                     );
                   }
@@ -84,10 +86,6 @@ class PosLayout extends StatelessWidget {
                 },
               ),
             ),
-            if (catalog == null || compact(context)) ...[
-              const Divider(),
-              summary,
-            ],
           ],
         ),
       ),
