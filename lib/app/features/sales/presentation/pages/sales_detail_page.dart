@@ -75,7 +75,7 @@ class _SalesDetailPageState extends State<SalesDetailPage> {
   Widget build(BuildContext context) {
     final title = widget.returns ? SalesKeys.returnDocument : SalesKeys.invoice;
     final breadcrumb = AppBreadcrumb(items: [
-      AppBreadcrumbItem(label: SalesKeys.sales, onTap: () => context.go(SalesRoutes.list)),
+      AppBreadcrumbItem(label: SalesKeys.sales, onTap: () => context.go(SalesRoutes.list.path)),
       AppBreadcrumbItem(label: title),
     ]);
     return FutureBuilder(

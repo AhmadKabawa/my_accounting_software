@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/sales/presentation/routing/sales_routes.dart';
+import 'package:accounting_software/app/features/sales/presentation/localization/sales_keys.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/domain/stock_adjustment.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
@@ -519,6 +521,11 @@ final appDestinations = List<AppDestination>.unmodifiable([
     item: NavBarItem.icons(icon: AppIcons.cash, label: PosKeys.title),
     branchIndex: 10,
     permission: Permission('pos.session|pos.manage'),
+  ),
+  AppDestination(
+    item: NavBarItem.icons(icon: AppIcons.sale, label: SalesKeys.sales),
+    branchIndex: 11,
+    permission: SalesRoutes.view,
   ),
 ]);
 

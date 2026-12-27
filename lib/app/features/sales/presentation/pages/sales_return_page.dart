@@ -163,7 +163,7 @@ class _ReturnEditorState extends State<_ReturnEditor> {
           crossAxisAlignment: CrossAxisAlignment.stretch, spacing: context.ui.spacing.md,
           children: [
             AppBreadcrumb(items: [
-              AppBreadcrumbItem(label: SalesKeys.sales,onTap: () => context.go(SalesRoutes.list)),
+              AppBreadcrumbItem(label: SalesKeys.sales,onTap: () => context.go(SalesRoutes.list.path)),
               AppBreadcrumbItem.text(label: invoice.number,onTap: () => _back(invoice.id)),
               const AppBreadcrumbItem(label: SalesKeys.returnDocument),
             ]),
