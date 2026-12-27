@@ -112,7 +112,7 @@ class _PosHeldState extends State<PosHeld> {
         Flexible(child:ListView(shrinkWrap:true,children:[
           for(final row in visibleRows)
             AppCard(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-              AppText.raw('${row['invoice_number']??''} · ${row['customer_name']??''}',type:AppTextType.titleMedium),
+              AppText.raw('${row.invoiceNumber} · ${row.customerName??''}',type:AppTextType.titleMedium),
               AppDateText(value:DateTime.tryParse(row.updatedAt?.toIso8601String() ?? '')),
               AppText.raw('${PosKeys.quantity.tr(context:context)}: ${row.pieceCount}'),
               posMoney(c,Money.fromRaw(row.totalAmount,row.currencyId)),
@@ -121,7 +121,7 @@ class _PosHeldState extends State<PosHeld> {
                 AppButton(PosKeys.delete,onPressed:busy?null:()async{
                   if(!await posConfirm(context,PosKeys.deleteHeld))return;
                   setState(()=>busy=true);
-                  try{await c.repo.discard(c.session!,row['uuid'] as String);await _load();}
+                  try{await c.repo.discard(c.session!,row.uuid);await _load();}
                   catch(e){c.report(e);if(mounted)setState(()=>busy=false);}
                 },variant:AppButtonVariant.outlined),
               ]),
