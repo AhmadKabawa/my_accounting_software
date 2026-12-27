@@ -40,6 +40,7 @@ jobs:
         if: always()
         run: |
           flutter test --reporter expanded \
+            test/features/pos/pos_catalog_currency_regression_test.dart \
             test/features/pos/pos_basket_snapshot_test.dart \
             test/features/pos/pos_cashier_dialog_regression_test.dart \
             test/features/pos/pos_cashier_regression_test.dart \
