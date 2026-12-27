@@ -107,3 +107,6 @@ No database changes, Supabase integration, Flutter test execution or CI executio
 ### Backend contract gap to resolve
 
 The approved rule says managers/accountants other than the shift cashier can see expected amounts before the first count. However, the current SQL contract returns null sales/tenders to every caller before a count, and `pos_expected_cash` records a count attempt rather than providing a read-only expected-cash preview. There is no role-aware read-only manager projection. The frontend intentionally does not invent a count or reconstruct expected cash from incomplete ledger data. Backend must add/clarify this contract before manager pre-count visibility can be completed.
+
+
+- Stale checkout handling: ERP24 refreshes the saved server draft and asks the cashier to confirm the changed server total before re-preview. ERP22 triggers a fresh payment preview so updated FX/tender settlement is reviewed before another checkout.
