@@ -65,14 +65,14 @@ class _SalesReturnLineCardState extends State<SalesReturnLineCard> {
           AppText.raw([?line.sku, ?line.color, ?line.size].join(' · ')),
           AppDetailFields(
             fields: [
-              AppDetailField(SalesKeys.sold, AppText.raw(line.sold.toString())),
+              AppDetailField(SalesKeys.sold, saleNumber(line.sold.toString())),
               AppDetailField(
                 SalesKeys.returned,
-                AppText.raw(line.returned.toString()),
+                saleNumber(line.returned.toString()),
               ),
               AppDetailField(
                 SalesKeys.remaining,
-                AppText.raw(line.remaining.toString()),
+                saleNumber(line.remaining.toString()),
               ),
               AppDetailField(
                 SalesKeys.unitPrice,

@@ -1,9 +1,10 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/keys/badge_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_formatter.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/sales/domain/sales_history.dart';
@@ -60,3 +61,34 @@ Widget saleBadge(SalesHistoryRow row) => AppBadge(
       ? AppBadgeTone.success
       : AppBadgeTone.neutral,
 );
+
+final _arabicDigits = RegExp('[٠-٩۰-۹]');
+
+String salesWesternDigits(String text) =>
+    text.replaceAllMapped(_arabicDigits, (match) {
+      final digit = match[0]!.codeUnitAt(0);
+      final zero = digit >= 0x06F0 ? 0x06F0 : 0x0660;
+      return (digit - zero).toString();
+    });
+
+String salesDateLabel(
+  BuildContext context,
+  DateTime date, {
+  bool dateOnly = false,
+}) {
+  final locale = MaterialLocalizations.of(context);
+  return salesWesternDigits(
+    dateOnly
+        ? AppDateFormatter.formatDate(date, localizations: locale)
+        : AppDateFormatter.format(date, localizations: locale),
+  );
+}
+
+Widget salesDate(
+  BuildContext context,
+  DateTime date, {
+  bool dateOnly = false,
+}) => saleNumber(salesDateLabel(context, date, dateOnly: dateOnly));
+
+Widget saleNumber(String value) =>
+    AppText.raw(value, type: AppTextType.docCode);

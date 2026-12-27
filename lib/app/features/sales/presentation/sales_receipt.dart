@@ -4,7 +4,6 @@ import 'package:accounting_software/app/core/foundation/money/amount_formatter.d
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_formatter.dart';
 import 'package:accounting_software/app/features/sales/domain/sales_history.dart';
 import 'package:accounting_software/app/features/sales/presentation/localization/sales_keys.dart';
 import 'package:accounting_software/app/features/sales/presentation/widgets/sales_values.dart';
@@ -41,10 +40,7 @@ class SalesReceipt {
     String amount(Money value) =>
         AmountFormatter.format(value, currency: row.currency);
     final title = label(returns ? SalesKeys.returnDocument : SalesKeys.invoice);
-    final date = AppDateFormatter.format(
-      row.date,
-      localizations: MaterialLocalizations.of(context),
-    );
+    final date = salesDateLabel(context, row.date);
     final lines = [
       '$title · ${row.number}',
       if (copy) label(SalesKeys.copy),

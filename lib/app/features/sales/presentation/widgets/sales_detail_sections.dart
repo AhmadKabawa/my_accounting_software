@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
@@ -33,12 +32,12 @@ List<AppPageSection> salesDetailSections(
                 fields: [
                   AppDetailField(
                     SalesKeys.quantity,
-                    AppText.raw(line.quantity.toString()),
+                    saleNumber(line.quantity.toString()),
                   ),
                   if (line.returned case final quantity?)
                     AppDetailField(
                       SalesKeys.returned,
-                      AppText.raw(quantity.toString()),
+                      saleNumber(quantity.toString()),
                     ),
                   AppDetailField(
                     SalesKeys.unitPrice,
@@ -90,7 +89,7 @@ List<AppPageSection> salesDetailSections(
                 AppText.raw(payment.reference ?? payment.id.toString()),
               ),
               AppDetailField(SalesKeys.method, AppText(paymentMethod(payment))),
-              AppDetailField(SalesKeys.date, AppDateText(value: payment.date)),
+              AppDetailField(SalesKeys.date, salesDate(context, payment.date)),
               AppDetailField(
                 SalesKeys.amount,
                 saleAmount(row, value: payment.amount),
@@ -118,7 +117,7 @@ List<AppPageSection> salesDetailSections(
                 ),
                 AppDetailField(
                   SalesKeys.date,
-                  AppDateText(value: previous.date),
+                  salesDate(context, previous.date),
                 ),
                 AppDetailField(
                   SalesKeys.refundMethod,
@@ -147,7 +146,7 @@ List<AppPageSection> salesDetailSections(
                       context.push(SalesRoutes.invoice(row.saleId)),
                 ),
               ),
-            AppDetailField(SalesKeys.date, AppDateText(value: row.date)),
+            AppDetailField(SalesKeys.date, salesDate(context, row.date)),
             AppDetailField(SalesKeys.branch, AppText.raw(row.branch)),
             AppDetailField(SalesKeys.cashier, ValueOrDash(value: row.cashier)),
             AppDetailField(
@@ -155,7 +154,7 @@ List<AppPageSection> salesDetailSections(
               ValueOrDash(value: row.customer),
             ),
             if (row.sessionId case final shift?)
-              AppDetailField(SalesKeys.shift, AppText.raw(shift.toString())),
+              AppDetailField(SalesKeys.shift, saleNumber(shift.toString())),
             if (document.notes case final notes?)
               AppDetailField(SalesKeys.notes, AppText.raw(notes)),
             if (!returns) ...[
@@ -166,7 +165,7 @@ List<AppPageSection> salesDetailSections(
               if (document.dueDate case final date?)
                 AppDetailField(
                   SalesKeys.dueDate,
-                  AppDateText(value: date, dateOnly: true),
+                  salesDate(context, date, dateOnly: true),
                 ),
               AppDetailField(
                 SalesKeys.subtotal,

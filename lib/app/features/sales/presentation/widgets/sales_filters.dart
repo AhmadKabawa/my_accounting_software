@@ -62,14 +62,14 @@ List<FilterBarFilter> salesFilterChips(SalesSlot slot) {
       FilterBarFilter(
         id: 'from',
         label: SalesKeys.dateFrom,
-        value: DateOnly.format(slot.context, date),
+        value: salesWesternDigits(DateOnly.format(slot.context, date)),
         onRemove: () => slot.cubit.apply(query.withDates(null, query.to)),
       ),
     if (query.to case final date?)
       FilterBarFilter(
         id: 'until',
         label: SalesKeys.dateTo,
-        value: DateOnly.format(slot.context, date),
+        value: salesWesternDigits(DateOnly.format(slot.context, date)),
         onRemove: () => slot.cubit.apply(query.withDates(query.from, null)),
       ),
   ];
