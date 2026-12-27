@@ -263,4 +263,3 @@ class _CustomerDialogState extends State<_CustomerDialog> {
     ),
   );
 }
-

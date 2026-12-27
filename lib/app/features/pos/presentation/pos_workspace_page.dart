@@ -82,9 +82,11 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
       if (c.basket != null) c.basket!,
       ...c.basketTabs,
     ];
-    if (baskets.any((basket) =>
-        basket.pending != null ||
-        (basket.lines.isNotEmpty && basket.receipt == null))) {
+    if (baskets.any(
+      (basket) =>
+          basket.pending != null ||
+          (basket.lines.isNotEmpty && basket.receipt == null),
+    )) {
       c.notice = PosKeys.basketMustBeHeldOrCleared;
       c.changed();
       return;
@@ -181,4 +183,3 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
     },
   );
 }
-

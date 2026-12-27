@@ -74,7 +74,9 @@ extension _PosPaymentLine on _PosPaymentState {
               ? null
               : () {
                   final removed = tenders.removeAt(index);
-                  WidgetsBinding.instance.addPostFrameCallback((_) => removed.dispose());
+                  WidgetsBinding.instance.addPostFrameCallback(
+                    (_) => removed.dispose(),
+                  );
                   activeTender = 0;
                   changeParent = null;
                   this._dirty();
@@ -135,4 +137,3 @@ extension _PosPaymentLine on _PosPaymentState {
     );
   }
 }
-

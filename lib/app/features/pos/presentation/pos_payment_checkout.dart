@@ -120,4 +120,3 @@ extension _PosPaymentCheckout on _PosPaymentState {
     });
   }
 }
-

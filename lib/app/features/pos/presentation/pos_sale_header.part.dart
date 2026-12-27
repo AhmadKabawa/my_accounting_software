@@ -85,24 +85,28 @@ extension _PosSaleHeader on _PosSaleState {
             AppDropdownItem(
               label: PosKeys.refreshPrices,
               icon: AppIcons.refresh,
-              onPressed: c.editable && c.basket!.lines.isNotEmpty ? () async {
-                await _dialog(() async {
-                  if (await posConfirm(context, PosKeys.priceChanged)) {
-                    await c.refreshPrices();
-                  }
-                });
-              } : null,
+              onPressed: c.editable && c.basket!.lines.isNotEmpty
+                  ? () async {
+                      await _dialog(() async {
+                        if (await posConfirm(context, PosKeys.priceChanged)) {
+                          await c.refreshPrices();
+                        }
+                      });
+                    }
+                  : null,
             ),
             AppDropdownItem(
               label: PosKeys.clear,
               icon: AppIcons.deleteSweep,
-              onPressed: c.editable && c.basket!.lines.isNotEmpty ? () async {
-                await _dialog(() async {
-                  if (await posConfirm(context, PosKeys.clearConfirm)) {
-                    await c.clear();
-                  }
-                });
-              } : null,
+              onPressed: c.editable && c.basket!.lines.isNotEmpty
+                  ? () async {
+                      await _dialog(() async {
+                        if (await posConfirm(context, PosKeys.clearConfirm)) {
+                          await c.clear();
+                        }
+                      });
+                    }
+                  : null,
             ),
             AppDropdownItem(
               label: PosKeys.exit,
@@ -130,9 +134,12 @@ extension _PosSaleHeader on _PosSaleState {
                 )
               : Row(
                   children: [
-                    Expanded(child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal, child: identity,
-                    )),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: identity,
+                      ),
+                    ),
                     SizedBox(width: context.ui.spacing.sm),
                     actions,
                   ],
@@ -153,5 +160,4 @@ extension _PosSaleHeader on _PosSaleState {
       ],
     );
   }
-
 }

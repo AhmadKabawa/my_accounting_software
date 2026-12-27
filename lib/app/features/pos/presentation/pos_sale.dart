@@ -113,4 +113,3 @@ class _PosSaleState extends State<PosSale> {
   @override
   Widget build(BuildContext context) => this._buildLayout(context);
 }
-

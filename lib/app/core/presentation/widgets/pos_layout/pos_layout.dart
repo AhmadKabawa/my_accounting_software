@@ -104,4 +104,3 @@ class PosLayout extends StatelessWidget {
     ),
   );
 }
-

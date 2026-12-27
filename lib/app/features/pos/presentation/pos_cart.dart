@@ -97,12 +97,15 @@ class PosCart extends StatelessWidget {
                   ),
                   if (lowStock || hasDiscount)
                     Tooltip(
-                      message: (lowStock ? PosKeys.lowStock : PosKeys.lineDiscount)
-                          .tr(context: context),
+                      message:
+                          (lowStock ? PosKeys.lowStock : PosKeys.lineDiscount)
+                              .tr(context: context),
                       child: AppIcon(
                         lowStock ? AppIcons.warning : AppIcons.payment,
                         size: AppIconSize.sm,
-                        color: lowStock ? Theme.of(context).colorScheme.error : muted,
+                        color: lowStock
+                            ? Theme.of(context).colorScheme.error
+                            : muted,
                       ),
                     ),
                   SizedBox(width: context.ui.spacing.xs),
@@ -115,10 +118,7 @@ class PosCart extends StatelessWidget {
                     ),
                   ),
                   SizedBox(width: context.ui.spacing.xs),
-                  Flexible(
-                    flex: 2,
-                    child: posMoney(c, line.total),
-                  ),
+                  Flexible(flex: 2, child: posMoney(c, line.total)),
                   AppDropdownMenu(
                     anchorBuilder: (context, toggle, open) => AppIconButton(
                       AppIcons.more,
@@ -140,7 +140,9 @@ class PosCart extends StatelessWidget {
                       if (c.can('sales.discount'))
                         AppDropdownItem(
                           label: PosKeys.lineDiscount,
-                          onPressed: c.editable ? () => onDiscount(index) : null,
+                          onPressed: c.editable
+                              ? () => onDiscount(index)
+                              : null,
                           icon: AppIcons.payment,
                         ),
                       if (c.can('inventory.view_other_branches'))
@@ -165,4 +167,3 @@ class PosCart extends StatelessWidget {
     );
   }
 }
-

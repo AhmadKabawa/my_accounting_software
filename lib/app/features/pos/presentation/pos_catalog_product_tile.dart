@@ -44,14 +44,24 @@ class PosCatalogProductTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        AppText.raw(title, type: AppTextType.titleSmall,
-          maxLines: 1, useEllipsis: true),
+        AppText.raw(
+          title,
+          type: AppTextType.titleSmall,
+          maxLines: 1,
+          useEllipsis: true,
+        ),
         Row(
           children: [
             const AppText(PosKeys.stock, type: AppTextType.bodySmall),
             SizedBox(width: context.ui.spacing.xs),
-            Flexible(child: AppText.raw(availability.toString(), maxLines: 1,
-              useEllipsis: true, type: AppTextType.bodySmall)),
+            Flexible(
+              child: AppText.raw(
+                availability.toString(),
+                maxLines: 1,
+                useEllipsis: true,
+                type: AppTextType.bodySmall,
+              ),
+            ),
           ],
         ),
         if (min == null)
@@ -76,23 +86,45 @@ class PosCatalogProductTile extends StatelessWidget {
     );
     return AppCard(
       padding: AppSpacing.xs,
-      onTap: enabled ? () async {
-        try {
-          final selected = await choosePosCatalogVariant(context, c, item);
-          if (selected != null && await c.add(selected)) onAdded();
-        } catch (e) {c.report(e);}
-      } : null,
+      onTap: enabled
+          ? () async {
+              try {
+                final selected = await choosePosCatalogVariant(
+                  context,
+                  c,
+                  item,
+                );
+                if (selected != null && await c.add(selected)) onAdded();
+              } catch (e) {
+                c.report(e);
+              }
+            }
+          : null,
       child: view == PosCatalogView.list
-          ? Row(children: [Expanded(child: contents), favoriteButton])
+          ? Row(
+              children: [
+                Expanded(child: contents),
+                favoriteButton,
+              ],
+            )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (view == PosCatalogView.images)
-                  Expanded(child: image is String && image.isNotEmpty
-                    ? AppImage.network(image, semanticsLabel: title, fit: BoxFit.cover)
-                    : const AppIcon(AppIcons.image, size: AppIconSize.lg)),
+                  Expanded(
+                    child: image is String && image.isNotEmpty
+                        ? AppImage.network(
+                            image,
+                            semanticsLabel: title,
+                            fit: BoxFit.cover,
+                          )
+                        : const AppIcon(AppIcons.image, size: AppIconSize.lg),
+                  ),
                 contents,
-                Align(alignment: AlignmentDirectional.centerEnd, child: favoriteButton),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: favoriteButton,
+                ),
               ],
             ),
     );

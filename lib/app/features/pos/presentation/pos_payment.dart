@@ -72,7 +72,9 @@ class _PosPaymentState extends State<PosPayment> {
   int activeTender = 0;
   TextEditingController? get activeAmount => activeTender < 0
       ? change
-      : activeTender < tenders.length ? tenders[activeTender].amount : null;
+      : activeTender < tenders.length
+      ? tenders[activeTender].amount
+      : null;
 
   void _keypadInput(String key) {
     final input = activeAmount;
@@ -86,6 +88,7 @@ class _PosPaymentState extends State<PosPayment> {
     input.text = value;
     _dirty();
   }
+
   PosPaymentAccount account(int id) =>
       widget.accounts.firstWhere((a) => a.accountId == id);
   String defaultMethod(PosPaymentAccount a) =>
@@ -124,4 +127,3 @@ class _PosPaymentState extends State<PosPayment> {
     builder: (context, _) => this._buildDialog(context),
   );
 }
-

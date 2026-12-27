@@ -185,4 +185,3 @@ extension _PosSaleLayout on _PosSaleState {
     );
   }
 }
-

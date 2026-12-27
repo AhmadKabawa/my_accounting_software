@@ -10,8 +10,13 @@ import 'pos_controller.dart';
 import 'pos_shift_balances.dart';
 
 class PosOpenSessions extends StatelessWidget {
-  const PosOpenSessions({super.key, required this.c, required this.sessions,
-    required this.user, required this.onClose});
+  const PosOpenSessions({
+    super.key,
+    required this.c,
+    required this.sessions,
+    required this.user,
+    required this.onClose,
+  });
   final PosController c;
   final List<PosShiftSession> sessions;
   final Object? user;
@@ -67,18 +72,21 @@ class PosOpenSessions extends StatelessWidget {
                     if (c.canViewShiftBalances(session))
                       AppButton(
                         PosKeys.shiftBalances,
-                        onPressed: c.busy ? null : () => showDialog<void>(
-                          context: context,
-                          builder: (_) => PosShiftBalances(controller: c, session: session),
-                        ),
+                        onPressed: c.busy
+                            ? null
+                            : () => showDialog<void>(
+                                context: context,
+                                builder: (_) => PosShiftBalances(
+                                  controller: c,
+                                  session: session,
+                                ),
+                              ),
                         variant: AppButtonVariant.outlined,
                       ),
                     if (c.can('reconcile.cash'))
                       AppButton(
                         PosKeys.close,
-                        onPressed: c.busy
-                            ? null
-                            : () => onClose(session),
+                        onPressed: c.busy ? null : () => onClose(session),
                         variant: AppButtonVariant.outlined,
                         size: AppButtonSize.large,
                       ),
@@ -92,5 +100,4 @@ class PosOpenSessions extends StatelessWidget {
       ],
     );
   }
-
 }

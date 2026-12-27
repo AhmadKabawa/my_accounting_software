@@ -28,13 +28,23 @@ class PartyCreateDialog extends StatefulWidget {
   static Future<PartyQuickCreateDraft?> quick(
     BuildContext context, {
     required bool Function() canQuickAdd,
-    required AppKey title, required AppKey nameLabel, required AppKey phoneLabel,
-    required AppKey cancel, required AppKey confirm,
+    required AppKey title,
+    required AppKey nameLabel,
+    required AppKey phoneLabel,
+    required AppKey cancel,
+    required AppKey confirm,
   }) async {
     if (!canQuickAdd()) return null;
-    final result = await showTransactionDialog<PartyQuickCreateDraft>(context,
-      (_) => _PartyQuickFields(title: title, nameLabel: nameLabel,
-        phoneLabel: phoneLabel, cancel: cancel, confirm: confirm));
+    final result = await showTransactionDialog<PartyQuickCreateDraft>(
+      context,
+      (_) => _PartyQuickFields(
+        title: title,
+        nameLabel: nameLabel,
+        phoneLabel: phoneLabel,
+        cancel: cancel,
+        confirm: confirm,
+      ),
+    );
     return canQuickAdd() ? result : null;
   }
 
@@ -50,14 +60,18 @@ class PartyCreateDialogState extends State<PartyCreateDialog> {
       if (!mounted) return;
       final cubit = context.read<PartyDetailCubit>();
       final saved = await showAppFormDialog<PartyRole>(
-        context, (_) => PartyRoleEditor(cubit: cubit),
+        context,
+        (_) => PartyRoleEditor(cubit: cubit),
       );
       if (!mounted) return;
       if (context.canPop()) {
         context.pop(saved?.id);
       } else {
-        context.goNamed(widget.kind == PartyKind.supplier
-            ? PartiesRoutes.suppliers.name : PartiesRoutes.customers.name);
+        context.goNamed(
+          widget.kind == PartyKind.supplier
+              ? PartiesRoutes.suppliers.name
+              : PartiesRoutes.customers.name,
+        );
       }
     });
   }
@@ -70,8 +84,13 @@ class PartyCreateDialogState extends State<PartyCreateDialog> {
 }
 
 class _PartyQuickFields extends StatefulWidget {
-  const _PartyQuickFields({required this.title, required this.nameLabel,
-    required this.phoneLabel, required this.cancel, required this.confirm});
+  const _PartyQuickFields({
+    required this.title,
+    required this.nameLabel,
+    required this.phoneLabel,
+    required this.cancel,
+    required this.confirm,
+  });
   final AppKey title, nameLabel, phoneLabel, cancel, confirm;
 
   @override
@@ -146,4 +165,3 @@ class _PartyQuickFieldsState extends State<_PartyQuickFields> {
     }
   }
 }
-

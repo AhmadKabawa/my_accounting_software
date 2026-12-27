@@ -23,14 +23,20 @@ class PosCustomerBalances extends StatelessWidget {
         if (posRows(info['balances'] ?? []).isNotEmpty)
           const AppText(PosKeys.previousBalance, type: AppTextType.bodySmall),
         for (final balance in posRows(info['balances'] ?? []))
-          posMoney(controller, Money.fromRaw(
-            balance['balance'], balance['currency_id'] as int,
-          )),
-        if (info['credit_limit'] != null && info['credit_limit_currency_id'] != null) ...[
+          posMoney(
+            controller,
+            Money.fromRaw(balance['balance'], balance['currency_id'] as int),
+          ),
+        if (info['credit_limit'] != null &&
+            info['credit_limit_currency_id'] != null) ...[
           const AppText(PosKeys.creditLimit, type: AppTextType.bodySmall),
-          posMoney(controller, Money.fromRaw(
-            info['credit_limit'], info['credit_limit_currency_id'] as int,
-          )),
+          posMoney(
+            controller,
+            Money.fromRaw(
+              info['credit_limit'],
+              info['credit_limit_currency_id'] as int,
+            ),
+          ),
         ],
       ],
     );

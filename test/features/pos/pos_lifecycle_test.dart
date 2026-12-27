@@ -222,7 +222,9 @@ void main() {
       when(
         () => access.canOperate(const Permission('pos.manage')),
       ).thenReturn(false);
-      when(() => access.canOperate(const Permission('accounting.post'))).thenReturn(false);
+      when(
+        () => access.canOperate(const Permission('accounting.post')),
+      ).thenReturn(false);
       final repo = _Repo(), store = _Storage();
       final c = PosController(
         repo: repo,
@@ -261,4 +263,3 @@ void main() {
     },
   );
 }
-

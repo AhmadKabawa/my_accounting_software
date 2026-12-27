@@ -95,8 +95,10 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
                 children: [
                   Expanded(child: AppText.raw(item.name)),
                   if (terminal == item.id)
-                    Icon(Icons.check_circle,
-                      color: Theme.of(context).colorScheme.primary),
+                    Icon(
+                      Icons.check_circle,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                 ],
               ),
             ),
@@ -141,7 +143,10 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
     try {
       final opening = <PosJson>[
         for (final entry in counts.entries)
-          {'currency_id': entry.key, 'amount': posDecimal(posNumber(entry.value.text)).toString()},
+          {
+            'currency_id': entry.key,
+            'amount': posDecimal(posNumber(entry.value.text)).toString(),
+          },
       ];
       if (opening.any((row) => posDecimal(row['amount']).sign < 0)) {
         throw const FormatException();
@@ -169,57 +174,62 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
         child: ListView(
           padding: EdgeInsets.only(bottom: context.ui.spacing.lg),
           children: [
-        if (visible.isNotEmpty) ...[
-          PosOpenSessions(
-            c: c, sessions: [
-              ...visible.where((s) => s.cashierUserId == user),
-              ...visible.where((s) => s.cashierUserId != user),
-            ], user: user, onClose: widget.onClose,
-          ),
-          context.ui.spacing.gap(AppSpacing.mdLg),
-        ],
-        if (own.isEmpty && c.allowed) ...[
-          if (terminals.isEmpty)
-            AppCard(child: const AppText(PosKeys.noAssignment))
-          else ...[
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppText(PosKeys.open, type: AppTextType.titleLarge),
-                  context.ui.spacing.gap(AppSpacing.sm),
-                  AppText(PosKeys.chooseTerminal, type: AppTextType.titleSmall),
-                  context.ui.spacing.gap(AppSpacing.sm),
-                  _terminalChoices(context, terminals),
-                  if (loading) ...[
-                    context.ui.spacing.gap(AppSpacing.sm),
-                    const LinearProgressIndicator(),
-                  ],
+            if (visible.isNotEmpty) ...[
+              PosOpenSessions(
+                c: c,
+                sessions: [
+                  ...visible.where((s) => s.cashierUserId == user),
+                  ...visible.where((s) => s.cashierUserId != user),
                 ],
+                user: user,
+                onClose: widget.onClose,
               ),
-            ),
-            if (counts.isNotEmpty) ...[
-              context.ui.spacing.gap(AppSpacing.md),
-              _openingBalances(context),
-              context.ui.spacing.gap(AppSpacing.md),
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: PosAction(
-                  PosKeys.open,
-                  large: true,
-                  primary: true,
-                  onPressed: c.busy || loading || terminal == null
-                      ? null
-                      : _open,
-                ),
-              ),
+              context.ui.spacing.gap(AppSpacing.mdLg),
             ],
-          ],
-        ],
+            if (own.isEmpty && c.allowed) ...[
+              if (terminals.isEmpty)
+                AppCard(child: const AppText(PosKeys.noAssignment))
+              else ...[
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppText(PosKeys.open, type: AppTextType.titleLarge),
+                      context.ui.spacing.gap(AppSpacing.sm),
+                      AppText(
+                        PosKeys.chooseTerminal,
+                        type: AppTextType.titleSmall,
+                      ),
+                      context.ui.spacing.gap(AppSpacing.sm),
+                      _terminalChoices(context, terminals),
+                      if (loading) ...[
+                        context.ui.spacing.gap(AppSpacing.sm),
+                        const LinearProgressIndicator(),
+                      ],
+                    ],
+                  ),
+                ),
+                if (counts.isNotEmpty) ...[
+                  context.ui.spacing.gap(AppSpacing.md),
+                  _openingBalances(context),
+                  context.ui.spacing.gap(AppSpacing.md),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: PosAction(
+                      PosKeys.open,
+                      large: true,
+                      primary: true,
+                      onPressed: c.busy || loading || terminal == null
+                          ? null
+                          : _open,
+                    ),
+                  ),
+                ],
+              ],
+            ],
           ],
         ),
       ),
     );
   }
 }
-

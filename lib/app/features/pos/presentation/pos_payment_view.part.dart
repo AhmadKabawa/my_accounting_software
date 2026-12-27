@@ -111,14 +111,22 @@ extension _PosPaymentView on _PosPaymentState {
                             AppButton(
                               PosKeys.addTender,
                               icon: AppIcons.add,
-                              onPressed: busy || widget.accounts.isEmpty ? null : () {
-                                final a = widget.accounts.first;
-                                _updateUi(() {
-                                  tenders.add(_Tender(a.accountId, defaultMethod(a), ''));
-                                  activeTender = tenders.length - 1;
-                                });
-                                _dirty();
-                              },
+                              onPressed: busy || widget.accounts.isEmpty
+                                  ? null
+                                  : () {
+                                      final a = widget.accounts.first;
+                                      _updateUi(() {
+                                        tenders.add(
+                                          _Tender(
+                                            a.accountId,
+                                            defaultMethod(a),
+                                            '',
+                                          ),
+                                        );
+                                        activeTender = tenders.length - 1;
+                                      });
+                                      _dirty();
+                                    },
                               variant: AppButtonVariant.outlined,
                             ),
                           ],
@@ -127,10 +135,15 @@ extension _PosPaymentView on _PosPaymentState {
                           amount: activeAmount,
                           enabled: !busy && activeAmount != null,
                           onKey: _keypadInput,
-                          onRemaining: busy || activeTender < 0 || activeTender >= tenders.length
-                              ? null : () => _remainingTender(activeTender),
+                          onRemaining:
+                              busy ||
+                                  activeTender < 0 ||
+                                  activeTender >= tenders.length
+                              ? null
+                              : () => _remainingTender(activeTender),
                         );
-                        return constraints.maxWidth >= AppComponentSize.formDialogWidth.tablet
+                        return constraints.maxWidth >=
+                                AppComponentSize.formDialogWidth.tablet
                             ? Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -168,7 +181,9 @@ extension _PosPaymentView on _PosPaymentState {
                                 autoChange = false;
                                 changeAccount = v;
                                 if (v != null && changeParent == null) {
-                                  changeParent = tenders.indexWhere((t) => t.method == 'CASH');
+                                  changeParent = tenders.indexWhere(
+                                    (t) => t.method == 'CASH',
+                                  );
                                 }
                                 this._dirty();
                               },
@@ -198,7 +213,8 @@ extension _PosPaymentView on _PosPaymentState {
                               context.ui.spacing.gap(AppSpacing.sm),
                               Focus(
                                 onFocusChange: (focused) {
-                                  if (focused) _updateUi(() => activeTender = -1);
+                                  if (focused)
+                                    _updateUi(() => activeTender = -1);
                                 },
                                 child: AppMoneyInput.amount(
                                   controller: change,
@@ -246,4 +262,3 @@ extension _PosPaymentView on _PosPaymentState {
     );
   }
 }
-

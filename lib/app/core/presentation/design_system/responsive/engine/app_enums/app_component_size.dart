@@ -243,4 +243,3 @@ class AppComponentSize extends ResponsiveToken {
         : BoxConstraints(minHeight: value);
   }
 }
-

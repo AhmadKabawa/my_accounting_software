@@ -53,7 +53,8 @@ class PosController extends Cubit<int> {
   bool can(String code) => access.canOperate(Permission(code));
   bool get canManageBalances => can('pos.manage') || can('accounting.post');
   bool canViewShiftBalances(PosShiftSession session) =>
-      canManageBalances && session.cashierUserId != _user &&
+      canManageBalances &&
+      session.cashierUserId != _user &&
       session.branchId == access.state.selectedBranchId;
   bool get editable =>
       !busy &&
@@ -193,4 +194,3 @@ class PosController extends Cubit<int> {
     await persist();
   }
 }
-

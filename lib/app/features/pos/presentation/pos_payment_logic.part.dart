@@ -108,4 +108,3 @@ extension _PosPaymentLogic on _PosPaymentState {
     }
   }
 }
-

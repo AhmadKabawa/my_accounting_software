@@ -24,15 +24,20 @@ class PosCatalogFilters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ordered = [...categories]..sort((a, b) {
-      final aPin = pinned.indexOf(a['category_id'] as int);
-      final bPin = pinned.indexOf(b['category_id'] as int);
-      if (aPin >= 0 && bPin >= 0) return aPin.compareTo(bPin);
-      if (aPin >= 0) return -1;
-      if (bPin >= 0) return 1;
-      final order = posDecimal(b['sold_30d']).compareTo(posDecimal(a['sold_30d']));
-      return order != 0 ? order : a['name'].toString().compareTo(b['name'].toString());
-    });
+    final ordered = [...categories]
+      ..sort((a, b) {
+        final aPin = pinned.indexOf(a['category_id'] as int);
+        final bPin = pinned.indexOf(b['category_id'] as int);
+        if (aPin >= 0 && bPin >= 0) return aPin.compareTo(bPin);
+        if (aPin >= 0) return -1;
+        if (bPin >= 0) return 1;
+        final order = posDecimal(
+          b['sold_30d'],
+        ).compareTo(posDecimal(a['sold_30d']));
+        return order != 0
+            ? order
+            : a['name'].toString().compareTo(b['name'].toString());
+      });
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -40,7 +45,9 @@ class PosCatalogFilters extends StatelessWidget {
           AppButton(
             PosKeys.all,
             onPressed: () => onCategory(null),
-            variant: selected == null ? AppButtonVariant.secondary : AppButtonVariant.outlined,
+            variant: selected == null
+                ? AppButtonVariant.secondary
+                : AppButtonVariant.outlined,
           ),
           for (final row in ordered.take(3)) ...[
             SizedBox(width: context.ui.spacing.xs),
@@ -48,14 +55,17 @@ class PosCatalogFilters extends StatelessWidget {
               row['name'].toString(),
               onPressed: () => onCategory(row['category_id'] as int),
               variant: selected == row['category_id']
-                  ? AppButtonVariant.secondary : AppButtonVariant.outlined,
+                  ? AppButtonVariant.secondary
+                  : AppButtonVariant.outlined,
             ),
           ],
           if (ordered.isNotEmpty) ...[
             SizedBox(width: context.ui.spacing.xs),
             AppDropdownMenu(
               anchorBuilder: (context, toggle, open) => AppButton(
-                PosKeys.more, onPressed: toggle, icon: AppIcons.more,
+                PosKeys.more,
+                onPressed: toggle,
+                icon: AppIcons.more,
                 variant: AppButtonVariant.outlined,
               ),
               children: [
@@ -72,7 +82,8 @@ class PosCatalogFilters extends StatelessWidget {
                     ),
                   AppDropdownItem(
                     label: pinned.contains(row['category_id'])
-                        ? PosKeys.unpinCategory : PosKeys.pinCategory,
+                        ? PosKeys.unpinCategory
+                        : PosKeys.pinCategory,
                     onPressed: () => onPin(row['category_id'] as int),
                     icon: AppIcons.pin,
                   ),

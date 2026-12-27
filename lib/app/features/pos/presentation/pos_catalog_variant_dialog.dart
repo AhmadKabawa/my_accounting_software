@@ -9,7 +9,9 @@ import 'pos_controller.dart';
 import 'pos_widgets.dart';
 
 Future<PosVariant?> choosePosCatalogVariant(
-  BuildContext context, PosController c, PosJson product,
+  BuildContext context,
+  PosController c,
+  PosJson product,
 ) async {
   final basket = c.basket!;
   final terminal = c.shift!.terminalId;
@@ -29,13 +31,17 @@ Future<PosVariant?> choosePosCatalogVariant(
       id = await showDialog<int>(
         context: context,
         builder: (_) => _VariantMatrix(
-          title: product['name'].toString(), rows: rows, controller: c,
+          title: product['name'].toString(),
+          rows: rows,
+          controller: c,
         ),
       );
     }
   }
-  if (id == null || c.basket?.uuid != basket.uuid ||
-      c.basket?.listId != basket.listId || c.basket?.currency != basket.currency) {
+  if (id == null ||
+      c.basket?.uuid != basket.uuid ||
+      c.basket?.listId != basket.listId ||
+      c.basket?.currency != basket.currency) {
     return null;
   }
   // Resolve the selected exact identity through the existing authorized lookup,
@@ -45,11 +51,18 @@ Future<PosVariant?> choosePosCatalogVariant(
   var offset = 0;
   while (true) {
     final candidates = await c.repo.catalog(
-      c.session!, basket.listId, '', available: false, product: productId,
-      invoiceCurrency: basket.currency, offset: offset,
+      c.session!,
+      basket.listId,
+      '',
+      available: false,
+      product: productId,
+      invoiceCurrency: basket.currency,
+      offset: offset,
     );
-    if (c.basket?.uuid != basket.uuid || c.basket?.listId != basket.listId ||
-        c.basket?.currency != basket.currency) return null;
+    if (c.basket?.uuid != basket.uuid ||
+        c.basket?.listId != basket.listId ||
+        c.basket?.currency != basket.currency)
+      return null;
     for (final variant in candidates) {
       if (variant.id == id) return variant;
     }
@@ -62,7 +75,11 @@ Future<PosVariant?> choosePosCatalogVariant(
 }
 
 class _VariantMatrix extends StatelessWidget {
-  const _VariantMatrix({required this.title, required this.rows, required this.controller});
+  const _VariantMatrix({
+    required this.title,
+    required this.rows,
+    required this.controller,
+  });
   final String title;
   final List<PosJson> rows;
   final PosController controller;
@@ -80,29 +97,43 @@ class _VariantMatrix extends StatelessWidget {
             defaultColumnWidth: const IntrinsicColumnWidth(),
             defaultVerticalAlignment: TableCellVerticalAlignment.middle,
             children: [
-              TableRow(children: [
-                const AppText(PosKeys.color),
-                for (final size in sizes)
-                  Padding(
-                    padding: EdgeInsets.all(context.ui.spacing.xs),
-                    child: AppText.raw(size),
-                  ),
-              ]),
-              for (final color in colors)
-                TableRow(children: [
-                  AppText.raw(color),
+              TableRow(
+                children: [
+                  const AppText(PosKeys.color),
                   for (final size in sizes)
-                    _cell(context, rows.where((row) =>
-                      (row['color']?.toString() ?? '') == color &&
-                      (row['size']?.toString() ?? '') == size).toList()),
-                ]),
+                    Padding(
+                      padding: EdgeInsets.all(context.ui.spacing.xs),
+                      child: AppText.raw(size),
+                    ),
+                ],
+              ),
+              for (final color in colors)
+                TableRow(
+                  children: [
+                    AppText.raw(color),
+                    for (final size in sizes)
+                      _cell(
+                        context,
+                        rows
+                            .where(
+                              (row) =>
+                                  (row['color']?.toString() ?? '') == color &&
+                                  (row['size']?.toString() ?? '') == size,
+                            )
+                            .toList(),
+                      ),
+                  ],
+                ),
             ],
           ),
         ),
       ),
       actions: [
-        AppButton(PosKeys.cancel, onPressed: () => Navigator.pop(context),
-          variant: AppButtonVariant.outlined),
+        AppButton(
+          PosKeys.cancel,
+          onPressed: () => Navigator.pop(context),
+          variant: AppButtonVariant.outlined,
+        ),
       ],
     );
   }
@@ -118,12 +149,18 @@ class _VariantMatrix extends StatelessWidget {
             children: [
               AppButton.raw(
                 row['available'].toString(),
-                onPressed: row['price'] == null || posDecimal(row['available']).sign <= 0
-                    ? null : () => Navigator.pop(context, row['variant_id'] as int),
+                onPressed:
+                    row['price'] == null ||
+                        posDecimal(row['available']).sign <= 0
+                    ? null
+                    : () => Navigator.pop(context, row['variant_id'] as int),
                 variant: AppButtonVariant.outlined,
               ),
               if (row['price'] != null)
-                posMoney(controller, Money.fromRaw(row['price'], controller.basket!.currency))
+                posMoney(
+                  controller,
+                  Money.fromRaw(row['price'], controller.basket!.currency),
+                )
               else
                 const AppText(PosKeys.noPrice),
             ],

@@ -21,7 +21,8 @@ final class PosCatalogPreferences {
     if (raw == null) return;
     final json = jsonDecode(raw) as Map<String, dynamic>;
     view = PosCatalogView.values.firstWhere(
-      (v) => v.name == json['view'], orElse: () => PosCatalogView.images,
+      (v) => v.name == json['view'],
+      orElse: () => PosCatalogView.images,
     );
     bestSelling = json['best_selling'] == true;
     favorites.addAll((json['favorites'] as List).cast<int>());

@@ -36,7 +36,8 @@ Future<void> _capture(WidgetTester tester, String name) async {
     final image = await boundary.toImage(pixelRatio: 1);
     try {
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      final dir = Directory('pos-frontend-evidence')..createSync(recursive: true);
+      final dir = Directory('pos-frontend-evidence')
+        ..createSync(recursive: true);
       await File('${dir.path}/$name.png').writeAsBytes(
         data!.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
       );
@@ -50,16 +51,21 @@ Widget _app(Widget body, {required bool dark, double scale = 1}) =>
     RepaintBoundary(
       key: _key,
       child: buildTestApp(
-        locale: _locale, direction: TextDirection.rtl,
+        locale: _locale,
+        direction: TextDirection.rtl,
         theme: dark ? AppTheme.dark() : AppTheme.light(),
-        textScale: scale, home: body,
+        textScale: scale,
+        home: body,
       ),
     );
 
 Widget _sale(PosController c) => BlocBuilder<PosController, int>(
   bloc: c,
   builder: (_, _) => PosSale(
-    controller: c, scanService: FakeScanService(), onExit: () {}, onClose: () {},
+    controller: c,
+    scanService: FakeScanService(),
+    onExit: () {},
+    onClose: () {},
   ),
 );
 
@@ -69,19 +75,24 @@ void main() {
     registerFallbackValue(const Permission('test'));
     final sans = FontLoader('IBMPlexSansArabic');
     for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-      sans.addFont(rootBundle.load(
-        'assets/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-$weight.ttf',
-      ));
+      sans.addFont(
+        rootBundle.load(
+          'assets/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-$weight.ttf',
+        ),
+      );
     }
     await sans.load();
-    await (FontLoader('IBMPlexMono')..addFont(rootBundle.load(
-      'assets/fonts/IBM_Plex_Mono/IBMPlexMono-Regular.ttf',
-    ))).load();
+    await (FontLoader('IBMPlexMono')..addFont(
+          rootBundle.load('assets/fonts/IBM_Plex_Mono/IBMPlexMono-Regular.ttf'),
+        ))
+        .load();
   });
   setUp(() => useTranslations(_locale));
 
   for (final width in [360.0, 600.0, 900.0, 1366.0, 1920.0]) {
-    testWidgets('sale remains usable at enlarged text and width $width', (tester) async {
+    testWidgets('sale remains usable at enlarged text and width $width', (
+      tester,
+    ) async {
       final c = cashierController(lineCount: 5);
       setScreenSize(tester, Size(width, width == 1366 ? 768 : 850));
       await tester.pumpWidget(_app(_sale(c), dark: false, scale: 1.3));
@@ -91,11 +102,17 @@ void main() {
       if (width == 1366) {
         final cart = tester.getRect(find.byType(PosCart));
         for (var id = 10; id < 15; id++) {
-          final line = find.descendant(of: find.byType(PosCart), matching: find.text('Item $id'));
+          final line = find.descendant(
+            of: find.byType(PosCart),
+            matching: find.text('Item $id'),
+          );
           expect(line, findsOneWidget);
           expect(cart.contains(tester.getCenter(line)), isTrue);
         }
-        expect(tester.getRect(_button(PosKeys.pay)).bottom, lessThanOrEqualTo(768));
+        expect(
+          tester.getRect(_button(PosKeys.pay)).bottom,
+          lessThanOrEqualTo(768),
+        );
       }
       await tester.pumpWidget(const SizedBox.shrink());
     });
@@ -119,26 +136,41 @@ void main() {
         }
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();
-        await tester.pumpWidget(_app(
-          Scaffold(body: PosShiftOpen(controller: c, onClose: (_) {})),
-          dark: dark,
-        ));
+        await tester.pumpWidget(
+          _app(
+            Scaffold(
+              body: PosShiftOpen(controller: c, onClose: (_) {}),
+            ),
+            dark: dark,
+          ),
+        );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         await _capture(tester, 'shift-$name');
-        await tester.pumpWidget(_app(
-          Scaffold(body: PosPayment(
-            controller: c,
-            accounts: const [
-              PosPaymentAccount(accountId: 20, currencyId: 3, accountName: 'الصندوق',
-                accountType: 'CASH'),
-            ],
-            draft: const {
-              'currency_id': 3, 'total_amount': '25', 'tax': '0', 'rounding_amount': '0',
-            },
-          )),
-          dark: dark,
-        ));
+        await tester.pumpWidget(
+          _app(
+            Scaffold(
+              body: PosPayment(
+                controller: c,
+                accounts: const [
+                  PosPaymentAccount(
+                    accountId: 20,
+                    currencyId: 3,
+                    accountName: 'الصندوق',
+                    accountType: 'CASH',
+                  ),
+                ],
+                draft: const {
+                  'currency_id': 3,
+                  'total_amount': '25',
+                  'tax': '0',
+                  'rounding_amount': '0',
+                },
+              ),
+            ),
+            dark: dark,
+          ),
+        );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         await _capture(tester, 'payment-$name');

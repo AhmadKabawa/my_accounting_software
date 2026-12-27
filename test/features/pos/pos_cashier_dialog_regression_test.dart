@@ -46,23 +46,35 @@ void main() {
   setUpAll(() => registerFallbackValue(const Permission('test')));
   setUp(() => useTranslations(const Locale('en')));
 
-  testWidgets('catalog has independent categories and no color or size filters', (tester) async {
-    final controller = cashierController();
-    final focus = FocusNode();
-    addTearDown(focus.dispose);
-    await _dialog(tester, PosCatalog(controller: controller, focus: focus, onAdded: () {}));
-    expect(find.text('Clothing'), findsOneWidget);
-    expect(find.text('Accessories'), findsOneWidget);
-    expect(find.text('Item 10'), findsOneWidget);
-    await tester.tap(find.text('Accessories'));
-    await tester.pumpAndSettle();
-    expect(find.text('Clothing'), findsOneWidget);
-    expect(find.text('Accessories'), findsOneWidget);
-    expect(find.text('Item 10'), findsNothing);
-    expect(find.byWidgetPredicate((widget) => widget is PosPicker<String> &&
-        (widget.label == PosKeys.color || widget.label == PosKeys.size)), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'catalog has independent categories and no color or size filters',
+    (tester) async {
+      final controller = cashierController();
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      await _dialog(
+        tester,
+        PosCatalog(controller: controller, focus: focus, onAdded: () {}),
+      );
+      expect(find.text('Clothing'), findsOneWidget);
+      expect(find.text('Accessories'), findsOneWidget);
+      expect(find.text('Item 10'), findsOneWidget);
+      await tester.tap(find.text('Accessories'));
+      await tester.pumpAndSettle();
+      expect(find.text('Clothing'), findsOneWidget);
+      expect(find.text('Accessories'), findsOneWidget);
+      expect(find.text('Item 10'), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is PosPicker<String> &&
+              (widget.label == PosKeys.color || widget.label == PosKeys.size),
+        ),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('closing a partial sale explains that a customer is required', (
     tester,
@@ -229,4 +241,3 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
-

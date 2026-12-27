@@ -26,46 +26,70 @@ List<RouteBase> buildPartiesGoRoutes({required AccessCubit accessCubit}) => [
     name: PartiesRoutes.overview.name,
     builder: (_, _) => const PartiesOverviewScreen(),
   ),
-  ..._routes(accessCubit, PartyKind.supplier, PartiesRoutes.suppliers,
-    PartiesRoutes.newSupplier, PartiesRoutes.supplierDetails),
-  ..._routes(accessCubit, PartyKind.customer, PartiesRoutes.customers,
-    PartiesRoutes.newCustomer, PartiesRoutes.customerDetails),
+  ..._routes(
+    accessCubit,
+    PartyKind.supplier,
+    PartiesRoutes.suppliers,
+    PartiesRoutes.newSupplier,
+    PartiesRoutes.supplierDetails,
+  ),
+  ..._routes(
+    accessCubit,
+    PartyKind.customer,
+    PartiesRoutes.customers,
+    PartiesRoutes.newCustomer,
+    PartiesRoutes.customerDetails,
+  ),
 ];
 
 List<RouteBase> _routes(
-  AccessCubit access, PartyKind kind, RouteItem list,
-  RouteItem newRole, RouteItem details,
+  AccessCubit access,
+  PartyKind kind,
+  RouteItem list,
+  RouteItem newRole,
+  RouteItem details,
 ) => [
   GoRoute(
-    path: list.path, name: list.name,
+    path: list.path,
+    name: list.name,
     pageBuilder: (_, state) => NoTransitionPage(
       key: state.pageKey,
       child: _PartyAccessPage(access: access, kind: kind),
     ),
   ),
   GoRoute(
-    path: newRole.path, name: newRole.name,
+    path: newRole.path,
+    name: newRole.name,
     pageBuilder: (_, state) => NoTransitionPage(
       key: state.pageKey,
       child: _PartyAccessPage(access: access, kind: kind, create: true),
     ),
   ),
   GoRoute(
-    path: details.path, name: details.name,
+    path: details.path,
+    name: details.name,
     pageBuilder: (_, state) {
       final id = int.tryParse(state.pathParameters['id'] ?? '');
-      return NoTransitionPage(key: state.pageKey, child: _PartyAccessPage(
-        access: access, kind: kind, id: id,
-        invalid: id == null || id <= 0,
-      ));
+      return NoTransitionPage(
+        key: state.pageKey,
+        child: _PartyAccessPage(
+          access: access,
+          kind: kind,
+          id: id,
+          invalid: id == null || id <= 0,
+        ),
+      );
     },
   ),
 ];
 
 class _PartyAccessPage extends StatelessWidget {
   const _PartyAccessPage({
-    required this.access, required this.kind, this.id,
-    this.create = false, this.invalid = false,
+    required this.access,
+    required this.kind,
+    this.id,
+    this.create = false,
+    this.invalid = false,
   });
   final AccessCubit access;
   final PartyKind kind;
@@ -78,22 +102,27 @@ class _PartyAccessPage extends StatelessWidget {
     bloc: access,
     builder: (context, state) {
       final permissions = partiesAccess();
-      if (invalid || !permissions.read(kind) ||
+      if (invalid ||
+          !permissions.read(kind) ||
           create && !permissions.write(kind)) {
-        final loading = !invalid &&
+        final loading =
+            !invalid &&
             (state.status == AccessStatus.initial ||
                 state.status == AccessStatus.loading);
         return FormPageTemplate(
           titleKey: kind == PartyKind.supplier
-              ? PartyKeys.suppliers : PartyKeys.customers,
+              ? PartyKeys.suppliers
+              : PartyKeys.customers,
           state: loading ? AppPageState.loading : AppPageState.content,
           child: Column(
             children: [
               AppText(invalid ? ErrorKeys.notFound : ErrorKeys.permission),
               if (!invalid)
                 AppButton(CommonKeys.retry, onPressed: access.retry),
-              AppButton(CommonKeys.goHome,
-                onPressed: () => context.goNamed(HomeRoutes.home.name)),
+              AppButton(
+                CommonKeys.goHome,
+                onPressed: () => context.goNamed(HomeRoutes.home.name),
+              ),
             ],
           ),
         );
@@ -114,5 +143,3 @@ class _PartyAccessPage extends StatelessWidget {
     },
   );
 }
-
-

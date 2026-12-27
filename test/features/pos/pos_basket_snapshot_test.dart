@@ -33,13 +33,17 @@ void main() {
       PosBasketSnapshot(tabs, 1).encode(),
     );
     expect(restored.activeIndex, 1);
-    expect(restored.tabs.map((tab) => tab.toJson()), tabs.map((tab) => tab.toJson()));
+    expect(
+      restored.tabs.map((tab) => tab.toJson()),
+      tabs.map((tab) => tab.toJson()),
+    );
     expect(restored.active.uuid, 'second');
   });
 
   test('invalid envelope cannot silently replace persisted baskets', () {
     expect(
-      () => PosBasketSnapshot.decode('{"version":2,"active_index":0,"tabs":[]}'),
+      () =>
+          PosBasketSnapshot.decode('{"version":2,"active_index":0,"tabs":[]}'),
       throwsFormatException,
     );
     expect(

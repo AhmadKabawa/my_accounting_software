@@ -12,7 +12,11 @@ import 'pos_controller.dart';
 import 'pos_widgets.dart';
 
 class PosShiftBalances extends StatefulWidget {
-  const PosShiftBalances({super.key, required this.controller, required this.session});
+  const PosShiftBalances({
+    super.key,
+    required this.controller,
+    required this.session,
+  });
   final PosController controller;
   final PosShiftSession session;
 
@@ -34,10 +38,18 @@ class _PosShiftBalancesState extends State<PosShiftBalances> {
 
   Future<void> _load() async {
     if (!c.canViewShiftBalances(widget.session)) {
-      setState(() {loading = false; failed = true; snapshot = null;});
+      setState(() {
+        loading = false;
+        failed = true;
+        snapshot = null;
+      });
       return;
     }
-    setState(() {loading = true; failed = false; snapshot = null;});
+    setState(() {
+      loading = true;
+      failed = false;
+      snapshot = null;
+    });
     try {
       final result = await c.repo.rpc('pos_shift_balances', {
         'p_session': widget.session.id,
@@ -75,7 +87,8 @@ class _PosShiftBalancesState extends State<PosShiftBalances> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   AppText.raw(widget.session.terminalName),
-                  if (DateTime.tryParse(snapshot?['as_of'].toString() ?? '') case final DateTime at)
+                  if (DateTime.tryParse(snapshot?['as_of'].toString() ?? '')
+                      case final DateTime at)
                     AppDateText(value: at),
                   if (posRows(snapshot?['lines'] ?? []).isEmpty)
                     const AppText(PosKeys.noResults),
@@ -88,10 +101,19 @@ class _PosShiftBalancesState extends State<PosShiftBalances> {
             ),
     ),
     actions: [
-      AppButton(PosKeys.retry, onPressed: loading || !c.canViewShiftBalances(widget.session)
-          ? null : _load, icon: AppIcons.refresh, variant: AppButtonVariant.outlined),
-      AppButton(PosKeys.cancel, onPressed: () => Navigator.pop(context),
-        variant: AppButtonVariant.outlined),
+      AppButton(
+        PosKeys.retry,
+        onPressed: loading || !c.canViewShiftBalances(widget.session)
+            ? null
+            : _load,
+        icon: AppIcons.refresh,
+        variant: AppButtonVariant.outlined,
+      ),
+      AppButton(
+        PosKeys.cancel,
+        onPressed: () => Navigator.pop(context),
+        variant: AppButtonVariant.outlined,
+      ),
     ],
   );
 
@@ -102,8 +124,14 @@ class _PosShiftBalancesState extends State<PosShiftBalances> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppText(posMethodKey(row['payment_method']), type: AppTextType.titleMedium),
-          AppText.raw(row['currency_code'].toString(), type: AppTextType.bodySmall),
+          AppText(
+            posMethodKey(row['payment_method']),
+            type: AppTextType.titleMedium,
+          ),
+          AppText.raw(
+            row['currency_code'].toString(),
+            type: AppTextType.bodySmall,
+          ),
           for (final (key, field) in [
             (PosKeys.opening, 'opening'),
             (PosKeys.receipts, 'receipts'),
@@ -111,7 +139,10 @@ class _PosShiftBalancesState extends State<PosShiftBalances> {
             (PosKeys.change, 'change_given'),
             (PosKeys.expected, 'expected'),
           ])
-            PosSummaryRow(label: key, value: posMoney(c, Money.fromRaw(row[field], currency))),
+            PosSummaryRow(
+              label: key,
+              value: posMoney(c, Money.fromRaw(row[field], currency)),
+            ),
         ],
       ),
     );

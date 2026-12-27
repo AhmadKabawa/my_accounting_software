@@ -23,6 +23,7 @@ class AppScanInput extends StatefulWidget {
   final AppKey? labelKey;
   final bool enabled;
   final FocusNode? focusNode;
+
   /// Optional unified search mode; keyboard Enter submits a query while camera
   /// scans continue to use onScan. Legacy scanner-only mode is unchanged.
   final ValueChanged<String>? onQueryChanged;
@@ -75,7 +76,8 @@ class _AppScanInputState extends State<AppScanInput> {
       final revision = ++_queryRevision;
       _controller.clear();
       final accepted = await submit(raw);
-      if (!mounted || revision != _queryRevision || _controller.text.isNotEmpty) return;
+      if (!mounted || revision != _queryRevision || _controller.text.isNotEmpty)
+        return;
       if (accepted) {
         widget.onQueryChanged?.call('');
       } else {
@@ -144,4 +146,3 @@ class _AppScanInputState extends State<AppScanInput> {
     ],
   );
 }
-

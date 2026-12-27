@@ -18,8 +18,12 @@ import 'pos_catalog_variant_dialog.dart';
 
 class PosCatalog extends StatefulWidget {
   const PosCatalog({
-    super.key, required this.controller, required this.focus,
-    required this.onAdded, this.scanService, this.onScan,
+    super.key,
+    required this.controller,
+    required this.focus,
+    required this.onAdded,
+    this.scanService,
+    this.onScan,
   });
   final PosController controller;
   final FocusNode focus;
@@ -72,9 +76,16 @@ class _PosCatalogState extends State<PosCatalog> {
       final rows = await c.repo.rows('pos_catalog_categories', {
         'p_terminal': c.shift!.terminalId,
       });
-      if (mounted) setState(() {categories = rows; categoryFailed = false;});
+      if (mounted)
+        setState(() {
+          categories = rows;
+          categoryFailed = false;
+        });
     } catch (e) {
-      if (mounted) {c.report(e); setState(() => categoryFailed = true);}
+      if (mounted) {
+        c.report(e);
+        setState(() => categoryFailed = true);
+      }
     }
   }
 
@@ -83,7 +94,11 @@ class _PosCatalogState extends State<PosCatalog> {
     setState(() {
       busy = true;
       failed = false;
-      if (!more) {products = []; _offset = 0; hasMore = false;}
+      if (!more) {
+        products = [];
+        _offset = 0;
+        hasMore = false;
+      }
     });
     try {
       final rows = await c.repo.rows('pos_catalog_products', {
@@ -117,7 +132,12 @@ class _PosCatalogState extends State<PosCatalog> {
     if (search.text != value) search.text = value;
     debounce?.cancel();
     _revision++;
-    setState(() {products = []; hasMore = false; busy = true; failed = false;});
+    setState(() {
+      products = [];
+      hasMore = false;
+      busy = true;
+      failed = false;
+    });
     debounce = Timer(const Duration(milliseconds: 250), _load);
   }
 
@@ -139,14 +159,19 @@ class _PosCatalogState extends State<PosCatalog> {
           'p_offset': 0,
         });
         if (!mounted) return;
-        final matches = results.where((row) => row['matched_variant_id'] != null).toList();
+        final matches = results
+            .where((row) => row['matched_variant_id'] != null)
+            .toList();
         if (matches.length == 1) {
           final variant = await choosePosCatalogVariant(context, c, {
-            ...matches.single, 'single_variant_id': matches.single['matched_variant_id'],
+            ...matches.single,
+            'single_variant_id': matches.single['matched_variant_id'],
           });
           if (variant != null) added = await c.add(variant);
         }
-      } catch (e) {c.report(e);}
+      } catch (e) {
+        c.report(e);
+      }
     });
     if (mounted) {
       if (added) {
@@ -159,7 +184,11 @@ class _PosCatalogState extends State<PosCatalog> {
   }
 
   Future<void> _savePrefs() async {
-    try {await prefs.save();} catch (e) {c.report(e);}
+    try {
+      await prefs.save();
+    } catch (e) {
+      c.report(e);
+    }
   }
 
   void _favorite(int id) {
@@ -170,19 +199,28 @@ class _PosCatalogState extends State<PosCatalog> {
   }
 
   void _pin(int id) {
-    setState(() {if (!prefs.pins.remove(id)) prefs.pins.add(id);});
+    setState(() {
+      if (!prefs.pins.remove(id)) prefs.pins.add(id);
+    });
     _savePrefs();
   }
 
   void _moveFirst(int id) {
-    setState(() {prefs.pins.remove(id); prefs.pins.insert(0, id);});
+    setState(() {
+      prefs.pins.remove(id);
+      prefs.pins.insert(0, id);
+    });
     _savePrefs();
   }
 
   @override
   Widget build(BuildContext context) {
-    final shown = products.where((row) => !favoritesOnly ||
-        prefs.favorites.contains(row['product_id'])).toList();
+    final shown = products
+        .where(
+          (row) =>
+              !favoritesOnly || prefs.favorites.contains(row['product_id']),
+        )
+        .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -198,30 +236,50 @@ class _PosCatalogState extends State<PosCatalog> {
           )
         else
           AppTextField(
-            controller: search, labelKey: PosKeys.scanSearch,
-            prefixIcon: AppIcons.search, focusNode: widget.focus,
+            controller: search,
+            labelKey: PosKeys.scanSearch,
+            prefixIcon: AppIcons.search,
+            focusNode: widget.focus,
             onChanged: _search,
             onSubmitted: () => _submit(search.text),
           ),
         context.ui.spacing.gap(AppSpacing.xs),
         PosCatalogFilters(
-          categories: categories, selected: category, pinned: prefs.pins,
-          onCategory: (value) {category = value; _load();},
-          onPin: _pin, onMoveFirst: _moveFirst,
+          categories: categories,
+          selected: category,
+          pinned: prefs.pins,
+          onCategory: (value) {
+            category = value;
+            _load();
+          },
+          onPin: _pin,
+          onMoveFirst: _moveFirst,
         ),
         if (categoryFailed)
-          AppButton(PosKeys.filtersLoadFailed, onPressed: _categories,
-            variant: AppButtonVariant.outlined),
+          AppButton(
+            PosKeys.filtersLoadFailed,
+            onPressed: _categories,
+            variant: AppButtonVariant.outlined,
+          ),
         context.ui.spacing.gap(AppSpacing.xs),
         PosCatalogToolbar(
-          prefs: prefs, available: available, favoritesOnly: favoritesOnly,
-          onAvailable: () {available = !available; _load();},
+          prefs: prefs,
+          available: available,
+          favoritesOnly: favoritesOnly,
+          onAvailable: () {
+            available = !available;
+            _load();
+          },
           onSort: () {
             prefs.bestSelling = !prefs.bestSelling;
-            _savePrefs(); _load();
+            _savePrefs();
+            _load();
           },
           onFavorites: () => setState(() => favoritesOnly = !favoritesOnly),
-          onView: (value) {setState(() => prefs.view = value); _savePrefs();},
+          onView: (value) {
+            setState(() => prefs.view = value);
+            _savePrefs();
+          },
         ),
         context.ui.spacing.gap(AppSpacing.sm),
         Expanded(
@@ -229,24 +287,32 @@ class _PosCatalogState extends State<PosCatalog> {
               ? const Center(child: AppLoadingIndicator())
               : failed && products.isEmpty
               ? AppEmptyState(
-                  icon: AppIcons.error, titleKey: PosKeys.error,
-                  descriptionKey: PosKeys.catalogLoadFailed, compact: true,
+                  icon: AppIcons.error,
+                  titleKey: PosKeys.error,
+                  descriptionKey: PosKeys.catalogLoadFailed,
+                  compact: true,
                   action: AppButton(PosKeys.retry, onPressed: _load),
                 )
               : shown.isEmpty && !hasMore
               ? const AppEmptyState(
-                  icon: AppIcons.search, titleKey: PosKeys.noResults,
-                  descriptionKey: PosKeys.search, compact: true,
+                  icon: AppIcons.search,
+                  titleKey: PosKeys.noResults,
+                  descriptionKey: PosKeys.search,
+                  compact: true,
                 )
               : PosCatalogResults(
-                controller: c, rows: shown, prefs: prefs,
-                busy: busy, failed: failed, hasMore: hasMore,
-                onFavorite: _favorite, onAdded: widget.onAdded,
-                onMore: () => _load(more: true),
-              ),
+                  controller: c,
+                  rows: shown,
+                  prefs: prefs,
+                  busy: busy,
+                  failed: failed,
+                  hasMore: hasMore,
+                  onFavorite: _favorite,
+                  onAdded: widget.onAdded,
+                  onMore: () => _load(more: true),
+                ),
         ),
       ],
     );
   }
-
 }

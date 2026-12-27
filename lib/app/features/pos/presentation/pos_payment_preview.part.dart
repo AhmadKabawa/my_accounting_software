@@ -99,4 +99,3 @@ extension _PosPaymentPreview on _PosPaymentState {
     );
   }
 }
-

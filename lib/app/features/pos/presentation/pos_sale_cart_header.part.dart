@@ -77,16 +77,18 @@ extension _PosSaleCartHeader on _PosSaleState {
         context.ui.spacing.gap(AppSpacing.xs),
         Row(
           children: [
-            Expanded(child: AppButton.raw(
-              _pricingChipLabel(context, basket),
-              icon: showPricingControls ? AppIcons.collapse : AppIcons.expand,
-              size: AppButtonSize.small,
-              variant: showPricingControls
-                  ? AppButtonVariant.primary
-                  : AppButtonVariant.outlined,
-              onPressed: () =>
-                  _updateUi(() => showPricingControls = !showPricingControls),
-            )),
+            Expanded(
+              child: AppButton.raw(
+                _pricingChipLabel(context, basket),
+                icon: showPricingControls ? AppIcons.collapse : AppIcons.expand,
+                size: AppButtonSize.small,
+                variant: showPricingControls
+                    ? AppButtonVariant.primary
+                    : AppButtonVariant.outlined,
+                onPressed: () =>
+                    _updateUi(() => showPricingControls = !showPricingControls),
+              ),
+            ),
             SizedBox(width: context.ui.spacing.xs),
             AppIconButton(
               c.sound ? AppIcons.notifications : AppIcons.block,
@@ -169,4 +171,3 @@ extension _PosSaleCartHeader on _PosSaleState {
     );
   }
 }
-

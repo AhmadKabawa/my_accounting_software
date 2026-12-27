@@ -61,9 +61,12 @@ extension PosControllerTabsExtension on PosController {
   Future<void> closeBasketTab(int index) async {
     if (busy || index < 0 || index >= basketTabs.length) return;
     await scans.drained;
-    if (busy || basket?.pending != null || index >= basketTabs.length ||
+    if (busy ||
+        basket?.pending != null ||
+        index >= basketTabs.length ||
         basketTabs[index].pending != null ||
-        basketTabs[index].receipt != null) return;
+        basketTabs[index].receipt != null)
+      return;
     if (basketTabs.length == 1) {
       await newSale();
       return;
@@ -85,7 +88,9 @@ extension PosControllerTabsExtension on PosController {
       if (basket!.customerId != null && session != null) {
         try {
           customerContext = await repo.customerContext(
-            session!, basket!.customerId!, basket!.currency,
+            session!,
+            basket!.customerId!,
+            basket!.currency,
           );
         } catch (e) {
           report(e);
@@ -107,4 +112,3 @@ extension PosControllerTabsExtension on PosController {
     }
   }
 }
-

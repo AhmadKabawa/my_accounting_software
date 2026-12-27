@@ -10,9 +10,16 @@ import 'pos_catalog_product_tile.dart';
 
 class PosCatalogResults extends StatelessWidget {
   const PosCatalogResults({
-    super.key, required this.controller, required this.rows, required this.prefs,
-    required this.busy, required this.failed, required this.hasMore,
-    required this.onFavorite, required this.onAdded, required this.onMore,
+    super.key,
+    required this.controller,
+    required this.rows,
+    required this.prefs,
+    required this.busy,
+    required this.failed,
+    required this.hasMore,
+    required this.onFavorite,
+    required this.onAdded,
+    required this.onMore,
   });
 
   final PosController controller;
@@ -27,19 +34,27 @@ class PosCatalogResults extends StatelessWidget {
     final hasFooter = hasMore || failed;
     Widget item(BuildContext context, int index) {
       if (index == rows.length) {
-        return Center(child: busy ? const AppLoadingIndicator() : AppButton(
-          failed ? PosKeys.retry : PosKeys.more, onPressed: onMore,
-          variant: AppButtonVariant.outlined,
-        ));
+        return Center(
+          child: busy
+              ? const AppLoadingIndicator()
+              : AppButton(
+                  failed ? PosKeys.retry : PosKeys.more,
+                  onPressed: onMore,
+                  variant: AppButtonVariant.outlined,
+                ),
+        );
       }
       final row = rows[index];
       return PosCatalogProductTile(
-        controller: controller, item: row, view: prefs.view,
+        controller: controller,
+        item: row,
+        view: prefs.view,
         favorite: prefs.favorites.contains(row['product_id']),
         onFavorite: () => onFavorite(row['product_id'] as int),
         onAdded: onAdded,
       );
     }
+
     final count = rows.length + (hasFooter ? 1 : 0);
     if (prefs.view == PosCatalogView.list) {
       return ListView.builder(itemCount: count, itemBuilder: item);
@@ -53,7 +68,8 @@ class PosCatalogResults extends StatelessWidget {
         crossAxisSpacing: context.ui.spacing.xs,
         mainAxisSpacing: context.ui.spacing.xs,
       ),
-      itemCount: count, itemBuilder: item,
+      itemCount: count,
+      itemBuilder: item,
     );
   }
 }

@@ -212,4 +212,3 @@ extension _PosSaleActions on _PosSaleState {
     _focus();
   }
 }
-

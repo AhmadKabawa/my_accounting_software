@@ -277,4 +277,3 @@ class _PosReceiptState extends State<PosReceipt> {
     ),
   );
 }
-

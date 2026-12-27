@@ -8,8 +8,11 @@ import '../domain/pos_keys.dart';
 /// A keypad edits the selected tender's exact decimal text.
 class PosPaymentKeypad extends StatelessWidget {
   const PosPaymentKeypad({
-    super.key, required this.amount, required this.onKey,
-    required this.onRemaining, required this.enabled,
+    super.key,
+    required this.amount,
+    required this.onKey,
+    required this.onRemaining,
+    required this.enabled,
   });
   final TextEditingController? amount;
   final ValueChanged<String> onKey;
@@ -28,11 +31,15 @@ class PosPaymentKeypad extends StatelessWidget {
             valueListenable: amount!,
             builder: (_, value, _) => AppText.raw(
               value.text.isEmpty ? '0' : value.text,
-              type: AppTextType.amountKpi, textAlign: TextAlign.end,
+              type: AppTextType.amountKpi,
+              textAlign: TextAlign.end,
             ),
           ),
         for (final row in [
-          ['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['.', '0', '⌫'],
+          ['1', '2', '3'],
+          ['4', '5', '6'],
+          ['7', '8', '9'],
+          ['.', '0', '⌫'],
         ])
           Row(
             children: [
@@ -41,15 +48,21 @@ class PosPaymentKeypad extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.all(context.ui.spacing.xs),
                     child: AppButton.raw(
-                      key, onPressed: enabled ? () => onKey(key) : null,
-                      variant: AppButtonVariant.outlined, size: AppButtonSize.large,
+                      key,
+                      onPressed: enabled ? () => onKey(key) : null,
+                      variant: AppButtonVariant.outlined,
+                      size: AppButtonSize.large,
                     ),
                   ),
                 ),
             ],
           ),
-        AppButton(PosKeys.exact, onPressed: onRemaining,
-          variant: AppButtonVariant.outlined, expand: true),
+        AppButton(
+          PosKeys.exact,
+          onPressed: onRemaining,
+          variant: AppButtonVariant.outlined,
+          expand: true,
+        ),
       ],
     ),
   );
