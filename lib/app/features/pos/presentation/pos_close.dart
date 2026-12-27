@@ -56,7 +56,16 @@ class _PosCloseState extends State<PosClose> {
     try{
       final counts = _counts();
       if (countAttempt == null) {
-        countAttempt = PosCashCountAttempt(uuid:posUuid(),counts:counts);
+        String? reason;
+        if (summary?.countRecorded == true) {
+          reason = await posReasonDialog(
+            context, title: PosKeys.recount, label: PosKeys.recountReason,
+          );
+          if (reason == null || !mounted) return;
+        }
+        countAttempt = PosCashCountAttempt(
+          uuid:posUuid(),counts:counts,recountReason:reason,
+        );
       } else if (!countAttempt!.matches(counts)) {
         final reason = await posReasonDialog(
           context, title: PosKeys.recount, label: PosKeys.recountReason,
