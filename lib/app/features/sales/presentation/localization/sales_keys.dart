@@ -59,7 +59,7 @@ enum SalesKeys implements AppKey {
   pieces(ar: 'عدد القطع', en: 'Items selected'),
   estimatedRefund(ar: 'الاسترداد المتوقع', en: 'Estimated refund'),
   postReturn(ar: 'ترحيل المرتجع', en: 'Post return'),
-  confirmReturn(ar: 'ترحيل المرتجع نهائي ولا يمكن إلغاؤه.', en: 'Posting this return is final and cannot be undone.'),
+  confirmReturn(ar: 'ترحيل {amount} بطريقة {method} نهائي ولا يمكن إلغاؤه.', en: 'Post {amount} as {method}. This return cannot be undone.'),
   noRemaining(ar: 'لا توجد كمية متبقية للإرجاع.', en: 'There are no items left to return.'),
   noCustomer(ar: 'رصيد الزبون يتطلب زبوناً محدداً.', en: 'Customer credit requires a named customer.'),
   noShift(ar: 'افتح وردية في فرع الفاتورة للاسترداد النقدي.', en: 'Open a shift at the invoice branch for a cash refund.'),
