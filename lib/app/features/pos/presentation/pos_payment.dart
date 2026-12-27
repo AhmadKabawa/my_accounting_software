@@ -23,7 +23,7 @@ import 'pos_widgets.dart';
 class PosPayment extends StatefulWidget {
   const PosPayment({super.key,required this.controller,required this.accounts,required this.draft});
   final PosController controller;
-  final List<PosJson> accounts;
+  final List<PosPaymentAccount> accounts;
   final PosJson draft;
   @override
   State<PosPayment> createState()=>_PosPaymentState();
@@ -43,12 +43,12 @@ class _PosPaymentState extends State<PosPayment> {
   final change=TextEditingController();
   DateTime? dueDate;
   int? changeAccount,changeParent;
-  PosJson? plan;
+  PosPaymentPreview? plan;
   bool busy=false;
   int _revision=0;
   Timer? debounce;
   bool autoChange=true;
-  PosJson account(int id)=>widget.accounts.firstWhere((a)=>a['account_id']==id);
+  PosPaymentAccount account(int id)=>widget.accounts.firstWhere((a)=>a.accountId==id);
   String defaultMethod(PosJson a)=>a['account_type']=='CASH'?'CASH':'CARD';
   @override
   void initState(){
@@ -83,11 +83,10 @@ class _PosPaymentState extends State<PosPayment> {
     setState(()=>busy=true);
     c.notice=null;c.changed();
     try {
-      final result=await c.repo.rpc('pos_payment_preview',{'p_session':c.session,
-        'p_currency':currency,'p_uuid':c.basket!.uuid,'p_tenders':_tenders(),'p_change':_change()});
+      final result=await c.repo.paymentPreview(c.session!,currency,c.basket!.uuid,_tenders(),_change());
       if(mounted&&revision==_revision){
         setState(()=>plan=result);
-        final excess=-posDecimal(result['remaining']);
+        final excess=-posDecimal(result.remaining);
         // Exact same-currency cash overpayment can propose change immediately.
         // Foreign cash change stays an explicit choice and is validated by RPC.
         if(autoChange&&excess>Decimal.zero&&_change()==null){
@@ -112,7 +111,7 @@ class _PosPaymentState extends State<PosPayment> {
   }
   Future<void> _complete() async {
     if(busy||plan==null||!c.online)return;
-    final remaining=posDecimal(plan!['remaining']);
+    final remaining=posDecimal(plan!.remaining);
     if(remaining<Decimal.zero){c.notice=PosKeys.invalidAmount;c.changed();return;}
     if(remaining>Decimal.zero){
       if(c.basket!.customerId==null){c.notice=PosKeys.creditCustomerRequired;c.changed();return;}
@@ -129,7 +128,7 @@ class _PosPaymentState extends State<PosPayment> {
     final request=<String,dynamic>{'p_session':c.session,'p_uuid':c.basket!.uuid,
       'p_header':{...c.basket!.header,if(remaining>Decimal.zero)'due_date':DateOnly.toApiString(dueDate!)},
       'p_items':c.basket!.items,'p_tenders':_tenders(),'p_change':_change(),
-      'p_expected_total':plan!['total'],'p_expected_plan':plan!['plan'],'p_accept_credit':remaining>Decimal.zero};
+      'p_expected_total':plan!.total,'p_expected_plan':plan!.plan.json,'p_accept_credit':remaining>Decimal.zero};
     setState(()=>busy=true);
     await c.submit(request);
     if(!mounted)return;
@@ -151,7 +150,7 @@ class _PosPaymentState extends State<PosPayment> {
   );
 
   Widget _buildDialog(BuildContext context) {
-    final remaining=plan==null?null:posDecimal(plan!['remaining']);
+    final remaining=plan==null?null:posDecimal(plan!.remaining);
     final cash=widget.accounts.where((a)=>a['account_type']=='CASH').toList();
     final canConfirm=remaining!=null && !busy && c.online && remaining>=Decimal.zero &&
       (remaining==Decimal.zero||c.basket!.customerId!=null);
@@ -189,7 +188,7 @@ class _PosPaymentState extends State<PosPayment> {
           ],
           if(busy)const Center(child:AppLoadingIndicator()),
           if(plan!=null)...[
-            for(final line in posRows(plan!['tenders']))
+            for(final line in plan!.tenders)
               Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                 AppText(posMethodKey(line['method'])),
                 posMoney(c,Money.fromRaw(line['amount'],line['currency_id'] as int)),
@@ -200,10 +199,10 @@ class _PosPaymentState extends State<PosPayment> {
                 posMoney(c,Money.fromRaw(line['settled'],currency)),
               ]),
             const AppText(PosKeys.paid),
-            posMoney(c,Money(posDecimal(plan!['paid']),currency)),
+            posMoney(c,Money(posDecimal(plan!.paid),currency)),
             const AppText(PosKeys.remaining),
             posMoney(c,Money(remaining!,currency),large:true),
-            if(plan!['change'] case final Map<String,dynamic> v)...[
+            if(plan!.change case final v?)...[
               const AppText(PosKeys.change),
               posMoney(c,Money.fromRaw(v['amount'],v['currency_id'] as int),large:true),
             ],
@@ -242,15 +241,10 @@ class _PosPaymentState extends State<PosPayment> {
     final tender = tenders[index];
     setState(()=>busy=true);
     try {
-      final result=await c.repo.rpc('pos_remaining_tender',{
-        'p_session':c.session,
-        'p_uuid':c.basket!.uuid,
-        'p_tenders':_tenders(excluding:index),
-        'p_account':tender.account,
-        'p_method':tender.method,
-      });
+      final result=await c.repo.remainingTender(c.session!,c.basket!.uuid,
+        _tenders(excluding:index),tender.account,tender.method);
       if(!mounted)return;
-      tender.amount.text=result['amount'].toString();
+      tender.amount.text=result.amount;
       _dirty();
     }catch(e){c.report(e);}
     finally{if(mounted)setState(()=>busy=false);}
