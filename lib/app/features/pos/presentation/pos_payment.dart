@@ -229,7 +229,7 @@ class _PosPaymentState extends State<PosPayment> {
       {'CARD':PosKeys.card,'BANK_TRANSFER':PosKeys.transfer,'E_WALLET':PosKeys.wallet};
     return Column(children:[
       PosPicker<int>(label:PosKeys.account,selected:t.account,enabled:!busy,
-        options:widget.accounts.map((a)=>AppEntityOption(value:a['account_id'] as int,
+        options:widget.accounts.map((a)=>AppEntityOption(value:a.accountId,
           label:'${a.accountName} · ${posCurrencyName(c,a.currencyId)}')).toList(),
         onChanged:(id){if(id!=null){t.account=id;t.method=defaultMethod(account(id));changeParent=null;_dirty();}}),
       PosPicker<String>(label:PosKeys.method,selected:t.method,enabled:!busy,
