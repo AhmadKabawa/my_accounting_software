@@ -61,6 +61,8 @@ final class SalesReturnCubit extends Cubit<SalesReturnState> {
     RefundMethod.cash when context.sessionId == null => SalesKeys.noShift,
     RefundMethod.cash when context.blockedReasons.contains('NO_CASH_ACCOUNT') =>
       SalesKeys.noCashAccount,
+    RefundMethod.cash when state.items.isNotEmpty && !estimate.isPositive =>
+      SalesKeys.noCashAmount,
     RefundMethod.cash
         when !context.cashLimit.isPositive || estimate > context.cashLimit =>
       SalesKeys.overCashLimit,
@@ -79,8 +81,9 @@ final class SalesReturnCubit extends Cubit<SalesReturnState> {
         return SalesKeys.noDamagedWarehouse;
       }
     }
-    if (state.items.values.any((item) => item.reason.trim().isEmpty))
+    if (state.items.values.any((item) => item.reason.trim().isEmpty)) {
       return SalesKeys.requiredReasons;
+    }
     return state.method == null ? null : blocked(state.method!);
   }
 

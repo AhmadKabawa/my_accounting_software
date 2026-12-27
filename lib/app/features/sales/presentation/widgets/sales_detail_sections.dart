@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_detail_fields.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
@@ -61,6 +60,15 @@ List<AppPageSection> salesDetailSections(
                     ),
                   if (line.reason case final reason?)
                     AppDetailField(SalesKeys.reason, AppText.raw(reason)),
+                  if (line.restock case final restock?)
+                    AppDetailField(
+                      SalesKeys.restock,
+                      AppText(
+                        restock
+                            ? SalesKeys.returnedToStock
+                            : SalesKeys.noStockMovement,
+                      ),
+                    ),
                 ],
               ),
             ],

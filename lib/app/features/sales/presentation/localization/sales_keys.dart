@@ -58,6 +58,8 @@ enum SalesKeys implements AppKey {
   condition(ar: 'حالة الصنف', en: 'Item condition'),
   reason(ar: 'السبب', en: 'Reason'),
   restock(ar: 'إعادة للمخزون', en: 'Restock'),
+  returnedToStock(ar: 'أُعيد للمخزون', en: 'Returned to stock'),
+  noStockMovement(ar: 'بلا حركة مخزون', en: 'No stock movement'),
   barcode(ar: 'امسح الباركود', en: 'Scan barcode'),
   barcodeUnavailable(
     ar: 'الباركود لا يطابق بنداً متاحاً للإرجاع.',
@@ -106,6 +108,10 @@ enum SalesKeys implements AppKey {
   noDamagedWarehouse(
     ar: 'لا يوجد مستودع تالف فعّال في الفرع.',
     en: 'There is no active damaged warehouse at this branch.',
+  ),
+  noCashAmount(
+    ar: 'يلزم مبلغ موجب للاسترداد النقدي.',
+    en: 'A cash refund requires a positive amount.',
   ),
   overCashLimit(
     ar: 'المبلغ يتجاوز الحد النقدي المتاح.',

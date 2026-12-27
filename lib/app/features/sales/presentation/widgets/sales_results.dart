@@ -53,7 +53,10 @@ class SalesResults extends StatelessWidget {
         AppRowAction(
           icon: AppIcons.undo,
           labelKey: SalesKeys.newReturn,
-          onPressed: () => context.push(SalesRoutes.createReturn(row.id)),
+          onPressed: () async {
+            await context.push(SalesRoutes.createReturn(row.id));
+            if (!data.cubit.isClosed) await data.cubit.refresh();
+          },
         ),
     ];
   }
