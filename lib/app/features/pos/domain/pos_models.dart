@@ -127,3 +127,157 @@ final class PosScanQueue {
   }
   Future<void> get drained => _tail;
 }
+
+
+int _posInt(Object? value) => value is int ? value : int.parse(value.toString());
+String _posText(Object? value) => value?.toString() ?? '';
+
+/// Typed session projection used by cashier workflows. The JSON representation
+/// is deliberately unchanged for the encrypted local basket and frozen request.
+final class PosShiftSession {
+  const PosShiftSession(this.json);
+  final PosJson json;
+  int get id => _posInt(json['id']);
+  String get uuid => _posText(json['uuid']);
+  int get terminalId => _posInt(json['pos_terminal_id']);
+  int get cashierUserId => _posInt(json['cashier_user_id']);
+  String get status => _posText(json['status']);
+  DateTime? get openedAt => DateTime.tryParse(_posText(json['opened_at']));
+  int get branchId => _posInt((json['pos_terminals'] as Map)['branch_id']);
+  String get terminalName => _posText((json['pos_terminals'] as Map)['name']);
+  Object? operator [](String key) => json[key];
+}
+
+final class PosCurrencyAmount {
+  const PosCurrencyAmount({required this.currencyId, required this.amount});
+  final int currencyId;
+  final String amount;
+  factory PosCurrencyAmount.fromJson(PosJson json) => PosCurrencyAmount(
+    currencyId: _posInt(json['currency_id']), amount: _posText(json['amount']));
+}
+
+final class PosShiftTender {
+  const PosShiftTender({required this.currencyId, required this.paymentMethod, required this.amount});
+  final int currencyId;
+  final String paymentMethod;
+  final String amount;
+  factory PosShiftTender.fromJson(PosJson json) => PosShiftTender(
+    currencyId: _posInt(json['currency_id']),
+    paymentMethod: _posText(json['payment_method']),
+    amount: _posText(json['amount']));
+}
+
+final class PosShiftSummary {
+  const PosShiftSummary({required this.invoiceCount, required this.heldCount,
+    required this.countRecorded, required this.sales, required this.tenders});
+  final int invoiceCount;
+  final int heldCount;
+  final bool countRecorded;
+  /// Null is meaningful: amounts remain blind until the first count.
+  final List<PosCurrencyAmount>? sales;
+  final List<PosShiftTender>? tenders;
+  factory PosShiftSummary.fromJson(PosJson json) => PosShiftSummary(
+    invoiceCount: _posInt(json['invoice_count']),
+    heldCount: _posInt(json['held_count']),
+    countRecorded: json['count_recorded'] == true,
+    sales: json['sales'] == null ? null :
+      posRows(json['sales']).map(PosCurrencyAmount.fromJson).toList(),
+    tenders: json['tenders'] == null ? null :
+      posRows(json['tenders']).map(PosShiftTender.fromJson).toList());
+}
+
+final class PosCashCurrency {
+  const PosCashCurrency({required this.accountId, required this.currencyId});
+  final int accountId;
+  final int currencyId;
+  factory PosCashCurrency.fromJson(PosJson json) => PosCashCurrency(
+    accountId: _posInt(json['account_id']), currencyId: _posInt(json['currency_id']));
+}
+
+final class PosCashCountResult {
+  const PosCashCountResult({required this.accountId, required this.currencyId,
+    required this.countedAmount, required this.expectedAmount, required this.difference});
+  final int accountId;
+  final int currencyId;
+  final String countedAmount;
+  final String expectedAmount;
+  final String difference;
+  factory PosCashCountResult.fromJson(PosJson json) => PosCashCountResult(
+    accountId: _posInt(json['account_id']), currencyId: _posInt(json['currency_id']),
+    countedAmount: _posText(json['counted_amount']),
+    expectedAmount: _posText(json['expected_amount']),
+    difference: _posText(json['difference']));
+}
+
+final class PosHeldDraft {
+  const PosHeldDraft({required this.uuid, required this.invoiceNumber, required this.updatedAt,
+    required this.customerName, required this.pieceCount, required this.totalAmount,
+    required this.currencyId, required this.cashier});
+  final String uuid;
+  final String invoiceNumber;
+  final DateTime? updatedAt;
+  final String? customerName;
+  final String pieceCount;
+  final String totalAmount;
+  final int currencyId;
+  final String cashier;
+  factory PosHeldDraft.fromJson(PosJson json) => PosHeldDraft(
+    uuid: _posText(json['uuid']), invoiceNumber: _posText(json['invoice_number']),
+    updatedAt: DateTime.tryParse(_posText(json['updated_at'])),
+    customerName: json['customer_name']?.toString(),
+    pieceCount: _posText(json['piece_count']), totalAmount: _posText(json['total_amount']),
+    currencyId: _posInt(json['currency_id']), cashier: _posText(json['cashier']));
+}
+
+final class PosPaymentAccount {
+  const PosPaymentAccount({required this.accountId, required this.currencyId,
+    required this.accountName, required this.accountType});
+  final int accountId;
+  final int currencyId;
+  final String accountName;
+  final String accountType;
+  factory PosPaymentAccount.fromJson(PosJson json) => PosPaymentAccount(
+    accountId: _posInt(json['account_id']), currencyId: _posInt(json['currency_id']),
+    accountName: _posText(json['account_name']), accountType: _posText(json['account_type']));
+}
+
+final class PosPaymentPlan {
+  const PosPaymentPlan({required this.paid, required this.tenders, this.change, required this.json});
+  final String paid;
+  final List<PosJson> tenders;
+  final PosJson? change;
+  final PosJson json;
+  factory PosPaymentPlan.fromJson(PosJson json) => PosPaymentPlan(
+    paid: _posText(json['paid']), tenders: posRows(json['tenders'] ?? const []),
+    change: json['change'] is Map ? Map<String,dynamic>.from(json['change'] as Map) : null,
+    json: Map<String,dynamic>.unmodifiable(json));
+}
+
+final class PosPaymentPreview {
+  const PosPaymentPreview({required this.plan, required this.total, required this.paid,
+    required this.remaining, required this.tenders, this.change});
+  final PosPaymentPlan plan;
+  final String total;
+  final String paid;
+  final String remaining;
+  final List<PosJson> tenders;
+  final PosJson? change;
+  factory PosPaymentPreview.fromJson(PosJson json) => PosPaymentPreview(
+    plan: PosPaymentPlan.fromJson(Map<String,dynamic>.from(json['plan'] as Map)),
+    total: _posText(json['total']), paid: _posText(json['paid']),
+    remaining: _posText(json['remaining']), tenders: posRows(json['tenders'] ?? const []),
+    change: json['change'] is Map ? Map<String,dynamic>.from(json['change'] as Map) : null);
+}
+
+final class PosRemainingTender {
+  const PosRemainingTender({required this.amount, required this.settled,
+    required this.currencyId, required this.plan});
+  final String amount;
+  final bool settled;
+  final int currencyId;
+  final PosPaymentPlan plan;
+  factory PosRemainingTender.fromJson(PosJson json) => PosRemainingTender(
+    amount: _posText(json['amount']), settled: json['settled'] == true,
+    currencyId: _posInt(json['currency_id']),
+    plan: PosPaymentPlan.fromJson(Map<String,dynamic>.from(json['plan'] as Map)));
+}
