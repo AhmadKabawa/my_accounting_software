@@ -25,7 +25,7 @@ enum SalesKeys implements AppKey {
   open(ar: 'فتح', en: 'Open'),
   reprint(ar: 'إعادة طباعة', en: 'Reprint'),
   copy(ar: 'نسخة', en: 'Copy'),
-  sharePdf(ar: 'مشاركة PDF', en: 'Share PDF'),
+  openPdf(ar: 'فتح PDF للطباعة', en: 'Open print PDF'),
   newReturn(ar: 'مرتجع', en: 'Return items'),
   noDocuments(ar: 'لا مستندات في النطاق', en: 'No documents in scope'),
   noMatches(ar: 'لا نتائج مطابقة', en: 'No matching documents'),
