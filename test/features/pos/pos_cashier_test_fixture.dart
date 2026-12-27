@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _Access extends Mock implements AccessCubit {}
+
 class _Api extends Mock implements IApiClient {}
 
 class _Network implements NetworkInfo {
@@ -66,28 +67,38 @@ class _Repo extends PosRepository {
   Future<List<PosJson>> rows(String name, PosJson args) async {
     switch (name) {
       case 'pos_opening_currencies':
-        return [{'currency_id': 3}];
+        return [
+          {'account_id': 20, 'currency_id': 3},
+        ];
       case 'pos_held_drafts':
         return [];
       case 'pos_cash_currencies':
-        return [{'account_id': 20, 'currency_id': 3}];
+        return [
+          {'account_id': 20, 'currency_id': 3},
+        ];
       case 'pos_expected_cash':
-        return [{
-          'account_id': 20,
-          'currency_id': 3,
-          'counted_amount': '5',
-          'expected_amount': '4',
-          'difference': '1',
-        }];
+        return [
+          {
+            'account_id': 20,
+            'currency_id': 3,
+            'counted_amount': '5',
+            'expected_amount': '4',
+            'difference': '1',
+          },
+        ];
       case 'pos_reconciliations':
-        return [{
-          'id': 99,
-          'session_id': 7,
-          'count_date': '2026-12-26T08:00:00Z',
-          'currency_id': 3,
-          'difference_amount': '1',
-          'status': 'POSTED',
-        }];
+        return [
+          {
+            'id': 99,
+            'session_id': 7,
+            'count_date': '2026-12-26T08:00:00Z',
+            'currency_id': 3,
+            'expected_amount': '4',
+            'counted_amount': '5',
+            'difference_amount': '1',
+            'status': 'POSTED',
+          },
+        ];
       default:
         throw StateError('Unexpected rows RPC: $name');
     }
@@ -97,12 +108,26 @@ class _Repo extends PosRepository {
   Future<PosJson> rpc(String name, PosJson args) async {
     switch (name) {
       case 'pos_shift_summary':
-        return {'invoice_count': 1, 'held_count': 0, 'sales': [], 'tenders': [], 'count_recorded': false};
+        return {
+          'invoice_count': 1,
+          'held_count': 0,
+          'sales': [],
+          'tenders': [],
+          'count_recorded': false,
+        };
       case 'pos_payment_preview':
-        final plan = <String,dynamic>{'paid': '0', 'tenders': [], 'change': null};
+        final plan = <String, dynamic>{
+          'paid': '0',
+          'tenders': [],
+          'change': null,
+        };
         return {...plan, 'total': '25', 'remaining': '25', 'plan': plan};
       case 'pos_catalog_facets':
-        return {'colors': ['Blue', 'Red'], 'sizes': ['L', 'M'], 'category_ids': []};
+        return {
+          'colors': ['Blue', 'Red'],
+          'sizes': ['L', 'M'],
+          'category_ids': [],
+        };
       default:
         throw StateError('Unexpected RPC: $name');
     }
@@ -158,11 +183,23 @@ PosController cashierController({bool quickAdd = false}) {
       Permission('finance.payments'),
     },
     branches: [
-      AccessBranch(id: 1, code: 'B', name: 'Branch', canView: true, canOperate: true),
+      AccessBranch(
+        id: 1,
+        code: 'B',
+        name: 'Branch',
+        canView: true,
+        canOperate: true,
+      ),
     ],
     warehouses: [],
     posTerminals: [
-      AccessPosTerminal(id: 8, code: 'T', name: 'Till', branchId: 1, isDefault: true),
+      AccessPosTerminal(
+        id: 8,
+        code: 'T',
+        name: 'Till',
+        branchId: 1,
+        isDefault: true,
+      ),
     ],
   );
   when(() => access.state).thenReturn(
@@ -173,9 +210,11 @@ PosController cashierController({bool quickAdd = false}) {
     ),
   );
   when(() => access.canOperate(any())).thenAnswer(
-    (invocation) => snapshot.permissions.contains(
-      invocation.positionalArguments.single,
-    ) || (quickAdd && invocation.positionalArguments.single == const Permission('parties.quick_add')),
+    (invocation) =>
+        snapshot.permissions.contains(invocation.positionalArguments.single) ||
+        (quickAdd &&
+            invocation.positionalArguments.single ==
+                const Permission('parties.quick_add')),
   );
   final controller = PosController(
     repo: _Repo(),
@@ -185,13 +224,13 @@ PosController cashierController({bool quickAdd = false}) {
   );
   controller
     ..sound = false
-    ..shift = {
+    ..shift = const PosShiftSession({
       'id': 7,
       'pos_terminal_id': 8,
       'cashier_user_id': 'cashier',
       'opened_at': '2026-12-26T08:00:00Z',
       'pos_terminals': {'name': 'Till', 'branch_id': 1},
-    }
+    })
     ..basket = PosBasket(
       uuid: posUuid(),
       listId: 5,
@@ -222,4 +261,3 @@ PosController cashierController({bool quickAdd = false}) {
   addTearDown(controller.close);
   return controller;
 }
-

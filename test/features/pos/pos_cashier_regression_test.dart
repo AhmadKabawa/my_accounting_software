@@ -54,9 +54,9 @@ void main() {
   setUpAll(() => registerFallbackValue(const Permission('test')));
   setUp(() => useTranslations(const Locale('en')));
 
-
-  testWidgets('shift selection separates terminals and opening balances',
-      (tester) async {
+  testWidgets('shift selection separates terminals and opening balances', (
+    tester,
+  ) async {
     final controller = cashierController();
     await tester.pumpWidget(
       buildTestApp(
@@ -66,7 +66,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text(PosKeys.open.en), findsOneWidget);
+    expect(_button(PosKeys.open), findsOneWidget);
     expect(find.text(PosKeys.chooseTerminal.en), findsOneWidget);
     expect(find.text('Till'), findsOneWidget);
     expect(find.text(PosKeys.openingBalances.en), findsOneWidget);
@@ -75,39 +75,42 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('POS notice updates inside an open dialog without parent rebuild',
-      (tester) async {
-    final controller = cashierController();
-    await tester.pumpWidget(
-      buildTestApp(
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => TextButton(
-              onPressed: () => showDialog<void>(
-                context: context,
-                builder: (_) => AlertDialog(
-                  content: PosNotice(controller: controller),
+  testWidgets(
+    'POS notice updates inside an open dialog without parent rebuild',
+    (tester) async {
+      final controller = cashierController();
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) =>
+                      AlertDialog(content: PosNotice(controller: controller)),
                 ),
+                child: const Text('open'),
               ),
-              child: const Text('open'),
             ),
           ),
         ),
-      ),
-    );
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
-    controller.notice = PosKeys.error;
-    controller.changed();
-    await tester.pumpAndSettle();
-    expect(find.text(PosKeys.error.en), findsOneWidget);
-    controller.notice = null;
-    controller.changed();
-    await tester.pumpAndSettle();
-    expect(find.text(PosKeys.error.en), findsNothing);
-  });
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      controller.notice = PosKeys.error;
+      controller.changed();
+      await tester.pumpAndSettle();
+      expect(find.text(PosKeys.error.en), findsOneWidget);
+      controller.notice = null;
+      controller.changed();
+      await tester.pumpAndSettle();
+      expect(find.text(PosKeys.error.en), findsNothing);
+    },
+  );
 
-  testWidgets('Escape on sale does not exit or discard the basket', (tester) async {
+  testWidgets('Escape on sale does not exit or discard the basket', (
+    tester,
+  ) async {
     final controller = cashierController();
     var exits = 0;
     await _sale(tester, controller, onExit: () => exits++);
@@ -121,15 +124,18 @@ void main() {
     }
   });
 
-  testWidgets('editing search never invokes Delete or numpad cart shortcuts',
-      (tester) async {
+  testWidgets('editing search never invokes Delete or numpad cart shortcuts', (
+    tester,
+  ) async {
     final controller = cashierController();
     await _sale(tester, controller);
     try {
-      final search = find.descendant(
-        of: find.byType(PosCatalog),
-        matching: find.byType(EditableText),
-      ).first;
+      final search = find
+          .descendant(
+            of: find.byType(PosCatalog),
+            matching: find.byType(EditableText),
+          )
+          .first;
       await tester.enterText(search, 'ABC');
       final field = tester.widget<EditableText>(search);
       expect(field.focusNode.hasFocus, isTrue);
@@ -148,8 +154,9 @@ void main() {
     }
   });
 
-  testWidgets('repeat scan selects the earlier changed line, not the last',
-      (tester) async {
+  testWidgets('repeat scan selects the earlier changed line, not the last', (
+    tester,
+  ) async {
     final controller = cashierController();
     await _sale(tester, controller);
     try {
@@ -171,7 +178,9 @@ void main() {
     }
   });
 
-  testWidgets('amount dialog controller survives route exit animation', (tester) async {
+  testWidgets('amount dialog controller survives route exit animation', (
+    tester,
+  ) async {
     String? result;
     await tester.pumpWidget(
       buildTestApp(
@@ -189,7 +198,9 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    final editing = tester.widget<EditableText>(find.byType(EditableText)).controller;
+    final editing = tester
+        .widget<EditableText>(find.byType(EditableText))
+        .controller;
     await tester.tap(_button(PosKeys.confirm));
     await tester.pump();
     // The outgoing route is still mounted and its EditableText owns a
@@ -223,8 +234,9 @@ void main() {
     expect(find.byType(EditableText), findsOneWidget);
   });
 
-  testWidgets('customer search displays selectable matching rows directly',
-      (tester) async {
+  testWidgets('customer search displays selectable matching rows directly', (
+    tester,
+  ) async {
     final controller = cashierController();
     await tester.pumpWidget(
       buildTestApp(

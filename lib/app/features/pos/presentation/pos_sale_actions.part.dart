@@ -74,9 +74,7 @@ extension _PosSaleActions on _PosSaleState {
       await c.perform(c.save);
       final draft = c.draft;
       if (draft == null || !mounted) return;
-      final accounts = await c.repo.rows('pos_payment_accounts', {
-        'p_session': c.session,
-      });
+      final accounts = await c.repo.paymentAccounts(c.session!);
       if (!mounted) return;
       await showDialog<void>(
         context: context,

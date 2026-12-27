@@ -15,12 +15,14 @@ import 'package:accounting_software/app/core/presentation/widgets/app_date_picke
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
 import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
+import 'package:accounting_software/app/core/localization/keys/erp_error_keys.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
 import 'pos_controller.dart';
 import 'pos_widgets.dart';
 
 part 'pos_payment_logic.part.dart';
+part 'pos_payment_checkout.dart';
 part 'pos_payment_view.part.dart';
 part 'pos_payment_line.part.dart';
 
@@ -32,7 +34,7 @@ class PosPayment extends StatefulWidget {
     required this.draft,
   });
   final PosController controller;
-  final List<PosJson> accounts;
+  final List<PosPaymentAccount> accounts;
   final PosJson draft;
   @override
   State<PosPayment> createState() => _PosPaymentState();
@@ -49,31 +51,30 @@ class _Tender {
 
 class _PosPaymentState extends State<PosPayment> {
   PosController get c => widget.controller;
-  int get currency => widget.draft['currency_id'] as int;
-  Decimal get total => posDecimal(widget.draft['total_amount']);
+  PosJson get currentDraft => c.draft ?? widget.draft;
+  int get currency => currentDraft['currency_id'] as int;
+  Decimal get total => posDecimal(currentDraft['total_amount']);
   final tenders = <_Tender>[];
   final change = TextEditingController();
   DateTime? dueDate;
   int? changeAccount, changeParent;
-  PosJson? plan;
+  PosPaymentPreview? plan;
   bool busy = false;
   int _revision = 0;
   Timer? debounce;
   bool autoChange = true;
-  PosJson account(int id) =>
-      widget.accounts.firstWhere((a) => a['account_id'] == id);
-  String defaultMethod(PosJson a) =>
-      a['account_type'] == 'CASH' ? 'CASH' : 'CARD';
+  PosPaymentAccount account(int id) =>
+      widget.accounts.firstWhere((a) => a.accountId == id);
+  String defaultMethod(PosPaymentAccount a) =>
+      a.accountType == 'CASH' ? 'CASH' : 'CARD';
   @override
   void initState() {
     super.initState();
     final exact = widget.accounts.where(
-      (a) => a['account_type'] == 'CASH' && a['currency_id'] == currency,
+      (a) => a.accountType == 'CASH' && a.currencyId == currency,
     );
     if (exact.isNotEmpty) {
-      tenders.add(
-        _Tender(exact.first['account_id'] as int, 'CASH', total.toString()),
-      );
+      tenders.add(_Tender(exact.first.accountId, 'CASH', total.toString()));
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _preview();
       });

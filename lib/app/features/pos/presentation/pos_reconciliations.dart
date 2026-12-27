@@ -20,7 +20,7 @@ class PosReconciliations extends StatefulWidget {
 
 class _PosReconciliationsState extends State<PosReconciliations> {
   PosController get c => widget.controller;
-  List<PosJson> records = [];
+  List<PosReconciliation> records = [];
   bool busy = true;
   @override
   void initState() {
@@ -30,9 +30,9 @@ class _PosReconciliationsState extends State<PosReconciliations> {
 
   Future<void> _load() async {
     try {
-      final rows = await c.repo.rows('pos_reconciliations', {
-        'p_branch': c.access.state.selectedBranchId,
-      });
+      final rows = await c.repo.reconciliations(
+        c.access.state.selectedBranchId!,
+      );
       if (mounted) setState(() => records = rows);
     } catch (e) {
       c.report(e);
@@ -41,7 +41,7 @@ class _PosReconciliationsState extends State<PosReconciliations> {
     }
   }
 
-  Future<void> _reverse(PosJson row) async {
+  Future<void> _reverse(PosReconciliation row) async {
     try {
       final reason = await posReasonDialog(
         context,
@@ -51,7 +51,7 @@ class _PosReconciliationsState extends State<PosReconciliations> {
       if (!mounted || reason == null) return;
       setState(() => busy = true);
       await c.repo.rpc('pos_reverse_reconciliation', {
-        'p_id': row['id'],
+        'p_id': row.id,
         'p_reason': reason,
       });
       if (mounted) await _load();
@@ -86,24 +86,16 @@ class _PosReconciliationsState extends State<PosReconciliations> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        AppDateText(
-                          value: DateTime.tryParse(
-                            row['count_date'].toString(),
-                          ),
-                        ),
-                        AppText(_status(row['status'])),
+                        AppDateText(value: row.countDate),
+                        AppText(_status(row.status)),
                         const AppText(PosKeys.difference),
                         posMoney(
                           c,
-                          Money.fromRaw(
-                            row['difference_amount'],
-                            row['currency_id'] as int,
-                          ),
+                          Money.fromRaw(row.differenceAmount, row.currencyId),
                         ),
-                        if (row['reason'] != null)
-                          AppText.raw(row['reason'].toString()),
-                        if (row['status'] == 'POSTED' &&
-                            row['reversal_of_id'] == null)
+                        if (row.reason != null)
+                          AppText.raw(row.reason.toString()),
+                        if (row.status == 'POSTED' && row.reversalOfId == null)
                           AppButton(
                             PosKeys.reverse,
                             onPressed: busy ? null : () => _reverse(row),

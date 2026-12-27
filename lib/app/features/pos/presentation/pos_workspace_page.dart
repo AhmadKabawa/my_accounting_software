@@ -14,6 +14,7 @@ import '../domain/pos_models.dart';
 import 'pos_close.dart';
 import 'pos_controller.dart';
 import 'pos_receipt.dart';
+import 'pos_reconciliations.dart';
 import 'pos_sale.dart';
 import 'pos_shift_open.dart';
 import 'pos_widgets.dart';
@@ -49,8 +50,7 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
       }
       if (state.isReady &&
           c.shift != null &&
-          (c.shift!['pos_terminals'] as Map)['branch_id'] !=
-              state.selectedBranchId &&
+          c.shift!.branchId != state.selectedBranchId &&
           mounted) {
         context.go('/home');
       }
@@ -63,7 +63,7 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
     if (!mounted) return;
     if (widget.saleRoute && c.allowed) {
       final own = c.sessions.where(
-        (s) => s['cashier_user_id'] == c.access.state.snapshot?.userId,
+        (s) => s.cashierUserId == c.access.state.snapshot?.userId,
       );
       if (own.isNotEmpty) await c.select(own.first);
     }
@@ -77,7 +77,7 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
     super.dispose();
   }
 
-  Future<void> _close(PosJson session) async {
+  Future<void> _close(PosShiftSession session) async {
     if (c.basket?.pending != null) return;
     if (c.basket?.lines.isNotEmpty ?? false) {
       if (c.basket?.receipt == null) {
@@ -89,7 +89,7 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
     final closed = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => PosClose(controller: c, session: session['id'] as int),
+      builder: (_) => PosClose(controller: c, session: session.id),
     );
     if (closed == true && mounted) {
       c.shift = null;
@@ -154,6 +154,19 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
         summary: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (!opening &&
+                (c.can('accounting.post') ||
+                    (c.can('reconcile.cash') && c.can('pos.manage'))))
+              AppButton(
+                PosKeys.reconcileHistory,
+                onPressed: c.busy
+                    ? null
+                    : () => showDialog<void>(
+                        context: context,
+                        builder: (_) => PosReconciliations(controller: c),
+                      ),
+                variant: AppButtonVariant.outlined,
+              ),
             PosNotice(controller: c),
             if (c.notice != null)
               AppButton(PosKeys.retry, onPressed: c.busy ? null : c.load),

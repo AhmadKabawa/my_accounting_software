@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
+import 'package:accounting_software/app/features/pos/domain/pos_models.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_catalog.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_close.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_customer.dart';
@@ -65,48 +66,66 @@ void main() {
     expect(after.selected, 'Red');
   });
 
-  testWidgets('closing a partial sale explains that a customer is required',
-      (tester) async {
+  testWidgets('closing a partial sale explains that a customer is required', (
+    tester,
+  ) async {
     final controller = cashierController();
     await _dialog(
       tester,
-      PosPayment(controller: controller, accounts: const [], draft: const {
-        'currency_id': 3,
-        'total_amount': '25',
-        'tax': '0',
-        'rounding_amount': '0',
-      }),
+      PosPayment(
+        controller: controller,
+        accounts: const [],
+        draft: const {
+          'currency_id': 3,
+          'total_amount': '25',
+          'tax': '0',
+          'rounding_amount': '0',
+        },
+      ),
     );
     await tester.tap(_button(PosKeys.preview));
     await tester.pumpAndSettle();
-    expect(find.text('Select a customer for a credit or partial sale.'), findsOneWidget);
+    expect(
+      find.text('Select a customer for a credit or partial sale.'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('credit confirmation explains the missing due date in the dialog',
-      (tester) async {
-    final controller = cashierController();
-    controller.basket = controller.basket!.change(
-      customerId: 6,
-      customerName: 'Alice Example',
-    );
-    await _dialog(
-      tester,
-      PosPayment(controller: controller, accounts: const [], draft: const {
-        'currency_id': 3,
-        'total_amount': '25',
-        'tax': '0',
-        'rounding_amount': '0',
-      }),
-    );
-    await tester.tap(_button(PosKeys.preview));
-    await tester.pumpAndSettle();
-    await tester.tap(_button(PosKeys.finish));
-    await tester.pump();
-    expect(find.text('Choose a due date before completing a credit sale.'), findsOneWidget);
-  });
+  testWidgets(
+    'credit confirmation explains the missing due date in the dialog',
+    (tester) async {
+      final controller = cashierController();
+      controller.basket = controller.basket!.change(
+        customerId: 6,
+        customerName: 'Alice Example',
+      );
+      await _dialog(
+        tester,
+        PosPayment(
+          controller: controller,
+          accounts: const [],
+          draft: const {
+            'currency_id': 3,
+            'total_amount': '25',
+            'tax': '0',
+            'rounding_amount': '0',
+          },
+        ),
+      );
+      await tester.tap(_button(PosKeys.preview));
+      await tester.pumpAndSettle();
+      await tester.tap(_button(PosKeys.finish));
+      await tester.pump();
+      expect(
+        find.text('Choose a due date before completing a credit sale.'),
+        findsOneWidget,
+      );
+    },
+  );
 
-  testWidgets('shift close explains why a cash difference needs a reason',
-      (tester) async {
+  testWidgets('shift close explains why a cash difference needs a reason', (
+    tester,
+  ) async {
     final controller = cashierController();
     await _dialog(tester, PosClose(controller: controller, session: 7));
     await tester.enterText(find.byType(EditableText).first, '5');
@@ -114,11 +133,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(_button(PosKeys.close));
     await tester.pump();
-    expect(find.text('Enter a reason for each cash difference.'), findsOneWidget);
+    expect(
+      find.text('Enter a reason for each cash difference.'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('quick-customer text controllers survive closing animation',
-      (tester) async {
+  testWidgets('quick-customer text controllers survive closing animation', (
+    tester,
+  ) async {
     final controller = cashierController(quickAdd: true);
     await _dialog(
       tester,
@@ -133,7 +156,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(_button(PosKeys.quickCustomer));
     await tester.pumpAndSettle();
-    final name = tester.widget<AppTextField>(_field(PosKeys.customerName)).controller;
+    final name = tester
+        .widget<AppTextField>(_field(PosKeys.customerName))
+        .controller;
     final phone = tester.widget<AppTextField>(_field(PosKeys.phone)).controller;
     await tester.tap(_button(PosKeys.cancel).last);
     await tester.pump();
@@ -143,13 +168,16 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('reversal reason controller survives closing animation',
-      (tester) async {
+  testWidgets('reversal reason controller survives closing animation', (
+    tester,
+  ) async {
     final controller = cashierController();
     await _dialog(tester, PosReconciliations(controller: controller));
     await tester.tap(_button(PosKeys.reverse));
     await tester.pumpAndSettle();
-    final reason = tester.widget<AppTextField>(_field(PosKeys.reverseReason)).controller;
+    final reason = tester
+        .widget<AppTextField>(_field(PosKeys.reverseReason))
+        .controller;
     await tester.tap(_button(PosKeys.cancel).last);
     await tester.pump();
     _expectAlive(reason);
@@ -157,27 +185,30 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('reconciliation hides raw status code and ISO date', (tester) async {
+  testWidgets('reconciliation hides raw status code and ISO date', (
+    tester,
+  ) async {
     final controller = cashierController();
     await _dialog(tester, PosReconciliations(controller: controller));
     expect(find.textContaining('POSTED'), findsNothing);
     expect(find.textContaining('2026-12-26T'), findsNothing);
   });
 
-  testWidgets('desktop payment tender separates account and amount columns',
-      (tester) async {
+  testWidgets('desktop payment tender separates account and amount columns', (
+    tester,
+  ) async {
     final controller = cashierController();
     await _dialog(
       tester,
       PosPayment(
         controller: controller,
         accounts: const [
-          {
-            'account_id': 20,
-            'account_type': 'CASH',
-            'account_name': 'Cash',
-            'currency_id': 3,
-          },
+          PosPaymentAccount(
+            accountId: 20,
+            accountType: 'CASH',
+            accountName: 'Cash',
+            currencyId: 3,
+          ),
         ],
         draft: const {
           'currency_id': 3,
@@ -199,5 +230,4 @@ void main() {
     expect(find.byType(AppMoneyInput), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-
 }

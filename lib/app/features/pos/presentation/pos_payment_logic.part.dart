@@ -45,23 +45,23 @@ extension _PosPaymentLogic on _PosPaymentState {
     c.notice = null;
     c.changed();
     try {
-      final result = await c.repo.rpc('pos_payment_preview', {
-        'p_session': c.session,
-        'p_currency': currency,
-        'p_uuid': c.basket!.uuid,
-        'p_tenders': this._tenders(),
-        'p_change': this._change(),
-      });
+      final result = await c.repo.paymentPreview(
+        c.session!,
+        currency,
+        c.basket!.uuid,
+        this._tenders(),
+        this._change(),
+      );
       if (mounted && revision == _revision) {
         setState(() => plan = result);
-        final excess = -posDecimal(result['remaining']);
+        final excess = -posDecimal(result.remaining);
         // Exact same-currency cash overpayment can propose change immediately.
         // Foreign cash change stays an explicit choice and is validated by RPC.
         if (autoChange && excess > Decimal.zero && this._change() == null) {
           final parent = tenders.indexWhere(
             (t) =>
                 t.method == 'CASH' &&
-                account(t.account)['currency_id'] == currency &&
+                account(t.account).currencyId == currency &&
                 posDecimal(posNumber(t.amount.text)) >= excess,
           );
           if (parent >= 0) {
@@ -88,75 +88,20 @@ extension _PosPaymentLogic on _PosPaymentState {
     }
   }
 
-  Future<void> _complete() async {
-    if (busy || plan == null || !c.online) return;
-    final remaining = posDecimal(plan!['remaining']);
-    if (remaining < Decimal.zero) {
-      c.notice = PosKeys.invalidAmount;
-      c.changed();
-      return;
-    }
-    if (remaining > Decimal.zero) {
-      if (c.basket!.customerId == null) {
-        c.notice = PosKeys.creditCustomerRequired;
-        c.changed();
-        return;
-      }
-      if (dueDate == null) {
-        c.notice = PosKeys.creditDueDateRequired;
-        c.changed();
-        return;
-      }
-      setState(() => busy = true);
-      if (!await posConfirm(context, PosKeys.credit)) {
-        if (mounted) setState(() => busy = false);
-        return;
-      }
-    }
-    if (!mounted) return;
-    final request = <String, dynamic>{
-      'p_session': c.session,
-      'p_uuid': c.basket!.uuid,
-      'p_header': {
-        ...c.basket!.header,
-        if (remaining > Decimal.zero)
-          'due_date': DateOnly.toApiString(dueDate!),
-      },
-      'p_items': c.basket!.items,
-      'p_tenders': this._tenders(),
-      'p_change': this._change(),
-      'p_expected_total': plan!['total'],
-      'p_expected_plan': plan!['plan'],
-      'p_accept_credit': remaining > Decimal.zero,
-    };
-    setState(() => busy = true);
-    await c.submit(request);
-    if (!mounted) return;
-    if (c.basket!.receipt != null || c.basket!.pending != null) {
-      Navigator.pop(context);
-    } else {
-      // A definite rejection stays in the dialog, preserving tender input.
-      setState(() {
-        busy = false;
-        plan = null;
-      });
-    }
-  }
-
   Future<void> _remainingTender(int index) async {
     if (busy) return;
     final tender = tenders[index];
     setState(() => busy = true);
     try {
-      final result = await c.repo.rpc('pos_remaining_tender', {
-        'p_session': c.session,
-        'p_uuid': c.basket!.uuid,
-        'p_tenders': this._tenders(excluding: index),
-        'p_account': tender.account,
-        'p_method': tender.method,
-      });
+      final result = await c.repo.remainingTender(
+        c.session!,
+        c.basket!.uuid,
+        this._tenders(excluding: index),
+        tender.account,
+        tender.method,
+      );
       if (!mounted) return;
-      tender.amount.text = result['amount'].toString();
+      tender.amount.text = result.amount;
       this._dirty();
     } catch (e) {
       c.report(e);

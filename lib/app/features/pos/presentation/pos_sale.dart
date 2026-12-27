@@ -86,9 +86,7 @@ class _PosSaleState extends State<PosSale> {
   });
   Future<void> _heldCount() async {
     try {
-      final rows = await c.repo.rows('pos_held_drafts', {
-        'p_session': c.session,
-      });
+      final rows = await c.repo.heldDrafts(c.session!);
       if (mounted) setState(() => heldCount = rows.length);
     } catch (e) {
       c.report(e);

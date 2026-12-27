@@ -4,7 +4,7 @@ extension _PosPaymentLine on _PosPaymentState {
   Widget _line(int index) {
     final t = tenders[index];
     final a = account(t.account);
-    final methods = a['account_type'] == 'CASH'
+    final methods = a.accountType == 'CASH'
         ? {'CASH': PosKeys.cash}
         : {
             'CARD': PosKeys.card,
@@ -18,9 +18,8 @@ extension _PosPaymentLine on _PosPaymentState {
       options: widget.accounts
           .map(
             (a) => AppEntityOption(
-              value: a['account_id'] as int,
-              label:
-                  '${a['account_name']} · ${posCurrencyName(c, a['currency_id'] as int)}',
+              value: a.accountId,
+              label: '${a.accountName} · ${posCurrencyName(c, a.currencyId)}',
             ),
           )
           .toList(),

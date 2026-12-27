@@ -5,9 +5,9 @@ part of 'pos_sale.dart';
 extension _PosSaleHeader on _PosSaleState {
   Widget _buildHeader(BuildContext context) {
     final elapsed = DateTime.now().difference(
-      DateTime.parse(c.shift!['opened_at'] as String),
+      c.shift!.openedAt ?? DateTime.now(),
     );
-    final terminal = (c.shift!['pos_terminals'] as Map)['name'].toString();
+    final terminal = c.shift!.terminalName;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -65,8 +65,7 @@ extension _PosSaleHeader on _PosSaleState {
           runSpacing: context.ui.spacing.xs,
           children: [
             AppButton.raw(
-              basket.customerName ??
-                  PosKeys.customer.tr(context: context),
+              basket.customerName ?? PosKeys.customer.tr(context: context),
               onPressed: c.editable
                   ? () => this._dialog(() => showPosCustomer(context, c))
                   : null,

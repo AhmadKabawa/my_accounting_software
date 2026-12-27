@@ -3,12 +3,7 @@ name: learn-from-mistake
 description: Use when a confirmed repository mistake needs a documented way to prevent recurrence.
 ---
 
-# التعلّم من خطأ مؤكد
+# Canonical project skill
 
-استخدمها بعد ثبوت خطأ فعلي في المشروع. المخاطر الافتراضية تُراجع في سياق المهمة المعنية.
-
-1. اربط العَرَض بشاهد قابل للمراجعة وحدّد السبب الجذري. افحص السجل بحثًا عن مدخل قائم لنفس السبب.
-2. سجّل النتيجة بصيغة [KNOWN_PITFALLS](../../../docs/architecture/KNOWN_PITFALLS.md)، وحدّث المدخل القائم إذا كان يغطي السبب نفسه.
-3. راجع [enforcement](../../../docs/ui/enforcement.md) ومصدر الحارس المعني. اقترح توسيع الاختبار القائم أو حارسًا مناسبًا عند غياب التغطية، وحدّد حالة الفشل التي ينبغي أن يكشفها. ميّز الحارس المقترح عن الدليل القائم.
-
-الحاكمية بالترتيب هي الحراس ثم [AGENTS.md](../../../AGENTS.md) ثم وثائق `docs/ui` ثم المهارات.
+The authoritative skill content is maintained only at `.agents/skills/learn-from-mistake/SKILL.md`.
+Read that complete file and follow it. This file is a discovery/compatibility pointer only; do not duplicate or maintain skill instructions here.

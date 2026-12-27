@@ -97,6 +97,7 @@ enum PosKeys implements AppKey {
   all('الكل','All'),
   more('المزيد','More'),
   priceChanged('راجع تغيّر الأسعار قبل الدفع','Review changed prices before payment'),
+  quoteChanged('تغيّر السعر أو سعر الصرف. راجع المعاينة الجديدة قبل التأكيد.','Price or exchange rate changed. Review the new preview before confirming.'),
   shortcuts('F2 بحث · F4 زبون · F6 خصم · F8 دفع · F9 تعليق','F2 Search · F4 Customer · F6 Discount · F8 Pay · F9 Hold'),
   percentage('نسبة مئوية','Percentage'),
   discountAmount('خصم بمبلغ','Discount amount'),

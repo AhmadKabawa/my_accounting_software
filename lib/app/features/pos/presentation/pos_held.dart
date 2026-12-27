@@ -23,7 +23,7 @@ class PosHeld extends StatefulWidget {
 
 class _PosHeldState extends State<PosHeld> {
   PosController get c => widget.controller;
-  List<PosJson> rows = [];
+  List<PosHeldDraft> rows = [];
   bool busy = true;
   bool failed = false;
   bool newestFirst = true;
@@ -46,9 +46,7 @@ class _PosHeldState extends State<PosHeld> {
       failed = false;
     });
     try {
-      final result = await c.repo.rows('pos_held_drafts', {
-        'p_session': c.session,
-      });
+      final result = await c.repo.heldDrafts(c.session!);
       if (mounted) setState(() => rows = result);
     } catch (e) {
       c.report(e);
@@ -58,7 +56,7 @@ class _PosHeldState extends State<PosHeld> {
     }
   }
 
-  Future<void> _resume(PosJson row) async {
+  Future<void> _resume(PosHeldDraft row) async {
     if (c.basket!.lines.isNotEmpty) {
       c.notice = PosKeys.basketMustBeHeldOrCleared;
       c.changed();
@@ -68,7 +66,7 @@ class _PosHeldState extends State<PosHeld> {
     try {
       final draft = await c.repo.rpc('pos_read_draft', {
         'p_session': c.session,
-        'p_uuid': row['uuid'],
+        'p_uuid': row.uuid,
       });
       final warnings = await c.repo.rows('get_draft_price_warnings', {
         'p_sale_id': draft['id'],
@@ -128,7 +126,7 @@ class _PosHeldState extends State<PosHeld> {
         if (choice == null) return;
         refresh = choice;
       }
-      await c.resumeHeld(row['uuid'] as String, refresh: refresh);
+      await c.resumeHeld(row.uuid, refresh: refresh);
       if (mounted) Navigator.pop(context);
     } catch (e) {
       c.report(e);
@@ -148,18 +146,17 @@ class _PosHeldState extends State<PosHeld> {
         .toString();
   }
 
-  List<PosJson> get visibleRows {
+  List<PosHeldDraft> get visibleRows {
     final filtered = rows
         .where(
-          (row) =>
-              '${row['customer_name'] ?? ''} ${row['invoice_number'] ?? ''}'
-                  .toLowerCase()
-                  .contains(search.text.toLowerCase()),
+          (row) => '${row.customerName ?? ''} ${row.invoiceNumber}'
+              .toLowerCase()
+              .contains(search.text.toLowerCase()),
         )
         .toList();
     filtered.sort((a, b) {
-      final first = DateTime.tryParse(a['updated_at'].toString());
-      final second = DateTime.tryParse(b['updated_at'].toString());
+      final first = a.updatedAt;
+      final second = b.updatedAt;
       if (first == null || second == null) return 0;
       return newestFirst ? second.compareTo(first) : first.compareTo(second);
     });
@@ -209,23 +206,20 @@ class _PosHeldState extends State<PosHeld> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         AppText.raw(
-                          '${row['invoice_number'] ?? ''} · ${row['customer_name'] ?? ''}',
+                          '${row.invoiceNumber} · ${row.customerName ?? ''}',
                           type: AppTextType.titleMedium,
                         ),
                         AppDateText(
                           value: DateTime.tryParse(
-                            row['updated_at'].toString(),
+                            row.updatedAt?.toIso8601String() ?? '',
                           ),
                         ),
                         AppText.raw(
-                          '${PosKeys.quantity.tr(context: context)}: ${row['piece_count']}',
+                          '${PosKeys.quantity.tr(context: context)}: ${row.pieceCount}',
                         ),
                         posMoney(
                           c,
-                          Money.fromRaw(
-                            row['total_amount'],
-                            row['currency_id'] as int,
-                          ),
+                          Money.fromRaw(row.totalAmount, row.currencyId),
                         ),
                         Wrap(
                           children: [
@@ -247,7 +241,7 @@ class _PosHeldState extends State<PosHeld> {
                                       try {
                                         await c.repo.discard(
                                           c.session!,
-                                          row['uuid'] as String,
+                                          row.uuid,
                                         );
                                         await _load();
                                       } catch (e) {

@@ -35,8 +35,8 @@ class PosController extends Cubit<int> {
   final Map<String, (PosVariant, DateTime)> _barcodeCache = {};
   final Map<int, PosJson> currencies = {};
   final List<PosJson> priceLists = [];
-  List<PosJson> sessions = [];
-  PosJson? shift;
+  List<PosShiftSession> sessions = [];
+  PosShiftSession? shift;
   PosBasket? basket;
   PosJson? draft;
   PosLine? removed;
@@ -45,7 +45,7 @@ class PosController extends Cubit<int> {
   PosJson? customerContext;
   bool busy = false, online = true, sound = true;
   late final String _user = access.state.snapshot!.userId;
-  int? get session => shift?['id'] as int?;
+  int? get session => shift?.id;
   bool get allowed => access.canOperate(const Permission('pos.session'));
   bool can(String code) => access.canOperate(Permission(code));
   bool get editable =>
@@ -106,26 +106,20 @@ class PosController extends Cubit<int> {
   });
   Future<void> open(int terminal, List<PosJson> opening, String uuid) =>
       perform(() async {
-        final result = await repo.rpc('pos_open_shift', {
-          'p_terminal': terminal,
-          'p_uuid': uuid,
-          'p_opening': opening,
-        });
+        final result = await repo.openShift(terminal, opening, uuid);
         sessions = await repo.sessions(_user, manager: can('pos.manage'));
         if (can('sales.create'))
-          await _select(
-            sessions.firstWhere((s) => s['id'] == result['session_id']),
-          );
+          await _select(sessions.firstWhere((s) => s.id == result.sessionId));
       });
-  Future<void> select(PosJson value) => perform(() => _select(value));
-  Future<void> _select(PosJson value) async {
-    if (value['cashier_user_id'] != _user) throw StateError('Not cashier');
-    final branchId = (value['pos_terminals'] as Map)['branch_id'] as int;
+  Future<void> select(PosShiftSession value) => perform(() => _select(value));
+  Future<void> _select(PosShiftSession value) async {
+    if (value.cashierUserId != _user) throw StateError('Not cashier');
+    final branchId = value.branchId;
     if (branchId != access.state.selectedBranchId)
       throw StateError('Wrong branch');
     shift = value;
-    final terminal = value['pos_terminal_id'] as int;
-    final branch = (value['pos_terminals'] as Map)['branch_id'] as int;
+    final terminal = value.terminalId;
+    final branch = value.branchId;
     priceLists
       ..clear()
       ..addAll(await repo.lists(branch, terminal));
@@ -180,5 +174,4 @@ class PosController extends Cubit<int> {
     changed();
     await persist();
   }
-
 }

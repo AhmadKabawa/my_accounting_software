@@ -10,7 +10,6 @@ import '../domain/pos_models.dart';
 import 'pos_controller.dart';
 import 'pos_widgets.dart';
 import 'pos_big_number_input.dart';
-import 'pos_reconciliations.dart';
 
 class PosShiftOpen extends StatefulWidget {
   const PosShiftOpen({
@@ -19,7 +18,7 @@ class PosShiftOpen extends StatefulWidget {
     required this.onClose,
   });
   final PosController controller;
-  final ValueChanged<PosJson> onClose;
+  final ValueChanged<PosShiftSession> onClose;
   @override
   State<PosShiftOpen> createState() => _PosShiftOpenState();
 }
@@ -31,7 +30,6 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
   final counts = <int, TextEditingController>{};
   bool loading = false;
   int _request = 0;
-
   @override
   void initState() {
     super.initState();
@@ -54,9 +52,7 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
 
   Future<void> _choose(int id) async {
     final request = ++_request;
-    for (final value in counts.values) {
-      value.dispose();
-    }
+    counts.values.forEach((value) => value.dispose());
     setState(() {
       terminal = id;
       loading = true;
@@ -64,15 +60,14 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
       uuid = posUuid();
     });
     try {
-      final rows = await c.repo.rows('pos_opening_currencies', {
-        'p_terminal': id,
-      });
+      final rows = await c.repo.openingCurrencies(id);
       if (!mounted || request != _request) return;
-      setState(() {
-        for (final row in rows) {
-          counts[row['currency_id'] as int] = TextEditingController(text: '0');
-        }
-      });
+      setState(
+        () => counts.addAll({
+          for (final row in rows)
+            row.currencyId: TextEditingController(text: '0'),
+        }),
+      );
     } catch (e) {
       c.report(e);
     } finally {
@@ -82,20 +77,16 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
 
   @override
   void dispose() {
-    for (final value in counts.values) {
-      value.dispose();
-    }
+    counts.values.forEach((value) => value.dispose());
     super.dispose();
   }
 
-  String _openedAt(BuildContext context, Object? raw) {
-    final value = DateTime.tryParse(raw?.toString() ?? '');
-    if (value == null) return raw?.toString() ?? '';
+  String _openedAt(BuildContext context, DateTime? value) {
+    if (value == null) return '';
     final local = value.toLocal();
-    final date = MaterialLocalizations.of(context).formatMediumDate(local);
-    final time = MaterialLocalizations.of(context).formatTimeOfDay(
-      TimeOfDay.fromDateTime(local),
-    );
+    final labels = MaterialLocalizations.of(context);
+    final date = labels.formatMediumDate(local);
+    final time = labels.formatTimeOfDay(TimeOfDay.fromDateTime(local));
     return '$date · $time';
   }
 
@@ -103,8 +94,11 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
     padding: EdgeInsets.only(bottom: context.ui.spacing.sm),
     child: AppText(title, type: AppTextType.titleLarge),
   );
-
-  Widget _openSessions(BuildContext context, List<PosJson> sessions, Object? user) {
+  Widget _openSessions(
+    BuildContext context,
+    List<PosShiftSession> sessions,
+    Object? user,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -115,12 +109,12 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppText.raw(
-                  (session['pos_terminals'] as Map)['name'].toString(),
+                  session.terminalName,
                   type: AppTextType.titleMedium,
                 ),
                 context.ui.spacing.gap(AppSpacing.xs),
                 AppText.raw(
-                  _openedAt(context, session['opened_at']),
+                  _openedAt(context, session.openedAt),
                   type: AppTextType.bodySmall,
                 ),
                 context.ui.spacing.gap(AppSpacing.smMd),
@@ -129,7 +123,7 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
                   spacing: context.ui.spacing.sm,
                   runSpacing: context.ui.spacing.sm,
                   children: [
-                    if (session['cashier_user_id'] == user &&
+                    if (session.cashierUserId == user &&
                         c.allowed &&
                         c.can('sales.create'))
                       AppButton(
@@ -160,8 +154,8 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
   Widget _terminalChoices(BuildContext context, List<dynamic> terminals) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final cardWidth = constraints.maxWidth <
-                AppComponentSize.fieldMediumWidth.of(context)
+        final cardWidth =
+            constraints.maxWidth < AppComponentSize.fieldMediumWidth.of(context)
             ? constraints.maxWidth
             : AppComponentSize.fieldMediumWidth.of(context);
         return Wrap(
@@ -217,16 +211,13 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
           ),
           if (entry.key != counts.keys.last)
             Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: context.ui.spacing.sm,
-              ),
+              padding: EdgeInsets.symmetric(vertical: context.ui.spacing.sm),
               child: const AppDivider(),
             ),
         ],
       ],
     ),
   );
-
   @override
   Widget build(BuildContext context) {
     final branch = c.access.state.selectedBranchId;
@@ -236,15 +227,10 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
             .toList() ??
         [];
     final user = c.access.state.snapshot?.userId;
-    final own = c.sessions.where((s) => s['cashier_user_id'] == user).toList();
-    final visible = c.sessions
-        .where((s) => (s['pos_terminals'] as Map)['branch_id'] == branch)
-        .toList();
-
+    final own = c.sessions.where((s) => s.cashierUserId == user).toList();
+    final visible = c.sessions.where((s) => s.branchId == branch).toList();
     return ListView(
-      padding: EdgeInsets.only(
-        bottom: context.ui.spacing.lg,
-      ),
+      padding: EdgeInsets.only(bottom: context.ui.spacing.lg),
       children: [
         if (visible.isNotEmpty) ...[
           _openSessions(context, visible, user),

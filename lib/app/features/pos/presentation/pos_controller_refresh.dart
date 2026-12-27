@@ -19,6 +19,9 @@ extension PosRefreshOperations on PosController {
       'p_uuid': current.uuid,
     });
     _barcodeCache.clear();
-    await _update(PosBasket.fromDraft(result['draft'] as PosJson));
+    final refreshedDraft = result['draft'] as PosJson;
+    await _update(PosBasket.fromDraft(refreshedDraft));
+    draft = refreshedDraft;
+    changed();
   });
 }

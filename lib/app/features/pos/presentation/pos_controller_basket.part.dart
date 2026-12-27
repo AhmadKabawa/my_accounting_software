@@ -141,12 +141,8 @@ extension PosControllerBasketExtension on PosController {
 
   Future<void> customer(int? id, String? name) async {
     if (basket?.pending != null || !can('sales.create')) return;
-    final branch = (shift!['pos_terminals'] as Map)['branch_id'] as int;
-    final lists = await repo.lists(
-      branch,
-      shift!['pos_terminal_id'] as int,
-      customer: id,
-    );
+    final branch = shift!.branchId;
+    final lists = await repo.lists(branch, shift!.terminalId, customer: id);
     priceLists
       ..clear()
       ..addAll(lists);

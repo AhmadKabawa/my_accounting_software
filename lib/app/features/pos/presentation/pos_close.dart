@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,12 +27,10 @@ class _PosCloseState extends State<PosClose> {
   PosController get c => widget.controller;
   final counts = <int, TextEditingController>{};
   final reasons = <int, TextEditingController>{};
-  PosJson? summary;
-  List<PosJson>? review;
+  PosShiftSummary? summary;
+  List<PosCashCountResult>? review;
   bool busy = true;
-  String? attempt;
-  String? attemptPayload;
-  String? recountReason;
+  PosCashCountAttempt? countAttempt;
   @override
   void initState() {
     super.initState();
@@ -43,17 +39,13 @@ class _PosCloseState extends State<PosClose> {
 
   Future<void> _load() async {
     try {
-      final rows = await c.repo.rows('pos_cash_currencies', {
-        'p_session': widget.session,
-      });
-      final result = await c.repo.rpc('pos_shift_summary', {
-        'p_session': widget.session,
-      });
+      final rows = await c.repo.cashCurrencies(widget.session);
+      final result = await c.repo.shiftSummary(widget.session);
       if (!mounted) return;
       setState(() {
         summary = result;
         for (final row in rows) {
-          final id = row['currency_id'] as int;
+          final id = row.currencyId;
           counts[id] = TextEditingController();
           reasons[id] = TextEditingController();
         }
@@ -85,12 +77,9 @@ class _PosCloseState extends State<PosClose> {
     setState(() => busy = true);
     try {
       final counts = _counts();
-      final payload = jsonEncode(counts);
-      if (attempt != null && attemptPayload == null && recountReason != null) {
-        attemptPayload = payload;
-      } else if (attempt == null || attemptPayload != payload) {
+      if (countAttempt == null) {
         String? reason;
-        if (attempt != null || summary?['count_recorded'] == true) {
+        if (summary?.countRecorded == true) {
           reason = await posReasonDialog(
             context,
             title: PosKeys.recount,
@@ -98,22 +87,36 @@ class _PosCloseState extends State<PosClose> {
           );
           if (reason == null || !mounted) return;
         }
-        attempt = posUuid();
-        attemptPayload = payload;
-        recountReason = reason;
+        countAttempt = PosCashCountAttempt(
+          uuid: posUuid(),
+          counts: counts,
+          recountReason: reason,
+        );
+      } else if (!countAttempt!.matches(counts)) {
+        final reason = await posReasonDialog(
+          context,
+          title: PosKeys.recount,
+          label: PosKeys.recountReason,
+        );
+        if (reason == null || !mounted) return;
+        countAttempt = countAttempt!.recount(
+          newUuid: posUuid(),
+          counts: counts,
+          reason: reason,
+        );
+      } else {
+        countAttempt = countAttempt!.retry();
       }
-      final result = await c.repo.rows('pos_expected_cash', {
-        'p_session': widget.session,
-        'p_counts': counts,
-        'p_attempt': attempt,
-        'p_recount_reason': recountReason,
-      });
+      final result = await c.repo.expectedCash(
+        widget.session,
+        counts,
+        countAttempt!.uuid,
+        recountReason: countAttempt!.recountReason,
+      );
       if (!mounted) return;
       setState(() => review = result);
       // The server only returns financial totals after a recorded count.
-      final afterCount = await c.repo.rpc('pos_shift_summary', {
-        'p_session': widget.session,
-      });
+      final afterCount = await c.repo.shiftSummary(widget.session);
       if (mounted) setState(() => summary = afterCount);
     } catch (e) {
       c.report(e);
@@ -125,8 +128,8 @@ class _PosCloseState extends State<PosClose> {
   Future<void> _close() async {
     if (busy || review == null) return;
     for (final row in review!) {
-      if (posDecimal(row['difference']) != Decimal.zero &&
-          reasons[row['currency_id']]!.text.trim().isEmpty) {
+      if (posDecimal(row.difference) != Decimal.zero &&
+          reasons[row.currencyId]!.text.trim().isEmpty) {
         c.notice = PosKeys.cashDifferenceReasonRequired;
         c.changed();
         return;
@@ -135,14 +138,16 @@ class _PosCloseState extends State<PosClose> {
     if (!await posConfirm(context, PosKeys.closeConfirm) || !mounted) return;
     setState(() => busy = true);
     try {
-      await c.repo.rpc('pos_close_shift', {
-        'p_session': widget.session,
-        'p_attempt': attempt,
-        'p_counts': [
-          for (final row in review!)
-            {...row, 'reason': reasons[row['currency_id']]!.text.trim()},
-        ],
-      });
+      await c.repo.closeShift(widget.session, [
+        for (final row in review!)
+          {
+            'account_id': row.accountId,
+            'currency_id': row.currencyId,
+            'counted_amount': row.countedAmount,
+            'expected_amount': row.expectedAmount,
+            'reason': reasons[row.currencyId]!.text.trim(),
+          },
+      ], countAttempt!.uuid);
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       c.report(e);
@@ -167,33 +172,27 @@ class _PosCloseState extends State<PosClose> {
           children: [
             if (summary != null) ...[
               AppText.raw(
-                '${PosKeys.invoiceCount.tr(context: context)}: ${summary!['invoice_count']}',
+                '${PosKeys.invoiceCount.tr(context: context)}: ${summary!.invoiceCount}',
               ),
-              if ((summary!['held_count'] as int) > 0)
+              if (summary!.heldCount > 0)
                 const AppText(PosKeys.heldBeforeClose),
               // Do not display cash tender totals before the cashier submits counts.
               if (review != null)
-                for (final row in posRows(summary!['sales'] ?? []))
+                for (final row in summary!.sales ?? const <PosCurrencyAmount>[])
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const AppText(PosKeys.total),
-                      posMoney(
-                        c,
-                        Money.fromRaw(row['amount'], row['currency_id'] as int),
-                      ),
+                      posMoney(c, Money.fromRaw(row.amount, row.currencyId)),
                     ],
                   ),
               if (review != null)
-                for (final row in posRows(summary!['tenders'] ?? []))
+                for (final row in summary!.tenders ?? const <PosShiftTender>[])
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      AppText(posMethodKey(row['payment_method'])),
-                      posMoney(
-                        c,
-                        Money.fromRaw(row['amount'], row['currency_id'] as int),
-                      ),
+                      AppText(posMethodKey(row.paymentMethod)),
+                      posMoney(c, Money.fromRaw(row.amount, row.currencyId)),
                     ],
                   ),
             ],
@@ -212,24 +211,18 @@ class _PosCloseState extends State<PosClose> {
             if (review != null)
               for (final row in review!) ...[
                 const AppDivider(),
-                AppText.raw(posCurrencyName(c, row['currency_id'] as int)),
+                AppText.raw(posCurrencyName(c, row.currencyId)),
                 const AppText(PosKeys.expected),
-                posMoney(
-                  c,
-                  Money.fromRaw(
-                    row['expected_amount'],
-                    row['currency_id'] as int,
-                  ),
-                ),
+                posMoney(c, Money.fromRaw(row.expectedAmount, row.currencyId)),
                 const AppText(PosKeys.difference),
                 posMoney(
                   c,
-                  Money.fromRaw(row['difference'], row['currency_id'] as int),
+                  Money.fromRaw(row.difference, row.currencyId),
                   large: true,
                 ),
-                if (posDecimal(row['difference']) != Decimal.zero)
+                if (posDecimal(row.difference) != Decimal.zero)
                   AppTextField(
-                    controller: reasons[row['currency_id']]!,
+                    controller: reasons[row.currencyId]!,
                     labelKey: PosKeys.reason,
                     enabled: !busy,
                     isRequired: true,
@@ -267,9 +260,17 @@ class _PosCloseState extends State<PosClose> {
                   setState(() {
                     // Even an unchanged re-count must create a different durable attempt.
                     review = null;
-                    attempt = posUuid();
-                    attemptPayload = null;
-                    recountReason = reason;
+                    countAttempt = countAttempt == null
+                        ? PosCashCountAttempt(
+                            uuid: posUuid(),
+                            counts: _counts(),
+                            recountReason: reason,
+                          )
+                        : countAttempt!.recount(
+                            newUuid: posUuid(),
+                            counts: _counts(),
+                            reason: reason,
+                          );
                   });
                 },
           variant: AppButtonVariant.outlined,
