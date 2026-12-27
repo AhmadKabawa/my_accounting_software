@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import '../domain/pos_keys.dart';
@@ -49,11 +50,13 @@ class PosPaymentKeypad extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.all(context.ui.spacing.xs),
                     child: key == '⌫'
-                        ? AppButton(
-                            PosKeys.delete,
+                        ? AppIconButton(
+                            AppIcons.backspace,
+                            tooltipKey: PosKeys.delete,
                             onPressed: enabled ? () => onKey(key) : null,
                             variant: AppButtonVariant.outlined,
-                            size: AppButtonSize.medium,
+                            size: AppButtonSize.small,
+                            density: AppDensity.compact,
                           )
                         : AppButton.raw(
                             key,

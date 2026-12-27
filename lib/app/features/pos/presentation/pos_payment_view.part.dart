@@ -10,6 +10,28 @@ extension _PosPaymentView on _PosPaymentState {
         c.online &&
         remaining >= Decimal.zero &&
         (remaining == Decimal.zero || c.basket!.customerId != null);
+    final narrow = MediaQuery.sizeOf(context).width <
+        AppComponentSize.formDialogWidth.tablet;
+    final cancel = AppButton(
+      PosKeys.cancel,
+      icon: AppIcons.back,
+      onPressed: busy ? null : () => Navigator.pop(context),
+      variant: AppButtonVariant.outlined,
+    );
+    final preview = AppButton(
+      PosKeys.preview,
+      icon: AppIcons.refresh,
+      onPressed: busy ? null : this._preview,
+      variant: AppButtonVariant.outlined,
+    );
+    final finish = PosAction(
+      PosKeys.finish,
+      icon: AppIcons.check,
+      primary: true,
+      large: true,
+      expand: narrow,
+      onPressed: canConfirm ? this._complete : null,
+    );
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.enter): () {
@@ -22,6 +44,15 @@ extension _PosPaymentView on _PosPaymentState {
       child: Focus(
         autofocus: true,
         child: AlertDialog(
+          insetPadding: narrow
+              ? context.ui.padding.all(AppSpacing.sm)
+              : context.ui.padding.all(AppSpacing.md),
+          contentPadding: narrow
+              ? context.ui.padding.all(AppSpacing.sm)
+              : null,
+          actionsPadding: narrow
+              ? context.ui.padding.all(AppSpacing.sm)
+              : null,
           title: Row(
             children: [
               const AppIcon(
@@ -40,6 +71,62 @@ extension _PosPaymentView on _PosPaymentState {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final child in <Widget>[
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final methods = Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (var i = 0; i < tenders.length; i++) _line(i),
+                            AppButton(
+                              PosKeys.addTender,
+                              icon: AppIcons.add,
+                              onPressed: busy || widget.accounts.isEmpty
+                                  ? null
+                                  : () {
+                                      final a = widget.accounts.first;
+                                      _updateUi(() {
+                                        tenders.add(
+                                          _Tender(
+                                            a.accountId,
+                                            defaultMethod(a),
+                                            '',
+                                          ),
+                                        );
+                                        activeTender = tenders.length - 1;
+                                      });
+                                      _dirty();
+                                    },
+                              variant: AppButtonVariant.outlined,
+                            ),
+                          ],
+                        );
+                        final keypad = PosPaymentKeypad(
+                          amount: activeAmount,
+                          enabled: !busy && activeAmount != null,
+                          onKey: _keypadInput,
+                          onRemaining:
+                              busy ||
+                                  activeTender < 0 ||
+                                  activeTender >= tenders.length
+                              ? null
+                              : () => _remainingTender(activeTender),
+                        );
+                        return constraints.maxWidth >=
+                                AppComponentSize.formDialogWidth.tablet
+                            ? Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(flex: 3, child: methods),
+                                  SizedBox(width: context.ui.spacing.sm),
+                                  Expanded(flex: 2, child: keypad),
+                                ],
+                              )
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [methods, keypad],
+                              );
+                      },
+                    ),
                     AppCard(
                       padding: AppSpacing.sm,
                       child: Column(
@@ -101,62 +188,6 @@ extension _PosPaymentView on _PosPaymentState {
                             const AppText(PosKeys.cashCustomer),
                         ],
                       ),
-                    ),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final methods = Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (var i = 0; i < tenders.length; i++) _line(i),
-                            AppButton(
-                              PosKeys.addTender,
-                              icon: AppIcons.add,
-                              onPressed: busy || widget.accounts.isEmpty
-                                  ? null
-                                  : () {
-                                      final a = widget.accounts.first;
-                                      _updateUi(() {
-                                        tenders.add(
-                                          _Tender(
-                                            a.accountId,
-                                            defaultMethod(a),
-                                            '',
-                                          ),
-                                        );
-                                        activeTender = tenders.length - 1;
-                                      });
-                                      _dirty();
-                                    },
-                              variant: AppButtonVariant.outlined,
-                            ),
-                          ],
-                        );
-                        final keypad = PosPaymentKeypad(
-                          amount: activeAmount,
-                          enabled: !busy && activeAmount != null,
-                          onKey: _keypadInput,
-                          onRemaining:
-                              busy ||
-                                  activeTender < 0 ||
-                                  activeTender >= tenders.length
-                              ? null
-                              : () => _remainingTender(activeTender),
-                        );
-                        return constraints.maxWidth >=
-                                AppComponentSize.formDialogWidth.tablet
-                            ? Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(flex: 3, child: methods),
-                                  SizedBox(width: context.ui.spacing.sm),
-                                  Expanded(flex: 2, child: keypad),
-                                ],
-                              )
-                            : Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [methods, keypad],
-                              );
-                      },
                     ),
                     if (cash.isNotEmpty &&
                         tenders.any((t) => t.method == 'CASH'))
@@ -236,27 +267,28 @@ extension _PosPaymentView on _PosPaymentState {
               ),
             ),
           ),
-          actions: [
-            AppButton(
-              PosKeys.cancel,
-              icon: AppIcons.back,
-              onPressed: busy ? null : () => Navigator.pop(context),
-              variant: AppButtonVariant.outlined,
-            ),
-            AppButton(
-              PosKeys.preview,
-              icon: AppIcons.refresh,
-              onPressed: busy ? null : this._preview,
-              variant: AppButtonVariant.outlined,
-            ),
-            PosAction(
-              PosKeys.finish,
-              icon: AppIcons.check,
-              primary: true,
-              large: true,
-              onPressed: canConfirm ? this._complete : null,
-            ),
-          ],
+          actions: narrow
+              ? [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(child: cancel),
+                          context.ui.spacing.gap(
+                            AppSpacing.xs,
+                            axis: Axis.horizontal,
+                          ),
+                          Expanded(child: preview),
+                        ],
+                      ),
+                      context.ui.spacing.gap(AppSpacing.xs),
+                      finish,
+                    ],
+                  ),
+                ]
+              : [cancel, preview, finish],
         ),
       ),
     );

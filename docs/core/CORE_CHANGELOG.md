@@ -1,4 +1,5 @@
 # Core change log
+
 Any new/changed/removed/deprecated Core API, shared behavior, layout/token or contract requires an entry **in the same change** as the implementation and affected documentation. Link to the actual source/tests and consumers; do not record planned components as existing. Review [Core map](../architecture/CORE_MAP.md), [usage](../architecture/CORE_USAGE.md), [test coverage](../architecture/CORE_TEST_COVERAGE.md) and the relevant [UI contract](../ui/screen_type_decision.md). Update only the relevant reference(s); explain why no doc update is needed if applicable.
 
 ## Entry template (one row per logical change)
@@ -12,6 +13,8 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 - [ ] If shared behavior changes, add/update appropriate tests in that implementation task and state what verification was actually run.
 
 ## Log
+
+- 2026-12-27 — [AppIcons](../../lib/app/core/presentation/widgets/app_icon/app_icons.dart) adds backspace for the [cashier keypad](../../lib/app/features/pos/presentation/pos_payment_keypad.dart); PosLayout uses smaller spacing tokens with the 64 dp settlement target unchanged. Verification: [POS widget evidence](../../test/features/pos/pos_final_visual_evidence_test.dart).
 
 - 2026-12-27 — AppScanInput supports optional query change/submit callbacks with async success-driven clearing, preserving legacy scanner-only Enter and camera behavior. [POS brief](../briefs/pos-handoff.md).
 
