@@ -115,8 +115,8 @@ void main() {
         discount: Decimal.zero,
       );
       final request = line.toRequest();
-      expect(request, isNot(contains('tax_amount')));
-      expect(request, isNot(contains('total_price')));
+      expect(request.containsKey('tax_amount'), isFalse);
+      expect(request.containsKey('total_price'), isFalse);
     });
 
     test('ERP24 maps to the localized price-change business error', () {
