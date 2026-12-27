@@ -94,14 +94,14 @@ extension _PosPaymentLine on _PosPaymentState {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [accountField, methodButtons],
+                  children: [accountField, SizedBox(height: context.ui.spacing.sm), methodButtons],
                 ),
               ),
               SizedBox(width: context.ui.spacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [amountField, actions],
+                  children: [amountField, SizedBox(height: context.ui.spacing.sm), actions],
                 ),
               ),
             ],
@@ -109,7 +109,7 @@ extension _PosPaymentLine on _PosPaymentState {
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [accountField, methodButtons, amountField, actions],
+          children: [accountField, SizedBox(height: context.ui.spacing.sm), methodButtons, SizedBox(height: context.ui.spacing.sm), amountField, SizedBox(height: context.ui.spacing.sm), actions],
         );
       },
     );

@@ -42,11 +42,14 @@ extension _PosSaleHeader on _PosSaleState {
               ),
           ],
         ),
-        if (scanFlash)
+        if (scanFlash) ...[
+          context.ui.spacing.gap(AppSpacing.xs),
           Semantics(
             liveRegion: true,
             child: AppText(PosKeys.scanned, type: AppTextType.titleSmall),
           ),
+        ],
+        context.ui.spacing.gap(AppSpacing.xs),
         PosNotice(controller: c),
       ],
     );
@@ -81,6 +84,7 @@ extension _PosSaleHeader on _PosSaleState {
             ),
           ],
         ),
+        context.ui.spacing.gap(AppSpacing.sm),
         Row(
           children: [
             Expanded(
@@ -110,6 +114,7 @@ extension _PosSaleHeader on _PosSaleState {
                 },
               ),
             ),
+            SizedBox(width: context.ui.spacing.sm),
             Expanded(
               child: PosPicker<int>(
                 label: PosKeys.currency,

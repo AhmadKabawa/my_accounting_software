@@ -49,7 +49,7 @@ class PosCart extends StatelessWidget {
         itemBuilder: (context, index) {
           final line = lines[index];
           return Padding(
-            padding: EdgeInsets.only(bottom: context.ui.spacing.xs),
+            padding: EdgeInsets.only(bottom: context.ui.spacing.md),
             child: AppCard(
               selected: selected == index,
               onTap: () => onSelected(index),
@@ -68,6 +68,7 @@ class PosCart extends StatelessWidget {
                               type: AppTextType.titleMedium,
                               maxLines: 2,
                             ),
+                            SizedBox(height: context.ui.spacing.xs),
                             AppText.raw(line.variant.details, maxLines: 2),
                           ],
                         ),
@@ -75,6 +76,7 @@ class PosCart extends StatelessWidget {
                       posMoney(c, line.total),
                     ],
                   ),
+                  SizedBox(height: context.ui.spacing.sm),
                   Wrap(
                     spacing: context.ui.spacing.sm,
                     runSpacing: context.ui.spacing.xs,
@@ -149,8 +151,10 @@ class PosCart extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (line.quantity > line.variant.available)
+                  if (line.quantity > line.variant.available) ...[
+                    SizedBox(height: context.ui.spacing.xs),
                     const AppText(PosKeys.lowStock),
+                  ],
                 ],
               ),
             ),

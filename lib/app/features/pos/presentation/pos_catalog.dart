@@ -146,6 +146,7 @@ class _PosCatalogState extends State<PosCatalog> {
           _load();
         },
       ),
+      context.ui.spacing.gap(AppSpacing.sm),
       Wrap(
         spacing: context.ui.spacing.sm,
         children: [
@@ -172,8 +173,11 @@ class _PosCatalogState extends State<PosCatalog> {
             ),
         ],
       ),
-      if (facetsLoading) const Center(child: AppLoadingIndicator()),
-      if (facetsFailed)
+      if (facetsLoading) ...[
+        const Center(child: AppLoadingIndicator()),
+        context.ui.spacing.gap(AppSpacing.xs),
+      ],
+      if (facetsFailed) ...[
         Wrap(
           spacing: context.ui.spacing.xs,
           children: [
@@ -185,6 +189,8 @@ class _PosCatalogState extends State<PosCatalog> {
             ),
           ],
         ),
+      ],
+      context.ui.spacing.gap(AppSpacing.sm),
       PosPicker<int>(
         label: PosKeys.category,
         selected: category,
@@ -203,6 +209,7 @@ class _PosCatalogState extends State<PosCatalog> {
           _load();
         },
       ),
+      context.ui.spacing.gap(AppSpacing.sm),
       Row(
         children: [
           Expanded(
@@ -220,6 +227,7 @@ class _PosCatalogState extends State<PosCatalog> {
               },
             ),
           ),
+          SizedBox(width: context.ui.spacing.sm),
           Expanded(
             child: PosPicker<String>(
               label: PosKeys.size,
@@ -237,8 +245,11 @@ class _PosCatalogState extends State<PosCatalog> {
           ),
         ],
       ),
-      if (busy) const Center(child: AppLoadingIndicator()),
-      if (loadFailed)
+      if (busy) ...[
+        const Center(child: AppLoadingIndicator()),
+        context.ui.spacing.gap(AppSpacing.xs),
+      ],
+      if (loadFailed) ...[
         Wrap(
           spacing: context.ui.spacing.xs,
           children: [
@@ -250,15 +261,20 @@ class _PosCatalogState extends State<PosCatalog> {
             ),
           ],
         ),
-      if (!busy && !loadFailed && products.isEmpty)
+        context.ui.spacing.gap(AppSpacing.xs),
+      ],
+      if (!busy && !loadFailed && products.isEmpty) ...[
         const AppText(PosKeys.noResults),
+        context.ui.spacing.gap(AppSpacing.xs),
+      ],
       Expanded(
         child: GridView.builder(
+          padding: EdgeInsets.only(top: context.ui.spacing.xs, bottom: context.ui.spacing.sm),
           gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: AppComponentSize.gridTileWidth.of(context),
             mainAxisExtent: AppComponentSize.gridTileHeight.of(context),
-            crossAxisSpacing: context.ui.spacing.xs,
-            mainAxisSpacing: context.ui.spacing.xs,
+            crossAxisSpacing: context.ui.spacing.sm,
+            mainAxisSpacing: context.ui.spacing.sm,
           ),
           itemCount: products.length + (hasMore ? 1 : 0),
           itemBuilder: (context, index) {

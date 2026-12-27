@@ -33,16 +33,16 @@ class PosLayout extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       child: Padding(
-        padding: EdgeInsets.all(context.ui.spacing.sm),
+        padding: context.ui.padding.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             header,
             if (scanInput != null) ...[
-              context.ui.spacing.gap(AppSpacing.sm),
+              context.ui.spacing.gap(AppSpacing.md),
               scanInput!,
             ],
-            context.ui.spacing.gap(AppSpacing.sm),
+            context.ui.spacing.gap(AppSpacing.md),
             Expanded(
               child: LayoutBuilder(
                 builder: (context, _) {
@@ -51,11 +51,18 @@ class PosLayout extends StatelessWidget {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (mobileCatalogAction != null)
+                        if (mobileCatalogAction != null) ...[
                           mobileCatalogAction!,
-                        if (cartHeader != null) cartHeader!,
+                          context.ui.spacing.gap(AppSpacing.sm),
+                        ],
+                        if (cartHeader != null) ...[
+                          cartHeader!,
+                          context.ui.spacing.gap(AppSpacing.sm),
+                        ],
                         Expanded(child: cart),
+                        context.ui.spacing.gap(AppSpacing.sm),
                         const Divider(),
+                        context.ui.spacing.gap(AppSpacing.sm),
                         summary,
                       ],
                     );
@@ -68,9 +75,14 @@ class PosLayout extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (cartHeader != null) cartHeader!,
+                            if (cartHeader != null) ...[
+                              cartHeader!,
+                              context.ui.spacing.gap(AppSpacing.sm),
+                            ],
                             Expanded(child: cart),
+                            context.ui.spacing.gap(AppSpacing.sm),
                             const Divider(),
+                            context.ui.spacing.gap(AppSpacing.sm),
                             summary,
                           ],
                         ),
