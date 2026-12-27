@@ -75,6 +75,7 @@ class PosCatalogResults extends StatelessWidget {
       }
       final row = rows[index];
       return PosCatalogProductTile(
+        key: ValueKey(row['product_id']),
         controller: controller,
         item: row,
         view: prefs.view,
@@ -85,20 +86,34 @@ class PosCatalogResults extends StatelessWidget {
     }
 
     final count = rows.length + (hasFooter ? 1 : 0);
-    if (prefs.view == PosCatalogView.list) {
-      return ListView.builder(itemCount: count, itemBuilder: item);
-    }
-    return GridView.builder(
-      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: AppComponentSize.gridTileWidth.of(context),
-        mainAxisExtent: prefs.view == PosCatalogView.images
-            ? AppComponentSize.gridTileHeight.of(context)
-            : AppComponentSize.cardHeight.of(context),
-        crossAxisSpacing: context.ui.spacing.xs,
-        mainAxisSpacing: context.ui.spacing.xs,
-      ),
-      itemCount: count,
-      itemBuilder: item,
+    final gap = context.ui.spacing.xs;
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        final width = AppComponentSize.gridTileWidth.of(context);
+        final columns = prefs.view == PosCatalogView.list
+            ? 1
+            : ((bounds.maxWidth + gap) / (width + gap)).floor().clamp(1, count).toInt();
+        return ListView.separated(
+          itemCount: (count / columns).ceil(),
+          separatorBuilder: (_, _) => SizedBox(height: gap),
+          itemBuilder: (context, row) {
+            final first = row * columns;
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < columns; i++) ...[
+                  if (i > 0) SizedBox(width: gap),
+                  Expanded(
+                    child: first + i < count
+                        ? item(context, first + i)
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ],
+            );
+          },
+        );
+      },
     );
   }
 }

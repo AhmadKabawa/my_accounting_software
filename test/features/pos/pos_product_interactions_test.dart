@@ -1,0 +1,125 @@
+import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_cart.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_catalog_variant_dialog.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
+import 'package:decimal/decimal.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../helpers/localized_app.dart';
+import 'pos_cashier_test_fixture.dart';
+
+void main() {
+  setUpAll(() => registerFallbackValue(const Permission('test')));
+  setUp(() => useTranslations(const Locale('en')));
+
+  testWidgets('colour filters exact choices and preserves unavailable rows', (
+    tester,
+  ) async {
+    final c = cashierController(lineCount: 0);
+    addTearDown(c.close);
+    int? chosen;
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => AppButton(
+              PosKeys.select,
+              onPressed: () async {
+                chosen = await showDialog<int>(
+                  context: context,
+                  builder: (_) => PosVariantPicker(
+                    controller: c,
+                    title: 'Shirt',
+                    rows: [
+                      for (final id in [1, 2, 3, 4])
+                        {
+                          'variant_id': id,
+                          'color': id == 1 ? 'Blue' : 'Red',
+                          'size': 'M',
+                          'barcode': 'SKU-$id',
+                          'price': id == 3 ? null : '12',
+                          'available': id == 2 ? '0' : '5',
+                        },
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text(PosKeys.select.en));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Red'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('SKU-1'), findsNothing);
+    expect(find.text(PosKeys.noPrice.en), findsOneWidget);
+    expect(find.text(PosKeys.soldOutHere.en), findsOneWidget);
+    expect(find.text(PosKeys.otherBranches.en), findsNothing);
+    final buttons = tester.widgetList<AppButton>(find.byType(AppButton));
+    expect(
+      buttons.where((b) => b.labelKey == PosKeys.addItem && b.onPressed == null),
+      hasLength(2),
+    );
+    final target = find.textContaining('SKU-4');
+    await tester.ensureVisible(target);
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+    expect(chosen, 4);
+  });
+
+  testWidgets('basket steps preserve the minimum and expose variant edits', (
+    tester,
+  ) async {
+    final c = cashierController(lineCount: 1);
+    addTearDown(c.close);
+    int? edited;
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: BlocBuilder<PosController, int>(
+            bloc: c,
+            builder: (_, _) => PosCart(
+              controller: c,
+              selected: 0,
+              onSelected: (_) {},
+              onQuantity: (_) {},
+              onDiscount: (_) {},
+              onStock: (_) {},
+              onRemove: c.remove,
+              onVariant: (index) => edited = index,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Finder action(PosKeys key) => find.byWidgetPredicate(
+      (w) => w is AppIconButton && w.tooltipKey == key,
+    );
+    await tester.tap(action(PosKeys.decreaseQty));
+    await tester.pumpAndSettle();
+    expect(c.basket!.lines.single.quantity, Decimal.one);
+    expect(
+      tester.widget<AppIconButton>(action(PosKeys.decreaseQty)).onPressed,
+      isNull,
+    );
+    await tester.tap(action(PosKeys.increaseQty));
+    await tester.pumpAndSettle();
+    expect(c.basket!.lines.single.quantity, Decimal.fromInt(2));
+    await tester.tap(find.textContaining('SKU-10'));
+    expect(edited, 0);
+    await tester.tap(action(PosKeys.delete));
+    await tester.pumpAndSettle();
+    expect(c.basket!.lines, isEmpty);
+    await c.undo();
+    expect(c.basket!.lines.single.variant.id, 10);
+  });
+}

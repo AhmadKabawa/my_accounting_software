@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -6,15 +9,22 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
+import 'pos_branch_stock.dart';
 import 'pos_controller.dart';
 import 'pos_widgets.dart';
 
 Future<PosVariant?> choosePosCatalogVariant(
   BuildContext context,
   PosController c,
-  PosJson product,
-) async {
+  PosJson product, {
+  PosVariant? current,
+}) async {
   final basket = c.basket!;
+  final session = c.session;
+  bool valid() => !c.isClosed && c.session == session &&
+      c.basket?.uuid == basket.uuid &&
+      c.basket?.listId == basket.listId &&
+      c.basket?.currency == basket.currency;
   final terminal = c.shift!.terminalId;
   final productId = product['product_id'] as int;
   int? id = product['single_variant_id'] as int?;
@@ -25,26 +35,18 @@ Future<PosVariant?> choosePosCatalogVariant(
       'p_currency': basket.currency,
       'p_product': productId,
     });
-    if (!context.mounted) return null;
-    if (rows.length == 1) {
-      id = rows.single['variant_id'] as int;
-    } else {
-      id = await showDialog<int>(
-        context: context,
-        builder: (_) => _VariantMatrix(
-          title: product['name'].toString(),
-          rows: rows,
-          controller: c,
-        ),
-      );
-    }
+    if (!context.mounted || !valid()) return null;
+    id = await showDialog<int>(
+      context: context,
+      builder: (_) => PosVariantPicker(
+        title: product['name'].toString(),
+        rows: rows,
+        controller: c,
+        current: current,
+      ),
+    );
   }
-  if (id == null ||
-      c.basket?.uuid != basket.uuid ||
-      c.basket?.listId != basket.listId ||
-      c.basket?.currency != basket.currency) {
-    return null;
-  }
+  if (id == null || !valid()) return null;
   // Resolve the selected exact identity through the existing authorized lookup,
   // which carries the warehouse and full server-validated sale-line projection.
   // Never invent those fields from the variant matrix display projection.
@@ -60,10 +62,7 @@ Future<PosVariant?> choosePosCatalogVariant(
       invoiceCurrency: basket.currency,
       offset: offset,
     );
-    if (c.basket?.uuid != basket.uuid ||
-        c.basket?.listId != basket.listId ||
-        c.basket?.currency != basket.currency)
-      return null;
+    if (!valid()) return null;
     for (final variant in candidates) {
       if (variant.id == id) return variant;
     }
@@ -75,56 +74,89 @@ Future<PosVariant?> choosePosCatalogVariant(
   return null;
 }
 
-class _VariantMatrix extends StatelessWidget {
-  const _VariantMatrix({
+class PosVariantPicker extends StatefulWidget {
+  const PosVariantPicker({
+    super.key,
     required this.title,
     required this.rows,
     required this.controller,
+    this.current,
   });
   final String title;
   final List<PosJson> rows;
   final PosController controller;
+  final PosVariant? current;
+
+  @override
+  State<PosVariantPicker> createState() => _PickerState();
+}
+
+class _PickerState extends State<PosVariantPicker> {
+  String _color(PosJson row) => row['color']?.toString() ?? '';
+  String? selected;
+
+  String _colorLabel(String color) {
+    final name = color.isEmpty ? PosKeys.noColor.tr(context: context) : color;
+    final stocked = widget.rows.any(
+      (r) => _color(r) == color && posDecimal(r['available']).sign > 0,
+    );
+    if (stocked) return name;
+    return [name, PosKeys.soldOutHere.tr(context: context)].join(' · ');
+  }
 
   @override
   Widget build(BuildContext context) {
-    final colors = rows.map((row) => row['color']?.toString() ?? '').toSet();
-    final sizes = rows.map((row) => row['size']?.toString() ?? '').toSet();
+    final rows = widget.rows;
+    final colors = rows.map(_color).toSet();
+    final current = rows.where((r) => r['variant_id'] == widget.current?.id);
+    final sellable = rows.where(
+      (r) => r['price'] != null && posDecimal(r['available']) >= Decimal.one,
+    );
+    final active = selected ??
+        current.map(_color).firstOrNull ??
+        sellable.map(_color).firstOrNull ??
+        colors.firstOrNull;
+    final visible = rows.where((r) => _color(r) == active);
+    final gap = context.ui.spacing.xs;
     return AlertDialog(
-      title: AppText.raw(title),
-      content: SingleChildScrollView(
+      title: AppText.raw(widget.title, maxLines: 2, useEllipsis: true),
+      content: SizedBox(
+        width: AppComponentSize.posShiftWidth.of(context),
         child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Table(
-            defaultColumnWidth: const IntrinsicColumnWidth(),
-            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              TableRow(
-                children: [
-                  const AppText(PosKeys.color),
-                  for (final size in sizes)
-                    Padding(
-                      padding: EdgeInsets.all(context.ui.spacing.xs),
-                      child: AppText.raw(size),
-                    ),
-                ],
-              ),
-              for (final color in colors)
-                TableRow(
+              if (rows.isEmpty) const AppText(PosKeys.noResults),
+              if (colors.length > 1 || (active ?? '').isNotEmpty) ...[
+                const AppText(PosKeys.color, type: AppTextType.titleSmall),
+                SizedBox(height: gap),
+                Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
                   children: [
-                    AppText.raw(color),
-                    for (final size in sizes)
-                      _cell(
-                        context,
-                        rows
-                            .where(
-                              (row) =>
-                                  (row['color']?.toString() ?? '') == color &&
-                                  (row['size']?.toString() ?? '') == size,
-                            )
-                            .toList(),
+                    for (final color in colors)
+                      Semantics(
+                        selected: active == color,
+                        child: AppButton.raw(
+                          _colorLabel(color),
+                          icon: active == color ? AppIcons.check : null,
+                          variant: active == color
+                              ? AppButtonVariant.primary
+                              : AppButtonVariant.outlined,
+                          onPressed: () => setState(() => selected = color),
+                        ),
                       ),
                   ],
                 ),
+                SizedBox(height: context.ui.spacing.md),
+              ],
+              if (visible.any((r) => r['size'] != null))
+                const AppText(PosKeys.size, type: AppTextType.titleSmall),
+              for (final row in visible) ...[
+                SizedBox(height: gap),
+                _option(context, row),
+              ],
             ],
           ),
         ),
@@ -133,42 +165,79 @@ class _VariantMatrix extends StatelessWidget {
         AppButton(
           PosKeys.cancel,
           onPressed: () => Navigator.pop(context),
-          variant: AppButtonVariant.outlined,
+          variant: AppButtonVariant.text,
         ),
       ],
     );
   }
 
-  Widget _cell(BuildContext context, List<PosJson> matches) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      for (final row in matches)
-        Padding(
-          padding: EdgeInsets.all(context.ui.spacing.xs),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+  Widget _option(BuildContext context, PosJson row) {
+    final c = widget.controller;
+    final id = row['variant_id'] as int;
+    final current = widget.current?.id == id;
+    final stock = posDecimal(row['available']);
+    final price = row['price'];
+    final size = row['size']?.toString() ?? '';
+    final code = row['barcode']?.toString();
+    final label = [
+      if (_color(row).isNotEmpty) _color(row),
+      size.isEmpty ? PosKeys.noSize.tr(context: context) : size,
+      if (code != null && code.isNotEmpty) code else '#$id',
+    ].join(' · ');
+    final lines = c.basket?.lines ?? const <PosLine>[];
+    final inCart = lines.where((l) => l.variant.id == id).firstOrNull;
+    final replacing = lines.where((l) => l.variant.id == widget.current?.id).firstOrNull;
+    final needed = (inCart?.quantity ?? Decimal.zero) +
+        (replacing?.quantity ?? Decimal.one);
+    final enough = current ? stock >= (inCart?.quantity ?? Decimal.one) : stock >= needed;
+    final enabled = c.editable && !current && price != null && enough;
+    void choose() => Navigator.pop(context, id);
+    final scheme = Theme.of(context).colorScheme;
+    return AppCard(
+      selected: current,
+      padding: AppSpacing.sm,
+      onTap: enabled ? choose : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppText.raw(label, type: AppTextType.titleSmall),
+          Wrap(
+            spacing: context.ui.spacing.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              AppButton.raw(
-                row['available'].toString(),
-                onPressed:
-                    row['price'] == null ||
-                        posDecimal(row['available']).sign <= 0
-                    ? null
-                    : () => Navigator.pop(context, row['variant_id'] as int),
-                variant: AppButtonVariant.outlined,
-              ),
-              if (row['price'] != null)
-                posMoney(
-                  controller,
-                  Money.fromRaw(row['price'], controller.basket!.currency),
-                )
+              if (price != null && c.basket != null)
+                posMoney(c, Money.fromRaw(price, c.basket!.currency))
               else
                 const AppText(PosKeys.noPrice),
+              if (stock.sign <= 0)
+                AppText(PosKeys.soldOutHere, color: scheme.error)
+              else ...[
+                const AppText(PosKeys.stock),
+                AppText.raw(stock.toString()),
+                if (!enough) AppText(PosKeys.lowStock, color: scheme.error),
+              ],
+              if (current)
+                AppText(PosKeys.currentOption, color: scheme.primary)
+              else
+                AppButton(
+                  widget.current == null ? PosKeys.addItem : PosKeys.select,
+                  onPressed: enabled ? choose : null,
+                  size: AppButtonSize.small,
+                ),
+              if (c.can('inventory.view_other_branches'))
+                AppButton(
+                  PosKeys.otherBranches,
+                  icon: AppIcons.warehouses,
+                  variant: AppButtonVariant.text,
+                  size: AppButtonSize.small,
+                  onPressed: () => showBranchStock(context, c, id, label),
+                ),
             ],
           ),
-        ),
-    ],
-  );
+        ],
+      ),
+    );
+  }
 }
 
 /// Resolves exclusively a server-confirmed barcode match, never a fuzzy result.

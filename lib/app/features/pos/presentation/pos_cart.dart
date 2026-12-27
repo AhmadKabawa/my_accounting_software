@@ -61,6 +61,149 @@ class PosCart extends StatelessWidget {
           final line = lines[index];
           final hasDiscount = line.discount > Decimal.zero;
           final lowStock = line.quantity > line.variant.available;
+          final menu = AppDropdownMenu(
+            anchorBuilder: (context, toggle, open) => AppIconButton(
+              AppIcons.more,
+              tooltipKey: PosKeys.more,
+              onPressed: toggle,
+              variant: AppButtonVariant.text,
+              size: AppButtonSize.small,
+              density: AppDensity.compact,
+            ),
+            children: [
+              if (c.can('sales.discount'))
+                AppDropdownItem(
+                  label: PosKeys.lineDiscount,
+                  onPressed: c.editable
+                      ? () => onDiscount(index)
+                      : null,
+                  icon: AppIcons.payment,
+                ),
+              if (c.can('inventory.view_other_branches'))
+                AppDropdownItem(
+                  label: PosKeys.otherBranches,
+                  onPressed: () => onStock(index),
+                  icon: AppIcons.warehouses,
+                ),
+            ],
+          );
+          final canChange = c.editable && line.variant.productId != null;
+          final title = line.variant.title ??
+              PosKeys.unknownProduct.tr(context: context);
+          final details = line.variant.details;
+          final info = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppText.raw(
+                title,
+                type: AppTextType.titleSmall,
+                maxLines: 1,
+                useEllipsis: true,
+              ),
+              Tooltip(
+                message: PosKeys.selectVariant.tr(context: context),
+                child: InkWell(
+                  onTap: canChange ? () => onVariant(index) : null,
+                  child: Row(
+                    children: [
+                      if (canChange)
+                        const AppIcon(AppIcons.edit, size: AppIconSize.sm),
+                      Flexible(
+                        child: AppText.raw(
+                          details.isEmpty
+                              ? PosKeys.selectVariant.tr(context: context)
+                              : details,
+                          color: canChange
+                              ? Theme.of(context).colorScheme.primary
+                              : muted,
+                          maxLines: 1,
+                          useEllipsis: true,
+                          type: AppTextType.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+          Future<void> step(Decimal by) async {
+            final lines = c.basket?.lines;
+            if (lines == null || index >= lines.length ||
+                !identical(line, lines[index])) return;
+            onSelected(index);
+            try {
+              await c.quantity(index, line.quantity + by);
+            } catch (e) {
+              c.report(e);
+            }
+          }
+
+          final plus = line.quantity + Decimal.one <= line.variant.available;
+          final controls = Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppIconButton(
+                AppIcons.remove,
+                tooltipKey: PosKeys.decreaseQty,
+                size: AppButtonSize.small,
+                density: AppDensity.compact,
+                onPressed: c.editable && line.quantity > Decimal.one
+                    ? () => step(-Decimal.one)
+                    : null,
+              ),
+              Flexible(
+                child: AppButton.raw(
+                  line.quantity.toString(),
+                  onPressed: c.editable ? () => onQuantity(index) : null,
+                  size: AppButtonSize.small,
+                  density: AppDensity.compact,
+                  variant: AppButtonVariant.outlined,
+                ),
+              ),
+              AppIconButton(
+                AppIcons.add,
+                tooltipKey: PosKeys.increaseQty,
+                size: AppButtonSize.small,
+                density: AppDensity.compact,
+                disabledReasonKey: plus ? null : PosKeys.lowStock,
+                onPressed: c.editable && plus ? () => step(Decimal.one) : null,
+              ),
+            ],
+          );
+          final actions = Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (c.can('sales.discount') || c.can('inventory.view_other_branches'))
+                menu,
+              AppIconButton(
+                AppIcons.delete,
+                tooltipKey: PosKeys.delete,
+                size: AppButtonSize.small,
+                density: AppDensity.compact,
+                color: Theme.of(context).colorScheme.error,
+                onPressed: c.editable ? () => onRemove(index) : null,
+              ),
+            ],
+          );
+          final amount = Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              posMoney(c, line.total),
+              if (lowStock || hasDiscount)
+                Tooltip(
+                  message: (lowStock ? PosKeys.lowStock : PosKeys.lineDiscount)
+                      .tr(context: context),
+                  child: AppIcon(
+                    lowStock ? AppIcons.warning : AppIcons.payment,
+                    size: AppIconSize.sm,
+                    tone: lowStock ? AppIconTone.danger : AppIconTone.neutral,
+                  ),
+                ),
+            ],
+          );
           return AppCard(
             padding: AppSpacing.none,
             selected: selected == index,
@@ -71,100 +214,40 @@ class PosCart extends StatelessWidget {
                 constraints: BoxConstraints(
                   minHeight: AppComponentSize.posRow.of(context),
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
+                child: LayoutBuilder(
+                  builder: (context, bounds) {
+                    if (bounds.maxWidth <
+                        AppComponentSize.detailsPanelWidth.of(context)) {
+                      return Column(
                         children: [
-                          AppText.raw(
-                            line.variant.title ??
-                                PosKeys.unknownProduct.tr(context: context),
-                            type: AppTextType.titleSmall,
-                            maxLines: 1,
-                            useEllipsis: true,
+                          Row(
+                            children: [
+                              Expanded(flex: 2, child: info),
+                              Flexible(child: amount),
+                            ],
                           ),
-                          if (line.variant.details.isNotEmpty)
-                            AppText.raw(
-                              line.variant.details,
-                              type: AppTextType.bodySmall,
-                              color: muted,
-                              maxLines: 1,
-                              useEllipsis: true,
-                            ),
+                          Row(
+                            children: [
+                              Expanded(child: controls),
+                              actions,
+                            ],
+                          ),
                         ],
-                      ),
-                    ),
-                    if (lowStock || hasDiscount)
-                      Tooltip(
-                        message:
-                            (lowStock ? PosKeys.lowStock : PosKeys.lineDiscount)
-                                .tr(context: context),
-                        child: AppIcon(
-                          lowStock ? AppIcons.warning : AppIcons.payment,
-                          size: AppIconSize.sm,
-                          tone: lowStock
-                              ? AppIconTone.danger
-                              : AppIconTone.neutral,
-                        ),
-                      ),
-                    SizedBox(width: context.ui.spacing.xs),
-                    Flexible(
-                      child: AppButton.raw(
-                        line.quantity.toString(),
-                        onPressed: c.editable ? () => onQuantity(index) : null,
-                        size: AppButtonSize.small,
-                        density: AppDensity.compact,
-                        variant: AppButtonVariant.outlined,
-                      ),
-                    ),
-                    SizedBox(width: context.ui.spacing.xs),
-                    Flexible(flex: 2, child: posMoney(c, line.total)),
-                    AppDropdownMenu(
-                      anchorBuilder: (context, toggle, open) => AppIconButton(
-                        AppIcons.more,
-                        tooltipKey: PosKeys.more,
-                        onPressed: toggle,
-                        variant: AppButtonVariant.text,
-                        size: AppButtonSize.small,
-                        density: AppDensity.compact,
-                      ),
+                      );
+                    }
+                    return Row(
                       children: [
-                        AppDropdownItem(
-                          label: PosKeys.quantity,
-                          onPressed: c.editable
-                              ? () => onQuantity(index)
-                              : null,
+                        Expanded(flex: 3, child: info),
+                        SizedBox(
+                          width: AppComponentSize.pageSizeControlWidth.of(context) +
+                              AppComponentSize.posRow.of(context),
+                          child: controls,
                         ),
-                        AppDropdownItem(
-                          label: PosKeys.selectVariant,
-                          onPressed: c.editable ? () => onVariant(index) : null,
-                          icon: AppIcons.products,
-                        ),
-                        if (c.can('sales.discount'))
-                          AppDropdownItem(
-                            label: PosKeys.lineDiscount,
-                            onPressed: c.editable
-                                ? () => onDiscount(index)
-                                : null,
-                            icon: AppIcons.payment,
-                          ),
-                        if (c.can('inventory.view_other_branches'))
-                          AppDropdownItem(
-                            label: PosKeys.otherBranches,
-                            onPressed: () => onStock(index),
-                            icon: AppIcons.warehouses,
-                          ),
-                        AppDropdownItem(
-                          label: PosKeys.delete,
-                          onPressed: c.editable ? () => onRemove(index) : null,
-                          icon: AppIcons.delete,
-                        ),
+                        Expanded(flex: 2, child: amount),
+                        actions,
                       ],
-                    ),
-                  ],
+                    );
+                  },
                 ),
               ),
             ),
