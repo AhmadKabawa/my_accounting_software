@@ -13,52 +13,30 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 - [ ] If shared behavior changes, add/update appropriate tests in that implementation task and state what verification was actually run.
 
 ## Log
-
 - 2026-12-27 — [AppIcons](../../lib/app/core/presentation/widgets/app_icon/app_icons.dart) adds backspace for the [cashier keypad](../../lib/app/features/pos/presentation/pos_payment_keypad.dart); PosLayout uses smaller spacing tokens with the 64 dp settlement target unchanged. Verification: [POS widget evidence](../../test/features/pos/pos_final_visual_evidence_test.dart).
-
 - 2026-12-27 — AppScanInput supports optional query change/submit callbacks with async success-driven clearing, preserving legacy scanner-only Enter and camera behavior. [POS brief](../briefs/pos-handoff.md).
-
 - 2026-12-27 — Cashier PosLayout uses a 420dp start basket pane rather than scaling to 40%; new cashier row and shift-form sizing tokens reserve 48dp and 560dp respectively. [Brief](../briefs/pos-handoff.md) · [Layout tests](../../test/core/presentation/widgets/pos_layout_test.dart).
-
 - 2026-12-26 — Extend `PosLayout` with optional scan/cart headers and a 900px cashier breakpoint; wide mode reserves a 40/60 cart/catalog split and keeps settlement inside the cart pane, while compact mode keeps scan, cart and settlement in one flow. [POS brief](../briefs/pos-cashier.md) · [Layout source](../../lib/app/core/presentation/widgets/pos_layout/pos_layout.dart) · [Layout tests](../../test/core/presentation/widgets/pos_layout_test.dart).
-
 - 2026-12-26 — Runtime receipt-role label templates with no fixed height are measured as a continuous roll by `PrintTemplateRenderer`; PDF uses the measured height and ESC/POS retains the shared page raster. Fixed-height labels and sheet validation are unchanged. Oversized rasters fail visibly rather than truncate. [Printing contract](../architecture/core_usage/printing_picker_documents.md) · [Roll test](../../test/core/platform/print/receipt_roll_test.dart) · [POS receipt](../../lib/app/features/pos/presentation/pos_receipt.dart) (physical printer not verified).
-
 - 2026-12-26 — `PlatformCapabilities.supportsDesktopEditing` owns native desktop/web editor availability; `FilterBar` lets the complete search suffix wrap at its natural width instead of forcing it into the search-field width; `ListPageTemplate` retains its existing selection/extra-action ordering and slot contract. [B9 brief](../briefs/inventory-reorder-levels-b9.md) · [platform test](../../test/core/platform/platform_capabilities_test.dart) · [layout matrix](../../test/features/inventory/reorder_levels/reorder_layout_test.dart).
-
 - 2026-12-26 — Add `PosLayout` and `AppComponentSize.posPay` for fixed cashier summary and 64dp settlement action. [POS brief](../briefs/pos-cashier.md) · [Layout test](../../test/core/presentation/widgets/pos_layout_test.dart).
-
 - 2026-12-26 — Add `ProductLineDocumentAdapter.stockCountLine` to reuse the existing catalog ProductLine expansion chrome for B7 without cross-feature imports or combining unlike units. [Product-line contract](../ui/product_line.md).
-
 - 2026-12-26 — `CoreEntityPickerField.optionContentBuilder` exposes the existing picker row rendering hook without replacing search, sorting or selection. [Picker contract](../ui/entity_picker.md).
-
 - 2026-12-26 — `ListQueryStats` binds authorized count requests to `ListStatsBar.standard`, with fresh requests after scope changes and refresh. [Contract](../ui/screen_standard.md) · [Test](../../test/core/presentation/widgets/list_query_stats_test.dart).
-
 - 2026-12-26 — `AppDateRangeField.openEnded` supports a start or end date on its own while keeping preset ranges and clearing. Consumers: payment vouchers. [Contract](../ui/screen_standard.md) · [Test](../../test/core/presentation/widgets/app_date_range_field_test.dart).
-
 - 2026-12-25 — `AppFxRateField` shows the approved sides as always-visible chips instead of a popup; `FxRateInputFormatter` now groups thousands (parse controller text through `FxRateInputFormatter.ungroup`) and `AppFxRateBadge` shows grouped quotes. Consumers: exchange-rate editor and list, purchase invoice, cost editor. [Test](../../test/core/presentation/widgets/app_fx_rate_field_test.dart).
 - 2026-12-25 — `AppFxRateBadge`, `FxRateOptions`, and `AppFxRateField` share quote formatting, approved-side choices, and inline manual entry across exchange rates, purchasing and costs. [Core map](../architecture/CORE_MAP.md) · [Test](../../test/core/presentation/widgets/app_fx_rate_field_test.dart).
 - 2026-12-25 — `AppShellTopBar.displayCurrencyAction` hosts the shell-owned display currency button across layouts. [Shell usage](../architecture/core_usage/shell_auth_catalog.md) · [Test](../../test/features/system_settings/display_preferences_test.dart).
-
 - 2026-12-25 — `AppMoneyDisplayBatch` loads server-resolved equivalents per collection for pricing, current cost and balance views. `AppMoneySecondary.approximate` distinguishes source money from converted equivalents. [Core map](../architecture/CORE_MAP.md).
-
 - 2026-12-25 — `AppMoneyInput.amount` supports a currency selected by the surrounding form. Monetary entry accepts the Core density and submit callback in price panels and invoice drafts. [Core map](../architecture/CORE_MAP.md).
-
 - 2026-12-25 — `PrintMoneyValue.rateAt` includes resolved source-rate time when formatting approximate prices for print. [Core map](../architecture/CORE_MAP.md).
-
 - 2026-12-25 — `AppMoneyText` accepts an owner-resolved secondary value and display mode (hidden, tap tooltip or both); the widget does not calculate FX. [Core map](../architecture/CORE_MAP.md).
-
 - 2026-12-25 — `AppMoneyInput` and `AppMoneyText` add controlled monetary entry and render resolved monetary values using AmountFormatter; no implicit conversion or persisted value changes. [Core map](../architecture/CORE_MAP.md).
-
 - 2026-12-24 — `AppTextField.helperKey` adds localized, theme-styled helper text below a field, with a two-line cap; existing hint and validation behavior remain unchanged. [Field API](../../lib/app/core/presentation/widgets/app_text_field/app_text_field.dart) · [Style](../../lib/app/core/presentation/widgets/app_text_field/app_text_field_style.dart) · [Test](../../test/core/presentation/widgets/app_text_field_test.dart) · [Layout rules](../ui/layout_rules.md).
-
 - 2026-12-25 — New `TaskStepHeader` and price-list/currency fields under `core/presentation/widgets/work_panel/`. `WorkPanelShell` numbers the scope, value and impact sections of editable panels; product-page task panels use the same headers, outline and draft badge. No save behavior changes. [Panel contract](../ui/work_panel.md).
 - 2026-12-24 — `AppEntityPicker.singleLine` (default off, forwarded by `CoreEntityPickerField`) summarises a multi selection on one line. Used by the product pricing price-list filter. Not covered by a dedicated Core test. [Source](../../lib/app/core/presentation/widgets/app_entity_picker/app_entity_picker_field.dart).
-
 - 2026-12-24 — `ProductControlCatalog` (`core/foundation/product_tasks/`) and `VariantChoiceField` (`core/presentation/widgets/app_chip_select/`) moved from `catalog/shared` so product details and quick edit share them without crossing the details boundary. Imports only; no behavior change. No other doc describes their paths. [Boundary test](../../test/architecture/catalog_details_boundaries_test.dart).
-
 - 2026-12-24 — `ProductCostMeasure` carries the server-returned `currencyCode` through the cost-list adapter. No new data calls or currency conversion; all call sites and the remote contract test use the extended record. [Product-line contract](../ui/product_line.md) · [Test](../../test/features/costs/data/product_cost_list_remote_test.dart).
-
 - 2026-12-24 — `AppDetailsPanel.outline` opts into a symmetric surface perimeter while preserving the legacy leading-only default. `WorkPanelShell` and product grid disclosure use it on phone and desktop; the close and footer remain Core controls. [Panel contract](../ui/work_panel.md) · [Test](../../test/core/presentation/widgets/app_details_panel_outline_test.dart).
 
 - `AppBadge` scales its content down in a narrow cell instead of wrapping the label into stacked letters. [Badge](../../lib/app/core/presentation/widgets/app_badge/app_badge.dart) · [Test](../../test/core/presentation/widgets/app_badge_test.dart)
@@ -71,7 +49,6 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 - Print assets use the shared `ImagePickerPort` and `ImageUploadCubit`. File picker imports for images and JSON live under `core/platform/image_picker`.
 - [`PrintImageAssetLoader.dimensionsOf`](../../lib/app/core/platform/print/template/print_image_asset_loader.dart) reads PNG, JPEG and WebP headers on web and native platforms. Asset decoding enforces image limits before creating a codec. [JSON contract](../printing/TEMPLATE_JSON.md) · [Chrome tests](../../test/browser/print_images_browser_test.dart)
-
 - 2026-12-22 — Print codec 3 adds image sources, dividers and sections. The public image resolver accepts validated brand-logo references alongside template assets. The platform image picker bounds file reads, and the shared storage uploader can return relative object keys. [JSON contract](../printing/TEMPLATE_JSON.md)
 
 The documentation policy update itself changed no Core code. The following entries start the foundation fixes.
@@ -128,7 +105,6 @@ The documentation policy update itself changed no Core code. The following entri
 - CAT-09: WorkPanelShell.executionEnabled separates a visible disabled execute action from a read-only panel.
 
 - CAT-09: ProductTaskLauncher composition port for a permitted cost task overlay from invoice lines without importing the catalog feature.
-
 - 2026-12-22 — `AppConfig.productRollups`: additive default-off B9 capability (`PRODUCT_ROLLUPS` build define), catalog list aggregate requests only. [Backend B9](../backend/pending_migrations/39_product_line_rollups.sql); [request budget test](../../test/features/catalog/shared/data/product_rollup_repository_test.dart).
 
 - CAT-10 — `DataRowExpansion<T>` controlled lazy disclosure in AppDataTable, AppDataView and CrudDataSection (table/pinned, cards and grid). Parent record selection and pagination are unchanged; null preserves the prior behavior. [Core map](../architecture/CORE_MAP.md) · [responsive test](../../test/core/presentation/widgets/data_row_expansion_test.dart).
@@ -138,11 +114,8 @@ The documentation policy update itself changed no Core code. The following entri
 - CAT-10 — `AppConfig.productActivity` additive default-off `PRODUCT_ACTIVITY` capability; no request before B5 is verified/deployed. [Stage 14 brief](../briefs/cost-product-history.md).
 
 - CAT-10 — WorkPanelSaveMode.readOnly labels non-mutating task panels accurately; no execute/dirty-save semantics are added. [Product read modules](../briefs/product-read-modules.md).
-
 - 2026-12-22 — AppDataView card/grid expansion preserves the original unkeyed tile behavior when expansion is absent; stable parent IDs are required only for expanded views. Regression: `app_data_view_responsive_test.dart`. [Core map](../architecture/CORE_MAP.md).
-
 - 2026-12-22 — ProductLineDocumentAdapter: interface-only bridge for purchase documents to catalog-owned ProductLine; document permission and persistence remain with purchasing. [Product-line contract](../ui/product_line.md).
-
 - 2026-12-22 — ProductTaskLauncher.open gains optional historyOnly mode; catalog renders activity without mounting mutation editor. [Product-line contract](../ui/product_line.md).
 | 2026-12-23 | `core/presentation/widgets/work_panel/work_panel_shell.dart` | change | `showSizeControls` flag; scope scrolls with the body; no badge for immediate save | product work panels (cost, price, quantity, read-only) | No: layout only, the panel contract is unchanged |
 | 2026-12-23 | `core/presentation/widgets/work_panel/work_panel_shell.dart` | change | optional `executeLabel` names the primary action | price and cost panels | No: additive, default label unchanged |

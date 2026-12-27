@@ -1,7 +1,7 @@
 part of 'pos_customer.dart';
 
 Future<PosJson?> _quick(BuildContext context, PosController c) async {
-  final value = await PartyCreateDialog.quick(
+  final value = await PartiesRoutes.quickCreateCustomer(
     context,
     canQuickAdd: () => c.can('parties.quick_add'),
     title: PosKeys.quickCustomer,

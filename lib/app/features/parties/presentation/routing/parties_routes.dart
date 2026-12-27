@@ -1,6 +1,28 @@
+import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/routing/route_item.dart';
+import '../widgets/party_create_dialog.dart';
 
 abstract final class PartiesRoutes {
+  /// Shared quick-create surface exposed through the feature routing boundary.
+  static Future<({String name, String phone})?> quickCreateCustomer(
+    BuildContext context, {
+    required bool Function() canQuickAdd,
+    required AppKey title,
+    required AppKey nameLabel,
+    required AppKey phoneLabel,
+    required AppKey cancel,
+    required AppKey confirm,
+  }) => PartyCreateDialog.quick(
+    context,
+    canQuickAdd: canQuickAdd,
+    title: title,
+    nameLabel: nameLabel,
+    phoneLabel: phoneLabel,
+    cancel: cancel,
+    confirm: confirm,
+  );
+
   static const overview = RouteItem('/parties', 'parties.overview');
   static const suppliers = RouteItem('/parties/suppliers', 'parties.suppliers');
   static const newSupplier =
