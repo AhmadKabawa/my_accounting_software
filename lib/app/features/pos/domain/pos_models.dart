@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:decimal/decimal.dart';
@@ -383,4 +384,26 @@ final class PosReconciliation {
     differenceAmount: _posText(json['difference_amount']),
     status: _posText(json['status']), reason: json['reason']?.toString(),
     reversalOfId: json['reversal_of_id'] == null ? null : _posInt(json['reversal_of_id']));
+}
+
+
+/// Immutable blind-count attempt. Retrying identical input preserves its UUID;
+/// a recount is a distinct attempt and must carry a non-empty reason.
+final class PosCashCountAttempt {
+  PosCashCountAttempt({required this.uuid,required List<PosJson> counts,this.recountReason})
+      : counts = List.unmodifiable(counts.map((row)=>Map<String,dynamic>.unmodifiable(row))),
+        _fingerprint = jsonEncode(counts);
+  final String uuid;
+  final List<PosJson> counts;
+  final String? recountReason;
+  final String _fingerprint;
+  bool matches(List<PosJson> value) => jsonEncode(value) == _fingerprint;
+  PosCashCountAttempt retry() => this;
+  PosCashCountAttempt recount({required String newUuid,required List<PosJson> counts,
+    required String reason}) {
+    if(newUuid==uuid || reason.trim().isEmpty) {
+      throw ArgumentError('A recount requires a new UUID and a reason');
+    }
+    return PosCashCountAttempt(uuid:newUuid,counts:counts,recountReason:reason.trim());
+  }
 }
