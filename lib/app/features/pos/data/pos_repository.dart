@@ -21,6 +21,9 @@ class PosRepository {
       (await _get(PosEndpoints.sessions,{'select':'id,uuid,pos_terminal_id,cashier_user_id,opened_at,status,pos_terminals!inner(name,branch_id)',
         'status':'eq.OPEN',if(!manager)'cashier_user_id':'eq.$user','order':'opened_at.desc'}))
           .map(PosShiftSession.new).toList();
+  Future<List<PosCashCurrency>> openingCurrencies(int terminal) async =>
+      (await rows('pos_opening_currencies',{'p_terminal':terminal}))
+        .map(PosCashCurrency.fromJson).toList();
   Future<PosShiftOpenResult> openShift(int terminal, List<PosJson> opening, String uuid) async =>
       PosShiftOpenResult.fromJson(await rpc('pos_open_shift',
         {'p_terminal':terminal,'p_uuid':uuid,'p_opening':opening}));
