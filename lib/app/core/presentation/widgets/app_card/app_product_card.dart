@@ -27,55 +27,89 @@ class AppProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gap = context.ui.spacing.xs;
-    final horizontal = layout == ProductCardLayout.list;
-    final heading = Row(
+    final gap = context.ui.spacing.sm;
+    final photo = layout == ProductCardLayout.images && media != null;
+    final identity = Row(
       children: [
         Expanded(child: title),
-        if (accessory != null) accessory!,
+        if (!photo && accessory != null) accessory!,
       ],
     );
-    final details = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        heading,
-        status,
-        SizedBox(height: gap),
-        price,
-        if (options != null) options!,
-      ],
-    );
+    final scheme = Theme.of(context).colorScheme;
     return AppCard(
-      padding: AppSpacing.sm,
+      padding: AppSpacing.none,
       onTap: onTap,
-      child: LayoutBuilder(
-        builder: (context, bounds) {
-          if (horizontal &&
-              bounds.maxWidth >= AppComponentSize.detailsPanelWidth.of(context)) {
-            return Row(
-              children: [
-                Expanded(child: details),
-                SizedBox(width: gap),
-                Flexible(child: action),
-              ],
-            );
-          }
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (layout == ProductCardLayout.images && media != null)
-                SizedBox(
-                  height: AppComponentSize.gridTileHeight.of(context) / 2,
-                  child: media,
-                ),
-              details,
-              SizedBox(height: gap),
-              action,
-            ],
-          );
-        },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (photo)
+            SizedBox(
+              height: AppComponentSize.imageDropZoneMinHeight.of(context),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  media!,
+                  if (accessory != null)
+                    PositionedDirectional(
+                      top: gap,
+                      end: gap,
+                      child: Material(
+                        color: scheme.surface,
+                        shape: const CircleBorder(),
+                        child: accessory,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          Padding(
+            padding: EdgeInsets.all(gap),
+            child: LayoutBuilder(
+              builder: (context, bounds) {
+                final threshold = AppComponentSize.formDialogWidth.of(context);
+                final font = Theme.of(context).textTheme.bodyMedium!.fontSize!;
+                final scale = MediaQuery.textScalerOf(context).scale(font) / font;
+                final wide = layout == ProductCardLayout.list &&
+                    bounds.maxWidth >= threshold * scale;
+                if (wide) {
+                  return Row(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [identity, status],
+                        ),
+                      ),
+                      SizedBox(width: gap),
+                      Expanded(flex: 2, child: price),
+                      SizedBox(width: gap),
+                      Flexible(flex: 2, child: action),
+                    ],
+                  );
+                }
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    identity,
+                    price,
+                    SizedBox(height: gap),
+                    status,
+                    SizedBox(height: gap),
+                    action,
+                  ],
+                );
+              },
+            ),
+          ),
+          if (options != null)
+            ColoredBox(
+              color: scheme.surfaceContainerLow,
+              child: Padding(padding: EdgeInsets.all(gap), child: options),
+            ),
+        ],
       ),
     );
   }

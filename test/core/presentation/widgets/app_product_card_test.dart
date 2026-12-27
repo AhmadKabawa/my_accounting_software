@@ -5,12 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../helpers/localized_app.dart';
 
 void main() {
+  setUp(() => useTranslations(const Locale('ar')));
   for (final layout in ProductCardLayout.values) {
     testWidgets('product media and option slots in $layout', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
         buildTestApp(
           direction: TextDirection.rtl,
+          textScale: 1.5,
           home: Scaffold(
             body: AppProductCard(
               layout: layout,

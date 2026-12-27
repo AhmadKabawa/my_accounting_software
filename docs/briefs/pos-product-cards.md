@@ -33,3 +33,19 @@ inventory.view_other_branches checks and server validation.
 - Review RTL/LTR, narrow and desktop widths, enlarged text, dark theme,
   missing media, sold out and unpriced rows, restricted branches, rapid taps,
   duplicate size labels, merge limits and cancellation.
+
+## Second pass · UI UX Pro Max 2.15.0
+
+- Problem: product layouts had the same reading order, variant selection
+  always interrupted browsing, and a successful add was hard to spot.
+- Image grid gives the cover a separate surface and favorite control.
+  Compact tiles lead with name and price. Wide lists align identity, price
+  and action. Width and scaled text decide when to stack (Flutter 11/13/44).
+- Expand named colours and exact size actions in the selected tile on demand.
+  Reuse the same choices in the cart dialog. Show local stock and quantity
+  in this basket separately. Keep loaded choices scoped to basket and currency.
+- UX 10/33/34/37, Flutter 25/28/43 and app-interface 6/7/27/29:
+  loading, retry, live quantity, text plus icon, spaced controls, semantic
+  theme surfaces and no forced text scaling. Preserve RTL reading order.
+- Test narrow Arabic with enlarged labels and English desktop. Verify
+  cancelling leaves quantity untouched and changing tabs clears choices.
