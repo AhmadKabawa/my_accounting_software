@@ -65,6 +65,8 @@ class _Repo extends PosRepository {
   @override
   Future<List<PosJson>> rows(String name, PosJson args) async {
     switch (name) {
+      case 'pos_opening_currencies':
+        return [{'currency_id': 3}];
       case 'pos_held_drafts':
         return [];
       case 'pos_cash_currencies':
