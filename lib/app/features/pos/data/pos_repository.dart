@@ -40,6 +40,9 @@ class PosRepository {
   Future<PosShiftCloseResult> closeShift(int session,List<PosJson> counts,String attempt) async =>
       PosShiftCloseResult.fromJson(await rpc('pos_close_shift',
         {'p_session':session,'p_counts':counts,'p_attempt':attempt}));
+  Future<List<PosReconciliation>> reconciliations(int branch) async =>
+      (await rows('pos_reconciliations',{'p_branch':branch}))
+        .map(PosReconciliation.fromJson).toList();
   Future<List<PosHeldDraft>> heldDrafts(int session) async =>
       (await rows('pos_held_drafts',{'p_session':session}))
         .map(PosHeldDraft.fromJson).toList();
