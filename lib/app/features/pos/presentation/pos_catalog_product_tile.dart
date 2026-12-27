@@ -64,14 +64,22 @@ class PosCatalogProductTile extends StatelessWidget {
           ),
           AppText.raw(item.details, maxLines: 2),
           const Spacer(),
-          Row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const AppText(PosKeys.stock),
-              Expanded(child: AppText.raw(' ${item.available}')),
-              if (item.price case final price?)
-                posMoney(c, price)
-              else
-                const AppText(PosKeys.noPrice),
+              Row(
+                children: [
+                  const AppText(PosKeys.stock),
+                  SizedBox(width: context.ui.spacing.xs),
+                  Expanded(child: AppText.raw(item.available.toString(), maxLines: 1)),
+                ],
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: item.price case final price?
+                    ? posMoney(c, price)
+                    : const AppText(PosKeys.noPrice),
+              ),
             ],
           ),
           if (item.available.sign <= 0 &&

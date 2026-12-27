@@ -99,7 +99,9 @@ void main() {
               home: Directionality(
                 textDirection: direction,
                 child: MediaQuery(
-                  data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+                  data: MediaQueryData.fromView(tester.view).copyWith(
+                    textScaler: const TextScaler.linear(1.3),
+                  ),
                   child: PosLayout(
                     header: const Text('shift'),
                     scanInput: const Text('scan'),
@@ -139,7 +141,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: MediaQuery(
-          data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+          data: MediaQueryData.fromView(tester.view).copyWith(
+            textScaler: const TextScaler.linear(1.5),
+          ),
           child: const PosLayout(
             header: Text('shift'),
             scanInput: Text('scan'),
