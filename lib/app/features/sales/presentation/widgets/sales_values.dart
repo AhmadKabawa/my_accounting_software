@@ -28,7 +28,7 @@ SalesKeys conditionLabel(ReturnCondition value) => switch (value) {
 };
 
 AppKey paymentMethod(SalesHistoryPayment payment) => switch (payment.method) {
-  'CASH' => SalesKeys.cash,
+  'CASH' => payment.type == 'REFUND' ? SalesKeys.cash : SalesKeys.cashPayment,
   'CARD' => SalesKeys.card,
   'BANK_TRANSFER' => SalesKeys.bankTransfer,
   'CHEQUE' => SalesKeys.cheque,

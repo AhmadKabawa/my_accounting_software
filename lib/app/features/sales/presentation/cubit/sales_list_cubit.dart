@@ -27,6 +27,8 @@ final class SalesListCubit
 
   final SalesRepository repository;
 
+  Future<void> apply(SalesQuery query) => applyQueryAndLoad(query);
+
   @override
   Future<Either<Failure, PagedResult<SalesHistoryRow>>> fetch(
     SalesQuery query,

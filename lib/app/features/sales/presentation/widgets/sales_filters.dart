@@ -30,7 +30,7 @@ List<Widget> salesFilters(SalesSlot slot) {
       start: query.from,
       end: query.to,
       onDatesChanged: (start, end) =>
-          slot.cubit.applyQueryAndLoad(query.withDates(start, end)),
+          slot.cubit.apply(query.withDates(start, end)),
     ),
     for (final filter in SalesFilter.values)
       if (!query.returns || filter != SalesFilter.payment)
@@ -41,7 +41,7 @@ List<Widget> salesFilters(SalesSlot slot) {
           cubit: slot.cubit,
           selected: query.filters[filter],
           onChanged: (value) =>
-              slot.cubit.applyQueryAndLoad(query.withFilter(filter, value)),
+              slot.cubit.apply(query.withFilter(filter, value)),
         ),
   ];
 }
@@ -56,24 +56,21 @@ List<FilterBarFilter> salesFilterChips(SalesSlot slot) {
         value: entry.key == SalesFilter.payment
             ? paymentLabel(entry.value.id).tr(context: slot.context)
             : entry.value.label,
-        onRemove: () =>
-            slot.cubit.applyQueryAndLoad(query.withFilter(entry.key, null)),
+        onRemove: () => slot.cubit.apply(query.withFilter(entry.key, null)),
       ),
     if (query.from case final date?)
       FilterBarFilter(
         id: 'from',
         label: SalesKeys.dateFrom,
         value: DateOnly.format(slot.context, date),
-        onRemove: () =>
-            slot.cubit.applyQueryAndLoad(query.withDates(null, query.to)),
+        onRemove: () => slot.cubit.apply(query.withDates(null, query.to)),
       ),
     if (query.to case final date?)
       FilterBarFilter(
         id: 'until',
         label: SalesKeys.dateTo,
         value: DateOnly.format(slot.context, date),
-        onRemove: () =>
-            slot.cubit.applyQueryAndLoad(query.withDates(query.from, null)),
+        onRemove: () => slot.cubit.apply(query.withDates(query.from, null)),
       ),
   ];
 }

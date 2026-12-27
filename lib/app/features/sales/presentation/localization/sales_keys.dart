@@ -27,6 +27,7 @@ enum SalesKeys implements AppKey {
   refundMethod(ar: 'طريقة الاسترداد', en: 'Refund method'),
   cash(ar: 'استرداد نقدي', en: 'Cash refund'),
   credit(ar: 'رصيد الزبون', en: 'Customer credit'),
+  cashPayment(ar: 'نقداً', en: 'Cash'),
   hasReturn(ar: 'فيها مرتجع', en: 'Has a return'),
   open(ar: 'فتح', en: 'Open'),
   reprint(ar: 'إعادة طباعة', en: 'Reprint'),

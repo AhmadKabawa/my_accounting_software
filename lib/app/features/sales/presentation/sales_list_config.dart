@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart' show Unit;
 import 'package:flutter/widgets.dart';
 
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
@@ -62,11 +63,13 @@ salesListConfig({
         labelKey: returns ? SalesKeys.cash : SalesKeys.invoices,
         value: null,
         icon: AppIcons.sale,
+        tone: AppBadgeTone.neutral,
       ),
       StatItem(
         labelKey: returns ? SalesKeys.credit : SalesKeys.hasReturn,
         value: null,
         icon: AppIcons.undo,
+        tone: AppBadgeTone.neutral,
       ),
     ],
     loadCounts: () => slot.cubit.counts(slot.state.query),
@@ -81,7 +84,7 @@ salesListConfig({
     tableAscending: (query) => query.ascending,
     apply: (cubit, sorts) {
       final current = sorts.firstOrNull;
-      return cubit.applyQueryAndLoad(
+      cubit.apply(
         cubit.state.query.withSort(
           current == null
               ? SalesSort.date
@@ -90,7 +93,7 @@ salesListConfig({
         ),
       );
     },
-    applyTable: (cubit, sort) => cubit.applyQueryAndLoad(
+    applyTable: (cubit, sort) => cubit.apply(
       cubit.state.query.withSort(
         SalesSort.values.byName(sort.key),
         sort.ascending,
@@ -100,6 +103,6 @@ salesListConfig({
   filterControls: salesFilters,
   activeFilters: salesFilterChips,
   onPageSizeChanged: (cubit, size) =>
-      cubit.applyQueryAndLoad(cubit.state.query.withSize(size)),
+      cubit.apply(cubit.state.query.withSize(size)),
   dataSection: (data) => SalesResults(data: data, returns: returns),
 );
