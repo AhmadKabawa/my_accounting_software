@@ -1,6 +1,9 @@
 name: POS frontend format
 on:
   workflow_dispatch:
+  push:
+    branches: [fix/pos-final-frontend]
+    paths: ['.github/workflows/pos-frontend-format.yml']
 permissions:
   contents: write
 concurrency:
@@ -22,12 +25,13 @@ jobs:
       - name: Format cashier frontend
         run: |
           dart format lib/app/features/pos/presentation lib/app/features/pos/domain/pos_keys.dart
-          dart format lib/app/core/presentation/widgets/pos_layout
+          dart format lib/app/core/presentation/widgets/pos_layout lib/app/core/presentation/widgets/app_scan_input/app_scan_input.dart lib/app/core/presentation/design_system/responsive/engine/app_enums/app_component_size.dart
+          dart format lib/app/features/parties/presentation/routing/parties_go_routes.dart lib/app/features/parties/presentation/widgets/party_create_dialog.dart
           dart format $(find test/features/pos -name '*.dart' ! -name 'pos_backend_contract_models_test.dart' ! -name 'pos_domain_test.dart')
       - name: Commit formatting
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add lib/app/features/pos/presentation lib/app/features/pos/domain/pos_keys.dart lib/app/core/presentation/widgets/pos_layout test/features/pos
+          git add lib/app/features/pos/presentation lib/app/features/pos/domain/pos_keys.dart lib/app/core/presentation/widgets/pos_layout lib/app/core/presentation/widgets/app_scan_input/app_scan_input.dart lib/app/core/presentation/design_system/responsive/engine/app_enums/app_component_size.dart lib/app/features/parties/presentation/routing/parties_go_routes.dart lib/app/features/parties/presentation/widgets/party_create_dialog.dart test/features/pos
           git diff --cached --quiet || git commit -m 'style(pos): format cashier frontend'
           git push origin HEAD:fix/pos-final-frontend
