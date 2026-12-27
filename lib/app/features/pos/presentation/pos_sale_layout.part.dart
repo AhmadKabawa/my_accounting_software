@@ -78,9 +78,12 @@ extension _PosSaleLayout on _PosSaleState {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const AppText(PosKeys.estimated),
+            context.ui.spacing.gap(AppSpacing.xs),
             posMoney(c, basket.estimate, large: true, approx: true),
             if (c.draft?['tax'] case final Object tax) ...[
+              context.ui.spacing.gap(AppSpacing.sm),
               const AppText(PosKeys.tax),
+              context.ui.spacing.gap(AppSpacing.xs),
               posMoney(c, Money.fromRaw(tax, basket.currency)),
             ],
             if (basket.pending != null)
@@ -91,8 +94,9 @@ extension _PosSaleLayout on _PosSaleState {
                 onPressed: c.busy || !c.online ? null : c.recover,
               )
             else ...[
+              context.ui.spacing.gap(AppSpacing.sm),
               Wrap(
-                spacing: context.ui.spacing.xs,
+                spacing: context.ui.spacing.sm,
                 runSpacing: context.ui.spacing.xs,
                 children: [
                   if (c.removed != null)
@@ -146,6 +150,7 @@ extension _PosSaleLayout on _PosSaleState {
                   ),
                 ],
               ),
+              context.ui.spacing.gap(AppSpacing.sm),
               if (!c.online)
                 const AppText(PosKeys.offline)
               else if (!c.can('sales.post') ||
@@ -154,6 +159,7 @@ extension _PosSaleLayout on _PosSaleState {
                 const AppText(PosKeys.payNotAllowed)
               else if (basket.lines.isEmpty)
                 const AppText(PosKeys.payEmpty),
+              context.ui.spacing.gap(AppSpacing.sm),
               PosAction(
                 PosKeys.pay,
                 primary: true,

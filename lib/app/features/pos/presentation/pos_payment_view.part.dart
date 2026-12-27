@@ -33,6 +33,7 @@ extension _PosPaymentView on _PosPaymentState {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  for (final child in <Widget>[
                   posMoney(c, Money(total, currency), large: true),
                   const AppText(PosKeys.tax),
                   posMoney(c, Money.fromRaw(widget.draft['tax'], currency)),
@@ -205,6 +206,10 @@ extension _PosPaymentView on _PosPaymentState {
                     ],
                   ],
                   PosNotice(controller: c),
+                  ]) ...[
+                    child,
+                    SizedBox(height: context.ui.spacing.sm),
+                  ],
                 ],
               ),
             ),
