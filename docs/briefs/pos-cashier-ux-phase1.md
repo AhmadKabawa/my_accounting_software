@@ -95,3 +95,8 @@ This follow-up is frontend-only; it does not change or apply pending SQL.
 - Added focused contract tests for null pre-count totals, typed count/held/payment responses, server-only tax fields, ERP22/ERP24 mapping and checkout recovery including `NOT_FOUND`.
 
 Not verified here: Flutter test execution/formatting, REST/JWT, live Supabase, migration/RLS behavior, physical scanner/printer, and CI. No database operation was performed.
+
+
+### Open backend contract item — manager pre-count view
+
+The UI cannot fulfill manager/accountant pre-count visibility from the present RPC set: `pos_shift_summary` returns null amount arrays before any count for all callers, and `pos_expected_cash` requires and persists a count attempt. No read-only manager expected-cash endpoint is declared. This is reported to backend; no client-side calculation or synthetic count is introduced.
