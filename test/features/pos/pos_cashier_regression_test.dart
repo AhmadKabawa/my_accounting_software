@@ -9,6 +9,7 @@ import 'package:accounting_software/app/features/pos/presentation/pos_catalog.da
 import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_customer.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_sale.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_shift_open.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_widgets.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
@@ -51,6 +52,27 @@ Finder _button(PosKeys key) => find.byWidgetPredicate(
 void main() {
   setUpAll(() => registerFallbackValue(const Permission('test')));
   setUp(() => useTranslations(const Locale('en')));
+
+
+  testWidgets('shift selection separates terminals and opening balances',
+      (tester) async {
+    final controller = cashierController();
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: PosShiftOpen(controller: controller, onClose: (_) {}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(PosKeys.open.en), findsOneWidget);
+    expect(find.text(PosKeys.chooseTerminal.en), findsOneWidget);
+    expect(find.text('Till'), findsOneWidget);
+    expect(find.text(PosKeys.openingBalances.en), findsOneWidget);
+    expect(find.text('BASE'), findsOneWidget);
+    expect(find.byType(AppCard), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('POS notice updates inside an open dialog without parent rebuild',
       (tester) async {

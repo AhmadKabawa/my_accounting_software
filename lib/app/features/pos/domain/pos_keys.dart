@@ -3,6 +3,9 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 enum PosKeys implements AppKey {
   title('نقطة البيع','Point of sale'),
   open('فتح الوردية','Open shift'),
+  openSessions('الورديات المفتوحة','Open shifts'),
+  chooseTerminal('اختر نقطة البيع','Choose a point of sale'),
+  openingBalances('الأرصدة الافتتاحية','Opening balances'),
   resume('متابعة','Resume'),
   close('إغلاق الوردية','Close shift'),
   exit('خروج','Exit'),
