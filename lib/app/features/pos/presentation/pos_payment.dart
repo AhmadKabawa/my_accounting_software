@@ -147,7 +147,7 @@ class _PosPaymentState extends State<PosPayment> {
           if(cash.isNotEmpty&&tenders.any((t)=>t.method=='CASH'))...[
             const AppDivider(),
             PosPicker<int>(label:PosKeys.change,selected:changeAccount,clearable:true,
-              options:cash.map((a)=>AppEntityOption(value:a['account_id'] as int,
+              options:cash.map((a)=>AppEntityOption(value:a.accountId,
                 label:posCurrencyName(c,a.currencyId))).toList(),
               onChanged:(v){autoChange=false;changeAccount=v;_dirty();},enabled:!busy),
             if(changeAccount!=null)...[
@@ -164,7 +164,7 @@ class _PosPaymentState extends State<PosPayment> {
               Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                 AppText(posMethodKey(line.method)),
                 posMoney(c,Money.fromRaw(line.amount,line.currencyId)),
-                AppText.raw('${PosKeys.exchangeRate.tr(context:context)}: 1 ${posCurrencyName(c,line['currency_id'] as int)} = ${line.settlementRate} ${posCurrencyName(c,currency)}'),
+                AppText.raw('${PosKeys.exchangeRate.tr(context:context)}: 1 ${posCurrencyName(c,line.currencyId)} = ${line.settlementRate} ${posCurrencyName(c,currency)}'),
                 if(DateTime.tryParse((line.sourceRateAt??line.targetRateAt).toString()) case final DateTime rateDate)
                   AppDateText(value:rateDate),
                 const AppText(PosKeys.equivalent),
@@ -225,12 +225,12 @@ class _PosPaymentState extends State<PosPayment> {
   Widget _line(int index){
     final t=tenders[index];
     final a=account(t.account);
-    final methods=a['account_type']=='CASH'?{'CASH':PosKeys.cash}:
+    final methods=a.accountType=='CASH'?{'CASH':PosKeys.cash}:
       {'CARD':PosKeys.card,'BANK_TRANSFER':PosKeys.transfer,'E_WALLET':PosKeys.wallet};
     return Column(children:[
       PosPicker<int>(label:PosKeys.account,selected:t.account,enabled:!busy,
         options:widget.accounts.map((a)=>AppEntityOption(value:a['account_id'] as int,
-          label:'${a.accountName} · ${posCurrencyName(c,a['currency_id'] as int)}')).toList(),
+          label:'${a.accountName} · ${posCurrencyName(c,a.currencyId)}')).toList(),
         onChanged:(id){if(id!=null){t.account=id;t.method=defaultMethod(account(id));changeParent=null;_dirty();}}),
       PosPicker<String>(label:PosKeys.method,selected:t.method,enabled:!busy,
         options:methods.entries.map((e)=>AppEntityOption(value:e.key,label:e.value.tr(context:context))).toList(),
