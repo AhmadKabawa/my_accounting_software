@@ -27,7 +27,11 @@ extension _PosSaleHeader on _PosSaleState {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppIcon(AppIcons.person, size: AppIconSize.sm, color: muted),
+            const AppIcon(
+              AppIcons.person,
+              size: AppIconSize.sm,
+              tone: AppIconTone.neutral,
+            ),
             SizedBox(width: context.ui.spacing.xs),
             AppText.raw(
               c.access.state.snapshot!.username,

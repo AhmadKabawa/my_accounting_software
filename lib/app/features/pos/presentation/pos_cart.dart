@@ -103,9 +103,7 @@ class PosCart extends StatelessWidget {
                       child: AppIcon(
                         lowStock ? AppIcons.warning : AppIcons.payment,
                         size: AppIconSize.sm,
-                        color: lowStock
-                            ? Theme.of(context).colorScheme.error
-                            : muted,
+                        tone: lowStock ? AppIconTone.danger : AppIconTone.neutral,
                       ),
                     ),
                   SizedBox(width: context.ui.spacing.xs),

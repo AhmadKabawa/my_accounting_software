@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_divider/app_divider.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
@@ -94,10 +95,7 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
                 children: [
                   Expanded(child: AppText.raw(item.name)),
                   if (terminal == item.id)
-                    Icon(
-                      Icons.check_circle,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
+                    const AppIcon(AppIcons.success, tone: AppIconTone.primary),
                 ],
               ),
             ),
