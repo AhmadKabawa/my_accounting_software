@@ -54,6 +54,8 @@ begin
         size_id:=sz.id;
         insert into public.product_variants(product_id,sku,variant_key,product_color_id,size_id)
           values(product,'TEST58-'||tag||'-'||color_id||'-'||size_id,'TEST',color_id,size_id) returning id into variant;
+        insert into public.barcodes(variant_id,barcode,barcode_type,is_primary,source)
+          values(variant,'TEST58-'||variant,'CODE128',true,'internal');
         insert into public.variant_prices(variant_id,price_list_id,currency_id,amount)
           values(variant,list_id,cur,10);
       end loop;
@@ -100,7 +102,7 @@ begin
     <> (select count(distinct product_id) from public.pos_catalog_products(t,pl,cur,'',null,false,'NAME',100,0))
     then raise exception 'Duplicate product'; end if;
   select * into v from public.pos_product_variants(t,pl,cur,p.product_id) where barcode is not null limit 1;
-  if v.variant_id is not null and not exists(select 1 from public.pos_catalog_products(t,pl,cur,v.barcode,
+  if v.variant_id is null or not exists(select 1 from public.pos_catalog_products(t,pl,cur,v.barcode,
       null,false,'NAME',100,0) q where q.product_id=p.product_id and q.matched_variant_id=v.variant_id)
     then raise exception 'Barcode variant match failed'; end if;
   perform * from public.pos_catalog_products(t,pl,cur,'',null,true,'BEST_SELLING',1,0);
