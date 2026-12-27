@@ -71,7 +71,7 @@ void main() {
     expect(find.text('Till'), findsOneWidget);
     expect(find.text(PosKeys.openingBalances.en), findsOneWidget);
     expect(find.text('BASE'), findsOneWidget);
-    expect(find.byType(AppCard), findsNWidgets(2));
+    expect(find.byType(AppCard), findsNWidgets(3));
     expect(tester.takeException(), isNull);
   });
 
