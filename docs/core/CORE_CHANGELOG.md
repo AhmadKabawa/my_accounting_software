@@ -13,6 +13,8 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- 2026-12-27 — Cashier PosLayout uses a 420dp start basket pane rather than scaling to 40%; new cashier row and shift-form sizing tokens reserve 48dp and 560dp respectively. [Brief](../briefs/pos-handoff.md) · [Layout tests](../../test/core/presentation/widgets/pos_layout_test.dart).
+
 - 2026-12-26 — Extend `PosLayout` with optional scan/cart headers and a 900px cashier breakpoint; wide mode reserves a 40/60 cart/catalog split and keeps settlement inside the cart pane, while compact mode keeps scan, cart and settlement in one flow. [POS brief](../briefs/pos-cashier.md) · [Layout source](../../lib/app/core/presentation/widgets/pos_layout/pos_layout.dart) · [Layout tests](../../test/core/presentation/widgets/pos_layout_test.dart).
 
 - 2026-12-26 — Runtime receipt-role label templates with no fixed height are measured as a continuous roll by `PrintTemplateRenderer`; PDF uses the measured height and ESC/POS retains the shared page raster. Fixed-height labels and sheet validation are unchanged. Oversized rasters fail visibly rather than truncate. [Printing contract](../architecture/core_usage/printing_picker_documents.md) · [Roll test](../../test/core/platform/print/receipt_roll_test.dart) · [POS receipt](../../lib/app/features/pos/presentation/pos_receipt.dart) (physical printer not verified).
@@ -146,3 +148,4 @@ The documentation policy update itself changed no Core code. The following entri
 
 - B7 — Added `AppIcons.remove` for decrementing count fields through the shared `AppIconButton` contract. No existing icon or sizing changes.
 - B9 — CrudDataSection/AppDataView expose the existing `pinFirstColumn` opt-in (default unchanged); neutral PurchaseProposal contract carries only identities, warehouse and quantities to composition-root purchasing launcher. [Brief](../briefs/inventory-reorder-levels-b9.md).
+

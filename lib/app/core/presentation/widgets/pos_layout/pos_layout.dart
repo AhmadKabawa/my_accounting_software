@@ -70,8 +70,8 @@ class PosLayout extends StatelessWidget {
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(
-                        flex: 4,
+                      SizedBox(
+                        width: AppComponentSize.posBasketWidth.of(context),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -92,7 +92,7 @@ class PosLayout extends StatelessWidget {
                         axis: Axis.horizontal,
                       ),
                       const VerticalDivider(),
-                      Expanded(flex: 6, child: catalog!),
+                      Expanded(child: catalog!),
                     ],
                   );
                 },
@@ -104,3 +104,4 @@ class PosLayout extends StatelessWidget {
     ),
   );
 }
+
