@@ -44,3 +44,19 @@ All new exposed RPCs explicitly grant EXECUTE only to authenticated; private hel
 3. Exercise real authenticated REST/JWT roles: assigned cashiers, another cashier, manager on correct/wrong branch, no permission, anon. Confirm unauthorized function/table calls, old direct DML failures, error codes, concurrent checkout on last stock, same UUID timeout, different UUID, concurrent posting and closing, cash discrepancy tamper, reversal before and after close.
 4. Reconcile journals (debits=credits), sale/payment allocation sums, stock and party ledger before/after, per-currency actual cash including opening and expenses, both FX directions and rounding. Test cross-currency change in an independent fixture with non-identical operational/book quotes.
 5. Owner approves controlled deployment; run advisors, enable feature only after confirmed RPCs, smoke-test cashier flow. Rollback `57_pos_cashier_rollback.sql` restores old functions/guards/index and retains committed request records. If reconciliation reversals/new counts have created history incompatible with the old index, rollback refuses; use a forward fix rather than delete accounting history.
+
+
+## Frontend alignment checkpoint — 2026-12-26
+
+Frontend contract is aligned to the pending SQL as the source of truth. This change does not apply, edit, or validate SQL and does not connect to Supabase.
+
+- Decision A: blind expected amounts apply to the cashier assigned to the uncounted open shift only. A manager/accountant who is not that cashier retains authorized financial visibility. The SQL implementation is owned by the backend repair task; this frontend branch only reflects the approved behavior and must not be treated as proof of RLS enforcement.
+- Shift summary preserves `sales=null` and `tenders=null` while `count_recorded=false`; the UI reveals aggregates only after a durable count review.
+- Count review passes a stable attempt UUID and optional recount reason. Retrying unchanged counts reuses the same UUID; a recount uses a new UUID and requires a reason. Close sends account/currency, counted/expected amounts and reason from the reviewed server result.
+- Payment preview is bound to the saved draft UUID and consumes server `total`, `remaining`, and canonical `plan`. Checkout forwards the exact preview plan and server total without client recalculation. `pos_remaining_tender` is parsed as a typed result; its `settled` field is decimal text.
+- Tender method values are limited to SQL-backed `CASH`, `CARD`, `BANK_TRANSFER`, and `E_WALLET`.
+- Checkout recovery checks status before retry and reuses the unchanged frozen request and UUID. `NOT_FOUND` permits resubmitting that exact request; a posted receipt prevents another submit.
+- Basket persistence and frozen checkout request JSON formats are unchanged. Client line/basket estimates remain display-only; tax and authoritative totals come from saved server draft/preview responses.
+- Shift, count, payment, held-draft and reconciliation response projections now have typed Dart models at the repository boundary.
+
+Verification boundary: these are source-level frontend changes only. No Supabase call, migration, RLS test, REST/JWT integration, Flutter test execution or CI run was performed in this task.
