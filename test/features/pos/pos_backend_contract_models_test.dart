@@ -119,9 +119,33 @@ void main() {
       expect(request.containsKey('total_price'), isFalse);
     });
 
-    test('ERP24 maps to the localized price-change business error', () {
+    test('cashier-facing ERP codes have localized mappings', () {
+      const codes = [
+        'ERP01', 'ERP02', 'ERP04', 'ERP10', 'ERP11', 'ERP12', 'ERP16',
+        'ERP18', 'ERP20', 'ERP22', 'ERP23', 'ERP24', 'ERP25', 'ERP26',
+      ];
+      for (final code in codes) {
+        expect(ErpErrorKeys.fromCode(code), isNot(ErpErrorKeys.unknown), reason: code);
+      }
       expect(ErpErrorKeys.fromCode('ERP24'), ErpErrorKeys.priceMismatch);
       expect(ErpErrorKeys.fromCode('ERP22'), ErpErrorKeys.invalidState);
+    });
+
+    test('basket persistence keeps its existing shape and frozen request', () {
+      final frozen = <String, dynamic>{
+        'p_uuid': 'frozen-uuid',
+        'p_expected_total': '25.00',
+        'p_expected_plan': {'paid': '25.00', 'tenders': [], 'change': null},
+      };
+      final basket = PosBasket(
+        uuid: 'basket-uuid', listId: 2, currency: 3, pending: frozen,
+      );
+      final saved = basket.toJson();
+      expect(saved.keys, containsAll([
+        'uuid', 'list_id', 'currency', 'customer_id', 'customer_name',
+        'due_date', 'discount', 'updated_at', 'lines', 'pending', 'receipt',
+      ]));
+      expect(PosBasket.fromJson(saved).pending, frozen);
     });
   });
 
