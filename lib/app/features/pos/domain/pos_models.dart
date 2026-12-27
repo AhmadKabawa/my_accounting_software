@@ -146,7 +146,6 @@ final class PosShiftSession {
   DateTime? get openedAt => DateTime.tryParse(_posText(json['opened_at']));
   int get branchId => _posInt((json['pos_terminals'] as Map)['branch_id']);
   String get terminalName => _posText((json['pos_terminals'] as Map)['name']);
-  Object? operator [](String key) => json[key];
 }
 
 final class PosCurrencyAmount {
