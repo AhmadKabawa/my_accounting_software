@@ -5,10 +5,12 @@ import 'package:accounting_software/app/core/foundation/money/money_rounding_met
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
@@ -98,7 +100,7 @@ Future<String?> posAmountDialog(
   BuildContext context,
   AppKey label,
   String initial,
-) => showTransactionDialog<String>(
+) => showAppFormDialog<String>(
   context,
   (_) => _PosValueDialog(
     title: label,
@@ -112,7 +114,7 @@ Future<String?> posReasonDialog(
   BuildContext context, {
   required AppKey title,
   required AppKey label,
-}) => showTransactionDialog<String>(
+}) => showAppFormDialog<String>(
   context,
   (_) => _PosValueDialog(title: title, label: label, initial: ''),
 );
@@ -135,10 +137,13 @@ class _PosValueDialog extends StatefulWidget {
 }
 
 class _PosValueDialogState extends State<_PosValueDialog> {
+  final _editor = GlobalKey<EntityEditorState>();
   late final value = TextEditingController(text: widget.initial);
 
-  String get _normalized =>
-      widget.quantity ? posNumber(value.text) : value.text.trim();
+  String _normalize(String text) =>
+      widget.quantity ? posNumber(text) : text.trim();
+
+  String get _normalized => _normalize(value.text);
 
   bool get _valid {
     if (_normalized.isEmpty) return false;
@@ -150,10 +155,6 @@ class _PosValueDialogState extends State<_PosValueDialog> {
     }
   }
 
-  void _finish() {
-    if (_valid) Navigator.of(context).pop(_normalized);
-  }
-
   @override
   void dispose() {
     value.dispose();
@@ -161,50 +162,41 @@ class _PosValueDialogState extends State<_PosValueDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AppCard(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppText(widget.title, type: AppTextType.titleLarge),
-        context.ui.spacing.gap(AppSpacing.sm),
-        AppTextField(
-          controller: value,
-          labelKey: widget.label,
-          isRequired: true,
-          textDirection: widget.quantity ? TextDirection.ltr : null,
-          keyboardType: widget.quantity
-              ? const TextInputType.numberWithOptions(decimal: true)
-              : null,
-          onChanged: (_) => setState(() {}),
-          onSubmitted: _finish,
-        ),
-        if (widget.quantity && !_valid)
-          AppText(
-            PosKeys.invalidQuantity,
-            type: AppTextType.bodySmall,
-            color: Theme.of(context).colorScheme.error,
+  Widget build(BuildContext context) => EntityEditor(
+    key: _editor,
+    config: EntityEditorConfig(
+      titleKey: widget.title,
+      saveLabelKey: PosKeys.confirm,
+      cancelLabelKey: PosKeys.cancel,
+      isDirty: () => _normalized != _normalize(widget.initial),
+      canSave: _valid,
+      onSave: () async => EntityEditorSuccess(_normalized),
+      builder: (_, scope) => FormSection(
+        children: [
+          if (widget.quantity && !_valid)
+            const InlineBanner(
+              messageKey: PosKeys.invalidQuantity,
+              variant: InlineBannerVariant.error,
+            ),
+          AppTextField(
+            controller: value,
+            labelKey: widget.label,
+            isRequired: true,
+            textDirection: widget.quantity ? TextDirection.ltr : null,
+            keyboardType: widget.quantity
+                ? const TextInputType.numberWithOptions(decimal: true)
+                : null,
+            onChanged: (_) => setState(() {}),
+            onSubmitted: () {
+              if (!scope.busy && _valid) {
+                _editor.currentState?.handleOutcome(
+                  EntityEditorSuccess(_normalized),
+                );
+              }
+            },
           ),
-        context.ui.spacing.gap(AppSpacing.md),
-        Wrap(
-          alignment: WrapAlignment.end,
-          spacing: context.ui.spacing.sm,
-          runSpacing: context.ui.spacing.xs,
-          children: [
-            AppButton(
-              PosKeys.cancel,
-              onPressed: () => Navigator.of(context).pop(),
-              variant: AppButtonVariant.outlined,
-              size: AppButtonSize.large,
-            ),
-            AppButton(
-              PosKeys.confirm,
-              onPressed: _valid ? _finish : null,
-              size: AppButtonSize.large,
-            ),
-          ],
-        ),
-      ],
+        ],
+      ),
     ),
   );
 }

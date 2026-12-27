@@ -132,9 +132,15 @@ void main() {
   test('ERP modules and routes have one sidebar owner each', () {
     expect(
       appDestinations.map((d) => d.branchIndex),
-      [...List.generate(10, (i) => i), 10],
+      [...List.generate(10, (i) => i), 10, 11],
     );
     expect(appDestinations.first.item.children, isEmpty);
+    final sales = appDestinations.singleWhere(
+      (destination) => destination.item.label.key == 'sales.sales',
+    );
+    expect(sales.branchIndex, 11);
+    expect(sales.permission, const Permission('sales.view'));
+    expect(allRoutes.where((route) => route.path == '/sales'), hasLength(1));
     final children = {
       for (final d in appDestinations)
         d.item.label.key: d.item.children.map((c) => c.path).toList(),
