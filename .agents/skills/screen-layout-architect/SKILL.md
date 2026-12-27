@@ -14,6 +14,8 @@ Design the screen's information architecture and widget composition. Decide what
 3. Inspect the actual Core components and screen patterns that fit the task. Do not design around an API that has not been verified.
 4. Establish primary task, data density, permissions, actions, states, and navigation. Flag missing contracts rather than inventing controls.
 
+For a design request that names the external advisor, consult [UI UX Pro Max](../ui-ux-pro-max/SKILL.md) after the matching project recipe. Record the options in the Brief and keep the project tokens and component contracts.
+
 ## Architecture decisions
 - **Page frame:** Define the page header, breadcrumb/context, main content region, and persistent or contextual actions. Keep page-level composition thin.
 - **Grouping:** Group controls by user intent and workflow, not by arbitrary visual symmetry. Separate independent tasks; keep tightly related fields/actions together. Avoid nesting cards or repeating headings and padding.

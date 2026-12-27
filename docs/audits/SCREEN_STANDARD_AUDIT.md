@@ -9,6 +9,9 @@ Source review of the finance/inventory integration branch and its shared Core be
 
 | Screen | Cards | Search | Sort | Currency | Fields | Defaults |
 |---|---|---|---|---|---|---|
+| `lib/app/features/sales/presentation/pages/sales_history_page.dart` | Server counts | Engine | Date and amount | Saved native amount | Core filters and pickers | Date descending |
+| `lib/app/features/sales/presentation/pages/sales_detail_page.dart` | N/A | N/A | N/A | Saved native amount | Read-only Core sections | Posted records |
+| `lib/app/features/sales/presentation/pages/sales_return_page.dart` | Fixed refund summary | Core scan field | N/A | Invoice currency | Core fields in line cards | Eligible warehouse and own shift |
 | `lib/app/features/pos/presentation/pos_workspace_page.dart` | Transaction | Server search; review | Held newest; review | Batch/native + server settlement; review | Core inputs + touch keypad; verify | Assigned default terminal/list; review |
 | `lib/app/features/access/presentation/pages/access_denied_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
 | `lib/app/features/auth/presentation/pages/change_password/force_password_change_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |

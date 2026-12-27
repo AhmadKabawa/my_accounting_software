@@ -10,13 +10,19 @@ extension PosScanOperations on PosController {
       try {
         for (final code in posBarcodeCandidates(raw)) {
           final cached = _barcodeCache[code];
-          var variant = cached != null &&
-                  DateTime.now().difference(cached.$2) < const Duration(seconds: 60)
+          var variant =
+              cached != null &&
+                  DateTime.now().difference(cached.$2) <
+                      const Duration(seconds: 60)
               ? cached.$1
               : null;
           if (variant == null) {
             final matches = await repo.catalog(
-              session!, basket!.listId, code, barcode: true, available: false,
+              session!,
+              basket!.listId,
+              code,
+              barcode: true,
+              available: false,
               invoiceCurrency: basket!.currency,
             );
             if (matches.length != 1) continue;
@@ -51,7 +57,9 @@ extension PosScanOperations on PosController {
       return false;
     }
     if (index < 0) {
-      lines.add(PosLine(variant: variant, quantity: qty, discount: Decimal.zero));
+      lines.add(
+        PosLine(variant: variant, quantity: qty, discount: Decimal.zero),
+      );
     } else {
       lines[index] = lines[index].change(quantity: qty);
     }

@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/features/parties/presentation/routing/parties_routes.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -66,7 +66,9 @@ class _CustomerDialogState extends State<_CustomerDialog> {
     });
     try {
       final result = await c.repo.customers(
-        c.session!, search.text, offset: append ? rows.length : 0,
+        c.session!,
+        search.text,
+        offset: append ? rows.length : 0,
       );
       if (mounted && req == revision) {
         setState(() {
@@ -104,9 +106,11 @@ class _CustomerDialogState extends State<_CustomerDialog> {
       await c.perform(() => c.customer(id, name));
       if (!mounted || c.notice != null) return;
       final suggested = c.priceLists.where(
-        (p) => p['is_suggested'] == true && p['price_list_id'] != c.basket!.listId,
+        (p) =>
+            p['is_suggested'] == true && p['price_list_id'] != c.basket!.listId,
       );
-      if (suggested.isNotEmpty && await posConfirm(context, PosKeys.priceChanged)) {
+      if (suggested.isNotEmpty &&
+          await posConfirm(context, PosKeys.priceChanged)) {
         await c.changeList(suggested.first);
       }
       if (mounted && c.notice == null) Navigator.of(context).pop();
@@ -125,7 +129,11 @@ class _CustomerDialogState extends State<_CustomerDialog> {
         c.changed();
         return;
       }
-      final customer = await c.repo.customerContext(c.session!, id, c.basket!.currency);
+      final customer = await c.repo.customerContext(
+        c.session!,
+        id,
+        c.basket!.currency,
+      );
       if (mounted) await _choose(id, customer['name'].toString());
     } catch (e) {
       c.report(e);
@@ -141,7 +149,11 @@ class _CustomerDialogState extends State<_CustomerDialog> {
         icon: AppIcons.error,
         titleKey: PosKeys.error,
         descriptionKey: PosKeys.customersLoadFailed,
-        action: AppButton(PosKeys.retry, onPressed: _load, icon: AppIcons.refresh),
+        action: AppButton(
+          PosKeys.retry,
+          onPressed: _load,
+          icon: AppIcons.refresh,
+        ),
       );
     }
     if (rows.isEmpty) {
@@ -160,21 +172,34 @@ class _CustomerDialogState extends State<_CustomerDialog> {
             padding: EdgeInsets.only(bottom: context.ui.spacing.xs),
             child: AppCard(
               selected: row['id'] == c.basket!.customerId,
-              onTap: choosing ? null : () => _choose(row['id'] as int, row['name'].toString()),
+              onTap: choosing
+                  ? null
+                  : () => _choose(row['id'] as int, row['name'].toString()),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AppText.raw(row['name'].toString(), type: AppTextType.titleMedium),
-                  if (row['phone'] != null) AppText.raw(row['phone'].toString()),
+                  AppText.raw(
+                    row['name'].toString(),
+                    type: AppTextType.titleMedium,
+                  ),
+                  if (row['phone'] != null)
+                    AppText.raw(row['phone'].toString()),
                 ],
               ),
             ),
           ),
         if (loading) const Center(child: AppLoadingIndicator()),
         if (failed)
-          AppButton(PosKeys.retry, onPressed: () => _load(append: true), icon: AppIcons.refresh)
+          AppButton(
+            PosKeys.retry,
+            onPressed: () => _load(append: true),
+            icon: AppIcons.refresh,
+          )
         else if (more)
-          AppButton(PosKeys.more, onPressed: loading ? null : () => _load(append: true)),
+          AppButton(
+            PosKeys.more,
+            onPressed: loading ? null : () => _load(append: true),
+          ),
       ],
     );
   }
@@ -211,18 +236,23 @@ class _CustomerDialogState extends State<_CustomerDialog> {
               runSpacing: context.ui.spacing.xs,
               children: [
                 if (c.basket!.customerId != null)
-                  AppButton(PosKeys.removeCustomer,
+                  AppButton(
+                    PosKeys.removeCustomer,
                     onPressed: choosing ? null : () => _choose(null, null),
                     variant: AppButtonVariant.outlined,
                     icon: AppIcons.delete,
                   ),
                 if (c.can('parties.quick_add'))
-                  AppButton(PosKeys.quickCustomer,
+                  AppButton(
+                    PosKeys.quickCustomer,
                     onPressed: choosing ? null : _quickAdd,
                     icon: AppIcons.customers,
                   ),
-                AppButton(PosKeys.cancel,
-                  onPressed: choosing ? null : () => Navigator.of(context).pop(),
+                AppButton(
+                  PosKeys.cancel,
+                  onPressed: choosing
+                      ? null
+                      : () => Navigator.of(context).pop(),
                   variant: AppButtonVariant.outlined,
                 ),
               ],
@@ -233,4 +263,3 @@ class _CustomerDialogState extends State<_CustomerDialog> {
     ),
   );
 }
-

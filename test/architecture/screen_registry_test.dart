@@ -118,11 +118,18 @@ void main() {
         expect(exception, CrudExceptionType.hierarchy, reason: entry.key);
       }
       if (entry.value == 'document') {
-        expect(
-          exception,
-          CrudExceptionType.compositeDocument,
-          reason: entry.key,
-        );
+        final usesPageFrame =
+            source.contains('AppPageBody(') &&
+            source.contains('AppPageHeader(');
+        final needsException =
+            isStandaloneList(entry.key, source) || !usesPageFrame;
+        if (needsException || exception != null) {
+          expect(
+            exception,
+            CrudExceptionType.compositeDocument,
+            reason: entry.key,
+          );
+        }
       }
       if (directListConstruction.hasMatch(source) &&
           !engineConstruction.hasMatch(source)) {

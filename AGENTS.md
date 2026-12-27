@@ -15,7 +15,7 @@
 
 | المحفز في Brief أو نطاق المهمة | الوثيقة |
 |---|---|
-| تنفيذ أو إعادة تصميم أو ترحيل شاشة | [build-screen](.claude/skills/build-screen/SKILL.md) |
+| تنفيذ أو إعادة تصميم أو ترحيل شاشة | [build-screen](.agents/skills/build-screen/SKILL.md) |
 | التحقق بحسب القدرات (البيئة وCI واللقطات) | [التحقق بحسب القدرات](docs/ui/verification_by_capability.md) |
 | قائمة تحتاج إعداداً متقدماً | [إعداد المحرك](docs/ui/recipes/crud_engine_configuration.md) |
 | قائمة تحتاج حقول صور | [صور CRUD](docs/ui/recipes/crud_image_fields.md) |
@@ -45,20 +45,21 @@
 
 ## مهارات المشروع
 
-إذا كانت أداة AI لا تكتشف المهارات تلقائيًا، فاقرأ ملف `SKILL.md` مباشرة عبر رابط المهارة المطابقة للمهمة.
+المصدر الوحيد لمحتوى مهارات المشروع هو `.agents/skills/<skill-name>/SKILL.md` لجميع الوكلاء. اقرأ المهارة المطابقة مباشرة عند بدء مرحلتها، ولا تنشئ نسخًا مستقلة أو تعتمد محتوى `.claude/skills`؛ هذه المسارات توافقية فقط وتشير إلى المصدر الموحد.
 
-- [build-screen](.claude/skills/build-screen/SKILL.md) ينسّق تنفيذ شاشة أو إعادة تصميمها أو ترحيلها.
-- [screen-spec](.claude/skills/screen-spec/SKILL.md) يضع مواصفة الشاشة عندما يتطلب النطاق دراسة تجربة المستخدم.
-- [screen-ux-review](.claude/skills/screen-ux-review/SKILL.md) يراجع سهولة الاستخدام والتسلسل والمشاكل وفق دليل واضح قبل/بعد التنفيذ؛ نسخة Codex في `.agents/skills/screen-ux-review/SKILL.md`.
-- [screen-layout-architect](.claude/skills/screen-layout-architect/SKILL.md) يخطط تقسيم الشاشة وعرضها وتجميع المكونات واستجابتها قبل كتابة الكود؛ نسخة Codex في `.agents/skills/screen-layout-architect/SKILL.md`.
-- [screen-builder](.claude/skills/screen-builder/SKILL.md) ينفّذ الشاشة وفق الـBrief والمواصفة عند انطباقها.
-- [ui-review](.claude/skills/ui-review/SKILL.md) يراجع عرض الشاشة المنفّذة وتفاعلها.
-- [new-feature](.claude/skills/new-feature/SKILL.md) يوجّه تأسيس ميزة بطبقاتها واعتمادياتها واختباراتها.
-- [core-usage](.claude/skills/core-usage/SKILL.md) يحدّد قدرة Core القائمة ويتحقق من عقد استخدامها.
-- [core-change](.claude/skills/core-change/SKILL.md) يوجّه تغيير واجهة أو سلوك أو عقد مشترك.
-- [pre-pr-review](.claude/skills/pre-pr-review/SKILL.md) يراجع فرق التغيير قبل الـPR بالقراءة فقط.
-- [learn-from-mistake](.claude/skills/learn-from-mistake/SKILL.md) يحلّل خطأً مؤكدًا ويقترح منع تكراره.
-- [flutter-fix-layout-issues](.claude/skills/flutter-fix-layout-issues/SKILL.md) يُستدعى من build-screen لتشخيص overflow أو خطأ قيود مؤكد.
+- [build-screen](.agents/skills/build-screen/SKILL.md) ينسّق تنفيذ شاشة أو إعادة تصميمها أو ترحيلها.
+- [screen-spec](.agents/skills/screen-spec/SKILL.md) يضع مواصفة الشاشة عندما يتطلب النطاق دراسة تجربة المستخدم.
+- [screen-ux-review](.agents/skills/screen-ux-review/SKILL.md) يراجع سهولة الاستخدام والتسلسل والمشاكل وفق دليل واضح قبل/بعد التنفيذ.
+- [screen-layout-architect](.agents/skills/screen-layout-architect/SKILL.md) يخطط تقسيم الشاشة وعرضها وتجميع المكونات واستجابتها قبل كتابة الكود.
+- [screen-builder](.agents/skills/screen-builder/SKILL.md) ينفّذ الشاشة وفق الـBrief والمواصفة عند انطباقها.
+- [ui-ux-pro-max](.agents/skills/ui-ux-pro-max/SKILL.md) يوفّر مراجع استشارية لخيارات Flutter وسهولة الاستخدام عند طلبها.
+- [ui-review](.agents/skills/ui-review/SKILL.md) يراجع عرض الشاشة المنفّذة وتفاعلها.
+- [new-feature](.agents/skills/new-feature/SKILL.md) يوجّه تأسيس ميزة بطبقاتها واعتمادياتها واختباراتها.
+- [core-usage](.agents/skills/core-usage/SKILL.md) يحدّد قدرة Core القائمة ويتحقق من عقد استخدامها.
+- [core-change](.agents/skills/core-change/SKILL.md) يوجّه تغيير واجهة أو سلوك أو عقد مشترك.
+- [pre-pr-review](.agents/skills/pre-pr-review/SKILL.md) يراجع فرق التغيير قبل الـPR بالقراءة فقط.
+- [learn-from-mistake](.agents/skills/learn-from-mistake/SKILL.md) يحلّل خطأً مؤكدًا ويقترح منع تكراره.
+- [flutter-fix-layout-issues](.agents/skills/flutter-fix-layout-issues/SKILL.md) يُستدعى من build-screen لتشخيص overflow أو خطأ قيود مؤكد.
 
 ## عند تعارض مصدرين
 الترتيب الحاكم: الاختبارات الحارسة أولاً، ثم AGENTS.md، ثم وثائق docs/ui، ثم مهارات المشروع، ثم المهارات الخارجية. أبلغ عن التعارض في وصف التغيير ولا تختر عشوائياً؛ الكود وعقد البيانات يحددان الإمكانات الفعلية.

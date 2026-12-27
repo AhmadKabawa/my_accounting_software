@@ -1,25 +1,90 @@
 import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import '../domain/pos_models.dart';
+import '../domain/pos_final_models.dart';
+import '../domain/pos_keys.dart';
 import 'pos_endpoints.dart';
 
 class PosRepository {
   const PosRepository(this._api);
   final IApiClient _api;
-  T _unwrap<T>(ApiResult<T> result) =>
-      result.when(success: (value) => value, failure: (error) => throw ExceptionMapper.map(error));
-  Future<PosJson> rpc(String name, PosJson args) async => _unwrap(await _api.post<PosJson>(
-    PosEndpoints.rpc(name),data:args,fromJson:(j)=>j));
-  Future<List<PosJson>> rows(String name, PosJson args) async => _unwrap(await _api.post<List<PosJson>>(
-    PosEndpoints.rpc(name),data:args,fromJsonList:posRows));
+  T _unwrap<T>(ApiResult<T> result, {bool posRpc = false}) => result.when(
+    success: (value) => value,
+    failure: (error) {
+      if (posRpc && error is ApiException && error.errorCode == 'PGRST202') {
+        // The frontend owns this translation key. The backend branch remains
+        // independently buildable before the frontend branch is integrated.
+        for (final key in PosKeys.values) {
+          if (key.name == 'serviceNotActivated') {
+            throw ServerFailure(messageKey: key, statusCode: error.statusCode);
+          }
+        }
+        throw ServerFailure(statusCode: error.statusCode);
+      }
+      throw ExceptionMapper.map(error);
+    },
+  );
+  Future<PosJson> rpc(String name, PosJson args) async => _unwrap(
+    await _api.post<PosJson>(
+      PosEndpoints.rpc(name), data: args, fromJson: (j) => j,
+    ),
+    posRpc: name.startsWith('pos_'),
+  );
+  Future<List<PosJson>> rows(String name, PosJson args) async => _unwrap(
+    await _api.post<List<PosJson>>(
+      PosEndpoints.rpc(name), data: args, fromJsonList: posRows,
+    ),
+    posRpc: name.startsWith('pos_'),
+  );
   Future<List<PosJson>> _get(AppEndpoint endpoint, PosJson query) async =>
       _unwrap(await _api.get<List<PosJson>>(endpoint,queryParameters:query,fromJsonList:posRows));
-  Future<List<PosJson>> sessions(String user, {bool manager=false}) =>
-      _get(PosEndpoints.sessions,{'select':'id,uuid,pos_terminal_id,cashier_user_id,opened_at,status,pos_terminals!inner(name,branch_id)',
-        'status':'eq.OPEN',if(!manager)'cashier_user_id':'eq.$user','order':'opened_at.desc'});
+  Future<List<PosShiftSession>> sessions(String user, {bool manager=false}) async =>
+      (await _get(PosEndpoints.sessions,{'select':'id,uuid,pos_terminal_id,cashier_user_id,opened_at,status,pos_terminals!inner(name,branch_id)',
+        'status':'eq.OPEN',if(!manager)'cashier_user_id':'eq.$user','order':'opened_at.desc'}))
+          .map(PosShiftSession.new).toList();
+  Future<List<PosCashCurrency>> openingCurrencies(int terminal) async =>
+      (await rows('pos_opening_currencies',{'p_terminal':terminal}))
+        .map(PosCashCurrency.fromJson).toList();
+  Future<PosShiftOpenResult> openShift(int terminal, List<PosJson> opening, String uuid) async =>
+      PosShiftOpenResult.fromJson(await rpc('pos_open_shift',
+        {'p_terminal':terminal,'p_uuid':uuid,'p_opening':opening}));
+  Future<PosShiftSummary> shiftSummary(int session) async =>
+      PosShiftSummary.fromJson(await rpc('pos_shift_summary',{'p_session':session}));
+  Future<List<PosCashCurrency>> cashCurrencies(int session) async =>
+      (await rows('pos_cash_currencies',{'p_session':session}))
+        .map(PosCashCurrency.fromJson).toList();
+  Future<List<PosCashCountResult>> expectedCash(int session,List<PosJson> counts,
+      String attempt,{String? recountReason}) async =>
+      (await rows('pos_expected_cash',{'p_session':session,'p_counts':counts,
+        'p_attempt':attempt,'p_recount_reason':recountReason}))
+          .map(PosCashCountResult.fromJson).toList();
+  Future<PosShiftCloseResult> closeShift(int session,List<PosJson> counts,String attempt) async =>
+      PosShiftCloseResult.fromJson(await rpc('pos_close_shift',
+        {'p_session':session,'p_counts':counts,'p_attempt':attempt}));
+  Future<List<PosReconciliation>> reconciliations(int branch) async =>
+      (await rows('pos_reconciliations',{'p_branch':branch}))
+        .map(PosReconciliation.fromJson).toList();
+  Future<List<PosHeldDraft>> heldDrafts(int session) async =>
+      (await rows('pos_held_drafts',{'p_session':session}))
+        .map(PosHeldDraft.fromJson).toList();
+  Future<List<PosPaymentAccount>> paymentAccounts(int session) async =>
+      (await rows('pos_payment_accounts',{'p_session':session}))
+        .map(PosPaymentAccount.fromJson).toList();
+  Future<PosPaymentPreview> paymentPreview(int session,int currency,String uuid,
+      List<PosJson> tenders,PosJson? change) async =>
+      PosPaymentPreview.fromJson(await rpc('pos_payment_preview',{
+        'p_session':session,'p_currency':currency,'p_uuid':uuid,
+        'p_tenders':tenders,'p_change':change}));
+  Future<PosRemainingTender> remainingTender(int session,String uuid,List<PosJson> tenders,
+      int account,String method) async =>
+      PosRemainingTender.fromJson(await rpc('pos_remaining_tender',{
+        'p_session':session,'p_uuid':uuid,'p_tenders':tenders,
+        'p_account':account,'p_method':method}));
   Future<List<PosJson>> currencies() => _get(PosEndpoints.currencies,
     {'select':'id,code,name,symbol,decimal_places,rounding_method,is_base,is_active','order':'is_base.desc,code'});
   Future<List<PosJson>> customers(int session,String query,{int offset=0}) =>
@@ -38,12 +103,59 @@ class PosRepository {
       (await rows('pos_catalog_lookup',{'p_session':session,'p_list':list,'p_query':query,
         'p_barcode':barcode,'p_available':available,'p_category':category,'p_color':color,
         'p_size':size,'p_offset':offset,'p_product':product,'p_invoice_currency':invoiceCurrency})).map(PosVariant.new).toList();
+  Future<List<PosCatalogProduct>> catalogProducts(
+    int terminal,
+    int priceList,
+    int currency, {
+    String query = '',
+    int? category,
+    bool onlyAvailable = true,
+    PosCatalogSort sort = PosCatalogSort.name,
+    int limit = 60,
+    int offset = 0,
+  }) async => (await rows('pos_catalog_products', {
+    'p_terminal': terminal,
+    'p_price_list': priceList,
+    'p_currency': currency,
+    'p_query': query,
+    'p_category': category,
+    'p_only_available': onlyAvailable,
+    'p_sort': sort.wireValue,
+    'p_limit': limit,
+    'p_offset': offset,
+  })).map(PosCatalogProduct.new).toList();
+
+  Future<List<PosProductVariant>> productVariants(
+    int terminal,
+    int priceList,
+    int currency,
+    int product,
+  ) async => (await rows('pos_product_variants', {
+    'p_terminal': terminal,
+    'p_price_list': priceList,
+    'p_currency': currency,
+    'p_product': product,
+  })).map(PosProductVariant.new).toList();
+
+  Future<List<PosCatalogCategory>> catalogCategories(int terminal) async =>
+      (await rows('pos_catalog_categories', {'p_terminal': terminal}))
+          .map(PosCatalogCategory.new).toList();
+
+  Future<PosShiftBalances> shiftBalances(int session) async =>
+      PosShiftBalances(await rpc('pos_shift_balances', {'p_session': session}));
+
+  Future<PosCustomerContext> typedCustomerContext(
+    int session,
+    int customer,
+    int currency,
+  ) async => PosCustomerContext(await customerContext(session, customer, currency));
+
   Future<PosJson> save(int session,PosBasket basket) => rpc('pos_save_draft',{
     'p_session':session,'p_uuid':basket.uuid,'p_header':basket.header,'p_items':basket.items});
   Future<PosJson> status(String uuid) => rpc('pos_checkout_status',{'p_uuid':uuid});
   Future<PosJson> checkout(PosJson request) => rpc('pos_checkout',request);
   Future<void> discard(int session,String uuid) async {
     _unwrap(await _api.post<Unit>(PosEndpoints.rpc('pos_discard_draft'),
-      data:{'p_session': session,'p_uuid':uuid}));
+      data:{'p_session': session,'p_uuid':uuid}), posRpc: true);
   }
 }

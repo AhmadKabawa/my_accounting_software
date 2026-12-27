@@ -3,39 +3,164 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/pos_layout/pos_layout.dart';
 
 void main() {
-  testWidgets('landscape width 600 uses two panes even with short height',(tester)async{
-    tester.view.physicalSize=const Size(600,400);
-    tester.view.devicePixelRatio=1;
+  for (final width in [360.0, 600.0, 900.0, 1200.0, 1366.0, 1920.0]) {
+    testWidgets('POS layout adapts at width $width', (tester) async {
+      tester.view.physicalSize = Size(width, width == 1366 ? 768 : 840);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PosLayout(
+            header: const Text('shift'),
+            scanInput: const Text('scan'),
+            cartHeader: const Text('cart header'),
+            cart: ListView.builder(
+              itemCount: width == 1366 ? 5 : 100,
+              itemBuilder: (_, index) => Text('line $index'),
+            ),
+            summary: const Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('payment'),
+                Text('total'),
+                SizedBox(height: 64, child: Text('pay')),
+              ],
+            ),
+            catalog: const Text('catalog'),
+            mobileCatalogAction: const Text('search catalog'),
+          ),
+        ),
+      );
+
+      final compact = width < PosLayout.wideBreakpoint;
+      expect(find.text('shift'), findsOneWidget);
+      expect(find.text('scan'), findsOneWidget);
+      expect(find.text('cart header'), findsOneWidget);
+      expect(find.text('payment'), findsOneWidget);
+      if (width == 1366) {
+        for (var index = 0; index < 5; index++) {
+          expect(find.text('line $index'), findsOneWidget);
+        }
+        expect(find.text('total'), findsOneWidget);
+        expect(find.text('pay'), findsOneWidget);
+      }
+      expect(find.text('catalog'), compact ? findsNothing : findsOneWidget);
+      expect(
+        find.text('search catalog'),
+        compact ? findsOneWidget : findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -600));
+      await tester.pumpAndSettle();
+      expect(find.text('payment'), findsOneWidget);
+    });
+  }
+
+  testWidgets('600px landscape remains compact', (tester) async {
+    tester.view.physicalSize = const Size(600, 400);
+    tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const MaterialApp(home:PosLayout(header:Text('shift'),
-      cart:Text('cart'),summary:Text('pay'),catalog:Text('catalog'),mobileCatalogAction:Text('search'))));
-    expect(find.text('catalog'),findsOneWidget);
-    expect(find.text('pay'),findsOneWidget);
-    expect(find.text('search'),findsNothing);
-    expect(tester.takeException(),isNull);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: PosLayout(
+          header: Text('shift'),
+          cart: Text('cart'),
+          summary: Text('payment'),
+          catalog: Text('catalog'),
+          mobileCatalogAction: Text('search'),
+        ),
+      ),
+    );
+
+    expect(find.text('catalog'), findsNothing);
+    expect(find.text('search'), findsOneWidget);
+    expect(find.text('payment'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
-  for(final width in [360.0,600.0,900.0,1200.0]) {
-    for(final direction in TextDirection.values) {
-      testWidgets('POS layout $width $direction keeps summary visible',(tester)async {
-        tester.view.physicalSize=Size(width,840);
-        tester.view.devicePixelRatio=1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        await tester.pumpWidget(MaterialApp(home:Directionality(textDirection:direction,
-          child:PosLayout(header:const Text('shift'),cart:ListView.builder(itemCount:100,
-            itemBuilder:(_,i)=>Text('line $i')),summary:const Text('payment'),
-            catalog:const Text('catalog'),mobileCatalogAction:const Text('search')))));
-        expect(find.text('payment'),findsOneWidget);
-        expect(find.text('shift'),findsOneWidget);
-        expect(find.text('catalog'),width<600?findsNothing:findsOneWidget);
-        expect(find.text('search'),width<600?findsOneWidget:findsNothing);
-        expect(tester.takeException(),isNull);
-        await tester.drag(find.byType(ListView),const Offset(0,-600));
-        await tester.pumpAndSettle();
-        expect(find.text('payment'),findsOneWidget);
-      });
+  for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
+    for (final brightness in [Brightness.light, Brightness.dark]) {
+      testWidgets(
+        'POS layout remains usable in $direction and $brightness',
+        (tester) async {
+          tester.view.physicalSize = const Size(900, 700);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: ThemeData(brightness: brightness),
+              home: Directionality(
+                textDirection: direction,
+                child: MediaQuery(
+                  data: MediaQueryData.fromView(tester.view).copyWith(
+                    textScaler: const TextScaler.linear(1.3),
+                  ),
+                  child: PosLayout(
+                    header: const Text('shift'),
+                    scanInput: const Text('scan'),
+                    cartHeader: const Text('cart header'),
+                    cart: ListView(
+                      children: const [Text('line 1'), Text('line 2')],
+                    ),
+                    summary: const Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [Text('total'), SizedBox(height: 64, child: Text('pay'))],
+                    ),
+                    catalog: const Text('catalog'),
+                    mobileCatalogAction: const Text('search'),
+                  ),
+                ),
+              ),
+            ),
+          );
+
+          expect(find.text('shift'), findsOneWidget);
+          expect(find.text('scan'), findsOneWidget);
+          expect(find.text('cart header'), findsOneWidget);
+          expect(find.text('catalog'), findsOneWidget);
+          expect(find.text('total'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        },
+      );
     }
   }
+
+  testWidgets('POS layout tolerates enlarged text on a compact terminal', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData.fromView(tester.view).copyWith(
+            textScaler: const TextScaler.linear(1.5),
+          ),
+          child: const PosLayout(
+            header: Text('shift'),
+            scanInput: Text('scan'),
+            cartHeader: Text('cart'),
+            cart: Text('basket'),
+            summary: Text('payment'),
+            catalog: Text('catalog'),
+            mobileCatalogAction: Text('search'),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('search'), findsOneWidget);
+    expect(find.text('catalog'), findsNothing);
+    expect(find.text('payment'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }

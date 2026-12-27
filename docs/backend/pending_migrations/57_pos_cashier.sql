@@ -16,7 +16,7 @@ revoke all on erp.pos_checkout_requests from public, anon, authenticated;
 
 -- Append-only count evidence. Neither the cashier nor a manager has table
 -- access; the RPC locks the shift and records the exact input before returning.
-create table erp.pos_count_attempts (
+create table if not exists erp.pos_count_attempts (
   id bigint generated always as identity primary key,
   attempt_uuid uuid not null unique,
   session_id bigint not null references public.pos_sessions(id),
@@ -26,7 +26,7 @@ create table erp.pos_count_attempts (
   counts jsonb not null,
   review jsonb not null
 );
-create index pos_count_attempts_session on erp.pos_count_attempts(session_id,id desc);
+create index if not exists pos_count_attempts_session on erp.pos_count_attempts(session_id,id desc);
 alter table erp.pos_count_attempts enable row level security;
 revoke all on erp.pos_count_attempts from public, anon, authenticated;
 revoke all on sequence erp.pos_count_attempts_id_seq from public, anon, authenticated;
@@ -520,8 +520,10 @@ begin
       'source_rate_at',v_quote->'source_rate_at','target_rate_at',v_quote->'target_rate_at'));
     v_index:=v_index+1;
   end loop;
-  if v_change>0 and v_change>erp.pos_expected_for_account(p_session,c.account_id)+v_in_same then
-    perform erp.raise_err('ERP22','INVALID_STATE','لا يوجد نقد كاف لإرجاع الباقي');
+  if v_change>0 then
+    if v_change>erp.pos_expected_for_account(p_session,c.account_id)+v_in_same then
+      perform erp.raise_err('ERP22','INVALID_STATE','لا يوجد نقد كاف لإرجاع الباقي');
+    end if;
   end if;
   return jsonb_build_object('paid',v_paid::text,'tenders',v_plan,'change',v_change_json);
 end $$;
@@ -578,9 +580,9 @@ begin
     if (case when a.currency_id=s.currency_id then amount
       else erp.round_currency(amount*rate,s.currency_id) end) = remaining then
       trial:=erp.pos_plan_payment(t.id,p_session,s.currency_id,p_tenders||jsonb_build_array(
-        jsonb_build_object('account_id',p_account,'method',p_method,'amount',amount::text)),null,now());
+        jsonb_build_object('account_id',p_account,'method',p_method,'amount',trim_scale(amount)::text)),null,now());
       if (trial->>'paid')::numeric=s.total_amount then
-        return jsonb_build_object('amount',amount::text,'currency_id',a.currency_id,
+        return jsonb_build_object('amount',trim_scale(amount)::text,'currency_id',a.currency_id,
           'settled',remaining::text,'plan',trial);
       end if;
     end if;
@@ -1397,7 +1399,7 @@ begin
   t:=erp.pos_require_session(p_session,false);
   return query select s.uuid,s.invoice_number::text,s.updated_at,p.name::text,
     coalesce((select sum(i.quantity) from public.sale_items i where i.sale_id=s.id),0)::text,
-    s.total_amount::text,s.currency_id,coalesce(vs.cashier_username,s.created_by::text)
+    s.total_amount::text,s.currency_id,coalesce(vs.cashier_username::text,s.created_by::text)
     from public.sales s left join public.v_pos_session_summary vs on vs.pos_session_id=s.pos_session_id left join public.customers c on c.id=s.customer_id
     left join public.parties p on p.id=c.party_id
     where s.pos_session_id=p_session and s.doc_status='DRAFT' and s.created_by=auth.uid()

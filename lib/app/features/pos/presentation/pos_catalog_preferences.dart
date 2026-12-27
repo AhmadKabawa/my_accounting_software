@@ -1,0 +1,44 @@
+import 'dart:convert';
+
+import 'package:accounting_software/app/core/storage/storage_key.dart';
+import 'pos_controller.dart';
+
+enum PosCatalogView { images, compact, list }
+
+/// Only UI preferences; never stores inventory, prices or customer data.
+final class PosCatalogPreferences {
+  PosCatalogPreferences(this.controller);
+  final PosController controller;
+  PosCatalogView view = PosCatalogView.images;
+  bool bestSelling = false;
+  final favorites = <int>{};
+  final pins = <int>[];
+  StorageKey get _key =>
+      StorageKey('pos.catalog.v1.${controller.access.state.snapshot!.userId}');
+
+  Future<void> load() async {
+    final raw = await controller.storage.read<String>(_key);
+    if (raw == null) return;
+    final json = jsonDecode(raw) as Map<String, dynamic>;
+    view = PosCatalogView.values.firstWhere(
+      (v) => v.name == json['view'],
+      orElse: () => PosCatalogView.images,
+    );
+    bestSelling = json['best_selling'] == true;
+    favorites.addAll((json['favorites'] as List).cast<int>());
+    pins.addAll((json['pins'] as List).cast<int>());
+  }
+
+  Future<void> _tail = Future<void>.value();
+  Future<void> save() {
+    final payload = jsonEncode({
+      'view': view.name,
+      'best_selling': bestSelling,
+      'favorites': favorites.toList(),
+      'pins': pins,
+    });
+    final next = _tail.then((_) => controller.storage.write(_key, payload));
+    _tail = next.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return next;
+  }
+}

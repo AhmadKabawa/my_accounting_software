@@ -158,11 +158,11 @@ begin
   -- Exercise both currencies using the configured foreign currency precision.
   -- One native unit (e.g. 1 SYP) can round to zero in the invoice currency.
   select greatest(0.0001::numeric,power(10::numeric,-decimal_places)),
-    greatest(1::numeric,coalesce(rounding_increment,0))
+    round(greatest(1::numeric,coalesce(rounding_increment,0)),4)
     into foreign_unit,change_amount from public.currencies where id=foreign_cur;
   quote_rate:=(erp.fx_operational_conversion(foreign_cur,cur,now(),
     (select branch_id from public.pos_terminals where id=v_terminal),'RECEIPT')->>'rate')::numeric;
-  foreign_amount:=ceil((total/2)/quote_rate/foreign_unit)*foreign_unit;
+  foreign_amount:=round(ceil((total/2)/quote_rate/foreign_unit)*foreign_unit,4);
   foreign_drawer_limit:=10000+foreign_amount+change_amount;
   plan:=public.pos_payment_preview(v_session,cur,jsonb_build_array(
     jsonb_build_object('account_id',foreign_cash,'method','CASH','amount',foreign_amount::text)),null,sale_uuid);
@@ -174,8 +174,8 @@ begin
   -- the cash parent; book FX determines parent deduction.
   tenders:=jsonb_build_array(
     jsonb_build_object('account_id',cash,'method','CASH','amount',
-      (total-foreign_settled+round(change_amount*erp.resolve_rate(foreign_cur,null,now())/
-        erp.resolve_rate(cur,null,now()),4))::text),
+      round(total-foreign_settled+round(change_amount*erp.resolve_rate(foreign_cur,null,now())/
+        erp.resolve_rate(cur,null,now()),4),4)::text),
     jsonb_build_object('account_id',foreign_cash,'method','CASH','amount',foreign_amount::text));
   change:=jsonb_build_object('account_id',foreign_cash,'parent_index',0,'amount',change_amount::text);
   quoted:=public.pos_payment_preview(v_session,cur,tenders,change,sale_uuid)->'plan';
@@ -226,7 +226,7 @@ begin
   -- A valid native foreign tender is an exact solution to its own settled
   -- remainder. The remaining RPC may choose another equivalent minor unit.
   plan:=public.pos_remaining_tender(v_session,sale_uuid,jsonb_build_array(
-    jsonb_build_object('account_id',cash,'method','CASH','amount',(total-foreign_settled)::text)),
+    jsonb_build_object('account_id',cash,'method','CASH','amount',round(total-foreign_settled,4)::text)),
     foreign_cash,'CASH');
   if (plan->'plan'->>'paid')::numeric<>total or (plan->>'settled')::numeric<>foreign_settled then
     raise exception 'foreign remainder quote mismatch';

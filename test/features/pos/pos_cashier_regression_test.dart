@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
@@ -9,6 +10,7 @@ import 'package:accounting_software/app/features/pos/presentation/pos_catalog.da
 import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_customer.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_sale.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_shift_open.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_widgets.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
@@ -52,39 +54,63 @@ void main() {
   setUpAll(() => registerFallbackValue(const Permission('test')));
   setUp(() => useTranslations(const Locale('en')));
 
-  testWidgets('POS notice updates inside an open dialog without parent rebuild',
-      (tester) async {
+  testWidgets('shift selection separates terminals and opening balances', (
+    tester,
+  ) async {
     final controller = cashierController();
     await tester.pumpWidget(
       buildTestApp(
         home: Scaffold(
-          body: Builder(
-            builder: (context) => TextButton(
-              onPressed: () => showDialog<void>(
-                context: context,
-                builder: (_) => AlertDialog(
-                  content: PosNotice(controller: controller),
-                ),
-              ),
-              child: const Text('open'),
-            ),
-          ),
+          body: PosShiftOpen(controller: controller, onClose: (_) {}),
         ),
       ),
     );
-    await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    controller.notice = PosKeys.error;
-    controller.changed();
-    await tester.pump();
-    expect(find.text(PosKeys.error.en), findsOneWidget);
-    controller.notice = null;
-    controller.changed();
-    await tester.pump();
-    expect(find.text(PosKeys.error.en), findsNothing);
+    expect(_button(PosKeys.open), findsOneWidget);
+    expect(find.text(PosKeys.chooseTerminal.en), findsOneWidget);
+    expect(find.text('Till'), findsOneWidget);
+    expect(find.text(PosKeys.openingBalances.en), findsOneWidget);
+    expect(find.text('BASE'), findsOneWidget);
+    expect(find.byType(AppCard), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Escape on sale does not exit or discard the basket', (tester) async {
+  testWidgets(
+    'POS notice updates inside an open dialog without parent rebuild',
+    (tester) async {
+      final controller = cashierController();
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) =>
+                      AlertDialog(content: PosNotice(controller: controller)),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      controller.notice = PosKeys.error;
+      controller.changed();
+      await tester.pumpAndSettle();
+      expect(find.text(PosKeys.error.en), findsOneWidget);
+      controller.notice = null;
+      controller.changed();
+      await tester.pumpAndSettle();
+      expect(find.text(PosKeys.error.en), findsNothing);
+    },
+  );
+
+  testWidgets('Escape on sale does not exit or discard the basket', (
+    tester,
+  ) async {
     final controller = cashierController();
     var exits = 0;
     await _sale(tester, controller, onExit: () => exits++);
@@ -98,15 +124,18 @@ void main() {
     }
   });
 
-  testWidgets('editing search never invokes Delete or numpad cart shortcuts',
-      (tester) async {
+  testWidgets('editing search never invokes Delete or numpad cart shortcuts', (
+    tester,
+  ) async {
     final controller = cashierController();
     await _sale(tester, controller);
     try {
-      final search = find.descendant(
-        of: find.byType(PosCatalog),
-        matching: find.byType(EditableText),
-      ).first;
+      final search = find
+          .descendant(
+            of: find.byType(PosCatalog),
+            matching: find.byType(EditableText),
+          )
+          .first;
       await tester.enterText(search, 'ABC');
       final field = tester.widget<EditableText>(search);
       expect(field.focusNode.hasFocus, isTrue);
@@ -125,8 +154,9 @@ void main() {
     }
   });
 
-  testWidgets('repeat scan selects the earlier changed line, not the last',
-      (tester) async {
+  testWidgets('repeat scan selects the earlier changed line, not the last', (
+    tester,
+  ) async {
     final controller = cashierController();
     await _sale(tester, controller);
     try {
@@ -148,7 +178,9 @@ void main() {
     }
   });
 
-  testWidgets('amount dialog controller survives route exit animation', (tester) async {
+  testWidgets('amount dialog controller survives route exit animation', (
+    tester,
+  ) async {
     String? result;
     await tester.pumpWidget(
       buildTestApp(
@@ -166,7 +198,9 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    final editing = tester.widget<EditableText>(find.byType(EditableText)).controller;
+    final editing = tester
+        .widget<EditableText>(find.byType(EditableText))
+        .controller;
     await tester.tap(_button(PosKeys.confirm));
     await tester.pump();
     // The outgoing route is still mounted and its EditableText owns a
@@ -200,8 +234,9 @@ void main() {
     expect(find.byType(EditableText), findsOneWidget);
   });
 
-  testWidgets('customer search displays selectable matching rows directly',
-      (tester) async {
+  testWidgets('customer search displays selectable matching rows directly', (
+    tester,
+  ) async {
     final controller = cashierController();
     await tester.pumpWidget(
       buildTestApp(
@@ -219,5 +254,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Alice Example'), findsOneWidget);
     expect(find.byType(PosPicker<int>), findsNothing);
+  });
+
+  testWidgets('short desktop sale keeps Pay visible with no overflow', (
+    tester,
+  ) async {
+    final controller = cashierController();
+    setScreenSize(tester, const Size(1280, 720));
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.rtl,
+        home: BlocBuilder<PosController, int>(
+          bloc: controller,
+          builder: (_, _) => PosSale(
+            controller: controller,
+            scanService: FakeScanService(),
+            onExit: () {},
+            onClose: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(_button(PosKeys.pay), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  test('multiple basket tabs keep items independent', () async {
+    final controller = cashierController();
+    expect(controller.basket!.lines, hasLength(2));
+    await controller.addBasketTab();
+    expect(controller.basketTabs, hasLength(2));
+    expect(controller.activeBasketTab, 1);
+    expect(controller.basket!.lines, isEmpty);
+    await controller.switchBasketTab(0);
+    expect(controller.activeBasketTab, 0);
+    expect(controller.basket!.lines, hasLength(2));
+    await controller.closeBasketTab(1);
+    expect(controller.basketTabs, hasLength(1));
   });
 }

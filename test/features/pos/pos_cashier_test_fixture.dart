@@ -11,39 +11,15 @@ import 'package:accounting_software/app/features/pos/presentation/pos_controller
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+part 'pos_cashier_storage.part.dart';
 
 class _Access extends Mock implements AccessCubit {}
+
 class _Api extends Mock implements IApiClient {}
 
 class _Network implements NetworkInfo {
   @override
   Future<bool> get isConnected async => true;
-}
-
-class _Storage implements StorageService {
-  final values = <String, Object?>{};
-
-  @override
-  Future<void> clearAll() async {
-    values.clear();
-  }
-
-  @override
-  Future<bool> containsKey(StorageKey key) async =>
-      values.containsKey(key.value);
-
-  @override
-  Future<void> delete(StorageKey key) async {
-    values.remove(key.value);
-  }
-
-  @override
-  Future<T?> read<T>(StorageKey key) async => values[key.value] as T?;
-
-  @override
-  Future<void> write<T>(StorageKey key, T value) async {
-    values[key.value] = value;
-  }
 }
 
 PosVariant _variant(int id) => PosVariant({
@@ -60,32 +36,91 @@ PosVariant _variant(int id) => PosVariant({
 });
 
 class _Repo extends PosRepository {
-  _Repo() : super(_Api());
-
+  _Repo({required this.catalogHasUnavailable}) : super(_Api());
+  final bool catalogHasUnavailable;
   @override
   Future<List<PosJson>> rows(String name, PosJson args) async {
     switch (name) {
+      case 'pos_catalog_categories':
+        return [
+          {
+            'category_id': 1,
+            'name': 'Clothing',
+            'product_count': 2,
+            'sold_30d': '9',
+          },
+          {
+            'category_id': 2,
+            'name': 'Accessories',
+            'product_count': 0,
+            'sold_30d': '0',
+          },
+        ];
+      case 'pos_catalog_products':
+        return [
+          for (final id in [10, 11])
+            if ((args['p_category'] == null || args['p_category'] == 1) &&
+                !(args['p_only_available'] == true &&
+                    catalogHasUnavailable &&
+                    id == 11))
+              {
+                'product_id': id,
+                'name': 'Item $id',
+                'category_id': 1,
+                'image': null,
+                'price_min': args['p_currency'] == 4 ? '25.00' : '12.50',
+                'price_max': args['p_currency'] == 4 ? '25.00' : '12.50',
+                'available': catalogHasUnavailable && id == 11 ? '0' : '100',
+                'variant_count': 1,
+                'single_variant_id': id,
+                'matched_variant_id': args['p_query'] == 'SKU-$id' ? id : null,
+              },
+        ];
+      case 'pos_product_variants':
+        return [
+          {
+            'variant_id': args['p_product'],
+            'color': 'Red',
+            'size': 'M',
+            'barcode': 'SKU-${args['p_product']}',
+            'price': '12.50',
+            'available': '100',
+            'image': null,
+          },
+        ];
+      case 'pos_opening_currencies':
+        return [
+          {'account_id': 20, 'currency_id': 3},
+        ];
       case 'pos_held_drafts':
         return [];
       case 'pos_cash_currencies':
-        return [{'account_id': 20, 'currency_id': 3}];
+        return [
+          {'account_id': 20, 'currency_id': 3},
+        ];
       case 'pos_expected_cash':
-        return [{
-          'account_id': 20,
-          'currency_id': 3,
-          'counted_amount': '5',
-          'expected_amount': '4',
-          'difference': '1',
-        }];
+        return [
+          {
+            'account_id': 20,
+            'currency_id': 3,
+            'counted_amount': '5',
+            'expected_amount': '4',
+            'difference': '1',
+          },
+        ];
       case 'pos_reconciliations':
-        return [{
-          'id': 99,
-          'session_id': 7,
-          'count_date': '2026-12-26T08:00:00Z',
-          'currency_id': 3,
-          'difference_amount': '1',
-          'status': 'POSTED',
-        }];
+        return [
+          {
+            'id': 99,
+            'session_id': 7,
+            'count_date': '2026-12-26T08:00:00Z',
+            'currency_id': 3,
+            'expected_amount': '4',
+            'counted_amount': '5',
+            'difference_amount': '1',
+            'status': 'POSTED',
+          },
+        ];
       default:
         throw StateError('Unexpected rows RPC: $name');
     }
@@ -95,12 +130,26 @@ class _Repo extends PosRepository {
   Future<PosJson> rpc(String name, PosJson args) async {
     switch (name) {
       case 'pos_shift_summary':
-        return {'invoice_count': 1, 'held_count': 0, 'sales': [], 'tenders': [], 'count_recorded': false};
+        return {
+          'invoice_count': 1,
+          'held_count': 0,
+          'sales': [],
+          'tenders': [],
+          'count_recorded': false,
+        };
       case 'pos_payment_preview':
-        final plan = <String,dynamic>{'paid': '0', 'tenders': [], 'change': null};
+        final plan = <String, dynamic>{
+          'paid': '0',
+          'tenders': [],
+          'change': null,
+        };
         return {...plan, 'total': '25', 'remaining': '25', 'plan': plan};
       case 'pos_catalog_facets':
-        return {'colors': ['Blue', 'Red'], 'sizes': ['L', 'M'], 'category_ids': []};
+        return {
+          'colors': ['Blue', 'Red'],
+          'sizes': ['L', 'M'],
+          'category_ids': [],
+        };
       default:
         throw StateError('Unexpected RPC: $name');
     }
@@ -135,13 +184,19 @@ class _Repo extends PosRepository {
     if (barcode) return query == 'SKU-10' ? [_variant(10)] : [];
     return [
       for (final id in [10, 11])
-        if (color == null || color == _variant(id).json['color_name'])
+        if ((product == null || product == id) &&
+            (color == null || color == _variant(id).json['color_name']))
           _variant(id),
     ];
   }
 }
 
-PosController cashierController({bool quickAdd = false}) {
+PosController cashierController({
+  bool quickAdd = false,
+  int lineCount = 2,
+  bool secondCurrency = false,
+  bool catalogHasUnavailable = false,
+}) {
   final access = _Access();
   const snapshot = AccessSnapshot(
     userId: 'cashier',
@@ -156,11 +211,23 @@ PosController cashierController({bool quickAdd = false}) {
       Permission('finance.payments'),
     },
     branches: [
-      AccessBranch(id: 1, code: 'B', name: 'Branch', canView: true, canOperate: true),
+      AccessBranch(
+        id: 1,
+        code: 'B',
+        name: 'Branch',
+        canView: true,
+        canOperate: true,
+      ),
     ],
     warehouses: [],
     posTerminals: [
-      AccessPosTerminal(id: 8, code: 'T', name: 'Till', branchId: 1, isDefault: true),
+      AccessPosTerminal(
+        id: 8,
+        code: 'T',
+        name: 'Till',
+        branchId: 1,
+        isDefault: true,
+      ),
     ],
   );
   when(() => access.state).thenReturn(
@@ -171,31 +238,33 @@ PosController cashierController({bool quickAdd = false}) {
     ),
   );
   when(() => access.canOperate(any())).thenAnswer(
-    (invocation) => snapshot.permissions.contains(
-      invocation.positionalArguments.single,
-    ) || (quickAdd && invocation.positionalArguments.single == const Permission('parties.quick_add')),
+    (invocation) =>
+        snapshot.permissions.contains(invocation.positionalArguments.single) ||
+        (quickAdd &&
+            invocation.positionalArguments.single ==
+                const Permission('parties.quick_add')),
   );
   final controller = PosController(
-    repo: _Repo(),
+    repo: _Repo(catalogHasUnavailable: catalogHasUnavailable),
     access: access,
     storage: _Storage(),
     network: _Network(),
   );
   controller
     ..sound = false
-    ..shift = {
+    ..shift = const PosShiftSession({
       'id': 7,
       'pos_terminal_id': 8,
       'cashier_user_id': 'cashier',
       'opened_at': '2026-12-26T08:00:00Z',
       'pos_terminals': {'name': 'Till', 'branch_id': 1},
-    }
+    })
     ..basket = PosBasket(
       uuid: posUuid(),
       listId: 5,
       currency: 3,
       lines: [
-        for (final id in [10, 11])
+        for (var id = 10; id < 10 + lineCount; id++)
           PosLine(
             variant: _variant(id),
             quantity: Decimal.fromInt(2),
@@ -210,6 +279,15 @@ PosController cashierController({bool quickAdd = false}) {
     'rounding_method': 'HALF_UP',
     'is_active': true,
   };
+  if (secondCurrency) {
+    controller.currencies[4] = {
+      'id': 4,
+      'code': 'ALT',
+      'decimal_places': 2,
+      'rounding_method': 'HALF_UP',
+      'is_active': true,
+    };
+  }
   controller.priceLists.add({
     'price_list_id': 5,
     'currency_id': 3,
@@ -220,4 +298,3 @@ PosController cashierController({bool quickAdd = false}) {
   addTearDown(controller.close);
   return controller;
 }
-

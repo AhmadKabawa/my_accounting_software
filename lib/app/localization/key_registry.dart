@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/sales/presentation/localization/sales_keys.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
 import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/reorder_keys.dart';
@@ -283,6 +284,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...AppTabsKeys.values,
   // [cat02:end]
   ...PosKeys.values,
+  ...SalesKeys.values,
   ...HomeKeys.values,
   ...OnboardingKeys.values,
 ];

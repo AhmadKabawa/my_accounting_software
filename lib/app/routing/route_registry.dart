@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/sales/presentation/routing/sales_routes.dart';
 import 'package:accounting_software/app/features/pos/presentation/routing/pos_routes.dart';
 import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
 import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/routing/reorder_routes.dart';
@@ -114,6 +115,7 @@ List<RouteItem> buildRouteRegistry({
   InventoryRoutes.adjustments,
   ReorderRoutes.list,
   PosRoutes.home,
+  SalesRoutes.list,
 ];
 
 /// Every GoRouter destination, including dynamic detail paths that are not
@@ -147,6 +149,9 @@ List<RouteItem> buildRegisteredRouteRegistry({
   InventoryRoutes.newAdjustment,
   InventoryRoutes.adjustment,
   PosRoutes.sale,
+  SalesRoutes.returnDetail,
+  SalesRoutes.returnInvoice,
+  SalesRoutes.invoiceDetail,
 ];
 
 /// Stable feature destinations (dynamic detail routes are excluded).

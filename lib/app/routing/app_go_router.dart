@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/sales/presentation/routing/sales_go_routes.dart';
 import 'package:accounting_software/app/features/access/presentation/routing/access_routes.dart';
 import 'package:accounting_software/app/features/pos/presentation/routing/pos_routes.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_workspace_page.dart';
@@ -385,6 +386,7 @@ class AppRouter {
                 ),
             ],
           ),
+          StatefulShellBranch(routes: buildSalesGoRoutes(accessCubit)),
         ],
       ),
     ];

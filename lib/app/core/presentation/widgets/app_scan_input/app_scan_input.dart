@@ -14,6 +14,8 @@ class AppScanInput extends StatefulWidget {
     this.labelKey,
     this.enabled = true,
     this.focusNode,
+    this.onQueryChanged,
+    this.onQuerySubmitted,
   });
 
   final ValueChanged<ScanEvent> onScan;
@@ -21,6 +23,11 @@ class AppScanInput extends StatefulWidget {
   final AppKey? labelKey;
   final bool enabled;
   final FocusNode? focusNode;
+
+  /// Optional unified search mode; keyboard Enter submits a query while camera
+  /// scans continue to use onScan. Legacy scanner-only mode is unchanged.
+  final ValueChanged<String>? onQueryChanged;
+  final Future<bool> Function(String)? onQuerySubmitted;
 
   @override
   State<AppScanInput> createState() => _AppScanInputState();
@@ -30,6 +37,7 @@ class _AppScanInputState extends State<AppScanInput> {
   late final TextEditingController _controller;
   late FocusNode _focusNode;
   late bool _ownsFocusNode;
+  int _queryRevision = 0;
 
   @override
   void initState() {
@@ -61,8 +69,23 @@ class _AppScanInputState extends State<AppScanInput> {
     super.dispose();
   }
 
-  void _submitKeyboard() {
+  Future<void> _submitKeyboard() async {
     final raw = _controller.text;
+    if (widget.onQuerySubmitted case final submit?) {
+      if (!widget.enabled || raw.trim().isEmpty) return;
+      final revision = ++_queryRevision;
+      _controller.clear();
+      final accepted = await submit(raw);
+      if (!mounted || revision != _queryRevision || _controller.text.isNotEmpty)
+        return;
+      if (accepted) {
+        widget.onQueryChanged?.call('');
+      } else {
+        _controller.text = raw;
+      }
+      _focusNode.requestFocus();
+      return;
+    }
     final value = ScanInputNormalizer.normalize(raw);
     _controller.clear();
     if (value.isNotEmpty && widget.enabled) {
@@ -109,6 +132,7 @@ class _AppScanInputState extends State<AppScanInput> {
           focusNode: _focusNode,
           textInputAction: TextInputAction.done,
           onSubmitted: _submitKeyboard,
+          onChanged: widget.onQueryChanged,
         ),
       ),
       if (widget.scanService.capabilities.camera) ...[
