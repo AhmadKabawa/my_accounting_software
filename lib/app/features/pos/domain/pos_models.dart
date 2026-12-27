@@ -282,11 +282,11 @@ final class PosRemainingTender {
   const PosRemainingTender({required this.amount, required this.settled,
     required this.currencyId, required this.plan});
   final String amount;
-  final bool settled;
+  final String settled;
   final int currencyId;
   final PosPaymentPlan plan;
   factory PosRemainingTender.fromJson(PosJson json) => PosRemainingTender(
-    amount: _posText(json['amount']), settled: json['settled'] == true,
+    amount: _posText(json['amount']), settled: _posText(json['settled']),
     currencyId: _posInt(json['currency_id']),
     plan: PosPaymentPlan.fromJson(Map<String,dynamic>.from(json['plan'] as Map)));
 }
