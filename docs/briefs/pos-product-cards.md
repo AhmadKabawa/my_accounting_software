@@ -49,3 +49,15 @@ inventory.view_other_branches checks and server validation.
   theme surfaces and no forced text scaling. Preserve RTL reading order.
 - Test narrow Arabic with enlarged labels and English desktop. Verify
   cancelling leaves quantity untouched and changing tabs clears choices.
+
+## Third pass · stable sale grid
+
+Supersedes on-demand expansion above. UX 19 and 112, Flutter 13 and 44:
+reserve equal bands per view and scale with text. Keep the union of sizes
+in server order across all colours. Fetch choices once per mounted tile.
+Selecting colours or sizes only changes local selection, price and stock.
+Use AppColorSwatch from the authorized product context, with an initial and
+accessible name if the colour is missing. Never derive hues from names.
+Only an exact priced selection with local stock enables Add. Resolve ambiguous
+labels in the detailed picker. Remote branch indicators need a positive
+authorized lookup. Keep details in the basket and give totals their own space.

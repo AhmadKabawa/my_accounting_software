@@ -37,4 +37,34 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('uniform cards reserve space before options load', (tester) async {
+    Widget card(String label, Widget? options) => AppProductCard(
+      key: ValueKey(label),
+      uniform: true,
+      layout: ProductCardLayout.compact,
+      title: Text(label),
+      price: const Text('price'),
+      status: const Text('stock'),
+      action: const Text('add'),
+      options: options,
+    );
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: Row(
+            children: [
+              Expanded(child: card('A', null)),
+              Expanded(child: card('B', const Text('M'))),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(
+      tester.getSize(find.byKey(const ValueKey('A'))),
+      tester.getSize(find.byKey(const ValueKey('B'))),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
