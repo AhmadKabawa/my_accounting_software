@@ -73,7 +73,7 @@ void main() {
       expect(preview.total, '12.00');
       expect(preview.remaining, '0.00');
       expect(preview.plan.json, plan);
-      expect(preview.plan.tenders.single['amount'], '12.00');
+      expect(preview.plan.tenders.single.amount, '12.00');
     });
 
     test('remaining tender treats settled as a decimal amount', () {
