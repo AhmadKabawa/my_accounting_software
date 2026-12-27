@@ -85,6 +85,18 @@ void main() {
     },
   );
 
+  test('PosLayout is a composite-document template only', () {
+    const cashier = 'Widget build() => PosLayout(header: header, cart: cart, summary: summary);';
+    expect(_hasOperationalTemplate('document', cashier), isTrue);
+    for (final kind in ['crud', 'read-only', 'detail', 'transaction']) {
+      expect(_hasOperationalTemplate(kind, cashier), isFalse, reason: kind);
+    }
+    expect(
+      _hasOperationalTemplate('document', "final label = 'PosLayout(...)';"),
+      isFalse,
+    );
+  });
+
   test('new screen standard deviations require a documented record', () {
     final sources = readFeatureSources();
     final actual = <String, int>{
@@ -163,7 +175,7 @@ bool _hasOperationalTemplate(String kind, String source) {
       }.contains,
     ),
     'document' =>
-      calls.any(const {'DetailPageTemplate', 'FormPageTemplate'}.contains) ||
+      calls.any(const {'DetailPageTemplate', 'FormPageTemplate', 'PosLayout'}.contains) ||
           calls.containsAll(const {'AppPageBody', 'AppPageHeader'}),
     'transaction' => calls.containsAll(const {
       'showTransactionDialog',

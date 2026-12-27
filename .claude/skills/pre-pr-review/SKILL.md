@@ -3,12 +3,7 @@ name: pre-pr-review
 description: Use when reviewing a completed diff before a pull request.
 ---
 
-# مراجعة ما قبل PR
+# Canonical project skill
 
-استخدمها لمراجعة التغيير في وضع القراءة فقط. تبقى إصلاحات الملفات خارج هذه المراجعة.
-
-1. اقرأ `git status` وفرق التغيير عن فرع الأساس. طابق الملفات والسلوك المتأثر مع الطلب، وافحص التغييرات المرحّلة والمحلية عند وجودها.
-2. راجع «قبل التسليم» و«العمل الآمن والمعمارية» في [AGENTS.md](../../../AGENTS.md). افحص الأمان والصلاحيات والأسرار والبيانات الحساسة، وأدلة الاختبارات والقيود وفق النطاق.
-3. سلّم النتائج مرتّبة حسب الأثر مع مسار الملف والسطر، واذكر أدلة التحقق المتاحة والفجوات المتبقية.
-
-الحاكمية بالترتيب هي الحراس ثم [AGENTS.md](../../../AGENTS.md) ثم وثائق `docs/ui` ثم المهارات.
+Read [AGENTS.md](../../../AGENTS.md), then the complete [canonical skill](../../../.agents/skills/pre-pr-review/SKILL.md).
+This file is a discovery/compatibility pointer only; do not duplicate or maintain skill instructions here.

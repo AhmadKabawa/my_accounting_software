@@ -99,6 +99,7 @@ abstract final class AppIcons {
   // Row / record actions.
   static const edit = AppIconData.material(Icons.edit_outlined);
   static const delete = AppIconData.material(Icons.delete_outline);
+  static const backspace = AppIconData.material(Icons.backspace_outlined);
   static const deleteSweep = AppIconData.material(Icons.delete_sweep_outlined);
   static const restartAlt = AppIconData.material(Icons.restart_alt);
   static const undo = AppIconData.material(Icons.undo);

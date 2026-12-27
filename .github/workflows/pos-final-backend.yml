@@ -1,0 +1,31 @@
+name: POS backend contract tests
+
+on:
+  push:
+    branches:
+      - fix/pos-final-backend
+      - fix/pos-final-frontend
+    paths:
+      - 'lib/app/features/pos/data/**'
+      - 'lib/app/features/pos/domain/**'
+      - 'test/features/pos/**'
+      - '.github/workflows/pos-final-backend.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: POS contract model and repository tests
+        run: flutter test test/features/pos/pos_final_backend_test.dart test/features/pos/pos_backend_contract_models_test.dart --reporter expanded

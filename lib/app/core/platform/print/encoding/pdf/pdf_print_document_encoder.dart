@@ -20,8 +20,7 @@ final class PdfPrintDocumentEncoder {
           pageFormat: PdfPageFormat(
             document.template.widthMm * PdfPageFormat.mm,
             (document.template.resolvedHeightMm ??
-                    document.template.heightMm ??
-                    0) *
+                    (page.heightPx * 25.4 / document.dpi)) *
                 PdfPageFormat.mm,
             marginAll: 0,
           ),

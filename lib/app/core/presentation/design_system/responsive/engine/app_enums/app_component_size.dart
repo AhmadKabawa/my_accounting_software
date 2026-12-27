@@ -45,6 +45,11 @@ class AppComponentSize extends ResponsiveToken {
   /// Mobile: 56px | Tablet: 60px | Desktop: 64px
   static const xLarge = AppComponentSize(56, 60, 64);
 
+  /// Fixed cashier basket pane and centered opening form.
+  static const posBasketWidth = AppComponentSize(420, 420, 420);
+  static const posShiftWidth = AppComponentSize(560, 560, 560);
+  static const posRow = AppComponentSize(48, 48, 48);
+
   /// Cashier settlement touch target; never below 64 dp.
   static const posPay = AppComponentSize(64, 64, 64);
 

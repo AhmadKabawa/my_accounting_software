@@ -1,0 +1,47 @@
+name: POS frontend evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/pos-final-frontend]
+    paths:
+      - 'lib/app/features/pos/presentation/**'
+      - 'lib/app/features/parties/presentation/widgets/party_create_dialog.dart'
+      - 'lib/app/core/presentation/**'
+      - 'test/features/pos/**'
+      - '.github/workflows/pos-frontend-evidence.yml'
+permissions:
+  contents: read
+concurrency:
+  group: pos-frontend-evidence-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  cashier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: POS frontend widget evidence
+        run: flutter test test/features/pos/pos_final_visual_evidence_test.dart --reporter expanded
+      - name: Upload Arabic screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pos-frontend-evidence
+          path: pos-frontend-evidence/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - name: Owned frontend regression tests
+        if: always()
+        run: |
+          flutter test --reporter expanded \
+            test/features/pos/pos_catalog_currency_regression_test.dart \
+            test/features/pos/pos_basket_snapshot_test.dart \
+            test/features/pos/pos_cashier_dialog_regression_test.dart \
+            test/features/pos/pos_cashier_regression_test.dart \
+            test/features/pos/pos_lifecycle_test.dart

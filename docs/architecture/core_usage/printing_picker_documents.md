@@ -91,3 +91,8 @@ CoreEntityPickerField<int>.fromSource(
 - It performs GET-only reads from the public print-assets bucket. Safe path validation, encoded path segments, byte limits, image decoding/dimension checks, in-flight request coalescing and a bounded memory cache are enforced.
 - The resolver deliberately exposes no upload, overwrite, delete, list or cleanup operation. A feature may validate a referenced image with isValid; it must not turn this read service into an asset-management API.
 - If the network client is unavailable, renderer construction remains possible without a resolver; image-bearing documents then report unavailable assets instead of silently treating them as rendered.
+
+
+## Continuous receipt roll (runtime templates)
+
+For a receipt composed at runtime, use one record and a `PrintTemplate` with `kind: PrintTemplateKind.label`, `printerRole: PrinterRole.receipt`, the actual roll width, `heightMm: null` and no sheet grid. The shared renderer measures all visible elements at that width; PDF uses the result's physical height and serial printing uses the same raster. Use a text value with line breaks, not a list value (which joins values with slashes). Do not encode or persist this runtime-only template using the fixed-label template codec. Oversized receipts exceeding the renderer's bounded raster budget are blocking errors, not truncated prints. The usual serial printable-head-width guard remains in force. The physical scanner/printer validation remains separate from widget and renderer CI.

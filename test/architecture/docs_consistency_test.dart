@@ -6,9 +6,13 @@ import 'architecture_limits.dart';
 
 const _agents = 'AGENTS.md';
 const _index = 'docs/README.md';
-const _skillsRoot = '.claude/skills';
+const _skillsRoot = '.agents/skills';
+const _compatibilitySkillsRoot = '.claude/skills';
 const _externalSkillsPolicy = 'docs/design/EXTERNAL_SKILLS_POLICY.md';
-const _externalSkillFolders = {'flutter-fix-layout-issues'};
+// The upstream layout text retains its existing narrow exemption; the
+// advisory UI UX skill is still checked as ordinary project guidance.
+const _vendoredTextFolders = {'flutter-fix-layout-issues'};
+const _externalSkillFolders = {'flutter-fix-layout-issues', 'ui-ux-pro-max'};
 
 // Keep tool-specific procedures as pointers, not competing policies.
 final _forbiddenToolRules = <RegExp>[
@@ -45,7 +49,7 @@ Iterable<File> _toolGuidance() sync* {
       // Vendored Markdown preserves upstream wording, size, and link targets.
       // Its project override and license are checked separately below.
       return (path.endsWith('.md') || path.endsWith('.mdc')) &&
-          !_externalSkillFolders.any(
+          !_vendoredTextFolders.any(
             (name) => path.startsWith('$_skillsRoot/$name/'),
           );
     });
@@ -178,6 +182,45 @@ void main() {
       expect(header, isNotNull, reason: path);
       expect(nameField.firstMatch(header![1]!)?[1], name, reason: path);
       expect(projectSkills, contains(']($path)'), reason: path);
+    }
+  });
+
+  test('Claude discovery pointers link to the canonical skill and AGENTS', () {
+    final directory = Directory(_compatibilitySkillsRoot);
+    expect(directory.existsSync(), isTrue);
+    final pointers = directory.listSync().whereType<Directory>().toList();
+    expect(pointers, isNotEmpty);
+    for (final pointer in pointers) {
+      final name = pointer.uri.pathSegments.lastWhere(
+        (part) => part.isNotEmpty,
+      );
+      final path = '${pointer.path}/SKILL.md';
+      final source = File(path).readAsStringSync();
+      final canonicalPath = '$_skillsRoot/$name/SKILL.md';
+      expect(File(canonicalPath).existsSync(), isTrue, reason: path);
+      final header = RegExp(
+        r'^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)',
+      ).firstMatch(source);
+      expect(header, isNotNull, reason: path);
+      final match = header!;
+      expect(
+        RegExp(
+          r'^name:\s*([a-z0-9-]+)\s*$',
+          multiLine: true,
+        ).firstMatch(match[1]!)?[1],
+        name,
+        reason: path,
+      );
+      final body = source.substring(match.end).trim();
+      expect(
+        body,
+        '# Canonical project skill\n\n'
+        'Read [AGENTS.md](../../../AGENTS.md), then the complete '
+        '[canonical skill](../../../$canonicalPath).\n'
+        'This file is a discovery/compatibility pointer only; '
+        'do not duplicate or maintain skill instructions here.',
+        reason: path,
+      );
     }
   });
 

@@ -14,6 +14,23 @@ create table if not exists erp.pos_checkout_requests (
 alter table erp.pos_checkout_requests enable row level security;
 revoke all on erp.pos_checkout_requests from public, anon, authenticated;
 
+-- Append-only count evidence. Neither the cashier nor a manager has table
+-- access; the RPC locks the shift and records the exact input before returning.
+create table if not exists erp.pos_count_attempts (
+  id bigint generated always as identity primary key,
+  attempt_uuid uuid not null unique,
+  session_id bigint not null references public.pos_sessions(id),
+  actor_id uuid not null,
+  counted_at timestamptz not null default clock_timestamp(),
+  recount_reason text,
+  counts jsonb not null,
+  review jsonb not null
+);
+create index if not exists pos_count_attempts_session on erp.pos_count_attempts(session_id,id desc);
+alter table erp.pos_count_attempts enable row level security;
+revoke all on erp.pos_count_attempts from public, anon, authenticated;
+revoke all on sequence erp.pos_count_attempts_id_seq from public, anon, authenticated;
+
 create function erp.pos_require_session(p_session bigint, p_manage boolean)
 returns public.pos_terminals
 language plpgsql security definer set search_path to ''
@@ -221,6 +238,9 @@ as $$
     'session_id',s.pos_session_id,'customer_id',s.customer_id,
     'customer_name',(select p.name from public.customers c join public.parties p on p.id=c.party_id where c.id=s.customer_id),'price_list_id',s.price_list_id,
     'currency_id',s.currency_id,'sale_date',s.sale_date,'due_date',s.due_date,
+    'branch_name',(select b.name from public.branches b where b.id=s.branch_id),
+    'cashier_name',(select u.username from public.pos_sessions ps
+      join public.users u on u.id=ps.cashier_user_id where ps.id=s.pos_session_id),
     'updated_at',s.updated_at,'status',s.doc_status,'payment_status',s.payment_status,
     'subtotal',s.subtotal::text,'discount',s.discount::text,'tax',s.tax::text,
     'rounding_amount',s.rounding_amount::text,'total_amount',s.total_amount::text,
@@ -500,21 +520,75 @@ begin
       'source_rate_at',v_quote->'source_rate_at','target_rate_at',v_quote->'target_rate_at'));
     v_index:=v_index+1;
   end loop;
-  if v_change>0 and v_change>erp.pos_expected_for_account(p_session,c.account_id)+v_in_same then
-    perform erp.raise_err('ERP22','INVALID_STATE','لا يوجد نقد كاف لإرجاع الباقي');
+  if v_change>0 then
+    if v_change>erp.pos_expected_for_account(p_session,c.account_id)+v_in_same then
+      perform erp.raise_err('ERP22','INVALID_STATE','لا يوجد نقد كاف لإرجاع الباقي');
+    end if;
   end if;
   return jsonb_build_object('paid',v_paid::text,'tenders',v_plan,'change',v_change_json);
 end $$;
 
-create function public.pos_payment_preview(p_session bigint,p_currency bigint,p_tenders jsonb,p_change jsonb)
+-- The draft UUID identifies the server total; no client-side FX or totals.
+create function public.pos_payment_preview(p_session bigint,p_currency bigint,p_tenders jsonb,
+  p_change jsonb,p_uuid uuid)
 returns jsonb language plpgsql security definer set search_path to ''
 as $$
-declare t public.pos_terminals;
+declare t public.pos_terminals; s public.sales; plan jsonb;
 begin
   perform erp.require_perm(array['sales.post']);
   perform erp.require_perm(array['finance.payments']);
   t:=erp.pos_require_session(p_session,false);
-  return erp.pos_plan_payment(t.id,p_session,p_currency,p_tenders,p_change,now());
+  select * into s from public.sales where uuid=p_uuid and pos_session_id=p_session
+    and doc_status='DRAFT' and currency_id=p_currency;
+  if s.id is null then perform erp.raise_err('ERP22','INVALID_STATE','Save the current draft first'); end if;
+  plan:=erp.pos_plan_payment(t.id,p_session,p_currency,p_tenders,p_change,now());
+  return plan||jsonb_build_object('plan',plan,'total',s.total_amount::text,
+    'remaining',(s.total_amount-(plan->>'paid')::numeric)::text);
+end $$;
+
+-- Quote an exact remaining tender in the chosen account's native currency.
+-- The other tenders exclude the field being filled. Check the nearest native
+-- minor-unit candidates through the very same planner used for checkout.
+create function public.pos_remaining_tender(p_session bigint,p_uuid uuid,p_tenders jsonb,
+  p_account bigint,p_method text)
+returns jsonb language plpgsql security definer set search_path to ''
+as $$
+declare t public.pos_terminals; s public.sales; a record; plan jsonb; trial jsonb;
+  remaining numeric; rate numeric; unit numeric; amount numeric; ideal numeric;
+begin
+  perform erp.require_perm(array['sales.post']);
+  perform erp.require_perm(array['finance.payments']);
+  t:=erp.pos_require_session(p_session,false);
+  select * into s from public.sales where uuid=p_uuid and pos_session_id=p_session and doc_status='DRAFT';
+  if s.id is null then perform erp.raise_err('ERP22','INVALID_STATE','Save the current draft first'); end if;
+  select * into a from erp.pos_tender_accounts(t.id) where account_id=p_account;
+  if a.account_id is null or not coalesce((a.account_type='CASH' and p_method='CASH')
+    or (a.account_type='BANK' and p_method in ('CARD','BANK_TRANSFER','E_WALLET')),false) then
+    perform erp.raise_err('ERP20','ACCOUNT_TYPE_INVALID','Account or tender is not available on terminal');
+  end if;
+  plan:=erp.pos_plan_payment(t.id,p_session,s.currency_id,p_tenders,null,now());
+  remaining:=s.total_amount-(plan->>'paid')::numeric;
+  if remaining<=0 then perform erp.raise_err('ERP22','INVALID_STATE','No positive remainder'); end if;
+  rate:=(erp.fx_operational_conversion(a.currency_id,s.currency_id,now(),t.branch_id,'RECEIPT')->>'rate')::numeric;
+  select greatest(0.0001::numeric,power(10::numeric,-decimal_places)) into unit
+    from public.currencies where id=a.currency_id;
+  ideal:=remaining/rate/unit;
+  -- Currency rounding is monotone, so if neither adjacent native amount
+  -- settles the exact remainder, no other native minor-unit amount can.
+  for amount in select distinct n*unit from unnest(array[floor(ideal),ceil(ideal)]) n
+      where n>0 order by n*unit loop
+    if (case when a.currency_id=s.currency_id then amount
+      else erp.round_currency(amount*rate,s.currency_id) end) = remaining then
+      trial:=erp.pos_plan_payment(t.id,p_session,s.currency_id,p_tenders||jsonb_build_array(
+        jsonb_build_object('account_id',p_account,'method',p_method,'amount',trim_scale(amount)::text)),null,now());
+      if (trial->>'paid')::numeric=s.total_amount then
+        return jsonb_build_object('amount',trim_scale(amount)::text,'currency_id',a.currency_id,
+          'settled',remaining::text,'plan',trial);
+      end if;
+    end if;
+  end loop;
+  perform erp.raise_err('ERP22','INVALID_STATE','No exact native-currency amount for remainder');
+  return null;
 end $$;
 
 create function public.pos_checkout_status(p_uuid uuid)
@@ -536,7 +610,8 @@ begin
 end $$;
 
 create function public.pos_checkout(p_session bigint,p_uuid uuid,p_header jsonb,p_items jsonb,
-  p_tenders jsonb,p_change jsonb,p_expected_total numeric,p_accept_credit boolean)
+  p_tenders jsonb,p_change jsonb,p_expected_total numeric,p_accept_credit boolean,
+  p_expected_plan jsonb)
 returns jsonb language plpgsql security definer set search_path to ''
 as $$
 declare t public.pos_terminals; s public.sales; r erp.pos_checkout_requests;
@@ -555,7 +630,8 @@ begin
   -- can be read after closing; status lookup never locks/writes the shift.
   select * into r from erp.pos_checkout_requests where uuid=p_uuid;
   v_request:=jsonb_build_object('session',p_session,'header',p_header,'items',p_items,
-    'tenders',p_tenders,'change',p_change,'expected_total',p_expected_total,'credit',p_accept_credit);
+    'tenders',p_tenders,'change',p_change,'expected_total',p_expected_total,'credit',p_accept_credit,
+    'expected_plan',p_expected_plan);
   if r.uuid is not null then
     if r.cashier_user_id is distinct from auth.uid() or r.session_id is distinct from p_session then
       perform erp.raise_err('ERP16','PERMISSION_DENIED','Invalid checkout identity');
@@ -593,6 +669,9 @@ begin
     perform erp.raise_err('ERP04','INSUFFICIENT_STOCK','الرصيد غير كافٍ');
   end if;
   v_plan:=erp.pos_plan_payment(t.id,p_session,s.currency_id,p_tenders,p_change,v_at);
+  if v_plan is distinct from p_expected_plan then
+    perform erp.raise_err('ERP22','INVALID_STATE','Payment quote changed; review before confirming');
+  end if;
   v_paid:=(v_plan->>'paid')::numeric;
   if v_paid>s.total_amount then
     perform erp.raise_err('ERP22','INVALID_STATE','Overpayment requires cash change');
@@ -708,15 +787,253 @@ begin
   return result;
 end $$;
 
-create function public.pos_expected_cash(p_session bigint,p_counts jsonb)
+create function public.pos_expected_cash(p_session bigint,p_counts jsonb,
+  p_attempt uuid,p_recount_reason text default null)
 returns jsonb language plpgsql security definer set search_path to ''
 as $$
-declare t public.pos_terminals;
+declare t public.pos_terminals; previous erp.pos_count_attempts; plan jsonb;
+  reason text:=nullif(btrim(p_recount_reason),'');
 begin
   perform erp.require_perm(array['reconcile.cash']);
   t:=erp.pos_require_session(p_session,true);
-  return erp.pos_cash_count_plan(p_session,t.id,p_counts);
+  if p_attempt is null then perform erp.raise_err('ERP22','INVALID_STATE','Count attempt UUID required'); end if;
+  select * into previous from erp.pos_count_attempts where attempt_uuid=p_attempt;
+  if previous.id is not null then
+    if previous.session_id<>p_session or previous.actor_id is distinct from auth.uid()
+       or previous.counts is distinct from p_counts or previous.recount_reason is distinct from reason then
+      perform erp.raise_err('ERP22','INVALID_STATE','Count attempt UUID already used');
+    end if;
+    return previous.review;
+  end if;
+  if reason is null and exists(select 1 from erp.pos_count_attempts where session_id=p_session) then
+    perform erp.raise_err('ERP22','INVALID_STATE','Recount reason required');
+  end if;
+  plan:=erp.pos_cash_count_plan(p_session,t.id,p_counts);
+  insert into erp.pos_count_attempts(attempt_uuid,session_id,actor_id,recount_reason,counts,review)
+    values(p_attempt,p_session,auth.uid(),reason,p_counts,plan);
+  return plan;
 end $$;
+
+-- Restrictive policies AND the existing permissive permissions. Only the
+-- cashier (or a manager with branch access) awaiting an initial count loses
+-- the raw shift payment information. Finance outside that scope is unchanged.
+create function erp.pos_hide_uncounted(p_session bigint) returns boolean
+language sql stable security definer set search_path to ''
+as $$
+  select exists(select 1 from public.pos_sessions s
+    join public.pos_terminals t on t.id=s.pos_terminal_id
+    where s.id=p_session and s.status='OPEN' and auth.uid() is not null
+      and (s.cashier_user_id=auth.uid() or
+        (erp.has_permission('pos.manage') and erp.can_access_branch(t.branch_id)))
+      and not exists(select 1 from erp.pos_count_attempts a where a.session_id=s.id))
+$$;
+revoke all on function erp.pos_hide_uncounted(bigint) from public, anon, authenticated;
+grant execute on function erp.pos_hide_uncounted(bigint) to authenticated;
+
+create policy pos_blind_read_v57 on public.financial_transactions
+  as restrictive for select to authenticated using (not erp.pos_hide_uncounted(pos_session_id));
+create policy pos_blind_read_v57 on public.payments
+  as restrictive for select to authenticated using (not erp.pos_hide_uncounted(pos_session_id));
+create policy pos_blind_read_v57 on public.cash_reconciliations
+  as restrictive for select to authenticated using (not erp.pos_hide_uncounted(pos_session_id));
+-- Line and allocation policies already depend on the authorized parent
+-- payment. Additionally require that parent for every SELECT policy.
+create policy pos_blind_read_v57 on public.payment_lines
+  as restrictive for select to authenticated using
+    (exists(select 1 from public.payments p where p.id=payment_lines.payment_id));
+create policy pos_blind_read_v57 on public.payment_allocations
+  as restrictive for select to authenticated using
+    (exists(select 1 from public.payments p where p.id=payment_allocations.payment_id));
+
+-- Direct client writes must not bypass the count/close RPCs. Other cash
+-- reconciliations remain governed by the original policies.
+create policy pos_close_insert_v57 on public.cash_reconciliations
+  as restrictive for insert to authenticated with check (pos_session_id is null);
+create policy pos_close_update_v57 on public.cash_reconciliations
+  as restrictive for update to authenticated using (pos_session_id is null)
+    with check (pos_session_id is null);
+create policy pos_close_delete_v57 on public.cash_reconciliations
+  as restrictive for delete to authenticated using (pos_session_id is null);
+
+-- Do not show a misleading partial balance if RLS has removed transactions.
+create function erp.pos_account_has_hidden_cash(p_account bigint) returns boolean
+language sql stable security definer set search_path to ''
+as $$
+  select exists(select 1 from public.financial_transactions f
+    where f.financial_account_id=p_account and erp.pos_hide_uncounted(f.pos_session_id))
+$$;
+revoke all on function erp.pos_account_has_hidden_cash(bigint) from public, anon, authenticated;
+grant execute on function erp.pos_account_has_hidden_cash(bigint) to authenticated;
+
+create or replace view public.v_financial_account_balances with (security_invoker=true) as
+  select fa.id as financial_account_id,fa.name,fa.type,fa.branch_id,fa.currency_id,
+    cu.code as currency_code,
+    coalesce(sum(case t.direction when 'IN' then t.amount else -t.amount end),0::numeric) as balance,
+    coalesce(sum(case t.direction when 'IN' then t.amount else null::numeric end),0::numeric) as total_in,
+    coalesce(sum(case t.direction when 'OUT' then t.amount else null::numeric end),0::numeric) as total_out,
+    max(t.transaction_date) as last_transaction_date,fa.is_active
+  from public.financial_accounts fa
+  left join public.currencies cu on cu.id=fa.currency_id
+  left join public.financial_transactions t on t.financial_account_id=fa.id
+  where not erp.pos_account_has_hidden_cash(fa.id)
+  group by fa.id,fa.name,fa.type,fa.branch_id,fa.currency_id,cu.code,fa.is_active;
+
+-- Do not treat hidden POS allocations as unpaid debt in this shared view.
+create or replace view public.v_open_documents with (security_invoker=true) as
+SELECT 'SALE'::text AS doc_type,
+    s.id AS doc_id,
+    s.invoice_number AS doc_number,
+    s.branch_id,
+    c.party_id,
+    p.name AS party_name,
+    s.currency_id,
+    s.sale_date AS doc_date,
+    s.due_date,
+    s.total_amount,
+    COALESCE(a.paid, 0::numeric) AS paid_amount,
+    s.total_amount - COALESCE(a.paid, 0::numeric) AS remaining_amount,
+    s.payment_status,
+        CASE
+            WHEN s.due_date IS NOT NULL AND s.due_date < CURRENT_DATE THEN CURRENT_DATE - s.due_date
+            ELSE 0
+        END AS days_overdue
+   FROM sales s
+     LEFT JOIN customers c ON c.id = s.customer_id
+     LEFT JOIN parties p ON p.id = c.party_id
+     LEFT JOIN LATERAL ( SELECT sum(pa.settled_amount) AS paid
+           FROM payment_allocations pa
+             JOIN payments pm ON pm.id = pa.payment_id
+          WHERE pa.sale_id = s.id AND (pa.allocation_type::text = ANY (ARRAY['DEBT'::character varying, 'ADVANCE_APPLICATION'::character varying]::text[])) AND pm.status::text = 'POSTED'::text) a ON true
+  WHERE s.doc_status::text = 'POSTED'::text AND s.payment_status::text <> 'PAID'::text
+    AND NOT erp.pos_hide_uncounted(s.pos_session_id)
+UNION ALL
+ SELECT 'PURCHASE'::text AS doc_type,
+    pi.id AS doc_id,
+    COALESCE(pi.invoice_number, pi.id::text::character varying) AS doc_number,
+    pi.branch_id,
+    sp.party_id,
+    p.name AS party_name,
+    pi.currency_id,
+    pi.invoice_date AS doc_date,
+    pi.due_date,
+    pi.total_amount,
+    COALESCE(a.paid, 0::numeric) AS paid_amount,
+    pi.total_amount - COALESCE(a.paid, 0::numeric) AS remaining_amount,
+    pi.payment_status,
+        CASE
+            WHEN pi.due_date IS NOT NULL AND pi.due_date < CURRENT_DATE THEN CURRENT_DATE - pi.due_date
+            ELSE 0
+        END AS days_overdue
+   FROM purchase_invoices pi
+     LEFT JOIN suppliers sp ON sp.id = pi.supplier_id
+     LEFT JOIN parties p ON p.id = sp.party_id
+     LEFT JOIN LATERAL ( SELECT sum(pa.settled_amount) AS paid
+           FROM payment_allocations pa
+             JOIN payments pm ON pm.id = pa.payment_id
+          WHERE pa.purchase_invoice_id = pi.id AND (pa.allocation_type::text = ANY (ARRAY['DEBT'::character varying, 'ADVANCE_APPLICATION'::character varying]::text[])) AND pm.status::text = 'POSTED'::text) a ON true
+  WHERE pi.doc_status::text = 'POSTED'::text AND pi.payment_status::text <> 'PAID'::text;
+
+-- Hide direct ledger/journal rows linked to uncounted shift payments.
+create function erp.pos_hide_payment_source(p_type text,p_id bigint) returns boolean
+language sql stable security definer set search_path to ''
+as $$
+  select case p_type
+    when 'PAYMENT' then exists(select 1 from public.payments p
+      where p.id=p_id and erp.pos_hide_uncounted(p.pos_session_id))
+    when 'CASH_RECON' then exists(select 1 from public.cash_reconciliations r
+      where r.id=p_id and erp.pos_hide_uncounted(r.pos_session_id))
+    else false end
+$$;
+revoke all on function erp.pos_hide_payment_source(text,bigint) from public, anon, authenticated;
+grant execute on function erp.pos_hide_payment_source(text,bigint) to authenticated;
+create policy pos_blind_read_v57 on public.journal_entries
+  as restrictive for select to authenticated using (not erp.pos_hide_payment_source(source_type,source_id));
+create policy pos_blind_read_v57 on public.journal_entry_lines
+  as restrictive for select to authenticated using
+    (exists(select 1 from public.journal_entries j where j.id=journal_entry_lines.journal_entry_id));
+create policy pos_blind_read_v57 on public.party_ledger_entries
+  as restrictive for select to authenticated using (not erp.pos_hide_payment_source(source_type,source_id));
+
+-- A partial general-ledger balance is not a valid financial statement.
+-- The journal RLS above hides the source rows; omit any affected GL account
+-- from the shared aggregate while that actor is waiting for a blind count.
+create function erp.pos_gl_has_hidden_journal(p_gl bigint) returns boolean
+language sql stable security definer set search_path to ''
+as $$
+  select exists(select 1 from public.journal_entry_lines l
+    join public.journal_entries j on j.id=l.journal_entry_id
+    where l.gl_account_id=p_gl
+      and erp.pos_hide_payment_source(j.source_type,j.source_id))
+$$;
+revoke all on function erp.pos_gl_has_hidden_journal(bigint) from public, anon, authenticated;
+grant execute on function erp.pos_gl_has_hidden_journal(bigint) to authenticated;
+
+create or replace view public.v_account_balances with (security_invoker=true) as
+  select a.id as gl_account_id,a.code,a.name,a.account_type,a.normal_balance,a.parent_id,a.is_postable,
+    coalesce(sum(l.debit_base),0::numeric) as debit_base,
+    coalesce(sum(l.credit_base),0::numeric) as credit_base,
+    coalesce(sum(case a.normal_balance when 'DEBIT' then l.debit_base-l.credit_base
+      else l.credit_base-l.debit_base end),0::numeric) as balance_base
+  from public.gl_accounts a
+  left join (public.journal_entry_lines l join public.journal_entries e
+    on e.id=l.journal_entry_id and e.status::text=any(array['POSTED','REVERSED']))
+    on l.gl_account_id=a.id
+  where not erp.pos_gl_has_hidden_journal(a.id)
+  group by a.id,a.code,a.name,a.account_type,a.normal_balance,a.parent_id,a.is_postable;
+
+-- These generic ledger views must not report a partial customer balance
+-- when blind-count RLS has withheld payment entries. POS uses the
+-- separately authorized pos_customer_context company aggregate.
+create function erp.pos_party_has_hidden_payment(p_party bigint,p_currency bigint) returns boolean
+language sql stable security definer set search_path to ''
+as $$
+  select exists(select 1 from public.party_ledger_entries l
+    where l.party_id=p_party and l.currency_id=p_currency
+      and erp.pos_hide_payment_source(l.source_type,l.source_id))
+$$;
+revoke all on function erp.pos_party_has_hidden_payment(bigint,bigint) from public, anon, authenticated;
+grant execute on function erp.pos_party_has_hidden_payment(bigint,bigint) to authenticated;
+
+create or replace view public.v_party_balances with (security_invoker=true) as
+  select l.party_id,p.name as party_name,p.party_type,
+    exists(select 1 from public.customers c where c.party_id=l.party_id) as is_customer,
+    exists(select 1 from public.suppliers s where s.party_id=l.party_id) as is_supplier,
+    l.currency_id,cu.code as currency_code,
+    sum(l.debit) as total_debit,sum(l.credit) as total_credit,
+    sum(l.debit-l.credit) as balance,max(l.entry_date) as last_entry_date
+  from public.party_ledger_entries l
+  left join public.parties p on p.id=l.party_id
+  left join public.currencies cu on cu.id=l.currency_id
+  where not erp.pos_party_has_hidden_payment(l.party_id,l.currency_id)
+  group by l.party_id,p.name,p.party_type,l.currency_id,cu.code;
+
+create or replace view public.v_party_balances_by_branch with (security_invoker=true) as
+  select l.party_id,p.name as party_name,p.party_type,l.currency_id,cu.code as currency_code,
+    erp.ledger_entry_branch_id(l.source_type::text,l.source_id) as branch_id,
+    sum(l.debit) as total_debit,sum(l.credit) as total_credit,
+    sum(l.debit-l.credit) as balance,max(l.entry_date) as last_entry_date,count(*) as entries_count
+  from public.party_ledger_entries l
+  left join public.parties p on p.id=l.party_id
+  left join public.currencies cu on cu.id=l.currency_id
+  where not erp.pos_party_has_hidden_payment(l.party_id,l.currency_id)
+  group by l.party_id,p.name,p.party_type,l.currency_id,cu.code,
+    erp.ledger_entry_branch_id(l.source_type::text,l.source_id);
+
+-- Audit log rows may contain both old and new values, including deleted rows.
+-- Fail closed on amount-bearing audit entity types during a blind count. This
+-- intentionally pauses those audit records for the affected actor only.
+create function erp.pos_has_uncounted_shift() returns boolean
+language sql stable security definer set search_path to ''
+as $$
+  select exists(select 1 from public.pos_sessions s where erp.pos_hide_uncounted(s.id))
+$$;
+revoke all on function erp.pos_has_uncounted_shift() from public, anon, authenticated;
+grant execute on function erp.pos_has_uncounted_shift() to authenticated;
+create policy pos_blind_read_v57 on public.audit_logs
+  as restrictive for select to authenticated using (
+    not (erp.pos_has_uncounted_shift() and entity_type in (
+      'payments','payment_lines','payment_allocations','financial_transactions',
+      'cash_reconciliations','journal_entries','journal_entry_lines','party_ledger_entries')));
 
 create function public.pos_cash_currencies(p_session bigint)
 returns table(account_id bigint,currency_id bigint)
@@ -749,6 +1066,12 @@ begin
   if s.id is null or s.status<>'OPEN' then
     perform erp.raise_err('ERP22','INVALID_STATE','الوردية غير مفتوحة');
   end if;
+  -- Do not allow a direct reconciliation write or legacy RPC to serve as
+  -- an expected-amount guessing oracle. Only the reviewed close path sets
+  -- this transaction marker; restrictive RLS also denies direct client DML.
+  if current_setting('erp.pos_close_v57',true) is distinct from s.id::text then
+    perform erp.raise_err('ERP22','INVALID_STATE','Use pos_close_shift after recording count');
+  end if;
   select * into t from public.pos_terminals where id=s.pos_terminal_id;
   if auth.uid() is not null then
     perform erp.require_perm(array['reconcile.cash']);
@@ -772,14 +1095,24 @@ end $$;
 create trigger trg_pos_recon_expected_v57 before insert or update on public.cash_reconciliations
 for each row execute function erp.pos_recon_expected_guard_v57();
 
-create function public.pos_close_shift(p_session bigint,p_counts jsonb)
+create function public.pos_close_shift(p_session bigint,p_counts jsonb,p_attempt uuid)
 returns jsonb language plpgsql security definer set search_path to ''
 as $$
 declare t public.pos_terminals; plan jsonb; a jsonb; j jsonb; rid bigint; reason text;
+  previous erp.pos_count_attempts;
 begin
   perform erp.require_perm(array['reconcile.cash']);
   t:=erp.pos_require_session(p_session,true);
+  select * into previous from erp.pos_count_attempts where session_id=p_session order by id desc limit 1;
+  if previous.id is null or previous.attempt_uuid is distinct from p_attempt
+     or previous.actor_id is distinct from auth.uid() then
+    perform erp.raise_err('ERP22','INVALID_STATE','Latest recorded count required');
+  end if;
   plan:=erp.pos_cash_count_plan(p_session,t.id,p_counts);
+  if plan is distinct from previous.review then
+    perform erp.raise_err('ERP22','INVALID_STATE','Count or expected amount changed; record a recount');
+  end if;
+  perform set_config('erp.pos_close_v57',p_session::text,true);
   -- Recalculate under session row lock. Client expected is only a compare-and-
   -- confirm token; never used as the persisted amount.
   for a in select value from jsonb_array_elements(plan) loop
@@ -927,6 +1260,11 @@ begin
   t:=erp.pos_require_session(p_session,true);
   select count(*) into v_sales from public.sales where pos_session_id=p_session and doc_status='POSTED';
   select count(*) into v_held from public.sales where pos_session_id=p_session and doc_status='DRAFT';
+  -- Withhold amounts until a durable count has been recorded.
+  if not exists(select 1 from erp.pos_count_attempts where session_id=p_session) then
+    return jsonb_build_object('invoice_count',v_sales,'held_count',v_held,
+      'sales',null,'tenders',null,'count_recorded',false);
+  end if;
   select coalesce(jsonb_agg(to_jsonb(k)),'[]'::jsonb) into v_pay from (
     select l.currency_id,l.payment_method,sum(case when l.direction='IN' then l.amount else -l.amount end)::text as amount
       from public.payment_lines l join public.payments p on p.id=l.payment_id
@@ -937,7 +1275,7 @@ begin
     select currency_id,sum(total_amount)::text as amount from public.sales
       where pos_session_id=p_session and doc_status='POSTED' group by currency_id order by currency_id
   ) k;
-  return jsonb_build_object('invoice_count',v_sales,'held_count',v_held,'sales',v_total,'tenders',v_pay);
+  return jsonb_build_object('invoice_count',v_sales,'held_count',v_held,'sales',v_total,'tenders',v_pay,'count_recorded',true);
 end $$;
 
 create function public.pos_reverse_reconciliation(p_id bigint,p_reason text) returns jsonb
@@ -1013,6 +1351,43 @@ begin
     order by p.name,v.id limit 60 offset greatest(0,least(coalesce(p_offset,0),10000));
 end $$;
 
+-- Independent facets use the same permitted list and terminal warehouse as
+-- catalog lookup but never the current search, selected facets or page.
+create function public.pos_catalog_facets(p_session bigint,p_list bigint)
+returns jsonb language plpgsql security definer set search_path to ''
+as $$
+declare t public.pos_terminals; result jsonb;
+begin
+  perform erp.require_perm(array['sales.create']);
+  t:=erp.pos_require_session(p_session,false);
+  if not exists(select 1 from public.price_lists l where l.id=p_list and l.is_active
+    and exists(select 1 from erp.allowed_price_list_ids(t.branch_id,t.id) a(id) where a.id=l.id)) then
+    perform erp.raise_err('ERP23','PRICE_LIST_NOT_ALLOWED','قائمة الأسعار غير مسموحة');
+  end if;
+  if not exists(select 1 from public.warehouses w where w.id=t.default_warehouse_id
+    and w.branch_id=t.branch_id and w.is_sellable and w.is_active) then
+    perform erp.raise_err('ERP11','WAREHOUSE_NOT_ALLOWED','Invalid POS warehouse');
+  end if;
+  perform erp.require_warehouse(t.default_warehouse_id);
+  with variants as materialized (
+    select p.id product_id,c.name::text color,z.name::text size
+      from public.product_variants v join public.products p on p.id=v.product_id
+      left join public.product_colors c on c.id=v.product_color_id
+      left join public.sizes z on z.id=v.size_id
+      where p.status='published' and v.is_active
+  )
+  select jsonb_build_object(
+    'colors',coalesce((select jsonb_agg(color order by color)
+      from (select distinct color from variants where color is not null) x),'[]'::jsonb),
+    'sizes',coalesce((select jsonb_agg(size order by size)
+      from (select distinct size from variants where size is not null) x),'[]'::jsonb),
+    'category_ids',coalesce((select jsonb_agg(category_id order by category_id)
+      from (select distinct pc.category_id from public.product_categories pc
+        join variants v on v.product_id=pc.product_id) x),'[]'::jsonb))
+    into result;
+  return result;
+end $$;
+
 create function public.pos_held_drafts(p_session bigint)
 returns table(uuid uuid,invoice_number text,updated_at timestamptz,customer_name text,
   piece_count text,total_amount text,currency_id bigint,cashier text)
@@ -1024,7 +1399,7 @@ begin
   t:=erp.pos_require_session(p_session,false);
   return query select s.uuid,s.invoice_number::text,s.updated_at,p.name::text,
     coalesce((select sum(i.quantity) from public.sale_items i where i.sale_id=s.id),0)::text,
-    s.total_amount::text,s.currency_id,coalesce(vs.cashier_username,s.created_by::text)
+    s.total_amount::text,s.currency_id,coalesce(vs.cashier_username::text,s.created_by::text)
     from public.sales s left join public.v_pos_session_summary vs on vs.pos_session_id=s.pos_session_id left join public.customers c on c.id=s.customer_id
     left join public.parties p on p.id=c.party_id
     where s.pos_session_id=p_session and s.doc_status='DRAFT' and s.created_by=auth.uid()
@@ -1067,7 +1442,7 @@ create function public.pos_customer_context(p_session bigint,p_customer bigint,p
 returns jsonb language plpgsql security definer set search_path to ''
 as $$
 declare t public.pos_terminals; c public.customers; p public.parties;
-  debt numeric; v_limit numeric; v_rate numeric; v_total numeric:=0; b record;
+  debt numeric; v_limit numeric; v_rate numeric; v_total numeric:=0; v_invoice_rate numeric; b record;
 begin
   perform erp.require_perm(array['sales.create']);
   t:=erp.pos_require_session(p_session,false);
@@ -1086,14 +1461,19 @@ begin
       v_total:=v_total+b.balance*erp.resolve_rate(b.currency_id,null,now())/v_rate;
     end loop;
     v_limit:=c.credit_limit;
-    exception when others then v_limit:=null;v_rate:=null;v_total:=0;
+    v_invoice_rate:=erp.resolve_rate(p_currency,null,now())/v_rate;
+    exception when others then v_limit:=null;v_rate:=null;v_total:=null;v_invoice_rate:=null;
     end;
   end if;
   return jsonb_build_object('id',c.id,'name',p.name,'balance',debt::text,'currency_id',p_currency,
+    'balances',coalesce((select jsonb_agg(jsonb_build_object(
+      'currency_id',balances_by_currency.currency_id,'balance',balances_by_currency.balance::text)
+      order by balances_by_currency.currency_id)
+      from (select e.currency_id,sum(e.debit-e.credit) balance from public.party_ledger_entries e
+        where e.party_id=p.id group by e.currency_id) balances_by_currency),'[]'::jsonb),
     'credit_limit',v_limit::text,'credit_limit_currency_id',c.credit_limit_currency_id,
     'credit_used',v_total::text,'invoice_to_limit_rate',
-      case when c.credit_limit_currency_id is not null and v_rate is not null then
-        (erp.resolve_rate(p_currency,null,now())/v_rate)::text else null end);
+      v_invoice_rate::text);
 end $$;
 
 create function public.pos_reconciliations(p_branch bigint)
@@ -1112,6 +1492,7 @@ begin
     from public.cash_reconciliations r join public.pos_sessions s on s.id=r.pos_session_id
     join public.pos_terminals t on t.id=s.pos_terminal_id and t.branch_id=p_branch
     join public.financial_accounts a on a.id=r.financial_account_id
+    where s.status='CLOSED'
     order by r.count_date desc,r.id desc limit 100;
 end $$;
 
@@ -1142,21 +1523,21 @@ grant execute on function public.pos_save_draft(bigint,uuid,jsonb,jsonb) to auth
 revoke all on function erp.pos_sale_post_guard_v57() from public, anon, authenticated;
 revoke all on function erp.pos_expected_for_account(bigint,bigint,bigint) from public, anon, authenticated;
 revoke all on function erp.pos_plan_payment(bigint,bigint,bigint,jsonb,jsonb,timestamptz) from public, anon, authenticated;
-revoke all on function public.pos_payment_preview(bigint,bigint,jsonb,jsonb) from public, anon, authenticated;
-grant execute on function public.pos_payment_preview(bigint,bigint,jsonb,jsonb) to authenticated;
+revoke all on function public.pos_payment_preview(bigint,bigint,jsonb,jsonb,uuid) from public, anon, authenticated;
+grant execute on function public.pos_payment_preview(bigint,bigint,jsonb,jsonb,uuid) to authenticated;
 revoke all on function public.pos_checkout_status(uuid) from public, anon, authenticated;
 grant execute on function public.pos_checkout_status(uuid) to authenticated;
-revoke all on function public.pos_checkout(bigint,uuid,jsonb,jsonb,jsonb,jsonb,numeric,boolean) from public, anon, authenticated;
-grant execute on function public.pos_checkout(bigint,uuid,jsonb,jsonb,jsonb,jsonb,numeric,boolean) to authenticated;
+revoke all on function public.pos_checkout(bigint,uuid,jsonb,jsonb,jsonb,jsonb,numeric,boolean,jsonb) from public, anon, authenticated;
+grant execute on function public.pos_checkout(bigint,uuid,jsonb,jsonb,jsonb,jsonb,numeric,boolean,jsonb) to authenticated;
 revoke all on function erp.pos_cash_accounts_to_count(bigint,bigint) from public, anon, authenticated;
 revoke all on function erp.pos_cash_count_plan(bigint,bigint,jsonb) from public, anon, authenticated;
-revoke all on function public.pos_expected_cash(bigint,jsonb) from public, anon, authenticated;
-grant execute on function public.pos_expected_cash(bigint,jsonb) to authenticated;
+revoke all on function public.pos_expected_cash(bigint,jsonb,uuid,text) from public, anon, authenticated;
+grant execute on function public.pos_expected_cash(bigint,jsonb,uuid,text) to authenticated;
 revoke all on function public.pos_cash_currencies(bigint) from public, anon, authenticated;
 grant execute on function public.pos_cash_currencies(bigint) to authenticated;
 revoke all on function erp.pos_recon_expected_guard_v57() from public, anon, authenticated;
-revoke all on function public.pos_close_shift(bigint,jsonb) from public, anon, authenticated;
-grant execute on function public.pos_close_shift(bigint,jsonb) to authenticated;
+revoke all on function public.pos_close_shift(bigint,jsonb,uuid) from public, anon, authenticated;
+grant execute on function public.pos_close_shift(bigint,jsonb,uuid) to authenticated;
 revoke all on function public.pos_opening_currencies(bigint) from public, anon, authenticated;
 grant execute on function public.pos_opening_currencies(bigint) to authenticated;
 revoke all on function erp.pos_draft_guard_v57() from public, anon, authenticated;
@@ -1171,5 +1552,10 @@ revoke all on function public.pos_shift_summary(bigint) from public, anon, authe
 grant execute on function public.pos_shift_summary(bigint) to authenticated;
 revoke all on function public.pos_reverse_reconciliation(bigint,text) from public, anon, authenticated;
 grant execute on function public.pos_reverse_reconciliation(bigint,text) to authenticated;
+
+revoke all on function public.pos_catalog_facets(bigint,bigint) from public, anon, authenticated;
+grant execute on function public.pos_catalog_facets(bigint,bigint) to authenticated;
+revoke all on function public.pos_remaining_tender(bigint,uuid,jsonb,bigint,text) from public, anon, authenticated;
+grant execute on function public.pos_remaining_tender(bigint,uuid,jsonb,bigint,text) to authenticated;
 
 commit;

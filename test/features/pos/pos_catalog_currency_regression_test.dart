@@ -1,0 +1,186 @@
+import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
+import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
+import 'package:accounting_software/app/features/pos/domain/pos_models.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_catalog.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_catalog_product_tile.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_payment.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_sale.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../core/platform/scan/fake_scan_service.dart';
+import '../../helpers/localized_app.dart';
+import 'pos_cashier_test_fixture.dart';
+
+Finder _button(PosKeys key) => find.byWidgetPredicate(
+  (widget) => widget is AppButton && widget.labelKey == key,
+);
+Finder _accountField() => find.byWidgetPredicate(
+  (widget) => widget is PosPicker<int> && widget.label == PosKeys.account,
+);
+const _currencyButton = ValueKey('pos.invoice.currency');
+
+Future<void> _show(WidgetTester tester, Widget child) async {
+  setScreenSize(tester, const Size(1280, 1000));
+  await tester.pumpWidget(
+    buildTestApp(
+      direction: TextDirection.ltr,
+      home: Scaffold(body: child),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(() => registerFallbackValue(const Permission('test')));
+  setUp(() => useTranslations(const Locale('en')));
+
+  testWidgets(
+    'catalog shows all published stock and recovers from empty filters',
+    (tester) async {
+      final c = cashierController(catalogHasUnavailable: true);
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      await _show(
+        tester,
+        PosCatalog(controller: c, focus: focus, onAdded: () {}),
+      );
+      expect(find.text('Item 10'), findsOneWidget);
+      expect(find.text('Item 11'), findsOneWidget);
+      await tester.tap(_button(PosKeys.available));
+      await tester.pumpAndSettle();
+      expect(find.text('Item 10'), findsOneWidget);
+      expect(find.text('Item 11'), findsNothing);
+      await tester.tap(find.text('Accessories'));
+      await tester.pumpAndSettle();
+      expect(find.text('Item 10'), findsNothing);
+      await tester.tap(_button(PosKeys.showAllProducts));
+      await tester.pumpAndSettle();
+      expect(find.text('Item 10'), findsOneWidget);
+      expect(find.text('Item 11'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'visible invoice currency drives catalog and survives new basket',
+    (tester) async {
+      final c = cashierController(lineCount: 0, secondCurrency: true);
+      final uuid = c.basket!.uuid;
+      await _show(
+        tester,
+        BlocBuilder<PosController, int>(
+          bloc: c,
+          builder: (_, _) => PosSale(
+            controller: c,
+            scanService: FakeScanService(),
+            onExit: () {},
+            onClose: () {},
+          ),
+        ),
+      );
+      final anchor = find.byKey(_currencyButton);
+      expect(tester.widget<AppButton>(anchor).rawLabel, 'BASE');
+      expect(
+        tester
+            .widgetList<PosCatalogProductTile>(
+              find.byType(PosCatalogProductTile),
+            )
+            .first
+            .item['price_min'],
+        '12.50',
+      );
+      await tester.tap(anchor);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ALT'));
+      await tester.pumpAndSettle();
+      expect(c.basket!.currency, 4);
+      expect(c.basket!.uuid, uuid);
+      expect(tester.widget<AppButton>(anchor).rawLabel, 'ALT');
+      expect(
+        tester
+            .widgetList<PosCatalogProductTile>(
+              find.byType(PosCatalogProductTile),
+            )
+            .first
+            .item['price_min'],
+        '25.00',
+      );
+      await c.newSale();
+      await tester.pumpAndSettle();
+      expect(c.basket!.currency, 4);
+      expect(c.basket!.uuid, isNot(uuid));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'payment prioritizes invoice cash and never relabels a foreign amount',
+    (tester) async {
+      final c = cashierController(lineCount: 0, secondCurrency: true);
+      c.basket = c.basket!.change(currency: 4);
+      await _show(
+        tester,
+        PosPayment(
+          controller: c,
+          accounts: const [
+            PosPaymentAccount(
+              accountId: 20,
+              accountType: 'CASH',
+              accountName: 'Base cash',
+              currencyId: 3,
+            ),
+            PosPaymentAccount(
+              accountId: 21,
+              accountType: 'BANK',
+              accountName: 'Alternate bank',
+              currencyId: 4,
+            ),
+            PosPaymentAccount(
+              accountId: 22,
+              accountType: 'CASH',
+              accountName: 'Alternate cash',
+              currencyId: 4,
+            ),
+          ],
+          draft: const {
+            'currency_id': 4,
+            'total_amount': '25',
+            'tax': '0',
+            'rounding_amount': '0',
+          },
+        ),
+      );
+      final picker = tester.widget<PosPicker<int>>(_accountField().first);
+      expect(picker.selected, 22);
+      expect(picker.options.map((o) => o.value), [22, 21, 20]);
+      expect(
+        tester
+            .widget<AppMoneyInput>(find.byType(AppMoneyInput).first)
+            .controller
+            .text,
+        '25',
+      );
+      picker.onChanged(20);
+      await tester.pumpAndSettle();
+      expect(tester.widget<PosPicker<int>>(_accountField().first).selected, 20);
+      expect(
+        tester
+            .widget<AppMoneyInput>(find.byType(AppMoneyInput).first)
+            .controller
+            .text,
+        isEmpty,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+}

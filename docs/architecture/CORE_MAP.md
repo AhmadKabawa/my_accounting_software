@@ -439,7 +439,7 @@
 ## P2A — الرسم والنواقل المشتركة
 
 - `template/PrintTemplate` يدعم `PrintSheetLayout` الاختياري، مع بقاء schemaVersion=1، وحد decode بطول 262144 حرفاً ضمن `PrintTemplateLimits`.
-- `render/PrintTemplateRenderer` يرسم `ComposedDocument` إلى صفحات RGBA وPNG بمحرك Flutter واحد. يدعم sheet grid، والملصق/بطاقة السعر صفحة لكل سجل، وTextPainter، والنص العربي، وmoney/list، والباركود بموديول صحيح النقاط. يسقط النص الأقل أولوية أولاً ويمنع الإرسال عند الفيض المتبقي أو مشاكل الباركود.
+- `render/PrintTemplateRenderer` يرسم `ComposedDocument` إلى صفحات RGBA وPNG بمحرك Flutter واحد. يدعم sheet grid، والملصق/بطاقة السعر صفحة لكل سجل، وTextPainter، والنص العربي، وmoney/list، والباركود بموديول صحيح النقاط. يدعم أيضاً قوالب رول الإيصال وقت التشغيل ذات دور receipt وارتفاع غير ثابت، وفق قياس النص وحدود الذاكرة. يسقط النص الأقل أولوية أولاً ويمنع الإرسال عند الفيض المتبقي أو مشاكل الباركود.
 - `encoding/pdf/PdfPrintDocumentEncoder` يحفظ PNG واحدة لكل صفحة على مقاس PDF دقيق بالملليمتر. `encoding/escpos/EscPosImageEncoder` يستخدم `EscPosRasterPacker` نفسه مع عرض الطابعة والقص وإزاحات المعايرة.
 - `transport/system_print_transport.dart` يعزل حوار `printing` والطباعة المباشرة المشروطة بـ `Printing.info().directPrint`. `SerialPrintTransport.sendConfigured` يأخذ المنفذ والسرعة لكل مهمة، و`listPorts()` يقرأ `SerialPort.availablePorts` على IO؛ WebSerial يظل بطلب إذن المتصفح.
 - `application/PrintDocumentService` يوفر المعاينة والطباعة ونتائج Outcome مختومة، ويمنع الإرسال عند المشاكل المانعة. تم تسجيله في `print_di.dart` وتصديره من `print.dart`.

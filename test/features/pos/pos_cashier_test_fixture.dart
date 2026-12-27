@@ -1,0 +1,300 @@
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/network_info/network_info.dart';
+import 'package:accounting_software/app/core/storage/storage_key.dart';
+import 'package:accounting_software/app/core/storage/storage_service.dart';
+import 'package:accounting_software/app/features/pos/data/pos_repository.dart';
+import 'package:accounting_software/app/features/pos/domain/pos_models.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
+import 'package:decimal/decimal.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+part 'pos_cashier_storage.part.dart';
+
+class _Access extends Mock implements AccessCubit {}
+
+class _Api extends Mock implements IApiClient {}
+
+class _Network implements NetworkInfo {
+  @override
+  Future<bool> get isConnected async => true;
+}
+
+PosVariant _variant(int id) => PosVariant({
+  'variant_id': id,
+  'product_id': id,
+  'warehouse_id': 2,
+  'currency_id': 3,
+  'unit_price': '12.50',
+  'available': '100',
+  'product_name': 'Item $id',
+  'sku': 'SKU-$id',
+  'color_name': id == 10 ? 'Red' : 'Blue',
+  'size_name': id == 10 ? 'M' : 'L',
+});
+
+class _Repo extends PosRepository {
+  _Repo({required this.catalogHasUnavailable}) : super(_Api());
+  final bool catalogHasUnavailable;
+  @override
+  Future<List<PosJson>> rows(String name, PosJson args) async {
+    switch (name) {
+      case 'pos_catalog_categories':
+        return [
+          {
+            'category_id': 1,
+            'name': 'Clothing',
+            'product_count': 2,
+            'sold_30d': '9',
+          },
+          {
+            'category_id': 2,
+            'name': 'Accessories',
+            'product_count': 0,
+            'sold_30d': '0',
+          },
+        ];
+      case 'pos_catalog_products':
+        return [
+          for (final id in [10, 11])
+            if ((args['p_category'] == null || args['p_category'] == 1) &&
+                !(args['p_only_available'] == true &&
+                    catalogHasUnavailable &&
+                    id == 11))
+              {
+                'product_id': id,
+                'name': 'Item $id',
+                'category_id': 1,
+                'image': null,
+                'price_min': args['p_currency'] == 4 ? '25.00' : '12.50',
+                'price_max': args['p_currency'] == 4 ? '25.00' : '12.50',
+                'available': catalogHasUnavailable && id == 11 ? '0' : '100',
+                'variant_count': 1,
+                'single_variant_id': id,
+                'matched_variant_id': args['p_query'] == 'SKU-$id' ? id : null,
+              },
+        ];
+      case 'pos_product_variants':
+        return [
+          {
+            'variant_id': args['p_product'],
+            'color': 'Red',
+            'size': 'M',
+            'barcode': 'SKU-${args['p_product']}',
+            'price': '12.50',
+            'available': '100',
+            'image': null,
+          },
+        ];
+      case 'pos_opening_currencies':
+        return [
+          {'account_id': 20, 'currency_id': 3},
+        ];
+      case 'pos_held_drafts':
+        return [];
+      case 'pos_cash_currencies':
+        return [
+          {'account_id': 20, 'currency_id': 3},
+        ];
+      case 'pos_expected_cash':
+        return [
+          {
+            'account_id': 20,
+            'currency_id': 3,
+            'counted_amount': '5',
+            'expected_amount': '4',
+            'difference': '1',
+          },
+        ];
+      case 'pos_reconciliations':
+        return [
+          {
+            'id': 99,
+            'session_id': 7,
+            'count_date': '2026-12-26T08:00:00Z',
+            'currency_id': 3,
+            'expected_amount': '4',
+            'counted_amount': '5',
+            'difference_amount': '1',
+            'status': 'POSTED',
+          },
+        ];
+      default:
+        throw StateError('Unexpected rows RPC: $name');
+    }
+  }
+
+  @override
+  Future<PosJson> rpc(String name, PosJson args) async {
+    switch (name) {
+      case 'pos_shift_summary':
+        return {
+          'invoice_count': 1,
+          'held_count': 0,
+          'sales': [],
+          'tenders': [],
+          'count_recorded': false,
+        };
+      case 'pos_payment_preview':
+        final plan = <String, dynamic>{
+          'paid': '0',
+          'tenders': [],
+          'change': null,
+        };
+        return {...plan, 'total': '25', 'remaining': '25', 'plan': plan};
+      case 'pos_catalog_facets':
+        return {
+          'colors': ['Blue', 'Red'],
+          'sizes': ['L', 'M'],
+          'category_ids': [],
+        };
+      default:
+        throw StateError('Unexpected RPC: $name');
+    }
+  }
+
+  @override
+  Future<List<PosJson>> categories() async => [];
+
+  @override
+  Future<List<PosJson>> customers(
+    int session,
+    String query, {
+    int offset = 0,
+  }) async => [
+    {'id': 6, 'name': 'Alice Example', 'phone': '5550100'},
+  ];
+
+  @override
+  Future<List<PosVariant>> catalog(
+    int session,
+    int list,
+    String query, {
+    bool barcode = false,
+    bool available = true,
+    int? category,
+    String? color,
+    String? size,
+    int offset = 0,
+    int? product,
+    int? invoiceCurrency,
+  }) async {
+    if (barcode) return query == 'SKU-10' ? [_variant(10)] : [];
+    return [
+      for (final id in [10, 11])
+        if ((product == null || product == id) &&
+            (color == null || color == _variant(id).json['color_name']))
+          _variant(id),
+    ];
+  }
+}
+
+PosController cashierController({
+  bool quickAdd = false,
+  int lineCount = 2,
+  bool secondCurrency = false,
+  bool catalogHasUnavailable = false,
+}) {
+  final access = _Access();
+  const snapshot = AccessSnapshot(
+    userId: 'cashier',
+    username: 'Cashier',
+    email: null,
+    isSuperAdmin: false,
+    roles: [],
+    permissions: {
+      Permission('pos.session'),
+      Permission('sales.create'),
+      Permission('sales.post'),
+      Permission('finance.payments'),
+    },
+    branches: [
+      AccessBranch(
+        id: 1,
+        code: 'B',
+        name: 'Branch',
+        canView: true,
+        canOperate: true,
+      ),
+    ],
+    warehouses: [],
+    posTerminals: [
+      AccessPosTerminal(
+        id: 8,
+        code: 'T',
+        name: 'Till',
+        branchId: 1,
+        isDefault: true,
+      ),
+    ],
+  );
+  when(() => access.state).thenReturn(
+    const AccessState(
+      status: AccessStatus.ready,
+      snapshot: snapshot,
+      selectedBranchId: 1,
+    ),
+  );
+  when(() => access.canOperate(any())).thenAnswer(
+    (invocation) =>
+        snapshot.permissions.contains(invocation.positionalArguments.single) ||
+        (quickAdd &&
+            invocation.positionalArguments.single ==
+                const Permission('parties.quick_add')),
+  );
+  final controller = PosController(
+    repo: _Repo(catalogHasUnavailable: catalogHasUnavailable),
+    access: access,
+    storage: _Storage(),
+    network: _Network(),
+  );
+  controller
+    ..sound = false
+    ..shift = const PosShiftSession({
+      'id': 7,
+      'pos_terminal_id': 8,
+      'cashier_user_id': 'cashier',
+      'opened_at': '2026-12-26T08:00:00Z',
+      'pos_terminals': {'name': 'Till', 'branch_id': 1},
+    })
+    ..basket = PosBasket(
+      uuid: posUuid(),
+      listId: 5,
+      currency: 3,
+      lines: [
+        for (var id = 10; id < 10 + lineCount; id++)
+          PosLine(
+            variant: _variant(id),
+            quantity: Decimal.fromInt(2),
+            discount: Decimal.zero,
+          ),
+      ],
+    );
+  controller.currencies[3] = {
+    'id': 3,
+    'code': 'BASE',
+    'decimal_places': 2,
+    'rounding_method': 'HALF_UP',
+    'is_active': true,
+  };
+  if (secondCurrency) {
+    controller.currencies[4] = {
+      'id': 4,
+      'code': 'ALT',
+      'decimal_places': 2,
+      'rounding_method': 'HALF_UP',
+      'is_active': true,
+    };
+  }
+  controller.priceLists.add({
+    'price_list_id': 5,
+    'currency_id': 3,
+    'name': 'Retail',
+    'price_type': 'RETAIL',
+    'is_default': true,
+  });
+  addTearDown(controller.close);
+  return controller;
+}
