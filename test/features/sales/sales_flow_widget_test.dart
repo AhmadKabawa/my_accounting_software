@@ -105,7 +105,7 @@ void main() {
         matching: find.byType(EditableText),
       );
       await tester.enterText(scan, '01234');
-      tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(
