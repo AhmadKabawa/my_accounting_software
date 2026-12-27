@@ -60,3 +60,8 @@ Frontend contract is aligned to the pending SQL as the source of truth. This cha
 - Shift, count, payment, held-draft and reconciliation response projections now have typed Dart models at the repository boundary.
 
 Verification boundary: these are source-level frontend changes only. No Supabase call, migration, RLS test, REST/JWT integration, Flutter test execution or CI run was performed in this task.
+
+
+### Backend contract gap — manager blind-count visibility
+
+The frontend contract says only the assigned cashier is blind before counting, while a manager/accountant who is not that cashier can see expected amounts. The pending SQL's `pos_shift_summary` returns `sales=null` and `tenders=null` for every caller until a count attempt exists, and `pos_expected_cash` both records an attempt and requires counted amounts. There is no read-only, role-aware pre-count expected-cash/summary RPC in the declared contract. The frontend cannot safely fabricate a count or derive the expected amount from partial ledger data. Backend must provide a role-aware read-only projection (or amend the existing RPC contract); until then the close UI remains blind for all users. This is an explicit unresolved contract item, not a frontend workaround.
