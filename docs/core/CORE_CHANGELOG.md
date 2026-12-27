@@ -13,6 +13,8 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- 2026-12-27 — AppScanInput supports optional query change/submit callbacks with async success-driven clearing, preserving legacy scanner-only Enter and camera behavior. [POS brief](../briefs/pos-handoff.md).
+
 - 2026-12-27 — Cashier PosLayout uses a 420dp start basket pane rather than scaling to 40%; new cashier row and shift-form sizing tokens reserve 48dp and 560dp respectively. [Brief](../briefs/pos-handoff.md) · [Layout tests](../../test/core/presentation/widgets/pos_layout_test.dart).
 
 - 2026-12-26 — Extend `PosLayout` with optional scan/cart headers and a 900px cashier breakpoint; wide mode reserves a 40/60 cart/catalog split and keeps settlement inside the cart pane, while compact mode keeps scan, cart and settlement in one flow. [POS brief](../briefs/pos-cashier.md) · [Layout source](../../lib/app/core/presentation/widgets/pos_layout/pos_layout.dart) · [Layout tests](../../test/core/presentation/widgets/pos_layout_test.dart).
