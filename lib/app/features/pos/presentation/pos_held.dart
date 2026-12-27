@@ -43,7 +43,7 @@ class _PosHeldState extends State<PosHeld> {
     if(c.basket!.lines.isNotEmpty){c.notice=PosKeys.basketMustBeHeldOrCleared;c.changed();return;}
     setState(()=>busy=true);
     try {
-      final draft=await c.repo.rpc('pos_read_draft',{'p_session':c.session,'p_uuid':row['uuid']});
+      final draft=await c.repo.rpc('pos_read_draft',{'p_session':c.session,'p_uuid':row.uuid});
       final warnings=await c.repo.rows('get_draft_price_warnings',{'p_sale_id':draft['id']});
       if(!mounted)return;
       bool refresh=false;
@@ -81,7 +81,7 @@ class _PosHeldState extends State<PosHeld> {
   }
   List<PosHeldDraft> get visibleRows {
     final filtered = rows.where((row) =>
-      '${row['customer_name'] ?? ''} ${row['invoice_number'] ?? ''}'
+      '${row.customerName ?? ''} ${row.invoiceNumber ?? ''}'
         .toLowerCase().contains(search.text.toLowerCase())).toList();
     filtered.sort((a,b){
       final first = a.updatedAt;
@@ -113,9 +113,9 @@ class _PosHeldState extends State<PosHeld> {
           for(final row in visibleRows)
             AppCard(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               AppText.raw('${row['invoice_number']??''} · ${row['customer_name']??''}',type:AppTextType.titleMedium),
-              AppDateText(value:DateTime.tryParse(row['updated_at'].toString())),
-              AppText.raw('${PosKeys.quantity.tr(context:context)}: ${row['piece_count']}'),
-              posMoney(c,Money.fromRaw(row['total_amount'],row['currency_id'] as int)),
+              AppDateText(value:DateTime.tryParse(row.updatedAt?.toIso8601String() ?? '')),
+              AppText.raw('${PosKeys.quantity.tr(context:context)}: ${row.pieceCount}'),
+              posMoney(c,Money.fromRaw(row.totalAmount,row.currencyId)),
               Wrap(children:[
                 AppButton(PosKeys.resume,onPressed:busy?null:()=>_resume(row)),
                 AppButton(PosKeys.delete,onPressed:busy?null:()async{
