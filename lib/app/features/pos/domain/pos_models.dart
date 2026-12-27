@@ -290,3 +290,22 @@ final class PosRemainingTender {
     currencyId: _posInt(json['currency_id']),
     plan: PosPaymentPlan.fromJson(Map<String,dynamic>.from(json['plan'] as Map)));
 }
+
+
+final class PosShiftOpenResult {
+  const PosShiftOpenResult({required this.sessionId,required this.status});
+  final int sessionId;
+  final String status;
+  factory PosShiftOpenResult.fromJson(PosJson json) => PosShiftOpenResult(
+    sessionId: _posInt(json['session_id']), status: _posText(json['status']));
+}
+
+final class PosShiftCloseResult {
+  const PosShiftCloseResult({required this.sessionId,required this.status,required this.counts});
+  final int sessionId;
+  final String status;
+  final List<PosCashCountResult> counts;
+  factory PosShiftCloseResult.fromJson(PosJson json) => PosShiftCloseResult(
+    sessionId: _posInt(json['session_id']), status: _posText(json['status']),
+    counts: posRows(json['counts'] ?? const []).map(PosCashCountResult.fromJson).toList());
+}
