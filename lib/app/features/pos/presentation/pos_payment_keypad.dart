@@ -42,17 +42,25 @@ class PosPaymentKeypad extends StatelessWidget {
           ['.', '0', '⌫'],
         ])
           Row(
+            textDirection: TextDirection.ltr,
             children: [
               for (final key in row)
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.all(context.ui.spacing.xs),
-                    child: AppButton.raw(
-                      key,
-                      onPressed: enabled ? () => onKey(key) : null,
-                      variant: AppButtonVariant.outlined,
-                      size: AppButtonSize.large,
-                    ),
+                    child: key == '⌫'
+                        ? AppButton(
+                            PosKeys.delete,
+                            onPressed: enabled ? () => onKey(key) : null,
+                            variant: AppButtonVariant.outlined,
+                            size: AppButtonSize.medium,
+                          )
+                        : AppButton.raw(
+                            key,
+                            onPressed: enabled ? () => onKey(key) : null,
+                            variant: AppButtonVariant.outlined,
+                            size: AppButtonSize.medium,
+                          ),
                   ),
                 ),
             ],

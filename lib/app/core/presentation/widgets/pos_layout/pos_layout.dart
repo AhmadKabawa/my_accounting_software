@@ -33,16 +33,16 @@ class PosLayout extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       child: Padding(
-        padding: context.ui.padding.all(AppSpacing.md),
+        padding: context.ui.padding.all(AppSpacing.sm),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             header,
             if (scanInput != null) ...[
-              context.ui.spacing.gap(AppSpacing.md),
+              context.ui.spacing.gap(AppSpacing.xs),
               scanInput!,
             ],
-            context.ui.spacing.gap(AppSpacing.md),
+            context.ui.spacing.gap(AppSpacing.xs),
             Expanded(
               child: LayoutBuilder(
                 builder: (context, _) {
@@ -53,16 +53,14 @@ class PosLayout extends StatelessWidget {
                       children: [
                         if (mobileCatalogAction != null) ...[
                           mobileCatalogAction!,
-                          context.ui.spacing.gap(AppSpacing.sm),
+                          context.ui.spacing.gap(AppSpacing.xs),
                         ],
                         if (cartHeader != null) ...[
                           cartHeader!,
-                          context.ui.spacing.gap(AppSpacing.sm),
+                          context.ui.spacing.gap(AppSpacing.xs),
                         ],
                         Expanded(child: cart),
-                        context.ui.spacing.gap(AppSpacing.sm),
-                        const Divider(),
-                        context.ui.spacing.gap(AppSpacing.sm),
+                        context.ui.spacing.gap(AppSpacing.xs),
                         summary,
                       ],
                     );
@@ -77,12 +75,10 @@ class PosLayout extends StatelessWidget {
                           children: [
                             if (cartHeader != null) ...[
                               cartHeader!,
-                              context.ui.spacing.gap(AppSpacing.sm),
+                              context.ui.spacing.gap(AppSpacing.xs),
                             ],
                             Expanded(child: cart),
-                            context.ui.spacing.gap(AppSpacing.sm),
-                            const Divider(),
-                            context.ui.spacing.gap(AppSpacing.sm),
+                            context.ui.spacing.gap(AppSpacing.xs),
                             summary,
                           ],
                         ),

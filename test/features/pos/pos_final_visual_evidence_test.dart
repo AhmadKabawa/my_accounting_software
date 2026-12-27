@@ -47,17 +47,27 @@ Future<void> _capture(WidgetTester tester, String name) async {
   });
 }
 
-Widget _app(Widget body, {required bool dark, double scale = 1}) =>
-    RepaintBoundary(
-      key: _key,
-      child: buildTestApp(
-        locale: _locale,
-        direction: TextDirection.rtl,
-        theme: dark ? AppTheme.dark() : AppTheme.light(),
-        textScale: scale,
-        home: body,
-      ),
-    );
+Widget _app(Widget body, {required bool dark, double scale = 1}) {
+  final app = buildTestApp(
+    locale: _locale,
+    direction: TextDirection.rtl,
+    theme: dark ? AppTheme.dark() : AppTheme.light(),
+    textScale: scale,
+    home: body,
+  ) as MaterialApp;
+  return RepaintBoundary(
+    key: _key,
+    child: MaterialApp(
+      locale: app.locale,
+      theme: app.theme,
+      supportedLocales: app.supportedLocales,
+      localizationsDelegates: app.localizationsDelegates,
+      builder: app.builder,
+      home: app.home,
+      debugShowCheckedModeBanner: false,
+    ),
+  );
+}
 
 Widget _sale(PosController c) => BlocBuilder<PosController, int>(
   bloc: c,
@@ -80,6 +90,17 @@ void main() {
           'assets/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-$weight.ttf',
         ),
       );
+    }
+    final flutterRoot = Platform.environment['FLUTTER_ROOT'];
+    if (flutterRoot != null) {
+      final font = File(
+        '$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+      );
+      if (font.existsSync()) {
+        final icons = FontLoader('MaterialIcons');
+        icons.addFont(font.readAsBytes().then(ByteData.sublistView));
+        await icons.load();
+      }
     }
     await sans.load();
     await (FontLoader('IBMPlexMono')..addFont(
