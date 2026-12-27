@@ -237,4 +237,234 @@ revoke all on function public.get_sales_history(jsonb),public.get_sales_history_
   public.get_sales_history_document(bigint,boolean),public.get_sale_return_context(bigint) from public,anon;
 grant execute on function public.get_sales_history(jsonb),public.get_sales_history_options(jsonb),
   public.get_sales_history_document(bigint,boolean),public.get_sale_return_context(bigint) to authenticated;
+
+-- Preserve replay independently of draft IDs and protect the completed payload.
+create table erp.sales_return_requests (
+  actor uuid not null,
+  request_id uuid not null,
+  request jsonb not null,
+  response jsonb not null,
+  primary key (actor,request_id)
+);
+alter table erp.sales_return_requests enable row level security;
+revoke all on erp.sales_return_requests from public,anon,authenticated;
+
+-- Drafts are not reservations. Posted quantities are counted under the sale
+-- lock in the atomic RPC. This guard still validates legacy draft item writes.
+create or replace function erp.sales_return_item_guard()
+returns trigger language plpgsql security definer set search_path to ''
+as $$
+declare v_item public.sale_items; v_sale bigint; v_done numeric;
+begin
+  select * into v_item from public.sale_items where id=new.sale_item_id;
+  select r.sale_id into v_sale from public.sales_returns r where r.id=new.sales_return_id;
+  if v_item.id is null or v_item.sale_id<>v_sale or v_item.variant_id<>new.variant_id then
+    perform erp.raise_err('ERP18','DOC_LINK_MISMATCH','Return item does not match the invoice');
+  end if;
+  select coalesce(sum(ri.quantity),0) into v_done
+    from public.sales_return_items ri join public.sales_returns r on r.id=ri.sales_return_id
+   where ri.sale_item_id=new.sale_item_id and ri.id is distinct from new.id and r.status='POSTED';
+  if v_done+new.quantity>v_item.quantity then
+    perform erp.raise_err('ERP22','INVALID_STATE','Return quantity exceeds the sale');
+  end if;
+  return new;
+end $$;
+
+-- Existing document posting still owns inventory, return journal and payment
+-- status. All authenticated status writes must first go through this RPC.
+create function erp.require_atomic_sales_return() returns trigger
+language plpgsql set search_path to ''
+as $$
+begin
+  if new.status='POSTED' and (tg_op='INSERT' or old.status is distinct from new.status)
+    and (current_user<>'postgres'
+      or current_setting('erp.atomic_sales_return',true) is distinct from new.id::text) then
+    perform erp.raise_err('ERP02','DOC_BAD_TRANSITION','Use the atomic return operation');
+  end if;
+  return new;
+end $$;
+create trigger trg_require_atomic_sales_return before insert or update of status
+  on public.sales_returns for each row execute function erp.require_atomic_sales_return();
+
+-- This path is restricted to cash refunds for a newly created return.
+-- The general payment RPC still requires finance.payments.
+create function erp.post_sales_return_cash(
+  p_return_id bigint,p_session bigint,p_amount numeric,p_exchange_rate numeric
+) returns bigint language plpgsql security definer set search_path to ''
+as $$
+declare
+  r public.sales_returns; a public.financial_accounts; v_party bigint;
+  v_payment bigint; v_line bigint; v_base numeric; v_at timestamptz;
+begin
+  select * into strict r from public.sales_returns where id=p_return_id and status='DRAFT';
+  select fa.* into a
+    from public.pos_sessions ps join public.pos_terminals t on t.id=ps.pos_terminal_id
+    join public.cashbox_accounts ca on ca.cashbox_id=t.cashbox_id and ca.is_active
+    join public.financial_accounts fa on fa.cashbox_account_id=ca.id and fa.currency_id=ca.currency_id
+   where ps.id=p_session and ps.cashier_user_id=auth.uid() and ps.status='OPEN'
+     and t.branch_id=r.branch_id and t.is_active and fa.currency_id=r.currency_id
+     and fa.type='CASH' and fa.is_active and fa.gl_account_id is not null
+     and (fa.branch_id is null or fa.branch_id=r.branch_id)
+   order by fa.id limit 1 for update of ps;
+  if a.id is null then
+    perform erp.raise_err('ERP22','INVALID_STATE','Own open shift and invoice-currency cash account required');
+  end if;
+
+  select party_id into v_party from public.customers where id=r.customer_id;
+  v_at:=r.return_date;
+  v_base:=round(p_amount*p_exchange_rate,4);
+  perform erp.sys_begin();
+  insert into public.payments(branch_id,party_id,pos_session_id,payment_type,payment_date)
+    values(r.branch_id,v_party,p_session,'REFUND',v_at) returning id into v_payment;
+  insert into public.payment_lines(payment_id,financial_account_id,currency_id,amount,
+    direction,line_type,payment_method,exchange_rate)
+    values(v_payment,a.id,r.currency_id,p_amount,'OUT','CUSTOMER_REFUND','CASH',p_exchange_rate)
+    returning id into v_line;
+  insert into public.payment_allocations(payment_id,payment_line_id,party_id,sales_return_id,
+    debt_currency_id,source_currency_id,settled_amount,source_amount,exchange_rate,allocation_type)
+    values(v_payment,v_line,v_party,r.id,r.currency_id,r.currency_id,p_amount,p_amount,1,'REFUND');
+
+  insert into public.financial_transactions(financial_account_id,transaction_type,direction,amount,
+    currency_id,pos_session_id,source_payment_line_id,reference_type,reference_id,transaction_date)
+    values(a.id,'PAYMENT','OUT',p_amount,r.currency_id,p_session,v_line,'PAYMENT',v_payment,v_at);
+  perform erp.post_journal(erp.local_date(v_at),r.branch_id,'دفعة استرداد '||r.return_number,
+    'PAYMENT',v_payment,
+    erp.jl_line(a.gl_account_id,null,r.currency_id,p_exchange_rate,p_amount,true,v_base,'استرداد نقدي')
+    || erp.jl_line(erp.gl('AR_CUSTOMERS',r.branch_id),v_party,r.currency_id,
+      p_exchange_rate,p_amount,false,v_base,'تسوية ذمة الاسترداد',true));
+  perform erp.ledger_add(v_party,r.currency_id,'PAYMENT',p_amount,0,'PAYMENT',v_payment,v_at);
+  update public.payments set status='POSTED' where id=v_payment;
+  return v_payment;
+end $$;
+revoke all on function erp.post_sales_return_cash(bigint,bigint,numeric,numeric) from public,anon,authenticated;
+
+create function public.create_and_post_sales_return(p_request jsonb)
+returns jsonb language plpgsql security definer set search_path to ''
+as $$
+declare
+  v_actor uuid:=auth.uid(); v_request_id uuid; s public.sales;
+  v_method text; v_warehouse bigint; v_session bigint; v_return bigint; v_payment bigint;
+  v_context jsonb; v_response jsonb; v_existing jsonb; v_item jsonb; v_line record;
+  v_quantity numeric; v_subtotal numeric:=0; v_line_total numeric; v_reason text;
+  v_condition text; v_restock boolean; v_previous_system text:=current_setting('erp.system_post',true);
+begin
+  if v_actor is null or not erp.has_permission('sales.return') then
+    perform erp.raise_err('ERP16','PERMISSION_DENIED','Sale returns require sales.return');
+  end if;
+  if jsonb_typeof(p_request) is distinct from 'object' or
+     p_request-array['request_id','sale_id','warehouse_id','refund_method','session_id','items']<>'{}'::jsonb then
+    perform erp.raise_err('ERP22','INVALID_STATE','Invalid return request fields');
+  end if;
+  v_request_id:=(p_request->>'request_id')::uuid;
+  if v_request_id is null then
+    perform erp.raise_err('ERP22','INVALID_STATE','Missing request UUID');
+  end if;
+  select * into s from public.sales where id=(p_request->>'sale_id')::bigint for update;
+  if s.id is null or s.doc_status<>'POSTED' then
+    perform erp.raise_err('ERP18','DOC_LINK_MISMATCH','Invoice must be posted');
+  end if;
+  perform erp.require_branch(s.branch_id);
+  select q.request,q.response into v_existing,v_response from erp.sales_return_requests q
+    where q.actor=v_actor and q.request_id=v_request_id;
+  if found then
+    if v_existing is distinct from p_request then
+      perform erp.raise_err('ERP22','INVALID_STATE','Request UUID has already been used with another payload');
+    end if;
+    return v_response;
+  end if;
+
+  v_warehouse:=(p_request->>'warehouse_id')::bigint;
+  v_session:=(p_request->>'session_id')::bigint;
+  v_method:=p_request->>'refund_method';
+  if v_method is null or v_method not in ('CASH_REFUND','CUSTOMER_CREDIT')
+      or (v_method='CUSTOMER_CREDIT' and (s.customer_id is null or v_session is not null)) then
+    perform erp.raise_err('ERP22','INVALID_STATE','Credit requires a named customer; a shift applies to cash only');
+  end if;
+  if not exists(select 1 from public.warehouses w where w.id=v_warehouse
+    and w.branch_id=s.branch_id and w.is_active and w.is_sellable) then
+    perform erp.raise_err('ERP18','DOC_LINK_MISMATCH','Return warehouse is outside invoice scope');
+  end if;
+  perform erp.require_warehouse(v_warehouse);
+  if jsonb_typeof(p_request->'items') is distinct from 'array' then
+    perform erp.raise_err('ERP22','INVALID_STATE','Missing return items');
+  end if;
+  if jsonb_array_length(p_request->'items')=0 or exists (
+    select 1 from jsonb_array_elements(p_request->'items') i
+    group by i->>'sale_item_id' having count(*)>1
+  ) then
+    perform erp.raise_err('ERP22','INVALID_STATE','Each selected invoice line must appear once');
+  end if;
+
+  v_context:=public.get_sale_return_context(s.id);
+  if s.tax>0 and s.discount>0 then
+    perform erp.raise_err('ERP22','INVALID_STATE','Tax on header-discounted invoices requires a return policy');
+  end if;
+  insert into public.sales_returns(sale_id,customer_id,branch_id,warehouse_id,currency_id,return_date,refund_method)
+    values(s.id,s.customer_id,s.branch_id,v_warehouse,s.currency_id,now(),v_method) returning id into v_return;
+  for v_item in select value from jsonb_array_elements(p_request->'items') loop
+    if jsonb_typeof(v_item) is distinct from 'object' or
+       v_item-array['sale_item_id','quantity','condition','reason','restock']<>'{}'::jsonb
+       or jsonb_typeof(v_item->'restock') is distinct from 'boolean'
+       or coalesce(v_item->>'quantity','') !~ '^[0-9]+([.][0-9]{1,4})?$' then
+      perform erp.raise_err('ERP22','INVALID_STATE','Invalid return line');
+    end if;
+    select * into v_line from erp.sales_history_items(s.id) i where i.id=(v_item->>'sale_item_id')::bigint;
+    if not found then
+      perform erp.raise_err('ERP18','DOC_LINK_MISMATCH','Return item does not match the invoice');
+    end if;
+    v_quantity:=(v_item->>'quantity')::numeric;
+    v_reason:=trim(v_item->>'reason');
+    v_condition:=v_item->>'condition';
+    v_restock:=(v_item->>'restock')::boolean;
+    if v_quantity<=0 or v_quantity+v_line.returned>v_line.sold or v_reason is null or
+      char_length(v_reason) not between 1 and 250 or v_condition is null or
+      v_condition not in ('SELLABLE','DAMAGED','DEFECTIVE') then
+      perform erp.raise_err('ERP22','INVALID_STATE','Return quantity, condition or reason is invalid');
+    end if;
+    if v_restock and v_condition in ('DAMAGED','DEFECTIVE')
+      and not (v_context->>'has_damaged_warehouse')::boolean then
+      perform erp.raise_err('ERP22','INVALID_STATE','Active damaged warehouse required');
+    end if;
+
+    -- Until the rounding policy is confirmed, only exact existing posting is
+    -- supported. This protects split returns and the original invoice total.
+    v_line_total:=v_quantity*v_line.refund_price;
+    if v_line_total<>round(v_line_total,4)
+        or v_line.refund_price*v_line.sold <>
+          v_line.net-coalesce(s.discount
+            *greatest(round(v_line.sold*v_line.price,4)-v_line.discount,0)/nullif(s.subtotal,0),0) then
+      perform erp.raise_err('ERP22','INVALID_STATE','This line requires a return rounding policy');
+    end if;
+    v_subtotal:=v_subtotal+v_line_total;
+    insert into public.sales_return_items(sales_return_id,sale_item_id,variant_id,
+      quantity,unit_refund_price,total_refund,condition_type,return_reason,restock)
+    values(v_return,v_line.id,v_line.variant_id,v_quantity,v_line.refund_price,
+      v_line_total,v_condition,v_reason,v_restock);
+  end loop;
+
+  if v_subtotal<>erp.round_currency(v_subtotal,s.currency_id) or s.rounding_amount<>0 or
+     v_subtotal+(select coalesce(sum(r.subtotal),0) from public.sales_returns r
+       where r.sale_id=s.id and r.status='POSTED')>s.total_amount then
+    perform erp.raise_err('ERP22','INVALID_STATE','Return total requires a rounding policy or exceeds the invoice');
+  end if;
+  if v_method='CASH_REFUND' then
+    if v_session is null or v_subtotal<=0 or v_subtotal>(v_context->>'cash_limit')::numeric then
+      perform erp.raise_err('ERP22','INVALID_STATE','Cash refund exceeds the available amount or needs an open shift');
+    end if;
+    v_payment:=erp.post_sales_return_cash(v_return,v_session,v_subtotal,s.exchange_rate);
+    update public.sales_returns set refund_payment_id=v_payment where id=v_return;
+  end if;
+
+  perform set_config('erp.atomic_sales_return',v_return::text,true);
+  v_response:=public.post_sales_return(v_return)
+    || jsonb_build_object('total_refund',v_subtotal::text,'payment_id',v_payment)
+    - array['cogs_reversed_base','journal_id','total_base'];
+  perform set_config('erp.atomic_sales_return','',true);
+  perform set_config('erp.system_post',coalesce(v_previous_system,''),true);
+  insert into erp.sales_return_requests(actor,request_id,request,response)
+    values(v_actor,v_request_id,p_request,v_response);
+  return v_response;
+end $$;
+revoke all on function public.create_and_post_sales_return(jsonb) from public,anon;
+grant execute on function public.create_and_post_sales_return(jsonb) to authenticated;
 commit;
