@@ -1,0 +1,33 @@
+name: POS frontend format
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pos-frontend-format
+  cancel-in-progress: false
+jobs:
+  format:
+    if: github.ref == 'refs/heads/fix/pos-final-frontend'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/pos-final-frontend
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.1'
+          channel: stable
+          cache: true
+      - name: Format cashier frontend
+        run: |
+          dart format lib/app/features/pos/presentation lib/app/features/pos/domain/pos_keys.dart
+          dart format lib/app/core/presentation/widgets/pos_layout
+          dart format $(find test/features/pos -name '*.dart' ! -name 'pos_backend_contract_models_test.dart' ! -name 'pos_domain_test.dart')
+      - name: Commit formatting
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add lib/app/features/pos/presentation lib/app/features/pos/domain/pos_keys.dart lib/app/core/presentation/widgets/pos_layout test/features/pos
+          git diff --cached --quiet || git commit -m 'style(pos): format cashier frontend'
+          git push origin HEAD:fix/pos-final-frontend
