@@ -65,3 +65,6 @@ Verification boundary: these are source-level frontend changes only. No Supabase
 ### Backend contract gap — manager blind-count visibility
 
 The frontend contract says only the assigned cashier is blind before counting, while a manager/accountant who is not that cashier can see expected amounts. The pending SQL's `pos_shift_summary` returns `sales=null` and `tenders=null` for every caller until a count attempt exists, and `pos_expected_cash` both records an attempt and requires counted amounts. There is no read-only, role-aware pre-count expected-cash/summary RPC in the declared contract. The frontend cannot safely fabricate a count or derive the expected amount from partial ledger data. Backend must provide a role-aware read-only projection (or amend the existing RPC contract); until then the close UI remains blind for all users. This is an explicit unresolved contract item, not a frontend workaround.
+
+
+- Stale checkout quote handling: ERP24 refreshes the saved server draft, shows the old/new server totals and requires cashier confirmation before a new payment preview. ERP22 triggers a fresh server payment preview; the cashier must review the updated tender rates/remaining amount before confirming again.
