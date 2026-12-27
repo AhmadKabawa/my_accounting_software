@@ -30,7 +30,7 @@ class PosCatalogProductTile extends StatelessWidget {
         item.title ?? PosKeys.unknownProduct.tr(context: context);
     final price = item.price;
     return AppCard(
-      onTap: !c.editable
+      onTap: !c.editable || price == null
           ? null
           : () async {
               try {

@@ -97,7 +97,7 @@ class _PosCatalogState extends State<PosCatalog> {
       final result = await c.repo.catalog(
         c.session!,
         c.basket!.listId,
-        search.text,
+        search.text.trim(),
         available: available,
         category: category,
         color: color,
