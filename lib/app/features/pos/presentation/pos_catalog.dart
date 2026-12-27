@@ -253,18 +253,26 @@ class _PosCatalogState extends State<PosCatalog> {
       if (!busy && !loadFailed && products.isEmpty)
         const AppText(PosKeys.noResults),
       Expanded(
-        child: ListView.builder(
+        child: GridView.builder(
+          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: AppComponentSize.gridTileWidth.of(context),
+            mainAxisExtent: AppComponentSize.gridTileHeight.of(context),
+            crossAxisSpacing: context.ui.spacing.xs,
+            mainAxisSpacing: context.ui.spacing.xs,
+          ),
           itemCount: products.length + (hasMore ? 1 : 0),
           itemBuilder: (context, index) {
-            if (index == products.length)
-              return AppButton(
-                PosKeys.more,
-                onPressed: busy ? null : () => _load(more: true),
+            if (index == products.length) {
+              return Center(
+                child: AppButton(
+                  PosKeys.more,
+                  onPressed: busy ? null : () => _load(more: true),
+                ),
               );
-            final item = products[index];
+            }
             return PosCatalogProductTile(
               controller: c,
-              item: item,
+              item: products[index],
               onAdded: widget.onAdded,
             );
           },
