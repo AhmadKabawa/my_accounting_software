@@ -37,139 +37,19 @@ extension _PosSaleLayout on _PosSaleState {
         const SingleActivator(LogicalKeyboardKey.escape): () {},
       },
       child: PosLayout(
-        header: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              spacing: context.ui.spacing.sm,
-              runSpacing: context.ui.spacing.xs,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                AppText.raw(terminal, type: AppTextType.titleMedium),
-                AppText.raw(c.access.state.snapshot!.username),
-                AppText.raw(
-                  '${elapsed.inHours}:${(elapsed.inMinutes % 60).toString().padLeft(2, '0')}',
-                ),
-                AppText(c.online ? PosKeys.online : PosKeys.offline),
-                AppButton.raw(
-                  '${PosKeys.held.tr(context: context)} ($heldCount)',
-                  onPressed: c.editable ? this._held : null,
-                  variant: AppButtonVariant.outlined,
-                ),
-                AppButton(
-                  PosKeys.exit,
-                  onPressed: c.busy ? null : widget.onExit,
-                  variant: AppButtonVariant.outlined,
-                ),
-                if (c.can('reconcile.cash'))
-                  AppButton(
-                    PosKeys.close,
-                    onPressed: c.busy || basket.pending != null
-                        ? null
-                        : widget.onClose,
-                    variant: AppButtonVariant.outlined,
-                  ),
-              ],
-            ),
-            if (basket.pending == null) ...[
-              AppScanInput(
+        header: _buildHeader(context),
+        scanInput: basket.pending == null
+            ? AppScanInput(
                 scanService: widget.scanService,
                 onScan: this._scan,
                 focusNode: scanFocus,
                 enabled: c.editable,
                 labelKey: PosKeys.scan,
-              ),
-              Wrap(
-                spacing: context.ui.spacing.sm,
-                children: [
-                  AppButton.raw(
-                    basket.customerName ??
-                        PosKeys.customer.tr(context: context),
-                    onPressed: c.editable
-                        ? () => this._dialog(() => showPosCustomer(context, c))
-                        : null,
-                    variant: AppButtonVariant.outlined,
-                  ),
-                  AppButton(
-                    PosKeys.sound,
-                    onPressed: () {
-                      setState(() => c.sound = !c.sound);
-                      _focus();
-                    },
-                    variant: c.sound
-                        ? AppButtonVariant.primary
-                        : AppButtonVariant.outlined,
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: PosPicker<int>(
-                      label: PosKeys.priceList,
-                      selected: basket.listId,
-                      enabled: c.editable,
-                      options: c.priceLists
-                          .map(
-                            (p) => AppEntityOption(
-                              value: p['price_list_id'] as int,
-                              label:
-                                  '${p['name']} · ${(p['price_type'] == 'RETAIL'
-                                      ? PosKeys.retail
-                                      : p['price_type'] == 'WHOLESALE'
-                                      ? PosKeys.wholesale
-                                      : PosKeys.priceList).tr(context: context)}',
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (id) async {
-                        if (id == null || id == basket.listId) return;
-                        final list = c.priceLists.firstWhere(
-                          (p) => p['price_list_id'] == id,
-                        );
-                        await this._reprice(list, list['currency_id'] as int);
-                      },
-                    ),
-                  ),
-                  Expanded(
-                    child: PosPicker<int>(
-                      label: PosKeys.currency,
-                      selected: basket.currency,
-                      enabled: c.editable,
-                      options: c.currencies.values
-                          .where((v) => v['is_active'] == true)
-                          .map(
-                            (v) => AppEntityOption(
-                              value: v['id'] as int,
-                              label: v['code'].toString(),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (id) async {
-                        if (id != null && id != basket.currency)
-                          await this._reprice(
-                            c.priceLists.firstWhere(
-                              (p) => p['price_list_id'] == basket.listId,
-                            ),
-                            id,
-                          );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            if (scanFlash)
-              Semantics(
-                liveRegion: true,
-                child: const AppText(
-                  PosKeys.scanned,
-                  type: AppTextType.titleSmall,
-                ),
-              ),
-            PosNotice(controller: c),
-          ],
-        ),
+              )
+            : null,
+        cartHeader: basket.pending == null
+            ? _buildCartHeader(context)
+            : null,
         cart: PosCart(
           controller: c,
           selected: selected,
