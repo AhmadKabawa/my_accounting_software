@@ -43,7 +43,7 @@ extension _PosSaleHeader on _PosSaleState {
           ],
         ),
         if (scanFlash)
-          const Semantics(
+          Semantics(
             liveRegion: true,
             child: AppText(PosKeys.scanned, type: AppTextType.titleSmall),
           ),
