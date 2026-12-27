@@ -102,3 +102,8 @@ Owner requests frontend priority with SQL checks in parallel while CI runs. Stag
 - Tax remains server-authoritative; the client request line does not include a computed tax amount or total.
 
 No database changes, Supabase integration, Flutter test execution or CI execution are claimed by this checkpoint.
+
+
+### Backend contract gap to resolve
+
+The approved rule says managers/accountants other than the shift cashier can see expected amounts before the first count. However, the current SQL contract returns null sales/tenders to every caller before a count, and `pos_expected_cash` records a count attempt rather than providing a read-only expected-cash preview. There is no role-aware read-only manager projection. The frontend intentionally does not invent a count or reconstruct expected cash from incomplete ledger data. Backend must add/clarify this contract before manager pre-count visibility can be completed.
