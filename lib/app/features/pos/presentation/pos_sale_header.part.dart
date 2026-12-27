@@ -8,78 +8,165 @@ extension _PosSaleHeader on _PosSaleState {
       c.shift!.openedAt ?? DateTime.now(),
     );
     final terminal = c.shift!.terminalName;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final identity = Wrap(
+      spacing: context.ui.spacing.sm,
+      runSpacing: context.ui.spacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const AppIcon(
+              AppIcons.sale,
+              size: AppIconSize.md,
+              tone: AppIconTone.primary,
+            ),
+            SizedBox(width: context.ui.spacing.xs),
+            AppText.raw(terminal, type: AppTextType.titleMedium),
+          ],
+        ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppIcon(AppIcons.person, size: AppIconSize.sm, color: muted),
+            SizedBox(width: context.ui.spacing.xs),
+            AppText.raw(
+              c.access.state.snapshot!.username,
+              type: AppTextType.bodyMedium,
+              color: muted,
+            ),
+          ],
+        ),
+        AppText.raw(
+          '${elapsed.inHours}:${(elapsed.inMinutes % 60).toString().padLeft(2, '0')}',
+          type: AppTextType.bodySmall,
+          color: muted,
+        ),
+        AppBadge(
+          label: c.online ? PosKeys.online : PosKeys.offline,
+          tone: c.online ? AppBadgeTone.success : AppBadgeTone.error,
+          size: AppBadgeSize.small,
+          icon: c.online ? AppIcons.success : AppIcons.warning,
+        ),
+      ],
+    );
+    final actions = Wrap(
+      spacing: context.ui.spacing.sm,
+      runSpacing: context.ui.spacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        CountBadgeAnchor(
+          badge: CountBadge(
+            count: heldCount,
+            variant: CountBadgeVariant.primary,
+            semanticsLabelKey: PosKeys.held,
+          ),
+          child: AppButton(
+            PosKeys.held,
+            icon: AppIcons.block,
+            onPressed: c.editable ? this._held : null,
+            variant: AppButtonVariant.outlined,
+          ),
+        ),
+        if (c.can('reconcile.cash'))
+          AppButton(
+            PosKeys.close,
+            icon: AppIcons.check,
+            onPressed: c.busy || c.basket!.pending != null
+                ? null
+                : widget.onClose,
+            variant: AppButtonVariant.outlined,
+          ),
+        AppButton(
+          PosKeys.exit,
+          icon: AppIcons.logout,
+          onPressed: c.busy ? null : widget.onExit,
+          variant: AppButtonVariant.outlined,
+        ),
+      ],
+    );
+    final compact = PosLayout.compact(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: context.ui.spacing.sm,
-          runSpacing: context.ui.spacing.xs,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            AppText.raw(terminal, type: AppTextType.titleMedium),
-            AppText.raw(c.access.state.snapshot!.username),
-            AppText.raw(
-              '${elapsed.inHours}:${(elapsed.inMinutes % 60).toString().padLeft(2, '0')}',
-            ),
-            AppText(c.online ? PosKeys.online : PosKeys.offline),
-            AppButton.raw(
-              '${PosKeys.held.tr(context: context)} ($heldCount)',
-              onPressed: c.editable ? this._held : null,
-              variant: AppButtonVariant.outlined,
-            ),
-            AppButton(
-              PosKeys.exit,
-              onPressed: c.busy ? null : widget.onExit,
-              variant: AppButtonVariant.outlined,
-            ),
-            if (c.can('reconcile.cash'))
-              AppButton(
-                PosKeys.close,
-                onPressed: c.busy || c.basket!.pending != null
-                    ? null
-                    : widget.onClose,
-                variant: AppButtonVariant.outlined,
-              ),
-          ],
+        AppCard(
+          padding: AppSpacing.sm,
+          child: compact
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    identity,
+                    context.ui.spacing.gap(AppSpacing.sm),
+                    actions,
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(child: identity),
+                    SizedBox(width: context.ui.spacing.md),
+                    actions,
+                  ],
+                ),
         ),
         if (scanFlash) ...[
           context.ui.spacing.gap(AppSpacing.xs),
-          Semantics(
-            liveRegion: true,
-            child: AppText(PosKeys.scanned, type: AppTextType.titleSmall),
+          const InlineBanner(
+            messageKey: PosKeys.scanned,
+            variant: InlineBannerVariant.success,
+            selectable: false,
           ),
         ],
-        context.ui.spacing.gap(AppSpacing.xs),
-        PosNotice(controller: c),
+        if (!c.online || c.notice != null || c.busy) ...[
+          context.ui.spacing.gap(AppSpacing.xs),
+          PosNotice(controller: c),
+        ],
       ],
     );
   }
 
   Widget _buildCartHeader(BuildContext context) {
     final basket = c.basket!;
+    final hasCustomer = basket.customerName != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: context.ui.spacing.sm,
-          runSpacing: context.ui.spacing.xs,
+        Row(
           children: [
-            AppButton.raw(
-              basket.customerName ?? PosKeys.customer.tr(context: context),
-              onPressed: c.editable
-                  ? () => this._dialog(() => showPosCustomer(context, c))
-                  : null,
-              variant: AppButtonVariant.outlined,
+            Expanded(
+              child: hasCustomer
+                  ? AppButton.raw(
+                      basket.customerName!,
+                      icon: AppIcons.person,
+                      expand: true,
+                      onPressed: c.editable
+                          ? () =>
+                                this._dialog(() => showPosCustomer(context, c))
+                          : null,
+                      variant: AppButtonVariant.outlined,
+                    )
+                  : AppButton(
+                      PosKeys.customer,
+                      icon: AppIcons.customers,
+                      expand: true,
+                      onPressed: c.editable
+                          ? () =>
+                                this._dialog(() => showPosCustomer(context, c))
+                          : null,
+                      variant: AppButtonVariant.outlined,
+                    ),
             ),
-            AppButton(
-              PosKeys.sound,
+            SizedBox(width: context.ui.spacing.sm),
+            AppIconButton(
+              c.sound ? AppIcons.notifications : AppIcons.block,
+              tooltipKey: PosKeys.sound,
+              variant: c.sound
+                  ? AppButtonVariant.primary
+                  : AppButtonVariant.outlined,
               onPressed: () {
                 setState(() => c.sound = !c.sound);
                 _focus();
               },
-              variant: c.sound
-                  ? AppButtonVariant.primary
-                  : AppButtonVariant.outlined,
             ),
           ],
         ),

@@ -6,6 +6,10 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_divider/app_divider.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_formatter.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
@@ -126,63 +130,144 @@ class _PosReceiptState extends State<PosReceipt> {
     },
     child: Focus(
       autofocus: true,
-      child: ListView(
-        children: [
-          AppText(PosKeys.receipt, type: AppTextType.headlineMedium),
-          AppText.raw(
-            receipt['invoice_number'].toString(),
-            type: AppTextType.docCode,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: AppComponentSize.formContentWidth.of(context),
           ),
-          context.ui.spacing.gap(AppSpacing.md),
-          const AppText(PosKeys.total),
-          posMoney(
-            c,
-            Money.fromRaw(receipt['total_amount'], currency),
-            large: true,
-          ),
-          const AppText(PosKeys.paid),
-          posMoney(c, Money.fromRaw(receipt['paid'], currency)),
-          const AppText(PosKeys.remaining),
-          posMoney(c, Money.fromRaw(receipt['remaining'], currency)),
-          if (receipt['change'] case final Map<String, dynamic> v) ...[
-            const AppText(PosKeys.change),
-            posMoney(
-              c,
-              Money.fromRaw(v['amount'], v['currency_id'] as int),
-              large: true,
-            ),
-          ],
-          if (printFailed) const AppText(PosKeys.receiptSaved),
-          if (printing) const Center(child: AppLoadingIndicator()),
-          Wrap(
-            spacing: context.ui.spacing.sm,
-            runSpacing: context.ui.spacing.sm,
+          child: ListView(
+            padding: EdgeInsets.symmetric(vertical: context.ui.spacing.sm),
             children: [
-              AppButton(
-                PosKeys.print80,
-                onPressed: printing ? null : () => _print(80),
-              ),
-              AppButton(
-                PosKeys.print58,
-                onPressed: printing ? null : () => _print(58),
-              ),
-              AppButton(
-                PosKeys.copyReceipt,
-                onPressed: () => Clipboard.setData(
-                  ClipboardData(text: _lines(context).join('\n')),
+              AppCard(
+                padding: AppSpacing.md,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const AppIcon(
+                          AppIcons.success,
+                          size: AppIconSize.lg,
+                          tone: AppIconTone.success,
+                        ),
+                        SizedBox(width: context.ui.spacing.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const AppText(
+                                PosKeys.receipt,
+                                type: AppTextType.headlineMedium,
+                              ),
+                              AppText.raw(
+                                receipt['invoice_number'].toString(),
+                                type: AppTextType.docCode,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    context.ui.spacing.gap(AppSpacing.md),
+                    const AppDivider(),
+                    context.ui.spacing.gap(AppSpacing.md),
+                    PosSummaryRow(
+                      label: PosKeys.total,
+                      labelType: AppTextType.titleMedium,
+                      value: posMoney(
+                        c,
+                        Money.fromRaw(receipt['total_amount'], currency),
+                        large: true,
+                      ),
+                    ),
+                    context.ui.spacing.gap(AppSpacing.sm),
+                    PosSummaryRow(
+                      label: PosKeys.paid,
+                      value: posMoney(
+                        c,
+                        Money.fromRaw(receipt['paid'], currency),
+                      ),
+                    ),
+                    context.ui.spacing.gap(AppSpacing.sm),
+                    PosSummaryRow(
+                      label: PosKeys.remaining,
+                      value: posMoney(
+                        c,
+                        Money.fromRaw(receipt['remaining'], currency),
+                      ),
+                    ),
+                    if (receipt['change']
+                        case final Map<String, dynamic> v) ...[
+                      context.ui.spacing.gap(AppSpacing.sm),
+                      const AppDivider(),
+                      context.ui.spacing.gap(AppSpacing.sm),
+                      PosSummaryRow(
+                        label: PosKeys.change,
+                        labelType: AppTextType.titleMedium,
+                        value: posMoney(
+                          c,
+                          Money.fromRaw(v['amount'], v['currency_id'] as int),
+                          large: true,
+                        ),
+                      ),
+                    ],
+                    if (printFailed) ...[
+                      context.ui.spacing.gap(AppSpacing.md),
+                      const InlineBanner(
+                        messageKey: PosKeys.receiptSaved,
+                        variant: InlineBannerVariant.warning,
+                        selectable: false,
+                      ),
+                    ],
+                    if (printing) ...[
+                      context.ui.spacing.gap(AppSpacing.sm),
+                      const Center(child: AppLoadingIndicator()),
+                    ],
+                    context.ui.spacing.gap(AppSpacing.md),
+                    Wrap(
+                      spacing: context.ui.spacing.sm,
+                      runSpacing: context.ui.spacing.sm,
+                      children: [
+                        AppButton(
+                          PosKeys.print80,
+                          icon: AppIcons.sale,
+                          onPressed: printing ? null : () => _print(80),
+                          variant: AppButtonVariant.outlined,
+                        ),
+                        AppButton(
+                          PosKeys.print58,
+                          icon: AppIcons.sale,
+                          onPressed: printing ? null : () => _print(58),
+                          variant: AppButtonVariant.outlined,
+                        ),
+                        AppButton(
+                          PosKeys.copyReceipt,
+                          icon: AppIcons.copy,
+                          onPressed: () => Clipboard.setData(
+                            ClipboardData(text: _lines(context).join('\n')),
+                          ),
+                          variant: AppButtonVariant.outlined,
+                        ),
+                      ],
+                    ),
+                    context.ui.spacing.gap(AppSpacing.md),
+                    PosAction(
+                      PosKeys.newSale,
+                      icon: AppIcons.add,
+                      primary: true,
+                      large: true,
+                      expand: true,
+                      onPressed: printing ? null : c.newSale,
+                    ),
+                  ],
                 ),
-                variant: AppButtonVariant.outlined,
               ),
             ],
           ),
-          context.ui.spacing.gap(AppSpacing.md),
-          PosAction(
-            PosKeys.newSale,
-            primary: true,
-            large: true,
-            onPressed: printing ? null : c.newSale,
-          ),
-        ],
+        ),
       ),
     ),
   );

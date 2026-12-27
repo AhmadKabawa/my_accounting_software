@@ -3,8 +3,8 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -12,6 +12,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
 import 'pos_controller.dart';
+import 'pos_held_card.dart';
 import 'pos_widgets.dart';
 
 class PosHeld extends StatefulWidget {
@@ -165,99 +166,84 @@ class _PosHeldState extends State<PosHeld> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const AppText(PosKeys.held),
+    title: Row(
+      children: [
+        const AppIcon(
+          AppIcons.block,
+          size: AppIconSize.md,
+          tone: AppIconTone.primary,
+        ),
+        SizedBox(width: context.ui.spacing.sm),
+        const AppText(PosKeys.held, type: AppTextType.titleLarge),
+      ],
+    ),
     content: SizedBox(
       width: AppComponentSize.transactionDialogWidth.of(context),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const AppText(PosKeys.heldNotice),
-          AppTextField(
-            controller: search,
-            labelKey: PosKeys.search,
-            onChanged: (_) => setState(() {}),
+          const InlineBanner(
+            messageKey: PosKeys.heldNotice,
+            variant: InlineBannerVariant.info,
+            selectable: false,
           ),
-          AppButton(
-            newestFirst ? PosKeys.newerFirst : PosKeys.olderFirst,
-            onPressed: () => setState(() => newestFirst = !newestFirst),
-            variant: AppButtonVariant.outlined,
+          context.ui.spacing.gap(AppSpacing.sm),
+          Row(
+            children: [
+              Expanded(
+                child: AppTextField(
+                  controller: search,
+                  labelKey: PosKeys.search,
+                  prefixIcon: AppIcons.search,
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+              SizedBox(width: context.ui.spacing.sm),
+              AppButton(
+                newestFirst ? PosKeys.newerFirst : PosKeys.olderFirst,
+                icon: AppIcons.sort,
+                onPressed: () => setState(() => newestFirst = !newestFirst),
+                variant: AppButtonVariant.outlined,
+              ),
+            ],
           ),
+          context.ui.spacing.gap(AppSpacing.sm),
           if (busy) const Center(child: AppLoadingIndicator()),
           if (failed)
-            Wrap(
-              children: [
-                const AppText(PosKeys.heldLoadFailed),
-                AppButton(
-                  PosKeys.retry,
-                  onPressed: _load,
-                  icon: AppIcons.refresh,
-                ),
-              ],
+            AppEmptyState(
+              icon: AppIcons.error,
+              titleKey: PosKeys.error,
+              descriptionKey: PosKeys.heldLoadFailed,
+              compact: true,
+              action: AppButton(
+                PosKeys.retry,
+                onPressed: _load,
+                icon: AppIcons.refresh,
+              ),
             ),
           if (!busy && !failed && visibleRows.isEmpty)
-            const AppText(PosKeys.heldEmpty),
+            const AppEmptyState(
+              icon: AppIcons.sale,
+              titleKey: PosKeys.heldEmpty,
+              descriptionKey: PosKeys.heldNotice,
+              compact: true,
+            ),
           Flexible(
-            child: ListView(
+            child: ListView.separated(
               shrinkWrap: true,
-              children: [
-                for (final row in visibleRows)
-                  AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppText.raw(
-                          '${row.invoiceNumber} · ${row.customerName ?? ''}',
-                          type: AppTextType.titleMedium,
-                        ),
-                        AppDateText(
-                          value: DateTime.tryParse(
-                            row.updatedAt?.toIso8601String() ?? '',
-                          ),
-                        ),
-                        AppText.raw(
-                          '${PosKeys.quantity.tr(context: context)}: ${row.pieceCount}',
-                        ),
-                        posMoney(
-                          c,
-                          Money.fromRaw(row.totalAmount, row.currencyId),
-                        ),
-                        Wrap(
-                          children: [
-                            AppButton(
-                              PosKeys.resume,
-                              onPressed: busy ? null : () => _resume(row),
-                            ),
-                            AppButton(
-                              PosKeys.delete,
-                              onPressed: busy
-                                  ? null
-                                  : () async {
-                                      if (!await posConfirm(
-                                        context,
-                                        PosKeys.deleteHeld,
-                                      ))
-                                        return;
-                                      setState(() => busy = true);
-                                      try {
-                                        await c.repo.discard(
-                                          c.session!,
-                                          row.uuid,
-                                        );
-                                        await _load();
-                                      } catch (e) {
-                                        c.report(e);
-                                        if (mounted)
-                                          setState(() => busy = false);
-                                      }
-                                    },
-                              variant: AppButtonVariant.outlined,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
+              itemCount: visibleRows.length,
+              separatorBuilder: (_, _) => context.ui.spacing.gap(AppSpacing.sm),
+              itemBuilder: (context, index) {
+                final row = visibleRows[index];
+                return PosHeldCard(
+                  controller: c,
+                  row: row,
+                  busy: busy,
+                  onResume: () => _resume(row),
+                  onDelete: () => _deleteHeld(row),
+                );
+              },
             ),
           ),
           PosNotice(controller: c),
@@ -267,8 +253,22 @@ class _PosHeldState extends State<PosHeld> {
     actions: [
       AppButton(
         PosKeys.cancel,
+        icon: AppIcons.back,
         onPressed: busy ? null : () => Navigator.pop(context),
+        variant: AppButtonVariant.outlined,
       ),
     ],
   );
+
+  Future<void> _deleteHeld(PosHeldDraft row) async {
+    if (!await posConfirm(context, PosKeys.deleteHeld)) return;
+    setState(() => busy = true);
+    try {
+      await c.repo.discard(c.session!, row.uuid);
+      await _load();
+    } catch (e) {
+      c.report(e);
+      if (mounted) setState(() => busy = false);
+    }
+  }
 }

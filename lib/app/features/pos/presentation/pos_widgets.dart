@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding_method.dart';
@@ -10,13 +9,14 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
 import 'pos_controller.dart';
+
+export 'pos_notice.dart';
 
 CurrencyDisplay posCurrency(PosController controller, int id) {
   final info = controller.currencies[id]!;
@@ -62,10 +62,13 @@ class PosAction extends StatelessWidget {
     required this.onPressed,
     this.primary = false,
     this.large = false,
+    this.icon,
+    this.expand = false,
   });
   final AppKey label;
   final VoidCallback? onPressed;
-  final bool primary, large;
+  final bool primary, large, expand;
+  final AppIconData? icon;
   @override
   Widget build(BuildContext context) => SizedBox(
     height: (large ? AppComponentSize.posPay : AppComponentSize.large).of(
@@ -75,6 +78,8 @@ class PosAction extends StatelessWidget {
       label,
       onPressed: onPressed,
       size: AppButtonSize.large,
+      icon: icon,
+      expand: expand,
       variant: primary ? AppButtonVariant.primary : AppButtonVariant.outlined,
     ),
   );
@@ -227,40 +232,5 @@ class PosPicker<T> extends StatelessWidget {
     clearable: clearable,
     enabled: enabled,
     onChanged: (values) => onChanged(values.isEmpty ? null : values.first),
-  );
-}
-
-class PosNotice extends StatelessWidget {
-  const PosNotice({super.key, required this.controller});
-
-  final PosController controller;
-
-  @override
-  Widget build(BuildContext context) => BlocBuilder<PosController, int>(
-    bloc: controller,
-    builder: (context, _) {
-      final notice = controller.notice;
-      return Semantics(
-        liveRegion: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (!controller.online)
-              const AppText(PosKeys.offline, type: AppTextType.titleSmall),
-            if (notice != null)
-              AppText(
-                notice,
-                type: AppTextType.titleSmall,
-                color: Theme.of(context).colorScheme.error,
-              ),
-            if (controller.busy)
-              const Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: AppLoadingIndicator(),
-              ),
-          ],
-        ),
-      );
-    },
   );
 }

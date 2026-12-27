@@ -64,12 +64,14 @@ extension _PosPaymentLine on _PosPaymentState {
       children: [
         AppButton(
           PosKeys.exact,
+          icon: AppIcons.check,
           onPressed: busy ? null : () => this._remainingTender(index),
           variant: AppButtonVariant.outlined,
           size: AppButtonSize.large,
         ),
         AppButton(
           PosKeys.delete,
+          icon: AppIcons.delete,
           onPressed: busy
               ? null
               : () {
@@ -83,50 +85,53 @@ extension _PosPaymentLine on _PosPaymentState {
       ],
     );
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final wide = constraints.maxWidth >= 700;
-        if (wide) {
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return AppCard(
+      padding: AppSpacing.sm,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth >= 700;
+          if (wide) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      accountField,
+                      SizedBox(height: context.ui.spacing.sm),
+                      methodButtons,
+                    ],
+                  ),
+                ),
+                SizedBox(width: context.ui.spacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      amountField,
+                      SizedBox(height: context.ui.spacing.sm),
+                      actions,
+                    ],
+                  ),
+                ),
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    accountField,
-                    SizedBox(height: context.ui.spacing.sm),
-                    methodButtons,
-                  ],
-                ),
-              ),
-              SizedBox(width: context.ui.spacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    amountField,
-                    SizedBox(height: context.ui.spacing.sm),
-                    actions,
-                  ],
-                ),
-              ),
+              accountField,
+              SizedBox(height: context.ui.spacing.sm),
+              methodButtons,
+              SizedBox(height: context.ui.spacing.sm),
+              amountField,
+              SizedBox(height: context.ui.spacing.sm),
+              actions,
             ],
           );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            accountField,
-            SizedBox(height: context.ui.spacing.sm),
-            methodButtons,
-            SizedBox(height: context.ui.spacing.sm),
-            amountField,
-            SizedBox(height: context.ui.spacing.sm),
-            actions,
-          ],
-        );
-      },
+        },
+      ),
     );
   }
 }

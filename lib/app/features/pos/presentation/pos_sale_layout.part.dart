@@ -43,9 +43,7 @@ extension _PosSaleLayout on _PosSaleState {
                 labelKey: PosKeys.scan,
               )
             : null,
-        cartHeader: basket.pending == null
-            ? _buildCartHeader(context)
-            : null,
+        cartHeader: basket.pending == null ? _buildCartHeader(context) : null,
         cart: PosCart(
           controller: c,
           selected: selected,
@@ -70,107 +68,172 @@ extension _PosSaleLayout on _PosSaleState {
         mobileCatalogAction: basket.pending == null
             ? AppButton(
                 PosKeys.search,
+                icon: AppIcons.search,
+                expand: true,
                 onPressed: c.editable ? this._search : null,
                 size: AppButtonSize.large,
+                variant: AppButtonVariant.outlined,
               )
             : null,
-        summary: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const AppText(PosKeys.estimated),
+        summary: _buildSummary(context, basket),
+      ),
+    );
+  }
+
+  Widget _buildSummary(BuildContext context, PosBasket basket) {
+    final discountAmount = posDecimal(basket.discount);
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final hasLines = basket.lines.isNotEmpty;
+    return AppCard(
+      padding: AppSpacing.sm,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (discountAmount > Decimal.zero) ...[
+            PosSummaryRow(
+              label: PosKeys.discount,
+              muted: true,
+              value: posMoney(c, Money(discountAmount, basket.currency)),
+            ),
             context.ui.spacing.gap(AppSpacing.xs),
-            posMoney(c, basket.estimate, large: true, approx: true),
-            if (c.draft?['tax'] case final Object tax) ...[
-              context.ui.spacing.gap(AppSpacing.sm),
-              const AppText(PosKeys.tax),
-              context.ui.spacing.gap(AppSpacing.xs),
-              posMoney(c, Money.fromRaw(tax, basket.currency)),
-            ],
-            if (basket.pending != null)
-              PosAction(
-                PosKeys.recover,
-                primary: true,
-                large: true,
-                onPressed: c.busy || !c.online ? null : c.recover,
-              )
-            else ...[
-              context.ui.spacing.gap(AppSpacing.sm),
-              Wrap(
-                spacing: context.ui.spacing.sm,
-                runSpacing: context.ui.spacing.xs,
-                children: [
-                  if (c.removed != null)
-                    AppButton(
-                      PosKeys.undo,
-                      onPressed: c.editable ? c.undo : null,
-                      variant: AppButtonVariant.outlined,
-                    ),
-                  if (c.can('sales.discount'))
-                    AppButton(
-                      PosKeys.discount,
-                      onPressed: c.editable ? () => this._discount() : null,
-                      variant: AppButtonVariant.outlined,
-                    ),
-                  AppButton(
-                    PosKeys.hold,
-                    onPressed: c.editable && basket.lines.isNotEmpty
-                        ? this._hold
-                        : null,
-                    variant: AppButtonVariant.outlined,
-                  ),
-                  AppButton(
-                    PosKeys.refreshPrices,
-                    onPressed: c.editable && basket.lines.isNotEmpty
-                        ? () async {
-                            await this._dialog(() async {
-                              if (await posConfirm(
-                                context,
-                                PosKeys.priceChanged,
-                              ))
-                                await c.refreshPrices();
-                            });
-                          }
-                        : null,
-                    variant: AppButtonVariant.outlined,
-                  ),
-                  AppButton(
-                    PosKeys.clear,
-                    onPressed: c.editable && basket.lines.isNotEmpty
-                        ? () async {
-                            await this._dialog(() async {
-                              if (await posConfirm(
-                                context,
-                                PosKeys.clearConfirm,
-                              ))
-                                await c.clear();
-                            });
-                          }
-                        : null,
-                    variant: AppButtonVariant.outlined,
-                  ),
-                ],
-              ),
-              context.ui.spacing.gap(AppSpacing.sm),
-              if (!c.online)
-                const AppText(PosKeys.offline)
-              else if (!c.can('sales.post') ||
-                  !c.can('finance.payments') ||
-                  !c.can('sales.create'))
-                const AppText(PosKeys.payNotAllowed)
-              else if (basket.lines.isEmpty)
-                const AppText(PosKeys.payEmpty),
-              context.ui.spacing.gap(AppSpacing.sm),
-              PosAction(
-                PosKeys.pay,
-                primary: true,
-                large: true,
-                onPressed: c.canPay ? this._pay : null,
-              ),
-            ],
-            if (!PosLayout.compact(context))
-              const AppText(PosKeys.shortcuts, type: AppTextType.bodySmall),
           ],
-        ),
+          if (c.draft?['tax'] case final Object tax) ...[
+            PosSummaryRow(
+              label: PosKeys.tax,
+              muted: true,
+              value: posMoney(c, Money.fromRaw(tax, basket.currency)),
+            ),
+            context.ui.spacing.gap(AppSpacing.xs),
+          ],
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Flexible(
+                child: AppText(
+                  PosKeys.estimated,
+                  type: AppTextType.bodySmall,
+                  color: muted,
+                ),
+              ),
+              SizedBox(width: context.ui.spacing.sm),
+              posMoney(c, basket.estimate, large: true, approx: true),
+            ],
+          ),
+          if (basket.pending != null) ...[
+            context.ui.spacing.gap(AppSpacing.sm),
+            PosAction(
+              PosKeys.recover,
+              icon: AppIcons.refresh,
+              primary: true,
+              large: true,
+              expand: true,
+              onPressed: c.busy || !c.online ? null : c.recover,
+            ),
+          ] else ...[
+            context.ui.spacing.gap(AppSpacing.sm),
+            Wrap(
+              spacing: context.ui.spacing.xs,
+              runSpacing: context.ui.spacing.xs,
+              children: [
+                if (c.removed != null)
+                  AppButton(
+                    PosKeys.undo,
+                    icon: AppIcons.undo,
+                    onPressed: c.editable ? c.undo : null,
+                    variant: AppButtonVariant.outlined,
+                    size: AppButtonSize.small,
+                  ),
+                if (c.can('sales.discount'))
+                  AppButton(
+                    PosKeys.discount,
+                    icon: AppIcons.payment,
+                    onPressed: c.editable ? () => this._discount() : null,
+                    variant: AppButtonVariant.outlined,
+                    size: AppButtonSize.small,
+                  ),
+                AppButton(
+                  PosKeys.hold,
+                  icon: AppIcons.block,
+                  onPressed: c.editable && hasLines ? this._hold : null,
+                  variant: AppButtonVariant.outlined,
+                  size: AppButtonSize.small,
+                ),
+                AppButton(
+                  PosKeys.refreshPrices,
+                  icon: AppIcons.refresh,
+                  onPressed: c.editable && hasLines
+                      ? () async {
+                          await this._dialog(() async {
+                            if (await posConfirm(context, PosKeys.priceChanged))
+                              await c.refreshPrices();
+                          });
+                        }
+                      : null,
+                  variant: AppButtonVariant.outlined,
+                  size: AppButtonSize.small,
+                ),
+                AppButton(
+                  PosKeys.clear,
+                  icon: AppIcons.deleteSweep,
+                  onPressed: c.editable && hasLines
+                      ? () async {
+                          await this._dialog(() async {
+                            if (await posConfirm(context, PosKeys.clearConfirm))
+                              await c.clear();
+                          });
+                        }
+                      : null,
+                  variant: AppButtonVariant.outlined,
+                  size: AppButtonSize.small,
+                ),
+              ],
+            ),
+            if (!c.online) ...[
+              context.ui.spacing.gap(AppSpacing.sm),
+              const InlineBanner(
+                messageKey: PosKeys.offline,
+                variant: InlineBannerVariant.warning,
+                selectable: false,
+              ),
+            ] else if (!c.can('sales.post') ||
+                !c.can('finance.payments') ||
+                !c.can('sales.create')) ...[
+              context.ui.spacing.gap(AppSpacing.sm),
+              const InlineBanner(
+                messageKey: PosKeys.payNotAllowed,
+                variant: InlineBannerVariant.warning,
+                selectable: false,
+              ),
+            ] else if (!hasLines) ...[
+              context.ui.spacing.gap(AppSpacing.xs),
+              AppText(
+                PosKeys.payEmpty,
+                type: AppTextType.bodySmall,
+                color: muted,
+              ),
+            ],
+            context.ui.spacing.gap(AppSpacing.sm),
+            PosAction(
+              PosKeys.pay,
+              icon: AppIcons.payment,
+              primary: true,
+              large: true,
+              expand: true,
+              onPressed: c.canPay ? this._pay : null,
+            ),
+          ],
+          if (!PosLayout.compact(context)) ...[
+            context.ui.spacing.gap(AppSpacing.xs),
+            AppText(
+              PosKeys.shortcuts,
+              type: AppTextType.bodySmall,
+              color: muted,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ],
       ),
     );
   }
