@@ -140,7 +140,7 @@ final class PosShiftSession {
   int get id => _posInt(json['id']);
   String get uuid => _posText(json['uuid']);
   int get terminalId => _posInt(json['pos_terminal_id']);
-  int get cashierUserId => _posInt(json['cashier_user_id']);
+  String get cashierUserId => _posText(json['cashier_user_id']);
   String get status => _posText(json['status']);
   DateTime? get openedAt => DateTime.tryParse(_posText(json['opened_at']));
   int get branchId => _posInt((json['pos_terminals'] as Map)['branch_id']);
@@ -221,6 +221,11 @@ final class PosHeldDraft {
   final String totalAmount;
   final int currencyId;
   final String cashier;
+  Object? operator [](String key) => switch (key) {
+    'uuid' => uuid, 'invoice_number' => invoiceNumber, 'updated_at' => updatedAt?.toIso8601String(),
+    'customer_name' => customerName, 'piece_count' => pieceCount, 'total_amount' => totalAmount,
+    'currency_id' => currencyId, 'cashier' => cashier, _ => null,
+  };
   factory PosHeldDraft.fromJson(PosJson json) => PosHeldDraft(
     uuid: _posText(json['uuid']), invoiceNumber: _posText(json['invoice_number']),
     updatedAt: DateTime.tryParse(_posText(json['updated_at'])),
@@ -236,6 +241,10 @@ final class PosPaymentAccount {
   final int currencyId;
   final String accountName;
   final String accountType;
+  Object? operator [](String key) => switch (key) {
+    'account_id' => accountId, 'currency_id' => currencyId,
+    'account_name' => accountName, 'account_type' => accountType, _ => null,
+  };
   factory PosPaymentAccount.fromJson(PosJson json) => PosPaymentAccount(
     accountId: _posInt(json['account_id']), currencyId: _posInt(json['currency_id']),
     accountName: _posText(json['account_name']), accountType: _posText(json['account_type']));
