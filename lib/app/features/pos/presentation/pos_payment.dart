@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/localization/keys/erp_error_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -37,8 +38,9 @@ class _Tender {
 }
 class _PosPaymentState extends State<PosPayment> {
   PosController get c=>widget.controller;
-  int get currency=>widget.draft['currency_id'] as int;
-  Decimal get total=>posDecimal(widget.draft['total_amount']);
+  PosJson get currentDraft => c.draft ?? widget.draft;
+  int get currency=>currentDraft['currency_id'] as int;
+  Decimal get total=>posDecimal(currentDraft['total_amount']);
   final tenders=<_Tender>[];
   final change=TextEditingController();
   DateTime? dueDate;
@@ -134,13 +136,59 @@ class _PosPaymentState extends State<PosPayment> {
     if(!mounted)return;
     if (c.basket!.receipt != null || c.basket!.pending != null) {
       Navigator.pop(context);
-    } else {
-      // A definite rejection stays in the dialog, preserving tender input.
-      setState(() {
-        busy = false;
-        plan = null;
-      });
+      return;
     }
+
+    final failureKey = c.notice;
+    if (failureKey == ErpErrorKeys.priceMismatch ||
+        failureKey == ErpErrorKeys.invalidState) {
+      if (failureKey == ErpErrorKeys.priceMismatch) {
+        final previousTotal = widget.draft['total_amount'];
+        await c.refreshPrices();
+        if (!mounted) return;
+        final refreshed = c.draft;
+        if (refreshed == null) {
+          setState(() { busy = false; plan = null; });
+          return;
+        }
+        final accepted = await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AlertDialog(
+            title: const AppText(PosKeys.priceChanged),
+            content: Column(mainAxisSize: MainAxisSize.min, children: [
+              const AppText(PosKeys.oldPrice),
+              posMoney(c,Money.fromRaw(previousTotal,currency)),
+              const AppText(PosKeys.newPrice),
+              posMoney(c,Money.fromRaw(refreshed['total_amount'],currency)),
+            ]),
+            actions: [
+              AppButton(PosKeys.cancel,onPressed:()=>Navigator.pop(context,false),
+                variant:AppButtonVariant.outlined),
+              AppButton(PosKeys.confirm,onPressed:()=>Navigator.pop(context,true)),
+            ],
+          ),
+        );
+        if (!mounted) return;
+        if (accepted != true) {
+          setState(() { busy = false; plan = null; });
+          return;
+        }
+      }
+      setState(() { busy = false; plan = null; });
+      await _preview();
+      if (mounted && plan != null) {
+        c.notice = PosKeys.quoteChanged;
+        c.changed();
+      }
+      return;
+    }
+
+    // A definite rejection stays in the dialog, preserving tender input.
+    setState(() {
+      busy = false;
+      plan = null;
+    });
   }
 
   @override
@@ -163,9 +211,9 @@ class _PosPaymentState extends State<PosPayment> {
         child:SingleChildScrollView(child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
           posMoney(c,Money(total,currency),large:true),
           const AppText(PosKeys.tax),
-          posMoney(c,Money.fromRaw(widget.draft['tax'],currency)),
+          posMoney(c,Money.fromRaw(currentDraft['tax'],currency)),
           const AppText(PosKeys.rounding),
-          posMoney(c,Money.fromRaw(widget.draft['rounding_amount'],currency)),
+          posMoney(c,Money.fromRaw(currentDraft['rounding_amount'],currency)),
           if(c.basket!.customerName!=null)AppText.raw(c.basket!.customerName!),
           for(var i=0;i<tenders.length;i++) _line(i),
           AppButton(PosKeys.addTender,onPressed:busy||widget.accounts.isEmpty?null:(){
