@@ -39,7 +39,7 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
     super.initState();
     accessSubscription=c.access.stream.listen((state){
       if(state.isReady&&c.shift==null&&!opening){_load();}
-      if(state.isReady&&c.shift!=null&&(c.shift!['pos_terminals'] as Map)['branch_id']!=state.selectedBranchId&&mounted){
+      if(state.isReady&&c.shift!=null&&c.shift!.branchId!=state.selectedBranchId&&mounted){
         context.go('/home');
       }
     });
