@@ -56,13 +56,13 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
   }
   @override
   void dispose(){accessSubscription?.cancel();c.close();super.dispose();}
-  Future<void> _close(PosJson session)async{
+  Future<void> _close(PosShiftSession session)async{
     if(c.basket?.pending!=null)return;
     if(c.basket?.lines.isNotEmpty??false){
       if(c.basket?.receipt==null){c.notice=PosKeys.basketMustBeHeldOrCleared;c.changed();return;}
     }
     final closed=await showDialog<bool>(context:context,barrierDismissible:false,
-      builder:(_)=>PosClose(controller:c,session:session['id'] as int));
+      builder:(_)=>PosClose(controller:c,session:session.id));
     if(closed==true&&mounted){
       c.shift=null;c.basket=null;c.notice=PosKeys.closed;_saleNavigationScheduled=false;
       await c.load();
