@@ -3,7 +3,7 @@ part of 'pos_payment.dart';
 extension _PosPaymentView on _PosPaymentState {
   Widget _buildDialog(BuildContext context) {
     final remaining = plan == null ? null : posDecimal(plan!.remaining);
-    final cash = widget.accounts.where((a) => a.accountType == 'CASH').toList();
+    final cash = prioritizedAccounts.where((a) => a.accountType == 'CASH').toList();
     final canConfirm =
         remaining != null &&
         !busy &&
@@ -83,7 +83,7 @@ extension _PosPaymentView on _PosPaymentState {
                               onPressed: busy || widget.accounts.isEmpty
                                   ? null
                                   : () {
-                                      final a = widget.accounts.first;
+                                      final a = nextAccount;
                                       _updateUi(() {
                                         tenders.add(
                                           _Tender(

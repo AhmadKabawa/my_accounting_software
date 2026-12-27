@@ -11,18 +11,13 @@ import 'package:accounting_software/app/features/pos/presentation/pos_controller
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-
 part 'pos_cashier_storage.part.dart';
-
 class _Access extends Mock implements AccessCubit {}
-
 class _Api extends Mock implements IApiClient {}
-
 class _Network implements NetworkInfo {
   @override
   Future<bool> get isConnected async => true;
 }
-
 PosVariant _variant(int id) => PosVariant({
   'variant_id': id,
   'product_id': id,
@@ -35,10 +30,9 @@ PosVariant _variant(int id) => PosVariant({
   'color_name': id == 10 ? 'Red' : 'Blue',
   'size_name': id == 10 ? 'M' : 'L',
 });
-
 class _Repo extends PosRepository {
-  _Repo() : super(_Api());
-
+  _Repo({required this.catalogHasUnavailable}) : super(_Api());
+  final bool catalogHasUnavailable;
   @override
   Future<List<PosJson>> rows(String name, PosJson args) async {
     switch (name) {
@@ -53,22 +47,24 @@ class _Repo extends PosRepository {
           {
             'category_id': 2,
             'name': 'Accessories',
-            'product_count': 1,
-            'sold_30d': '1',
+            'product_count': 0,
+            'sold_30d': '0',
           },
         ];
       case 'pos_catalog_products':
         return [
           for (final id in [10, 11])
-            if (args['p_category'] == null || args['p_category'] == 1)
+            if ((args['p_category'] == null || args['p_category'] == 1) &&
+                !(args['p_only_available'] == true &&
+                    catalogHasUnavailable && id == 11))
               {
                 'product_id': id,
                 'name': 'Item $id',
                 'category_id': 1,
                 'image': null,
-                'price_min': '12.50',
-                'price_max': '12.50',
-                'available': '100',
+                'price_min': args['p_currency'] == 4 ? '25.00' : '12.50',
+                'price_max': args['p_currency'] == 4 ? '25.00' : '12.50',
+                'available': catalogHasUnavailable && id == 11 ? '0' : '100',
                 'variant_count': 1,
                 'single_variant_id': id,
                 'matched_variant_id': args['p_query'] == 'SKU-$id' ? id : null,
@@ -189,7 +185,12 @@ class _Repo extends PosRepository {
   }
 }
 
-PosController cashierController({bool quickAdd = false, int lineCount = 2}) {
+PosController cashierController({
+  bool quickAdd = false,
+  int lineCount = 2,
+  bool secondCurrency = false,
+  bool catalogHasUnavailable = false,
+}) {
   final access = _Access();
   const snapshot = AccessSnapshot(
     userId: 'cashier',
@@ -238,7 +239,7 @@ PosController cashierController({bool quickAdd = false, int lineCount = 2}) {
                 const Permission('parties.quick_add')),
   );
   final controller = PosController(
-    repo: _Repo(),
+    repo: _Repo(catalogHasUnavailable: catalogHasUnavailable),
     access: access,
     storage: _Storage(),
     network: _Network(),
@@ -272,6 +273,15 @@ PosController cashierController({bool quickAdd = false, int lineCount = 2}) {
     'rounding_method': 'HALF_UP',
     'is_active': true,
   };
+  if (secondCurrency) {
+    controller.currencies[4] = {
+      'id': 4,
+      'code': 'ALT',
+      'decimal_places': 2,
+      'rounding_method': 'HALF_UP',
+      'is_active': true,
+    };
+  }
   controller.priceLists.add({
     'price_list_id': 5,
     'currency_id': 3,

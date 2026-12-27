@@ -93,14 +93,39 @@ class _PosPaymentState extends State<PosPayment> {
       widget.accounts.firstWhere((a) => a.accountId == id);
   String defaultMethod(PosPaymentAccount a) =>
       a.accountType == 'CASH' ? 'CASH' : 'CARD';
+  int _accountPriority(PosPaymentAccount account) =>
+      (account.currencyId == currency ? 0 : 2) +
+      (account.accountType == 'CASH' ? 0 : 1);
+
+  List<PosPaymentAccount> get prioritizedAccounts => [...widget.accounts]
+    ..sort((a, b) {
+      final order = _accountPriority(a).compareTo(_accountPriority(b));
+      return order == 0 ? a.accountId.compareTo(b.accountId) : order;
+    });
+
+  PosPaymentAccount get nextAccount {
+    final accounts = prioritizedAccounts;
+    return accounts.firstWhere(
+      (a) => !tenders.any((t) => t.account == a.accountId),
+      orElse: () => accounts.first,
+    );
+  }
+
   @override
   void initState() {
     super.initState();
-    final exact = widget.accounts.where(
-      (a) => a.accountType == 'CASH' && a.currencyId == currency,
+    final accounts = prioritizedAccounts;
+    if (accounts.isEmpty) return;
+    final first = accounts.first;
+    final sameCurrency = first.currencyId == currency;
+    tenders.add(
+      _Tender(
+        first.accountId,
+        defaultMethod(first),
+        sameCurrency ? total.toString() : '',
+      ),
     );
-    if (exact.isNotEmpty) {
-      tenders.add(_Tender(exact.first.accountId, 'CASH', total.toString()));
+    if (sameCurrency) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _preview();
       });

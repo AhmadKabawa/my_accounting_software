@@ -1,20 +1,12 @@
 part of 'pos_sale.dart';
 
 extension _PosSaleCartHeader on _PosSaleState {
-  String _pricingChipLabel(BuildContext context, PosBasket basket) {
-    final currencyCode = posCurrencyName(c, basket.currency);
-    final matches = c.priceLists.where(
-      (p) => p['price_list_id'] == basket.listId,
-    );
-    if (matches.isEmpty) return currencyCode;
-    final list = matches.first;
-    final name = list['name']?.toString() ?? '';
-    return name.isEmpty ? currencyCode : '$name · $currencyCode';
-  }
-
   Widget _buildCartHeader(BuildContext context) {
     final basket = c.basket!;
     final hasCustomer = basket.customerName != null;
+    final lists = c.priceLists;
+    final currentLists = lists.where((p) => p['price_list_id'] == basket.listId);
+    final currentList = currentLists.isEmpty ? null : currentLists.first;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -78,15 +70,61 @@ extension _PosSaleCartHeader on _PosSaleState {
         Row(
           children: [
             Expanded(
-              child: AppButton.raw(
-                _pricingChipLabel(context, basket),
-                icon: showPricingControls ? AppIcons.collapse : AppIcons.expand,
-                size: AppButtonSize.small,
-                variant: showPricingControls
-                    ? AppButtonVariant.primary
-                    : AppButtonVariant.outlined,
-                onPressed: () =>
-                    _updateUi(() => showPricingControls = !showPricingControls),
+              flex: 3,
+              child: AppDropdownMenu(
+                anchorBuilder: (context, toggle, open) => AppButton.raw(
+                  currentList?['name']?.toString() ??
+                      PosKeys.priceList.tr(context: context),
+                  icon: AppIcons.expand,
+                  expand: true,
+                  size: AppButtonSize.small,
+                  variant: AppButtonVariant.outlined,
+                  onPressed: c.editable && lists.isNotEmpty ? toggle : null,
+                ),
+                children: [
+                  for (final list in lists)
+                    AppDropdownItem.raw(
+                      label: list['name'].toString(),
+                      selected: list['price_list_id'] == basket.listId,
+                      onPressed: () async {
+                        if (list['price_list_id'] != basket.listId) {
+                          await _reprice(list, basket.currency);
+                        }
+                      },
+                    ),
+                ],
+              ),
+            ),
+            SizedBox(width: context.ui.spacing.xs),
+            Expanded(
+              flex: 2,
+              child: AppDropdownMenu(
+                anchorBuilder: (context, toggle, open) => Tooltip(
+                  message: PosKeys.invoiceCurrency.tr(context: context),
+                  child: AppButton.raw(
+                    posCurrencyName(c, basket.currency),
+                    key: const ValueKey('pos.invoice.currency'),
+                    icon: AppIcons.expand,
+                    expand: true,
+                    size: AppButtonSize.small,
+                    variant: AppButtonVariant.outlined,
+                    onPressed: c.editable && currentList != null ? toggle : null,
+                  ),
+                ),
+                children: [
+                  for (final currency in c.currencies.values)
+                    if (currency['is_active'] == true)
+                      AppDropdownItem.raw(
+                        label: currency['code'].toString(),
+                        selected: currency['id'] == basket.currency,
+                        onPressed: () async {
+                          if (currentList != null &&
+                              currency['id'] != basket.currency) {
+                            await _reprice(currentList, currency['id'] as int);
+                          }
+                        },
+                      ),
+                ],
               ),
             ),
             SizedBox(width: context.ui.spacing.xs),
@@ -106,67 +144,6 @@ extension _PosSaleCartHeader on _PosSaleState {
         ),
         if (hasCustomer && c.customerContext != null)
           PosCustomerBalances(controller: c),
-        if (showPricingControls) ...[
-          context.ui.spacing.gap(AppSpacing.xs),
-          Row(
-            children: [
-              Expanded(
-                child: PosPicker<int>(
-                  label: PosKeys.priceList,
-                  selected: basket.listId,
-                  enabled: c.editable,
-                  options: c.priceLists
-                      .map(
-                        (p) => AppEntityOption(
-                          value: p['price_list_id'] as int,
-                          label:
-                              '${p['name']} · ${(p['price_type'] == 'RETAIL'
-                                  ? PosKeys.retail
-                                  : p['price_type'] == 'WHOLESALE'
-                                  ? PosKeys.wholesale
-                                  : PosKeys.priceList).tr(context: context)}',
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (id) async {
-                    if (id == null || id == basket.listId) return;
-                    final list = c.priceLists.firstWhere(
-                      (p) => p['price_list_id'] == id,
-                    );
-                    await _reprice(list, list['currency_id'] as int);
-                  },
-                ),
-              ),
-              SizedBox(width: context.ui.spacing.xs),
-              Expanded(
-                child: PosPicker<int>(
-                  label: PosKeys.currency,
-                  selected: basket.currency,
-                  enabled: c.editable,
-                  options: c.currencies.values
-                      .where((v) => v['is_active'] == true)
-                      .map(
-                        (v) => AppEntityOption(
-                          value: v['id'] as int,
-                          label: v['code'].toString(),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (id) async {
-                    if (id != null && id != basket.currency) {
-                      await _reprice(
-                        c.priceLists.firstWhere(
-                          (p) => p['price_list_id'] == basket.listId,
-                        ),
-                        id,
-                      );
-                    }
-                  },
-                ),
-              ),
-            ],
-          ),
-        ],
       ],
     );
   }

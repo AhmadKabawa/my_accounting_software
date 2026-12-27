@@ -4,8 +4,6 @@ import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
@@ -15,7 +13,6 @@ import 'pos_controller.dart';
 import 'pos_catalog_results.dart';
 import 'pos_catalog_toolbar.dart';
 import 'pos_catalog_variant_dialog.dart';
-
 class PosCatalog extends StatefulWidget {
   const PosCatalog({
     super.key,
@@ -30,29 +27,25 @@ class PosCatalog extends StatefulWidget {
   final VoidCallback onAdded;
   final ScanService? scanService;
   final ValueChanged<ScanEvent>? onScan;
-
   @override
   State<PosCatalog> createState() => _PosCatalogState();
 }
-
 class _PosCatalogState extends State<PosCatalog> {
   PosController get c => widget.controller;
   late final prefs = PosCatalogPreferences(c);
   final search = TextEditingController();
   List<PosJson> products = [], categories = [];
   int? category;
-  bool available = true, favoritesOnly = false, busy = true;
+  bool available = false, favoritesOnly = false, busy = true;
   bool hasMore = false, failed = false, categoryFailed = false;
   static const _pageSize = 60;
-  int _revision = 0, _offset = 0;
+  int _revision = 0, _offset = 0, _inputRevision = 0;
   Timer? debounce;
-
   @override
   void initState() {
     super.initState();
     _start();
   }
-
   Future<void> _start() async {
     try {
       await prefs.load();
@@ -63,14 +56,12 @@ class _PosCatalogState extends State<PosCatalog> {
     _categories();
     _load();
   }
-
   @override
   void dispose() {
     debounce?.cancel();
     search.dispose();
     super.dispose();
   }
-
   Future<void> _categories() async {
     try {
       final rows = await c.repo.rows('pos_catalog_categories', {
@@ -88,7 +79,6 @@ class _PosCatalogState extends State<PosCatalog> {
       }
     }
   }
-
   Future<void> _load({bool more = false}) async {
     final revision = ++_revision;
     setState(() {
@@ -139,6 +129,24 @@ class _PosCatalogState extends State<PosCatalog> {
       failed = false;
     });
     debounce = Timer(const Duration(milliseconds: 250), _load);
+  }
+
+  bool get _filtered =>
+      available ||
+      favoritesOnly ||
+      category != null ||
+      search.text.trim().isNotEmpty;
+
+  void _resetFilters() {
+    debounce?.cancel();
+    search.clear();
+    setState(() {
+      category = null;
+      available = false;
+      favoritesOnly = false;
+      _inputRevision++;
+    });
+    _load();
   }
 
   Future<bool> _submit(String value) async {
@@ -201,6 +209,7 @@ class _PosCatalogState extends State<PosCatalog> {
       children: [
         if (widget.scanService case final scanService?)
           AppScanInput(
+            key: ValueKey(_inputRevision),
             scanService: scanService,
             onScan: widget.onScan ?? (_) {},
             focusNode: widget.focus,
@@ -258,34 +267,19 @@ class _PosCatalogState extends State<PosCatalog> {
         ),
         context.ui.spacing.gap(AppSpacing.sm),
         Expanded(
-          child: busy && products.isEmpty
-              ? const Center(child: AppLoadingIndicator())
-              : failed && products.isEmpty
-              ? AppEmptyState(
-                  icon: AppIcons.error,
-                  titleKey: PosKeys.error,
-                  descriptionKey: PosKeys.catalogLoadFailed,
-                  compact: true,
-                  action: AppButton(PosKeys.retry, onPressed: _load),
-                )
-              : shown.isEmpty && !hasMore
-              ? const AppEmptyState(
-                  icon: AppIcons.search,
-                  titleKey: PosKeys.noResults,
-                  descriptionKey: PosKeys.search,
-                  compact: true,
-                )
-              : PosCatalogResults(
-                  controller: c,
-                  rows: shown,
-                  prefs: prefs,
-                  busy: busy,
-                  failed: failed,
-                  hasMore: hasMore,
-                  onFavorite: _favorite,
-                  onAdded: widget.onAdded,
-                  onMore: () => _load(more: true),
-                ),
+          child: PosCatalogResults(
+            controller: c,
+            rows: shown,
+            prefs: prefs,
+            busy: busy,
+            failed: failed,
+            hasMore: hasMore,
+            onFavorite: _favorite,
+            onAdded: widget.onAdded,
+            onMore: () => _load(more: true),
+            onRetry: _load,
+            onReset: _filtered ? _resetFilters : null,
+          ),
         ),
       ],
     );

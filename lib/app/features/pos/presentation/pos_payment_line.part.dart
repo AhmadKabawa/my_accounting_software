@@ -15,7 +15,7 @@ extension _PosPaymentLine on _PosPaymentState {
       label: PosKeys.account,
       selected: t.account,
       enabled: !busy,
-      options: widget.accounts
+      options: prioritizedAccounts
           .map(
             (a) => AppEntityOption(
               value: a.accountId,
@@ -25,6 +25,11 @@ extension _PosPaymentLine on _PosPaymentState {
           .toList(),
       onChanged: (id) {
         if (id != null) {
+          if (account(id).currencyId != account(t.account).currencyId) {
+            // A tender amount is denominated in its account's currency.
+            // Never reuse the same nominal amount after a currency switch.
+            t.amount.clear();
+          }
           t.account = id;
           t.method = defaultMethod(account(id));
           changeParent = null;

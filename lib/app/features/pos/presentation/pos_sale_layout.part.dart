@@ -50,7 +50,7 @@ extension _PosSaleLayout on _PosSaleState {
         ),
         catalog: basket.pending == null
             ? PosCatalog(
-                key: ValueKey((basket.listId, basket.currency)),
+                key: ValueKey((c.shift!.terminalId, basket.listId, basket.currency)),
                 controller: c,
                 focus: searchFocus,
                 scanService: widget.scanService,

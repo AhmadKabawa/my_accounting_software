@@ -24,6 +24,7 @@ enum PosKeys implements AppKey {
   opening('الرصيد الافتتاحي', 'Opening cash'),
   amount('المبلغ', 'Amount'),
   currency('العملة', 'Currency'),
+  invoiceCurrency('عملة الأسعار والفاتورة', 'Price and invoice currency'),
   scanSearch('مسح أو بحث بالاسم والباركود', 'Scan or search name/barcode'),
   bestSelling('الأكثر مبيعاً', 'Best selling'),
   favorites('المفضلة', 'Favorites'),
@@ -205,6 +206,11 @@ enum PosKeys implements AppKey {
   customerNoMatches(
     'لا يوجد زبون مطابق، جرّب اسماً أو هاتفاً آخر',
     'No matching customer. Try another name or phone.',
+  ),
+  showAllProducts('عرض جميع المنتجات', 'Show all products'),
+  catalogNoPublished(
+    'لا توجد منتجات منشورة مطابقة. غيّر الفلاتر أو تحقق من نشر المنتجات.',
+    'No matching published products. Change filters or check product publication.',
   ),
   catalogLoadFailed(
     'تعذر تحميل المنتجات. أعد المحاولة',

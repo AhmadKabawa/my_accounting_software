@@ -174,7 +174,17 @@ extension PosControllerBasketExtension on PosController {
           : null,
     );
     if (next.lines.isEmpty) {
+      _barcodeCache.clear();
+      removed = null;
+      if (changedCurrency) customerContext = null;
       await _update(next);
+      if (next.customerId != null && changedCurrency) {
+        customerContext = await repo.customerContext(
+          session!,
+          next.customerId!,
+          next.currency,
+        );
+      }
       return;
     }
     final result = await repo.rpc('pos_save_draft', {
@@ -184,6 +194,8 @@ extension PosControllerBasketExtension on PosController {
       'p_items': next.items.map((line) => line..remove('unit_price')).toList(),
     });
     _barcodeCache.clear();
+    removed = null;
+    if (changedCurrency) customerContext = null;
     await _update(PosBasket.fromDraft(result));
     if (basket!.customerId != null)
       customerContext = await repo.customerContext(

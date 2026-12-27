@@ -15,7 +15,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_count_badg
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/pos_layout/pos_layout.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
@@ -60,7 +59,6 @@ class _PosSaleState extends State<PosSale> {
   int heldCount = 0;
   Timer? timer, flashTimer;
   bool scanFlash = false;
-  bool showPricingControls = false;
   VoidCallback? _toggleDiscount;
   @override
   void initState() {

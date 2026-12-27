@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
 import 'pos_catalog_preferences.dart';
@@ -20,6 +21,8 @@ class PosCatalogResults extends StatelessWidget {
     required this.onFavorite,
     required this.onAdded,
     required this.onMore,
+    required this.onRetry,
+    this.onReset,
   });
 
   final PosController controller;
@@ -27,10 +30,36 @@ class PosCatalogResults extends StatelessWidget {
   final PosCatalogPreferences prefs;
   final bool busy, failed, hasMore;
   final ValueChanged<int> onFavorite;
-  final VoidCallback onAdded, onMore;
+  final VoidCallback onAdded, onMore, onRetry;
+  final VoidCallback? onReset;
 
   @override
   Widget build(BuildContext context) {
+    if (rows.isEmpty) {
+      if (busy) return const Center(child: AppLoadingIndicator());
+      if (failed) {
+        return AppEmptyState(
+          icon: AppIcons.error,
+          titleKey: PosKeys.error,
+          descriptionKey: PosKeys.catalogLoadFailed,
+          compact: true,
+          action: AppButton(PosKeys.retry, onPressed: onRetry),
+        );
+      }
+      if (!hasMore) {
+        return AppEmptyState(
+          icon: AppIcons.search,
+          titleKey: PosKeys.noResults,
+          descriptionKey: PosKeys.catalogNoPublished,
+          compact: true,
+          action: AppButton(
+            onReset == null ? PosKeys.retry : PosKeys.showAllProducts,
+            onPressed: onReset ?? onRetry,
+            variant: AppButtonVariant.outlined,
+          ),
+        );
+      }
+    }
     final hasFooter = hasMore || failed;
     Widget item(BuildContext context, int index) {
       if (index == rows.length) {
