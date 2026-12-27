@@ -204,7 +204,7 @@ void main() {
     expect(find.textContaining('2026-12-26T'), findsNothing);
   });
 
-  testWidgets('desktop payment tender separates account and amount columns', (
+  testWidgets('desktop payment separates tender fields and keypad columns', (
     tester,
   ) async {
     final controller = cashierController();
@@ -234,10 +234,17 @@ void main() {
           widget is Row &&
           widget.children.length == 3 &&
           widget.children.first is Expanded &&
+          widget.children[1] is SizedBox &&
           widget.children.last is Expanded,
     );
     expect(twoColumnTender, findsOneWidget);
-    expect(find.byType(AppMoneyInput), findsOneWidget);
+    expect(
+      find.descendant(
+        of: twoColumnTender,
+        matching: find.byType(AppMoneyInput),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }
