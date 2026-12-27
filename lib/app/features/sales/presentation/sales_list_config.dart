@@ -43,7 +43,7 @@ CrudListConfig<SalesHistoryRow, SalesQuery, SalesListCubit, Unit> salesListConfi
     requestKey: (slot.cubit, slot.state.query.withSize(1)),
     refreshing: slot.state.isRefreshing,
     items: [
-      StatItem(labelKey: returns ? SalesKeys.cash : SalesKeys.invoices, value: null, icon: AppIcons.list),
+      StatItem(labelKey: returns ? SalesKeys.cash : SalesKeys.invoices, value: null, icon: AppIcons.sale),
       StatItem(labelKey: returns ? SalesKeys.credit : SalesKeys.hasReturn, value: null, icon: AppIcons.undo),
     ],
     loadCounts: () => slot.cubit.counts(slot.state.query),

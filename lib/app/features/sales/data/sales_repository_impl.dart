@@ -32,8 +32,8 @@ final class SalesRepositoryImpl implements SalesRepository {
       'offset': (query.page - 1) * query.pageSize, 'limit': query.pageSize,
       'sort': query.sort.name, 'ascending': query.ascending,
       for (final entry in query.filters.entries) entry.key.field: entry.value.id,
-      if (query.from case final date?) 'from': date.toUtc().toIso8601String(),
-      if (query.to case final date?) 'until': DateTime(date.year, date.month, date.day + 1).toUtc().toIso8601String(),
+      if (query.from case final date?) 'from': DateTime.utc(date.year, date.month, date.day).subtract(const Duration(hours: 3)).toIso8601String(),
+      if (query.to case final date?) 'until': DateTime.utc(date.year, date.month, date.day + 1).subtract(const Duration(hours: 3)).toIso8601String(),
     }},
     (json) => (
       page: _page(json, query.page, query.pageSize, salesRow),

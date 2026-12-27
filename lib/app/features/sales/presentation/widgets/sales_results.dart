@@ -35,7 +35,7 @@ class SalesResults extends StatelessWidget {
     return [
       AppRowAction(icon: AppIcons.visibility, labelKey: SalesKeys.open,
         onPressed: () => context.push(_path(row))),
-      AppRowAction(icon: AppIcons.print, labelKey: SalesKeys.reprint,
+      AppRowAction(icon: AppIcons.copy, labelKey: SalesKeys.reprint,
         onPressed: () => context.push('${_path(row)}?print=1')),
       if (!returns && access.can(SalesRoutes.operate) &&
           (access.state.snapshot?.branches.any((branch) => branch.id == row.branchId && branch.canOperate) ?? false))
@@ -54,7 +54,7 @@ class SalesResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CrudDataSection<SalesHistoryRow, SalesQuery, SalesListCubit>(
-    data: data, icon: AppIcons.list,
+    data: data, icon: AppIcons.sale,
     emptyTitleKey: SalesKeys.noDocuments, emptyDescriptionKey: SalesKeys.noDocumentsHelp,
     noResultsTitleKey: SalesKeys.noMatches, noResultsDescriptionKey: SalesKeys.noDocumentsHelp,
     onRowTap: (row) => context.push(_path(row)), extraRowActions: _actions,
