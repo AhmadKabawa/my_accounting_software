@@ -15,7 +15,7 @@ import 'pos_reconciliations.dart';
 class PosShiftOpen extends StatefulWidget {
   const PosShiftOpen({super.key,required this.controller,required this.onClose});
   final PosController controller;
-  final ValueChanged<PosJson> onClose;
+  final ValueChanged<PosShiftSession> onClose;
   @override
   State<PosShiftOpen> createState()=>_PosShiftOpenState();
 }
