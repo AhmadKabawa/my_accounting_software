@@ -125,6 +125,28 @@ void main() {
     });
   });
 
+
+    test('same cash count retry reuses its UUID and recount requires a new UUID and reason', () {
+      final counts = [{'currency_id': 3, 'counted_amount': '10.00'}];
+      final first = PosCashCountAttempt(uuid: 'attempt-1', counts: counts);
+      final retry = first.retry();
+      expect(retry.uuid, 'attempt-1');
+      expect(retry.matches(counts), isTrue);
+
+      final recount = first.recount(
+        newUuid: 'attempt-2',
+        counts: [{'currency_id': 3, 'counted_amount': '11.00'}],
+        reason: 'Second physical count',
+      );
+      expect(recount.uuid, 'attempt-2');
+      expect(recount.recountReason, 'Second physical count');
+      expect(recount.matches(counts), isFalse);
+      expect(first.uuid, 'attempt-1');
+      expect(() => first.recount(
+        newUuid: 'attempt-3', counts: counts, reason: '  ',
+      ), throwsArgumentError);
+    });
+
   group('POS checkout recovery', () {
     test('NOT_FOUND is checked before retry and exact frozen request is reused', () async {
       final request = <String, dynamic>{
