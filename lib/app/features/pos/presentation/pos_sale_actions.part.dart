@@ -1,3 +1,5 @@
+// ignore_for_file: invalid_use_of_protected_member
+
 part of 'pos_sale.dart';
 
 extension _PosSaleActions on _PosSaleState {
