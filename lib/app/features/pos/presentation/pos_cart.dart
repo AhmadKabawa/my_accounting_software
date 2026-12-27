@@ -91,42 +91,46 @@ class PosCart extends StatelessWidget {
           final title = line.variant.title ??
               PosKeys.unknownProduct.tr(context: context);
           final details = line.variant.details;
-          final info = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppText.raw(
-                title,
-                type: AppTextType.titleSmall,
-                maxLines: 1,
-                useEllipsis: true,
-              ),
-              Tooltip(
-                message: PosKeys.selectVariant.tr(context: context),
-                child: InkWell(
-                  onTap: canChange ? () => onVariant(index) : null,
-                  child: Row(
-                    children: [
-                      if (canChange)
-                        const AppIcon(AppIcons.edit, size: AppIconSize.sm),
-                      Flexible(
-                        child: AppText.raw(
-                          details.isEmpty
-                              ? PosKeys.selectVariant.tr(context: context)
-                              : details,
-                          color: canChange
-                              ? Theme.of(context).colorScheme.primary
-                              : muted,
-                          maxLines: 1,
-                          useEllipsis: true,
-                          type: AppTextType.bodySmall,
+          final info = Tooltip(
+            message: [title, details].join(' · '),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppText.raw(
+                  title,
+                  type: AppTextType.titleSmall,
+                  maxLines: 1,
+                  useEllipsis: true,
+                ),
+                Semantics(
+                  button: canChange,
+                  label: canChange ? PosKeys.selectVariant.tr(context: context) : null,
+                  child: InkWell(
+                    onTap: canChange ? () => onVariant(index) : null,
+                    child: Row(
+                      children: [
+                        if (canChange)
+                          const AppIcon(AppIcons.edit, size: AppIconSize.sm),
+                        Flexible(
+                          child: AppText.raw(
+                            details.isEmpty
+                                ? PosKeys.selectVariant.tr(context: context)
+                                : details,
+                            color: canChange
+                                ? Theme.of(context).colorScheme.primary
+                                : muted,
+                            maxLines: 1,
+                            useEllipsis: true,
+                            type: AppTextType.bodySmall,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           );
           Future<void> step(Decimal by) async {
             final lines = c.basket?.lines;
@@ -141,47 +145,55 @@ class PosCart extends StatelessWidget {
           }
 
           final plus = line.quantity + Decimal.one <= line.variant.available;
-          final controls = Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppIconButton(
-                AppIcons.remove,
-                tooltipKey: PosKeys.decreaseQty,
-                size: AppButtonSize.small,
-                density: AppDensity.compact,
-                onPressed: c.editable && line.quantity > Decimal.one
-                    ? () => step(-Decimal.one)
-                    : null,
-              ),
-              Flexible(
-                child: AppButton.raw(
-                  line.quantity.toString(),
-                  onPressed: c.editable ? () => onQuantity(index) : null,
+          final gap = context.ui.spacing.sm;
+          final controls = DecoratedBox(
+            decoration: ShapeDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerLow,
+              shape: const StadiumBorder(),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppIconButton(
+                  AppIcons.remove,
+                  tooltipKey: PosKeys.decreaseQty,
                   size: AppButtonSize.small,
                   density: AppDensity.compact,
-                  variant: AppButtonVariant.outlined,
+                  onPressed: c.editable && line.quantity > Decimal.one
+                      ? () => step(-Decimal.one)
+                      : null,
                 ),
-              ),
-              AppIconButton(
-                AppIcons.add,
-                tooltipKey: PosKeys.increaseQty,
-                size: AppButtonSize.small,
-                density: AppDensity.compact,
-                disabledReasonKey: plus ? null : PosKeys.lowStock,
-                onPressed: c.editable && plus ? () => step(Decimal.one) : null,
-              ),
-            ],
+                Flexible(
+                  child: AppButton.raw(
+                    line.quantity.toString(),
+                    onPressed: c.editable ? () => onQuantity(index) : null,
+                    size: AppButtonSize.small,
+                    density: AppDensity.compact,
+                    variant: AppButtonVariant.outlined,
+                  ),
+                ),
+                AppIconButton(
+                  AppIcons.add,
+                  tooltipKey: PosKeys.increaseQty,
+                  size: AppButtonSize.small,
+                  density: AppDensity.compact,
+                  disabledReasonKey: plus ? null : PosKeys.lowStock,
+                  onPressed: c.editable && plus ? () => step(Decimal.one) : null,
+                ),
+              ],
+            ),
           );
           final actions = Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (c.can('sales.discount') || c.can('inventory.view_other_branches'))
+              if (c.can('sales.discount') ||
+                  c.can('inventory.view_other_branches'))
                 menu,
+              SizedBox(width: gap),
               AppIconButton(
                 AppIcons.delete,
                 tooltipKey: PosKeys.delete,
                 size: AppButtonSize.small,
-                density: AppDensity.compact,
                 color: Theme.of(context).colorScheme.error,
                 onPressed: c.editable ? () => onRemove(index) : null,
               ),
@@ -216,7 +228,10 @@ class PosCart extends StatelessWidget {
                 ),
                 child: LayoutBuilder(
                   builder: (context, bounds) {
-                    if (bounds.maxWidth <
+                    final font = Theme.of(context).textTheme.bodyMedium!.fontSize!;
+                    final large = MediaQuery.textScalerOf(context).scale(font) >
+                        Theme.of(context).textTheme.titleLarge!.fontSize!;
+                    if (large || bounds.maxWidth <
                         AppComponentSize.detailsPanelWidth.of(context)) {
                       return Column(
                         children: [
@@ -226,11 +241,13 @@ class PosCart extends StatelessWidget {
                               Flexible(child: amount),
                             ],
                           ),
-                          Row(
-                            children: [
-                              Expanded(child: controls),
-                              actions,
-                            ],
+                          SizedBox(height: gap),
+                          Wrap(
+                            spacing: gap,
+                            runSpacing: gap,
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [controls, actions],
                           ),
                         ],
                       );
@@ -243,6 +260,7 @@ class PosCart extends StatelessWidget {
                               AppComponentSize.posRow.of(context),
                           child: controls,
                         ),
+                        SizedBox(width: gap),
                         Expanded(flex: 2, child: amount),
                         actions,
                       ],

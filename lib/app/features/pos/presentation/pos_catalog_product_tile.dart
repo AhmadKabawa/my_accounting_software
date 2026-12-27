@@ -41,10 +41,20 @@ class PosCatalogProductTile extends StatefulWidget {
 class _ProductTileState extends State<PosCatalogProductTile> {
   bool loading = false;
 
-  Future<void> _open(bool inspectOnly) async {
+  List<PosJson>? options;
+  bool failed = false;
+
+  Future<void> _open(bool inspectOnly, {int? choice}) async {
     final c = widget.controller;
     if (loading || !c.editable) return;
-    setState(() => loading = true);
+    if (choice == null && options != null) {
+      setState(() => options = null);
+      return;
+    }
+    setState(() {
+      loading = true;
+      failed = false;
+    });
     try {
       final item = widget.item;
       final id = item['single_variant_id'] as int?;
@@ -52,11 +62,21 @@ class _ProductTileState extends State<PosCatalogProductTile> {
         await showBranchStock(context, c, id, item['name'].toString());
         return;
       }
-      final selected = await choosePosCatalogVariant(context, c, item);
+      if (id == null && choice == null) {
+        final rows = await loadPosOptions(c, item['product_id'] as int);
+        if (mounted) options = rows;
+        return;
+      }
+      final selected = await choosePosCatalogVariant(context, c, {
+        ...item,
+        if (choice != null) 'single_variant_id': choice,
+      });
       if (mounted && selected != null && await c.add(selected) && mounted) {
+        options = null;
         widget.onAdded();
       }
     } catch (e) {
+      failed = true;
       c.report(e);
     } finally {
       if (mounted) setState(() => loading = false);
@@ -73,11 +93,18 @@ class _ProductTileState extends State<PosCatalogProductTile> {
     final min = item['price_min'], max = item['price_max'];
     final currency = c.basket!.currency;
     final multiple = item['single_variant_id'] == null;
-    final inspect = !multiple && (stock < Decimal.one || min == null);
+    final quantity = c.basket!.lines
+        .where((line) => line.variant.productId == item['product_id'])
+        .fold(Decimal.zero, (sum, line) => sum + line.quantity);
+    final inspect = !multiple && (stock < quantity + Decimal.one || min == null);
     final branches = c.can('inventory.view_other_branches');
     final enabled = c.editable && !loading && (!inspect || branches);
     final scheme = Theme.of(context).colorScheme;
-    final label = multiple
+    final label = options != null
+        ? PosKeys.hideOptions.tr(context: context)
+        : failed
+        ? PosKeys.retry.tr(context: context)
+        : multiple
         ? PosKeys.variantsCount.tr(
             context: context,
             namedArgs: {'count': item['variant_count'].toString()},
@@ -98,7 +125,7 @@ class _ProductTileState extends State<PosCatalogProductTile> {
         PosCatalogView.compact => ProductCardLayout.compact,
         PosCatalogView.list => ProductCardLayout.list,
       },
-      onTap: enabled ? open : null,
+      onTap: enabled && options == null ? open : null,
       title: Tooltip(
         message: title,
         child: AppText.raw(
@@ -121,16 +148,22 @@ class _ProductTileState extends State<PosCatalogProductTile> {
         variant: AppButtonVariant.text,
         size: AppButtonSize.small,
       ),
-      status: AppText.raw(
-        stock.sign <= 0
-            ? PosKeys.soldOutHere.tr(context: context)
-            : PosKeys.localTotal.tr(
-                context: context,
-                namedArgs: {'count': stock.toString()},
-              ),
-        color: stock.sign <= 0 ? scheme.error : scheme.onSurfaceVariant,
-        type: AppTextType.bodySmall,
+      status: _StockSummary(
+        stock: stock,
+        quantity: quantity,
+        multiple: multiple,
       ),
+      options: options == null
+          ? null
+          : AbsorbPointer(
+              absorbing: loading,
+              child: PosVariantPicker(
+                title: title,
+                rows: options!,
+                controller: c,
+                onPick: (id) => _open(false, choice: id),
+              ),
+            ),
       price: min == null
           ? const AppText(PosKeys.noPrice, type: AppTextType.bodySmall)
           : Wrap(
@@ -146,15 +179,81 @@ class _ProductTileState extends State<PosCatalogProductTile> {
       action: AppButton.raw(
         label,
         icon: multiple
-            ? AppIcons.products
+            ? (options == null ? AppIcons.expand : AppIcons.collapse)
             : inspect
             ? (branches ? AppIcons.warehouses : AppIcons.warning)
             : AppIcons.add,
         isLoading: loading,
-        size: AppButtonSize.small,
-        variant: multiple || inspect ? AppButtonVariant.outlined : AppButtonVariant.primary,
+        variant: inspect || options != null
+            ? AppButtonVariant.outlined
+            : AppButtonVariant.primary,
         onPressed: enabled ? open : null,
       ),
+    );
+  }
+}
+
+class _StockSummary extends StatelessWidget {
+  const _StockSummary({
+    required this.stock,
+    required this.quantity,
+    required this.multiple,
+  });
+
+  final Decimal stock, quantity;
+  final bool multiple;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final empty = stock.sign <= 0;
+    final gap = context.ui.spacing.xs;
+    final stockLabel = multiple ? PosKeys.localTotal : PosKeys.availableCount;
+    return Wrap(
+      spacing: gap,
+      runSpacing: gap,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        AppIcon(
+          empty ? AppIcons.warning : AppIcons.warehouses,
+          size: AppIconSize.sm,
+          tone: empty ? AppIconTone.danger : AppIconTone.neutral,
+        ),
+        AppText.raw(
+          empty
+              ? PosKeys.soldOutHere.tr(context: context)
+              : stockLabel.tr(
+                  context: context,
+                  namedArgs: {'count': stock.toString()},
+                ),
+          type: AppTextType.bodySmall,
+          color: empty ? scheme.error : scheme.onSurfaceVariant,
+        ),
+        if (quantity > Decimal.zero)
+          Semantics(
+            liveRegion: true,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                shape: const StadiumBorder(),
+                color: scheme.secondaryContainer,
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.ui.spacing.sm,
+                  vertical: gap,
+                ),
+                child: AppText.raw(
+                  PosKeys.inBasketCount.tr(
+                    context: context,
+                    namedArgs: {'count': quantity.toString()},
+                  ),
+                  color: scheme.onSecondaryContainer,
+                  type: AppTextType.bodySmall,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

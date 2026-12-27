@@ -3,6 +3,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_cart.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_catalog_product_tile.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_catalog_preferences.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_catalog_variant_dialog.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
 import 'package:decimal/decimal.dart';
@@ -122,4 +124,63 @@ void main() {
     await c.undo();
     expect(c.basket!.lines.single.variant.id, 10);
   });
+
+  for (final view in PosCatalogView.values) {
+    testWidgets('RTL $view opens inline, cancels and adds exactly once', (
+      tester,
+    ) async {
+      useTranslations(const Locale('ar'));
+      setScreenSize(tester, const Size(360, 800));
+      final c = cashierController(lineCount: 0);
+      addTearDown(c.close);
+      var adds = 0;
+      await tester.pumpWidget(
+        buildTestApp(
+          locale: const Locale('ar'),
+          textScale: 1.5,
+          home: Scaffold(
+            body: ListView(
+              children: [
+                PosCatalogProductTile(
+                  controller: c,
+                  view: view,
+                  item: {
+                    'product_id': 10,
+                    'name': 'قميص قطني طويل الأكمام',
+                    'variant_count': 2,
+                    'price_min': '12.50',
+                    'available': '100',
+                  },
+                  favorite: false,
+                  onFavorite: () {},
+                  onAdded: () => adds++,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final title = find.textContaining('قميص');
+      await tester.tap(title);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(PosVariantPicker), findsOneWidget);
+      await tester.tap(find.text(PosKeys.hideOptions.ar));
+      await tester.pumpAndSettle();
+      expect(c.basket!.lines, isEmpty);
+      await tester.tap(title);
+      await tester.pumpAndSettle();
+      final add = find.text(PosKeys.addItem.ar);
+      await tester.ensureVisible(add);
+      await tester.pumpAndSettle();
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      expect(adds, 1);
+      expect(c.basket!.lines.single.variant.id, 10);
+      expect(find.byType(PosVariantPicker), findsNothing);
+      expect(find.textContaining('في السلة'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

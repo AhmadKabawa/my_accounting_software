@@ -75,7 +75,13 @@ class PosCatalogResults extends StatelessWidget {
       }
       final row = rows[index];
       return PosCatalogProductTile(
-        key: ValueKey(row['product_id']),
+        key: ValueKey((
+          row['product_id'],
+          controller.session,
+          controller.basket?.uuid,
+          controller.basket?.listId,
+          controller.basket?.currency,
+        )),
         controller: controller,
         item: row,
         view: prefs.view,
@@ -86,10 +92,15 @@ class PosCatalogResults extends StatelessWidget {
     }
 
     final count = rows.length + (hasFooter ? 1 : 0);
-    final gap = context.ui.spacing.xs;
+    final gap = context.ui.spacing.sm;
     return LayoutBuilder(
       builder: (context, bounds) {
-        final width = AppComponentSize.gridTileWidth.of(context);
+        final font = Theme.of(context).textTheme.bodyMedium!.fontSize!;
+        final scale = MediaQuery.textScalerOf(context).scale(font) / font;
+        final base = prefs.view == PosCatalogView.images
+            ? AppComponentSize.gridTileWidth.of(context)
+            : AppComponentSize.compactContentMinWidth.of(context);
+        final width = base * scale.clamp(1.0, 2.0);
         final columns = prefs.view == PosCatalogView.list
             ? 1
             : ((bounds.maxWidth + gap) / (width + gap)).floor().clamp(1, count).toInt();
