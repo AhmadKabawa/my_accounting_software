@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,9 +29,7 @@ class _PosCloseState extends State<PosClose> {
   PosShiftSummary? summary;
   List<PosCashCountResult>? review;
   bool busy=true;
-  String? attempt;
-  String? attemptPayload;
-  String? recountReason;
+  PosCashCountAttempt? countAttempt;
   @override
   void initState(){super.initState();_load();}
   Future<void> _load() async {
@@ -59,22 +55,21 @@ class _PosCloseState extends State<PosClose> {
     setState(()=>busy=true);
     try{
       final counts = _counts();
-      final payload = jsonEncode(counts);
-      if (attempt != null && attemptPayload == null && recountReason != null) {
-        attemptPayload = payload;
-      } else if (attempt == null || attemptPayload != payload) {
-        String? reason;
-        if (attempt != null || summary?.countRecorded == true) {
-          reason = await posReasonDialog(
-            context, title: PosKeys.recount, label: PosKeys.recountReason,
-          );
-          if (reason == null || !mounted) return;
-        }
-        attempt = posUuid();
-        attemptPayload = payload;
-        recountReason = reason;
+      if (countAttempt == null) {
+        countAttempt = PosCashCountAttempt(uuid:posUuid(),counts:counts);
+      } else if (!countAttempt!.matches(counts)) {
+        final reason = await posReasonDialog(
+          context, title: PosKeys.recount, label: PosKeys.recountReason,
+        );
+        if (reason == null || !mounted) return;
+        countAttempt = countAttempt!.recount(
+          newUuid:posUuid(),counts:counts,reason:reason,
+        );
+      } else {
+        countAttempt = countAttempt!.retry();
       }
-      final result = await c.repo.expectedCash(widget.session,counts,attempt!,recountReason:recountReason);
+      final result = await c.repo.expectedCash(widget.session,counts,
+        countAttempt!.uuid,recountReason:countAttempt!.recountReason);
       if (!mounted) return;
       setState(() => review = result);
       // The server only returns financial totals after a recorded count.
@@ -97,7 +92,7 @@ class _PosCloseState extends State<PosClose> {
         for(final row in review!) {'account_id':row.accountId,'currency_id':row.currencyId,
           'counted_amount':row.countedAmount,'expected_amount':row.expectedAmount,
           'reason':reasons[row.currencyId]!.text.trim()}
-      ],attempt!);
+      ],countAttempt!.uuid);
       if(mounted)Navigator.pop(context,true);
     }catch(e){c.report(e);}
     finally{if(mounted)setState(()=>busy=false);}
@@ -160,9 +155,9 @@ class _PosCloseState extends State<PosClose> {
           setState(() {
             // Even an unchanged re-count must create a different durable attempt.
             review = null;
-            attempt = posUuid();
-            attemptPayload = null;
-            recountReason = reason;
+            countAttempt = countAttempt == null
+              ? PosCashCountAttempt(uuid:posUuid(),counts:_counts(),recountReason:reason)
+              : countAttempt!.recount(newUuid:posUuid(),counts:_counts(),reason:reason);
           });
         },variant:AppButtonVariant.outlined),
         AppButton(PosKeys.close,onPressed:busy?null:_close,variant:AppButtonVariant.danger),
