@@ -90,3 +90,15 @@ Prohibited/out of scope: returns, sales history, offline checkout, loyalty, tran
 
 ## Frontend-first sequencing (owner follow-up)
 Owner requests frontend priority with SQL checks in parallel while CI runs. Stage 2 begins with tests against unchanged widgets; only fix demonstrated red regressions. Start with notice reactivity, Escape, text-focus shortcuts, repeat-scan selection, dialog controller lifecycle and customer selection. Server-dependent facets/payment/receipt contracts remain pending integration and no persistent deployment. Track CI by SHA; stop for review after stage 2, not after each test batch.
+
+
+## Backend contract implementation checkpoint (2026-12-26)
+
+- Approved visibility decision: **A** — blind expected cash is hidden from the cashier assigned to that uncounted open shift only. Authorized managers/accountants who are not that cashier retain financial visibility. Backend RLS enforcement belongs to the backend repair owner; this frontend change does not alter SQL.
+- Shift summary uses typed data and preserves null sales/tenders before the first recorded count. The close flow uses a stable count-attempt UUID for retry and a new UUID plus reason for recount; closing sends the reviewed account/currency/count/expected/reason rows.
+- Payment preview is tied to the saved draft UUID. The client uses server total/remaining and forwards the exact canonical preview plan as `p_expected_plan`; it never derives `p_expected_total` from `PosLine.total` or `PosBasket.estimate`.
+- Retry recovery checks `pos_checkout_status` before resubmitting and reuses the exact frozen request/UUID. The basket JSON and frozen request formats remain unchanged.
+- Typed repository models now cover shift session/open/summary/count/close, payment accounts/plan/tenders/change/remaining amount, held drafts and reconciliations. The allowed payment methods are the four SQL values: CASH, CARD, BANK_TRANSFER, E_WALLET.
+- Tax remains server-authoritative; the client request line does not include a computed tax amount or total.
+
+No database changes, Supabase integration, Flutter test execution or CI execution are claimed by this checkpoint.
