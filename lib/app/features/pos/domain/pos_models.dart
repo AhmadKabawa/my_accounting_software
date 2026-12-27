@@ -358,3 +358,29 @@ final class PosShiftCloseResult {
     sessionId: _posInt(json['session_id']), status: _posText(json['status']),
     counts: posRows(json['counts'] ?? const []).map(PosCashCountResult.fromJson).toList());
 }
+
+
+final class PosReconciliation {
+  const PosReconciliation({required this.id,required this.sessionId,required this.currencyId,
+    required this.countDate,required this.expectedAmount,required this.countedAmount,
+    required this.differenceAmount,required this.status,this.reason,this.reversalOfId});
+  final int id;
+  final int sessionId;
+  final int currencyId;
+  final DateTime? countDate;
+  final String expectedAmount;
+  final String countedAmount;
+  final String differenceAmount;
+  final String status;
+  final String? reason;
+  final int? reversalOfId;
+  factory PosReconciliation.fromJson(PosJson json) => PosReconciliation(
+    id: _posInt(json['id']), sessionId: _posInt(json['session_id']),
+    currencyId: _posInt(json['currency_id']),
+    countDate: DateTime.tryParse(_posText(json['count_date'])),
+    expectedAmount: _posText(json['expected_amount']),
+    countedAmount: _posText(json['counted_amount']),
+    differenceAmount: _posText(json['difference_amount']),
+    status: _posText(json['status']), reason: json['reason']?.toString(),
+    reversalOfId: json['reversal_of_id'] == null ? null : _posInt(json['reversal_of_id']));
+}
