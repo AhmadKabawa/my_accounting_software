@@ -22,7 +22,7 @@ class PosHeld extends StatefulWidget {
 }
 class _PosHeldState extends State<PosHeld> {
   PosController get c=>widget.controller;
-  List<PosJson> rows=[];
+  List<PosHeldDraft> rows=[];
   bool busy=true;
   bool failed=false;
   bool newestFirst=true;
@@ -34,12 +34,12 @@ class _PosHeldState extends State<PosHeld> {
   Future<void> _load()async{
     setState((){busy=true;failed=false;});
     try{
-      final result=await c.repo.rows('pos_held_drafts',{'p_session':c.session});
+      final result=await c.repo.heldDrafts(c.session!);
       if(mounted)setState(()=>rows=result);
     }catch(e){c.report(e);if(mounted)setState(()=>failed=true);}
     finally{if(mounted)setState(()=>busy=false);}
   }
-  Future<void> _resume(PosJson row)async{
+  Future<void> _resume(PosHeldDraft row)async{
     if(c.basket!.lines.isNotEmpty){c.notice=PosKeys.basketMustBeHeldOrCleared;c.changed();return;}
     setState(()=>busy=true);
     try {
@@ -79,15 +79,17 @@ class _PosHeldState extends State<PosHeld> {
     if(match.isEmpty)return PosKeys.unknownProduct.tr(context:context);
     return (match.first['product_name']??match.first['sku']??PosKeys.unknownProduct.tr(context:context)).toString();
   }
-  List<PosJson> get visibleRows {
+  List<PosHeldDraft> get visibleRows {
     final filtered = rows.where((row) =>
       '${row['customer_name'] ?? ''} ${row['invoice_number'] ?? ''}'
         .toLowerCase().contains(search.text.toLowerCase())).toList();
     filtered.sort((a,b){
-      final first = DateTime.tryParse(a['updated_at'].toString());
-      final second = DateTime.tryParse(b['updated_at'].toString());
-      if(first==null || second==null) return 0;
-      return newestFirst ? second.compareTo(first) : first.compareTo(second);
+      final first = a.updatedAt;
+      final second = b.updatedAt;
+      final byDate = first == null ? (second == null ? 0 : -1) :
+          second == null ? 1 : first.compareTo(second);
+      final ordered = newestFirst ? -byDate : byDate;
+      return ordered == 0 ? a.uuid.compareTo(b.uuid) : ordered;
     });
     return filtered;
   }
