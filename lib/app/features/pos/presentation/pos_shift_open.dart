@@ -58,8 +58,8 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
     final branch=c.access.state.selectedBranchId;
     final terminals=c.access.state.snapshot?.posTerminals.where((t)=>t.branchId==branch).toList()??[];
     final user=c.access.state.snapshot?.userId;
-    final own=c.sessions.where((s)=>s['cashier_user_id']==user).toList();
-    final visible=c.sessions.where((s)=>(s['pos_terminals'] as Map)['branch_id']==branch).toList();
+    final own=c.sessions.where((s)=>s.cashierUserId==user).toList();
+    final visible=c.sessions.where((s)=>s.branchId==branch).toList();
     return ListView(children:[
       AppText(PosKeys.open,type:AppTextType.headlineMedium),
       if(c.can('accounting.post')||(c.can('reconcile.cash')&&c.can('pos.manage')))
@@ -68,10 +68,10 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
       context.ui.spacing.gap(AppSpacing.md),
       for(final session in visible) AppCard(child:Column(
         crossAxisAlignment:CrossAxisAlignment.start,children:[
-          AppText.raw((session['pos_terminals'] as Map)['name'].toString(),type:AppTextType.titleLarge),
-          AppText.raw(session['opened_at'].toString()),
+          AppText.raw(session.terminalName,type:AppTextType.titleLarge),
+          AppText.raw(session.openedAt?.toIso8601String() ?? ''),
           Wrap(spacing:context.ui.spacing.sm,children:[
-            if(session['cashier_user_id']==user&&c.allowed&&c.can('sales.create'))
+            if(session.cashierUserId==user&&c.allowed&&c.can('sales.create'))
               AppButton(PosKeys.resume,onPressed:c.busy?null:()=>c.select(session),size:AppButtonSize.large),
             if(c.can('reconcile.cash'))AppButton(PosKeys.close,onPressed:c.busy?null:()=>widget.onClose(session),
               variant:AppButtonVariant.outlined,size:AppButtonSize.large),
