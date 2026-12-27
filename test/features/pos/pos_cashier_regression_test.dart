@@ -76,11 +76,12 @@ void main() {
     await tester.pumpAndSettle();
     controller.notice = PosKeys.error;
     controller.changed();
-    await tester.pump();
+    // Let the Cubit stream deliver the change and rebuild the dialog.
+    await tester.pumpAndSettle();
     expect(find.text(PosKeys.error.en), findsOneWidget);
     controller.notice = null;
     controller.changed();
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text(PosKeys.error.en), findsNothing);
   });
 
@@ -181,13 +182,18 @@ void main() {
     expect(result, '2');
   });
 
-  testWidgets('quantity entry is not a money field', (tester) async {
+  testWidgets('quantity is validated and can be confirmed from the keyboard', (
+    tester,
+  ) async {
+    String? result;
     await tester.pumpWidget(
       buildTestApp(
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
-              onPressed: () => posAmountDialog(context, PosKeys.quantity, '2'),
+              onPressed: () async {
+                result = await posAmountDialog(context, PosKeys.quantity, '2');
+              },
               child: const Text('open'),
             ),
           ),
@@ -197,7 +203,23 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.byType(AppMoneyInput), findsNothing);
-    expect(find.byType(EditableText), findsOneWidget);
+    final quantity = find.byType(EditableText);
+    expect(quantity, findsOneWidget);
+
+    await tester.enterText(quantity, '0');
+    await tester.pumpAndSettle();
+    expect(tester.widget<AppButton>(_button(PosKeys.confirm)).onPressed, isNull);
+    await tester.testTextInput.receiveAction(TextInputAction.next);
+    await tester.pumpAndSettle();
+    expect(quantity, findsOneWidget);
+    expect(result, isNull);
+
+    await tester.enterText(quantity, '٣');
+    await tester.pumpAndSettle();
+    await tester.testTextInput.receiveAction(TextInputAction.next);
+    await tester.pumpAndSettle();
+    expect(quantity, findsNothing);
+    expect(result, '3');
   });
 
   testWidgets('customer search displays selectable matching rows directly',
