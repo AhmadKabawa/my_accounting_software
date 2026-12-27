@@ -146,32 +146,7 @@ class _PosCatalogState extends State<PosCatalog> {
     var added = false;
     await c.scans.add(() async {
       if (!mounted || !c.editable) return;
-      try {
-        final results = await c.repo.rows('pos_catalog_products', {
-          'p_terminal': c.shift!.terminalId,
-          'p_price_list': c.basket!.listId,
-          'p_currency': c.basket!.currency,
-          'p_query': ScanInputNormalizer.normalize(value),
-          'p_category': null,
-          'p_only_available': false,
-          'p_sort': 'NAME',
-          'p_limit': _pageSize,
-          'p_offset': 0,
-        });
-        if (!mounted) return;
-        final matches = results
-            .where((row) => row['matched_variant_id'] != null)
-            .toList();
-        if (matches.length == 1) {
-          final variant = await choosePosCatalogVariant(context, c, {
-            ...matches.single,
-            'single_variant_id': matches.single['matched_variant_id'],
-          });
-          if (variant != null) added = await c.add(variant);
-        }
-      } catch (e) {
-        c.report(e);
-      }
+      added = await submitPosCatalogQuery(context, c, value);
     });
     if (mounted) {
       if (added) {

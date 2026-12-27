@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -168,4 +169,38 @@ class _VariantMatrix extends StatelessWidget {
         ),
     ],
   );
+}
+
+/// Resolves exclusively a server-confirmed barcode match, never a fuzzy result.
+Future<bool> submitPosCatalogQuery(
+  BuildContext context,
+  PosController c,
+  String value,
+) async {
+  try {
+    final results = await c.repo.rows('pos_catalog_products', {
+      'p_terminal': c.shift!.terminalId,
+      'p_price_list': c.basket!.listId,
+      'p_currency': c.basket!.currency,
+      'p_query': ScanInputNormalizer.normalize(value),
+      'p_category': null,
+      'p_only_available': false,
+      'p_sort': 'NAME',
+      'p_limit': 60,
+      'p_offset': 0,
+    });
+    if (!context.mounted) return false;
+    final matches = results
+        .where((row) => row['matched_variant_id'] != null)
+        .toList();
+    if (matches.length != 1) return false;
+    final variant = await choosePosCatalogVariant(context, c, {
+      ...matches.single,
+      'single_variant_id': matches.single['matched_variant_id'],
+    });
+    return variant != null && await c.add(variant);
+  } catch (e) {
+    c.report(e);
+    return false;
+  }
 }

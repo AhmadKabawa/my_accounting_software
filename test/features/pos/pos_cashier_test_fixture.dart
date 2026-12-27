@@ -12,6 +12,8 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+part 'pos_cashier_storage.part.dart';
+
 class _Access extends Mock implements AccessCubit {}
 
 class _Api extends Mock implements IApiClient {}
@@ -19,32 +21,6 @@ class _Api extends Mock implements IApiClient {}
 class _Network implements NetworkInfo {
   @override
   Future<bool> get isConnected async => true;
-}
-
-class _Storage implements StorageService {
-  final values = <String, Object?>{};
-
-  @override
-  Future<void> clearAll() async {
-    values.clear();
-  }
-
-  @override
-  Future<bool> containsKey(StorageKey key) async =>
-      values.containsKey(key.value);
-
-  @override
-  Future<void> delete(StorageKey key) async {
-    values.remove(key.value);
-  }
-
-  @override
-  Future<T?> read<T>(StorageKey key) async => values[key.value] as T?;
-
-  @override
-  Future<void> write<T>(StorageKey key, T value) async {
-    values[key.value] = value;
-  }
 }
 
 PosVariant _variant(int id) => PosVariant({
