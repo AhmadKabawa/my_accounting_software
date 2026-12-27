@@ -4,6 +4,8 @@ extension PosControllerTabsExtension on PosController {
   /// Opens a new empty basket tab inheriting the current price list & currency.
   Future<void> addBasketTab() async {
     if (busy || basket == null || basket!.pending != null) return;
+    await scans.drained;
+    if (busy || basket!.pending != null) return;
     _saveActiveTab();
     final current = basket!;
     final fresh = PosBasket(
@@ -14,6 +16,7 @@ extension PosControllerTabsExtension on PosController {
     basketTabs.add(fresh);
     activeBasketTab = basketTabs.length - 1;
     basket = fresh;
+    _barcodeCache.clear();
     draft = null;
     removed = null;
     customerContext = null;
@@ -30,9 +33,12 @@ extension PosControllerTabsExtension on PosController {
         basket?.pending != null) {
       return;
     }
+    await scans.drained;
+    if (busy || basket?.pending != null || index >= basketTabs.length) return;
     _saveActiveTab();
     activeBasketTab = index;
     basket = basketTabs[index];
+    _barcodeCache.clear();
     draft = null;
     removed = null;
     customerContext = null;
@@ -54,6 +60,10 @@ extension PosControllerTabsExtension on PosController {
   /// Closes a basket tab; if it's the only tab, resets it to a fresh empty basket.
   Future<void> closeBasketTab(int index) async {
     if (busy || index < 0 || index >= basketTabs.length) return;
+    await scans.drained;
+    if (busy || basket?.pending != null || index >= basketTabs.length ||
+        basketTabs[index].pending != null ||
+        basketTabs[index].receipt != null) return;
     if (basketTabs.length == 1) {
       await newSale();
       return;
@@ -68,9 +78,19 @@ extension PosControllerTabsExtension on PosController {
     }
     if (closingActive) {
       basket = basketTabs[activeBasketTab];
+      _barcodeCache.clear();
       draft = null;
       removed = null;
       customerContext = null;
+      if (basket!.customerId != null && session != null) {
+        try {
+          customerContext = await repo.customerContext(
+            session!, basket!.customerId!, basket!.currency,
+          );
+        } catch (e) {
+          report(e);
+        }
+      }
     }
     changed();
     await persist();
@@ -87,3 +107,4 @@ extension PosControllerTabsExtension on PosController {
     }
   }
 }
+

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:decimal/decimal.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,6 +13,7 @@ import '../data/pos_repository.dart';
 import '../domain/pos_checkout_recovery.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
+import 'pos_basket_snapshot.dart';
 
 part 'pos_controller_refresh.dart';
 part 'pos_controller_scan.dart';
@@ -129,10 +129,15 @@ class PosController extends Cubit<int> {
     if (priceLists.isEmpty) throw StateError('No permitted price list');
     final saved = await storage.read<String>(_storageKey);
     if (saved != null) {
-      basket = PosBasket.fromJson(
-        Map<String, dynamic>.from(jsonDecode(saved) as Map),
-      );
+      final restored = PosBasketSnapshot.decode(saved);
+      basketTabs
+        ..clear()
+        ..addAll(restored.tabs);
+      activeBasketTab = restored.activeIndex;
+      basket = restored.active;
     } else {
+      basketTabs.clear();
+      activeBasketTab = 0;
       final list = priceLists.firstWhere(
         (p) => p['is_default'] == true,
         orElse: () => priceLists.first,
@@ -147,6 +152,7 @@ class PosController extends Cubit<int> {
     capPercent = policy['discount_cap_percent'] == null
         ? null
         : posDecimal(policy['discount_cap_percent']);
+    customerContext = null;
     if (basket!.customerId != null)
       customerContext = await repo.customerContext(
         session!,
@@ -155,10 +161,6 @@ class PosController extends Cubit<int> {
       );
     _barcodeCache.clear();
     draft = null;
-    basketTabs
-      ..clear()
-      ..add(basket!);
-    activeBasketTab = 0;
     await persist();
     changed();
   }
@@ -166,7 +168,11 @@ class PosController extends Cubit<int> {
   Future<void> _persistTail = Future<void>.value();
   Future<void> persist() {
     final key = _storageKey;
-    final value = jsonEncode(basket!.toJson());
+    _saveActiveTab();
+    final value = PosBasketSnapshot(
+      List.of(basketTabs),
+      activeBasketTab,
+    ).encode();
     final next = _persistTail.then((_) => storage.write(key, value));
     _persistTail = next.then<void>(
       (_) {},
@@ -183,3 +189,4 @@ class PosController extends Cubit<int> {
     await persist();
   }
 }
+

@@ -78,13 +78,16 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
   }
 
   Future<void> _close(PosShiftSession session) async {
-    if (c.basket?.pending != null) return;
-    if (c.basket?.lines.isNotEmpty ?? false) {
-      if (c.basket?.receipt == null) {
-        c.notice = PosKeys.basketMustBeHeldOrCleared;
-        c.changed();
-        return;
-      }
+    final baskets = <PosBasket>[
+      if (c.basket != null) c.basket!,
+      ...c.basketTabs,
+    ];
+    if (baskets.any((basket) =>
+        basket.pending != null ||
+        (basket.lines.isNotEmpty && basket.receipt == null))) {
+      c.notice = PosKeys.basketMustBeHeldOrCleared;
+      c.changed();
+      return;
     }
     final closed = await showDialog<bool>(
       context: context,
@@ -94,6 +97,8 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
     if (closed == true && mounted) {
       c.shift = null;
       c.basket = null;
+      c.basketTabs.clear();
+      c.activeBasketTab = 0;
       c.notice = PosKeys.closed;
       _saleNavigationScheduled = false;
       await c.load();
@@ -176,3 +181,4 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
     },
   );
 }
+
