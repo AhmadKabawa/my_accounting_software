@@ -124,7 +124,7 @@ class _PosCloseState extends State<PosClose> {
           if(review!=null)for(final row in summary!.tenders ?? const <PosShiftTender>[])
             Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
               AppText(posMethodKey(row.paymentMethod)),
-              posMoney(c,Money.fromRaw(row['amount'],row.currencyId)),
+              posMoney(c,Money.fromRaw(row.amount,row.currencyId)),
             ]),
         ],
         const AppText(PosKeys.blind),
@@ -135,12 +135,12 @@ class _PosCloseState extends State<PosClose> {
         ],
         if(review!=null)for(final row in review!)...[
           const AppDivider(),
-          AppText.raw(posCurrencyName(c,row['currency_id'] as int)),
+          AppText.raw(posCurrencyName(c,row.currencyId)),
           const AppText(PosKeys.expected),
-          posMoney(c,Money.fromRaw(row.expectedAmount,row['currency_id'] as int)),
+          posMoney(c,Money.fromRaw(row.expectedAmount,row.currencyId)),
           const AppText(PosKeys.difference),
-          posMoney(c,Money.fromRaw(row.difference,row['currency_id'] as int),large:true),
-          if(posDecimal(row['difference'])!=Decimal.zero)
+          posMoney(c,Money.fromRaw(row.difference,row.currencyId),large:true),
+          if(posDecimal(row.difference)!=Decimal.zero)
             AppTextField(controller:reasons[row.currencyId]!,labelKey:PosKeys.reason,
               enabled:!busy,isRequired:true),
         ],
