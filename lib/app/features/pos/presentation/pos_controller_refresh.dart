@@ -12,6 +12,9 @@ extension PosRefreshOperations on PosController {
     await _update(PosBasket.fromDraft(saved));
     final result=await repo.rpc('pos_refresh_draft_prices',{'p_session':session,'p_uuid':current.uuid});
     _barcodeCache.clear();
-    await _update(PosBasket.fromDraft(result['draft'] as PosJson));
+    final refreshedDraft = result['draft'] as PosJson;
+    await _update(PosBasket.fromDraft(refreshedDraft));
+    draft = refreshedDraft;
+    changed();
   });
 }
