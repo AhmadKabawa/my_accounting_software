@@ -60,7 +60,7 @@ void main() {
       final plan = {
         'paid': '12.00',
         'tenders': [
-          {'account_id': 8, 'method': 'CASH', 'amount': '12.00'},
+          {'account_id': 8, 'currency_id': 3, 'method': 'CASH', 'amount': '12.00'},
         ],
         'change': null,
       };
