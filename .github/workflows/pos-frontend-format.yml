@@ -27,11 +27,11 @@ jobs:
           dart format lib/app/features/pos/presentation lib/app/features/pos/domain/pos_keys.dart
           dart format lib/app/core/presentation/widgets/pos_layout lib/app/core/presentation/widgets/app_scan_input/app_scan_input.dart lib/app/core/presentation/design_system/responsive/engine/app_enums/app_component_size.dart
           dart format lib/app/features/parties/presentation/routing/parties_go_routes.dart lib/app/features/parties/presentation/widgets/party_create_dialog.dart
-          dart format $(find test/features/pos -name '*.dart' ! -name 'pos_backend_contract_models_test.dart' ! -name 'pos_domain_test.dart')
+          dart format test/features/pos/pos_basket_snapshot_test.dart test/features/pos/pos_cashier_dialog_regression_test.dart test/features/pos/pos_cashier_regression_test.dart test/features/pos/pos_cashier_test_fixture.dart test/features/pos/pos_cashier_storage.part.dart test/features/pos/pos_final_visual_evidence_test.dart test/features/pos/pos_lifecycle_test.dart
       - name: Commit formatting
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add lib/app/features/pos/presentation lib/app/features/pos/domain/pos_keys.dart lib/app/core/presentation/widgets/pos_layout lib/app/core/presentation/widgets/app_scan_input/app_scan_input.dart lib/app/core/presentation/design_system/responsive/engine/app_enums/app_component_size.dart lib/app/features/parties/presentation/routing/parties_go_routes.dart lib/app/features/parties/presentation/widgets/party_create_dialog.dart test/features/pos
+          git add lib/app/features/pos/presentation lib/app/features/pos/domain/pos_keys.dart lib/app/core/presentation/widgets/pos_layout lib/app/core/presentation/widgets/app_scan_input/app_scan_input.dart lib/app/core/presentation/design_system/responsive/engine/app_enums/app_component_size.dart lib/app/features/parties/presentation/routing/parties_go_routes.dart lib/app/features/parties/presentation/widgets/party_create_dialog.dart test/features/pos/pos_basket_snapshot_test.dart test/features/pos/pos_cashier_dialog_regression_test.dart test/features/pos/pos_cashier_regression_test.dart test/features/pos/pos_cashier_test_fixture.dart test/features/pos/pos_cashier_storage.part.dart test/features/pos/pos_final_visual_evidence_test.dart test/features/pos/pos_lifecycle_test.dart
           git diff --cached --quiet || git commit -m 'style(pos): format cashier frontend'
           git push origin HEAD:fix/pos-final-frontend
