@@ -5,10 +5,6 @@ part of 'pos_sale.dart';
 extension _PosSaleLayout on _PosSaleState {
   Widget _buildLayout(BuildContext context) {
     final basket = c.basket!;
-    final elapsed = DateTime.now().difference(
-      DateTime.parse(c.shift!['opened_at'] as String),
-    );
-    final terminal = (c.shift!['pos_terminals'] as Map)['name'].toString();
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.f2): this._search,
