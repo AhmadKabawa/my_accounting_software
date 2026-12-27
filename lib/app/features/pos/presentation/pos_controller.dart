@@ -179,8 +179,7 @@ class PosController extends Cubit<int> {
   }
   Future<void> customer(int? id,String? name) async {
     if(basket?.pending!=null||!can('sales.create'))return;
-    final branch=(shift!['pos_terminals'] as Map)['branch_id'] as int;
-    final lists=await repo.lists(branch,shift!['pos_terminal_id'] as int,customer:id);
+    final lists=await repo.lists(shift!.branchId,shift!.terminalId,customer:id);
     priceLists..clear()..addAll(lists);
     customerContext=id==null?null:await repo.customerContext(session!,id,basket!.currency);
     await _update(basket!.change(customerId:id,customerName:name,clearCustomer:id==null));
