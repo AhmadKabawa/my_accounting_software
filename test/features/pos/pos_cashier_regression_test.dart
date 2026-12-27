@@ -76,11 +76,11 @@ void main() {
     await tester.pumpAndSettle();
     controller.notice = PosKeys.error;
     controller.changed();
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text(PosKeys.error.en), findsOneWidget);
     controller.notice = null;
     controller.changed();
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text(PosKeys.error.en), findsNothing);
   });
 
