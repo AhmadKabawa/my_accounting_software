@@ -69,7 +69,7 @@ class _PosHeldState extends State<PosHeld> {
         if(choice==null)return;
         refresh=choice;
       }
-      await c.resumeHeld(row['uuid'] as String,refresh:refresh);
+      await c.resumeHeld(row.uuid,refresh:refresh);
       if(mounted)Navigator.pop(context);
     }catch(e){c.report(e);}
     finally{if(mounted)setState(()=>busy=false);}
