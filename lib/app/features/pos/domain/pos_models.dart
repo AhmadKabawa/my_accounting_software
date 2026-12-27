@@ -250,15 +250,62 @@ final class PosPaymentAccount {
     accountName: _posText(json['account_name']), accountType: _posText(json['account_type']));
 }
 
+final class PosPaymentTender {
+  const PosPaymentTender({required this.accountId,required this.method,required this.amount,
+    required this.currencyId,this.settled,this.bookRate,this.settlementRate,
+    this.sourceRateAt,this.targetRateAt});
+  final int accountId;
+  final String method;
+  final String amount;
+  final int currencyId;
+  final String? settled;
+  final String? bookRate;
+  final String? settlementRate;
+  final DateTime? sourceRateAt;
+  final DateTime? targetRateAt;
+  Object? operator [](String key) => switch (key) {
+    'account_id' => accountId, 'method' => method, 'amount' => amount,
+    'currency_id' => currencyId, 'settled' => settled, 'book_rate' => bookRate,
+    'settlement_rate' => settlementRate,
+    'source_rate_at' => sourceRateAt?.toIso8601String(),
+    'target_rate_at' => targetRateAt?.toIso8601String(), _ => null,
+  };
+  factory PosPaymentTender.fromJson(PosJson json) => PosPaymentTender(
+    accountId: _posInt(json['account_id']), method: _posText(json['method']),
+    amount: _posText(json['amount']), currencyId: _posInt(json['currency_id']),
+    settled: json['settled']?.toString(), bookRate: json['book_rate']?.toString(),
+    settlementRate: json['settlement_rate']?.toString(),
+    sourceRateAt: DateTime.tryParse(_posText(json['source_rate_at'])),
+    targetRateAt: DateTime.tryParse(_posText(json['target_rate_at'])));
+}
+
+final class PosPaymentChange {
+  const PosPaymentChange({required this.accountId,required this.currencyId,
+    required this.amount,required this.parentIndex});
+  final int accountId;
+  final int currencyId;
+  final String amount;
+  final int parentIndex;
+  Object? operator [](String key) => switch (key) {
+    'account_id' => accountId, 'currency_id' => currencyId,
+    'amount' => amount, 'parent_index' => parentIndex, _ => null,
+  };
+  factory PosPaymentChange.fromJson(PosJson json) => PosPaymentChange(
+    accountId: _posInt(json['account_id']), currencyId: _posInt(json['currency_id']),
+    amount: _posText(json['amount']), parentIndex: _posInt(json['parent_index']));
+}
+
 final class PosPaymentPlan {
   const PosPaymentPlan({required this.paid, required this.tenders, this.change, required this.json});
   final String paid;
-  final List<PosJson> tenders;
-  final PosJson? change;
+  final List<PosPaymentTender> tenders;
+  final PosPaymentChange? change;
   final PosJson json;
   factory PosPaymentPlan.fromJson(PosJson json) => PosPaymentPlan(
-    paid: _posText(json['paid']), tenders: posRows(json['tenders'] ?? const []),
-    change: json['change'] is Map ? Map<String,dynamic>.from(json['change'] as Map) : null,
+    paid: _posText(json['paid']),
+    tenders: posRows(json['tenders'] ?? const []).map(PosPaymentTender.fromJson).toList(),
+    change: json['change'] is Map
+      ? PosPaymentChange.fromJson(Map<String,dynamic>.from(json['change'] as Map)) : null,
     json: Map<String,dynamic>.unmodifiable(json));
 }
 
@@ -269,13 +316,15 @@ final class PosPaymentPreview {
   final String total;
   final String paid;
   final String remaining;
-  final List<PosJson> tenders;
-  final PosJson? change;
+  final List<PosPaymentTender> tenders;
+  final PosPaymentChange? change;
   factory PosPaymentPreview.fromJson(PosJson json) => PosPaymentPreview(
     plan: PosPaymentPlan.fromJson(Map<String,dynamic>.from(json['plan'] as Map)),
     total: _posText(json['total']), paid: _posText(json['paid']),
-    remaining: _posText(json['remaining']), tenders: posRows(json['tenders'] ?? const []),
-    change: json['change'] is Map ? Map<String,dynamic>.from(json['change'] as Map) : null);
+    remaining: _posText(json['remaining']),
+    tenders: posRows(json['tenders'] ?? const []).map(PosPaymentTender.fromJson).toList(),
+    change: json['change'] is Map
+      ? PosPaymentChange.fromJson(Map<String,dynamic>.from(json['change'] as Map)) : null);
 }
 
 final class PosRemainingTender {
