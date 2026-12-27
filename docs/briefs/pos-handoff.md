@@ -18,3 +18,9 @@ Contract is exactly the four RPC signatures and projection fields in the owner's
 
 ## Verification
 No local Flutter/Dart or app preview. GitHub connector push + Actions; screenshots generated only from widget tests with project fonts; no persistent data writes. Initial read-only Supabase pg_proc query against mgtkjmkaydqrugvhplci returned zero of the four new RPCs. Recheck after backend branch is pushed/deployed. Do not claim acceptance before CI and query evidence.
+
+## Backend delivery — 2026-12-27
+
+- Backend branch b15ec794eefa applied 57 literally and 58 after rollback-only tests. Supabase query: 27 public POS RPCs (23+4); all four new RPCs are authenticated-only. CASHIER, MANAGER, ACCOUNTANT and branch/no-shift denials verified with SET LOCAL ROLE authenticated. Original full 57 suite passed. No change to existing financial balances or posted records. TEST bank account zero; TEST matrix four variants, no stock. Turn off available-only to view it.
+- Existing authorized `pos_catalog_lookup` remains the authoritative source of warehouse and full sale-line information, exactly as frontend variant selection already uses. New typed accessors in `pos_final_models.dart` and repository remain additive. Raw frontend calls are valid. Receipt `trade_name` is nullable GLOBAL / COMPANY_TRADE_NAME, branch_name separate. Customer balance rows have nullable native credit_limit; top-level fields retained. POS PGRST202 uses your translation key. No frozen UUID / basket schema changes from backend.
+- Targeted backend CI [52144013660](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52144013660) passed; comprehensive evidence in [backend verification](../backend/POS_FINAL_BACKEND_VERIFICATION.md). Actual external REST, physical device, real company-name setting, tax-rate assignment and bank-card checkout not tested. Re-run combined CI and verify artifacts before accepting; no production PR merge.
