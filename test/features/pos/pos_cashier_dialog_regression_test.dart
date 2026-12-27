@@ -162,4 +162,41 @@ void main() {
     expect(find.textContaining('POSTED'), findsNothing);
     expect(find.textContaining('2026-12-26T'), findsNothing);
   });
+
+  testWidgets('desktop payment tender separates account and amount columns',
+      (tester) async {
+    final controller = cashierController();
+    await _dialog(
+      tester,
+      PosPayment(
+        controller: controller,
+        accounts: const [
+          {
+            'account_id': 20,
+            'account_type': 'CASH',
+            'account_name': 'Cash',
+            'currency_id': 3,
+          },
+        ],
+        draft: const {
+          'currency_id': 3,
+          'total_amount': '25',
+          'tax': '0',
+          'rounding_amount': '0',
+        },
+      ),
+    );
+
+    final twoColumnTender = find.byWidgetPredicate(
+      (widget) =>
+          widget is Row &&
+          widget.children.length == 3 &&
+          widget.children.first is Expanded &&
+          widget.children.last is Expanded,
+    );
+    expect(twoColumnTender, findsOneWidget);
+    expect(find.byType(AppMoneyInput), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
