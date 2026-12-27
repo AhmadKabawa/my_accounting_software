@@ -3,14 +3,17 @@ part of 'pos_payment.dart';
 extension _PosPaymentView on _PosPaymentState {
   Widget _buildDialog(BuildContext context) {
     final remaining = plan == null ? null : posDecimal(plan!.remaining);
-    final cash = prioritizedAccounts.where((a) => a.accountType == 'CASH').toList();
+    final cash = prioritizedAccounts
+        .where((a) => a.accountType == 'CASH')
+        .toList();
     final canConfirm =
         remaining != null &&
         !busy &&
         c.online &&
         remaining >= Decimal.zero &&
         (remaining == Decimal.zero || c.basket!.customerId != null);
-    final narrow = MediaQuery.sizeOf(context).width <
+    final narrow =
+        MediaQuery.sizeOf(context).width <
         AppComponentSize.formDialogWidth.tablet;
     final cancel = AppButton(
       PosKeys.cancel,
@@ -47,12 +50,8 @@ extension _PosPaymentView on _PosPaymentState {
           insetPadding: narrow
               ? context.ui.padding.all(AppSpacing.sm)
               : context.ui.padding.all(AppSpacing.md),
-          contentPadding: narrow
-              ? context.ui.padding.all(AppSpacing.sm)
-              : null,
-          actionsPadding: narrow
-              ? context.ui.padding.all(AppSpacing.sm)
-              : null,
+          contentPadding: narrow ? context.ui.padding.all(AppSpacing.sm) : null,
+          actionsPadding: narrow ? context.ui.padding.all(AppSpacing.sm) : null,
           title: Row(
             children: [
               const AppIcon(

@@ -12,12 +12,16 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 part 'pos_cashier_storage.part.dart';
+
 class _Access extends Mock implements AccessCubit {}
+
 class _Api extends Mock implements IApiClient {}
+
 class _Network implements NetworkInfo {
   @override
   Future<bool> get isConnected async => true;
 }
+
 PosVariant _variant(int id) => PosVariant({
   'variant_id': id,
   'product_id': id,
@@ -30,6 +34,7 @@ PosVariant _variant(int id) => PosVariant({
   'color_name': id == 10 ? 'Red' : 'Blue',
   'size_name': id == 10 ? 'M' : 'L',
 });
+
 class _Repo extends PosRepository {
   _Repo({required this.catalogHasUnavailable}) : super(_Api());
   final bool catalogHasUnavailable;
@@ -56,7 +61,8 @@ class _Repo extends PosRepository {
           for (final id in [10, 11])
             if ((args['p_category'] == null || args['p_category'] == 1) &&
                 !(args['p_only_available'] == true &&
-                    catalogHasUnavailable && id == 11))
+                    catalogHasUnavailable &&
+                    id == 11))
               {
                 'product_id': id,
                 'name': 'Item $id',

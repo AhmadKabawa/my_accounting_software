@@ -5,7 +5,9 @@ extension _PosSaleCartHeader on _PosSaleState {
     final basket = c.basket!;
     final hasCustomer = basket.customerName != null;
     final lists = c.priceLists;
-    final currentLists = lists.where((p) => p['price_list_id'] == basket.listId);
+    final currentLists = lists.where(
+      (p) => p['price_list_id'] == basket.listId,
+    );
     final currentList = currentLists.isEmpty ? null : currentLists.first;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -108,7 +110,9 @@ extension _PosSaleCartHeader on _PosSaleState {
                     expand: true,
                     size: AppButtonSize.small,
                     variant: AppButtonVariant.outlined,
-                    onPressed: c.editable && currentList != null ? toggle : null,
+                    onPressed: c.editable && currentList != null
+                        ? toggle
+                        : null,
                   ),
                 ),
                 children: [

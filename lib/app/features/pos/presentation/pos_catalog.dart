@@ -13,6 +13,7 @@ import 'pos_controller.dart';
 import 'pos_catalog_results.dart';
 import 'pos_catalog_toolbar.dart';
 import 'pos_catalog_variant_dialog.dart';
+
 class PosCatalog extends StatefulWidget {
   const PosCatalog({
     super.key,
@@ -30,6 +31,7 @@ class PosCatalog extends StatefulWidget {
   @override
   State<PosCatalog> createState() => _PosCatalogState();
 }
+
 class _PosCatalogState extends State<PosCatalog> {
   PosController get c => widget.controller;
   late final prefs = PosCatalogPreferences(c);
@@ -46,6 +48,7 @@ class _PosCatalogState extends State<PosCatalog> {
     super.initState();
     _start();
   }
+
   Future<void> _start() async {
     try {
       await prefs.load();
@@ -56,12 +59,14 @@ class _PosCatalogState extends State<PosCatalog> {
     _categories();
     _load();
   }
+
   @override
   void dispose() {
     debounce?.cancel();
     search.dispose();
     super.dispose();
   }
+
   Future<void> _categories() async {
     try {
       final rows = await c.repo.rows('pos_catalog_categories', {
@@ -79,6 +84,7 @@ class _PosCatalogState extends State<PosCatalog> {
       }
     }
   }
+
   Future<void> _load({bool more = false}) async {
     final revision = ++_revision;
     setState(() {

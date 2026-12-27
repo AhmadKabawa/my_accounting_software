@@ -97,11 +97,11 @@ class _PosPaymentState extends State<PosPayment> {
       (account.currencyId == currency ? 0 : 2) +
       (account.accountType == 'CASH' ? 0 : 1);
 
-  List<PosPaymentAccount> get prioritizedAccounts => [...widget.accounts]
-    ..sort((a, b) {
-      final order = _accountPriority(a).compareTo(_accountPriority(b));
-      return order == 0 ? a.accountId.compareTo(b.accountId) : order;
-    });
+  List<PosPaymentAccount> get prioritizedAccounts =>
+      [...widget.accounts]..sort((a, b) {
+        final order = _accountPriority(a).compareTo(_accountPriority(b));
+        return order == 0 ? a.accountId.compareTo(b.accountId) : order;
+      });
 
   PosPaymentAccount get nextAccount {
     final accounts = prioritizedAccounts;
