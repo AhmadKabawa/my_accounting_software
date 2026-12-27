@@ -41,26 +41,37 @@ class SalesReceipt {
     String amount(Money value) =>
         AmountFormatter.format(value, currency: row.currency);
     final title = label(returns ? SalesKeys.returnDocument : SalesKeys.invoice);
+    final date = AppDateFormatter.format(
+      row.date,
+      localizations: MaterialLocalizations.of(context),
+    );
     final lines = [
       '$title · ${row.number}',
       if (copy) label(SalesKeys.copy),
       snapshot?.branch ?? row.branch,
       if (snapshot?.cashier ?? row.cashier case final cashier?) cashier,
       if (snapshot?.customer ?? row.customer case final customer?) customer,
-      AppDateFormatter.format(
-        row.date,
-        localizations: MaterialLocalizations.of(context),
-      ),
+      date,
       if (returns) '${label(SalesKeys.originalInvoice)} · ${row.invoiceNumber}',
       if (document.invoiceCode case final code? when !returns) code,
       if (snapshot != null)
         for (final item in snapshot.lines) ...[
-          [?item.product, ?item.color, ?item.size, ?item.sku].join(' · '),
+          [
+            item.product,
+            item.color,
+            item.size,
+            item.sku,
+          ].whereType<String>().join(' · '),
           '${item.quantity} × ${amount(item.price)} = ${amount(item.net)}',
         ]
       else
         for (final item in document.lines) ...[
-          [item.product, ?item.color, ?item.size, ?item.sku].join(' · '),
+          [
+            item.product,
+            item.color,
+            item.size,
+            item.sku,
+          ].whereType<String>().join(' · '),
           '${item.quantity} × ${amount(item.price)} = ${amount(item.net)}',
           if (item.discount case final discount? when discount.isPositive)
             '${label(SalesKeys.discount)} · ${amount(discount)}',
