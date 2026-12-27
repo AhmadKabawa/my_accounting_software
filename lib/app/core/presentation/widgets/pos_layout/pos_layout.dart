@@ -45,8 +45,8 @@ class PosLayout extends StatelessWidget {
             context.ui.spacing.gap(AppSpacing.sm),
             Expanded(
               child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final isCompact = constraints.maxWidth < wideBreakpoint;
+                builder: (context, _) {
+                  final isCompact = compact(context);
                   if (catalog == null || isCompact) {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
