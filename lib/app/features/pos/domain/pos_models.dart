@@ -221,11 +221,6 @@ final class PosHeldDraft {
   final String totalAmount;
   final int currencyId;
   final String cashier;
-  Object? operator [](String key) => switch (key) {
-    'uuid' => uuid, 'invoice_number' => invoiceNumber, 'updated_at' => updatedAt?.toIso8601String(),
-    'customer_name' => customerName, 'piece_count' => pieceCount, 'total_amount' => totalAmount,
-    'currency_id' => currencyId, 'cashier' => cashier, _ => null,
-  };
   factory PosHeldDraft.fromJson(PosJson json) => PosHeldDraft(
     uuid: _posText(json['uuid']), invoiceNumber: _posText(json['invoice_number']),
     updatedAt: DateTime.tryParse(_posText(json['updated_at'])),
@@ -241,10 +236,6 @@ final class PosPaymentAccount {
   final int currencyId;
   final String accountName;
   final String accountType;
-  Object? operator [](String key) => switch (key) {
-    'account_id' => accountId, 'currency_id' => currencyId,
-    'account_name' => accountName, 'account_type' => accountType, _ => null,
-  };
   factory PosPaymentAccount.fromJson(PosJson json) => PosPaymentAccount(
     accountId: _posInt(json['account_id']), currencyId: _posInt(json['currency_id']),
     accountName: _posText(json['account_name']), accountType: _posText(json['account_type']));
@@ -263,13 +254,6 @@ final class PosPaymentTender {
   final String? settlementRate;
   final DateTime? sourceRateAt;
   final DateTime? targetRateAt;
-  Object? operator [](String key) => switch (key) {
-    'account_id' => accountId, 'method' => method, 'amount' => amount,
-    'currency_id' => currencyId, 'settled' => settled, 'book_rate' => bookRate,
-    'settlement_rate' => settlementRate,
-    'source_rate_at' => sourceRateAt?.toIso8601String(),
-    'target_rate_at' => targetRateAt?.toIso8601String(), _ => null,
-  };
   factory PosPaymentTender.fromJson(PosJson json) => PosPaymentTender(
     accountId: _posInt(json['account_id']), method: _posText(json['method']),
     amount: _posText(json['amount']), currencyId: _posInt(json['currency_id']),
@@ -286,10 +270,6 @@ final class PosPaymentChange {
   final int currencyId;
   final String amount;
   final int parentIndex;
-  Object? operator [](String key) => switch (key) {
-    'account_id' => accountId, 'currency_id' => currencyId,
-    'amount' => amount, 'parent_index' => parentIndex, _ => null,
-  };
   factory PosPaymentChange.fromJson(PosJson json) => PosPaymentChange(
     accountId: _posInt(json['account_id']), currencyId: _posInt(json['currency_id']),
     amount: _posText(json['amount']), parentIndex: _posInt(json['parent_index']));
