@@ -97,10 +97,11 @@ class PosCatalogFilters extends StatelessWidget {
                 ),
               ),
               SizedBox(width: context.ui.spacing.xs),
-              AppButton(
-                PosKeys.retry,
+              AppIconButton(
+                AppIcons.refresh,
+                tooltipKey: PosKeys.retry,
                 onPressed: onRetry,
-                icon: AppIcons.refresh,
+                size: AppButtonSize.small,
                 variant: AppButtonVariant.outlined,
               ),
             ],

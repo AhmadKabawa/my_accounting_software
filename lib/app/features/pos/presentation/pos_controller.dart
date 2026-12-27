@@ -19,6 +19,7 @@ part 'pos_controller_refresh.dart';
 part 'pos_controller_scan.dart';
 part 'pos_controller_basket.part.dart';
 part 'pos_controller_checkout.part.dart';
+part 'pos_controller_tabs.part.dart';
 
 class PosController extends Cubit<int> {
   PosController({
@@ -38,6 +39,8 @@ class PosController extends Cubit<int> {
   List<PosShiftSession> sessions = [];
   PosShiftSession? shift;
   PosBasket? basket;
+  final List<PosBasket> basketTabs = [];
+  int activeBasketTab = 0;
   PosJson? draft;
   PosLine? removed;
   AppKey? notice;
@@ -152,6 +155,10 @@ class PosController extends Cubit<int> {
       );
     _barcodeCache.clear();
     draft = null;
+    basketTabs
+      ..clear()
+      ..add(basket!);
+    activeBasketTab = 0;
     await persist();
     changed();
   }
@@ -170,6 +177,7 @@ class PosController extends Cubit<int> {
 
   Future<void> _update(PosBasket next) async {
     basket = next;
+    _saveActiveTab();
     draft = null;
     changed();
     await persist();

@@ -1,5 +1,6 @@
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
@@ -54,6 +55,13 @@ void main() {
       tester,
       PosCatalog(controller: controller, focus: focus, onAdded: () {}),
     );
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is AppIconButton && widget.tooltipKey == PosKeys.category,
+      ),
+    );
+    await tester.pumpAndSettle();
     final finder = find.byWidgetPredicate(
       (widget) => widget is PosPicker<String> && widget.label == PosKeys.color,
     );

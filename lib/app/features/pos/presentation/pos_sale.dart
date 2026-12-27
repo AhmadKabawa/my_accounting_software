@@ -19,11 +19,13 @@ import 'package:accounting_software/app/core/presentation/widgets/core_entity_pi
 import 'package:accounting_software/app/core/presentation/widgets/pos_layout/pos_layout.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
+import 'pos_basket_tabs.dart';
 import 'pos_cart.dart';
 import 'pos_catalog.dart';
 import 'pos_controller.dart';
 import 'pos_customer.dart';
 import 'pos_held.dart';
+import 'pos_inline_discount.dart';
 import 'pos_discount.dart';
 import 'pos_variant_matrix.dart';
 import 'pos_payment.dart';
@@ -56,6 +58,8 @@ class _PosSaleState extends State<PosSale> {
   int heldCount = 0;
   Timer? timer, flashTimer;
   bool scanFlash = false;
+  bool showPricingControls = false;
+  bool showInlineDiscount = false;
   @override
   void initState() {
     super.initState();

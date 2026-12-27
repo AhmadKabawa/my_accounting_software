@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -37,6 +38,7 @@ class _PosCatalogState extends State<PosCatalog> {
   int? category;
   String? color, size;
   bool available = true, busy = true, hasMore = false;
+  bool showFilters = false;
   Timer? debounce;
   int _revision = 0;
   @override
@@ -131,134 +133,161 @@ class _PosCatalogState extends State<PosCatalog> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: AppTextField(
-              controller: search,
-              labelKey: PosKeys.search,
-              prefixIcon: AppIcons.search,
-              focusNode: widget.focus,
-              onChanged: _search,
-              onSubmitted: () {
-                debounce?.cancel();
-                _load();
-              },
-            ),
-          ),
-          SizedBox(width: context.ui.spacing.sm),
-          AppButton(
-            available ? PosKeys.available : PosKeys.all,
-            icon: AppIcons.filter,
-            onPressed: () {
-              available = !available;
-              _load();
-            },
-            variant: available
-                ? AppButtonVariant.primary
-                : AppButtonVariant.outlined,
-          ),
-        ],
-      ),
-      context.ui.spacing.gap(AppSpacing.sm),
-      PosCatalogFilters(
-        categories: categories,
-        colors: colors,
-        sizes: sizes,
-        category: category,
-        color: color,
-        size: size,
-        loading: facetsLoading,
-        failed: facetsFailed,
-        onRetry: _categories,
-        onCategoryChanged: (v) {
-          category = v;
-          _load();
-        },
-        onColorChanged: (v) {
-          color = v;
-          _load();
-        },
-        onSizeChanged: (v) {
-          size = v;
-          _load();
-        },
-        onClear: () {
-          category = null;
-          color = null;
-          size = null;
-          _load();
-        },
-      ),
-      context.ui.spacing.gap(AppSpacing.sm),
-      if (busy && products.isEmpty)
-        const Expanded(child: Center(child: AppLoadingIndicator()))
-      else if (loadFailed && products.isEmpty)
-        Expanded(
-          child: Center(
-            child: AppEmptyState(
-              icon: AppIcons.error,
-              titleKey: PosKeys.error,
-              descriptionKey: PosKeys.catalogLoadFailed,
-              compact: true,
-              action: AppButton(
-                PosKeys.retry,
-                onPressed: () => _load(more: retryMore),
-                icon: AppIcons.refresh,
+  Widget build(BuildContext context) {
+    final hasFilter = category != null || color != null || size != null;
+    final filtersVisible = showFilters || hasFilter;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: AppTextField(
+                controller: search,
+                labelKey: PosKeys.search,
+                prefixIcon: AppIcons.search,
+                focusNode: widget.focus,
+                onChanged: _search,
+                onSubmitted: () {
+                  debounce?.cancel();
+                  _load();
+                },
               ),
             ),
-          ),
-        )
-      else if (!busy && !loadFailed && products.isEmpty)
-        const Expanded(
-          child: Center(
-            child: AppEmptyState(
-              icon: AppIcons.search,
-              titleKey: PosKeys.noResults,
-              descriptionKey: PosKeys.search,
-              compact: true,
+            SizedBox(width: context.ui.spacing.xs),
+            AppIconButton(
+              AppIcons.filter,
+              tooltipKey: PosKeys.category,
+              onPressed: () => setState(() => showFilters = !showFilters),
+              size: AppButtonSize.small,
+              variant: filtersVisible
+                  ? AppButtonVariant.primary
+                  : AppButtonVariant.outlined,
             ),
-          ),
-        )
-      else
-        Expanded(
-          child: GridView.builder(
-            padding: EdgeInsets.only(
-              top: context.ui.spacing.xs,
-              bottom: context.ui.spacing.sm,
+            SizedBox(width: context.ui.spacing.xs),
+            AppButton(
+              available ? PosKeys.available : PosKeys.all,
+              onPressed: () {
+                available = !available;
+                _load();
+              },
+              size: AppButtonSize.small,
+              variant: available
+                  ? AppButtonVariant.primary
+                  : AppButtonVariant.outlined,
             ),
-            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: AppComponentSize.gridTileWidth.of(context),
-              mainAxisExtent: AppComponentSize.gridTileHeight.of(context),
-              crossAxisSpacing: context.ui.spacing.sm,
-              mainAxisSpacing: context.ui.spacing.sm,
-            ),
-            itemCount: products.length + (hasMore ? 1 : 0),
-            itemBuilder: (context, index) {
-              if (index == products.length) {
-                return Center(
-                  child: busy
-                      ? const AppLoadingIndicator()
-                      : AppButton(
-                          PosKeys.more,
-                          icon: AppIcons.expand,
-                          variant: AppButtonVariant.outlined,
-                          onPressed: () => _load(more: true),
-                        ),
-                );
-              }
-              return PosCatalogProductTile(
-                controller: c,
-                item: products[index],
-                onAdded: widget.onAdded,
-              );
+            if (facetsFailed && !filtersVisible) ...[
+              SizedBox(width: context.ui.spacing.xs),
+              AppIconButton(
+                AppIcons.refresh,
+                tooltipKey: PosKeys.filtersLoadFailed,
+                onPressed: _categories,
+                size: AppButtonSize.small,
+                variant: AppButtonVariant.outlined,
+              ),
+            ],
+          ],
+        ),
+        if (filtersVisible) ...[
+          context.ui.spacing.gap(AppSpacing.xs),
+          PosCatalogFilters(
+            categories: categories,
+            colors: colors,
+            sizes: sizes,
+            category: category,
+            color: color,
+            size: size,
+            loading: facetsLoading,
+            failed: facetsFailed,
+            onRetry: _categories,
+            onCategoryChanged: (v) {
+              category = v;
+              _load();
+            },
+            onColorChanged: (v) {
+              color = v;
+              _load();
+            },
+            onSizeChanged: (v) {
+              size = v;
+              _load();
+            },
+            onClear: () {
+              category = null;
+              color = null;
+              size = null;
+              _load();
             },
           ),
+        ],
+        context.ui.spacing.gap(AppSpacing.sm),
+        Expanded(
+          child: busy && products.isEmpty
+              ? const Center(child: AppLoadingIndicator())
+              : loadFailed && products.isEmpty
+              ? Center(
+                  child: SingleChildScrollView(
+                    child: AppEmptyState(
+                      icon: AppIcons.error,
+                      titleKey: PosKeys.error,
+                      descriptionKey: PosKeys.catalogLoadFailed,
+                      compact: true,
+                      action: AppButton(
+                        PosKeys.retry,
+                        onPressed: () => _load(more: retryMore),
+                        icon: AppIcons.refresh,
+                      ),
+                    ),
+                  ),
+                )
+              : !busy && !loadFailed && products.isEmpty
+              ? const Center(
+                  child: SingleChildScrollView(
+                    child: AppEmptyState(
+                      icon: AppIcons.search,
+                      titleKey: PosKeys.noResults,
+                      descriptionKey: PosKeys.search,
+                      compact: true,
+                    ),
+                  ),
+                )
+              : GridView.builder(
+                  padding: EdgeInsets.only(
+                    top: context.ui.spacing.xs,
+                    bottom: context.ui.spacing.sm,
+                  ),
+                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: AppComponentSize.gridTileWidth.of(
+                      context,
+                    ),
+                    mainAxisExtent: AppComponentSize.gridTileHeight.of(context),
+                    crossAxisSpacing: context.ui.spacing.sm,
+                    mainAxisSpacing: context.ui.spacing.sm,
+                  ),
+                  itemCount: products.length + (hasMore ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (index == products.length) {
+                      return Center(
+                        child: busy
+                            ? const AppLoadingIndicator()
+                            : AppButton(
+                                PosKeys.more,
+                                icon: AppIcons.expand,
+                                variant: AppButtonVariant.outlined,
+                                onPressed: () => _load(more: true),
+                              ),
+                      );
+                    }
+                    return PosCatalogProductTile(
+                      controller: c,
+                      item: products[index],
+                      onAdded: widget.onAdded,
+                    );
+                  },
+                ),
         ),
-    ],
-  );
+      ],
+    );
+  }
 }

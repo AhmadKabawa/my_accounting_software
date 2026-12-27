@@ -69,6 +69,10 @@ class PosNotice extends StatelessWidget {
                 messageKey: notice,
                 variant: InlineBannerVariant.error,
                 selectable: false,
+                onDismiss: () {
+                  controller.notice = null;
+                  controller.changed();
+                },
               ),
             if (controller.busy) ...[
               context.ui.spacing.gap(AppSpacing.xs),

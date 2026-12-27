@@ -255,4 +255,43 @@ void main() {
     expect(find.text('Alice Example'), findsOneWidget);
     expect(find.byType(PosPicker<int>), findsNothing);
   });
+
+  testWidgets('short desktop sale keeps Pay visible with no overflow', (
+    tester,
+  ) async {
+    final controller = cashierController();
+    setScreenSize(tester, const Size(1280, 720));
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.rtl,
+        home: BlocBuilder<PosController, int>(
+          bloc: controller,
+          builder: (_, _) => PosSale(
+            controller: controller,
+            scanService: FakeScanService(),
+            onExit: () {},
+            onClose: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(_button(PosKeys.pay), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  test('multiple basket tabs keep items independent', () async {
+    final controller = cashierController();
+    expect(controller.basket!.lines, hasLength(2));
+    await controller.addBasketTab();
+    expect(controller.basketTabs, hasLength(2));
+    expect(controller.activeBasketTab, 1);
+    expect(controller.basket!.lines, isEmpty);
+    await controller.switchBasketTab(0);
+    expect(controller.activeBasketTab, 0);
+    expect(controller.basket!.lines, hasLength(2));
+    await controller.closeBasketTab(1);
+    expect(controller.basketTabs, hasLength(1));
+  });
 }
