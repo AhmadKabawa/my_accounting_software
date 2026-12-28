@@ -86,8 +86,7 @@ class InventoryRepository {
   }
 
   static StockRow movementRow(Map<String, dynamic> json) {
-    if (json['reference_type'] != 'STOCK_ADJ' ||
-        json['warehouse_id'] is! int) {
+    if (json['reference_type'] != 'STOCK_ADJ' || json['warehouse_id'] is! int) {
       return json;
     }
     final id = json['reference_id'];

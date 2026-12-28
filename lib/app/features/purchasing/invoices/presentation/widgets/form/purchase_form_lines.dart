@@ -68,7 +68,8 @@ class PurchaseFormLines extends StatelessWidget {
           !active.saving &&
           !active.blocked &&
           active.form.branchId == state.form.branchId &&
-          active.form.warehouseId == state.form.warehouseId;
+          active.form.warehouseId == state.form.warehouseId &&
+          active.form.currency?.id == state.form.currency?.id;
     }
 
     final result = await showAppFormDialog<PurchaseInvoiceForm>(

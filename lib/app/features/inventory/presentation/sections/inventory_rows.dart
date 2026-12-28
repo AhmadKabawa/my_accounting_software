@@ -96,7 +96,9 @@ Widget _data(_Data data) {
       final id = adjustment.id;
       if (id != null &&
           id > 0 &&
-          scope.warehouses.any((warehouse) => warehouse.id == adjustment.warehouseId)) {
+          scope.warehouses.any(
+            (warehouse) => warehouse.id == adjustment.warehouseId,
+          )) {
         return AppButton(
           CountKeys.detail,
           variant: AppButtonVariant.outlined,
@@ -105,34 +107,42 @@ Widget _data(_Data data) {
       }
       return const AppText(CountKeys.detail);
     }
-    return (r['movement_type'] == 'TRANSFER_IN' || r['movement_type'] == 'TRANSFER_OUT') &&
-          r['reference_id'] is int &&
-          TransferScope(data.cubit.scope.snapshot).canRead
-      ? AppButton(
-          TransferKeys.detail,
-          variant: AppButtonVariant.outlined,
-          onPressed: () => context.push(InventoryRoutes.transferPath(r['reference_id'] as int)),
-        )
-      : (r['movement_type'] == 'PURCHASE_RETURN' || r['reference_type'] == 'PURCHASE_RETURN') &&
-          r['reference_id'] is int && ReturnsRoutes.canRead(data.cubit.scope.snapshot)
-      ? AppButton(InventoryKeys.purchaseReturn,
-          variant: AppButtonVariant.outlined,
-          onPressed: () => context.push(ReturnsRoutes.detailPath(r['reference_id'] as int)),
-        )
-      : r['reference_type'] == 'PURCHASE' &&
-          r['reference_id'] is int &&
-          data.cubit.scope.can(const Permission('purchasing.view'))
-      ? AppButton(
-          InventoryKeys.purchase,
-          variant: AppButtonVariant.outlined,
-          onPressed: () => context.pushNamed(
-            "purchasing.invoices.detail",
-            pathParameters: {"id": r["reference_id"].toString()},
-          ),
-        )
-      : r['reference_type'] == 'PURCHASE'
-      ? const AppText(InventoryKeys.purchase)
-      : _text(r['reference_type']);
+    return (r['movement_type'] == 'TRANSFER_IN' ||
+                r['movement_type'] == 'TRANSFER_OUT') &&
+            r['reference_id'] is int &&
+            TransferScope(data.cubit.scope.snapshot).canRead
+        ? AppButton(
+            TransferKeys.detail,
+            variant: AppButtonVariant.outlined,
+            onPressed: () => context.push(
+              InventoryRoutes.transferPath(r['reference_id'] as int),
+            ),
+          )
+        : (r['movement_type'] == 'PURCHASE_RETURN' ||
+                  r['reference_type'] == 'PURCHASE_RETURN') &&
+              r['reference_id'] is int &&
+              ReturnsRoutes.canRead(data.cubit.scope.snapshot)
+        ? AppButton(
+            InventoryKeys.purchaseReturn,
+            variant: AppButtonVariant.outlined,
+            onPressed: () => context.push(
+              ReturnsRoutes.detailPath(r['reference_id'] as int),
+            ),
+          )
+        : r['reference_type'] == 'PURCHASE' &&
+              r['reference_id'] is int &&
+              data.cubit.scope.can(const Permission('purchasing.view'))
+        ? AppButton(
+            InventoryKeys.purchase,
+            variant: AppButtonVariant.outlined,
+            onPressed: () => context.pushNamed(
+              "purchasing.invoices.detail",
+              pathParameters: {"id": r["reference_id"].toString()},
+            ),
+          )
+        : r['reference_type'] == 'PURCHASE'
+        ? const AppText(InventoryKeys.purchase)
+        : _text(r['reference_type']);
   }
 
   final columns = <DataTableColumn<StockRow>>[
@@ -210,11 +220,14 @@ Widget _data(_Data data) {
         DataTableColumn(
           labelKey: InventoryKeys.source,
           cellBuilder: (context, r) =>
-              r['transfer_id'] is int && TransferScope(data.cubit.scope.snapshot).canRead
+              r['transfer_id'] is int &&
+                  TransferScope(data.cubit.scope.snapshot).canRead
               ? AppButton.raw(
                   r['transfer_number'].toString(),
                   variant: AppButtonVariant.text,
-                  onPressed: () => context.push(InventoryRoutes.transferPath(r['transfer_id'] as int)),
+                  onPressed: () => context.push(
+                    InventoryRoutes.transferPath(r['transfer_id'] as int),
+                  ),
                 )
               : _text(r['transfer_number']),
         ),
@@ -263,11 +276,16 @@ Widget _data(_Data data) {
       onRowTap: q.history
           ? null
           : (StockRow r) {
-              if (transit && r['transfer_id'] is int &&
+              if (transit &&
+                  r['transfer_id'] is int &&
                   TransferScope(data.cubit.scope.snapshot).canRead) {
-                data.context?.push(InventoryRoutes.transferPath(r['transfer_id'] as int));
+                data.context?.push(
+                  InventoryRoutes.transferPath(r['transfer_id'] as int),
+                );
               } else {
-                data.context?.push(InventoryRoutes.historyPath(r['variant_id'] as int));
+                data.context?.push(
+                  InventoryRoutes.historyPath(r['variant_id'] as int),
+                );
               }
             },
     ),

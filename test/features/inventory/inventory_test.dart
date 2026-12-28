@@ -123,7 +123,9 @@ class _Repository extends InventoryRepository {
             'id': 5,
             'variant_id': 2,
             'warehouse_id': adjustmentWarehouse ?? 2,
-            'movement_type': adjustmentWarehouse == null ? 'PURCHASE_IN' : 'ADJUSTMENT_IN',
+            'movement_type': adjustmentWarehouse == null
+                ? 'PURCHASE_IN'
+                : 'ADJUSTMENT_IN',
             if (adjustmentWarehouse != null) ...{
               'reference_type': 'STOCK_ADJ',
               'reference_id': 41,
@@ -248,64 +250,67 @@ void main() {
     },
   );
   for (final warehouse in [2, 9]) {
-    testWidgets('adjustment source uses readable warehouse scope ($warehouse)', (
-      tester,
-    ) async {
-      useTranslations(const Locale('en'));
-      final repo = _Access();
-      when(repo.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
-      final access = AccessCubit(getMyAccess: GetMyAccessUseCase(repo));
-      await access.load();
-      sl.registerFactory<FlashMessages>(FlashMessages.new);
-      sl.registerSingleton<AppSettingsManager>(
-        AppSettingsManager(storage: MemoryStorage()),
-      );
-      final router = GoRouter(
-        initialLocation: InventoryRoutes.historyPath(2),
-        routes: [
-          GoRoute(
-            path: InventoryRoutes.history.path,
-            builder: (_, _) => Scaffold(
-              body: InventoryPage(
-                repository: _Repository(adjustmentWarehouse: warehouse),
-                flashMessages: FlashMessages(),
-                access: access,
-                variant: 2,
+    testWidgets(
+      'adjustment source uses readable warehouse scope ($warehouse)',
+      (tester) async {
+        useTranslations(const Locale('en'));
+        final repo = _Access();
+        when(repo.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
+        final access = AccessCubit(getMyAccess: GetMyAccessUseCase(repo));
+        await access.load();
+        sl.registerFactory<FlashMessages>(FlashMessages.new);
+        sl.registerSingleton<AppSettingsManager>(
+          AppSettingsManager(storage: MemoryStorage()),
+        );
+        final router = GoRouter(
+          initialLocation: InventoryRoutes.historyPath(2),
+          routes: [
+            GoRoute(
+              path: InventoryRoutes.history.path,
+              builder: (_, _) => Scaffold(
+                body: InventoryPage(
+                  repository: _Repository(adjustmentWarehouse: warehouse),
+                  flashMessages: FlashMessages(),
+                  access: access,
+                  variant: 2,
+                ),
               ),
             ),
-          ),
-          GoRoute(
-            path: InventoryRoutes.adjustment.path,
-            builder: (_, state) => Scaffold(
-              body: Text('adjustment id ${state.pathParameters['id']}'),
+            GoRoute(
+              path: InventoryRoutes.adjustment.path,
+              builder: (_, state) => Scaffold(
+                body: Text('adjustment id ${state.pathParameters['id']}'),
+              ),
             ),
+          ],
+        );
+        addTearDown(() async {
+          router.dispose();
+          await access.close();
+          await sl.reset();
+        });
+        setScreenSize(tester, const Size(1200, 900));
+        await tester.pumpWidget(
+          buildTestApp(
+            router: router,
+            direction: TextDirection.ltr,
+            locale: const Locale('en'),
           ),
-        ],
-      );
-      addTearDown(() async {
-        router.dispose();
-        await access.close();
-        await sl.reset();
-      });
-      setScreenSize(tester, const Size(1200, 900));
-      await tester.pumpWidget(buildTestApp(
-        router: router,
-        direction: TextDirection.ltr,
-        locale: const Locale('en'),
-      ));
-      await tester.pumpAndSettle();
-      final label = find.text(CountKeys.detail.en);
-      final link = find.ancestor(of: label, matching: find.byType(AppButton));
-      expect(label, findsOneWidget);
-      if (warehouse == 2) {
-        expect(link, findsOneWidget);
-        await tester.tap(link);
+        );
         await tester.pumpAndSettle();
-        expect(find.text('adjustment id 41'), findsOneWidget);
-      } else {
-        expect(link, findsNothing);
-      }
-    });
+        final label = find.text(CountKeys.detail.en);
+        final link = find.ancestor(of: label, matching: find.byType(AppButton));
+        expect(label, findsOneWidget);
+        if (warehouse == 2) {
+          expect(link, findsOneWidget);
+          await tester.tap(link);
+          await tester.pumpAndSettle();
+          expect(find.text('adjustment id 41'), findsOneWidget);
+        } else {
+          expect(link, findsNothing);
+        }
+      },
+    );
   }
 
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {

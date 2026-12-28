@@ -32,13 +32,13 @@ Widget _matrixBody(
       matrix: matrix,
       quantity: state._quantity,
       cost: state._cost,
-      enabled: !state._saving && !state._needsReload,
+      enabled: state._canScan,
       onValidation: state._validationChanged,
     ),
     AppMatrixEditor(
       controller: matrix.controller,
       allowEnableDisabledCells: false,
-      readOnly: state._saving || state._needsReload,
+      readOnly: !state._canScan,
     ),
   ],
 );

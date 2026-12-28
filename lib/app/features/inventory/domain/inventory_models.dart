@@ -177,6 +177,5 @@ class StockLookups {
       products.where((v) => v.id == id).firstOrNull?.name;
 }
 
-
 /// Source of a stock movement produced by posting a count adjustment.
 typedef StockAdjustmentReference = ({int? id, int warehouseId});

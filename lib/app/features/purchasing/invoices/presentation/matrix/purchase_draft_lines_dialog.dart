@@ -172,7 +172,7 @@ class _PurchaseDraftLinesDialogState extends State<PurchaseDraftLinesDialog> {
   }
 
   Future<void> _save() async {
-    if (_scanning) return;
+    if (_scanning || widget.access.state.status == AccessStatus.loading) return;
     final editor = widget.editor;
     final state = editor.state;
     if (editor.isClosed ||
@@ -254,8 +254,8 @@ class _PurchaseDraftLinesDialogState extends State<PurchaseDraftLinesDialog> {
   @override
   Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
     bloc: widget.access,
-    buildWhen: (_, current) => current.status != AccessStatus.loading,
-    builder: (context, state) => _hasOriginalAccess(state)
+    builder: (context, state) =>
+        state.status == AccessStatus.loading || _hasOriginalAccess(state)
         ? _dialog()
         : AppFormDialog(
             titleKey: PurchasingInvoiceKeys.editDraftLines,
@@ -301,7 +301,7 @@ class _PurchaseDraftLinesDialogState extends State<PurchaseDraftLinesDialog> {
         saveLabelKey: PurchasingInvoiceKeys.saveDraft,
         busy: _saving,
         dirty: matrix.controller.canUndo,
-        saveEnabled: !_needsReload && !_scanning,
+        saveEnabled: _canScan && !_scanning,
         errorKey: _error,
         onSave: _save,
         child: _matrixBody(this, matrix),

@@ -401,6 +401,20 @@ void main() {
     },
   );
 
+  testWidgets('revoking edit access discards an in-flight scan', (
+    tester,
+  ) async {
+    final (:refs, :guard) = await openMatrix(tester);
+    await scan(tester, '001');
+    access = _access(permissions: {const Permission('purchasing.view')});
+    await guard.load();
+    await tester.pumpAndSettle();
+    refs.lookups.single.complete(const Right(_variant));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppScanInput), findsNothing);
+    expect(repository.saves, 0);
+  });
+
   testWidgets('pending scan is discarded on close', (tester) async {
     final (:refs, guard: _) = await openMatrix(tester);
     await scan(tester, '001');
