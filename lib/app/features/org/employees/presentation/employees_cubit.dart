@@ -6,7 +6,7 @@ import 'package:accounting_software/app/core/localization/keys/common_keys.dart'
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
-import 'package:accounting_software/app/features/org/employees/data/employees_repository.dart';
+import 'package:accounting_software/app/features/org/employees/domain/employees_repository.dart';
 import 'package:accounting_software/app/features/org/employees/domain/employee.dart';
 import 'package:accounting_software/app/features/org/employees/domain/employee_access.dart';
 

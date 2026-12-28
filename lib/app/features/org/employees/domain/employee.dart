@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 
@@ -53,17 +52,6 @@ class EmployeeDraft {
   final int? linkPartyId;
   final DateTime? hireDate;
   final bool active;
-  Map<String, Object?> get personFields => {
-    'name': name.trim(),
-    'phone': phone?.trim(),
-  };
-  Map<String, Object?> get workFields => {
-    'employee_code': code?.trim(),
-    'job_title': job?.trim(),
-    'branch_id': branch,
-    'hire_date': hireDate == null ? null : DateOnly.toApiString(hireDate!),
-    'is_active': active,
-  };
 }
 
 class EmployeeSaveResult {
