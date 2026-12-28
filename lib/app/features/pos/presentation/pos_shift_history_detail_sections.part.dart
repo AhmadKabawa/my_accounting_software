@@ -49,39 +49,32 @@ Widget _reconciliation(PosShiftReconciliation row) => AppDetailFields(
   ],
 );
 
-Widget _liveLine(PosJson row) => AppDetailFields(
+Widget _liveLine(PosHistoryBalanceLine row) => AppDetailFields(
   fields: [
-    AppDetailField(
-      PosKeys.currency,
-      AppText.raw(row['currency_code'] as String),
-    ),
+    AppDetailField(PosKeys.currency, AppText.raw(row.currencyCode)),
     AppDetailField(
       PosKeys.shiftPaymentMethod,
-      AppText(posMethodKey(row['payment_method'])),
+      AppText(posMethodKey(row.paymentMethod)),
     ),
-    for (final (key, field) in [
-      (PosKeys.opening, 'opening'),
-      (PosKeys.receipts, 'receipts'),
-      (PosKeys.payouts, 'payouts'),
-      (PosKeys.change, 'change_given'),
-      (PosKeys.expected, 'expected'),
+    for (final (key, amount) in [
+      (PosKeys.opening, row.opening),
+      (PosKeys.receipts, row.receipts),
+      (PosKeys.payouts, row.payouts),
+      (PosKeys.change, row.changeGiven),
+      (PosKeys.expected, row.expected),
     ])
-      AppDetailField(key, _liveMoney(row, field)),
+      AppDetailField(key, _liveMoney(row, amount)),
   ],
 );
 
-Widget _liveMoney(PosJson row, String field) {
-  final currency = row['currency_id'] as int;
-  final amount = Money.parse(row[field] as String, currency);
-  return _money(
-    amount,
-    CurrencyDisplay(
-      currencyId: currency,
-      decimalPlaces: amount.amount.scale,
-      label: row['currency_code'] as String,
-    ),
-  );
-}
+Widget _liveMoney(PosHistoryBalanceLine row, Money amount) => _money(
+  amount,
+  CurrencyDisplay(
+    currencyId: amount.currencyId,
+    decimalPlaces: amount.amount.scale,
+    label: row.currencyCode,
+  ),
+);
 
 Widget _money(Money money, CurrencyDisplay currency) =>
     AppBatchedMoneyText.resolved(money: money, currency: currency);
