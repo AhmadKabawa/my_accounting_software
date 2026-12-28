@@ -22,3 +22,6 @@ Pre-Dart; no SQL executed or live Supabase writes. Sources in the seven [briefs]
 | Roles — government entity | defer until approved | role and tax/fee obligations, references, settlement/authority and RLS. |
 
 All rows proposed, none implemented. No assumptions of backend deployment or REST/JWT acceptance.
+
+## Proposed repairs for backend review
+- [91 OWNER expansion of B75](pending_migrations/91_owner_party_role.sql), [rollback](pending_migrations/91_owner_party_role_rollback.sql), [92 active-owner posting guard](pending_migrations/92_owner_payment_guard.sql), [rollback](pending_migrations/92_owner_payment_guard_rollback.sql), [acceptance handoff and limitations](pending_migrations/91_92_owner_contract.md). These are concrete proposals, not installed. Cash attribution, reversal/cancel and durable request IDs remain backend-owned open work; no permission requested to run live SQL.

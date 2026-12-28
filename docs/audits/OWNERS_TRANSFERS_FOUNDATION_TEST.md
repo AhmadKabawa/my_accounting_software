@@ -35,3 +35,8 @@ Merged status is verified; not evidence that new screens pass CI. No 4B or later
 - flutter --version and dart --version both failed command not found (exit 127), so analyze/test/pubs and local runtime/screenshots not runnable. Not a failing guard test.
 - No guard or CI run on new code at this checkpoint; append first CI/guard output before each repair when implementation begins.
 - Decisions: [backend requests](../backend/OWNERS_TRANSFERS_REQUESTS.md). Review checkpoint only; no new screens or registry entries claimed yet.
+
+## Checkpoint 2 — implementation contracts
+- Documentation checkpoint CI [52387089824](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52387089824) completed success for da5a754; not UI evidence.
+- Pending migrations 91/92 and rollback files drafted, no SQL execution. Owner/transfer typed domain and REST repository implemented with contract tests; related-identity sort follows existing PartyQueries. No route or screen built in this checkpoint.
+- New tests cover percentage, sorting, unknown joins, Decimal amounts, DRAFT payload, server rate preview, typed ERP mapping, lost post read-back and ambiguous create. CI for this new commit pending; report any first failures before correcting.
