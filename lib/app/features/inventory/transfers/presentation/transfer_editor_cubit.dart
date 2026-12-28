@@ -41,6 +41,7 @@ class TransferEditorCubit extends Cubit<TransferEditorState> {
   final invalid = <int>{};
   Future<void> _scanTail = Future.value();
   int _pending = 0;
+  int _balanceRequest = 0;
   bool get scanning => _pending > 0;
   bool get canEdit => scope.can(TransferScope.write) && draft.from != null && scope.operates(draft.from!);
   bool get canSave => !busy && !scanning && !uncertain && canEdit &&
@@ -74,11 +75,14 @@ class TransferEditorCubit extends Cubit<TransferEditorState> {
     draft.from = id;
     if (draft.to == id) draft.to = null;
     balances = {};
+    balanceFailure = null;
+    loadingBalances = false;
     _notify(markDirty: true);
     await loadBalances();
   }
 
   Future<void> loadBalances() async {
+    final request = ++_balanceRequest;
     final id = draft.from;
     if (id == null || !canEdit) return;
     final before = scope.snapshot;
@@ -86,7 +90,8 @@ class TransferEditorCubit extends Cubit<TransferEditorState> {
     balanceFailure = null;
     _notify();
     final result = await repository.balances(id, scope);
-    if (isClosed || draft.from != id || before != scope.snapshot) return;
+    if (isClosed || request != _balanceRequest || draft.from != id ||
+        before != scope.snapshot) return;
     loadingBalances = false;
     result.fold((f) {
       balanceFailure = f.messageKey;
