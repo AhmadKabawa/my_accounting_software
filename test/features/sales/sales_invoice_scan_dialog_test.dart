@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/features/sales/domain/sales_invoice_lookup.dart';
 import 'package:accounting_software/app/features/sales/presentation/widgets/sales_invoice_scan.dart';
 
@@ -52,6 +53,7 @@ void main() {
       await tester.tap(find.text('Open scanner'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      expect(find.byType(EntityEditor), findsOneWidget);
       final submit = tester
           .widget<AppScanInput>(find.byType(AppScanInput))
           .onQuerySubmitted!;
@@ -78,8 +80,28 @@ void main() {
       final third = submit('INV-1234');
       lookup.pending.complete(const Right(11));
       expect(await third, isTrue);
+      // A late second scanner event after success cannot submit again.
+      expect(await submit('INV-9999'), isFalse);
+      expect(lookup.numbers, ['INV-1234', 'INV-1234', 'INV-1234']);
       await tester.pumpAndSettle();
       expect(opened, 11);
+      expect(tester.takeException(), isNull);
+
+      // Reopen and submit through the shared editor footer as well.
+      lookup.pending = Completer();
+      await tester.tap(find.text('Open scanner'));
+      await tester.pumpAndSettle();
+      final input = tester.widget<AppScanInput>(find.byType(AppScanInput));
+      input.onQueryChanged!('INV-5678');
+      await tester.pump();
+      final editor = tester.widget<AppFormDialog>(find.byType(AppFormDialog));
+      expect(editor.saveEnabled, isTrue);
+      final opening = editor.onSave();
+      expect(lookup.numbers.last, 'INV-5678');
+      lookup.pending.complete(const Right(12));
+      await opening;
+      await tester.pumpAndSettle();
+      expect(opened, 12);
       expect(tester.takeException(), isNull);
     });
   }
