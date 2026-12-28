@@ -4,11 +4,13 @@ import 'package:mocktail/mocktail.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/network_info/network_info.dart';
 import 'package:accounting_software/app/core/storage/storage_key.dart';
 import 'package:accounting_software/app/core/storage/storage_service.dart';
 import 'package:accounting_software/app/features/pos/data/pos_repository.dart';
+import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_models.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
 
@@ -194,7 +196,42 @@ class _TransitionRepo extends _Repo {
   }
 }
 
+class _LostCheckoutStatusRepo extends _Repo {
+  int statusChecks = 0;
+
+  @override
+  Future<PosJson> status(String uuid) async {
+    if (++statusChecks == 1) throw const NetworkFailure();
+    return super.status(uuid);
+  }
+}
+
 void main() {
+  test('checkout keeps the unresolved state when status fails and recovers the same receipt', () async {
+    final repository = _LostCheckoutStatusRepo();
+    final controller = cashierController(repository: repository);
+    await controller.save();
+    final basket = controller.basket!;
+    final request = <String, dynamic>{
+      'p_session': controller.session,
+      'p_uuid': basket.uuid,
+      'p_items': basket.items,
+      'p_expected_total': basket.estimate.amount.toString(),
+    };
+    await controller.submit(request);
+    expect(controller.notice, PosKeys.uncertain);
+    expect(controller.online, isFalse);
+    expect(controller.basket!.pending, request);
+    expect(controller.editable, isFalse);
+    expect(repository.submissions, 1);
+
+    await controller.recover();
+    expect(controller.basket!.pending, isNull);
+    expect(controller.basket!.receipt!['invoice_number'], 'POS-1');
+    expect(repository.submissions, 1);
+    expect(repository.statusChecks, 2);
+  });
+
   test('a failed shift transition keeps the prior cashier context intact', () async {
     final repository = _TransitionRepo()..policy = Completer<PosJson>();
     final controller = cashierController(repository: repository);
