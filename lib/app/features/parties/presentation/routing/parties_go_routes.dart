@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_list_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -26,6 +27,11 @@ List<RouteBase> buildPartiesGoRoutes({required AccessCubit accessCubit}) => [
     name: PartiesRoutes.overview.name,
     builder: (_, _) => const PartiesOverviewScreen(),
   ),
+  GoRoute(path: PartiesRoutes.owners.path, name: PartiesRoutes.owners.name,
+    pageBuilder: (_, state) => NoTransitionPage(key: state.pageKey, child: const OwnerListPage())),
+  GoRoute(path: PartiesRoutes.ownerDetails.path, name: PartiesRoutes.ownerDetails.name,
+    pageBuilder: (_, state) => NoTransitionPage(key: state.pageKey,
+      child: OwnerListPage(id: int.tryParse(state.pathParameters['id'] ?? '') ?? -1))),
   ..._routes(
     accessCubit,
     PartyKind.supplier,
