@@ -29,6 +29,7 @@ class JournalDetailCubit extends Cubit<LedgerDetailState<JournalDetail>> {
   final AccessCubit access;
   final int id;
   int _version = 0;
+  LedgerReadScope? _loadedScope;
   bool _busy = false, _ambiguous = false;
   bool get ambiguous => _ambiguous;
   bool get canPost => access.can(LedgerAccess.post);
@@ -36,15 +37,25 @@ class JournalDetailCubit extends Cubit<LedgerDetailState<JournalDetail>> {
   ReversalBlock? block(JournalEntry entry) => reversalBlock(entry,
     canOperateBranch: LedgerAccess.canOperate(access, entry.branchId), ambiguous: _ambiguous);
 
+  LedgerReadScope? get _scope => LedgerAccess.readScope(access.state, LedgerAccess.journalRead);
+
+  Future<void> accessChanged() async {
+    if (access.state.status != AccessStatus.loading && _scope != _loadedScope) {
+      await load();
+    }
+  }
+
   Future<void> load() async {
     final version = ++_version;
-    final scope = access.state.snapshot;
+    final scope = _scope;
+    _loadedScope = scope;
     emit(const LedgerLoading());
-    final result = access.can(LedgerAccess.journalRead)
+    final result = scope != null
         ? await repository.journalDetail(id)
         : const Left<Failure, JournalDetail>(PermissionFailure());
     if (isClosed || version != _version) return;
-    if (scope != access.state.snapshot) {
+    if (scope != _scope) {
+      _loadedScope = null;
       emit(const LedgerFailed(PermissionFailure()));
       return;
     }
@@ -87,8 +98,21 @@ class PeriodDetailCubit extends Cubit<LedgerDetailState<PeriodDetailData>> {
   final AccessCubit access;
   final int id;
   int _version = 0;
+  (LedgerReadScope, LedgerReadScope?)? _loadedScope;
   bool _busy = false;
   bool get canChange => LedgerAccess.canChangePeriod(access);
+
+  (LedgerReadScope, LedgerReadScope?)? get _scope {
+    final state = access.state;
+    final period = LedgerAccess.readScope(state, LedgerAccess.periodRead);
+    return period == null ? null : (period, LedgerAccess.readScope(state, LedgerAccess.journalRead));
+  }
+
+  Future<void> accessChanged() async {
+    if (access.state.status != AccessStatus.loading && _scope != _loadedScope) {
+      await load();
+    }
+  }
 
   Future<int?> _count(String status) async {
     if (!access.can(LedgerAccess.journalRead)) return null;
@@ -98,13 +122,24 @@ class PeriodDetailCubit extends Cubit<LedgerDetailState<PeriodDetailData>> {
 
   Future<void> load() async {
     final version = ++_version;
-    final scope = access.state.snapshot;
+    final scope = _scope;
+    _loadedScope = scope;
     emit(const LedgerLoading());
-    final result = access.can(LedgerAccess.periodRead) ? await repository.periodDetail(id) :
-        const Left<Failure, FiscalPeriod>(PermissionFailure());
+    if (scope == null) {
+      emit(const LedgerFailed(PermissionFailure()));
+      return;
+    }
+    final result = await repository.periodDetail(id);
+    if (isClosed || version != _version) return;
+    if (scope != _scope) {
+      _loadedScope = null;
+      emit(const LedgerFailed(PermissionFailure()));
+      return;
+    }
     final counts = await Future.wait([_count('DRAFT'), _count('POSTED'), _count('REVERSED')]);
     if (isClosed || version != _version) return;
-    if (scope != access.state.snapshot) {
+    if (scope != _scope) {
+      _loadedScope = null;
       emit(const LedgerFailed(PermissionFailure()));
       return;
     }

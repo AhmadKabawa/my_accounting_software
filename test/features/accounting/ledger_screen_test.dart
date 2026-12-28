@@ -112,6 +112,39 @@ void main() {
     expect(find.text('J-7'), findsWidgets);
   });
 
+  testWidgets('journal detail does not refetch for an equivalent scope', (tester) async {
+    useTranslations(const Locale('en'));
+    final access = await ledgerAccess({const Permission('accounting.view')});
+    addTearDown(access.close);
+    final repository = FakeLedgerRepository();
+    await pumpScreenMatrix(
+      tester,
+      width: 900,
+      direction: TextDirection.ltr,
+      dark: false,
+      home: BlocProvider.value(
+        value: access,
+        child: Scaffold(body: JournalDetailPage(
+          createCubit: () => JournalDetailCubit(repository, access, 7),
+        )),
+      ),
+    );
+    expect(repository.journalDetailCalls, 1);
+    await access.retry();
+    await tester.pumpAndSettle();
+    expect(repository.journalDetailCalls, 1);
+    expect(find.text('J-7'), findsOneWidget);
+
+    access.clear();
+    await tester.pumpAndSettle();
+    expect(find.text('J-7'), findsNothing);
+    expect(repository.journalDetailCalls, 1);
+    await access.load();
+    await tester.pumpAndSettle();
+    expect(find.text('J-7'), findsOneWidget);
+    expect(repository.journalDetailCalls, 2);
+  });
+
   testWidgets('period deep link and typed permanent lock confirmation', (tester) async {
     useTranslations(const Locale('en'));
     final access = await ledgerAccess({LedgerAccess.manage, LedgerAccess.post}, global: true);
@@ -135,6 +168,12 @@ void main() {
     await tester.ensureVisible(find.text('January 2026').first);
     await tester.tap(find.text('January 2026').first);
     await tester.pumpAndSettle();
+    expect(repo.periodDetailCalls, 1);
+    final initialCounts = repo.requests.length;
+    await access.retry();
+    await tester.pumpAndSettle();
+    expect(repo.periodDetailCalls, 1);
+    expect(repo.requests, hasLength(initialCounts));
     await tester.ensureVisible(find.text(LedgerKeys.lockPeriod.en).first);
     await tester.tap(find.text(LedgerKeys.lockPeriod.en).first);
     await tester.pumpAndSettle();

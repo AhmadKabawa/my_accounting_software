@@ -38,6 +38,7 @@ class FakeLedgerRepository implements LedgerRepository {
   bool failRead = false;
   bool conflict = false;
   int reverseCalls = 0, transitions = 0, yearCalls = 0, optionCalls = 0;
+  int journalDetailCalls = 0, periodDetailCalls = 0;
   int? lastYear;
   final requests = <LedgerQuery>[];
   @override
@@ -58,11 +59,17 @@ class FakeLedgerRepository implements LedgerRepository {
     return Right([fiscal]);
   }
   @override
-  Future<Either<Failure, JournalDetail>> journalDetail(int id) async => failRead
-      ? const Left(ServerFailure())
-      : Right(JournalDetail(entry: entry, lines: const [], baseCurrency: null));
+  Future<Either<Failure, JournalDetail>> journalDetail(int id) async {
+    journalDetailCalls++;
+    return failRead
+        ? const Left(ServerFailure())
+        : Right(JournalDetail(entry: entry, lines: const [], baseCurrency: null));
+  }
   @override
-  Future<Either<Failure, FiscalPeriod>> periodDetail(int id) async => Right(fiscal);
+  Future<Either<Failure, FiscalPeriod>> periodDetail(int id) async {
+    periodDetailCalls++;
+    return Right(fiscal);
+  }
   @override
   Future<Either<Failure, Unit>> reverse(int id, String reason) async {
     reverseCalls++;
