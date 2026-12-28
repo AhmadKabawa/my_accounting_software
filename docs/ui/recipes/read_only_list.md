@@ -1,6 +1,6 @@
 # Recipe — read-only list / history
 
-[Classify](../screen_type_decision.md) · [Complete the Brief](../screen_capabilities.md) · [Layout](../layout_rules.md)
+[Classify](../screen_type_decision.md) · [Complete the Brief](../screen_capabilities.md) · [Layout](../layout_rules.md) · [Template card](../templates/read_only_list.md)
 
 ## Required
 
