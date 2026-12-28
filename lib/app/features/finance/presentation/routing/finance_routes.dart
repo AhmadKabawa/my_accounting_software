@@ -287,5 +287,7 @@ abstract final class FinanceRoutes {
   );
   static String paymentPath(int id) => '/finance/payments/$id';
   static const payroll = RouteItem('/finance/payroll', 'finance.payroll');
+  static const transfers = RouteItem('/finance/transfers', 'finance.transfers');
+  static const transferDetail = RouteItem('/finance/transfers/:id', 'finance.transferDetail');
   static const overview = RouteItem('/finance', 'finance.overview');
 }

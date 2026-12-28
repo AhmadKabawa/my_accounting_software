@@ -44,7 +44,7 @@ class _OwnerEditorState extends State<OwnerEditor> {
   late bool _active = widget.original?.draft.active ?? true;
   PartyReference? _party;
   bool _blocked = false;
-  late final _user = widget.access.state.snapshot?.userId;
+  late final String? _user;
   late final Object _initial;
   Object get _snapshot => (_percentage.text.trim(), _active, _party?.id);
 
@@ -52,7 +52,7 @@ class _OwnerEditorState extends State<OwnerEditor> {
   void initState() {
     super.initState();
     _initial = _snapshot;
-    _user;
+    _user = widget.access.state.snapshot?.userId;
   }
 
   @override
@@ -96,6 +96,7 @@ class _OwnerEditorState extends State<OwnerEditor> {
     builder: (context, state) => EntityEditor(config: EntityEditorConfig(
       titleKey: widget.original == null ? OwnerKeys.create : PartyKeys.edit,
       isEditing: widget.original != null,
+      requireDirtyToSave: widget.original != null,
       isDirty: () => _snapshot != _initial,
       canSave: _allowed,
       changes: _percentage,

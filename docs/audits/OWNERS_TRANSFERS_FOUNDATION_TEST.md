@@ -45,3 +45,6 @@ Merged status is verified; not evidence that new screens pass CI. No 4B or later
 
 - CI `52391633669` Analyze succeeded after syntax correction; full shards still running at checkpoint.
 - O1–O3 implementation: shared CRUD/EntityEditor/detail, embedded subordinate cards and Core pagination (not a standalone list); no Core API changes. Exact counts; active share explicitly unavailable pending aggregate contract. O4 and transfer UI remain separate checkpoints.
+
+- First O1–O3 CI `52392435914`, Analyze `162060400573`: failed (unused `flutter/material.dart` in `owner_list_config.dart` line 1; warnings fatal). Removed import; also fixed cross-feature review findings by using PartiesRoutes boundary and Core access page. No guard or baseline relaxation. Earlier run `52391633669` full shards cancelled by new head; not a full pass.
+- T1–T3 use CRUD/list counts, transaction EntityEditor, detail template. Reverse/cancel remain unavailable pending actual SQL contract. Sidebar uniqueness reviewed: `stockTransfers` already in inventory; new semantic Core icon with changelog. CI pending.

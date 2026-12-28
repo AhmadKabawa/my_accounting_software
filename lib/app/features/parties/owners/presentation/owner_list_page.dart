@@ -5,7 +5,8 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
-import 'package:accounting_software/app/features/finance/shared/presentation/finance_access_page.dart';
+import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/features/parties/owners/domain/owner.dart';
 import 'package:accounting_software/app/features/parties/owners/domain/owner_repository.dart';
 import 'package:accounting_software/app/features/parties/owners/presentation/owner_access.dart';
@@ -24,7 +25,10 @@ class OwnerListPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final access = context.watch<AccessCubit>();
     if (!OwnerAccess.canRead(access)) {
-      return FinanceAccessPage(titleKey: OwnerKeys.title, access: access);
+      return DetailPageTemplate(titleKey: OwnerKeys.title, sections: const [],
+        state: access.state.status == AccessStatus.loading || access.state.status == AccessStatus.initial
+          ? AppPageState.loading : AppPageState.error,
+        errorKey: ErrorKeys.permission, onRetry: access.retry);
     }
     final scope = (access.state.snapshot?.userId,
       access.state.selectedBranchId, id);

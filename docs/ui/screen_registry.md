@@ -4,6 +4,9 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 
 | File | Type | Purpose / scope |
 |---|---|---|
+| lib/app/features/finance/transfers/presentation/transfer_list_page.dart | crud | T1 money transfer list via CRUD engine. [Brief](../briefs/transfers-list-t1.md) |
+| lib/app/features/finance/transfers/presentation/transfer_detail_page.dart | detail | T3 transfer detail. [Brief](../briefs/transfers-detail-t3.md) |
+| lib/app/features/finance/transfers/presentation/transfer_editor.dart | transaction | T2 create/post transfer via shared transaction dialog. [Brief](../briefs/transfers-editor-t2.md) |
 | lib/app/features/parties/owners/presentation/owner_list_page.dart | crud | O1 owner list and route access. [Brief](../briefs/owners-list-o1.md) |
 | lib/app/features/parties/owners/presentation/owner_detail_page.dart | detail | O3 owner details and embedded paginated movements. [Brief](../briefs/owners-detail-o3.md) |
 | lib/app/features/purchasing/returns/presentation/pages/return_list_page.dart | crud | PUR-04 /purchasing/returns. [Brief](../briefs/purchase_returns_list.md) |
