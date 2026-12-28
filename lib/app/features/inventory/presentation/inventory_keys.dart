@@ -49,7 +49,18 @@ enum InventoryKeys implements AppKey {
   adjustmentOut(ar: 'تسوية صادرة', en: 'Adjustment out'),
   salesReturn(ar: 'مرتجع بيع', en: 'Sales return'),
   purchaseReturn(ar: 'مرتجع شراء', en: 'Purchase return'),
-  opening(ar: 'رصيد افتتاحي', en: 'Opening balance');
+  opening(ar: 'رصيد افتتاحي', en: 'Opening balance'),
+  overviewSubtitle(ar: 'إدارة الأرصدة والحركات والعمليات المخزنية من مكان واحد.', en: 'Manage stock balances, movements and inventory operations in one place.'),
+  overviewSearch(ar: 'البحث في أقسام المخزون', en: 'Search inventory sections'),
+  overviewSearchHint(ar: 'ابحث عن الأرصدة أو التحويلات أو الجرد...', en: 'Search balances, transfers or stock counts...'),
+  overviewNoResults(ar: 'لا توجد أقسام مطابقة', en: 'No matching inventory sections'),
+  overviewStockGroup(ar: 'الأرصدة والمتابعة', en: 'Stock and monitoring'),
+  overviewOperationsGroup(ar: 'العمليات المخزنية', en: 'Inventory operations'),
+  overviewBalancesDescription(ar: 'عرض الكميات المتاحة والمحجوزة حسب المستودع.', en: 'View available and reserved quantities by warehouse.'),
+  overviewDamagedDescription(ar: 'متابعة الأصناف الموجودة في مستودع التالف.', en: 'Review items held in the damaged-goods warehouse.'),
+  overviewReorderDescription(ar: 'متابعة حدود إعادة الطلب والأصناف التي تحتاج إلى إعادة التزويد.', en: 'Review reorder thresholds and items that need replenishment.'),
+  overviewTransfersDescription(ar: 'إنشاء ومتابعة التحويلات بين المستودعات.', en: 'Create and track transfers between warehouses.'),
+  overviewCountsDescription(ar: 'تنفيذ الجرد وتسويات الكميات المخزنية.', en: 'Run stock counts and quantity adjustments.');
 
   const InventoryKeys({required this.ar, required this.en});
   @override

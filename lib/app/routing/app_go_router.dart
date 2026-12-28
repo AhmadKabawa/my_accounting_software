@@ -38,6 +38,7 @@ import 'package:accounting_software/app/features/inventory/adjustments/presentat
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_document_page.dart';
 import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
 import 'package:accounting_software/app/features/inventory/presentation/inventory_page.dart';
+import 'package:accounting_software/app/features/inventory/presentation/inventory_overview_screen.dart';
 import 'package:accounting_software/app/features/inventory/data/inventory_repository.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/routing/exchange_rates_go_routes.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/routing/currencies_go_routes.dart';
@@ -339,7 +340,13 @@ class AppRouter {
             ),
           ),
           StatefulShellBranch(
+            initialLocation: InventoryRoutes.overview.path,
             routes: [
+              GoRoute(
+                path: InventoryRoutes.overview.path,
+                name: InventoryRoutes.overview.name,
+                builder: (_, _) => const InventoryOverviewScreen(),
+              ),
               GoRoute(
                 path: InventoryRoutes.balances.path,
                 name: InventoryRoutes.balances.name,
