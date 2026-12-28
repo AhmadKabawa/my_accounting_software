@@ -40,3 +40,5 @@ Merged status is verified; not evidence that new screens pass CI. No 4B or later
 - Documentation checkpoint CI [52387089824](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52387089824) completed success for da5a754; not UI evidence.
 - Pending migrations 91/92 and rollback files drafted, no SQL execution. Owner/transfer typed domain and REST repository implemented with contract tests; related-identity sort follows existing PartyQueries. No route or screen built in this checkpoint.
 - New tests cover percentage, sorting, unknown joins, Decimal amounts, DRAFT payload, server rate preview, typed ERP mapping, lost post read-back and ambiguous create. CI for this new commit pending; report any first failures before correcting.
+
+- **First code CI failure (before fix):** [52391298861 / Analyze](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52391298861/job/162056254481) reported `expected_token` at transfer_repository_impl.dart:119:51 (`Expected to find ')'`, trailing comma after named-parameter braces). Fixed syntax only; no guard or baseline modification. Shard outcomes still pending when this was recorded.

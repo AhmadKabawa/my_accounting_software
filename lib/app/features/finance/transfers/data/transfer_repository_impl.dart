@@ -116,7 +116,7 @@ class TransferRepositoryImpl implements TransferRepository {
 
   @override
   Future<Either<Failure, MoneyTransfer>> saveDraft(
-    TransferDraft draft, {MoneyTransfer? original},
+    TransferDraft draft, {MoneyTransfer? original}
   ) async {
     if (!draft.isValid || (original != null && original.status != TransferStatus.draft)) {
       return const Left(ValidationFailure(messageKey: ErpErrorKeys.invalidState));
