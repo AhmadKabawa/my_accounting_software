@@ -13,7 +13,7 @@
 | 3A | عقد المستند المركب وتجربة مرتجع الشراء | [CI 52333153547 ناجح كاملاً](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52333153547)؛ 28 اختباراً موجهاً محلياً | نعم — [PR #338](https://github.com/AhmadKabawa/my_accounting_software/pull/338) | سقف الفاتورة 2 مقابل مخزون فعلي 1 في اختبار الكيوبت؛ مصفوفة 16 حالة ومسار المرتجع |
 | 3B | بطاقات CRUD والقراءة والتفاصيل بستة ملفات | [CI 52335773814 ناجح كاملاً](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52335773814)؛ 9 فحوص وثائق محلياً | نعم — [PR #339](https://github.com/AhmadKabawa/my_accounting_software/pull/339) | الشجرة المدمجة تطابق الرأس المختبر |
 | 3C | البطاقات الست المتبقية وفهرس الأنواع العشرة | [CI 52338820334 ناجح كاملاً](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52338820334) | نعم — [PR #340](https://github.com/AhmadKabawa/my_accounting_software/pull/340) | شجرة الدمج مطابقة للرأس المختبر |
-| 4A | إصلاحات النطاق مرفوعة في [PR #341](https://github.com/AhmadKabawa/my_accounting_software/pull/341) | [CI 52340961431 ناجح كاملاً بعد التوقف](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52340961431) | لا — مسودة | الرأس `fa175d681ec024802024f65fcb217d6afd3a6af2`؛ الدليل والقيود والفترات والمخزون والمرتجعات والتالف وسجل الورديات |
+| 4A | إصلاحات النطاق منفذة في [PR #341](https://github.com/AhmadKabawa/my_accounting_software/pull/341) | [CI 52340961431 ناجح كاملاً بعد التوقف](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52340961431) | نعم — `de36d87f` | الرأس `fa175d681ec024802024f65fcb217d6afd3a6af2`؛ الدليل والقيود والفترات والمخزون والمرتجعات والتالف وسجل الورديات |
 | 4B | عقود POS typed reads جاهزة | [preflight 52305101438 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52305101438) | لا | history/expenses/detail/filters، 7 مفاتيح و9 occurrences متقاعدة؛ بقية POS-06 (catalog) مفتوحة |
 | 4C | عقود Domain وDI للمرتجعات والتالف جاهزة؛ إصلاح خطأ تحليل الفلتر | [preflight 52306285056 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52306285056) بعد [فشل 52305805842](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52305805842) | لا | 8 مفاتيح/occurrences متقاعدة في دفعتها؛ إلغاء طلب القائمة؛ timeout/reopen العابر للجلسات وM-05 باقيان |
 | 5A | إعداد POS-01/04 واسترداد المحاولة في [72e45100c](https://github.com/AhmadKabawa/my_accounting_software/commit/72e45100c4cf0cb771d04aea0c0461879fb153ab) | اختبارات محلية سابقة؛ تحقق كامل مطلوب للرأس الأحدث | لا | بقية الأمان والمال مفتوحة |
@@ -39,7 +39,7 @@
 
 ## آخر نقطة استئناف
 
-- دُمجت 3C في `main@40df6f90c0bc2eb511ed46670fd413874cefc4c4`؛ تحققنا من عدم وجود فرق ملفات عن الرأس المختبر. افتُتح [PR #341](https://github.com/AhmadKabawa/my_accounting_software/pull/341) للمرحلة 4A، ورأسه `fa175d681ec024802024f65fcb217d6afd3a6af2`. عند استئناف العمل: زامن فرع المهمة مع main مع الحفاظ على هذا السجل، تحقق من [CI الكامل للرأس](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52340961431) والإصلاحات وموافقة الدمج المشروط، ثم نفّذ 4A فالدفعات التالية. لا تعد دمج 3C.
+- دُمجت 3C في `main@40df6f90c0bc2eb511ed46670fd413874cefc4c4`؛ تحققنا من عدم وجود فرق ملفات عن الرأس المختبر. افتُتح [PR #341](https://github.com/AhmadKabawa/my_accounting_software/pull/341) للمرحلة 4A، ورأسه `fa175d681ec024802024f65fcb217d6afd3a6af2`. تم دمج 4A لاحقاً في `main@de36d87f05ef413450b7ce104b69eea19704c42b` بعد نجاح [CI الكامل للرأس](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52340961431). تحققنا من عدم وجود فرق ملفات عن الرأس المختبر. عند استئناف العمل: زامن فرع المهمة مع main مع الحفاظ على هذا السجل، ثم ابدأ 4B. لا تعد دمج 3C أو 4A.
 
 ### فروع العمل المرفوعة أثناء CI لمرحلة 3A
 
@@ -109,3 +109,10 @@
 
 - **نقل 4B:** بعد دمج 4A، استعمل فقط [فرق 047f8b52 إلى b9ee2b81](https://github.com/AhmadKabawa/my_accounting_software/compare/047f8b52eee2cfa4cf5f84ed129f766ab9ffb7c0...b9ee2b81aeaf95c8d4a61ddc4fc0156f0b979b07) (25 ملفاً؛ ثلاثة commits بالترتيب `bde3627f` ثم `ad4d13f7` ثم `b9ee2b81`). تطابق أساس الملفات الـ23 المعدلة مع رأس 4A المختبر، والملفان الجديدان غير موجودين فيه؛ أعد المقارنة على main الفعلي ثم ارفع الرأس واختبر CI كاملاً. لا تعِد نقل 3B/3C أو 4A.
 - **نقل 4C:** [فرق b9ee2b81 إلى 76e1fefa](https://github.com/AhmadKabawa/my_accounting_software/compare/b9ee2b81aeaf95c8d4a61ddc4fc0156f0b979b07...76e1fefa043921d793af2f18f54da2ca5fe06a3a) ثلاثة commits و22 ملفاً؛ أعد احتساب baseline من 4B المدمجة فعلياً. استرداد المسودة عبر الجلسات N-05 يحتاج عقداً منفصلاً؛ يمكن للمستخدم المصرح فحص قائمة المرتجعات المرتبطة بالفاتورة وفتح المسودة المعروفة بالمعرّف. لا ادعاء اختبار قاعدة حية.
+
+
+## دمج 4A بموافقة المالك — 2026-12-28 19:31 UTC
+
+- [PR #341](https://github.com/AhmadKabawa/my_accounting_software/pull/341) مدمج في main عند `de36d87f05ef413450b7ce104b69eea19704c42b`؛ الرأس المختبر `fa175d681ec024802024f65fcb217d6afd3a6af2`، [CI 52340961431](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52340961431): Analyze + الأجزاء الخمسة + CI gate كلها ناجحة؛ مقارنة الرأس المدمج مع الرأس المختبر لا تحتوي أي فرق ملفات. لم تطبق أي هجرة حية.
+- التالي 4B؛ فروع 4B–5C فحص وتحضير غير مكتملة الدمج، ولا تُدمج مباشرة. 
+- خارج سلسلة التدقيق: [C1 #343](https://github.com/AhmadKabawa/my_accounting_software/pull/343) و[C2 #342](https://github.com/AhmadKabawa/my_accounting_software/pull/342) اجتازا CI على رأسيهما لكنهما مسودتان متفرعتان عن أساس أقدم. يلزم التكامل مع 4A/4B و5A/5B حسب التداخل، CI جديد على رأس مدمج مع main، وفحوص القبول المحددة في الـPR. لم يُدمجا.
