@@ -9,13 +9,13 @@
 | 0A | منفذ | ناجح كاملاً | نعم — [PR #335](https://github.com/AhmadKabawa/my_accounting_software/pull/335) | استيراد 14 تقريراً (منها ملف المالك)، تقسيم آمن؛ M-02 typed failure وترجمة عند العرض؛ اختبار انحدار؛ [حالة الهجرات](../backend/MIGRATION_VERIFICATION_2026-12-28.md) |
 | 1A | منفذ | ناجح كاملاً | نعم — [PR #336](https://github.com/AhmadKabawa/my_accounting_software/pull/336) | [جرد 52301500671](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52301500671): 134 مفتاحاً/149 occurrence؛ guard + منع نمو baseline في CI |
 | 1B | خارج نطاق الوكيل — المالك | قياس سابق فقط؛ المالك سيشغّل dart format | لا / غير مطلوب من الوكيل | قرار المالك: تخطّ التنسيق والـformat gate؛ استمر في المشاكل الفعلية |
-| 2A | منفذ في الدفعة | [preflight 52302426065 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52302426065)؛ CI كامل معلق | لا | مهارة screen-data-contract، P1.5 UI UX Pro Max، مراجعة العقود وسجل الأخطاء |
+| 2A | منفذ | ناجح كاملاً — [CI 52304503784](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52304503784) | نعم — [PR #337](https://github.com/AhmadKabawa/my_accounting_software/pull/337) | مهارة screen-data-contract، P1.5 UI UX Pro Max، مراجعة العقود وسجل الأخطاء؛ شجرة main مطابقة |
 | 3A | تحضير مستقل: بطاقة مركب وpilot مرتجع الشراء | [preflight 52302860774 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52302860774) | لا | إظهار سقف الإرجاع بجوار الكمية؛ CI كامل بعد 2A |
 | 3B | بطاقات V1 جاهزة بفرع الفحص | [preflight 52304092102 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52304092102) | لا | CRUD، قراءة، تفاصيل؛ لا API جديدة |
 | 3C | بطاقات V1 جاهزة بفرع الفحص | نفس preflight 52304092102 ناجح | لا | الأنواع الستة المتبقية + فهرس العشرة |
-| 4A | إصلاح مسودة مرتجع الشراء منفذ بفرع الفحص | [preflight 52303532685 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52303532685) | لا | حفظ draft/requestId عند scope مكافئ، fail-closed/revoke؛ ledger ودامج باقي الميزات لاحقاً |
-| 4B | لم يبدأ | — | لا | POS typed reads |
-| 4C | لم يبدأ | — | لا | مرتجعات/تالف وعقد المسودة، استكمال تغطية التدقيق |
+| 4A | إصلاحان منفذان في فروع الفحص | [مرتجع 52303532685](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52303532685) و[ledger 52304598809](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52304598809) ناجحان | لا | حفظ draft/requestId عند scope مكافئ، fail-closed/revoke، عدم تكرار period options؛ بقية مفاتيح القائمة/المخزون مفتوحة |
+| 4B | عقود POS typed reads جاهزة | [preflight 52305101438 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52305101438) | لا | history/expenses/detail/filters، 7 مفاتيح و9 occurrences متقاعدة؛ بقية POS-06 (catalog) مفتوحة |
+| 4C | عقود Domain وDI للمرتجعات والتالف جاهزة؛ إصلاح خطأ تحليل الفلتر | [preflight 52306285056 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52306285056) بعد [فشل 52305805842](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52305805842) | لا | 8 مفاتيح/occurrences متقاعدة في دفعتها؛ إلغاء طلب القائمة؛ timeout/reopen العابر للجلسات وM-05 باقيان |
 | 5A | لم يبدأ | — | لا | أمان ومال وسلامة البيانات |
 | 5B | لم يبدأ | — | لا | وظائف معطلة/ناقصـة |
 | 5C | لم يبدأ | — | لا | التنقل والصلاحيات |
@@ -33,15 +33,34 @@
 | M-04 | تحقق أساس البداية | `main@95bda32444276b50befc8ebddd08215fe89245f8` [CI ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52297253334) |
 | M-05 | مفتوح | اكتمال تدقيق القيود والفترات والمرتجعات والتالف والورديات في 4C |
 | R-01 / D-01 | 1A منفذ وCI ناجح ومدمج | 9 data-layer، 4 domain-layer، 104 presentation-data، 14 API client، 17 RPC member، 1 endpoint. لا domain-framework. قائمة دقيقة قابلة للتقليص؛ إصلاح الديون في 4/6A |
-| R-02/03/05/06/08/09 | 2A–3C تحضير/تطبيق أولي متحقق | انتظار CI الكامل ودمج كل مرحلة |
-| R-04/N-01…05 | مفتوح | المراحل 4A–4C |
+| R-02/03/05/06/08/09 | 2A مدمج؛ 3A–3C تحضير متحقق | CI الكامل ودمج 3A–3C مطلوبان |
+| R-04/N-01…05 | إصلاحات جزئية متحققة مسبقاً، غير مدمجة | المراحل 4A–4C؛ انظر تسليم فروع الفحص أدناه |
 | بقية معرفات التدقيق | مفتوح؛ إعادة تحقق مطلوبة | مراحل 5A–7 حسب [الخطة](DEVELOPMENT_FOUNDATION_PLAN.md#3-خريطة-الإصلاح-المتتالية) |
 
-## آخر نقطة توقف
+## آخر نقطة توقف — بطلب المالك
 
-- الفرع منشأ من `95bda32444276b50befc8ebddd08215fe89245f8`. المهارة `ui-ux-pro-max` موجودة فعلاً في المشروع (2.15.0).
-- البيئة المحلية لا تحتوي Flutter/Dart؛ يجب أن تثبت GitHub Actions نجاح رأس كل مرحلة. لا تشغيل SQL حي أو تعديل Supabase.
-- 0A و1A دُمجا فعلياً؛ شجرة main مطابقة للرأس المختبر. فرع المهمة زومن مع main. الخطوة التالية CI الكامل للدفعة 2A ثم 3A و3B و3C. فروع preflight مستقلة للقراءة والاختبار ولا تُدمج workflows المؤقتة. 1B (التنسيق) مسؤولية المالك وليست blocker.
+- `main@366b50e2a5d6a66528a1a7ef247501cced43d6e7` يحتوي 0A و1A و2A. تحققنا من شجرة الدمج `7b990e0dd55af36bf80f79fd13f2ab8b3cd906e5` المطابقة لرأس #337 المختبر. فرع المهمة زومن مع main ثم أضيف **هذا السجل فقط**. لا PR جديد للمرحلة التالية قبل استئناف المالك.
+- الخطوة التالية **3A**: انقل تغييرات المستند المركب وpilot من SHA الفحص، وقارنها مع أحدث main، ثم PR وCI كامل. لا تخلطها مع بقية الدفعات. 3B ثم 3C؛ اقرأ العقود والـAGENTS والمهارات قبل التغيير.
+- المهارة `ui-ux-pro-max` موجودة فعلاً في المشروع (2.15.0). لا تنسيق من الوكيل؛ `dart format` مسؤولية المالك، ولا format gate جديد؛ لا توقف الإصلاح بسببه.
+- البيئة المحلية لا تحتوي Flutter/Dart؛ يجب أن تثبت GitHub Actions نجاح رأس كل مرحلة. لا تشغيل SQL حي أو تعديل Supabase؛ الموافقة المنفصلة لازمة للـbackend الفعلي أو APIs جديدة لـCore أو تغيير عقد/ملكية بيانات مالية.
+- استمر بالتحضير المستقل أثناء CI، ولا تغيّر رأس PR الجاري. تحقق من base/head وكل Analyze/Chrome + الأجزاء الخمسة وCI gate؛ ادمج فقط بعد النجاح، ثم تحقق من main وزامِن الفرع وسجّل الدليل.
+
+### تسليم فروع الفحص (متوفرة في GitHub؛ ليست مدمجة)
+
+كل اسم أدناه يضاف بعد `audit-preflight/development-foundation-`. هذه الفروع تحتوي workflows مؤقتة للقراءة والاختبار فقط. **انقل تغييرات الملفات المقصودة لا كامل شجرة الفرع أو الـworkflow ولا تستبدل سجل الحالة الحالي**. افحص diff بالنسبة للـparent المكتوب؛ لا تعتمد نجاح preflight كبديل عن CI الكامل على main.
+
+| المرحلة / الفرع | الرأس الموثق (SHA) | الاختبار الناجح / ما ينقل |
+|---|---|---|
+| 3A / composite | `5906f63573722cf2c57dea8ad2eeae3bf8040fec` | [52302860774](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52302860774)؛ diff من `f1f3f50594e94128c60d2f248653d8f6faf6655e`؛ بطاقة composite + recipe + return_editor_fields + layout test |
+| 3B/3C / templates | `a4d3a72c713ed23d5db4402d48ce68da02a5baaf` | [52304092102](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52304092102)؛ diff بعد composite؛ 9 بطاقات وفهرس الأنواع العشرة؛ قسم حسب 3B/3C مع عدم كسر الروابط |
+| 4A / return-scope | `28a6b0f8c4e0b9a0ba79a6954c798ab742182701` | [52303532685](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52303532685)؛ diff بعد composite؛ نطاق مسودة المرتجع، view split، scope test |
+| 4A / ledger-scope | `8c19ccec2ef3bbdb50327e743c28ab7a377cffc4` | [52304598809](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52304598809)؛ diff بعد return-scope؛ period lookup key وطلب واحد للنطاق المكافئ، test. بقية key/reload للقوائم مهمة مفتوحة |
+| 4B / pos-reads | `2b4c331e06a784770f7e1c8419097597b49803e7` | [52305101438](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52305101438)؛ diff بعد templates؛ contract Data/Domain typed shift reads؛ baseline 134/149 → 127/140 |
+| 4C / return-contracts | `1706d5ccaf45a5080d8ec658b23763025ca4a491` | [52306285056](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52306285056)؛ diff من `ed9406acde6e189e7bf7691e85a1a27e433a8a21` يشمل 4A المرتجع ودفعة العقود، لا تعيد تطبيق split أو تمحُ 3A. أصلح فشل التحليل بنقل damagedWarehouses إلى Domain؛ baseline منفصل 134/149 → 126/141. |
+
+**عند 4C:** أعد احتساب baseline من main بعد 4B؛ احذف فقط المخالفات الثماني التي أصلحتها 4C، ولا تستبدله بنسخة الفرع المتفرع من 2A (تعيد مخالفات 4B). التوقع إن لم يتغير main: 119 مفتاحاً/132 occurrence؛ اختبر الحارس الفعلي. لا ادعاء حل timeout/reopen عبر إغلاق التطبيق أو ترحيل قاعدة حية.
+
+**5A وما بعدها:** لم تُرفع دفعة 5A. بدأ فحص مصدر POS-01/04: `_select` ينشر shift قبل اكتمال البيانات، وتبديل السلال/العميل يحتاج قفل انتقال أو revision وعقد سياق واحد. أعد إثبات الأثر باختبارات فشل البيانات وتأخر الرد قبل التطبيق. بقية الأمان والمال والوظائف خاضعة للخطة والموافقات؛ لا تعتبر المهمة منتهية.
 
 ## نموذج تحديث (يضاف لكل دفعة)
 
@@ -49,4 +68,4 @@
 |---|---|---|---|---|---|
 | 2026-12-28 / 0A | تأسيس سجل المهمة وإصلاح اعتماد مصروف الوردية | `272ec6d57f444843c8010dcb0a9088e6233217d7` | [52300182778 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52300182778) | [#335](https://github.com/AhmadKabawa/my_accounting_software/pull/335) — `9a3a11580fa9bffbf6ca832af3b7e07e94f4e53a`، شجرة main مطابقة | 1A |
 | 2026-12-28 / 1A | حارس AST + markers وbaseline وno growth | `3ce98a1946fc1dfaea6dedca9debee498a4ee263` | [52302271258 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52302271258) | [#336](https://github.com/AhmadKabawa/my_accounting_software/pull/336) — `f9c1160213b0e40f021a267e2fb3aa67a790e9df`، شجرة main مطابقة | 2A؛ 1B مسؤولية المالك |
-| 2026-12-28 / 2A | مهارة عقد البيانات وUI UX Pro Max ودورة منع التكرار | `f1f3f50594e94128c60d2f248653d8f6faf6655e` (preflight) | [52302426065 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52302426065)؛ CI كامل معلق | لم يدمج | 3A/3B/3C جاهزة للتحقق الكامل تباعاً |
+| 2026-12-28 / 2A | مهارة عقد البيانات وUI UX Pro Max ودورة منع التكرار | `ed9406acde6e189e7bf7691e85a1a27e433a8a21` | [52304503784 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52304503784) — Analyze و5/full وgate | [#337](https://github.com/AhmadKabawa/my_accounting_software/pull/337) — `366b50e2a5d6a66528a1a7ef247501cced43d6e7`، شجرة main مطابقة | استئناف 3A؛ باقي الفروع في جدول التسليم |
