@@ -159,13 +159,15 @@ class TransferRepositoryImpl implements TransferRepository {
   }
 
   @override
-  Future<Either<Failure, TransferPostReceipt>> post(int id) async {
+  Future<Either<Failure, TransferPostReceipt>> post(int id, {required bool Function() canContinue}) async {
+    if (!canContinue()) return const Left(PermissionFailure());
     // Re-read before any posting attempt, including a retry after lost reply.
     final before = await detail(id);
     return before.fold((failure) async => Left(failure), (transfer) async {
       if (transfer.status != TransferStatus.draft) {
         return const Left(ValidationFailure(messageKey: ErpErrorKeys.docBadTransition));
       }
+      if (!canContinue()) return const Left(PermissionFailure());
       final response = await api.post<TransferPostReceipt>(
         const AppEndpoint('/rest/v1/rpc/post_money_transfer'),
         data: {'p_transfer_id': id},

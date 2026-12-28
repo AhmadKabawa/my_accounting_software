@@ -157,7 +157,8 @@ class OwnerRepositoryImpl implements OwnerRepository {
       e.type == ApiExceptionType.unknown;
 
   @override
-  Future<Either<Failure, Owner>> create(OwnerDraft draft) async {
+  Future<Either<Failure, Owner>> create(OwnerDraft draft, {required bool Function() canContinue}) async {
+    if (!canContinue()) return const Left(PermissionFailure());
     if (!draft.isValid) return const Left(ValidationFailure());
     final existing = await byParty(draft.partyId);
     final check = existing.fold<Failure?>(
@@ -165,6 +166,7 @@ class OwnerRepositoryImpl implements OwnerRepository {
       (owner) => owner == null ? null : const OwnerAlreadyExists(),
     );
     if (check != null) return Left(check);
+    if (!canContinue()) return const Left(PermissionFailure());
     final result = await api.post<Owner>(
       endpoint,
       data: body(draft, create: true),
@@ -188,7 +190,8 @@ class OwnerRepositoryImpl implements OwnerRepository {
   }
 
   @override
-  Future<Either<Failure, Owner>> update(Owner original, OwnerDraft draft) async {
+  Future<Either<Failure, Owner>> update(Owner original, OwnerDraft draft, {required bool Function() canContinue}) async {
+    if (!canContinue()) return const Left(PermissionFailure());
     if (!draft.isValid || draft.partyId != original.draft.partyId) {
       return const Left(ValidationFailure());
     }

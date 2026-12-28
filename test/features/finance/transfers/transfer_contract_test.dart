@@ -97,7 +97,7 @@ void main() {
       data: any(named: 'data'),
       fromJson: any(named: 'fromJson'),
     )).thenAnswer((_) async => ApiFailure(ApiException.timeout()));
-    final result = await TransferRepositoryImpl(api).post(9);
+    final result = await TransferRepositoryImpl(api).post(9, canContinue: () => true);
     final receipt = result.fold((failure) => throw failure, (value) => value);
     expect(receipt.reconciled, isTrue);
     expect(receipt.fxDifferenceBase, isNull);
@@ -106,6 +106,25 @@ void main() {
       const AppEndpoint('/rest/v1/rpc/post_money_transfer'),
       data: any(named: 'data'), fromJson: any(named: 'fromJson'),
     )).called(1);
+  });
+
+  test('scope loss during authoritative read stops the transfer RPC', () async {
+    final api = _Api();
+    var authorized = true;
+    when(() => api.get<List<MoneyTransfer>>(
+      TransferRepositoryImpl.endpoint,
+      queryParameters: any(named: 'queryParameters'),
+      fromJsonList: any(named: 'fromJsonList'),
+    )).thenAnswer((_) async {
+      authorized = false;
+      return ApiSuccess([transfer(TransferStatus.draft)]);
+    });
+    final result = await TransferRepositoryImpl(api).post(9, canContinue: () => authorized);
+    expect(result.isLeft(), isTrue);
+    verifyNever(() => api.post<TransferPostReceipt>(
+      const AppEndpoint('/rest/v1/rpc/post_money_transfer'),
+      data: any(named: 'data'), fromJson: any(named: 'fromJson'),
+    ));
   });
 
   test('unknown create response is pending, not retried or guessed', () async {

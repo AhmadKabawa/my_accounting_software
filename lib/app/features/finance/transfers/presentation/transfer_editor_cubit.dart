@@ -57,7 +57,8 @@ class TransferEditorCubit extends Cubit<TransferEditorState> {
         return const Left(PermissionFailure());
       }
       emit(TransferEditorState(saved: row, busy: true));
-      final result = await repository.post(row.id);
+      final result = await repository.post(row.id,
+        canContinue: () => !isClosed && canAccounts(row.from.account, row.to.account));
       if (isClosed) return const Left(PermissionFailure());
       final allowedAfter = allowed;
       result.fold((failure) => emit(TransferEditorState(saved: row, blocked: failure is TransferWritePending,

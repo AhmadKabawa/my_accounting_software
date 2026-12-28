@@ -66,3 +66,9 @@ Merged status is verified; not evidence that new screens pass CI. No 4B or later
 - Preflight check of `test/architecture/screen_standard_test.dart` found the registry/audit one-to-one inventory requirement. Added descriptions for each of the seven new registered source roots to `SCREEN_STANDARD_AUDIT.md`, not to exceptions; this prevents a predictable coverage mismatch. Added owner payment data tests for durable-header permission loss, ambiguous header timeout, and post-response reconciliation.
 
 - CI 52395913530 Analyze job 162072173773 completed **success** on fcd1dd6 after the import/editor fixes. Full shards were still running at this checkpoint; the identified icon/audit issues must be validated on the next head, not claimed as passed here.
+
+- **First widget-state failure:** run 52395913530 full shards 0–4 (jobs 162072174343, 162072174038, 162072174194, 162072174328, 162072174055) recorded all 48 O2/O4/T2 matrix cases failing `owners_transfers_layout_test.dart:245` (expected saving=true, got false after a single pump); list/detail matrix cases proceeded without assertion failures in these logs. Diagnose async stream/frame timing with an explicit repository-call count + canSave assertion, pump frames while the request is still in flight, then still assert actual busy state and disabled field. No assertion removed. Shards cancelled after main sync; no aggregate pass claimed.
+
+- Reviewed the remaining multi-step write boundaries: transfer repository now rechecks captured authority after the pre-post detail read and before RPC (mock test); owner role creation checks it after duplicate lookup before insertion. Existing backend RLS is still authoritative. No permission/guard override.
+
+- CI 52396542586 Analyze job 162074326915 completed **success** on 5de39ed, after main sync, navigation correction, audit inventory and owner payment data tests. Full shards did not yet finish when preparing the widget-state timing correction.

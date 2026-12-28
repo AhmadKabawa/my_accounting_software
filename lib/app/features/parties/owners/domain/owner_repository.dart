@@ -19,8 +19,8 @@ abstract interface class OwnerRepository {
   );
 
   /// Creates only a role on an existing party; no implicit party creation.
-  Future<Either<Failure, Owner>> create(OwnerDraft draft);
+  Future<Either<Failure, Owner>> create(OwnerDraft draft, {required bool Function() canContinue});
 
   /// Conditional update; the role never changes its party.
-  Future<Either<Failure, Owner>> update(Owner original, OwnerDraft draft);
+  Future<Either<Failure, Owner>> update(Owner original, OwnerDraft draft, {required bool Function() canContinue});
 }

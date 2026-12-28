@@ -14,5 +14,5 @@ abstract interface class TransferRepository {
     bool readBalances = false,
   });
   Future<Either<Failure, MoneyTransfer>> saveDraft(TransferDraft draft, {MoneyTransfer? original});
-  Future<Either<Failure, TransferPostReceipt>> post(int id);
+  Future<Either<Failure, TransferPostReceipt>> post(int id, {required bool Function() canContinue});
 }

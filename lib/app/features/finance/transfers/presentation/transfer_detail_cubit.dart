@@ -63,7 +63,7 @@ class TransferDetailCubit extends Cubit<TransferDetailState> {
     final transfer = state.transfer;
     final before = scope;
     emit(TransferDetailState(loading: false, transfer: transfer, busy: true));
-    final result = await repository.post(id);
+    final result = await repository.post(id, canContinue: () => !isClosed && before == scope && canManage);
     if (isClosed || before != scope || !access.can(TransferAccess.read)) {
       return const Left(PermissionFailure());
     }

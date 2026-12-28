@@ -33,7 +33,10 @@ class OwnerEditorCubit extends Cubit<OwnerEditorState> {
       return const Left(ValidationFailure());
     }
     emit(const OwnerEditorState(busy: true));
-    final result = original == null ? await repository.create(draft) : await repository.update(original!, draft);
+    bool canContinue() => !isClosed && allowed;
+    final result = original == null
+      ? await repository.create(draft, canContinue: canContinue)
+      : await repository.update(original!, draft, canContinue: canContinue);
     if (isClosed) return const Left(PermissionFailure());
     final authorized = allowed;
     result.fold((failure) => emit(OwnerEditorState(blocked: failure is OwnerWritePending)),

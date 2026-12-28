@@ -39,10 +39,13 @@ class OwnerListCubit extends PagedListCubit<Owner, OwnerQuery, PagedMutationKind
   Future<Either<Failure, Unit>> setActive(Owner owner, bool active) async {
     var pending = false;
     final result = await runMutation(() async {
-        if (!OwnerAccess.canWrite(access)) return const Left(PermissionFailure());
+        final user = access.state.snapshot?.userId;
+        bool canContinue() => !isClosed && user == access.state.snapshot?.userId && OwnerAccess.canWrite(access);
+        if (!canContinue()) return const Left(PermissionFailure());
         final result = await repository.update(owner, OwnerDraft(
           partyId: owner.draft.partyId, percentage: owner.draft.percentage, active: active,
-        ));
+        ), canContinue: canContinue);
+        if (!canContinue()) return const Left(PermissionFailure());
         return result.fold((failure) {
           pending = failure is OwnerWritePending;
           return Left(pending ? const ValidationFailure(messageKey: OwnerKeys.pending) : failure);

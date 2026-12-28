@@ -226,6 +226,7 @@ Future<void> _editorStates(WidgetTester tester, String screen, FixtureAccess aut
   await access.retry();
   await tester.pumpAndSettle();
   expect(config().isDirty(), isTrue);
+  expect(config().canSave, isTrue, reason: 'Equivalent permission refresh must keep editing enabled.');
   late Future<Object?> operation;
   if (screen == 'O2') {
     owners.pending = Completer<Either<Failure, Owner>>();
@@ -241,8 +242,18 @@ Future<void> _editorStates(WidgetTester tester, String screen, FixtureAccess aut
     transfers.pending = Completer<Either<Failure, MoneyTransfer>>();
     operation = transferEditor.save(fixtureTransferDraft);
   }
-  await tester.pump();
-  expect(config().saving, isTrue);
+  final writes = switch (screen) {
+    'O2' => owners.writes,
+    'O4' => payments.writes,
+    _ => transfers.writes,
+  };
+  expect(writes, 1, reason: 'A real repository request must be in flight.');
+  // Bloc emits on its stream; one pump drains the event and the next renders
+  // the nested BlocBuilder. A busy spinner prevents pumpAndSettle here.
+  for (var frame = 0; frame < 3 && !config().saving; frame++) {
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  expect(config().saving, isTrue, reason: 'The in-flight operation must render busy.');
   expect(tester.widget<AppTextField>(field).enabled, isFalse);
   owners.pending?.complete(const Left(UnexpectedFailure()));
   payments.pending?.complete(const Left(UnexpectedFailure()));

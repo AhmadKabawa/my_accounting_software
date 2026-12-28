@@ -73,7 +73,8 @@ class FixtureOwners implements OwnerRepository {
       status: 'POSTED', reason: 'Capital', lines: [OwnerMovementLine(Money.parse('2', 1), 'Bank', 'USD', 2)]),
   ]));
   @override
-  Future<Either<Failure, Owner>> update(Owner original, OwnerDraft draft) async {
+  Future<Either<Failure, Owner>> update(Owner original, OwnerDraft draft, {required bool Function() canContinue}) async {
+    if (!canContinue()) return const Left(PermissionFailure());
     writes++;
     return pending == null ? Right(fixtureOwner) : await pending!.future;
   }
@@ -118,7 +119,8 @@ class FixtureTransfers implements TransferRepository {
     return pending == null ? Right(fixtureTransfer) : await pending!.future;
   }
   @override
-  Future<Either<Failure, TransferPostReceipt>> post(int id) async {
+  Future<Either<Failure, TransferPostReceipt>> post(int id, {required bool Function() canContinue}) async {
+    if (!canContinue()) return const Left(PermissionFailure());
     posts++;
     return Right(TransferPostReceipt(id: id));
   }
