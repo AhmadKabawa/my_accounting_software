@@ -8,7 +8,7 @@ import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
-import 'package:accounting_software/app/features/finance/payments/data/payment_lookups.dart';
+import 'package:accounting_software/app/features/finance/payments/domain/payment_lookups.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_voucher.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_vouchers_repository.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/cubit/payment_editor_cubit.dart';

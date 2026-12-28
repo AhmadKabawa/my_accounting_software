@@ -3,7 +3,7 @@ import 'package:accounting_software/app/core/access/domain/access_repository.dar
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
-import 'package:accounting_software/app/features/finance/payments/data/payment_lookups.dart';
+import 'package:accounting_software/app/features/finance/payments/domain/payment_lookups.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_allocation_plan.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_voucher.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_vouchers_repository.dart';
