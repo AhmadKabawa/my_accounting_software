@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/presentation/config/catalog_hub_areas.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
+import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/features/catalog/countries/presentation/routing/countries_routes.dart';
 import 'package:accounting_software/app/shell/destinations.dart';
 
@@ -29,9 +31,18 @@ void main() {
       ),
     );
 
-    final sidebarPaths = appDestinations[1].item.children
-        .map((child) => child.path)
-        .toSet();
+    // Products has its own entry; "Master data" owns every other hub page.
+    final children = appDestinations
+        .singleWhere((d) => d.item.label == NavKeys.productsPricing)
+        .item
+        .children;
+    final masterData = children.singleWhere(
+      (child) => child.path == CatalogRoutes.hub.path,
+    );
+    final sidebarPaths = {
+      ProductsRoutes.products.path,
+      ...masterData.alsoActiveFor,
+    };
     expect(hubPaths, unorderedEquals(sidebarPaths));
 
     final catalogOwnedFeaturePaths = CatalogRoutes.all

@@ -36,9 +36,14 @@ PosVariant _variant(int id) => PosVariant({
 });
 
 class _Repo extends PosRepository {
-  _Repo({required this.catalogHasUnavailable, required this.options}) : super(_Api());
+  _Repo({
+    required this.catalogHasUnavailable,
+    required this.options,
+    required this.hasHeldDraft,
+  }) : super(_Api());
   final bool catalogHasUnavailable;
   final bool options;
+  final bool hasHeldDraft;
   int optionLoads = 0;
   @override
   Future<List<PosJson>> rows(String name, PosJson args) async {
@@ -117,7 +122,17 @@ class _Repo extends PosRepository {
           {'account_id': 20, 'currency_id': 3},
         ];
       case 'pos_held_drafts':
-        return [];
+        return [
+          if (hasHeldDraft)
+            {
+              'uuid': 'held-test-draft',
+              'invoice_number': 'DRAFT-702',
+              'piece_count': '1',
+              'total_amount': '12.50',
+              'currency_id': 3,
+              'cashier': 'Cashier',
+            },
+        ];
       case 'pos_cash_currencies':
         return [
           {'account_id': 20, 'currency_id': 3},
@@ -162,6 +177,25 @@ class _Repo extends PosRepository {
           'variants': [
             for (final id in [10, 12, 13])
               {'id': id, 'color_id': id == 13 ? 2 : 1},
+          ],
+        };
+      case 'pos_my_shift_expenses':
+        if (args['p_session'] != 7) throw StateError('Wrong expense session');
+        return {
+          'total_count': 1,
+          'unreviewed_count': 1,
+          'rows': [
+            {
+              'id': 74,
+              'reference': 'POS-EXPENSE-74',
+              'category': 'Office',
+              'expense_date': '2026-12-26T09:00:00Z',
+              'amount': '10.25',
+              'currency_id': 3,
+              'currency_code': 'BASE',
+              'decimal_places': 2,
+              'review_status': 'PENDING',
+            },
           ],
         };
       case 'pos_shift_summary':
@@ -234,9 +268,12 @@ PosController cashierController({
   bool catalogHasUnavailable = false,
   bool options = false,
   bool otherBranches = false,
+  bool salesAccess = false,
+  bool expenseAccess = false,
+  bool hasHeldDraft = false,
 }) {
   final access = _Access();
-  const snapshot = AccessSnapshot(
+  final snapshot = AccessSnapshot(
     userId: 'cashier',
     username: 'Cashier',
     email: null,
@@ -247,6 +284,11 @@ PosController cashierController({
       Permission('sales.create'),
       Permission('sales.post'),
       Permission('finance.payments'),
+      if (expenseAccess) const Permission('finance.expenses'),
+      if (salesAccess) ...{
+        Permission('sales.view'),
+        Permission('sales.return'),
+      },
     },
     branches: [
       AccessBranch(
@@ -269,11 +311,18 @@ PosController cashierController({
     ],
   );
   when(() => access.state).thenReturn(
-    const AccessState(
+    AccessState(
       status: AccessStatus.ready,
       snapshot: snapshot,
       selectedBranchId: 1,
     ),
+  );
+  when(
+    () => access.stream,
+  ).thenAnswer((_) => const Stream<AccessState>.empty());
+  when(() => access.can(any())).thenAnswer(
+    (invocation) =>
+        snapshot.permissions.contains(invocation.positionalArguments.single),
   );
   when(() => access.canOperate(any())).thenAnswer(
     (invocation) =>
@@ -288,7 +337,11 @@ PosController cashierController({
   final controller = PosController(
     repo:
         repository ??
-        _Repo(catalogHasUnavailable: catalogHasUnavailable, options: options),
+        _Repo(
+          catalogHasUnavailable: catalogHasUnavailable,
+          options: options,
+          hasHeldDraft: hasHeldDraft,
+        ),
     access: access,
     storage: _Storage(),
     network: _Network(),

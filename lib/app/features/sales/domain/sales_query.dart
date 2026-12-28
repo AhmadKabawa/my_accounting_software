@@ -14,6 +14,7 @@ final class SalesQuery extends Equatable implements PagedQuery<SalesQuery> {
     this.sort = SalesSort.date,
     this.ascending = false,
     this.filters = const {},
+    this.scope = const {},
     this.from,
     this.to,
   });
@@ -28,6 +29,12 @@ final class SalesQuery extends Equatable implements PagedQuery<SalesQuery> {
   final SalesSort sort;
   final bool ascending;
   final Map<SalesFilter, SalesFilterOption> filters;
+  final Map<SalesFilter, SalesFilterOption> scope;
+
+  Map<SalesFilter, SalesFilterOption> get effectiveFilters => {
+    ...filters,
+    ...scope,
+  };
   final DateTime? from;
   final DateTime? to;
 
@@ -50,6 +57,7 @@ final class SalesQuery extends Equatable implements PagedQuery<SalesQuery> {
     pageSize: pageSize,
     sort: sort,
     ascending: ascending,
+    scope: scope,
   );
 
   SalesQuery withSort(SalesSort sort, bool ascending) =>
@@ -69,6 +77,7 @@ final class SalesQuery extends Equatable implements PagedQuery<SalesQuery> {
     sort: sort,
     ascending: ascending,
     filters: filters,
+    scope: scope,
     from: from,
     to: to,
   );
@@ -88,6 +97,7 @@ final class SalesQuery extends Equatable implements PagedQuery<SalesQuery> {
     sort: sort ?? this.sort,
     ascending: ascending ?? this.ascending,
     filters: filters ?? this.filters,
+    scope: scope,
     from: from,
     to: to,
   );
@@ -101,6 +111,7 @@ final class SalesQuery extends Equatable implements PagedQuery<SalesQuery> {
     sort,
     ascending,
     filters,
+    scope,
     from,
     to,
   ];

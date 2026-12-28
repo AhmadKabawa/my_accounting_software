@@ -4,6 +4,10 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 
 | File | Type | Purpose / scope |
 |---|---|---|
+| lib/app/features/purchasing/returns/presentation/pages/return_list_page.dart | crud | PUR-04 /purchasing/returns. [Brief](../briefs/purchase_returns_list.md) |
+| lib/app/features/purchasing/returns/presentation/pages/return_document_page.dart | document | PUR-04 /purchasing/returns/new and /:id. [Brief](../briefs/purchase_return_document.md) |
+| lib/app/features/purchasing/returns/presentation/pages/return_detail_page.dart | detail | PUR-04 posted or read-only scoped detail. [Brief](../briefs/purchase_return_document.md) |
+| lib/app/features/inventory/damaged/presentation/damaged_page.dart | read-only | INV-04 /inventory/damaged. [Brief](../briefs/damaged_inventory.md) |
 | lib/app/features/org/pos_terminals/presentation/pages/org_pos_terminals_page.dart | crud | ORG-02 branch terminals and cashier roster through the engine. [Brief](../briefs/org-pos-terminals.md) |
 | lib/app/features/org/pos_terminals/presentation/pages/org_pos_wizard_page.dart | wizard | ORG-02 atomic setup. [Brief](../briefs/org-pos-terminals.md) |
 | lib/app/features/accounting/presentation/accounting_screen.dart | hierarchy | ACC-01 /accounting/chart and /accounting/mapping; [chart brief](../briefs/ACC-01-chart.md), [mapping brief](../briefs/ACC-01-mapping.md) |
@@ -13,6 +17,9 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/sales/presentation/pages/sales_detail_page.dart | detail | POS-08 invoice and POS-06 return details; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#screen-design-briefs) |
 | lib/app/features/sales/presentation/pages/sales_return_page.dart | document | POS-06 atomic return editor and confirmation; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#new-return) |
 | lib/app/features/pos/presentation/pos_workspace_page.dart | document | POS cashier lifecycle, shift selection and blind count; [cashier brief](../briefs/pos-cashier.md), [shift selection](../briefs/pos-shift-selection-ux.md), [drawer count](../briefs/pos-drawer-financial-movements.md) |
+| lib/app/features/pos/presentation/pos_shift_expenses_page.dart | read-only | Own shift expenses and review status. [Brief](../briefs/pos-cashier-actions-shift-history.md) |
+| lib/app/features/pos/presentation/pos_shift_history_page.dart | read-only | Authorized shift history. [Brief](../briefs/pos-cashier-actions-shift-history.md) |
+| lib/app/features/pos/presentation/pos_shift_history_detail_page.dart | detail | Shift metadata and authorized drawer details. [Brief](../briefs/pos-cashier-actions-shift-history.md) |
 | lib/app/features/access/presentation/pages/access_denied_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/auth/presentation/pages/change_password/force_password_change_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/auth/presentation/pages/forgot_password/forgot_password_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |

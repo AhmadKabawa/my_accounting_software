@@ -195,8 +195,12 @@ class PaymentLookups {
   Future<List<(OpenPaymentDocument, Decimal)>> returns(
     int party,
     int branch,
-    bool customer,
-  ) async {
+    bool customer, {
+    int? returnId,
+    Money? amount,
+  }) async {
+    final targeted = !customer && returnId != null;
+    if (targeted && (amount == null || !amount.isPositive)) return const [];
     final partyTable = customer ? 'customers' : 'suppliers';
     final original = customer ? 'sales' : 'purchase_invoices';
     final data = await rows(
@@ -205,27 +209,33 @@ class PaymentLookups {
       {
         '$partyTable.party_id': 'eq.$party',
         'branch_id': 'eq.$branch',
-        'status': 'eq.POSTED',
+        'status': targeted ? 'eq.DRAFT' : 'eq.POSTED',
+        if (targeted) 'id': 'eq.$returnId',
+        if (targeted) 'settlement_method': 'eq.CASH_REFUND',
         'refund_payment_id': 'is.null',
       },
     );
     return [
       for (final r in data)
-        (
-          OpenPaymentDocument(
-            id: r['id'],
-            documentDate: DateTime.parse(r['return_date']),
-            currencyId: r['currency_id'],
-            remaining: Money.fromRaw(r['subtotal'], r['currency_id']),
-            documentKind: customer
-                ? PaymentAllocationDocumentKind.salesReturn
-                : PaymentAllocationDocumentKind.purchaseReturn,
-            documentNumber: r['return_number'],
+        if (!targeted ||
+            (r['id'] == returnId && r['currency_id'] == amount!.currencyId))
+          (
+            OpenPaymentDocument(
+              id: r['id'],
+              documentDate: DateTime.parse(r['return_date']),
+              currencyId: r['currency_id'],
+              remaining: targeted
+                  ? amount!
+                  : Money.fromRaw(r['subtotal'], r['currency_id']),
+              documentKind: customer
+                  ? PaymentAllocationDocumentKind.salesReturn
+                  : PaymentAllocationDocumentKind.purchaseReturn,
+              documentNumber: r['return_number'],
+            ),
+            r['currency_id'] == base
+                ? Decimal.one
+                : Decimal.parse('${r['original']['exchange_rate']}'),
           ),
-          r['currency_id'] == base
-              ? Decimal.one
-              : Decimal.parse('${r['original']['exchange_rate']}'),
-        ),
     ];
   }
 }

@@ -43,11 +43,12 @@ class PaymentEditorLines extends StatelessWidget {
                       ? null
                       : () => c.removeLine(line),
                 ),
-              AppButton(
-                K.addLine,
-                variant: AppButtonVariant.outlined,
-                onPressed: c.addLine,
-              ),
+              if (!c.targetedRefund)
+                AppButton(
+                  K.addLine,
+                  variant: AppButtonVariant.outlined,
+                  onPressed: c.addLine,
+                ),
             ],
           ),
           const AppText(K.openDocuments),

@@ -54,7 +54,7 @@ class CountEditorCubit extends Cubit<int> {
     changed(markDirty: false);
   }
 
-  Future<bool> loadBalances({bool refresh = false}) async {
+  Future<bool> loadBalances({bool refresh = false, int? openingVariant}) async {
     final wh = draft.warehouse;
     if (wh == null || !scope.operates(wh)) return false;
     final snapshot = scope.snapshot;
@@ -71,6 +71,14 @@ class CountEditorCubit extends Cubit<int> {
       (data) {
         balances = data;
         balancesReady = true;
+        if (openingVariant != null) {
+          if (catalog.variants[openingVariant]?.active == true) {
+            addVariant(openingVariant);
+            highlighted = openingVariant;
+          } else {
+            failure = CountKeys.unknownBarcode;
+          }
+        }
         if (refresh)
           for (final line in draft.lines.values) {
             line.refresh(data[line.variantId] ?? Decimal.zero);

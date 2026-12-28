@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../domain/expense_shift_context.dart';
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -31,10 +32,12 @@ class ExpenseSubmission extends Cubit<ExpenseSubmissionState> {
     this.access,
     this.branch, {
     int? originalId,
+    this.shift,
   }) : super(ExpenseSubmissionState(id: originalId));
   final ExpensesRepository repository;
   final AccessCubit access;
   final int branch;
+  final ExpenseShiftContext? shift;
 
   Future<bool> submit(
     ExpenseDraft draft, {
@@ -44,7 +47,8 @@ class ExpenseSubmission extends Cubit<ExpenseSubmissionState> {
     if (state.busy ||
         state.completed ||
         !ExpenseAccess.canWrite(access, branch) ||
-        draft.branchId != branch)
+        draft.branchId != branch ||
+        (shift != null && (!post || !shift!.matches(draft))))
       return false;
     var id = state.id;
     var posted = state.posted;
@@ -67,6 +71,14 @@ class ExpenseSubmission extends Cubit<ExpenseSubmissionState> {
       final error = current.fold((failure) => failure, (_) => null);
       if (error != null) return failed(error.messageKey);
       posted = current.fold((_) => false, (row) => row.posted);
+      if (posted && shift != null) {
+        final result = await repository.postForShift(shift!.session, id);
+        final error = result.fold((failure) => failure, (_) => null);
+        if (error != null) {
+          posted = false;
+          return failed(error.messageKey);
+        }
+      }
       if (!posted && !current.fold((_) => false, (row) => row.draft)) {
         return failed(ExpenseKeys.reversed);
       }
@@ -79,8 +91,14 @@ class ExpenseSubmission extends Cubit<ExpenseSubmissionState> {
       id = saved.fold((_) => null, (value) => value)!;
       if (post) {
         if (!getPermission()) return failed(ExpenseKeys.draftRetained);
-        final result = await repository.post(id);
-        if (result.isLeft()) return failed(ExpenseKeys.draftRetained);
+        final result = await (shift == null
+            ? repository.post(id)
+            : repository.postForShift(shift!.session, id));
+        final error = result.fold((failure) => failure, (_) => null);
+        if (error != null)
+          return failed(
+            shift == null ? ExpenseKeys.draftRetained : error.messageKey,
+          );
         posted = true;
       }
     }

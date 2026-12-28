@@ -94,11 +94,23 @@ class AppShell extends StatelessWidget {
     this.beforeDestinationChange,
   }) : _destinations = destinations;
 
+  /// The entry that owns the current page: the one listing it, else the one
+  /// whose primary (then any) branch is open. -1 when none does.
+  static int _ownerOf(List<AppDestination> list, String? path, int branch) {
+    var index = list.indexWhere(
+      (d) => d.item.children.any((c) => AppSidebar.isChildActive(c, path)),
+    );
+    if (index < 0) index = list.indexWhere((d) => d.branchIndex == branch);
+    if (index < 0) index = list.indexWhere((d) => d.branches.contains(branch));
+    return index;
+  }
+
   /// "More" on a phone: the overflow destinations as a main/sub tree (each
   /// destination followed by its children), not a flat list.
   Future<void> _showMore(
     BuildContext context,
     List<AppDestination> overflow,
+    AppDestination? active,
   ) async {
     final picked = await showModalBottomSheet<_MoreChoice>(
       context: context,
@@ -107,19 +119,18 @@ class AppShell extends StatelessWidget {
       builder: (sheetContext) => _MoreTree(
         destinations: overflow,
         activePath: _activePath(context),
-        activeBranch: navigationShell.currentIndex,
+        active: active,
       ),
     );
     if (picked == null || !context.mounted) return;
-    final branch = picked.branch;
-    final isActiveBranch = branch == navigationShell.currentIndex;
-    if (!await _canNavigateTo(context, branch) || !context.mounted) return;
-    if (picked.path != null) {
-      context.go(picked.path!);
+    final path = picked.path;
+    if (path == null) {
+      await _open(context, picked.destination);
       return;
     }
-    navigationShell.goBranch(branch, initialLocation: isActiveBranch);
-    if (isActiveBranch) unsavedChangesGuard?.discardBranch(branch);
+    final branch = picked.destination.branchIndex;
+    if (!await _canNavigateTo(context, branch) || !context.mounted) return;
+    context.go(path);
   }
 
   Future<bool> _canNavigateTo(
@@ -140,13 +151,14 @@ class AppShell extends StatelessWidget {
     return allowed && context.mounted;
   }
 
-  Future<void> _select(
-    BuildContext context,
-    List<AppDestination> visible,
-    int index,
-  ) async {
-    final branch = visible[index].branchIndex;
+  Future<void> _open(BuildContext context, AppDestination destination) async {
+    final branch = destination.branchIndex;
     if (!await _canNavigateTo(context, branch) || !context.mounted) return;
+    final path = destination.landingPath;
+    if (path != null) {
+      context.go(path);
+      return;
+    }
     final isActiveBranch = branch == navigationShell.currentIndex;
     navigationShell.goBranch(branch, initialLocation: isActiveBranch);
     if (isActiveBranch) unsavedChangesGuard?.discardBranch(branch);
@@ -154,10 +166,10 @@ class AppShell extends StatelessWidget {
 
   Future<void> _selectOverview(
     BuildContext context,
-    List<AppDestination> visible,
-    int index,
+    AppDestination destination,
   ) async {
-    final branch = visible[index].branchIndex;
+    if (!destination.item.showOverview) return _open(context, destination);
+    final branch = destination.branchIndex;
     if (!await _canNavigateTo(context, branch) || !context.mounted) return;
     final isActiveBranch = branch == navigationShell.currentIndex;
     navigationShell.goBranch(branch, initialLocation: true);
@@ -176,25 +188,32 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    assert(
-      destinations.length == navigationShell.route.branches.length,
-      'AppShell: ${destinations.length} destinations but the shell route has '
-      '${navigationShell.route.branches.length} branches',
-    );
+    assert(() {
+      final owned = {for (final d in destinations) ...d.branches};
+      final count = navigationShell.route.branches.length;
+      return owned.length == count && owned.every((b) => b >= 0 && b < count);
+    }(), 'AppShell: destinations must own every branch of the shell route');
 
     final access = context.watch<AccessCubit>();
-    final visible = filterDestinations(
+    final allowed = filterDestinations(
       destinations,
       access.can,
       hasBranchRead:
           access.state.isReady &&
           (access.state.snapshot?.viewableBranches.isNotEmpty ?? false),
     );
-    final current = visible.indexWhere(
-      (destination) => destination.branchIndex == navigationShell.currentIndex,
-    );
+    final visible = [
+      for (final destination in allowed)
+        if (destination.showInNavigation) destination,
+    ];
+    final branch = navigationShell.currentIndex;
+    final path = _activePath(context);
+    final current = _ownerOf(visible, path, branch);
+    final owner = _ownerOf(allowed, path, branch);
+    // A page without a menu entry (the profile) highlights nothing.
+    final activeIndex = current >= 0 ? current : (owner >= 0 ? -1 : 0);
 
-    if (access.state.isReady && current == -1 && visible.isNotEmpty) {
+    if (access.state.isReady && owner == -1 && visible.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted) return;
         navigationShell.goBranch(visible.first.branchIndex);
@@ -202,7 +221,7 @@ class AppShell extends StatelessWidget {
     }
 
     final items = [for (final destination in visible) destination.item];
-    Future<void> onSelect(int index) => _select(context, visible, index);
+    Future<void> onSelect(int index) => _open(context, visible[index]);
     Future<bool> confirmBranchChange(ScopeOption option) async {
       final ownerAllows = await beforeBranchChange?.call(option) ?? true;
       if (!ownerAllows || !context.mounted) return false;
@@ -244,8 +263,8 @@ class AppShell extends StatelessWidget {
             child: navigationShell,
           );
     final snapshot = access.state.snapshot;
-    final titleKey = current >= 0
-        ? visible[current].item.label
+    final titleKey = owner >= 0
+        ? allowed[owner].item.label
         : visible.isNotEmpty
         ? visible.first.item.label
         : null;
@@ -278,7 +297,7 @@ class AppShell extends StatelessWidget {
       appBar: topBar,
       body: _PersistedDoubleSidebar(
         items: items,
-        activeIndex: current < 0 ? 0 : current,
+        activeIndex: activeIndex,
         onIndexChanged: onSelect,
         body: shellContent,
         settingsManager: settingsManager,
@@ -288,12 +307,10 @@ class AppShell extends StatelessWidget {
         // chooses); a wider one keeps it open.
         preferFolded: MediaQuery.sizeOf(context).width < _compactDesktopWidth,
         guard: unsavedChangesGuard,
-        branchIndexes: [
-          for (final destination in visible) destination.branchIndex,
-        ],
+        branches: [for (final destination in visible) destination.branches],
         activePath: _activePath(context),
         onChildSelected: (path) => context.go(path),
-        onOverviewSelected: (index) => _selectOverview(context, visible, index),
+        onOverviewSelected: (index) => _selectOverview(context, visible[index]),
       ),
     );
 
@@ -327,9 +344,7 @@ class AppShell extends StatelessWidget {
             final activeMobileIndex =
                 hasOverflow && current >= _mobileVisibleDestinationsWhenOverflow
                 ? _mobileVisibleDestinationsWhenOverflow
-                : current < 0
-                ? 0
-                : current;
+                : activeIndex;
 
             return Scaffold(
               // The phone keeps its bottom bar; the menu icon opens the full
@@ -347,7 +362,7 @@ class AppShell extends StatelessWidget {
                 builder: (drawerContext) => Drawer(
                   child: AppSidebar(
                     items: items,
-                    activeIndex: current < 0 ? 0 : current,
+                    activeIndex: activeIndex,
                     activePath: _activePath(context),
                     onIndexChanged: (index) {
                       Navigator.of(drawerContext).pop();
@@ -367,9 +382,13 @@ class AppShell extends StatelessWidget {
                       items: mobileItems,
                       activeIndex: activeMobileIndex,
                       onDestinationSelected: (index) =>
-                          _select(context, mobileDestinations, index),
+                          _open(context, mobileDestinations[index]),
                       moreIndex: hasOverflow ? mobileDestinations.length : null,
-                      onMoreSelected: () => _showMore(context, overflow),
+                      onMoreSelected: () => _showMore(
+                        context,
+                        overflow,
+                        current < 0 ? null : visible[current],
+                      ),
                     ),
             );
           },
@@ -409,7 +428,7 @@ class _PersistedDoubleSidebar extends StatefulWidget {
     required this.overlay,
     this.preferFolded = false,
     this.guard,
-    this.branchIndexes = const [],
+    this.branches = const [],
     this.settingsManager,
     this.activePath,
     this.onChildSelected,
@@ -426,10 +445,10 @@ class _PersistedDoubleSidebar extends StatefulWidget {
   /// Where nothing is saved yet, the docked panel starts folded.
   final bool preferFolded;
 
-  /// Marks the modules whose branch holds unsaved changes; [branchIndexes]
-  /// gives the branch of each item.
+  /// Marks the modules whose branches hold unsaved changes; [branches]
+  /// gives the branches of each item.
   final UnsavedChangesGuard? guard;
-  final List<int> branchIndexes;
+  final List<Set<int>> branches;
   final AppSettingsManager? settingsManager;
   final String? activePath;
 
@@ -633,8 +652,8 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
       widget.settingsManager?.setSidebarClosedGroups(closed);
     },
     markedIndexes: {
-      for (var i = 0; i < widget.branchIndexes.length; i++)
-        if (_dirtyBranches.contains(widget.branchIndexes[i])) i,
+      for (var i = 0; i < widget.branches.length; i++)
+        if (widget.branches[i].any(_dirtyBranches.contains)) i,
     },
     showRailLabels: _railLabels,
     onToggleRailLabels: widget.settingsManager == null
@@ -646,8 +665,8 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
 /// What the phone "More" sheet returns: a branch, and the child path when a
 /// child of it was chosen.
 class _MoreChoice {
-  const _MoreChoice(this.branch, [this.path]);
-  final int branch;
+  const _MoreChoice(this.destination, [this.path]);
+  final AppDestination destination;
   final String? path;
 }
 
@@ -657,12 +676,12 @@ class _MoreTree extends StatelessWidget {
   const _MoreTree({
     required this.destinations,
     required this.activePath,
-    required this.activeBranch,
+    required this.active,
   });
 
   final List<AppDestination> destinations;
   final String? activePath;
-  final int activeBranch;
+  final AppDestination? active;
 
   @override
   Widget build(BuildContext context) {
@@ -674,14 +693,13 @@ class _MoreTree extends StatelessWidget {
         for (final destination in destinations) ...[
           ListTile(
             selected:
-                destination.branchIndex == activeBranch &&
+                identical(destination, active) &&
                 !destination.item.children.any(
                   (c) => AppSidebar.isChildActive(c, activePath),
                 ),
             leading: AppIcon(destination.item.icon),
             title: AppText(destination.item.label),
-            onTap: () =>
-                Navigator.of(context).pop(_MoreChoice(destination.branchIndex)),
+            onTap: () => Navigator.of(context).pop(_MoreChoice(destination)),
           ),
           if (destination.item.children.isNotEmpty)
             Padding(
@@ -706,7 +724,7 @@ class _MoreTree extends StatelessWidget {
                         title: AppText(child.label),
                         onTap: () => Navigator.of(
                           context,
-                        ).pop(_MoreChoice(destination.branchIndex, child.path)),
+                        ).pop(_MoreChoice(destination, child.path)),
                       ),
                   ],
                 ),

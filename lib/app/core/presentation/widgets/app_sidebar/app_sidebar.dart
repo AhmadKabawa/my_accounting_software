@@ -67,8 +67,12 @@ class AppSidebar extends StatefulWidget {
   static String sectionId(NavBarItem item) => item.label.key;
 
   /// True when [path] is the child's page or one beneath it.
-  static bool isChildActive(NavBarChild child, String? path) =>
-      path != null && (path == child.path || path.startsWith('${child.path}/'));
+  static bool isChildActive(NavBarChild child, String? path) {
+    if (path == null) return false;
+    bool beneath(String root) => path == root || path.startsWith('$root/');
+    return (child.exact ? path == child.path : beneath(child.path)) ||
+        child.alsoActiveFor.any(beneath);
+  }
 
   @override
   State<AppSidebar> createState() => _AppSidebarState();
@@ -338,21 +342,25 @@ class _AppSidebarState extends State<AppSidebar> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // The parent's own page as a visible row.
-                      _SidebarChild(
-                        child: NavBarChild(
-                          label: ShellKeys.overview,
-                          icon: item.icon,
-                          path: '',
+                      if (item.showOverview) ...[
+                        _SidebarChild(
+                          child: NavBarChild(
+                            label: ShellKeys.overview,
+                            icon: item.icon,
+                            path: '',
+                          ),
+                          selected: overviewSelected,
+                          style: style,
+                          onTap: () {
+                            _interacted = true;
+                            setState(
+                              () => _setOpen(AppSidebar.sectionId(item)),
+                            );
+                            widget.onIndexChanged(index);
+                          },
                         ),
-                        selected: overviewSelected,
-                        style: style,
-                        onTap: () {
-                          _interacted = true;
-                          setState(() => _setOpen(AppSidebar.sectionId(item)));
-                          widget.onIndexChanged(index);
-                        },
-                      ),
-                      SizedBox(height: style.itemGap),
+                        SizedBox(height: style.itemGap),
+                      ],
                       for (final (groupIndex, group)
                           in item.groups.indexed) ...[
                         if (group.title != null)

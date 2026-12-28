@@ -38,7 +38,7 @@ final class SalesRepositoryImpl implements SalesRepository {
         'limit': query.pageSize,
         'sort': query.sort.name,
         'ascending': query.ascending,
-        for (final entry in query.filters.entries)
+        for (final entry in query.effectiveFilters.entries)
           entry.key.field: entry.value.id,
         if (query.from case final date?)
           'from': DateTime.utc(

@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -37,7 +36,8 @@ class SalesReturnSuccess extends StatelessWidget {
           buttons: [
             AppButton(
               SalesKeys.printReceipt,
-              onPressed: () => context.push(
+              onPressed: () => SalesRoutes.push(
+                context,
                 '${SalesRoutes.postedReturn(posted.id)}?print=1&original=1',
               ),
             ),

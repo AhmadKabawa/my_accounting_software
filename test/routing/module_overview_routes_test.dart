@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
 import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
@@ -34,6 +35,10 @@ void main() {
         PricingRoutes.overview.path,
         PartiesRoutes.overview.path,
         PurchaseInvoicesRoutes.overview.path,
+        ReturnsRoutes.list.path,
+        ReturnsRoutes.create.path,
+        ReturnsRoutes.detail.path,
+        InventoryRoutes.damaged.path,
         OrgRoutes.overview.path,
         OrgRoutes.employees.path,
         OrgRoutes.posTerminals.path,
@@ -48,4 +53,3 @@ void main() {
     );
   });
 }
-

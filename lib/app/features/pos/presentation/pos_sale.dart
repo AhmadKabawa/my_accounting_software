@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/features/sales/presentation/routing/sales_routes.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
@@ -30,6 +33,7 @@ import 'pos_discount.dart';
 import 'pos_variant_matrix.dart';
 import 'pos_payment.dart';
 import 'pos_widgets.dart';
+import 'routing/pos_routes.dart';
 
 part 'pos_sale_actions.part.dart';
 part 'pos_sale_header.part.dart';
@@ -43,10 +47,14 @@ class PosSale extends StatefulWidget {
     required this.scanService,
     required this.onExit,
     required this.onClose,
+    this.checkExpense,
+    this.onAddExpense,
   });
   final PosController controller;
   final ScanService scanService;
   final VoidCallback onExit, onClose;
+  final Future<AppKey?> Function(int session)? checkExpense;
+  final Future<void> Function(BuildContext context, int session)? onAddExpense;
   @override
   State<PosSale> createState() => _PosSaleState();
 }
@@ -56,6 +64,7 @@ class _PosSaleState extends State<PosSale> {
   final searchFocus = FocusNode();
   int selected = 0;
   bool modal = false;
+  Future<AppKey?>? _expenseCheck;
   int heldCount = 0;
   Timer? timer, flashTimer;
   bool scanFlash = false;

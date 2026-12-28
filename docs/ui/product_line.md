@@ -46,3 +46,5 @@ All builds use module permissions for visibility. Batch history uses
 branch-authorized RPCs and displays the named scope when returned.
 See the [completion brief](../briefs/product-line-completion.md) for backend
 deployment and verification status.
+
+INV-04 uses a warehouse and variant row because the selected combination determines the disposal, supplier return or resale context. Its [reviewed brief](../briefs/damaged_inventory.md) and variant-row guard record the selection contract.

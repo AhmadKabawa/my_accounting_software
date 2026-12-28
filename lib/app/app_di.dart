@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/purchasing/returns/di/returns_di.dart';
 import 'package:accounting_software/app/features/accounting/di/accounting_di.dart';
 import 'package:accounting_software/app/features/sales/di/sales_di.dart';
 import 'package:accounting_software/app/features/pos/di/pos_di.dart';
@@ -110,6 +111,7 @@ Future<void> initServiceLocator() async {
     },
   );
   initPurchaseInvoicesDI();
+  initReturnsDI();
   initPricingDI();
   initCostsDI();
   sl.registerLazySingleton<AccountingCostOperations>(

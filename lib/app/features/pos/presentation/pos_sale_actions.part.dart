@@ -14,6 +14,54 @@ extension _PosSaleActions on _PosSaleState {
     }
   }
 
+  Future<void> _addExpense() =>
+      _dialog(() => widget.onAddExpense!(context, c.session!));
+
+  Future<void> _openExpenses() =>
+      _dialog(() => context.push<void>(PosRoutes.expensesFor(c.session!)));
+
+  Future<void> _openHistory() => _dialog(
+    () =>
+        context.push<void>(PosRoutes.history.path, extra: PosRoutes.sale.path),
+  );
+
+  Future<void> _openSales({bool findingReturn = false}) => _dialog(() async {
+    final shift = c.shift!;
+    final branch = c.access.state.snapshot?.branches
+        .where((branch) => branch.id == shift.branchId)
+        .firstOrNull;
+    if (branch == null) return;
+
+    final router = GoRouter.of(context);
+    final delegate = router.routerDelegate;
+    final sale = delegate.currentConfiguration;
+    final restored = Completer<void>();
+
+    void onNavigation() {
+      if (delegate.currentConfiguration == sale && !restored.isCompleted) {
+        restored.complete();
+      }
+    }
+
+    final entry = SalesPosEntry(
+      branchId: branch.id,
+      branchName: branch.name,
+      sessionId: findingReturn ? null : shift.id,
+      sessionLabel: findingReturn ? null : shift.terminalName,
+      onReturnToSale: () => router.restore(sale),
+    );
+    delegate.addListener(onNavigation);
+    try {
+      await Future.any([
+        router.push<void>(SalesRoutes.list.path, extra: entry),
+        restored.future,
+      ]);
+    } finally {
+      delegate.removeListener(onNavigation);
+      entry.guard.dispose();
+    }
+  });
+
   Future<void> _scan(ScanEvent event) async {
     final changedId = await c.scan(event.value);
     if (!mounted) return;

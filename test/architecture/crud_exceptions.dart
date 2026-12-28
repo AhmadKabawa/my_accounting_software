@@ -35,6 +35,12 @@ const listExceptions = <CrudException>[
     addedOn: '2026-12-27',
   ),
   CrudException(
+    'lib/app/features/purchasing/returns/presentation/pages/return_document_page.dart',
+    CrudExceptionType.compositeDocument,
+    'PUR-04 owns an atomic draft, invoice reference, stock quantities and supplier settlement in FormPageTemplate. Its index uses CrudListScreen.',
+    addedOn: '2026-12-28',
+  ),
+  CrudException(
     'lib/app/features/inventory/transfers/presentation/transfer_document_page.dart',
     CrudExceptionType.compositeDocument,
     'INV-02 owns one scoped transfer document, selecting the draft editor or detail. Its index uses CrudListScreen.',
@@ -263,4 +269,3 @@ const deprecatedExceptions = <CrudException>[
 
 // Existing spacing findings retain the exact previous gate, not a blanket exemption.
 const spacingExceptions = <String, int>{};
-

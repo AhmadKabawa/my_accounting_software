@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
 import 'purchase_invoice_grouped_lines.dart';
@@ -147,6 +148,7 @@ class PurchaseInvoiceReadView extends StatelessWidget {
         else
           for (final item in invoice.items) _item(context, item, canReadCosts),
         PurchaseInvoiceSummary(invoice: invoice, displayMode: displayMode),
+        if (invoice.isPosted) ReturnsRoutes.invoiceSection(invoice.id, access),
       ],
     );
   }

@@ -8,14 +8,17 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('accounting chart and mapping keys are registered', () {
     final keys = allKeys.map((key) => key.key);
-    expect(keys, containsAll([
-      'accounting.ui.chart',
-      'accounting.ui.mapping',
-      'accounting.failure.duplicate',
-      'accounting.ledger.journal',
-      'accounting.ledger.periods',
-      'accounting.ledger.failure.conflict',
-    ]));
+    expect(
+      keys,
+      containsAll([
+        'accounting.ui.chart',
+        'accounting.ui.mapping',
+        'accounting.failure.duplicate',
+        'accounting.ledger.journal',
+        'accounting.ledger.periods',
+        'accounting.ledger.failure.conflict',
+      ]),
+    );
   });
   test('payment keys have both languages', () {
     final keys = allKeys.where((k) => k.key.startsWith('finance.payments.'));
@@ -36,6 +39,8 @@ void main() {
         'employees.title',
         'inventory.title',
         'stockTransfer.title',
+        'purchaseReturn.title',
+        'damagedStock.title',
       ]),
     );
   });
@@ -124,4 +129,3 @@ void main() {
     }
   });
 }
-
