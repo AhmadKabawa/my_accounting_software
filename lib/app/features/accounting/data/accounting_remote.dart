@@ -21,7 +21,7 @@ class AccountingRemote {
   static const balances = AppEndpoint('/rest/v1/v_account_balances');
   static const currencies = AppEndpoint('/rest/v1/currencies');
   static const accountFields =
-      'id,parent_id,code,name,account_type,normal_balance,is_postable,is_system,is_active';
+      'id,parent_id,code,name,account_type,normal_balance,is_postable,is_system,is_active,updated_at';
   static const mappingFields = 'mapping_key,branch_id,gl_account_id';
 
   GlAccount decodeAccount(Map<String, dynamic> row) => GlAccount(
@@ -36,6 +36,7 @@ class AccountingRemote {
     postable: row['is_postable'] as bool,
     system: row['is_system'] as bool,
     active: row['is_active'] as bool,
+    updatedAt: row['updated_at'] as String?,
   );
 
   AccountMapping decodeMapping(Map<String, dynamic> row) => AccountMapping(
@@ -123,7 +124,7 @@ class AccountingRemote {
     },
   );
 
-  Future<ApiResult<GlAccount>> save(AccountDraft draft, GlAccount? original) {
+  Future<ApiResult<GlAccount?>> save(AccountDraft draft, GlAccount? original) {
     final data = {
       if (original?.system != true) ...{
         'parent_id': draft.parentId,
@@ -138,12 +139,25 @@ class AccountingRemote {
     final options = Options(headers: {'Prefer': 'return=representation'});
     GlAccount decode(List<dynamic> rows) =>
         PostgrestValue.single(rows, decodeAccount, what: 'GL account');
-    return original == null
-        ? api.post(accounts, data: data, options: options,
-            queryParameters: {'select': accountFields}, fromJsonList: decode)
-        : api.patch(accounts, data: data, options: options,
-            queryParameters: {'select': accountFields, 'id': 'eq.${original.id}'},
-            fromJsonList: decode);
+    if (original == null) {
+      return api.post(accounts, data: data, options: options,
+          queryParameters: {'select': accountFields}, fromJsonList: decode);
+    }
+    final version = original.updatedAt;
+    if (version == null || version.isEmpty) {
+      return Future.value(const ApiSuccess(null));
+    }
+    return api.patch(
+      accounts,
+      data: data,
+      options: options,
+      queryParameters: {
+        'select': accountFields,
+        'id': 'eq.${original.id}',
+        'updated_at': 'eq.$version',
+      },
+      fromJsonList: (rows) => rows.isEmpty ? null : decode(rows),
+    );
   }
 
   Future<ApiResult<AccountMapping>> upsert(AccountMapping mapping) => api.post(
