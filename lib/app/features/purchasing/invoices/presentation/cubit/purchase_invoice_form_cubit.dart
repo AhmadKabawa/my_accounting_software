@@ -82,7 +82,7 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
       final branch = branches.contains(preferredBranch)
           ? preferredBranch!
           : branches.first;
-      return _loadCopy(int.tryParse(copyFrom), branch, access!);
+      return _loadCopy(int.tryParse(copyFrom), branch, access);
     }
 
     final receiving = proposal == null
@@ -351,8 +351,9 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
     if (currencyId == null ||
         unpriced == null ||
         (unpriced.lines.isNotEmpty &&
-            (!_copying || unpriced.lines.any((line) => !line.needsCost))))
+            (!_copying || unpriced.lines.any((line) => !line.needsCost)))) {
       return;
+    }
     var page = 1;
     while (true) {
       final found = await _references.currencies(search: '', page: page);
@@ -364,8 +365,9 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
         final latest = _ready?.form;
         if (latest == null ||
             latest.currency?.id != unpriced.currency?.id ||
-            latest.lines.any((line) => !line.needsCost))
+            latest.lines.any((line) => !line.needsCost)) {
           return;
+        }
         return selectCurrency(match.first);
       }
       if (page++ >= options.totalPages) return;

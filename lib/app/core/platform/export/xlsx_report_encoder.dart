@@ -40,8 +40,9 @@ CellValue _encode(ReportCell cell) {
   final serialized = amount.toDouble();
   if (significant.length > 15 ||
       !serialized.isFinite ||
-      (serialized == 0 && amount != Decimal.zero))
+      (serialized == 0 && amount != Decimal.zero)) {
     return TextCellValue(exact);
+  }
   final integer = int.tryParse(exact);
   return integer == null ? DoubleCellValue(serialized) : IntCellValue(integer);
 }

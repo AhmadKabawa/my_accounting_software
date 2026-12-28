@@ -90,8 +90,9 @@ class _PurchaseBarcodeInputState extends State<PurchaseBarcodeInput> {
     } on Failure catch (failure) {
       if (isCurrent()) setState(() => _error = failure.messageKey);
     } on Exception {
-      if (isCurrent())
+      if (isCurrent()) {
         setState(() => _error = const UnexpectedFailure().messageKey);
+      }
     }
   }
 
