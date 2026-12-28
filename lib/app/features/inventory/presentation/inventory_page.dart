@@ -134,8 +134,11 @@ class _InventoryList extends StatefulWidget {
 }
 
 class _InventoryListState extends State<_InventoryList> {
-  late Future<Either<Failure, StockLookups>> _options = widget.repository
-      .lookups(widget.scope);
+  late Future<Either<Failure, StockLookups>> _options = _loadOptions();
+
+  Future<Either<Failure, StockLookups>> _loadOptions() => widget.repository
+      .lookups(widget.scope, variant: widget.variant);
+
   @override
   Widget build(BuildContext context) =>
       FutureBuilder<Either<Failure, StockLookups>>(
@@ -151,9 +154,7 @@ class _InventoryListState extends State<_InventoryList> {
                 sections: const [],
                 state: state,
                 errorKey: error,
-                onRetry: () => setState(
-                  () => _options = widget.repository.lookups(widget.scope),
-                ),
+                onRetry: () => setState(() => _options = _loadOptions()),
               );
           if (result == null)
             return status(
