@@ -7,9 +7,12 @@ import 'package:accounting_software/app/core/presentation/widgets/app_chip_selec
 import 'package:accounting_software/app/core/presentation/widgets/app_collapsible/app_collapsible.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_divider/app_divider.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -18,7 +21,6 @@ import 'package:accounting_software/app/features/pricing/shared/presentation/pri
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_target_guard.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
-import 'package:accounting_software/app/features/pricing/shared/domain/pricing_rule_failures.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_form_cubit.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_editor_sections.dart';
@@ -63,10 +65,6 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
   final Map<int, PricingRuleV2LineDraft> _lines = {};
   final Map<String, Set<int>> _targets = {};
   late final PricingRuleV2FormCubit _formCubit;
-  bool _saving = false;
-  String? _serverError;
-  AppKey? _validationKey;
-  final _errorAnchor = GlobalKey();
   bool get _system => widget.rule?.isSystem ?? false;
   bool get _readOnly => widget.readOnly || _system;
   bool get _isNew => widget.rule?.id == null;
@@ -135,7 +133,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
     if (mounted) setState(() {});
   }
 
-  bool get _dirty => !_readOnly && _capture().signature != _initial.signature;
+  bool get _dirty => !_system && _capture().signature != _initial.signature;
 
   @override
   void dispose() {
@@ -151,39 +149,54 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AppFormDialog(
-    embedded: widget.embedded,
-    titleKey: _isNew ? PricingKeys.addRule : PricingKeys.editRule,
-    subtitleKey: PricingKeys.subtitle,
-    isEditing: !_isNew,
-    dirty: _dirty,
-    busy: _saving,
-    saveEnabled: !_readOnly && !_saving,
-    onSave: () => _save(setState),
-    onClearAll: _isNew && !_readOnly ? () => _restore(setState) : null,
-    onRestoreOriginal: !_isNew && !_readOnly ? () => _restore(setState) : null,
-    child: Padding(
-      padding: context.ui.padding.symmetric(vertical: AppSpacing.sm),
-      child: Column(
+  Widget build(BuildContext context) => EntityEditor(
+    config: EntityEditorConfig(
+      presentation: widget.embedded
+          ? EntityEditorPresentation.page
+          : EntityEditorPresentation.dialog,
+      titleKey: _isNew ? PricingKeys.addRule : PricingKeys.editRule,
+      subtitleKey: PricingKeys.subtitle,
+      isEditing: !_isNew,
+      isDirty: () => _dirty,
+      canSave: !_readOnly,
+      onSave: _save,
+      onClearAll: _isNew && !_readOnly ? () => _restore(setState) : null,
+      onRestoreOriginal: !_isNew && !_readOnly ? () => _restore(setState) : null,
+      builder: (context, scope) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: context.ui.spacing.md,
         children: [
-          if (_validationKey != null || _serverError != null) _error(context),
+          if (widget.embedded && !_readOnly)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppButton(
+                _isNew ? TemplateKeys.clearAllFields : TemplateKeys.restoreOriginalValues,
+                variant: AppButtonVariant.outlined,
+                onPressed: !scope.busy && _dirty ? () {
+                  final undo = _restore(setState);
+                  scope.clearFailure();
+                  MessageViewWidgets.showMessage(
+                    context,
+                    messageKey: _isNew ? TemplateKeys.fieldsCleared : TemplateKeys.valuesRestored,
+                    type: MessageType.success,
+                    actionKey: CommonKeys.undo,
+                    onAction: undo,
+                  );
+                } : null,
+              ),
+            ),
           if (_system)
             const Align(
               alignment: AlignmentDirectional.centerStart,
-              child: AppBadge(
-                label: PricingKeys.ruleSystem,
-                icon: AppIcons.lock,
-              ),
+              child: AppBadge(label: PricingKeys.ruleSystem, icon: AppIcons.lock),
             ),
-          if (!_system) ..._generalFields(context, setState),
+          if (!_system) ..._generalFields(context, scope, setState),
           const AppDivider(),
           PricingRuleV2LinesSection(
             priceLists: widget.priceLists,
             lines: _lines,
             isSystem: _system,
-            readOnly: _readOnly,
+            readOnly: scope.busy,
             onChanged: () => setState(() {}),
           ),
           const AppDivider(),
@@ -195,14 +208,14 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
                 controller: _code,
                 labelKey: PricingKeys.code,
                 textDirection: TextDirection.ltr,
-                enabled: !_readOnly,
+                enabled: !scope.busy,
               ),
             ),
           AppTextField(
             controller: _notes,
             labelKey: PricingKeys.ruleNotes,
             maxLines: 3,
-            enabled: !_readOnly,
+            enabled: !scope.busy,
           ),
         ],
       ),
