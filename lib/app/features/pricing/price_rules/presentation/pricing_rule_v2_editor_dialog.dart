@@ -22,6 +22,7 @@ import 'package:accounting_software/app/features/pricing/shared/domain/pricing_r
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_form_cubit.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_editor_sections.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_targets_section.dart';
 
 part 'pricing_rule_v2_editor_dialog_form.part.dart';
 part 'pricing_rule_v2_editor_dialog_fields.part.dart';
