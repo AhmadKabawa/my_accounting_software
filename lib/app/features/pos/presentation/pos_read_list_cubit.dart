@@ -63,7 +63,7 @@ CrudSortConfig<PosListQuery, PosReadListCubit<T>> posListSort<T>(
   tableAscending: (query) => query.ascending,
   apply: (cubit, values) {
     final sort = values.firstOrNull;
-    return cubit.apply(
+    cubit.apply(
       cubit.state.query.copyWith(
         sort: sort == null ? defaultSort : PosListSort.values.byName(sort.key),
         ascending: sort?.ascending ?? false,
