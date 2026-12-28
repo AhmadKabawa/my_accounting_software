@@ -1,0 +1,92 @@
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import '../domain/stock_transfer.dart';
+
+enum TransferKeys implements AppKey {
+  title(ar: 'التحويلات بين المستودعات', en: 'Stock transfers'),
+  detail(ar: 'تفاصيل التحويل', en: 'Transfer details'),
+  add(ar: 'تحويل جديد', en: 'New transfer'),
+  number(ar: 'رقم التحويل', en: 'Transfer number'),
+  from(ar: 'من المستودع', en: 'Source warehouse'),
+  to(ar: 'إلى المستودع', en: 'Destination warehouse'),
+  status(ar: 'الحالة', en: 'Status'),
+  date(ar: 'تاريخ الطلب', en: 'Request date'),
+  notes(ar: 'ملاحظات', en: 'Notes'),
+  items(ar: 'عدد البنود', en: 'Line count'),
+  pieces(ar: 'مجموع القطع', en: 'Total pieces'),
+  product(ar: 'المنتج', en: 'Product'),
+  draft(ar: 'مسودة', en: 'Draft'),
+  approved(ar: 'موافق', en: 'Approved'),
+  transit(ar: 'بالطريق', en: 'In transit'),
+  received(ar: 'مستلم', en: 'Received'),
+  cancelled(ar: 'ملغى', en: 'Cancelled'),
+  outgoing(ar: 'صادر', en: 'Outgoing'),
+  incoming(ar: 'وارد', en: 'Incoming'),
+  direction(ar: 'الاتجاه', en: 'Direction'),
+  requested(ar: 'المطلوب', en: 'Requested'),
+  available(ar: 'المتاح', en: 'Available'),
+  shipped(ar: 'المشحون', en: 'Shipped'),
+  damaged(ar: 'التالف', en: 'Damaged'),
+  missing(ar: 'الناقص', en: 'Missing'),
+  approve(ar: 'موافقة', en: 'Approve'),
+  ship(ar: 'شحن', en: 'Ship'),
+  receive(ar: 'استلام', en: 'Receive'),
+  cancel(ar: 'إلغاء التحويل', en: 'Cancel transfer'),
+  removeLine(ar: 'إزالة البند', en: 'Remove line'),
+  delete(ar: 'حذف المسودة', en: 'Delete draft'),
+  save(ar: 'حفظ مسودة', en: 'Save draft'),
+  edit(ar: 'تعديل المسودة', en: 'Edit draft'),
+  deleted(ar: 'حُذفت المسودة', en: 'Draft deleted'),
+  empty(ar: 'لا توجد تحويلات', en: 'No transfers'),
+  noResults(ar: 'لا توجد تحويلات مطابقة', en: 'No matching transfers'),
+  clearFilters(ar: 'عدّل الفلاتر', en: 'Change filters'),
+  unavailable(ar: 'غير متاح', en: 'Unavailable'),
+  unknownBarcode(ar: 'باركود غير معروف', en: 'Unknown barcode'),
+  invalidQuantity(ar: 'تحقق من الكميات', en: 'Check the quantities'),
+  noItems(ar: 'أضف بنداً أولاً', en: 'Add a line first'),
+  stock(ar: 'المتاح غير مؤكد أو غير كافٍ', en: 'Availability unknown or insufficient'),
+  invalidWarehouse(ar: 'اختر مستودعين مختلفين ومصرّحاً بهما', en: 'Select two different authorized warehouses'),
+  warehouseDenied(ar: 'لا تملك صلاحية التشغيل في المستودع المعني', en: 'No operation access to the relevant warehouse'),
+  locked(ar: 'المستند غير قابل للتعديل', en: 'Document is locked'),
+  invalidState(ar: 'الحالة لا تسمح بهذا الإجراء', en: 'Status does not allow this action'),
+  insufficient(ar: 'رصيد المرسل غير كافٍ', en: 'Insufficient source stock'),
+  invalidData(ar: 'بيانات التحويل غير صالحة للعملية', en: 'Invalid transfer data for operation'),
+  noDamaged(ar: 'لا يوجد مستودع تالف فعّال ومؤكد في فرع المستلم', en: 'No confirmed active damaged warehouse in the receiving branch'),
+  saveUnavailable(ar: 'الحفظ غير متاح بعد', en: 'Saving is not available yet'),
+  versionConflict(ar: 'تغيّرت نسخة المسودة؛ أعد فتح المستند', en: 'Draft version changed; reopen the document'),
+  unknownOutcome(ar: 'انتهت مهلة الاتصال. راجع المستند قبل أي محاولة جديدة', en: 'Request timed out. Review the document before retrying'),
+  confirmChange(ar: 'سيعاد جلب المتاح للمستودع الجديد مع الاحتفاظ بالبنود', en: 'Availability will be refreshed for the new source; lines will remain'),
+  confirmShip(ar: 'لا يمكن إلغاء التحويل بعد الشحن', en: 'A shipped transfer cannot be cancelled'),
+  confirmCancel(ar: 'هل تريد إلغاء هذا التحويل؟', en: 'Cancel this transfer?'),
+  confirmDelete(ar: 'هل تريد حذف المسودة؟', en: 'Delete this draft?'),
+  confirmApprove(ar: 'هل تريد الموافقة على التحويل؟', en: 'Approve this transfer?'),
+  unitCost(ar: 'تكلفة الوحدة', en: 'Unit cost'),
+  lossValue(ar: 'قيمة الخسارة', en: 'Loss value'),
+  costCurrencyUnknown(ar: 'عملة التكلفة غير مؤكدة', en: 'Cost currency is not confirmed'),
+  noColor(ar: 'بلا لون', en: 'No color'),
+  noSize(ar: 'بلا مقاس', en: 'No size'),
+  refresh(ar: 'تحديث', en: 'Refresh'),
+  actor(ar: 'المنفّذ', en: 'Actor'),
+  receivedQuantity(ar: 'المستلم', en: 'Received quantity');
+
+  const TransferKeys({required this.ar, required this.en});
+  @override
+  final String ar, en;
+  @override
+  String get key => 'stockTransfer.$name';
+
+  static TransferKeys forStatus(TransferStatus status) => switch (status) {
+    TransferStatus.draft => draft,
+    TransferStatus.approved => approved,
+    TransferStatus.inTransit => transit,
+    TransferStatus.received => received,
+    TransferStatus.cancelled => cancelled,
+  };
+  static TransferKeys forBlock(TransferBlock block) => switch (block) {
+    TransferBlock.permission || TransferBlock.warehouse => warehouseDenied,
+    TransferBlock.status => invalidState,
+    TransferBlock.noItems => noItems,
+    TransferBlock.stock => stock,
+    TransferBlock.quantities => invalidQuantity,
+    TransferBlock.damaged => noDamaged,
+  };
+}

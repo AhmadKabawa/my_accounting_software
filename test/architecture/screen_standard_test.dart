@@ -85,6 +85,11 @@ void main() {
     },
   );
 
+  test('ACC-01 frame uses shared page body and header', () {
+    final source = File('lib/app/features/accounting/presentation/accounting_screen.dart').readAsStringSync();
+    expect(_hasOperationalTemplate('document', source), isTrue);
+  });
+
   test('PosLayout is a composite-document template only', () {
     const cashier = 'Widget build() => PosLayout(header: header, cart: cart, summary: summary);';
     expect(_hasOperationalTemplate('document', cashier), isTrue);
@@ -321,3 +326,4 @@ class _StandardVisitor extends RecursiveAstVisitor<void> {
     return false;
   }
 }
+

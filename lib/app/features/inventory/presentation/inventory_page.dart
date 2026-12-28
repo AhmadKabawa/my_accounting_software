@@ -1,4 +1,6 @@
 import '../adjustments/domain/stock_adjustment.dart';
+import '../transfers/domain/stock_transfer.dart';
+import '../transfers/presentation/transfer_keys.dart';
 import '../adjustments/presentation/count_keys.dart';
 import '../reorder_levels/presentation/reorder_keys.dart';
 import '../reorder_levels/presentation/routing/reorder_routes.dart';

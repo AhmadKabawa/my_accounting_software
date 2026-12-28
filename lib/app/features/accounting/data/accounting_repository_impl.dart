@@ -1,0 +1,80 @@
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:dartz/dartz.dart';
+import '../domain/accounting_failure_keys.dart';
+import '../domain/accounting_models.dart';
+import '../domain/accounting_repository.dart';
+import 'accounting_remote.dart';
+
+class AccountingRepositoryImpl implements AccountingRepository {
+  AccountingRepositoryImpl(this.remote);
+  final AccountingRemote remote;
+
+  Future<Either<Failure, T>> _read<T>(Future<ApiResult<T>> request) async =>
+      (await request).when(success: (value) => Right<Failure, T>(value), failure: (error) {
+        final code = error is ApiException ? error.errorCode : null;
+        final key = switch (code) {
+          '23505' => AccountingFailureKeys.duplicate,
+          'ERP14' => AccountingFailureKeys.invalidParent,
+          'ERP16' => AccountingFailureKeys.forbidden,
+          _ => null,
+        };
+        return Left<Failure, T>(key == null
+            ? ExceptionMapper.map(error)
+            : ValidationFailure(messageKey: key));
+      });
+
+  @override
+  Future<Either<Failure, AccountingSnapshot>> load() async {
+    final accountsRequest = _read(remote.readAccounts());
+    final mappingsRequest = _read(remote.readMappings());
+    final balanceRequest = _read(remote.readBalances());
+    final currencyRequest = _read(remote.baseCurrency());
+    final totalRequest = _read(remote.countAccounts());
+    final activeRequest = _read(remote.countAccounts('is_active'));
+    final postableRequest = _read(remote.countAccounts('is_postable'));
+    final accounts = await accountsRequest;
+    final mappings = await mappingsRequest;
+    final balances = await balanceRequest;
+    final currency = await currencyRequest;
+    final total = await totalRequest;
+    final active = await activeRequest;
+    final postable = await postableRequest;
+    if (accounts.isLeft() && mappings.isLeft()) {
+      return accounts.fold((failure) => Left<Failure, AccountingSnapshot>(failure), (_) => throw StateError('unreachable'));
+    }
+    return Right(AccountingSnapshot(
+      accounts: accounts.getOrElse(() => const []),
+      mappings: mappings.getOrElse(() => const []),
+      balances: balances.fold((_) => {}, (values) => {
+        for (final row in values) row.accountId: row,
+      }),
+      baseCurrency: currency.getOrElse(() => null),
+      counts: AccountCounts(
+        total.fold((_) => null, (value) => value.totalIsExact ? value.totalCount : null),
+        active.fold((_) => null, (value) => value.totalIsExact ? value.totalCount : null),
+        postable.fold((_) => null, (value) => value.totalIsExact ? value.totalCount : null),
+      ),
+      accountsFailure: accounts.fold((failure) => failure, (_) => null),
+      mappingsFailure: mappings.fold((failure) => failure, (_) => null),
+      balancesFailure: balances.fold((failure) => failure, (_) => null),
+      currencyFailure: currency.fold((failure) => failure, (_) => null),
+    ));
+  }
+
+  @override
+  Future<Either<Failure, GlAccount>> save(AccountDraft draft, {GlAccount? original}) =>
+      _read(remote.save(draft, original));
+
+  @override
+  Future<Either<Failure, AccountMapping>> upsert(AccountMapping mapping) =>
+      _read(remote.upsert(mapping));
+
+  @override
+  Future<Either<Failure, Unit>> deleteOverride(AccountMapping mapping) =>
+      mapping.branchId == null
+      ? Future.value(const Left(ValidationFailure(messageKey: AccountingFailureKeys.invalid)))
+      : _read(remote.deleteOverride(mapping));
+}

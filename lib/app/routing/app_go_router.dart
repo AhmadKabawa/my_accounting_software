@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/accounting/presentation/routing/accounting_go_routes.dart';
 import 'package:accounting_software/app/features/sales/presentation/routing/sales_go_routes.dart';
 import 'package:accounting_software/app/features/access/presentation/routing/access_routes.dart';
 import 'package:accounting_software/app/features/pos/presentation/routing/pos_routes.dart';
@@ -7,6 +8,10 @@ import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/data/count_repository.dart';
+import 'package:accounting_software/app/features/inventory/transfers/data/transfer_repository.dart';
+import 'package:accounting_software/app/features/inventory/transfers/domain/transfer_query.dart';
+import 'package:accounting_software/app/features/inventory/transfers/presentation/transfer_document_page.dart';
+import 'package:accounting_software/app/features/inventory/transfers/presentation/transfer_list_page.dart';
 import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/routing/reorder_routes.dart';
 import 'package:accounting_software/app/features/inventory/reorder_levels/data/reorder_repository.dart';
 import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/reorder_page.dart';
@@ -237,6 +242,7 @@ class AppRouter {
               ...buildCashboxesGoRoutes(accessCubit: accessCubit),
               ...buildFinancialAccountsGoRoutes(accessCubit: accessCubit),
               ...buildFinanceGoRoutes(),
+              ...buildAccountingGoRoutes(),
             ],
           ),
           StatefulShellBranch(
@@ -358,6 +364,52 @@ class AppRouter {
                 ),
               ),
               GoRoute(
+                path: InventoryRoutes.transfers.path,
+                name: InventoryRoutes.transfers.name,
+                builder: (_, state) => TransferListPage(
+                  repository: sl<TransferRepository>(),
+                  access: accessCubit,
+                  messages: sl<FlashMessages>(),
+                  query: TransferQuery.fromUri(state.uri.queryParameters),
+                ),
+              ),
+              GoRoute(
+                path: InventoryRoutes.newTransfer.path,
+                name: InventoryRoutes.newTransfer.name,
+                onExit: (context, state) async {
+                  final scope = UnsavedChangesGuardScope.maybeOf(context);
+                  if (scope == null) return true;
+                  final allowed = await scope.guard.confirmBranch(scope.activeBranchIndex);
+                  if (!allowed || !context.mounted) return false;
+                  scope.guard.discardBranch(scope.activeBranchIndex);
+                  return true;
+                },
+                builder: (_, state) => TransferDocumentPage(
+                  repository: sl<TransferRepository>(),
+                  access: accessCubit,
+                  from: int.tryParse(state.uri.queryParameters['from'] ?? ''),
+                  variant: int.tryParse(state.uri.queryParameters['variant'] ?? ''),
+                ),
+              ),
+              GoRoute(
+                path: InventoryRoutes.transfer.path,
+                name: InventoryRoutes.transfer.name,
+                onExit: (context, state) async {
+                  final scope = UnsavedChangesGuardScope.maybeOf(context);
+                  if (scope == null) return true;
+                  final allowed = await scope.guard.confirmBranch(scope.activeBranchIndex);
+                  if (!allowed || !context.mounted) return false;
+                  scope.guard.discardBranch(scope.activeBranchIndex);
+                  return true;
+                },
+                builder: (_, state) => TransferDocumentPage(
+                  repository: sl<TransferRepository>(),
+                  access: accessCubit,
+                  id: int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
+                  edit: state.uri.queryParameters['edit'] == 'true',
+                ),
+              ),
+              GoRoute(
                 path: InventoryRoutes.history.path,
                 name: InventoryRoutes.history.name,
                 builder: (_, state) => InventoryPage(
@@ -406,3 +458,4 @@ class AppRouter {
     branchSelectionRequired: accessCubit.state.needsBranchSelection,
   );
 }
+

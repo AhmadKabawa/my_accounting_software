@@ -46,6 +46,7 @@ bool _requiresEngine(String type) => type == 'crud' || type == 'read-only';
 void main() {
   test('B feature list and detail roots have the required classifications', () {
     final registry = {for (final row in _rows(_registry)) row[0]: row[1]};
+    expect(registry['lib/app/features/accounting/presentation/accounting_screen.dart'], 'hierarchy');
     expect(
       registry['lib/app/features/finance/expenses/presentation/expenses_page.dart'],
       'crud',
@@ -62,6 +63,7 @@ void main() {
       registry['lib/app/features/org/employees/presentation/employees_page.dart'],
       'crud',
     );
+    expect(registry['lib/app/features/inventory/transfers/presentation/transfer_list_page.dart'], 'crud');
     expect(
       registry['lib/app/features/inventory/presentation/inventory_page.dart'],
       'read-only',
@@ -199,3 +201,4 @@ void main() {
     },
   );
 }
+

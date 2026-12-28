@@ -18,8 +18,28 @@ import 'package:accounting_software/app/features/org/presentation/routing/org_ro
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/features/org/employees/data/employees_repository.dart';
 import 'package:accounting_software/app/features/org/employees/presentation/employees_page.dart';
+import 'package:accounting_software/app/features/org/pos_terminals/domain/org_pos_models.dart';
+import 'package:accounting_software/app/features/org/pos_terminals/presentation/pages/org_pos_terminals_page.dart';
 
 List<RouteBase> buildOrgGoRoutes({required AccessCubit accessCubit}) => [
+  GoRoute(
+    path: OrgRoutes.posTerminals.path,
+    name: OrgRoutes.posTerminals.name,
+    builder: (_, state) => OrgPosTerminalsPage(
+      access: accessCubit,
+      tab: state.uri.queryParameters['tab'] == 'cashiers'
+          ? OrgPosTab.cashiers
+          : OrgPosTab.terminals,
+    ),
+    routes: [
+      GoRoute(
+        path: 'new',
+        name: OrgRoutes.newPosTerminal.name,
+        builder: (_, _) =>
+            OrgPosTerminalsPage(access: accessCubit, create: true),
+      ),
+    ],
+  ),
   GoRoute(
     path: OrgRoutes.overview.path,
     name: OrgRoutes.overview.name,

@@ -20,6 +20,8 @@ void main() {
       containsAll([
         CatalogRoutes.hub.path,
         FinanceRoutes.overview.path,
+        '/accounting/chart',
+        '/accounting/mapping',
         FinanceRoutes.payments.path,
         FinanceRoutes.newPayment.path,
         FinanceRoutes.paymentDetail.path,
@@ -31,10 +33,16 @@ void main() {
         PurchaseInvoicesRoutes.overview.path,
         OrgRoutes.overview.path,
         OrgRoutes.employees.path,
+        OrgRoutes.posTerminals.path,
+        OrgRoutes.newPosTerminal.path,
         InventoryRoutes.balances.path,
         InventoryRoutes.history.path,
+        InventoryRoutes.transfers.path,
+        InventoryRoutes.newTransfer.path,
+        InventoryRoutes.transfer.path,
         SystemSettingsRoutes.overview.path,
       ]),
     );
   });
 }
+

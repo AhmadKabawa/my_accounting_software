@@ -91,7 +91,15 @@ Widget _data(_Data data) {
     ],
   );
   Widget source(BuildContext context, StockRow r) =>
-      r['reference_type'] == 'PURCHASE' &&
+      (r['movement_type'] == 'TRANSFER_IN' || r['movement_type'] == 'TRANSFER_OUT') &&
+          r['reference_id'] is int &&
+          TransferScope(data.cubit.scope.snapshot).canRead
+      ? AppButton(
+          TransferKeys.detail,
+          variant: AppButtonVariant.outlined,
+          onPressed: () => context.push(InventoryRoutes.transferPath(r['reference_id'] as int)),
+        )
+      :      r['reference_type'] == 'PURCHASE' &&
           r['reference_id'] is int &&
           data.cubit.scope.can(const Permission('purchasing.view'))
       ? AppButton(
@@ -179,7 +187,14 @@ Widget _data(_Data data) {
       if (transit) ...[
         DataTableColumn(
           labelKey: InventoryKeys.source,
-          cellBuilder: (_, r) => _text(r['transfer_number']),
+          cellBuilder: (context, r) =>
+              r['transfer_id'] is int && TransferScope(data.cubit.scope.snapshot).canRead
+              ? AppButton.raw(
+                  r['transfer_number'].toString(),
+                  variant: AppButtonVariant.text,
+                  onPressed: () => context.push(InventoryRoutes.transferPath(r['transfer_id'] as int)),
+                )
+              : _text(r['transfer_number']),
         ),
         DataTableColumn(
           labelKey: InventoryKeys.date,
@@ -226,9 +241,12 @@ Widget _data(_Data data) {
       onRowTap: q.history
           ? null
           : (StockRow r) {
-              data.context?.push(
-                InventoryRoutes.historyPath(r['variant_id'] as int),
-              );
+              if (transit && r['transfer_id'] is int &&
+                  TransferScope(data.cubit.scope.snapshot).canRead) {
+                data.context?.push(InventoryRoutes.transferPath(r['transfer_id'] as int));
+              } else {
+                data.context?.push(InventoryRoutes.historyPath(r['variant_id'] as int));
+              }
             },
     ),
   );

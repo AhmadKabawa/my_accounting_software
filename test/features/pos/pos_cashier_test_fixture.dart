@@ -36,8 +36,10 @@ PosVariant _variant(int id) => PosVariant({
 });
 
 class _Repo extends PosRepository {
-  _Repo({required this.catalogHasUnavailable}) : super(_Api());
+  _Repo({required this.catalogHasUnavailable, required this.options}) : super(_Api());
   final bool catalogHasUnavailable;
+  final bool options;
+  int optionLoads = 0;
   @override
   Future<List<PosJson>> rows(String name, PosJson args) async {
     switch (name) {
@@ -71,12 +73,34 @@ class _Repo extends PosRepository {
                 'price_min': args['p_currency'] == 4 ? '25.00' : '12.50',
                 'price_max': args['p_currency'] == 4 ? '25.00' : '12.50',
                 'available': catalogHasUnavailable && id == 11 ? '0' : '100',
-                'variant_count': 1,
-                'single_variant_id': id,
+                'variant_count': options && id == 10 ? 3 : 1,
+                'single_variant_id': options && id == 10 ? null : id,
                 'matched_variant_id': args['p_query'] == 'SKU-$id' ? id : null,
               },
         ];
+      case 'branch_stock_lookup':
+        return [
+          if (args['p_variant'] == 11)
+            {
+              'branch_name': 'North',
+              'warehouse_name': 'Store',
+              'quantity_available': '3',
+            },
+        ];
       case 'pos_product_variants':
+        optionLoads++;
+        if (options && args['p_product'] == 10) {
+          return [
+            for (final id in [10, 12, 13])
+              {
+                'variant_id': id,
+                'color': id == 13 ? 'Blue' : 'Red',
+                'size': id == 12 ? 'L' : 'M',
+                'price': id == 13 ? '18.50' : '12.50',
+                'available': '100',
+              },
+          ];
+        }
         return [
           {
             'variant_id': args['p_product'],
@@ -129,6 +153,17 @@ class _Repo extends PosRepository {
   @override
   Future<PosJson> rpc(String name, PosJson args) async {
     switch (name) {
+      case 'get_product_context':
+        return {
+          'colors': [
+            {'id': 1, 'swatch_hex': '#AB3145'},
+            {'id': 2, 'swatch_hex': '#2466BB'},
+          ],
+          'variants': [
+            for (final id in [10, 12, 13])
+              {'id': id, 'color_id': id == 13 ? 2 : 1},
+          ],
+        };
       case 'pos_shift_summary':
         return {
           'invoice_count': 1,
@@ -192,10 +227,13 @@ class _Repo extends PosRepository {
 }
 
 PosController cashierController({
+  PosRepository? repository,
   bool quickAdd = false,
   int lineCount = 2,
   bool secondCurrency = false,
   bool catalogHasUnavailable = false,
+  bool options = false,
+  bool otherBranches = false,
 }) {
   final access = _Access();
   const snapshot = AccessSnapshot(
@@ -240,12 +278,17 @@ PosController cashierController({
   when(() => access.canOperate(any())).thenAnswer(
     (invocation) =>
         snapshot.permissions.contains(invocation.positionalArguments.single) ||
+        (otherBranches &&
+            invocation.positionalArguments.single ==
+                const Permission('inventory.view_other_branches')) ||
         (quickAdd &&
             invocation.positionalArguments.single ==
                 const Permission('parties.quick_add')),
   );
   final controller = PosController(
-    repo: _Repo(catalogHasUnavailable: catalogHasUnavailable),
+    repo:
+        repository ??
+        _Repo(catalogHasUnavailable: catalogHasUnavailable, options: options),
     access: access,
     storage: _Storage(),
     network: _Network(),
@@ -298,3 +341,5 @@ PosController cashierController({
   addTearDown(controller.close);
   return controller;
 }
+
+int optionLoads(PosController c) => (c.repo as _Repo).optionLoads;

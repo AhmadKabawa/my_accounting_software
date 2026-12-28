@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_module_overview/app_module_overview_template.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -14,6 +15,7 @@ import 'package:accounting_software/app/features/finance/exchange_rates/presenta
 
 import 'package:accounting_software/app/features/org/employees/domain/employee_access.dart';
 import 'package:accounting_software/app/features/org/employees/presentation/employee_keys.dart';
+import 'package:accounting_software/app/features/org/pos_terminals/presentation/localization/org_pos_keys.dart';
 
 class OrganizationOverviewScreen extends StatelessWidget {
   const OrganizationOverviewScreen({super.key});
@@ -27,6 +29,9 @@ class OrganizationOverviewScreen extends StatelessWidget {
     final canReadEmployees = context.watch<AccessCubit>().can(
       EmployeeAccess.read,
     );
+    final canManagePos = context.watch<AccessCubit>().can(
+      Permissions.pos.manage,
+    );
     return AppModuleOverviewTemplate(
       titleKey: NavKeys.organization,
       subtitle: const AppText(OrgKeys.overviewSubtitle),
@@ -34,7 +39,7 @@ class OrganizationOverviewScreen extends StatelessWidget {
       searchHintKey: OrgKeys.overviewSearchHint,
       noResultsKey: OrgKeys.overviewNoResults,
       sections: [
-        if (canListBranches || canReadEmployees)
+        if (canListBranches || canReadEmployees || canManagePos)
           AppModuleOverviewSection(
             titleKey: OrgKeys.overviewGroup,
             entries: [
@@ -44,6 +49,13 @@ class OrganizationOverviewScreen extends StatelessWidget {
                   titleKey: OrgKeys.title,
                   descriptionKey: OrgKeys.branchesDescription,
                   onOpen: () => context.go(OrgRoutes.management.path),
+                ),
+              if (canManagePos)
+                AppModuleOverviewEntry(
+                  icon: AppIcons.cash,
+                  titleKey: OrgPosKeys.title,
+                  descriptionKey: OrgPosKeys.description,
+                  onOpen: () => context.go(OrgRoutes.posTerminals.path),
                 ),
               if (canReadEmployees)
                 AppModuleOverviewEntry(

@@ -1,4 +1,6 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_product_card.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
@@ -75,6 +77,14 @@ class PosCatalogResults extends StatelessWidget {
       }
       final row = rows[index];
       return PosCatalogProductTile(
+        key: ValueKey((
+          row['product_id'],
+          row['matched_variant_id'],
+          controller.session,
+          controller.basket?.uuid,
+          controller.basket?.listId,
+          controller.basket?.currency,
+        )),
         controller: controller,
         item: row,
         view: prefs.view,
@@ -85,20 +95,33 @@ class PosCatalogResults extends StatelessWidget {
     }
 
     final count = rows.length + (hasFooter ? 1 : 0);
-    if (prefs.view == PosCatalogView.list) {
-      return ListView.builder(itemCount: count, itemBuilder: item);
-    }
-    return GridView.builder(
-      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: AppComponentSize.gridTileWidth.of(context),
-        mainAxisExtent: prefs.view == PosCatalogView.images
-            ? AppComponentSize.gridTileHeight.of(context)
-            : AppComponentSize.cardHeight.of(context),
-        crossAxisSpacing: context.ui.spacing.xs,
-        mainAxisSpacing: context.ui.spacing.xs,
-      ),
-      itemCount: count,
-      itemBuilder: item,
+    final gap = context.ui.spacing.sm;
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        final font = Theme.of(context).textTheme.bodyMedium!.fontSize!;
+        final scale = MediaQuery.textScalerOf(context).scale(font) / font;
+        final layout = switch (prefs.view) {
+          PosCatalogView.images => ProductCardLayout.images,
+          PosCatalogView.compact => ProductCardLayout.compact,
+          PosCatalogView.list => ProductCardLayout.list,
+        };
+        final width = AppComponentSize.fieldMediumWidth.of(context) *
+            scale.clamp(1.0, 2.0);
+        final columns = layout == ProductCardLayout.list
+            ? 1
+            : math.max(1, ((bounds.maxWidth + gap) / (width + gap)).floor());
+        final cell = (bounds.maxWidth + gap) / columns - gap;
+        return GridView.builder(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            crossAxisSpacing: gap,
+            mainAxisSpacing: gap,
+            mainAxisExtent: AppProductCard.extent(context, layout, cell),
+          ),
+          itemCount: count,
+          itemBuilder: item,
+        );
+      },
     );
   }
 }

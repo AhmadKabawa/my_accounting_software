@@ -46,6 +46,7 @@ class OrgRemote {
       'select': _warehouseFields,
       ..._filters(query),
       'branch_id': branchId == null ? 'is.null' : 'eq.$branchId',
+      if (query.sellable != null) 'is_sellable': 'eq.${query.sellable}',
       if (query.warehouseType case final type?)
         'warehouse_type': 'eq.${type.code}',
     },
