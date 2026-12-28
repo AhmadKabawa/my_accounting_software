@@ -17,6 +17,8 @@ import 'pos_cashier_test_fixture.dart';
 
 class _RecountApi extends Fake implements IApiClient {
   final attempts = <PosJson>[];
+  final calls = <String>[];
+  String? failNext;
 
   @override
   Future<ApiResult<T>> post<T>(
@@ -30,7 +32,13 @@ class _RecountApi extends Fake implements IApiClient {
     bool requiresAuth = true,
   }) async {
     final request = data as PosJson;
-    switch (path.toStringPath().split('/').last) {
+    final endpoint = path.toStringPath().split('/').last;
+    calls.add(endpoint);
+    if (endpoint == failNext) {
+      failNext = null;
+      return ApiFailure(ApiException.notFound(errorCode: 'TEST'));
+    }
+    switch (endpoint) {
       case 'pos_shift_summary':
         return ApiSuccess(
           fromJson!({
@@ -74,6 +82,34 @@ Finder _action(PosKeys key) => find.byWidgetPredicate(
 );
 
 void main() {
+  for (final endpoint in ['pos_cash_currencies', 'pos_shift_summary']) {
+    testWidgets('cashier can retry initial close setup after $endpoint fails', (tester) async {
+      useTranslations(const Locale('en'));
+      setScreenSize(tester, const Size(390, 844));
+      final api = _RecountApi()..failNext = endpoint;
+      final controller = cashierController(repository: PosRepository(api));
+      await tester.pumpWidget(buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(body: PosClose(controller: controller, session: 7)),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text(PosKeys.expected.en), findsNothing);
+      expect(find.byType(EditableText), findsNothing);
+      expect(_action(PosKeys.retry), findsOneWidget);
+      await tester.tap(_action(PosKeys.retry));
+      await tester.pumpAndSettle();
+      expect(api.calls.where((name) => name == endpoint), hasLength(2));
+      expect(controller.notice, isNull);
+      expect(_action(PosKeys.retry), findsNothing);
+      expect(find.text(PosKeys.expected.en), findsNothing);
+      await tester.enterText(find.byType(EditableText).first, '5');
+      await tester.tap(_action(PosKeys.preview));
+      await tester.pumpAndSettle();
+      expect(find.text(PosKeys.expected.en), findsOneWidget);
+      expect(api.attempts, hasLength(1));
+    });
+  }
+
   for (final (locale, direction, size, textScale) in [
     (const Locale('en'), TextDirection.ltr, const Size(1280, 900), 1.0),
     (const Locale('ar'), TextDirection.rtl, const Size(390, 844), 1.5),

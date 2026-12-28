@@ -30,7 +30,8 @@ class _PosCloseState extends State<PosClose> {
   final reasons = <int, TextEditingController>{};
   PosShiftSummary? summary;
   List<PosCashCountResult>? review;
-  bool busy = true;
+  bool busy = false;
+  AppKey? initialLoadError;
   bool requiresRecount = false;
   PosCashCountAttempt? countAttempt;
   @override
@@ -40,6 +41,12 @@ class _PosCloseState extends State<PosClose> {
   }
 
   Future<void> _load() async {
+    if (busy || summary != null) return;
+    final previousError = initialLoadError;
+    setState(() {
+      busy = true;
+      initialLoadError = null;
+    });
     try {
       final rows = await c.repo.cashCurrencies(widget.session);
       final result = await c.repo.shiftSummary(widget.session);
@@ -52,8 +59,15 @@ class _PosCloseState extends State<PosClose> {
           reasons[id] = TextEditingController();
         }
       });
+      if (previousError != null && c.notice == previousError) {
+        c.notice = null;
+        c.changed();
+      }
     } catch (e) {
-      c.report(e);
+      if (mounted) {
+        c.report(e);
+        setState(() => initialLoadError = c.notice);
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -262,7 +276,9 @@ class _PosCloseState extends State<PosClose> {
         onPressed: busy ? null : () => Navigator.pop(context, false),
         variant: AppButtonVariant.outlined,
       ),
-      if (review == null)
+      if (initialLoadError != null)
+        AppButton(PosKeys.retry, onPressed: busy ? null : _load)
+      else if (review == null)
         AppButton(
           requiresRecount ? PosKeys.recount : PosKeys.preview,
           onPressed: busy || counts.isEmpty ? null : _review,
