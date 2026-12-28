@@ -81,6 +81,21 @@ extension _PosSaleLayout on _PosSaleState {
     final discountAmount = posDecimal(basket.discount);
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final hasLines = basket.lines.isNotEmpty;
+    final hold = AppButton(
+      PosKeys.hold,
+      icon: AppIcons.block,
+      onPressed: c.editable && hasLines ? _hold : null,
+      variant: AppButtonVariant.outlined,
+      size: AppButtonSize.small,
+    );
+    final pay = PosAction(
+      PosKeys.pay,
+      icon: AppIcons.payment,
+      primary: true,
+      large: true,
+      expand: true,
+      onPressed: c.canPay ? _pay : null,
+    );
     return AppCard(
       padding: AppSpacing.xs,
       child: Column(
@@ -130,6 +145,16 @@ extension _PosSaleLayout on _PosSaleState {
               expand: true,
               onPressed: c.busy || !c.online ? null : c.recover,
             ),
+          ] else if (!PosLayout.compact(context) &&
+              c.removed == null && !c.can('sales.discount')) ...[
+            context.ui.spacing.gap(AppSpacing.xs),
+            Row(
+              children: [
+                Flexible(child: hold),
+                SizedBox(width: context.ui.spacing.xs),
+                Expanded(flex: 2, child: pay),
+              ],
+            ),
           ] else ...[
             context.ui.spacing.gap(AppSpacing.xs),
             Wrap(
@@ -165,24 +190,11 @@ extension _PosSaleLayout on _PosSaleState {
                       ),
                     ],
                   ),
-                AppButton(
-                  PosKeys.hold,
-                  icon: AppIcons.block,
-                  onPressed: c.editable && hasLines ? _hold : null,
-                  variant: AppButtonVariant.outlined,
-                  size: AppButtonSize.small,
-                ),
+                hold,
               ],
             ),
             context.ui.spacing.gap(AppSpacing.xs),
-            PosAction(
-              PosKeys.pay,
-              icon: AppIcons.payment,
-              primary: true,
-              large: true,
-              expand: true,
-              onPressed: c.canPay ? _pay : null,
-            ),
+            pay,
           ],
         ],
       ),

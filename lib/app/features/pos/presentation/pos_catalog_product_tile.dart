@@ -15,6 +15,8 @@ import 'pos_catalog_preferences.dart';
 import 'pos_branch_stock.dart';
 import 'pos_controller.dart';
 import 'pos_widgets.dart';
+import 'pos_tile_choices.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'pos_catalog_variant_dialog.dart';
 
 class PosCatalogProductTile extends StatefulWidget {
@@ -39,93 +41,138 @@ class PosCatalogProductTile extends StatefulWidget {
 }
 
 class _ProductTileState extends State<PosCatalogProductTile> {
-  bool loading = false;
+  PosController get c => widget.controller;
+  int get product => widget.item['product_id'] as int;
+  bool get multiple => widget.item['single_variant_id'] == null;
+  bool get branches => c.can('inventory.view_other_branches');
+  List<PosJson> rows = [];
+  Map<int, String> swatches = {};
+  PosJson? active;
+  bool adding = false, failed = false;
+  final elsewhere = <int, bool>{};
 
-  List<PosJson>? options;
-  bool failed = false;
-
-  Future<void> _open(bool inspectOnly, {int? choice}) async {
-    final c = widget.controller;
-    if (loading || !c.editable) return;
-    if (choice == null && options != null) {
-      setState(() => options = null);
-      return;
+  @override
+  void initState() {
+    super.initState();
+    if (multiple) {
+      _load();
+    } else {
+      _checkBranch(widget.item['single_variant_id'] as int, widget.item);
     }
-    setState(() {
-      loading = true;
-      failed = false;
-    });
+  }
+
+  Future<void> _load() async {
     try {
-      final item = widget.item;
-      final id = item['single_variant_id'] as int?;
-      if (inspectOnly && id != null) {
-        await showBranchStock(context, c, id, item['name'].toString());
+      final result = await loadPosOptions(c, product);
+      if (!mounted) return;
+      if (result.isEmpty) {
+        setState(() => failed = true);
         return;
       }
-      if (id == null && choice == null) {
-        final rows = await loadPosOptions(c, item['product_id'] as int);
-        if (mounted) options = rows;
-        return;
+      rows = result;
+      final match = widget.item['matched_variant_id'];
+      _select(rows.where((r) => r['variant_id'] == match).firstOrNull ??
+          PosTileChoices.initial(rows));
+      if (rows.any((r) => r['color'] != null)) {
+        final colors = await posSwatches(c, product);
+        if (mounted) setState(() => swatches = colors);
       }
-      final selected = await choosePosCatalogVariant(context, c, {
-        ...item,
-        if (choice != null) 'single_variant_id': choice,
+    } catch (_) {
+      if (mounted) setState(() => failed = true);
+    }
+  }
+
+  void _select(PosJson row) {
+    setState(() => active = row);
+    _checkBranch(row['variant_id'] as int, row);
+  }
+
+  Future<void> _checkBranch(int id, PosJson row) async {
+    if (!branches || elsewhere.containsKey(id) ||
+        posDecimal(row['available']).sign > 0) return;
+    final branch = c.access.state.selectedBranchId;
+    try {
+      final stock = await c.repo.rows('branch_stock_lookup', {
+        'p_variant': id,
+        'p_current_branch': branch,
       });
-      if (mounted && selected != null && await c.add(selected) && mounted) {
-        options = null;
+      if (!mounted || !branches || c.access.state.selectedBranchId != branch) return;
+      setState(() {
+        elsewhere[id] = stock.any(
+          (r) => posDecimal(r['quantity_available']).sign > 0,
+        );
+      });
+    } catch (_) {
+      // Unknown is different from zero. The lookup button supports retry.
+    }
+  }
+
+  Future<void> _resolve({bool ambiguous = false}) async {
+    if (adding || !c.editable) return;
+    setState(() => adding = true);
+    try {
+      final chosen = await choosePosCatalogVariant(context, c, {
+        ...widget.item,
+        if (!ambiguous && active != null)
+          'single_variant_id': active!['variant_id'],
+      });
+      if (mounted && chosen != null && await c.add(chosen) && mounted) {
         widget.onAdded();
       }
     } catch (e) {
-      failed = true;
       c.report(e);
     } finally {
-      if (mounted) setState(() => loading = false);
+      if (mounted) setState(() => adding = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final c = widget.controller;
     final item = widget.item;
     final title = item['name'].toString();
-    final stock = posDecimal(item['available']);
     final image = item['image'];
-    final min = item['price_min'], max = item['price_max'];
-    final currency = c.basket!.currency;
-    final multiple = item['single_variant_id'] == null;
-    final quantity = c.basket!.lines
-        .where((line) => line.variant.productId == item['product_id'])
-        .fold(Decimal.zero, (sum, line) => sum + line.quantity);
-    final inspect = !multiple && (stock < quantity + Decimal.one || min == null);
-    final branches = c.can('inventory.view_other_branches');
-    final enabled = c.editable && !loading && (!inspect || branches);
+    final pending = multiple && active == null;
+    final price = active == null ? item['price_min'] : active!['price'];
+    final id = (active?['variant_id'] ?? item['single_variant_id']) as int?;
+    final stock = posDecimal((active ?? item)['available']);
+    final line = c.basket!.lines.where((l) => l.variant.id == id).firstOrNull;
+    final qty = line?.quantity ?? Decimal.zero;
+    final out = stock.sign <= 0;
+    final remote = branches && elsewhere[id] == true;
+    final enough = stock >= qty + Decimal.one;
+    final ambiguous = active != null && rows.where(
+      (r) => r['color'] == active!['color'] && r['size'] == active!['size'],
+    ).length > 1;
+    final enabled = !pending && !adding && c.editable &&
+        (ambiguous || (price != null && enough));
     final scheme = Theme.of(context).colorScheme;
-    final label = options != null
-        ? PosKeys.hideOptions.tr(context: context)
-        : failed
-        ? PosKeys.retry.tr(context: context)
-        : multiple
-        ? PosKeys.variantsCount.tr(
-            context: context,
-            namedArgs: {'count': item['variant_count'].toString()},
-          )
-        : (inspect
-                  ? (branches
-                        ? PosKeys.otherBranches
-                        : min == null
-                        ? PosKeys.noPrice
-                        : PosKeys.lowStock)
-                  : PosKeys.addItem)
-              .tr(context: context);
-    void open() => _open(inspect);
+    void add() => _resolve(ambiguous: ambiguous);
+    void lookup() => showBranchStock(context, c, id!, [
+      title,
+      active?['color'],
+      active?['size'],
+    ].whereType<String>().join(' · '));
 
+    final stockLabel = out
+        ? (remote ? PosKeys.elsewhere : PosKeys.soldOutHere).tr(context: context)
+        : PosKeys.availableCount.tr(
+            context: context,
+            namedArgs: {'count': stock.toString()},
+          );
+    final status = multiple && qty > Decimal.zero && !out
+        ? [stockLabel, PosKeys.inBasketCount.tr(
+            context: context,
+            namedArgs: {'count': qty.toString()},
+          )].join(' · ')
+        : stockLabel;
     return AppProductCard(
+      uniform: true,
       layout: switch (widget.view) {
         PosCatalogView.images => ProductCardLayout.images,
         PosCatalogView.compact => ProductCardLayout.compact,
         PosCatalogView.list => ProductCardLayout.list,
       },
-      onTap: enabled && options == null ? open : null,
+      onTap: !multiple && enabled ? add : null,
       title: Tooltip(
         message: title,
         child: AppText.raw(
@@ -145,115 +192,84 @@ class _ProductTileState extends State<PosCatalogProductTile> {
         widget.favorite ? AppIcons.star : AppIcons.starOutline,
         tooltipKey: PosKeys.favorites,
         onPressed: widget.onFavorite,
-        variant: AppButtonVariant.text,
         size: AppButtonSize.small,
       ),
-      status: _StockSummary(
-        stock: stock,
-        quantity: quantity,
-        multiple: multiple,
-      ),
-      options: options == null
-          ? null
-          : AbsorbPointer(
-              absorbing: loading,
-              child: PosVariantPicker(
-                title: title,
-                rows: options!,
-                controller: c,
-                onPick: (id) => _open(false, choice: id),
-              ),
-            ),
-      price: min == null
+      price: price == null
           ? const AppText(PosKeys.noPrice, type: AppTextType.bodySmall)
-          : Wrap(
-              spacing: context.ui.spacing.xs,
-              children: [
-                posMoney(c, Money.fromRaw(min, currency)),
-                if (max != null && posDecimal(max) != posDecimal(min)) ...[
-                  const AppText.raw('–'),
-                  posMoney(c, Money.fromRaw(max, currency)),
-                ],
-              ],
-            ),
-      action: AppButton.raw(
-        label,
-        icon: multiple
-            ? (options == null ? AppIcons.expand : AppIcons.collapse)
-            : inspect
-            ? (branches ? AppIcons.warehouses : AppIcons.warning)
-            : AppIcons.add,
-        isLoading: loading,
-        variant: inspect || options != null
-            ? AppButtonVariant.outlined
-            : AppButtonVariant.primary,
-        onPressed: enabled ? open : null,
-      ),
-    );
-  }
-}
-
-class _StockSummary extends StatelessWidget {
-  const _StockSummary({
-    required this.stock,
-    required this.quantity,
-    required this.multiple,
-  });
-
-  final Decimal stock, quantity;
-  final bool multiple;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final empty = stock.sign <= 0;
-    final gap = context.ui.spacing.xs;
-    final stockLabel = multiple ? PosKeys.localTotal : PosKeys.availableCount;
-    return Wrap(
-      spacing: gap,
-      runSpacing: gap,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        AppIcon(
-          empty ? AppIcons.warning : AppIcons.warehouses,
-          size: AppIconSize.sm,
-          tone: empty ? AppIconTone.danger : AppIconTone.neutral,
-        ),
-        AppText.raw(
-          empty
-              ? PosKeys.soldOutHere.tr(context: context)
-              : stockLabel.tr(
-                  context: context,
-                  namedArgs: {'count': stock.toString()},
-                ),
+          : posMoney(c, Money.fromRaw(price, c.basket!.currency)),
+      status: Tooltip(
+        message: status,
+        child: AppText.raw(
+          status,
           type: AppTextType.bodySmall,
-          color: empty ? scheme.error : scheme.onSurfaceVariant,
+          color: out ? scheme.error : scheme.onSurfaceVariant,
+          maxLines: 2,
+          useEllipsis: true,
         ),
-        if (quantity > Decimal.zero)
-          Semantics(
-            liveRegion: true,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                shape: const StadiumBorder(),
-                color: scheme.secondaryContainer,
+      ),
+      options: pending
+          ? Center(
+              child: failed
+                  ? AppButton(PosKeys.retry, onPressed: () {
+                      setState(() => failed = false);
+                      _load();
+                    })
+                  : const AppLoadingIndicator(),
+            )
+          : multiple
+          ? AbsorbPointer(
+              absorbing: adding,
+              child: PosTileChoices(
+                rows: rows,
+                active: active!,
+                swatches: swatches,
+                onSelect: _select,
+                onAmbiguous: () => _resolve(ambiguous: true),
               ),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: context.ui.spacing.sm,
-                  vertical: gap,
-                ),
-                child: AppText.raw(
-                  PosKeys.inBasketCount.tr(
-                    context: context,
-                    namedArgs: {'count': quantity.toString()},
-                  ),
-                  color: scheme.onSecondaryContainer,
-                  type: AppTextType.bodySmall,
-                ),
-              ),
+            )
+          : _single(context, qty),
+      action: Row(
+        children: [
+          Expanded(
+            child: AppButton(
+              ambiguous ? PosKeys.select : out && branches
+                  ? PosKeys.otherBranches
+                  : !enough && !pending ? PosKeys.lowStock : PosKeys.addItem,
+              icon: out && branches ? AppIcons.warehouses : AppIcons.add,
+              isLoading: adding,
+              expand: true,
+              variant: out ? AppButtonVariant.outlined : AppButtonVariant.primary,
+              onPressed: enabled ? add : out && branches && id != null ? lookup : null,
             ),
           ),
-      ],
+          if (!out && branches && id != null)
+            AppIconButton(
+              AppIcons.warehouses,
+              tooltipKey: PosKeys.otherBranches,
+              onPressed: lookup,
+              size: AppButtonSize.small,
+            ),
+        ],
+      ),
     );
   }
+
+  Widget _single(BuildContext context, Decimal qty) => Semantics(
+    liveRegion: true,
+    child: Row(
+      children: [
+        const AppIcon(AppIcons.purchase, size: AppIconSize.sm),
+        SizedBox(width: context.ui.spacing.xs),
+        Flexible(
+          child: AppText.raw(
+            PosKeys.inBasketCount.tr(
+              context: context,
+              namedArgs: {'count': qty.toString()},
+            ),
+            type: AppTextType.bodySmall,
+          ),
+        ),
+      ],
+    ),
+  );
 }

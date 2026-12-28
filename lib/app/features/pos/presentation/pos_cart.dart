@@ -93,43 +93,36 @@ class PosCart extends StatelessWidget {
           final details = line.variant.details;
           final info = Tooltip(
             message: [title, details].join(' · '),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppText.raw(
-                  title,
-                  type: AppTextType.titleSmall,
-                  maxLines: 1,
-                  useEllipsis: true,
-                ),
-                Semantics(
-                  button: canChange,
-                  label: canChange ? PosKeys.selectVariant.tr(context: context) : null,
-                  child: InkWell(
-                    onTap: canChange ? () => onVariant(index) : null,
-                    child: Row(
-                      children: [
-                        if (canChange)
-                          const AppIcon(AppIcons.edit, size: AppIconSize.sm),
-                        Flexible(
-                          child: AppText.raw(
-                            details.isEmpty
-                                ? PosKeys.selectVariant.tr(context: context)
-                                : details,
-                            color: canChange
-                                ? Theme.of(context).colorScheme.primary
-                                : muted,
-                            maxLines: 1,
-                            useEllipsis: true,
-                            type: AppTextType.bodySmall,
-                          ),
+            child: Semantics(
+              button: canChange,
+              label: canChange ? PosKeys.selectVariant.tr(context: context) : null,
+              child: InkWell(
+                onTap: canChange ? () => onVariant(index) : null,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: AppComponentSize.posRow.of(context),
+                  ),
+                  child: Row(
+                    children: [
+                      if (canChange)
+                        const AppIcon(AppIcons.edit, size: AppIconSize.sm),
+                      Flexible(
+                        child: AppText.raw(
+                          details.isEmpty
+                              ? PosKeys.selectVariant.tr(context: context)
+                              : details,
+                          color: canChange
+                              ? Theme.of(context).colorScheme.primary
+                              : muted,
+                          maxLines: 2,
+                          useEllipsis: true,
+                          type: AppTextType.bodySmall,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
           );
           Future<void> step(Decimal by) async {
@@ -193,17 +186,16 @@ class PosCart extends StatelessWidget {
               AppIconButton(
                 AppIcons.delete,
                 tooltipKey: PosKeys.delete,
+                density: AppDensity.compact,
                 size: AppButtonSize.small,
                 color: Theme.of(context).colorScheme.error,
                 onPressed: c.editable ? () => onRemove(index) : null,
               ),
             ],
           );
-          final amount = Column(
+          final amount = Row(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              posMoney(c, line.total),
               if (lowStock || hasDiscount)
                 Tooltip(
                   message: (lowStock ? PosKeys.lowStock : PosKeys.lineDiscount)
@@ -214,6 +206,7 @@ class PosCart extends StatelessWidget {
                     tone: lowStock ? AppIconTone.danger : AppIconTone.neutral,
                   ),
                 ),
+              Flexible(child: posMoney(c, line.total)),
             ],
           );
           return AppCard(
@@ -222,51 +215,53 @@ class PosCart extends StatelessWidget {
             onTap: () => onSelected(index),
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: context.ui.spacing.xs),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: AppComponentSize.posRow.of(context),
-                ),
-                child: LayoutBuilder(
-                  builder: (context, bounds) {
-                    final font = Theme.of(context).textTheme.bodyMedium!.fontSize!;
-                    final large = MediaQuery.textScalerOf(context).scale(font) >
-                        Theme.of(context).textTheme.titleLarge!.fontSize!;
-                    if (large || bounds.maxWidth <
-                        AppComponentSize.detailsPanelWidth.of(context)) {
-                      return Column(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: AppText.raw(
+                          title,
+                          type: AppTextType.titleSmall,
+                          maxLines: 1,
+                          useEllipsis: true,
+                        ),
+                      ),
+                      SizedBox(width: gap),
+                      Flexible(child: amount),
+                    ],
+                  ),
+                  LayoutBuilder(
+                    builder: (context, bounds) {
+                      if (bounds.maxWidth <
+                          AppComponentSize.detailsPanelWidth.of(context)) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            info,
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [controls, actions],
+                            ),
+                          ],
+                        );
+                      }
+                      return Row(
                         children: [
-                          Row(
-                            children: [
-                              Expanded(flex: 2, child: info),
-                              Flexible(child: amount),
-                            ],
+                          Expanded(child: info),
+                          SizedBox(
+                            width: AppComponentSize.fieldSmallWidth.of(context),
+                            child: controls,
                           ),
-                          SizedBox(height: gap),
-                          Wrap(
-                            spacing: gap,
-                            runSpacing: gap,
-                            alignment: WrapAlignment.spaceBetween,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [controls, actions],
-                          ),
+                          actions,
                         ],
                       );
-                    }
-                    return Row(
-                      children: [
-                        Expanded(flex: 3, child: info),
-                        SizedBox(
-                          width: AppComponentSize.pageSizeControlWidth.of(context) +
-                              AppComponentSize.posRow.of(context),
-                          child: controls,
-                        ),
-                        SizedBox(width: gap),
-                        Expanded(flex: 2, child: amount),
-                        actions,
-                      ],
-                    );
-                  },
-                ),
+                    },
+                  ),
+                ],
               ),
             ),
           );

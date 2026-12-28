@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_product_card.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
@@ -77,6 +78,7 @@ class PosCatalogResults extends StatelessWidget {
       return PosCatalogProductTile(
         key: ValueKey((
           row['product_id'],
+          row['matched_variant_id'],
           controller.session,
           controller.basket?.uuid,
           controller.basket?.listId,
@@ -97,32 +99,26 @@ class PosCatalogResults extends StatelessWidget {
       builder: (context, bounds) {
         final font = Theme.of(context).textTheme.bodyMedium!.fontSize!;
         final scale = MediaQuery.textScalerOf(context).scale(font) / font;
-        final base = prefs.view == PosCatalogView.images
-            ? AppComponentSize.gridTileWidth.of(context)
-            : AppComponentSize.compactContentMinWidth.of(context);
-        final width = base * scale.clamp(1.0, 2.0);
-        final columns = prefs.view == PosCatalogView.list
+        final layout = switch (prefs.view) {
+          PosCatalogView.images => ProductCardLayout.images,
+          PosCatalogView.compact => ProductCardLayout.compact,
+          PosCatalogView.list => ProductCardLayout.list,
+        };
+        final width = AppComponentSize.fieldMediumWidth.of(context) *
+            scale.clamp(1.0, 2.0);
+        final columns = layout == ProductCardLayout.list
             ? 1
             : ((bounds.maxWidth + gap) / (width + gap)).floor().clamp(1, count).toInt();
-        return ListView.separated(
-          itemCount: (count / columns).ceil(),
-          separatorBuilder: (_, _) => SizedBox(height: gap),
-          itemBuilder: (context, row) {
-            final first = row * columns;
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < columns; i++) ...[
-                  if (i > 0) SizedBox(width: gap),
-                  Expanded(
-                    child: first + i < count
-                        ? item(context, first + i)
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-              ],
-            );
-          },
+        final cell = (bounds.maxWidth + gap) / columns - gap;
+        return GridView.builder(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            crossAxisSpacing: gap,
+            mainAxisSpacing: gap,
+            mainAxisExtent: AppProductCard.extent(context, layout, cell),
+          ),
+          itemCount: count,
+          itemBuilder: item,
         );
       },
     );

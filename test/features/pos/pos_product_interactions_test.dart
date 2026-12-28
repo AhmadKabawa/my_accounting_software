@@ -8,6 +8,8 @@ import 'package:accounting_software/app/features/pos/presentation/pos_catalog_pr
 import 'package:accounting_software/app/features/pos/presentation/pos_catalog_variant_dialog.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
 import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_color_swatch/app_color_swatch.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -126,12 +128,12 @@ void main() {
   });
 
   for (final view in PosCatalogView.values) {
-    testWidgets('RTL $view opens inline, cancels and adds exactly once', (
+    testWidgets('RTL $view keeps size positions across colours and adds once', (
       tester,
     ) async {
       useTranslations(const Locale('ar'));
       setScreenSize(tester, const Size(360, 800));
-      final c = cashierController(lineCount: 0);
+      final c = cashierController(lineCount: 0, options: true);
       addTearDown(c.close);
       var adds = 0;
       await tester.pumpWidget(
@@ -161,16 +163,23 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final title = find.textContaining('قميص');
-      await tester.tap(title);
+      final sizes = find.byKey(const ValueKey('pos.size.L'));
+      final position = tester.getCenter(sizes);
+      final colors = find.byType(AppColorSwatch);
+      expect(colors, findsNWidgets(2));
+      await tester.tap(colors.last);
       await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsNothing);
-      expect(find.byType(PosVariantPicker), findsOneWidget);
-      await tester.tap(find.text(PosKeys.hideOptions.ar));
+      expect(tester.getCenter(sizes), position);
+      expect(tester.widget<AppButton>(sizes).onPressed, isNull);
+      final price = tester.widget<AppBatchedMoneyText>(
+        find.byType(AppBatchedMoneyText),
+      );
+      expect(price.money.amount, Decimal.parse('18.50'));
+      await tester.tap(colors.first);
       await tester.pumpAndSettle();
+      expect(optionLoads(c), 1);
+      expect(tester.widget<AppButton>(sizes).onPressed, isNotNull);
       expect(c.basket!.lines, isEmpty);
-      await tester.tap(title);
-      await tester.pumpAndSettle();
       final add = find.text(PosKeys.addItem.ar);
       await tester.ensureVisible(add);
       await tester.pumpAndSettle();

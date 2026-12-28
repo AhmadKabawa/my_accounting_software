@@ -9,65 +9,76 @@ extension _PosSaleCartHeader on _PosSaleState {
       (p) => p['price_list_id'] == basket.listId,
     );
     final currentList = currentLists.isEmpty ? null : currentLists.first;
+    final tabs = PosBasketTabs(
+      controller: c,
+      onTabSwitched: (index) async {
+        _updateUi(() => selected = 0);
+        await c.switchBasketTab(index);
+        _focus();
+      },
+      onTabAdded: () async {
+        _updateUi(() => selected = 0);
+        await c.addBasketTab();
+        _focus();
+      },
+      onTabClosed: (index) async {
+        _updateUi(() => selected = 0);
+        await c.closeBasketTab(index);
+        _focus();
+      },
+    );
+    final customer = Row(
+      children: [
+        Expanded(
+          child: hasCustomer
+              ? AppButton.raw(
+                  basket.customerName!,
+                  icon: AppIcons.person,
+                  expand: true,
+                  size: AppButtonSize.small,
+                  onPressed: c.editable
+                      ? () => _dialog(() => showPosCustomer(context, c))
+                      : null,
+                  variant: AppButtonVariant.outlined,
+                )
+              : AppButton(
+                  PosKeys.cashCustomer,
+                  icon: AppIcons.customers,
+                  expand: true,
+                  size: AppButtonSize.small,
+                  onPressed: c.editable
+                      ? () => _dialog(() => showPosCustomer(context, c))
+                      : null,
+                  variant: AppButtonVariant.outlined,
+                ),
+        ),
+        if (hasCustomer) ...[
+          SizedBox(width: context.ui.spacing.xs),
+          AppIconButton(
+            AppIcons.close,
+            tooltipKey: PosKeys.removeCustomer,
+            size: AppButtonSize.small,
+            variant: AppButtonVariant.text,
+            onPressed: c.editable ? () => c.customer(null, null) : null,
+          ),
+        ],
+      ],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PosBasketTabs(
-          controller: c,
-          onTabSwitched: (index) async {
-            _updateUi(() => selected = 0);
-            await c.switchBasketTab(index);
-            _focus();
-          },
-          onTabAdded: () async {
-            _updateUi(() => selected = 0);
-            await c.addBasketTab();
-            _focus();
-          },
-          onTabClosed: (index) async {
-            _updateUi(() => selected = 0);
-            await c.closeBasketTab(index);
-            _focus();
-          },
-        ),
-        context.ui.spacing.gap(AppSpacing.xs),
-        Row(
-          children: [
-            Expanded(
-              child: hasCustomer
-                  ? AppButton.raw(
-                      basket.customerName!,
-                      icon: AppIcons.person,
-                      expand: true,
-                      size: AppButtonSize.small,
-                      onPressed: c.editable
-                          ? () => _dialog(() => showPosCustomer(context, c))
-                          : null,
-                      variant: AppButtonVariant.outlined,
-                    )
-                  : AppButton(
-                      PosKeys.cashCustomer,
-                      icon: AppIcons.customers,
-                      expand: true,
-                      size: AppButtonSize.small,
-                      onPressed: c.editable
-                          ? () => _dialog(() => showPosCustomer(context, c))
-                          : null,
-                      variant: AppButtonVariant.outlined,
-                    ),
-            ),
-            if (hasCustomer) ...[
+        if (PosLayout.compact(context)) ...[
+          tabs,
+          context.ui.spacing.gap(AppSpacing.xs),
+          customer,
+        ] else
+          Row(
+            children: [
+              Expanded(child: tabs),
               SizedBox(width: context.ui.spacing.xs),
-              AppIconButton(
-                AppIcons.close,
-                tooltipKey: PosKeys.removeCustomer,
-                size: AppButtonSize.small,
-                variant: AppButtonVariant.text,
-                onPressed: c.editable ? () => c.customer(null, null) : null,
-              ),
+              Expanded(child: customer),
             ],
-          ],
-        ),
+          ),
         context.ui.spacing.gap(AppSpacing.xs),
         Row(
           children: [
