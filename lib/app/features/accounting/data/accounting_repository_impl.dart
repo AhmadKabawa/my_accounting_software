@@ -65,8 +65,10 @@ class AccountingRepositoryImpl implements AccountingRepository {
   }
 
   @override
-  Future<Either<Failure, GlAccount>> save(AccountDraft draft, {GlAccount? original}) =>
-      _read(remote.save(draft, original));
+  Future<Either<Failure, GlAccount>> save(AccountDraft draft, {GlAccount? original}) async =>
+      (await _read(remote.save(draft, original))).flatMap((account) => account == null
+          ? const Left(ValidationFailure(messageKey: AccountingFailureKeys.accountChanged))
+          : Right(account));
 
   @override
   Future<Either<Failure, AccountMapping>> upsert(AccountMapping mapping) =>

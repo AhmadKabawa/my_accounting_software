@@ -119,7 +119,11 @@ class AccountingCubit extends Cubit<AccountingState> {
           return execute(snapshot);
         },
       );
-      if (!isClosed && result.isRight()) await load();
+      final refresh = result.fold(
+        (failure) => failure.messageKey == AccountingFailureKeys.accountChanged,
+        (_) => true,
+      );
+      if (!isClosed && refresh) await load();
       return result;
     } finally {
       _busy = false;
@@ -132,7 +136,7 @@ class AccountingCubit extends Cubit<AccountingState> {
   }) => _mutate((snapshot) async {
     final latest = snapshot.account(original?.id);
     if (original != null && latest != original) {
-      return const Left(ValidationFailure(messageKey: AccountingFailureKeys.invalid));
+      return const Left(ValidationFailure(messageKey: AccountingFailureKeys.accountChanged));
     }
     final error = AccountTree(snapshot.accounts).validate(
       draft, latest, snapshot, completeMovementScope: completeMovementScope,

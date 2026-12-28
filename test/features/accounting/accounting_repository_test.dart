@@ -69,11 +69,76 @@ class FailureRemote extends AccountingRemote {
   final String code;
 
   @override
-  Future<ApiResult<GlAccount>> save(AccountDraft draft, GlAccount? original) async =>
+  Future<ApiResult<GlAccount?>> save(AccountDraft draft, GlAccount? original) async =>
       ApiFailure(ApiException.conflict(errorCode: code));
 }
 
+class _AccountApi extends RecordingApi {
+  static const initialVersion = '2026-12-28T15:00:00.123456+00:00';
+  static const editedVersion = '2026-12-28T15:00:01.123456+00:00';
+  final row = <String, dynamic>{
+    'id': 7,
+    'code': 'A',
+    'name': 'Original',
+    'account_type': 'ASSET',
+    'normal_balance': 'DEBIT',
+    'is_postable': false,
+    'is_system': false,
+    'is_active': true,
+    'updated_at': initialVersion,
+  };
+  int writes = 0;
+
+  @override
+  Future<ApiResult<T>> patch<T>(
+    AppEndpoint path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    JsonFactory<T>? fromJson,
+    JsonListFactory<T>? fromJsonList,
+    CancelToken? cancelToken,
+    bool requiresAuth = true,
+  }) async {
+    expect(path, AccountingRemote.accounts);
+    expect(queryParameters?['id'], 'eq.7');
+    expect(options?.headers?['Prefer'], 'return=representation');
+    writes++;
+    if (queryParameters?['updated_at'] != 'eq.${row['updated_at']}') {
+      return ApiSuccess(fromJsonList!([]));
+    }
+    row.addAll(data as Map<String, dynamic>);
+    row['updated_at'] = editedVersion;
+    return ApiSuccess(fromJsonList!([row]));
+  }
+}
+
 void main() {
+  test('a second editor cannot overwrite the first account update', () async {
+    final api = _AccountApi();
+    final remote = AccountingRemote(api);
+    final repository = AccountingRepositoryImpl(remote);
+    final original = remote.decodeAccount(api.row);
+    AccountDraft draft(String name) => AccountDraft(
+      code: 'A', name: name, type: AccountType.asset,
+      normalBalance: NormalBalance.debit, postable: false, active: true,
+    );
+
+    final first = await repository.save(draft('First editor'), original: original);
+    expect(first.getOrElse(() => throw StateError('failed')).updatedAt,
+        _AccountApi.editedVersion);
+    final second = await repository.save(draft('Stale editor'), original: original);
+    expect(second.fold((failure) => failure.messageKey, (_) => null),
+        AccountingFailureKeys.accountChanged);
+    expect(api.row['name'], 'First editor');
+
+    final unversioned = remote.decodeAccount({...api.row, 'updated_at': null});
+    final missing = await repository.save(draft('Unversioned'), original: unversioned);
+    expect(missing.fold((failure) => failure.messageKey, (_) => null),
+        AccountingFailureKeys.accountChanged);
+    expect(api.writes, 2);
+  });
+
   test('mapping queries use stable ordering and follow all pages', () async {
     final api = RecordingApi();
     final result = await AccountingRemote(api).readMappings();

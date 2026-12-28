@@ -29,6 +29,7 @@ class GlAccount extends Equatable {
     required this.system,
     required this.active,
     this.parentId,
+    this.updatedAt,
   });
 
   final int id;
@@ -40,10 +41,11 @@ class GlAccount extends Equatable {
   final bool postable;
   final bool system;
   final bool active;
+  final String? updatedAt;
 
   @override
   List<Object?> get props => [
-    id, parentId, code, name, type, normalBalance, postable, system, active,
+    id, parentId, code, name, type, normalBalance, postable, system, active, updatedAt,
   ];
 }
 
