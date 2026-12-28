@@ -9,7 +9,7 @@ import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart'
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/return_repository.dart';
+import '../../domain/purchase_return_repository.dart';
 import '../../domain/return_access.dart';
 import '../../domain/return_query.dart';
 import '../localization/return_keys.dart';
@@ -69,9 +69,9 @@ abstract final class ReturnsRoutes {
   static String detailPath(int id) => '${list.path}/$id';
 
   static Widget invoiceSection(int invoice, AccessSnapshot access) =>
-      sl.isRegistered<ReturnRepository>() && canRead(access)
+      sl.isRegistered<PurchaseReturnRepository>() && canRead(access)
       ? InvoiceReturnsSection(
-          repository: sl<ReturnRepository>(),
+          repository: sl<PurchaseReturnRepository>(),
           invoice: invoice,
           access: ReturnAccess(access),
         )
@@ -100,7 +100,7 @@ abstract final class ReturnsRoutes {
       path: list.path,
       name: list.name,
       builder: (_, state) => ReturnListPage(
-        repository: sl<ReturnRepository>(),
+        repository: sl<PurchaseReturnRepository>(),
         access: access,
         messages: sl<FlashMessages>(),
         query: ReturnQuery.fromUri(state.uri.queryParameters),
@@ -111,7 +111,7 @@ abstract final class ReturnsRoutes {
       name: create.name,
       onExit: _confirmExit,
       builder: (_, state) => ReturnDocumentPage(
-        repository: sl<ReturnRepository>(),
+        repository: sl<PurchaseReturnRepository>(),
         access: access,
         invoice: _queryId(state, 'invoice'),
         warehouse: _queryId(state, 'warehouse'),
@@ -123,7 +123,7 @@ abstract final class ReturnsRoutes {
       name: detail.name,
       onExit: _confirmExit,
       builder: (_, state) => ReturnDocumentPage(
-        repository: sl<ReturnRepository>(),
+        repository: sl<PurchaseReturnRepository>(),
         access: access,
         id: int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
       ),

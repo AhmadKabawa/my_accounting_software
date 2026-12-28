@@ -1,15 +1,42 @@
+import 'dart:async';
+
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/features/purchasing/returns/data/return_repository.dart';
 import 'package:accounting_software/app/features/purchasing/returns/domain/purchase_return.dart';
 import 'package:accounting_software/app/features/purchasing/returns/domain/return_access.dart';
+import 'package:accounting_software/app/features/purchasing/returns/domain/return_draft.dart';
 import 'package:accounting_software/app/features/purchasing/returns/presentation/localization/return_keys.dart';
 import 'package:accounting_software/app/features/purchasing/returns/presentation/return_editor_cubit.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'return_fixture.dart';
+
+class _CommittedReturnRepository extends ReturnRepositoryFake {
+  final committed = <String, int>{};
+  bool loseNextResponse = true;
+
+  @override
+  Future<int> save(
+    ReturnDraft draft,
+    ReturnInvoice invoice,
+    ReturnAccess access, {
+    PurchaseReturn? record,
+  }) async {
+    final previous = committed[draft.requestId];
+    if (previous != null) return previous;
+    await super.save(draft, invoice, access, record: record);
+    final id = 7 + committed.length;
+    committed[draft.requestId] = id;
+    if (loseNextResponse) {
+      loseNextResponse = false;
+      throw TimeoutException('draft response lost after commit');
+    }
+    return id;
+  }
+}
 
 void main() {
   late ReturnRepositoryFake repository;
@@ -49,6 +76,24 @@ void main() {
     access = ReturnAccess(returnSnapshot());
     editor = open();
     await editor.load();
+  });
+
+  test('retrying a draft after a lost response resumes the original request', () async {
+    final committed = _CommittedReturnRepository();
+    repository = committed;
+    final current = open();
+    await current.load();
+    current.update(current.draft.change(reason: 'Damaged in stock'));
+    current.quantity(10, '1');
+    final requestId = current.draft.requestId;
+    await current.advance(unexpectedVoucher);
+    expect(current.record, isNull);
+    expect(committed.committed, {requestId: 7});
+
+    await current.advance(unexpectedVoucher);
+    expect(current.record?.id, 7);
+    expect(committed.committed, {requestId: 7});
+    expect(current.dirty, isFalse);
   });
 
   test('rounds gross and prorated tax per original line', () {
