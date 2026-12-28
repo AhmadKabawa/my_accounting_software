@@ -9,6 +9,8 @@ Source review of the finance/inventory integration branch and its shared Core be
 
 | Screen | Cards | Search | Sort | Currency | Fields | Defaults |
 |---|---|---|---|---|---|---|
+| `lib/app/features/org/pos_terminals/presentation/pages/org_pos_terminals_page.dart` | Server counts by branch or selected terminal | Engine | Name and code; employee and username | N/A | Core pickers, editor and row actions | Selected operable branch |
+| `lib/app/features/org/pos_terminals/presentation/pages/org_pos_wizard_page.dart` | N/A | Core entity pickers | N/A | N/A | WizardScaffold and shared terminal fields | Selected branch and optional initial assignment |
 | `lib/app/features/sales/presentation/pages/sales_history_page.dart` | Server counts | Engine | Date and amount | Saved native amount | Core filters and pickers | Date descending |
 | `lib/app/features/sales/presentation/pages/sales_detail_page.dart` | N/A | N/A | N/A | Saved native amount | Read-only Core sections | Posted records |
 | `lib/app/features/sales/presentation/pages/sales_return_page.dart` | Fixed refund summary | Core scan field | N/A | Invoice currency | Core fields in line cards | Eligible warehouse and own shift |

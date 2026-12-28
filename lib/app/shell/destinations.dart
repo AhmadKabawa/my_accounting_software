@@ -25,6 +25,7 @@ import 'package:accounting_software/app/features/finance/financial_accounts/pres
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/localization/system_settings_keys.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/access/permissions.dart' show Permissions;
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
@@ -63,6 +64,7 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
 import 'package:accounting_software/app/features/costs/presentation/localization/costs_keys.dart';
 import 'package:accounting_software/app/features/org/presentation/org_keys.dart';
+import 'package:accounting_software/app/features/org/pos_terminals/presentation/localization/org_pos_keys.dart';
 import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
 
 /// One place the shell can go to: what to show ([item], the model shared by
@@ -419,6 +421,12 @@ final appDestinations = List<AppDestination>.unmodifiable([
         ),
         NavBarChild(
           group: OrgKeys.overviewGroup,
+          label: OrgPosKeys.title,
+          icon: AppIcons.cash,
+          path: OrgRoutes.posTerminals.path,
+        ),
+        NavBarChild(
+          group: OrgKeys.overviewGroup,
           label: EmployeeKeys.title,
           icon: AppIcons.person,
           path: '/org/employees',
@@ -440,6 +448,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
     branchIndex: 6,
     childPermissions: {
       OrgRoutes.employees.path: EmployeeAccess.read,
+      OrgRoutes.posTerminals.path: Permissions.pos.manage,
       OrgRoutes.managementPath: Permission(
         'org.manage|warehouse.central.access',
       ),

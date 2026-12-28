@@ -122,6 +122,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_t
 // [cat02:end]
 import 'package:accounting_software/app/features/system_settings/presentation/localization/system_settings_keys.dart';
 import 'package:accounting_software/app/features/org/presentation/org_keys.dart';
+import 'package:accounting_software/app/features/org/pos_terminals/domain/org_pos_failure_keys.dart';
+import 'package:accounting_software/app/features/org/pos_terminals/presentation/localization/org_pos_keys.dart';
 import 'package:accounting_software/app/features/org/domain/org_failure_keys.dart';
 import 'package:accounting_software/app/features/parties/domain/party_failure_keys.dart';
 import 'package:accounting_software/app/features/finance/banks/domain/banks_failure_keys.dart';
@@ -223,6 +225,8 @@ final List<AppKey> allKeys = <AppKey>[
   ...SystemSettingsKeys.values,
   ...SystemSettingsFailureKeys.values,
   ...OrgKeys.values,
+  ...OrgPosKeys.values,
+  ...OrgPosFailureKey.values,
   ...OrgFailureKeys.values,
   ...PartyFailureKeys.values,
   ...BanksFailureKeys.values,
