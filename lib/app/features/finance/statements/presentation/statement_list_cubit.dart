@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_state.dart';
+import '../domain/statement_export_data.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
@@ -101,12 +103,7 @@ class StatementListCubit
     documents = open;
     advances = advanceRows;
     _loaded = query;
-    final rows = totals!.filter(
-      sort: query.sort,
-      ascending: query.ascending,
-      type: query.type,
-      search: query.search,
-    );
+    final rows = _filter(totals!, query);
     return Right(
       PaginatedResult(
         items: rows
@@ -117,6 +114,35 @@ class StatementListCubit
         currentPage: query.page,
         totalPages: rows.isEmpty ? 1 : (rows.length / query.pageSize).ceil(),
       ),
+    );
+  }
+
+  static List<StatementMovement> _filter(
+    StatementTotals totals,
+    StatementQuery query,
+  ) => totals.filter(
+    sort: query.sort,
+    ascending: query.ascending,
+    type: query.type,
+    search: query.search,
+  );
+
+  bool get canExport =>
+      canRead &&
+      state.status == PagedListStatus.ready &&
+      _loaded == state.query &&
+      totals != null;
+
+  StatementExportData? exportData() {
+    if (!canExport) return null;
+    final totals = this.totals!;
+    final query = state.query;
+    return StatementExportData(
+      query: query,
+      party: party,
+      currency: currency,
+      totals: totals,
+      rows: _filter(totals, query),
     );
   }
 

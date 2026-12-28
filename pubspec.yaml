@@ -56,6 +56,7 @@ dependencies:
   flutter_svg: ^2.2.3
   barcode: ^2.2.9
   pdf: ^3.12.0
+  excel_community: 1.0.10
   printing: ^5.14.3
   flutter_libserialport: ^0.6.0 # Serial I/O adapter (Android/Linux/macOS/Windows; no Web)
   web: ^1.1.0
