@@ -1,6 +1,6 @@
 # Recipe — composite document (invoice / voucher)
 
-[Classify](../screen_type_decision.md) · [Complete the Brief](../screen_capabilities.md) · [Editor contract](../editors.md) · [Layout](../layout_rules.md)
+[Classify](../screen_type_decision.md) · [Complete the Brief](../screen_capabilities.md) · [Editor contract](../editors.md) · [Layout](../layout_rules.md) · [Template card and pilot](../templates/composite_document.md)
 
 ## Required
 
