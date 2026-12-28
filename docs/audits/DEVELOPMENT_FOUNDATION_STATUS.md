@@ -34,10 +34,13 @@
 | M-05 | مفتوح | اكتمال تدقيق القيود والفترات والمرتجعات والتالف والورديات في 4C |
 | R-01 / D-01 | 1A منفذ وCI ناجح ومدمج | 9 data-layer، 4 domain-layer، 104 presentation-data، 14 API client، 17 RPC member، 1 endpoint. لا domain-framework. قائمة دقيقة قابلة للتقليص؛ إصلاح الديون في 4/6A |
 | R-02/03/05/06/08/09 | 2A و3A–3C مدمجة | CI الكامل ناجح لكل PR؛ العقود وفهرس الأنواع العشرة في main |
-| R-04/N-01…05 | إصلاحات جزئية متحققة مسبقاً، غير مدمجة | المراحل 4A–4C؛ انظر تسليم فروع الفحص أدناه |
+| R-04/N-03/N-04 | 4A مدمجة | [#341](https://github.com/AhmadKabawa/my_accounting_software/pull/341) |
+| N-01/N-02/N-05 | 4B–4C قيد الاستئناف | عقود القراءة والاسترداد حسب نطاق المرحلة |
 | بقية معرفات التدقيق | مفتوح؛ إعادة تحقق مطلوبة | مراحل 5A–7 حسب [الخطة](DEVELOPMENT_FOUNDATION_PLAN.md#3-خريطة-الإصلاح-المتتالية) |
 
 ## آخر نقطة استئناف
+
+- أساس الاستئناف الحالي `main@b22c81b17c68c6b4e9c9f38dc7bc61f25b5e9fa4` بعد [#344](https://github.com/AhmadKabawa/my_accounting_software/pull/344). يجمع B10 وB11 وC1 ([#343](https://github.com/AhmadKabawa/my_accounting_software/pull/343)) وC2 ([#342](https://github.com/AhmadKabawa/my_accounting_software/pull/342)) وD1 فوق 4A. [CI 52376679714](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52376679714) ناجح. زومن فرع التدقيق، والخطوة التالية تكييف 4B على هذا الأساس مع حفظ طباعة X/Z والتحصيل ومسار التقارير.
 
 - دُمجت 3C في `main@40df6f90c0bc2eb511ed46670fd413874cefc4c4`؛ تحققنا من عدم وجود فرق ملفات عن الرأس المختبر. افتُتح [PR #341](https://github.com/AhmadKabawa/my_accounting_software/pull/341) للمرحلة 4A، ورأسه `fa175d681ec024802024f65fcb217d6afd3a6af2`. تم دمج 4A لاحقاً في `main@de36d87f05ef413450b7ce104b69eea19704c42b` بعد نجاح [CI الكامل للرأس](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52340961431). تحققنا من عدم وجود فرق ملفات عن الرأس المختبر. عند استئناف العمل: زامن فرع المهمة مع main مع الحفاظ على هذا السجل، ثم ابدأ 4B. لا تعد دمج 3C أو 4A.
 
@@ -115,6 +118,6 @@
 
 - [PR #341](https://github.com/AhmadKabawa/my_accounting_software/pull/341) مدمج في main عند `de36d87f05ef413450b7ce104b69eea19704c42b`؛ الرأس المختبر `fa175d681ec024802024f65fcb217d6afd3a6af2`، [CI 52340961431](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52340961431): Analyze + الأجزاء الخمسة + CI gate كلها ناجحة؛ مقارنة الرأس المدمج مع الرأس المختبر لا تحتوي أي فرق ملفات. لم تطبق أي هجرة حية.
 - التالي 4B؛ فروع 4B–5C فحص وتحضير غير مكتملة الدمج، ولا تُدمج مباشرة. 
-- خارج سلسلة التدقيق: [C1 #343](https://github.com/AhmadKabawa/my_accounting_software/pull/343) و[C2 #342](https://github.com/AhmadKabawa/my_accounting_software/pull/342) اجتازا CI على رأسيهما لكنهما مسودتان متفرعتان عن أساس أقدم. يلزم التكامل مع 4A/4B و5A/5B حسب التداخل، CI جديد على رأس مدمج مع main، وفحوص القبول المحددة في الـPR. لم يُدمجا.
+- خارج سلسلة التدقيق: [C1 #343](https://github.com/AhmadKabawa/my_accounting_software/pull/343) و[C2 #342](https://github.com/AhmadKabawa/my_accounting_software/pull/342) اجتازا CI على رأسيهما لكنهما مسودتان متفرعتان عن أساس أقدم. وصل كود الفرعين إلى main لاحقاً عبر دمج التكامل #344. بقي قبول الطباعة على الأجهزة والتحقق التشغيلي منفصلين.
 
 **التحقق على main بعد دمج 4A (20:00 UTC):** أول [CI 52369353924](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52369353924) تجاوز جزء الاختبار 2/5 مهلة 12 دقيقة؛ لم يظهر فشل assertion في السجل المفحوص، وفشلت البوابة تبعاً لذلك. [CI 52372264550](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52372264550) على نفس commit `de36d87f05ef413450b7ce104b69eea19704c42b` اكتمل بنجاح Analyze والأجزاء الخمسة والبوابة، وما زال main عند ذلك الرأس. لا تغييرات لإخفاء المهلة أو تعديل الاختبارات. التالي 4B؛ لا يُعد هذا تحققاً من قاعدة حية.
