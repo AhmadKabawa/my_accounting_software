@@ -392,6 +392,18 @@ final appDestinations = List<AppDestination>.unmodifiable([
           path: AccountingRoutes.mapping.path,
         ),
         NavBarChild(
+          group: AccountingRoutes.title,
+          label: AccountingRoutes.journalTitle,
+          icon: AppIcons.checklist,
+          path: AccountingRoutes.journal.path,
+        ),
+        NavBarChild(
+          group: AccountingRoutes.title,
+          label: AccountingRoutes.periodsTitle,
+          icon: AppIcons.attributes,
+          path: AccountingRoutes.periods.path,
+        ),
+        NavBarChild(
           group: FinanceKeys.groupBalances,
           label: BalanceKeys.title,
           icon: AppIcons.payment,
@@ -409,6 +421,8 @@ final appDestinations = List<AppDestination>.unmodifiable([
     childPermissions: {
       AccountingRoutes.chart.path: AccountingRoutes.read,
       AccountingRoutes.mapping.path: AccountingRoutes.read,
+      AccountingRoutes.journal.path: AccountingRoutes.journalRead,
+      AccountingRoutes.periods.path: AccountingRoutes.periodRead,
       '/finance/accounts': FinancePermissions.financialRead,
       '/finance/cashboxes': FinancePermissions.financialRead,
       '/finance/payments': const Permission('finance.payments'),
