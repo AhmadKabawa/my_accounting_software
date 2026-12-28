@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoices_repository.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoice_editor_cubit.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoice_editor_state.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_document_actions.dart';
@@ -31,7 +32,7 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 
 import '../../helpers/localized_app.dart';
 
-class _InvoiceEditor extends Mock implements PurchaseInvoiceEditorCubit {}
+class _InvoiceRepository extends Fake implements PurchaseInvoicesRepository {}
 
 class _InvoiceReturns extends ReturnRepositoryFake {
   int? requestedInvoice;
@@ -119,8 +120,18 @@ void main() {
     'posted invoice opens a return independently of payment permission',
     (tester) async {
       useTranslations(const Locale('en'));
-      final editor = _InvoiceEditor();
-      when(() => editor.canPay(1)).thenReturn(false);
+      final snapshot = returnSnapshot(
+        permissions: const {
+          Permission('purchasing.view'),
+          Permission('purchasing.return'),
+          Permission('costs.view'),
+        },
+      );
+      final editor = PurchaseInvoiceEditorCubit(
+        repository: _InvoiceRepository(),
+        readAccess: () => snapshot,
+      );
+      addTearDown(editor.close);
       await tester.pumpWidget(
         buildTestApp(
           home: Scaffold(
@@ -132,13 +143,7 @@ void main() {
                 invoice: invoice,
               ),
               editor: editor,
-              access: returnSnapshot(
-                permissions: const {
-                  Permission('purchasing.view'),
-                  Permission('purchasing.return'),
-                  Permission('costs.view'),
-                },
-              ),
+              access: snapshot,
               canSeeCosts: true,
             ),
           ),
