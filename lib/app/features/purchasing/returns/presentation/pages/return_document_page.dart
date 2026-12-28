@@ -6,7 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_page_templ
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../data/return_repository.dart';
+import '../../domain/purchase_return_repository.dart';
 import '../../domain/return_access.dart';
 import '../localization/return_keys.dart';
 import '../return_editor_cubit.dart';
@@ -25,7 +25,7 @@ class ReturnDocumentPage extends StatefulWidget {
     this.warehouse,
     this.variant,
   });
-  final ReturnRepository repository;
+  final PurchaseReturnRepository repository;
   final AccessCubit access;
   final int? id, invoice, warehouse, variant;
 

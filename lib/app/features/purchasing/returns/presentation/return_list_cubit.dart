@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
@@ -5,9 +7,8 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
 
-import '../data/return_repository.dart';
+import '../domain/purchase_return_repository.dart';
 import '../domain/purchase_return.dart';
 import '../domain/return_access.dart';
 import '../domain/return_query.dart';
@@ -22,23 +23,29 @@ class ReturnListCubit
     ReturnQuery query,
   ) : super(initialQuery: query, flashMessages: messages);
 
-  final ReturnRepository repository;
+  final PurchaseReturnRepository repository;
   final AccessCubit access;
   ReturnAccess get scope =>
       ReturnAccess(access.state.isReady ? access.state.snapshot : null);
-  CancelToken? _token;
+  Completer<void>? _cancellation;
+
+  void _cancelRead() {
+    final cancellation = _cancellation;
+    if (cancellation != null && !cancellation.isCompleted) cancellation.complete();
+  }
 
   @override
   Future<Either<Failure, PaginatedResult<PurchaseReturn>>> fetch(
     ReturnQuery q,
   ) async {
-    _token?.cancel();
+    _cancelRead();
+    final cancellation = _cancellation = Completer<void>();
     final before = scope;
     try {
       final data = await repository.list(
         q,
         before,
-        token: _token = CancelToken(),
+        cancelled: cancellation.future,
       );
       return before.snapshot == scope.snapshot
           ? Right(data)
@@ -74,7 +81,7 @@ class ReturnListCubit
   PagedMutationKind buildMutationEffect(PagedMutationKind kind) => kind;
   @override
   Future<void> close() {
-    _token?.cancel();
+    _cancelRead();
     return super.close();
   }
 }
