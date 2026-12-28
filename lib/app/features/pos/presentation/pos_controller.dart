@@ -58,6 +58,9 @@ class PosController extends Cubit<int> {
       session.branchId == access.state.selectedBranchId;
   bool get editable =>
       !busy &&
+      shift != null &&
+      shift!.branchId == access.state.selectedBranchId &&
+      basket != null &&
       basket?.pending == null &&
       basket?.receipt == null &&
       can('sales.create');
@@ -67,7 +70,7 @@ class PosController extends Cubit<int> {
       can('sales.post') &&
       can('finance.payments') &&
       (basket?.lines.isNotEmpty ?? false);
-  StorageKey get _storageKey => StorageKey('pos.v57.$_user.$session');
+  StorageKey _storageKeyFor(int? session) => StorageKey('pos.v57.$_user.$session');
   void changed() {
     if (!isClosed) emit(state + 1);
   }
@@ -122,62 +125,82 @@ class PosController extends Cubit<int> {
   Future<void> select(PosShiftSession value) => perform(() => _select(value));
   Future<void> _select(PosShiftSession value) async {
     if (value.cashierUserId != _user) throw StateError('Not cashier');
-    final branchId = value.branchId;
-    if (branchId != access.state.selectedBranchId)
-      throw StateError('Wrong branch');
-    shift = value;
-    final terminal = value.terminalId;
-    final branch = value.branchId;
-    priceLists
-      ..clear()
-      ..addAll(await repo.lists(branch, terminal));
-    if (priceLists.isEmpty) throw StateError('No permitted price list');
-    final saved = await storage.read<String>(_storageKey);
+    await scans.drained;
+    if (isClosed) return;
+    _requireShiftScope(value);
+    final lists = await repo.lists(value.branchId, value.terminalId);
+    if (lists.isEmpty) throw StateError('No permitted price list');
+    final key = _storageKeyFor(value.id);
+    await _persistTail;
+    final saved = await storage.read<String>(key);
+    final PosBasketSnapshot next;
     if (saved != null) {
-      final restored = PosBasketSnapshot.decode(saved);
-      basketTabs
-        ..clear()
-        ..addAll(restored.tabs);
-      activeBasketTab = restored.activeIndex;
-      basket = restored.active;
+      next = PosBasketSnapshot.decode(saved);
     } else {
-      basketTabs.clear();
-      activeBasketTab = 0;
-      final list = priceLists.firstWhere(
+      final list = lists.firstWhere(
         (p) => p['is_default'] == true,
-        orElse: () => priceLists.first,
+        orElse: () => lists.first,
       );
-      basket = PosBasket(
+      final initial = PosBasket(
         uuid: posUuid(),
         listId: list['price_list_id'] as int,
         currency: list['currency_id'] as int,
       );
+      next = PosBasketSnapshot([initial], 0);
     }
-    final policy = await repo.rpc('pos_sale_policy', {'p_session': session});
-    capPercent = policy['discount_cap_percent'] == null
-        ? null
-        : posDecimal(policy['discount_cap_percent']);
-    customerContext = null;
-    if (basket!.customerId != null)
-      customerContext = await repo.customerContext(
-        session!,
-        basket!.customerId!,
-        basket!.currency,
-      );
+    final policy = await repo.rpc('pos_sale_policy', {'p_session': value.id});
+    final cap = policy['discount_cap_percent'];
+    final discountCap = cap == null ? null : posDecimal(cap);
+    final context = await _loadBasketCustomer(value, next.active);
+    if (isClosed) return;
+    _requireShiftScope(value);
+    await _persistSnapshot(key, next);
+    if (isClosed) return;
+    _requireShiftScope(value);
+    shift = value;
+    priceLists
+      ..clear()
+      ..addAll(lists);
+    basketTabs
+      ..clear()
+      ..addAll(next.tabs);
+    activeBasketTab = next.activeIndex;
+    basket = next.active;
+    capPercent = discountCap;
+    customerContext = context;
     _barcodeCache.clear();
     draft = null;
-    await persist();
-    changed();
+    removed = null;
+  }
+
+  void _requireShiftScope(PosShiftSession value) {
+    final state = access.state;
+    if (!state.isReady ||
+        state.snapshot?.userId != _user ||
+        value.branchId != state.selectedBranchId) {
+      throw const PermissionFailure();
+    }
+  }
+
+  Future<PosJson?> _loadBasketCustomer(PosShiftSession value, PosBasket basket) async {
+    _requireShiftScope(value);
+    final customer = basket.customerId;
+    return customer == null
+        ? null
+        : await repo.customerContext(value.id, customer, basket.currency);
   }
 
   Future<void> _persistTail = Future<void>.value();
   Future<void> persist() {
-    final key = _storageKey;
     _saveActiveTab();
-    final value = PosBasketSnapshot(
-      List.of(basketTabs),
-      activeBasketTab,
-    ).encode();
+    return _persistSnapshot(
+      _storageKeyFor(session),
+      PosBasketSnapshot(List.of(basketTabs), activeBasketTab),
+    );
+  }
+
+  Future<void> _persistSnapshot(StorageKey key, PosBasketSnapshot snapshot) {
+    final value = snapshot.encode();
     final next = _persistTail.then((_) => storage.write(key, value));
     _persistTail = next.then<void>(
       (_) {},
