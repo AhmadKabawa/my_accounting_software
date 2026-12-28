@@ -156,33 +156,55 @@ class PosRepository implements PosCollectionGateway, PosShiftReadRepository {
     PosCatalogSort sort = PosCatalogSort.name,
     int limit = 60,
     int offset = 0,
-  }) async => (await rows('pos_catalog_products', {
-    'p_terminal': terminal,
-    'p_price_list': priceList,
-    'p_currency': currency,
-    'p_query': query,
-    'p_category': category,
-    'p_only_available': onlyAvailable,
-    'p_sort': sort.wireValue,
-    'p_limit': limit,
-    'p_offset': offset,
-  })).map(PosCatalogProduct.new).toList();
+  }) async {
+    final result = await rows('pos_catalog_products', {
+      'p_terminal': terminal,
+      'p_price_list': priceList,
+      'p_currency': currency,
+      'p_query': query,
+      'p_category': category,
+      'p_only_available': onlyAvailable,
+      'p_sort': sort.wireValue,
+      'p_limit': limit,
+      'p_offset': offset,
+    });
+    return _decodeRead(() => result.map(PosCatalogProduct.new).toList());
+  }
 
   Future<List<PosProductVariant>> productVariants(
     int terminal,
     int priceList,
     int currency,
     int product,
-  ) async => (await rows('pos_product_variants', {
-    'p_terminal': terminal,
-    'p_price_list': priceList,
-    'p_currency': currency,
-    'p_product': product,
-  })).map(PosProductVariant.new).toList();
+  ) async {
+    final result = await rows('pos_product_variants', {
+      'p_terminal': terminal,
+      'p_price_list': priceList,
+      'p_currency': currency,
+      'p_product': product,
+    });
+    return _decodeRead(() => result.map(PosProductVariant.new).toList());
+  }
 
-  Future<List<PosCatalogCategory>> catalogCategories(int terminal) async =>
-      (await rows('pos_catalog_categories', {'p_terminal': terminal}))
-          .map(PosCatalogCategory.new).toList();
+  Future<List<PosCatalogCategory>> catalogCategories(int terminal) async {
+    final result = await rows('pos_catalog_categories', {'p_terminal': terminal});
+    return _decodeRead(() => result.map(PosCatalogCategory.new).toList());
+  }
+
+  Future<Map<int, String>> catalogSwatchColors(int product) async {
+    final data = await rpc('get_product_context', {'p_product': product});
+    return _decodeRead(() {
+      final byColor = {
+        for (final color in posRows(data['colors']))
+          color['id']: color['swatch_hex'] as String?,
+      };
+      return {
+        for (final variant in posRows(data['variants']))
+          if (byColor[variant['color_id']] case final String hex)
+            (variant['id'] as int): hex,
+      };
+    });
+  }
 
   Future<PosShiftBalances> shiftBalances(int session) async =>
       PosShiftBalances(await rpc('pos_shift_balances', {'p_session': session}));
@@ -195,7 +217,7 @@ class PosRepository implements PosCollectionGateway, PosShiftReadRepository {
 
   // Decode the entire typed projection at the data boundary; a malformed
   // backend response is a read failure, never an exception from a widget.
-  T _decodeShiftRead<T>(T Function() decode) {
+  T _decodeRead<T>(T Function() decode) {
     try {
       return decode();
     } on FormatException {
@@ -216,7 +238,7 @@ class PosRepository implements PosCollectionGateway, PosShiftReadRepository {
       'p_limit': query.pageSize,
       'p_offset': query.offset,
     });
-    return _decodeShiftRead(() {
+    return _decodeRead(() {
       final page = posReadPage(json, query, PosShiftExpenseRecord.fromJson);
       return (page: page, counts: [page.totalCount, json['unreviewed_count'] as int]);
     });
@@ -237,7 +259,7 @@ class PosRepository implements PosCollectionGateway, PosShiftReadRepository {
         if (query.status case final status?) 'status': status,
       },
     });
-    return _decodeShiftRead(() {
+    return _decodeRead(() {
       final page = posReadPage(json, query, PosShiftHistoryRecord.fromJson);
       return (page: page, counts: [page.totalCount, json['open_count'] as int]);
     });
@@ -250,7 +272,7 @@ class PosRepository implements PosCollectionGateway, PosShiftReadRepository {
     final json = await rpc('pos_shift_history_options', {
       'p_kind': kind.name, 'p_search': search, 'p_offset': offset,
     });
-    return _decodeShiftRead(() => (
+    return _decodeRead(() => (
       rows: posRows(json['rows']).map((row) => PosShiftOption(
         id: row['id'] as String,
         label: row['label'] as String,
@@ -264,11 +286,11 @@ class PosRepository implements PosCollectionGateway, PosShiftReadRepository {
     if (id <= 0) throw const NotFoundFailure();
     final metadata = await rpc('pos_shift_history_entry', {'p_session': id});
     if (metadata.isEmpty) throw const NotFoundFailure();
-    final session = _decodeShiftRead(() => PosShiftHistoryRecord.fromJson(metadata));
+    final session = _decodeRead(() => PosShiftHistoryRecord.fromJson(metadata));
     if (session.id != id) throw const ServerFailure();
     if (!session.isOpen) {
       final payload = await rpc('pos_closed_shift_detail', {'p_session': id});
-      final detail = _decodeShiftRead(() => PosClosedShiftDetail.fromJson(payload));
+      final detail = _decodeRead(() => PosClosedShiftDetail.fromJson(payload));
       if (detail.session.id != id || detail.session.isOpen) throw const ServerFailure();
       return (session: detail.session, closed: detail, live: null);
     }
@@ -276,7 +298,7 @@ class PosRepository implements PosCollectionGateway, PosShiftReadRepository {
     if (session.canViewBalances) {
       final payload = await rpc('pos_shift_balances', {'p_session': id});
       if (payload['session_id'] != id) throw const ServerFailure();
-      live = _decodeShiftRead(() => PosHistoryBalances(
+      live = _decodeRead(() => PosHistoryBalances(
         sessionId: payload['session_id'] as int,
         asOf: DateTime.parse(payload['as_of'] as String),
         lines: List.unmodifiable(posRows(payload['lines']).map((row) {

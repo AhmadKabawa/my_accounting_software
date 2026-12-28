@@ -6,7 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import '../domain/pos_keys.dart';
-import '../domain/pos_models.dart';
+import '../domain/pos_final_models.dart';
 import 'pos_catalog_preferences.dart';
 import 'pos_controller.dart';
 import 'pos_catalog_product_tile.dart';
@@ -28,7 +28,7 @@ class PosCatalogResults extends StatelessWidget {
   });
 
   final PosController controller;
-  final List<PosJson> rows;
+  final List<PosCatalogProduct> rows;
   final PosCatalogPreferences prefs;
   final bool busy, failed, hasMore;
   final ValueChanged<int> onFavorite;
@@ -78,8 +78,8 @@ class PosCatalogResults extends StatelessWidget {
       final row = rows[index];
       return PosCatalogProductTile(
         key: ValueKey((
-          row['product_id'],
-          row['matched_variant_id'],
+          row.productId,
+          row.matchedVariantId,
           controller.session,
           controller.basket?.uuid,
           controller.basket?.listId,
@@ -88,8 +88,8 @@ class PosCatalogResults extends StatelessWidget {
         controller: controller,
         item: row,
         view: prefs.view,
-        favorite: prefs.favorites.contains(row['product_id']),
-        onFavorite: () => onFavorite(row['product_id'] as int),
+        favorite: prefs.favorites.contains(row.productId),
+        onFavorite: () => onFavorite(row.productId),
         onAdded: onAdded,
       );
     }
