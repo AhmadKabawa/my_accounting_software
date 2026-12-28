@@ -34,7 +34,6 @@ void main() {
     final messages = FlashMessages();
     sl.registerSingleton(AppSettingsManager(storage: MemoryStorage()));
     addTearDown(() async {
-      messages.dispose();
       await controller.close();
       await sl.unregister<AppSettingsManager>();
     });
