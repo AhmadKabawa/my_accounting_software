@@ -1,0 +1,37 @@
+# Owners/transfers development foundation test
+
+Status: pre-Dart checkpoint, not a completed foundation implementation test. Base main b22c81b17c68c6b4e9c9f38dc7bc61f25b5e9fa4 (#344). Draft PR checkpoint.
+| Rule/template/skill/guard | Applied? | Prevented error? Evidence | Miss/conflict | Proposal |
+|---|---|---|---|---|
+| AGENTS / build-screen | P0-P2 planning | No code before brief; 7 files | Local clone unavailable | Use CI evidence after implementation; review briefs first |
+| screen-spec + cards | Yes, design | O1 CRUD, T1 read-only with explicitly permitted creation; O2 central editor, O3/T3 detail, O4/T2 transaction | O3 nested flat history vs one-scrolling detail; embedded engine not proven | Resolve shared Core capability; no bypass |
+| screen-data-contract | Yes, source inspection | O1 parties.view independent; T1 OR vs write AND account association; status DRAFT explicit | PostgREST sort/search, REST/JWT and active sum unverified | Fixture/API tests; backend request for gap |
+| screen-layout-architect | Design only | Phone/desktop section order, fixed operation footer and money groups | No rendered evidence | Constraints tests at 360/600/900/1200 |
+| screen-ux-review | Planning only | P0 safety: POS owner cash excluded by 72; P1 false zero/unknown RLS; P1 ambiguous timeout | no screenshot/interaction evidence | Fail closed; explicit pending and confirmation states |
+| UI UX Pro Max 2.15 | Advisory CSV rows Flutter 13/25/43/44, UX 28/33/36/37 | Review constraints, async, focus, errors, semantics, large text, contrast, status not color-only | advisory newer framework examples not authority | Existing ScreenEngine, AppFieldShell/tokens, AR/EN and actual tests |
+| core-usage | Partially, signatures and consumers | CrudCapabilities explicitly disable bulk/duplicate; picker fromSource exists; detail/editor signatures inspected | not all consumers/tests reviewed | finish source/test discovery at implementation gate |
+| Screen standard / FIN-UX / P-30 | Design only | one stats group, no cross-currency totals, stable route/key intent, equivalent access does not wipe draft | missing runtime proof | tests after Dart |
+| SQL53 + 58 vs S33 | Yes, source review | SQL53 sets rate null same currency, otherwise received/sent; SQL58 requires DRAFT and returns fx_difference_base | S33 describes input rate/derived equivalent and reason; reason table contract absent | SQL wins; no manual rate/reason |
+| SQL53 + 72 + 80 vs S36 | Yes, source review | OUT/IN, no allocations, reason GL; 72 excludes owner types, 80 patches sale lock and not owner check | active owner guard/permission wrapper unproved | bank-only proposal, active owner/branch guard server request |
+| B75 vs S72 | Yes | existing save_party_role only customer/supplier, no unsafe two-step party creation | owner+party atomic creation absent | pending migration proposal after contract approved |
+| Architecture/translation/size guards | Not run | new design files <150 lines; BACKEND_REQUESTS baseline 796 so append link on existing line only | no Dart diff or actual test yet | no baseline/guard changes; run architecture suite |
+| screen-builder/ui-review/pre-pr-review | Not executed on application | skills read, implementation gate not passed | no UI or final diff | execute sequentially after brief approval |
+| CI / widget / domain tests | Not run at checkpoint | none | flutter/dart not found; no local clone | draft PR CI where available, record first failures before repair |
+| Live SQL / Supabase | Deliberately not run | no production/test DB changes | RLS/deployment not validated by this task | obtain explicit owner approval for live checks |
+
+## Foundation status discrepancy
+Source status doc lists 2A–3C unmerged, but GitHub PR metadata and commit compare to base main show merged=true, target main and behind_by=0 for each:
+| Stage | PR | Merge SHA | main ahead / behind |
+|---|---|---|---|
+| 2A | #337 | 366b50e2a5d6a66528a1a7ef247501cced43d6e7 | 62 / 0 |
+| 3A | #338 | 75be60347363bd1057e935624d2e26c14ad196f5 | 60 / 0 |
+| 3B | #339 | c30eab9411117dbffeff5cf155073dbd7ce18357 | 58 / 0 |
+| 3C | #340 | 40df6f90c0bc2eb511ed46670fd413874cefc4c4 | 56 / 0 |
+
+Merged status is verified; not evidence that new screens pass CI. No 4B or later repairs included. Do not change the historical status document as part of this checkpoint.
+
+## First-attempt failures / capabilities
+- Local git clone via configured host first failed certificate validation; using trusted environment CA then failed missing Git credentials. GitHub connector read and branch creation succeeded. No SSL verification disabled.
+- flutter --version and dart --version both failed command not found (exit 127), so analyze/test/pubs and local runtime/screenshots not runnable. Not a failing guard test.
+- No guard or CI run on new code at this checkpoint; append first CI/guard output before each repair when implementation begins.
+- Decisions: [backend requests](../backend/OWNERS_TRANSFERS_REQUESTS.md). Review checkpoint only; no new screens or registry entries claimed yet.
