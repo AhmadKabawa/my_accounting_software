@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/reports/presentation/routing/reports_routes.dart';
 import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
 import 'package:accounting_software/app/features/accounting/presentation/routing/accounting_routes.dart';
 import 'package:accounting_software/app/features/sales/presentation/routing/sales_routes.dart';
@@ -122,6 +123,7 @@ List<RouteItem> buildRouteRegistry({
   ReorderRoutes.list,
   PosRoutes.home,
   SalesRoutes.list,
+  ReportsRoutes.center,
 ];
 
 /// Every GoRouter destination, including dynamic detail paths that are not

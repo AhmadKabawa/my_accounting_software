@@ -128,4 +128,4 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/org/presentation/organization_overview_screen.dart` | Navigation | Navigation | N/A | N/A | N/A | N/A |
 | `lib/app/features/system_settings/presentation/administration_overview_screen.dart` | Navigation | Navigation | N/A | N/A | N/A | N/A |
 | `lib/app/features/finance/revaluation/presentation/revaluation_positions.dart` | N/A | N/A | N/A | Native, carrying and difference use saved balances | Embedded position table within DetailPageTemplate | N/A |
-
+| `lib/app/features/reports/presentation/reports_page.dart` | Exact filtered group / incomplete counts (pending) | Server dimension and cashier | Dimension and currency | Native decimal strings; no conversions | Core period, branch, warehouse and cashier filters | Selected branch, 30 days |

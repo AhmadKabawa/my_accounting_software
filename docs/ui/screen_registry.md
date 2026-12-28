@@ -124,4 +124,4 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/org/presentation/organization_overview_screen.dart | module-overview | `/organization`; permission-aware branch/currency navigation; [Brief](../briefs/module-overview.md) |
 | lib/app/features/system_settings/presentation/administration_overview_screen.dart | module-overview | `/settings`; system and permission-aware printing navigation; [Brief](../briefs/module-overview.md) |
 | lib/app/features/finance/revaluation/presentation/revaluation_positions.dart | embedded | Account and party positions within a single period detail. |
-
+| lib/app/features/reports/presentation/reports_page.dart | report | `/reports`; server aggregates with read-only Core engine, permission-filtered tabs; [Brief](../briefs/reports-d1.md) |
