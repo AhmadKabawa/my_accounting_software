@@ -115,6 +115,7 @@ class _PeriodContent extends StatelessWidget {
               variant: AppButtonVariant.outlined,
               onPressed: period.status == PeriodStatus.open && !canClose ? null :
                 () => _change(context, period.status == PeriodStatus.open ? PeriodStatus.closed : PeriodStatus.open)),
+            if (period.status == PeriodStatus.open) const InlineBanner(messageKey: LedgerKeys.closeBeforeLock),
             AppButton(LedgerKeys.lockPeriod, variant: AppButtonVariant.outlined,
               onPressed: period.status == PeriodStatus.closed ? () => _change(context, PeriodStatus.locked) : null),
           ],

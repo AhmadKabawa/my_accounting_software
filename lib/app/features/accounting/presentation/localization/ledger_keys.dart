@@ -28,6 +28,8 @@ enum LedgerKeys implements AppKey {
   year('السنة', 'Year'),
   closer('أغلقها', 'Closed by'),
   closedAt('تاريخ الإغلاق', 'Closed at'),
+  search('بحث', 'Search'),
+  closeBeforeLock('أغلق الفترة قبل قفلها', 'Close the period before locking it'),
   searchJournal('بحث برقم القيد أو الوصف', 'Search by number or description'),
   searchPeriod('بحث باسم الفترة', 'Search by period name'),
   emptyJournal('لا توجد قيود', 'No journal entries'),

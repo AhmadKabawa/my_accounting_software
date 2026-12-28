@@ -53,6 +53,7 @@ class _LedgerListPageState extends State<LedgerListPage> {
   }
 
   Future<void> _loadOptions() async {
+    if (!mounted) return;
     final version = ++_version;
     final access = context.read<AccessCubit>();
     if (!access.can(LedgerAccess.periodRead)) {
@@ -82,8 +83,12 @@ class _LedgerListPageState extends State<LedgerListPage> {
       builder: (context, access) {
         final title = _journal ? LedgerKeys.journal : LedgerKeys.periods;
         final allowed = context.read<AccessCubit>().can(_journal ? LedgerAccess.journalRead : LedgerAccess.periodRead);
-        if (!allowed) return DetailPageTemplate(titleKey: title, sections: const [],
-          breadcrumb: ledgerBreadcrumb(context, title), state: AppPageState.error, errorKey: LedgerFailureKeys.forbidden);
+        if (!allowed) {
+          return DetailPageTemplate(titleKey: title, sections: const [],
+            breadcrumb: ledgerBreadcrumb(context, title),
+            state: access.status == AccessStatus.loading ? AppPageState.loading : AppPageState.error,
+            errorKey: LedgerFailureKeys.forbidden);
+        }
         final key = ValueKey((access.snapshot, access.selectedBranchId, widget.kind, _initial));
         return _journal
           ? CrudListScreen<JournalEntry, LedgerQuery, JournalListCubit, PagedMutationKind>(

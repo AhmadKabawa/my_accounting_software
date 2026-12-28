@@ -114,6 +114,7 @@ List<FilterBarFilter> ledgerChips<T>(LedgerSlot<T> slot, LedgerLookups lookups) 
   FilterBarFilter chip(String id, AppKey label, String value, LedgerQuery next) =>
     FilterBarFilter(id: id, label: label, value: value, onRemove: () => c.setQuery(next.copyWith(page: 1)));
   return [
+    if (q.search.trim().isNotEmpty) chip('q', LedgerKeys.search, q.search, q.copyWith(search: '')),
     if (q.status != null) chip('status', LedgerKeys.status, LedgerKeys.statusKey(q.status!).tr(context: context), q.copyWith(status: null)),
     if (q.periodId != null) chip('period', LedgerKeys.period, lookups.periods.where((p) => p.id == q.periodId).firstOrNull?.label ?? unavailable, q.copyWith(periodId: null)),
     if (q.branchId != null) chip('branch', LedgerKeys.branch, q.branchId == 0 ? LedgerKeys.global.tr(context: context) : branches.where((b) => b.id == q.branchId).firstOrNull?.name ?? unavailable, q.copyWith(branchId: null)),

@@ -6,7 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
 import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' show unit;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/ledger_failure_keys.dart';

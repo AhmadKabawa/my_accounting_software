@@ -34,7 +34,7 @@ LedgerConfig<JournalEntry> journalConfig(
   manageAccess: LedgerAccess.manage, searchHintKey: LedgerKeys.searchJournal,
   addLabelKey: LedgerKeys.readOnly, createCubit: create, rowId: (r) => r.id,
   itemLabel: (r) => r.number,
-  capabilities: const CrudCapabilities(showAddAction: false, showRowActions: false, duplicate: false, bulkSelection: false),
+  capabilities: const CrudCapabilities(showCount: false, showAddAction: false, showRowActions: false, duplicate: false, bulkSelection: false),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   breadcrumb: (c) => ledgerBreadcrumb(c, LedgerKeys.journal),
   sort: ledgerSort(true),
@@ -43,20 +43,20 @@ LedgerConfig<JournalEntry> journalConfig(
   activeFilters: (slot) => ledgerChips(slot, lookups),
   onQueryChanged: (_, q) => onQuery(q),
   onPageSizeChanged: (c, size) => c.setQuery(c.state.query.copyWith(page: 1, pageSize: size)),
-  dataSection: (data) => CrudDataSection(
+  dataSection: (data) => CrudDataSection<JournalEntry, LedgerQuery, JournalListCubit>(
     data: data, labels: const CrudLabels(edit: LedgerKeys.detail),
     icon: AppIcons.checklist, emptyTitleKey: LedgerKeys.emptyJournal,
     emptyDescriptionKey: LedgerKeys.emptyDescription, noResultsTitleKey: LedgerKeys.noResults,
     noResultsDescriptionKey: LedgerKeys.clearFilters,
     columns: [
-      DataTableColumn(labelKey: LedgerKeys.number, sortKey: 'number', priority: DataTableColumnPriority.primary,
+      DataTableColumn<JournalEntry>(labelKey: LedgerKeys.number, sortKey: 'number', priority: DataTableColumnPriority.primary,
         cellBuilder: (_, r) => ledgerText(r.number)),
-      DataTableColumn(labelKey: LedgerKeys.date, sortKey: 'date', cellBuilder: (_, r) => dateText(r.date)),
-      DataTableColumn(labelKey: LedgerKeys.description, cellBuilder: (_, r) => ledgerText(r.description)),
-      DataTableColumn(labelKey: LedgerKeys.period, cellBuilder: (_, r) => ledgerText(r.periodName)),
-      DataTableColumn(labelKey: LedgerKeys.branch, cellBuilder: (_, r) => branchText(r)),
-      DataTableColumn(labelKey: LedgerKeys.source, cellBuilder: (c, r) => ledgerText(sourceLabel(c, r.sourceType))),
-      DataTableColumn(labelKey: LedgerKeys.status, cellBuilder: (_, r) => ledgerStatus(r.status.name.toUpperCase())),
+      DataTableColumn<JournalEntry>(labelKey: LedgerKeys.date, sortKey: 'date', cellBuilder: (_, r) => dateText(r.date)),
+      DataTableColumn<JournalEntry>(labelKey: LedgerKeys.description, cellBuilder: (_, r) => ledgerText(r.description)),
+      DataTableColumn<JournalEntry>(labelKey: LedgerKeys.period, cellBuilder: (_, r) => ledgerText(r.periodName)),
+      DataTableColumn<JournalEntry>(labelKey: LedgerKeys.branch, cellBuilder: (_, r) => branchText(r)),
+      DataTableColumn<JournalEntry>(labelKey: LedgerKeys.source, cellBuilder: (c, r) => ledgerText(sourceLabel(c, r.sourceType))),
+      DataTableColumn<JournalEntry>(labelKey: LedgerKeys.status, cellBuilder: (_, r) => ledgerStatus(r.status.name.toUpperCase())),
     ],
     cardBuilder: (c, r) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch, spacing: c.ui.spacing.sm,
@@ -87,7 +87,7 @@ LedgerConfig<FiscalPeriod> periodConfig(
   manageAccess: LedgerAccess.manage, searchHintKey: LedgerKeys.searchPeriod,
   addLabelKey: LedgerKeys.generate, createCubit: create, rowId: (r) => r.id,
   itemLabel: (r) => r.label,
-  capabilities: const CrudCapabilities(showRowActions: false, duplicate: false, bulkSelection: false),
+  capabilities: const CrudCapabilities(showCount: false, showRowActions: false, duplicate: false, bulkSelection: false),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   breadcrumb: (c) => ledgerBreadcrumb(c, LedgerKeys.periods),
   sort: ledgerSort(false), statsBuilder: (slot) => ledgerCounts(slot, periodStatuses),
@@ -100,19 +100,19 @@ LedgerConfig<FiscalPeriod> periodConfig(
     await showGenerateYear(context, cubit);
     reloadLookups();
   },
-  dataSection: (data) => CrudDataSection(
+  dataSection: (data) => CrudDataSection<FiscalPeriod, LedgerQuery, PeriodListCubit>(
     data: data, labels: const CrudLabels(edit: LedgerKeys.periodDetail),
     icon: AppIcons.checklist, emptyTitleKey: LedgerKeys.emptyPeriods,
     emptyDescriptionKey: LedgerKeys.emptyDescription, noResultsTitleKey: LedgerKeys.noResults,
     noResultsDescriptionKey: LedgerKeys.clearFilters,
     columns: [
-      DataTableColumn(labelKey: LedgerKeys.periodName, sortKey: 'name', priority: DataTableColumnPriority.primary,
+      DataTableColumn<FiscalPeriod>(labelKey: LedgerKeys.periodName, sortKey: 'name', priority: DataTableColumnPriority.primary,
         cellBuilder: (_, r) => ledgerText(r.label)),
-      DataTableColumn(labelKey: LedgerKeys.start, sortKey: 'date', cellBuilder: (_, r) => dateText(r.start)),
-      DataTableColumn(labelKey: LedgerKeys.end, cellBuilder: (_, r) => dateText(r.end)),
-      DataTableColumn(labelKey: LedgerKeys.status, cellBuilder: (_, r) => ledgerStatus(r.status.name.toUpperCase())),
-      DataTableColumn(labelKey: LedgerKeys.closer, cellBuilder: (_, r) => ledgerText(r.closedByName)),
-      DataTableColumn(labelKey: LedgerKeys.closedAt, cellBuilder: (_, r) => r.closedAt == null ? const AppText(LedgerKeys.restricted) : AppDateText(value: r.closedAt!)),
+      DataTableColumn<FiscalPeriod>(labelKey: LedgerKeys.start, sortKey: 'date', cellBuilder: (_, r) => dateText(r.start)),
+      DataTableColumn<FiscalPeriod>(labelKey: LedgerKeys.end, cellBuilder: (_, r) => dateText(r.end)),
+      DataTableColumn<FiscalPeriod>(labelKey: LedgerKeys.status, cellBuilder: (_, r) => ledgerStatus(r.status.name.toUpperCase())),
+      DataTableColumn<FiscalPeriod>(labelKey: LedgerKeys.closer, cellBuilder: (_, r) => ledgerText(r.closedByName)),
+      DataTableColumn<FiscalPeriod>(labelKey: LedgerKeys.closedAt, cellBuilder: (_, r) => r.closedAt == null ? const AppText(LedgerKeys.restricted) : AppDateText(value: r.closedAt!)),
     ],
     cardBuilder: (c, r) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch, spacing: c.ui.spacing.sm,
