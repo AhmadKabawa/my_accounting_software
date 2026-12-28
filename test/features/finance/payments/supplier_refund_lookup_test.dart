@@ -63,17 +63,15 @@ void main() {
         returnId: 7,
         amount: expected,
       );
-      expect(refs.requests.single, (
-        'purchase_returns',
-        {
-          'suppliers.party_id': 'eq.1',
-          'branch_id': 'eq.2',
-          'status': 'eq.DRAFT',
-          'id': 'eq.7',
-          'settlement_method': 'eq.CASH_REFUND',
-          'refund_payment_id': 'is.null',
-        },
-      ));
+      expect(refs.requests.single.$1, 'purchase_returns');
+      expect(refs.requests.single.$2, {
+        'suppliers.party_id': 'eq.1',
+        'branch_id': 'eq.2',
+        'status': 'eq.DRAFT',
+        'id': 'eq.7',
+        'settlement_method': 'eq.CASH_REFUND',
+        'refund_payment_id': 'is.null',
+      });
       expect(supplier.single.$1.id, 7);
       expect(supplier.single.$1.remaining, expected);
       expect(
@@ -102,15 +100,13 @@ void main() {
         returnId: 7,
         amount: expected,
       );
-      expect(refs.requests.last, (
-        'sales_returns',
-        {
-          'customers.party_id': 'eq.1',
-          'branch_id': 'eq.2',
-          'status': 'eq.POSTED',
-          'refund_payment_id': 'is.null',
-        },
-      ));
+      expect(refs.requests.last.$1, 'sales_returns');
+      expect(refs.requests.last.$2, {
+        'customers.party_id': 'eq.1',
+        'branch_id': 'eq.2',
+        'status': 'eq.POSTED',
+        'refund_payment_id': 'is.null',
+      });
       expect(
         sales.single.$1.documentKind,
         PaymentAllocationDocumentKind.salesReturn,
