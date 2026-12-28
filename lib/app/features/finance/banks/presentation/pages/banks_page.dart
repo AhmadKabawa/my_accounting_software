@@ -22,7 +22,7 @@ class BanksPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final access = context.watch<AccessCubit>();
     final grants = BankAccess(access);
-    if (!(grants.ready && (grants.readAccounts || grants.manageBanks))) {
+    if (!grants.canListBanks) {
       return FinanceAccessPage(titleKey: BankKeys.banks, access: access);
     }
     return CrudListScreen<Bank, BankQuery, BanksListCubit, PagedMutationKind>(

@@ -10,8 +10,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/features/org/presentation/org_access.dart';
 import 'package:accounting_software/app/features/org/presentation/org_keys.dart';
 import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
-import 'package:accounting_software/app/features/finance/currencies/presentation/routing/currencies_routes.dart';
-import 'package:accounting_software/app/features/finance/exchange_rates/presentation/routing/exchange_rates_routes.dart';
 
 import 'package:accounting_software/app/features/org/employees/domain/employee_access.dart';
 import 'package:accounting_software/app/features/org/employees/presentation/employee_keys.dart';
@@ -66,23 +64,6 @@ class OrganizationOverviewScreen extends StatelessWidget {
                 ),
             ],
           ),
-        AppModuleOverviewSection(
-          titleKey: OrgKeys.currenciesGroup,
-          entries: [
-            AppModuleOverviewEntry(
-              icon: AppIcons.cash,
-              titleKey: OrgKeys.currenciesTitle,
-              descriptionKey: OrgKeys.currenciesDescription,
-              onOpen: () => context.go(CurrenciesRoutes.currencies.path),
-            ),
-            AppModuleOverviewEntry(
-              icon: AppIcons.trendUp,
-              titleKey: OrgKeys.exchangeRatesTitle,
-              descriptionKey: OrgKeys.exchangeRatesDescription,
-              onOpen: () => context.go(ExchangeRatesRoutes.exchangeRates.path),
-            ),
-          ],
-        ),
       ],
     );
   }
