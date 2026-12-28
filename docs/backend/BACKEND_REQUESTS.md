@@ -794,3 +794,7 @@ B-78 يعيد السعر الحالي المحلول بعملة القائمة،
 **B7 — Atomic count and posting guard (pending / not deployed):** [Contract, scoped reads, verification and rollback](B7_STOCK_ADJUSTMENT_CONTRACT.md).
 **B7 — Separate cost projection access request:** [Restrict direct unit_cost access](B7_STOCK_ADJUSTMENT_CONTRACT.md#b7--cost-projection-access-separate-backend-request).
 - B9 / CAT-09: [pending migration 56 contract, tests and rollback](pending_migrations/56_reorder_levels.md); do not apply without owner approval.  **ACC-01 — open:** [cycle, atomic deactivation/mapping guards, RLS visibility and snapshot consistency](ACC_01_REQUESTS.md); block uncertain deactivation, no SQL applied. **ACC-02/03 — open:** [year closing, visibility and concurrency contracts](ACC_02_03_REQUESTS.md); migration 62 pending only.
+
+
+### C2 / N-06 — POS collection (2026-12-28)
+Migration 80 pending, not applied. Canonical net outstanding debt, strict native amounts, immutable idempotency key and status, own open shift and assigned branch cashbox, real ledger posting, common sorted sale locks on shared payment/reversal. Rollback-only rehearsal passed; simultaneous finance contention, shared regression and actual REST/UI pending. [SQL verification](pending_migrations/80_pos_collection_verification.md).

@@ -86,3 +86,8 @@ Pending. The [draft save and refund link RPC](61_purchase_return_draft.sql),
 [rollback](61_purchase_return_draft_rollback.sql), and
 [transactional SQL checks](61_purchase_return_draft_tests.sql) are for owner review
 and a disposable database. REST, JWT and RLS were outside this change's verification.
+
+
+## Migration 80 — C2 POS debt collection (pending; not installed)
+
+[SQL](80_pos_collection.sql), [rollback](80_pos_collection_rollback.sql), [acceptance suite](80_pos_collection_tests.sql), [test report](80_pos_collection_verification.md). Rehearsed against the test project with rollback; separate owner approval required to install. Depends on 75, guarded shared finance locking patch, no new role grants. Do not merge main.
