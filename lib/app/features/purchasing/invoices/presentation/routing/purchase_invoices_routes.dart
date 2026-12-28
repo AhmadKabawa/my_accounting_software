@@ -33,6 +33,9 @@ abstract final class PurchaseInvoicesRoutes {
     onChanged: (supplier) => onChanged(supplier?.id),
   );
 
+  static String copyPath(int id) =>
+      Uri(path: create.path, queryParameters: {'copyFrom': '$id'}).toString();
+
   static String editPath(int id) => '${detailPath(id)}/edit';
 
   static String detailPath(int id) => '${list.path}/$id';

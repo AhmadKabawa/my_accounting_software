@@ -147,6 +147,14 @@ enum PurchasingInvoiceKeys implements AppKey {
     en: 'Edit lines for {warehouse}',
   ),
   editDraftLines(ar: 'تعديل بنود المسودة', en: 'Edit draft lines'),
+  createFromInvoice(
+    ar: 'إنشاء مسودة من هذه الفاتورة',
+    en: 'Create draft from this invoice',
+  ),
+  copyLinesUnavailable(
+    ar: 'بعض أصناف الفاتورة غير متاحة في مسودة جديدة',
+    en: 'Some variants from this invoice are unavailable for a new draft',
+  ),
   scanPending(ar: 'جارٍ التحقق من الباركود', en: 'Checking barcode'),
   scanUnknown(ar: 'الباركود غير معروف', en: 'Barcode not found'),
   scanOutsideMatrix(

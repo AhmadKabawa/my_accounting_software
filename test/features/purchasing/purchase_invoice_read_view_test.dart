@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/routing/purchase_invoices_routes.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoices_repository.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoice_editor_cubit.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoice_editor_state.dart';
@@ -151,6 +153,66 @@ void main() {
       );
       expect(find.text(ReturnKeys.invoiceAction.en), findsOneWidget);
       expect(find.text(PurchasingInvoiceKeys.paymentVoucher.en), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'posted Copy opens create while Return keeps its independent guard',
+    (tester) async {
+      useTranslations(const Locale('en'));
+      final access = returnSnapshot(
+        permissions: const {
+          Permission('purchasing.view'),
+          Permission('purchasing.return'),
+          Permission('purchasing.create'),
+          Permission('costs.view'),
+        },
+      );
+      final editor = PurchaseInvoiceEditorCubit(
+        repository: _InvoiceRepository(),
+        readAccess: () => access,
+      );
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(
+              body: PurchaseInvoiceDocumentActions(
+                state: PurchaseInvoiceEditorReady(
+                  branchId: 1,
+                  canEdit: false,
+                  canPost: false,
+                  invoice: invoice,
+                ),
+                editor: editor,
+                access: access,
+                canSeeCosts: true,
+              ),
+            ),
+          ),
+          GoRoute(
+            path: PurchaseInvoicesRoutes.create.path,
+            builder: (_, state) => Scaffold(
+              body: Text(
+                'Copy source ${state.uri.queryParameters['copyFrom']}',
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(() async {
+        router.dispose();
+        await editor.close();
+      });
+      await tester.pumpWidget(
+        buildTestApp(router: router, locale: const Locale('en')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(ReturnKeys.invoiceAction.en), findsOneWidget);
+      expect(find.text(PurchasingInvoiceKeys.paymentVoucher.en), findsNothing);
+      await tester.tap(find.text(PurchasingInvoiceKeys.createFromInvoice.en));
+      await tester.pumpAndSettle();
+      expect(find.text('Copy source 9'), findsOneWidget);
     },
   );
 

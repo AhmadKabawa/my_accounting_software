@@ -27,9 +27,15 @@ import '../widgets/form/purchase_form_lines.dart';
 /// New invoice ([id] null) or edit of a saved draft. Posting happens on the
 /// details screen, after the draft was saved.
 class PurchaseInvoiceFormScreen extends StatelessWidget {
-  const PurchaseInvoiceFormScreen({super.key, this.id, this.proposal});
+  const PurchaseInvoiceFormScreen({
+    super.key,
+    this.id,
+    this.proposal,
+    this.copyFrom,
+  });
 
   final int? id;
+  final String? copyFrom;
   final PurchaseProposal? proposal;
 
   @override
@@ -48,11 +54,13 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
         id,
         PurchaseInvoiceAccess.sessionScope(snapshot, access.selectedBranchId),
         proposal,
+        copyFrom,
       )),
       create: (_) => sl<PurchaseInvoiceFormCubit>()
         ..start(
           id,
           proposal: proposal,
+          copyFrom: copyFrom,
           preferredBranch: access.selectedBranchId,
         ),
       child: BlocBuilder<PurchaseInvoiceFormCubit, PurchaseInvoiceFormState>(
@@ -144,7 +152,7 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
       return;
     }
     if (!context.mounted) return;
-    final invoiceId = id;
+    final invoiceId = id ?? int.tryParse(copyFrom ?? '');
     context.go(
       invoiceId == null
           ? PurchaseInvoicesRoutes.list.path
