@@ -11,15 +11,17 @@ Future<void> showBranchStock(
   BuildContext context,
   PosController c,
   int id,
-  String label,
-) async {
+  String label, {
+  List<PosJson> choices = const [],
+}) async {
+  var selected = id;
   final branch = c.access.state.selectedBranchId;
   bool allowed() => !c.isClosed &&
       c.access.state.selectedBranchId == branch &&
       c.can('inventory.view_other_branches');
   if (!allowed()) return;
   Future<List<PosJson>> fetch() => c.repo.rows('branch_stock_lookup', {
-    'p_variant': id,
+    'p_variant': selected,
     'p_current_branch': branch,
   });
   var request = fetch();
@@ -37,6 +39,34 @@ Future<void> showBranchStock(
               children: [
                 AppText.raw(label, type: AppTextType.titleSmall),
                 SizedBox(height: context.ui.spacing.sm),
+                if (choices.length > 1)
+                  Wrap(
+                    spacing: context.ui.spacing.xs,
+                    runSpacing: context.ui.spacing.xs,
+                    children: [
+                      for (final option in choices)
+                        AppButton.raw(
+                          [
+                            option['color'],
+                            option['size'],
+                            if (option['color'] == null && option['size'] == null)
+                              option['barcode'] ?? option['variant_id'],
+                          ].whereType<Object>().join(' · '),
+                          size: AppButtonSize.small,
+                          variant: selected == option['variant_id']
+                              ? AppButtonVariant.primary
+                              : AppButtonVariant.outlined,
+                          onPressed: () {
+                            if (!allowed() || selected == option['variant_id']) return;
+                            update(() {
+                              selected = option['variant_id'] as int;
+                              request = fetch();
+                            });
+                          },
+                        ),
+                    ],
+                  ),
+                SizedBox(height: context.ui.spacing.xs),
                 FutureBuilder<List<PosJson>>(
                   future: request,
                   builder: (context, snapshot) {

@@ -50,8 +50,6 @@ enum PosKeys implements AppKey {
   missingCombination('هذا المقاس غير متاح لهذا اللون', 'Size unavailable in this colour'),
   elsewhere('متوفر بفرع آخر', 'In another branch'),
   availableCount('متاح {count}', 'Available {count}'),
-  variantsCount('الخيارات ({count})', 'Options ({count})'),
-  localTotal('إجمالي المتاح {count}', 'Total available {count}'),
   soldOutHere('نفد في هذا الفرع', 'Out of stock here'),
   noOtherStock('لا يتوفر في الفروع المعروضة', 'No stock in listed branches'),
   increaseQty('زيادة الكمية', 'Increase quantity'),

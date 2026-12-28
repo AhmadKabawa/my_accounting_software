@@ -78,6 +78,15 @@ class _Repo extends PosRepository {
                 'matched_variant_id': args['p_query'] == 'SKU-$id' ? id : null,
               },
         ];
+      case 'branch_stock_lookup':
+        return [
+          if (args['p_variant'] == 11)
+            {
+              'branch_name': 'North',
+              'warehouse_name': 'Store',
+              'quantity_available': '3',
+            },
+        ];
       case 'pos_product_variants':
         optionLoads++;
         if (options && args['p_product'] == 10) {
@@ -223,6 +232,7 @@ PosController cashierController({
   bool secondCurrency = false,
   bool catalogHasUnavailable = false,
   bool options = false,
+  bool otherBranches = false,
 }) {
   final access = _Access();
   const snapshot = AccessSnapshot(
@@ -267,6 +277,9 @@ PosController cashierController({
   when(() => access.canOperate(any())).thenAnswer(
     (invocation) =>
         snapshot.permissions.contains(invocation.positionalArguments.single) ||
+        (otherBranches &&
+            invocation.positionalArguments.single ==
+                const Permission('inventory.view_other_branches')) ||
         (quickAdd &&
             invocation.positionalArguments.single ==
                 const Permission('parties.quick_add')),

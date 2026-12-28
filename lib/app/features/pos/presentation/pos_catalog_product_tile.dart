@@ -73,7 +73,7 @@ class _ProductTileState extends State<PosCatalogProductTile> {
       final match = widget.item['matched_variant_id'];
       _select(rows.where((r) => r['variant_id'] == match).firstOrNull ??
           PosTileChoices.initial(rows));
-      if (rows.any((r) => r['color'] != null)) {
+      if (rows.any((r) => r['color'] != null && r['swatch_hex'] == null)) {
         final colors = await posSwatches(c, product);
         if (mounted) setState(() => swatches = colors);
       }
@@ -147,11 +147,7 @@ class _ProductTileState extends State<PosCatalogProductTile> {
         (ambiguous || (price != null && enough));
     final scheme = Theme.of(context).colorScheme;
     void add() => _resolve(ambiguous: ambiguous);
-    void lookup() => showBranchStock(context, c, id!, [
-      title,
-      active?['color'],
-      active?['size'],
-    ].whereType<String>().join(' · '));
+    void lookup() => showBranchStock(context, c, id!, title, choices: rows);
 
     final stockLabel = out
         ? (remote ? PosKeys.elsewhere : PosKeys.soldOutHere).tr(context: context)
@@ -224,7 +220,6 @@ class _ProductTileState extends State<PosCatalogProductTile> {
                 active: active!,
                 swatches: swatches,
                 onSelect: _select,
-                onAmbiguous: () => _resolve(ambiguous: true),
               ),
             )
           : _single(context, qty),

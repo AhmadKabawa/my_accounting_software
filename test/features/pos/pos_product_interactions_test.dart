@@ -192,4 +192,38 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('remote stock is informational and never adds locally', (
+    tester,
+  ) async {
+    final c = cashierController(lineCount: 0, otherBranches: true);
+    addTearDown(c.close);
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: PosCatalogProductTile(
+            controller: c,
+            view: PosCatalogView.compact,
+            item: {
+              'product_id': 11,
+              'single_variant_id': 11,
+              'name': 'Shirt',
+              'price_min': '12.50',
+              'available': '0',
+            },
+            favorite: false,
+            onFavorite: () {},
+            onAdded: () => fail('Remote stock cannot be sold'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(PosKeys.elsewhere.en), findsOneWidget);
+    expect(find.text(PosKeys.addItem.en), findsNothing);
+    await tester.tap(find.text(PosKeys.otherBranches.en));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('North'), findsOneWidget);
+    expect(c.basket!.lines, isEmpty);
+  });
 }

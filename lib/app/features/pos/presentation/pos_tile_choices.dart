@@ -35,31 +35,18 @@ class PosTileChoices extends StatelessWidget {
     required this.active,
     required this.swatches,
     required this.onSelect,
-    required this.onAmbiguous,
   });
 
   final List<PosJson> rows;
   final PosJson active;
   final Map<int, String> swatches;
   final ValueChanged<PosJson> onSelect;
-  final VoidCallback onAmbiguous;
 
   static bool sellable(PosJson row) =>
       row['price'] != null && posDecimal(row['available']).sign > 0;
 
   static PosJson initial(List<PosJson> rows) =>
       rows.where(sellable).firstOrNull ?? rows.first;
-
-  void _pick(PosJson row) {
-    final duplicates = rows.where(
-      (v) => v['color'] == row['color'] && v['size'] == row['size'],
-    );
-    if (duplicates.length > 1) {
-      onAmbiguous();
-    } else {
-      onSelect(row);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +92,7 @@ class PosTileChoices extends StatelessWidget {
         group.first['swatch_hex']?.toString();
     void select() {
       final same = group.where((r) => r['size'] == active['size']);
-      _pick(same.where(sellable).firstOrNull ??
+      onSelect(same.where(sellable).firstOrNull ??
           group.where(sellable).firstOrNull ?? same.firstOrNull ?? group.first);
     }
 
@@ -154,7 +141,7 @@ class PosTileChoices extends StatelessWidget {
         child: AppButton.raw(
           label,
           key: ValueKey('pos.size.$size'),
-          onPressed: enabled ? () => _pick(row) : null,
+          onPressed: enabled ? () => onSelect(row) : null,
           size: AppButtonSize.small,
           variant: selected ? AppButtonVariant.primary : AppButtonVariant.outlined,
         ),

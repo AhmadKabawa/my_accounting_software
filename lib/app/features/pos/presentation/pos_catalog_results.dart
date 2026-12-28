@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_product_card.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -108,7 +109,7 @@ class PosCatalogResults extends StatelessWidget {
             scale.clamp(1.0, 2.0);
         final columns = layout == ProductCardLayout.list
             ? 1
-            : ((bounds.maxWidth + gap) / (width + gap)).floor().clamp(1, count).toInt();
+            : math.max(1, ((bounds.maxWidth + gap) / (width + gap)).floor());
         final cell = (bounds.maxWidth + gap) / columns - gap;
         return GridView.builder(
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
