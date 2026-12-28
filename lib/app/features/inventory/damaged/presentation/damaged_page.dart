@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/inventory_models.dart';
-import '../data/damaged_repository.dart';
+import '../domain/damaged_stock_repository.dart';
 import '../domain/damaged_stock.dart';
 import 'damaged_cubit.dart';
 import 'damaged_keys.dart';
@@ -24,7 +24,7 @@ class DamagedPage extends StatefulWidget {
     required this.query,
   });
 
-  final DamagedRepository repository;
+  final DamagedStockRepository repository;
   final AccessCubit access;
   final FlashMessages messages;
   final DamagedQuery query;

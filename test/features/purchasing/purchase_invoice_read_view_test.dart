@@ -3,7 +3,7 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoice_editor_state.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_document_actions.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:accounting_software/app/features/purchasing/returns/data/return_repository.dart';
+import 'package:accounting_software/app/features/purchasing/returns/domain/purchase_return_repository.dart';
 import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
 import 'returns/return_fixture.dart';
 import 'package:decimal/decimal.dart';
@@ -159,7 +159,7 @@ void main() {
   ) async {
     useTranslations(const Locale('en'));
     final returns = _InvoiceReturns();
-    sl.registerSingleton<ReturnRepository>(returns);
+    sl.registerSingleton<PurchaseReturnRepository>(returns);
     addTearDown(() => sl.reset());
     await tester.pumpWidget(
       buildTestApp(

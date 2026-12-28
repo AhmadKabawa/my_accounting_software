@@ -1,0 +1,22 @@
+name: Typed returns and damaged reads preflight (read-only)
+on:
+  push:
+    branches:
+      - audit-preflight/development-foundation-return-contracts
+permissions:
+  contents: read
+jobs:
+  contracts:
+    name: Returns and damaged contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test test/features/purchasing/returns test/features/inventory/damaged test/features/purchasing/purchase_invoice_read_view_test.dart test/architecture/layer_boundaries_test.dart --reporter expanded

@@ -6,7 +6,7 @@ import 'package:decimal/decimal.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../data/return_repository.dart';
+import '../domain/purchase_return_repository.dart';
 import '../domain/purchase_return.dart';
 import '../domain/return_access.dart';
 import '../domain/return_draft.dart';
@@ -57,7 +57,7 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
     this.variant,
   }) : super(const ReturnEditorLoading());
 
-  final ReturnRepository repository;
+  final PurchaseReturnRepository repository;
   final ReturnAccess Function() access;
   final int? id, invoiceId, warehouse, variant;
   late ReturnDraft draft = ReturnDraft(
