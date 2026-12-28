@@ -14,8 +14,8 @@ import 'package:accounting_software/app/features/pricing/price_rules/domain/pric
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule_query.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_failures.dart';
-import 'package:accounting_software/app/features/pricing/shared/domain/pricing_rule_failures.dart';
-import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
+import '../domain/pricing_rule_failures.dart';
+import 'pricing_rule_failure_mapping.dart';
 
 class PricingRepositoryImpl
     with RepositoryExecutor
@@ -84,7 +84,7 @@ class PricingRepositoryImpl
           totalPages: data.totalPages,
         ),
       ),
-      ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
+      ApiFailure(:final exception) => Left(mapPricingRuleFailure(exception)),
     };
   });
 
@@ -145,7 +145,7 @@ class PricingRepositoryImpl
   Failure _writeFailure(AppException exception) {
     if (exception is ApiException && exception.errorCode == 'ERP16') {
       return const PermissionFailure(
-        messageKey: PricingKeys.rulePermissionDenied,
+        messageKey: PricingRuleFailureKeys.rulePermissionDenied,
       );
     }
     if (exception is ApiException && exception.errorCode == 'ERP22') {
@@ -292,7 +292,7 @@ class PricingRepositoryImpl
           totalPages: data.totalPages,
         ),
       ),
-      ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
+      ApiFailure(:final exception) => Left(mapPricingRuleFailure(exception)),
     };
   });
 
@@ -302,7 +302,7 @@ class PricingRepositoryImpl
         final result = await _remote.getPricingRule(id);
         return switch (result) {
           ApiSuccess(:final data) => Right(data),
-          ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
+          ApiFailure(:final exception) => Left(mapPricingRuleFailure(exception)),
         };
       });
 
@@ -312,7 +312,7 @@ class PricingRepositoryImpl
         final result = await _remote.savePricingRule(rule);
         return switch (result) {
           ApiSuccess(:final data) => Right(data),
-          ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
+          ApiFailure(:final exception) => Left(mapPricingRuleFailure(exception)),
         };
       });
 
@@ -324,7 +324,7 @@ class PricingRepositoryImpl
     final result = await _remote.setPricingRuleStatus(id, status);
     return switch (result) {
       ApiSuccess(:final data) => Right(data),
-      ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
+      ApiFailure(:final exception) => Left(mapPricingRuleFailure(exception)),
     };
   });
 
@@ -334,7 +334,7 @@ class PricingRepositoryImpl
         final result = await _remote.deletePricingRule(id);
         return switch (result) {
           ApiSuccess() => const Right(unit),
-          ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
+          ApiFailure(:final exception) => Left(mapPricingRuleFailure(exception)),
         };
       });
 
@@ -364,7 +364,7 @@ class PricingRepositoryImpl
     final result = await _remote.addRuleTarget(ruleId, targetType, targetId);
     return switch (result) {
       ApiSuccess() => const Right(unit),
-      ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
+      ApiFailure(:final exception) => Left(mapPricingRuleFailure(exception)),
     };
   });
 
@@ -377,7 +377,7 @@ class PricingRepositoryImpl
     final result = await _remote.removeRuleTarget(ruleId, targetType, targetId);
     return switch (result) {
       ApiSuccess() => const Right(unit),
-      ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
+      ApiFailure(:final exception) => Left(mapPricingRuleFailure(exception)),
     };
   });
 
@@ -387,19 +387,8 @@ class PricingRepositoryImpl
     final result = await _remote.getActivePricingRuleLists();
     return switch (result) {
       ApiSuccess(:final data) => Right(data),
-      ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
+      ApiFailure(:final exception) => Left(mapPricingRuleFailure(exception)),
     };
   });
 
-  Failure _pricingRuleFailure(AppException exception) {
-    if (exception is ApiException && exception.errorCode == 'ERP16') {
-      return const PermissionFailure(
-        messageKey: PricingKeys.rulePermissionDenied,
-      );
-    }
-    if (exception is ApiException && exception.errorCode == 'ERP22') {
-      return PricingRuleServerFailure(exception.message);
-    }
-    return ExceptionMapper.map(exception);
-  }
 }
