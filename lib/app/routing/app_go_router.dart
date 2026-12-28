@@ -7,7 +7,7 @@ import 'package:accounting_software/app/features/sales/presentation/routing/sale
 import 'package:accounting_software/app/features/access/presentation/routing/access_routes.dart';
 import 'package:accounting_software/app/features/pos/presentation/routing/pos_routes.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_workspace_page.dart';
-import 'package:accounting_software/app/features/pos/data/pos_repository.dart';
+import 'package:accounting_software/app/features/pos/domain/pos_shift_read_repository.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_shift_expenses_page.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_shift_history_page.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_shift_history_detail_page.dart';
@@ -513,7 +513,7 @@ class AppRouter {
                     : null,
                 builder: (_, state) => PosShiftHistoryPage(
                   key: state.pageKey,
-                  repository: sl<PosRepository>(),
+                  repository: sl<PosShiftReadRepository>(),
                   messages: sl<FlashMessages>(),
                   fromSale: state.extra == PosRoutes.sale.path,
                 ),
@@ -524,7 +524,7 @@ class AppRouter {
                     builder: (_, state) => PosShiftHistoryDetailPage(
                       key: state.pageKey,
                       session: int.tryParse(state.pathParameters['id'] ?? ''),
-                      repository: sl<PosRepository>(),
+                      repository: sl<PosShiftReadRepository>(),
                     ),
                   ),
                 ],
@@ -540,7 +540,7 @@ class AppRouter {
                 builder: (_, state) => PosShiftExpensesPage(
                   key: state.pageKey,
                   session: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
-                  repository: sl<PosRepository>(),
+                  repository: sl<PosShiftReadRepository>(),
                   messages: sl<FlashMessages>(),
                 ),
               ),
