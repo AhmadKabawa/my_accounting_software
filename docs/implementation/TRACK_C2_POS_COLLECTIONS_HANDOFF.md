@@ -57,3 +57,10 @@ Cancellation safety: `pos_cancel_collection(p_request)` shares the actor+UUID lo
 ### Owner approved test install — completed
 
 80 installed test only, version 20261228134558. Acceptance passed again, no residual requests; archive [report](../backend/applied_migrations/2026-12-28/reports/80_pos_collection_verification.md). Earlier pending language records preapproval state; do not reapply. Next: client recovery/receipt, CI, independent concurrent finance operations and device test. No production/main.
+
+
+### Client implementation (after installed 80)
+
+- Domain: typed native Money debt/currency/account/receipt and immutable collection request, secure actor-scoped request persisted before any send. Flow restore/status after shift closure, same immutable retry only from original shift, server cancellation tombstone, acknowledge only terminal outcome. Keeps request on errors; changed user/branch blocks display/actions. No conversion/advance or silent amount coercion. Device-local store does not deduplicate distinct UUIDs on separate devices; backend debt locks prevent over-allocation.
+- Data: five typed gateway operations through existing POS repository and shared Dio. No raw RPC in presentation. Core transaction dialog, EntityEditor, shared entity picker source, native money input/footer, permission-aware action, 58/80 via shared printer. Recheck server receipt status before printing (never repost). Recovery from shift selector including closed shift. No protected files changed. Additive menu and workspace shell overlap possible with repair/C1; coordinate at integration, do not merge.
+- Tests added: durable-write-before-send, lost response/reopen, different actor and branch, cancellation vs NOT_FOUND, other shift retry denial, duplicate tap, storage and permission failure. Source reviewed, not run locally (Flutter/Dart unavailable). CI required, widget device/RTL/LTR tests still pending. Test SQL registry source exactly matched migration, version 20261228134558. Actual REST and independent parallel transactions remain release gates. Physical receipt quality unverified. Do not mark C2 release ready until CI + manual acceptance.

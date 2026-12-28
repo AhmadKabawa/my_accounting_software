@@ -125,3 +125,5 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/system_settings/presentation/administration_overview_screen.dart | module-overview | `/settings`; system and permission-aware printing navigation; [Brief](../briefs/module-overview.md) |
 | lib/app/features/finance/revaluation/presentation/revaluation_positions.dart | embedded | Account and party positions within a single period detail. |
 
+
+| lib/app/features/pos/presentation/pos_collection_dialog.dart | transaction dialog | C2 cash collection from own shift or recovery on shift selector. [Brief](../implementation/TRACK_C2_POS_COLLECTIONS_HANDOFF.md) |

@@ -21,6 +21,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/core/presentation/widgets/pos_layout/pos_layout.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
+import 'localization/pos_collection_keys.dart';
 import 'pos_basket_tabs.dart';
 import 'pos_cart.dart';
 import 'pos_catalog.dart';
@@ -49,12 +50,14 @@ class PosSale extends StatefulWidget {
     required this.onClose,
     this.checkExpense,
     this.onAddExpense,
+    this.onCollection,
   });
   final PosController controller;
   final ScanService scanService;
   final VoidCallback onExit, onClose;
   final Future<AppKey?> Function(int session)? checkExpense;
   final Future<void> Function(BuildContext context, int session)? onAddExpense;
+  final Future<void> Function(BuildContext context, int session)? onCollection;
   @override
   State<PosSale> createState() => _PosSaleState();
 }
