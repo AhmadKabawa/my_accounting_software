@@ -221,7 +221,10 @@ void main() {
     sl.registerSingleton<AppSettingsManager>(settings);
     sl.registerSingleton<AccessCubit>(access);
     sl.registerSingleton<FlashMessages>(flashes);
-    initOrgDI();
+    initOrgDI(
+      newPosRequest: () => 'test-org-pos-request',
+      posCashboxes: (_, _, _) async => const Left(PermissionFailure()),
+    );
     await sl.unregister<OrgRepository>();
     sl.registerSingleton<OrgRepository>(repository);
     await grants();

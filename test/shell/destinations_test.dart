@@ -171,6 +171,7 @@ void main() {
     ]);
     expect(children['nav.organization'], [
       '/org/branches',
+      '/org/pos-terminals',
       '/org/employees',
       '/finance/currencies',
       '/finance/exchange-rates',
@@ -220,6 +221,15 @@ void main() {
             .map((child) => child.path)
             .toList();
     expect(orgPaths({}), isNot(contains('/org/branches')));
+    expect(orgPaths({}), isNot(contains('/org/pos-terminals')));
+    expect(
+      orgPaths({const Permission('pos.manage')}),
+      contains('/org/pos-terminals'),
+    );
+    expect(
+      orgPaths({const Permission('org.manage')}),
+      isNot(contains('/org/pos-terminals')),
+    );
     expect(orgPaths({}, branchRead: true), contains('/org/branches'));
     expect(
       orgPaths({const Permission('org.manage')}),

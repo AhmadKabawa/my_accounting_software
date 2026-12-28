@@ -67,6 +67,8 @@ void main() {
       '/finance/expenses/7',
       '/finance/expenses/review',
       '/org/employees',
+      '/org/pos-terminals',
+      '/org/pos-terminals/new',
       '/inventory/balances',
       '/inventory/reorder-levels',
       '/inventory/variants/7',

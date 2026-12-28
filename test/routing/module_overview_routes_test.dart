@@ -31,6 +31,8 @@ void main() {
         PurchaseInvoicesRoutes.overview.path,
         OrgRoutes.overview.path,
         OrgRoutes.employees.path,
+        OrgRoutes.posTerminals.path,
+        OrgRoutes.newPosTerminal.path,
         InventoryRoutes.balances.path,
         InventoryRoutes.history.path,
         SystemSettingsRoutes.overview.path,
