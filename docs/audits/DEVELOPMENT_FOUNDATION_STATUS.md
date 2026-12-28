@@ -16,11 +16,11 @@
 | 4A | إصلاحات النطاق منفذة في [PR #341](https://github.com/AhmadKabawa/my_accounting_software/pull/341) | [CI 52340961431 ناجح كاملاً بعد التوقف](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52340961431) | نعم — `de36d87f` | الرأس `fa175d681ec024802024f65fcb217d6afd3a6af2`؛ الدليل والقيود والفترات والمخزون والمرتجعات والتالف وسجل الورديات |
 | 4B | عقود POS typed للورديات والكتالوج وطباعة X/Z | [CI 52387036994](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52387036994) ناجح كاملاً | نعم — [#345](https://github.com/AhmadKabawa/my_accounting_software/pull/345) | الشجرة المدمجة تطابق الرأس المختبر؛ 126 مفتاحاً/139 occurrence؛ الطباعة الفعلية منفصلة |
 | 4C | عقود المرتجعات والتالف وإعادة المحاولة داخل المحرر | [CI 52389073755](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52389073755) جارٍ | لا | [#347](https://github.com/AhmadKabawa/my_accounting_software/pull/347)؛ baseline 118/131 فوق 4B؛ استرداد N-05 عبر الجلسات منفصل |
-| 5A | تحضير POS-01/04/10 وPAY-01 وACC-03 | [CI 52389104369](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52389104369) فحص ACC-03 جارٍ | لا | [9681348da](https://github.com/AhmadKabawa/my_accounting_software/commit/9681348da) يقيّد تحديث الحساب بعمود updated_at الموثق في عقد REST الموجود. اختبار تعارض محررين؛ لا SQL |
-| 5B | تحضير retry إغلاق الوردية وPP-02 | [CI 52388025932](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52388025932) نجح موجهاً لـPP-02 | لا | [7dadc5de2](https://github.com/AhmadKabawa/my_accounting_software/commit/7dadc5de2)؛ بقية الدفعة قيد العمل |
+| 5A | تحضير POS-01/04/10 وPAY-01 وACC-03 | [CI 52390096495](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52390096495) ناجح موجهاً لـACC-03 | لا | [7a902170a](https://github.com/AhmadKabawa/my_accounting_software/commit/7a902170a) مكيف فوق 4C. تحديث الحساب مشروط بعمود updated_at الموثق؛ اختبار تعارض محررين؛ لا SQL |
+| 5B | retry إغلاق الوردية وأهداف التسعير ودورة المحرر واستعلام سجل المتغير | اختبارات [PP-02](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52388025932) و[محرر التسعير](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52390096529) ناجحة | لا | [954ed6e0a](https://github.com/AhmadKabawa/my_accounting_software/commit/954ed6e0a)؛ INV-01 مستمر لباقي شاشة الأرصدة |
 | 5C | تحضير توحيد صلاحية البنك والتنقل في [c10b202d](https://github.com/AhmadKabawa/my_accounting_software/commit/c10b202d7d66246a5478c37782348d3cbc0da0ab) | لم يُثبت CI الكامل | لا | تحقق ودمج بعد المراحل السابقة |
-| 6A | تحضير pagination وORG-05 وإعادة التقييم | [Analyze 52388647956](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52388647956) ناجح؛ تحديد مجلد في الفحص الموجّه رُفض ويعاد بملف | لا | [59d55b81b](https://github.com/AhmadKabawa/my_accounting_software/commit/59d55b81b) يقلّص 13 مفتاحاً/14 occurrence؛ CI الكامل لاحقاً |
-| 6B | لم يبدأ | — | لا | UX والأداء |
+| 6A | تحضير pagination وORG-05 وعقود إعادة التقييم ومراجع السندات وتنبيهات الأسعار | [CI 52389205643](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52389205643) ناجح موجهاً لإعادة التقييم | لا | [0947e5c0a](https://github.com/AhmadKabawa/my_accounting_software/commit/0947e5c0a)؛ 22 مفتاحاً/24 occurrence متقاعدة في فرع الفحص |
+| 6B | ACC-06 تحضير تأخير البحث وإعادة استخدام شجرة الحسابات | [إعادة إنتاج 52390280884](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52390280884) سجلت تنقّلين أثناء دفعة كتابة واحدة | لا | [3a590240f](https://github.com/AhmadKabawa/my_accounting_software/commit/3a590240f) بانتظار إعادة التحقق |
 | 7 | لم يبدأ | — | لا | قبول شامل وإقفال |
 
 ## سجل البنود والتقدم
@@ -40,7 +40,7 @@
 
 ## آخر نقطة استئناف
 
-- 4B مدمجة في `main@3fe36f4825fe5031ca8e0e4122091c93a19ee660` من الرأس `ddc2fcebc8815c3fe5d33d89e295af311269b061` والأساس `b22c81b17c68c6b4e9c9f38dc7bc61f25b5e9fa4`. تطابقت شجرة GitHub قبل وبعد الدمج مع الرأس المختبر `3921496280b488a62191ba0ec547ebb9f13f4eb5`. نجح Analyze وChrome والأجزاء الخمسة والبوابة في [CI PR](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52387036994). [CI main](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52388967962) جارٍ.
+- 4B مدمجة في `main@3fe36f4825fe5031ca8e0e4122091c93a19ee660` من الرأس `ddc2fcebc8815c3fe5d33d89e295af311269b061` والأساس `b22c81b17c68c6b4e9c9f38dc7bc61f25b5e9fa4`. تطابقت شجرة GitHub قبل وبعد الدمج مع الرأس المختبر `3921496280b488a62191ba0ec547ebb9f13f4eb5`. نجح Analyze وChrome والأجزاء الخمسة والبوابة في [CI PR](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52387036994). [CI main](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52388967962) ناجح كاملاً.
 - 4C مرفوعة في [#347](https://github.com/AhmadKabawa/my_accounting_software/pull/347) على `4bfc9825cfc1a2a19e958af12de1df026bbae979` وفوق 4B المدمجة. الفرق 22 ملفاً مطابق لدفعة التحضير [e6191fe31](https://github.com/AhmadKabawa/my_accounting_software/commit/e6191fe31)، وفيه D1 وB11؛ إعادة احتساب baseline تثبت تقاعد ثماني مخالفات بالضبط. [CI 52389073755](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52389073755) جارٍ.
 - رُفع تكييف الدفعات المستقلة على #344 في [5A](https://github.com/AhmadKabawa/my_accounting_software/tree/audit-preflight/development-foundation-5a-on-344) و[5B](https://github.com/AhmadKabawa/my_accounting_software/tree/audit-preflight/development-foundation-5b-on-344) و[5C](https://github.com/AhmadKabawa/my_accounting_software/tree/audit-preflight/development-foundation-5c-on-344). تشمل 5A إصلاح fallback الرواتب عند غياب RPC تحديداً. رؤوس الفحص بانتظار إعادة المقارنة وCI وفق الترتيب.
 
@@ -51,7 +51,7 @@
 ### تحقق عقود 4C (M-05)
 
 - ACC-02: يبدأ `AccountingRepositoryImpl.load` سبعة طلبات تشمل الحسابات والربط والأرصدة وعملة الأساس وثلاثة عدادات. زمن التحميل وحجم البيانات الفعليان معلقان للقياس في 6B.
-- ACC-03: تعدل `AccountingRemote.save` الحساب بشرط المعرّف فقط. تحقق النموذج السابق للكتابة لا يجعل المقارنة ذرية. يلزم اعتماد عقد الكتابة أو إثباته من الخادم قبل تعديل العقد المالي.
+- ACC-03: تعدل `AccountingRemote.save` الحساب بشرط المعرّف فقط. تحقق النموذج السابق للكتابة لا يجعل المقارنة ذرية. أُصلح شرط التزامن في فرع 5A عبر عمود النسخة الموجود؛ التأكيد التشغيلي مؤجل.
 - PUR-04: يبقى عقد الخصومات والاسترداد النقدي قيد الاعتماد وفق [ملاحظات 61](../backend/pending_migrations/61_purchase_return_backend_requests.md). في N-05 تختبر 4C إعادة المحاولة في المحرر نفسه بعد فقد الرد. الاسترداد عبر الجلسات دون معرف مسودة يحتاج عقداً منفصلاً.
 - INV-04: عرض إعادة الطلب معرّف في [هجرة 56](../backend/pending_migrations/56_reorder_levels.md)، مع نشر وتحقق REST/JWT غير مثبتين. اعتماد Data على مفاتيح Transfer/Count في Presentation دين طبقات مستقل.
 - سجل الورديات: تحقق GitHub من تماثل لقطة X الأصلية بعد إعادة التحقق ومن رفض عرض أرصدة الكاشير الخفي في [4B](https://github.com/AhmadKabawa/my_accounting_software/pull/345). الطباعة الفعلية وJWT في البيئة الحية غير مختبرين.
@@ -59,6 +59,8 @@
 ### دفعات مستقلة قيد الفحص
 
 - 5B / PP-02: إصلاح الربط بين مفاتيح تحميل خيارات الأنواع وأسماء الحقول، وعرض منتقيات الأنواع المختارة مع حفظ الأهداف ونبذ الردود القديمة. [7dadc5de2](https://github.com/AhmadKabawa/my_accounting_software/commit/7dadc5de2) و[فحص GitHub الموجّه 52388025932](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52388025932). موجز UX: اختيار النوع ثم الهدف في محرر القاعدة الحالي، وتبقى شرائح الأهداف مرئية عند إخفاء المنتقي حتى يحذفها المستخدم صراحة.
+- 5A: INV-03/04 وW-01 يحتاجان اعتماد تنفيذ سياسة قاعدة البيانات والتحقق من البيئة. HR-01/02/03 يحتاج عقد كتابة ذري مع استرداد طلب الموظف. PAY-02/03 ينتظران عقد استرداد حركة الرواتب وأثرها المحاسبي. ACC-04/08 وINV-07 قيد المراجعة؛ POS-09 يتطلب JWT وأجهزة في بيئة معتمدة.
+- 5B / PP-01 وINV-01: تستخدم قاعدة التسعير الآن دورة EntityEditor للقائمة والمسار المباشر وتحدّث حالة منع الحفظ عند تغير الصلاحية. سجل المخزون يطلب هوية المتغير الحالي فقط؛ بحث الأرصدة والتحويل والجرد ما زال قيد المراجعة.
 - 5B / POS-02 وPP-09: عقد `pos_catalog_products` يقيّد النتائج بعد البحث والترتيب ويفتقر لمعامل معرّفات المفضلة، وعقد `pos_product_variants` لا يحمل حقول صف المنتج أو ترتيب الكتالوج. رمز العميل/المورد اختياري وفريد في `save_party_role` ولا يوجد مخصّص رمز فيه. اعتماد توسعة عقد الخادم منفصل لإتمام هذين البندين.
 
 ### فروع العمل المرفوعة أثناء CI لمرحلة 3A
