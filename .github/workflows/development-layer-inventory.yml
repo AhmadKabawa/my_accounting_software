@@ -1,0 +1,33 @@
+name: Development layer inventory (read-only)
+on:
+  push:
+    branches:
+      - audit-preflight/development-foundation-layer
+permissions:
+  contents: read
+jobs:
+  inventory:
+    name: Inventory and scanner self-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Validate scanner fixtures
+        run: flutter test test/architecture/layer_boundary_scan_test.dart --reporter expanded
+      - name: Enumerate exact direct layer debt
+        run: dart run test/architecture/layer_boundary_inventory.dart | tee layer-inventory.log
+      - name: Measure formatting debt without writing source files
+        run: dart format --output=none lib test
+      - name: Preserve inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: layer-inventory
+          path: layer-inventory.log
+          if-no-files-found: error
+          retention-days: 7
