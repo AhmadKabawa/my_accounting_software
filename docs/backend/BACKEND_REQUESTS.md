@@ -793,10 +793,4 @@ B-78 يعيد السعر الحالي المحلول بعملة القائمة،
 **FX Phase 0:** [Implementation notes, migration scope, and verification status](FX_PHASE_0_INTEGRITY.md).
 **B7 — Atomic count and posting guard (pending / not deployed):** [Contract, scoped reads, verification and rollback](B7_STOCK_ADJUSTMENT_CONTRACT.md).
 **B7 — Separate cost projection access request:** [Restrict direct unit_cost access](B7_STOCK_ADJUSTMENT_CONTRACT.md#b7--cost-projection-access-separate-backend-request).
-- B9 / CAT-09: [pending migration 56 contract, tests and rollback](pending_migrations/56_reorder_levels.md); do not apply without owner approval.
-
-## ACC-01 — global hierarchy and deactivation guards (open, 2026-12-27)
-
-- `gl_account_guard` prevents postable parents but does not prevent indirect cycles. Client excludes self and descendants; server proposal [60_acc01_gl_parent_cycle.sql](pending_migrations/60_acc01_gl_parent_cycle.sql) must be reviewed and tested for concurrent opposing moves, legacy cycles and supported isolation levels. Not applied.
-- `v_account_balances` is an invoker view of visible movements, not proof of global absence. Deactivation is blocked when balances are unavailable or the caller lacks proven global scope; also blocked for visible movement, active children and any mapping. Need an atomic server guard/RPC that checks all movements and references, including interleaved writes, and enforces active postable mappings. No live REST/JWT/RLS validation.
-- Account counts use server exact paging counts and general mapping completeness uses the full authorized mapping snapshot; a consistent server snapshot RPC would remove cross-request drift. General mapping deletion is unsupported. Unknown references remain unavailable, never raw IDs.
+- B9 / CAT-09: [pending migration 56 contract, tests and rollback](pending_migrations/56_reorder_levels.md); do not apply without owner approval.  **ACC-01 — open:** [cycle, atomic deactivation/mapping guards, RLS visibility and snapshot consistency](ACC_01_REQUESTS.md); block uncertain deactivation, no SQL applied.

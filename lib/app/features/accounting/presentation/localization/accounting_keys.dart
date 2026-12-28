@@ -17,7 +17,7 @@ enum AccountingKeys implements AppKey {
   type("النوع", "Type"),
   status("الحالة", "Status"),
   code("الرمز", "Code"),
-  name("الاسم", "Name"),
+  accountName("الاسم", "Name"),
   parent("الأب", "Parent"),
   normal("الطبيعة", "Normal balance"),
   balance("الرصيد بالعملة الأساسية", "Base-currency balance"),

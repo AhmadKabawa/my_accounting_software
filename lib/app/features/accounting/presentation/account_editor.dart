@@ -182,7 +182,7 @@ class _AccountEditorState extends State<AccountEditor> {
               onChanged: (_) => scope.clearFailure(),
             ),
             AppTextField(
-              controller: _name, labelKey: AccountingKeys.name,
+              controller: _name, labelKey: AccountingKeys.accountName,
               fieldWidth: AppFieldWidth.medium,
               validator: (value) => value == null || value.trim().isEmpty ||
                   value.trim().length > 200 ? AccountingFailureKeys.invalid.tr(context: context) : null,
