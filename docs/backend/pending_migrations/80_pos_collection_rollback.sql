@@ -17,6 +17,7 @@ begin
   if strpos(src,addition||anchor)=0 then raise exception '80 rollback reversal drift'; end if;
   execute replace(src,addition||anchor,anchor);
 end $patch$;
+drop function public.pos_cancel_collection(jsonb);
 drop function public.pos_post_collection(jsonb);
 drop function public.pos_collection_status(uuid);
 drop function public.pos_collection_context(bigint,bigint);

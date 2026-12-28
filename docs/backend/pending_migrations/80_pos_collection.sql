@@ -6,11 +6,12 @@ create table erp.pos_collection_requests (
   request_id uuid not null,
   branch_id bigint not null references public.branches(id),
   pos_session_id bigint not null references public.pos_sessions(id),
-  payment_id bigint not null unique references public.payments(id),
+  payment_id bigint unique references public.payments(id),
   request jsonb not null,
   response jsonb not null,
   created_at timestamptz not null default now(),
-  primary key(actor,request_id)
+  primary key(actor,request_id),
+  check (payment_id is not null or response->>'status'='CANCELLED')
 );
 alter table erp.pos_collection_requests enable row level security;
 revoke all on erp.pos_collection_requests from public,anon,authenticated;
@@ -147,6 +148,7 @@ begin
   if auth.uid() is distinct from p_row.actor or not erp.can_access_branch(p_row.branch_id,true) then
     perform erp.raise_err('ERP16','PERMISSION_DENIED','Collection branch unavailable');
   end if;
+  if p_row.payment_id is null then return p_row.response; end if;
   select p.status into current_status from public.payments p where p.id=p_row.payment_id;
   if current_status is distinct from 'POSTED' then
     -- Never allow a reversed or otherwise non-posted voucher to be repeated.
@@ -277,6 +279,42 @@ begin
     values(actor_id,request_id,t.branch_id,session_id,payment_id,p_request,receipt);
   return receipt;
 end $$;
+
+-- Durable cancellation prevents a delayed HTTP request from posting after the
+-- cashier has changed the payload. Status NOT_FOUND alone never permits discard.
+create function public.pos_cancel_collection(p_request jsonb) returns jsonb
+language plpgsql security definer set search_path to '' as $$
+<<req>>
+declare actor_id uuid:=auth.uid(); request_id uuid; session_id bigint;
+  existing erp.pos_collection_requests; s public.pos_sessions; t public.pos_terminals; response jsonb;
+begin
+  if actor_id is null or not erp.has_permission('pos.session') or not erp.has_permission('finance.payments') then
+    perform erp.raise_err('ERP16','PERMISSION_DENIED','Collection unavailable');
+  end if;
+  if jsonb_typeof(p_request) is distinct from 'object' or
+    p_request-array['request_id','session_id','customer_id','currency_id','account_id','amount']<>'{}'::jsonb then
+    perform erp.raise_err('ERP22','INVALID_STATE','Invalid collection request');
+  end if;
+  request_id:=(p_request->>'request_id')::uuid; session_id:=(p_request->>'session_id')::bigint;
+  if request_id is null or session_id is null then perform erp.raise_err('ERP22','INVALID_STATE','Missing request identity'); end if;
+  perform pg_advisory_xact_lock(hashtextextended('pos-collection:'||actor_id::text||':'||request_id::text,0));
+  select * into existing from erp.pos_collection_requests r where r.actor=actor_id and r.request_id=req.request_id;
+  if found then
+    if existing.request is distinct from p_request then perform erp.raise_err('ERP22','INVALID_STATE','Request UUID used with another payload'); end if;
+    return erp.pos_collection_reply(existing);
+  end if;
+  select * into s from public.pos_sessions where id=session_id and cashier_user_id=actor_id;
+  select * into t from public.pos_terminals where id=s.pos_terminal_id;
+  if s.id is null or t.id is null or not erp.can_access_branch(t.branch_id,true) then
+    perform erp.raise_err('ERP16','PERMISSION_DENIED','Collection branch unavailable');
+  end if;
+  response:=jsonb_build_object('status','CANCELLED','request_id',request_id,'session_id',session_id,'branch_id',t.branch_id);
+  insert into erp.pos_collection_requests(actor,request_id,branch_id,pos_session_id,request,response)
+    values(actor_id,request_id,t.branch_id,session_id,p_request,response);
+  return response;
+end $$;
+revoke all on function public.pos_cancel_collection(jsonb) from public,anon,authenticated;
+grant execute on function public.pos_cancel_collection(jsonb) to authenticated;
 
 revoke all on function public.pos_collection_customers(bigint,text,integer),public.pos_collection_context(bigint,bigint),
  public.pos_collection_status(uuid),public.pos_post_collection(jsonb) from public,anon,authenticated;

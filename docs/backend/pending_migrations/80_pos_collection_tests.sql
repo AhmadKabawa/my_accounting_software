@@ -216,6 +216,13 @@ begin
   if public.pos_collection_status(request_uuid) is distinct from result
     or public.pos_post_collection(req) is distinct from result then raise exception 'Recovery after close failed'; end if;
   begin perform public.pos_post_collection(req||jsonb_build_object('request_id',gen_random_uuid())); raise exception 'Closed shift collection accepted'; exception when sqlstate 'ERP22' then null; end;
+  -- Cancel an unresolved immutable request after close. A delayed post must never create a payment.
+  foreign_req:=req||jsonb_build_object('request_id',gen_random_uuid());
+  if public.pos_cancel_collection(foreign_req)->>'status' is distinct from 'CANCELLED'
+    or public.pos_collection_status((foreign_req->>'request_id')::uuid)->>'status' is distinct from 'CANCELLED'
+    or public.pos_post_collection(foreign_req)->>'status' is distinct from 'CANCELLED'
+    or public.pos_cancel_collection(req) is distinct from result then raise exception 'Cancellation tombstone/replay failed'; end if;
+  begin perform public.pos_post_collection(foreign_req||'{"amount":"36"}'::jsonb); raise exception 'Cancelled UUID changed payload accepted'; exception when sqlstate 'ERP22' then null; end;
   page:=public.pos_closed_shift_detail(own_shift);
   if not exists(select 1 from jsonb_array_elements(page->'receipts') e where (e->>'currency_id')::bigint=cash_currency and (e->>'amount')::numeric=35)
     or not exists(select 1 from jsonb_array_elements(page->'receipts') e where (e->>'currency_id')::bigint=foreign_currency and (e->>'amount')::numeric=1000) then raise exception 'Z failed to account for collections'; end if;
