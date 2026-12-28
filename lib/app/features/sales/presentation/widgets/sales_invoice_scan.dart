@@ -4,12 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/features/sales/domain/sales_history.dart';
 import 'package:accounting_software/app/features/sales/domain/sales_invoice_lookup.dart';
 import 'package:accounting_software/app/features/sales/domain/sales_query.dart';
@@ -98,71 +98,78 @@ class SalesInvoiceScanDialog extends StatefulWidget {
 }
 
 class _SalesInvoiceScanDialogState extends State<SalesInvoiceScanDialog> {
+  final _editor = GlobalKey<EntityEditorState>();
   String _query = '';
   bool _busy = false;
-  AppKey? _error;
+  bool _completed = false;
 
-  Future<bool> _submit(String raw, {bool normalized = false}) async {
-    if (_busy || !mounted) return false;
+  Future<EntityEditorOutcome?> _lookup(
+    String raw, {
+    bool normalized = false,
+  }) async {
+    if (_busy || _completed || !mounted) return null;
     if (!widget.isCurrent()) {
-      setState(() => _error = const PermissionFailure().messageKey);
-      return false;
+      return EntityEditorFailure(const PermissionFailure().messageKey);
     }
     final number = normalized ? raw : ScanInputNormalizer.normalize(raw);
-    if (number.isEmpty) return false;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
+    if (number.isEmpty) return null;
+    setState(() => _busy = true);
     try {
       final result = await widget.lookup.find(
         number,
         branchId: widget.branchId,
         sessionId: widget.sessionId,
       );
-      if (!mounted) return false;
+      if (!mounted) return null;
       if (!widget.isCurrent()) {
-        setState(() => _error = const PermissionFailure().messageKey);
-        return false;
+        return EntityEditorFailure(const PermissionFailure().messageKey);
       }
-      return result.fold(
-        (failure) {
-          setState(() => _error = failure.messageKey);
-          return false;
-        },
+      return result.fold<EntityEditorOutcome>(
+        (failure) => EntityEditorFailure(failure.messageKey),
         (id) {
-          Navigator.of(context).pop(id);
-          return true;
+          _completed = true;
+          return EntityEditorSuccess(id);
         },
       );
     } catch (_) {
-      if (mounted) {
-        setState(() => _error = const UnexpectedFailure().messageKey);
-      }
-      return false;
+      return EntityEditorFailure(const UnexpectedFailure().messageKey);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
+  // Keyboard and camera submission share the same scoped lookup and the
+  // editor's outcome handling as the Open footer action.
+  Future<bool> _submitScan(String raw, {bool normalized = false}) async {
+    final outcome = await _lookup(raw, normalized: normalized);
+    final editor = _editor.currentState;
+    if (!mounted || outcome == null || editor == null) return false;
+    editor.handleOutcome(outcome);
+    return outcome is EntityEditorSuccess;
+  }
+
   @override
-  Widget build(BuildContext context) => AppFormDialog(
-    titleKey: SalesKeys.scanInvoice,
-    saveLabelKey: SalesKeys.open,
-    requireDirtyToSave: false,
-    saveEnabled: _query.trim().isNotEmpty,
-    busy: _busy,
-    errorKey: _error,
-    onSave: () async {
-      await _submit(_query);
-    },
-    child: AppScanInput(
-      scanService: widget.scanService,
-      labelKey: SalesKeys.number,
-      enabled: !_busy,
-      onScan: (event) => _submit(event.value, normalized: true),
-      onQuerySubmitted: _submit,
-      onQueryChanged: (value) => setState(() => _query = value),
+  Widget build(BuildContext context) => EntityEditor(
+    key: _editor,
+    config: EntityEditorConfig(
+      titleKey: SalesKeys.scanInvoice,
+      saveLabelKey: SalesKeys.open,
+      isDirty: () => false,
+      requireDirtyToSave: false,
+      canSave: !_completed && _query.trim().isNotEmpty,
+      saving: _busy,
+      onSave: () => _lookup(_query),
+      builder: (_, scope) => AppScanInput(
+        scanService: widget.scanService,
+        labelKey: SalesKeys.number,
+        enabled: !_busy && !_completed,
+        onScan: (event) => _submitScan(event.value, normalized: true),
+        onQuerySubmitted: _submitScan,
+        onQueryChanged: (value) {
+          scope.clearFailure();
+          setState(() => _query = value);
+        },
+      ),
     ),
   );
 }
