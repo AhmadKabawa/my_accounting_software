@@ -1,6 +1,6 @@
 # Recipe — hierarchical data
 
-[Classify](../screen_type_decision.md) · [Complete the Brief](../screen_capabilities.md) · [Layout](../layout_rules.md)
+[Classify](../screen_type_decision.md) · [Complete the Brief](../screen_capabilities.md) · [Layout](../layout_rules.md) · [Template card](../templates/hierarchy.md)
 
 ## Required
 
@@ -21,4 +21,4 @@
 
 ## Evidence
 
-[OrgScreen](../../../lib/app/features/org/presentation/org_screen.dart) uses FormPageTemplate, AppCard, parent expansion and WarehouseSection, with standalone editors; its hierarchical composition can justify a recorded exception, but is not a waiver for flat lists or editor rules.
+[AccountingScreen](../../../lib/app/features/accounting/presentation/accounting_screen.dart) uses AppPageBody and scoped chart/mapping sections; inspect the actual tree contract. [OrgScreen](../../../lib/app/features/org/presentation/org_screen.dart) is now a flat CrudListScreen index with separate branch/warehouse routes; do not treat it as a hierarchy exception.

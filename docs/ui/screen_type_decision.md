@@ -1,6 +1,6 @@
 # Screen type decision — mandatory preflight
 
-**What kind of screen is this?** Classify the route and each independently usable sub-screen before writing a widget. Complete a Screen Design Brief for each using the selected recipe and [AGENTS.md](../../AGENTS.md#preflight); study the capabilities relevant to the type and enable only useful ones. Open the capability matrix only when its trigger applies. Complete the [screen data contract](screen_data_contract.md) and advisory UX review for the selected type. The source is authoritative for available APIs; a proposed component is not an implemented one.
+**What kind of screen is this?** Classify the route and each independently usable sub-screen before writing a widget. Complete a Screen Design Brief for each using the selected recipe and [AGENTS.md](../../AGENTS.md#preflight); study the capabilities relevant to the type and enable only useful ones. Open the capability matrix only when its trigger applies. Complete the [screen data contract](screen_data_contract.md) and advisory UX review for the selected type. Use the [V1 template cards](templates/README.md) for composition, state and acceptance planning. The source is authoritative for available APIs; a proposed component is not an implemented one.
 
 ## Decision tree
 
