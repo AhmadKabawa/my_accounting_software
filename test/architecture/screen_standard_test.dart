@@ -85,6 +85,13 @@ void main() {
     },
   );
 
+  test('C2 collection child uses shared transaction lifecycle', () {
+    final source = File(
+      'lib/app/features/pos/presentation/pos_collection_dialog.dart',
+    ).readAsStringSync();
+    expect(_hasOperationalTemplate('transaction', source), isTrue);
+  });
+
   test('ACC-01 frame uses shared page body and header', () {
     final source = File(
       'lib/app/features/accounting/presentation/accounting_screen.dart',
