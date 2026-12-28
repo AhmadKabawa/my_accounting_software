@@ -1,13 +1,12 @@
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 
-import '../data/revaluation_remote.dart';
+import '../domain/revaluation_repository.dart';
 import '../domain/revaluation.dart';
 import '../domain/revaluation_query.dart';
 
@@ -20,7 +19,7 @@ class RevaluationListCubit
         flashMessages: messages,
       );
 
-  final RevaluationRemote remote;
+  final RevaluationRepository remote;
   final int branch;
   RevaluationData? data;
 
@@ -29,7 +28,7 @@ class RevaluationListCubit
     RevaluationQuery query,
   ) async {
     final result = await remote.page(branch, query);
-    return result.toEither().map((payload) {
+    return result.map((payload) {
       if (!isClosed && state.query == query) data = payload;
       if (payload.exactCount case final count?) {
         return query.paginate(payload.periods, serverCount: count);

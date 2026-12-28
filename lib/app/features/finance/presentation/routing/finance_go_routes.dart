@@ -28,7 +28,7 @@ import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/finance/deferred_expenses/data/deferred_expense_remote.dart';
 import 'package:accounting_software/app/features/finance/deferred_expenses/presentation/deferred_expense_page.dart';
 
-import 'package:accounting_software/app/features/finance/revaluation/data/revaluation_remote.dart';
+import 'package:accounting_software/app/features/finance/revaluation/domain/revaluation_repository.dart';
 import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_page.dart';
 
 import 'package:accounting_software/app/features/finance/payroll/data/payroll_remote.dart';
@@ -175,7 +175,7 @@ List<RouteBase> buildFinanceGoRoutes() => [
     path: FinanceRoutes.revaluation.path,
     name: FinanceRoutes.revaluation.name,
     builder: (_, state) => RevaluationPage(
-      remote: RevaluationRemote(sl<IApiClient>()),
+      remote: sl<RevaluationRepository>(),
       messages: sl<FlashMessages>(),
       period: int.tryParse(state.uri.queryParameters['period'] ?? ''),
     ),
