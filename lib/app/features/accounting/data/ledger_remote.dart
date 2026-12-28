@@ -22,7 +22,7 @@ class LedgerRemote {
   static const reverseRpc = AppEndpoint('/rest/v1/rpc/reverse_journal_entry');
   static const generateRpc = AppEndpoint('/rest/v1/rpc/generate_fiscal_year');
   static const entryFields = 'id,entry_number,entry_date,fiscal_period_id,branch_id,description,source_type,source_id,status,reversal_of_id,period:fiscal_periods(name),branch:branches(name)';
-  static const periodFields = 'id,name,start_date,end_date,status,closed_by,closed_at,closer:users(full_name,username)';
+  static const periodFields = 'id,name,start_date,end_date,status,closed_by,closed_at,closer:users(username)';
   static const lineFields = 'id,party_id,currency_id,debit,credit,exchange_rate,debit_base,credit_base,account:gl_accounts(code,name),party:parties(name),currency:currencies(id,code,decimal_places,rounding_method)';
 
   static String? _label(Map<String, dynamic> row, String relation, String field) =>
@@ -45,7 +45,7 @@ class LedgerRemote {
     end: DateTime.parse(row['end_date'] as String),
     status: PeriodStatus.values.byName((row['status'] as String).toLowerCase()),
     closedAt: DateTime.tryParse(row['closed_at'] as String? ?? ''),
-    closedByName: _label(row, 'closer', 'full_name') ?? _label(row, 'closer', 'username'),
+    closedByName: _label(row, 'closer', 'username'),
     hasCloser: row['closed_by'] != null,
   );
 
