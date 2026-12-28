@@ -88,12 +88,13 @@ class OwnerPaymentRepositoryImpl implements OwnerPaymentRepository {
   );
 
   @override
-  Future<Either<Failure, int>> createAndPost(OwnerPaymentDraft draft) async {
+  Future<Either<Failure, int>> createAndPost(OwnerPaymentDraft draft, {required bool Function() canContinue}) async {
+    if (!canContinue()) return const Left(PermissionFailure());
     if (!draft.isValid) return const Left(ValidationFailure());
     final owner = await owners.detail(draft.ownerId);
     final validOwner = owner.fold((_) => false, (row) => row.draft.active &&
       row.draft.partyId == draft.partyId && row.party?.active == true);
-    if (!validOwner) return const Left(PermissionFailure());
+    if (!canContinue() || !validOwner) return const Left(PermissionFailure());
     // Revalidate the selected bank/reason against the same authoritative filters.
     final reason = await api.get<List<OwnerPaymentReason>>(_reasons,
       queryParameters: {..._reasonQuery(draft.kind), 'id': 'eq.${draft.reason.id}'},
@@ -101,12 +102,14 @@ class OwnerPaymentRepositoryImpl implements OwnerPaymentRepository {
     if (!reason.toEither().fold((_) => false, (rows) => rows.length == 1 && rows.single == draft.reason)) {
       return const Left(ValidationFailure(messageKey: ErpErrorKeys.reasonMismatch));
     }
+    if (!canContinue()) return const Left(PermissionFailure());
     final account = await api.get<List<OwnerBankAccount>>(_accounts,
       queryParameters: {..._accountQuery(draft.branchId), 'id': 'eq.${draft.account.id}'},
       fromJsonList: (rows) => rows.cast<Map<String, dynamic>>().map(_account).toList());
     if (!account.toEither().fold((_) => false, (rows) => rows.length == 1 && rows.single == draft.account)) {
       return const Left(ValidationFailure());
     }
+    if (!canContinue()) return const Left(PermissionFailure());
     final inserted = await api.post<int>(_payments, data: header(draft),
       options: Options(headers: {'Prefer': 'return=representation'}),
       fromJsonList: (rows) => PostgrestValue.single(rows, (row) => row['id'] as int, what: 'owner payment'));
@@ -116,6 +119,7 @@ class OwnerPaymentRepositoryImpl implements OwnerPaymentRepository {
         : ExceptionMapper.map(exception));
     }
     final id = (inserted as ApiSuccess<int>).data;
+    if (!canContinue()) return Left(OwnerPaymentPending(id: id, message: ErrorKeys.permission));
     final insertedLine = await api.post<Unit>(_lines, data: line(id, draft),
       options: Options(headers: {'Prefer': 'return=minimal'}), fromJson: (_) => unit);
     if (insertedLine case ApiFailure<Unit>(:final exception)) {
@@ -127,6 +131,7 @@ class OwnerPaymentRepositoryImpl implements OwnerPaymentRepository {
     if (before.fold((_) => false, (status) => status == 'DRAFT') == false) {
       return Left(OwnerPaymentPending(id: id, message: ErrorKeys.conflict));
     }
+    if (!canContinue()) return Left(OwnerPaymentPending(id: id, message: ErrorKeys.permission));
     final posted = await api.post<Map<String, dynamic>>(
       const AppEndpoint('/rest/v1/rpc/post_payment'), data: {'p_payment_id': id}, fromJson: (row) => row);
     if (posted case ApiFailure<Map<String, dynamic>>(:final exception)) {
@@ -138,12 +143,14 @@ class OwnerPaymentRepositoryImpl implements OwnerPaymentRepository {
   }
 
   @override
-  Future<Either<Failure, Unit>> reverse(int paymentId, String reason) async {
+  Future<Either<Failure, Unit>> reverse(int paymentId, String reason, {required bool Function() canContinue}) async {
+    if (!canContinue()) return const Left(PermissionFailure());
     if (reason.trim().isEmpty) return const Left(ValidationFailure());
     final before = await _status(paymentId);
     if (!before.fold((_) => false, (status) => status == 'POSTED')) {
       return const Left(ValidationFailure());
     }
+    if (!canContinue()) return const Left(PermissionFailure());
     final result = await api.post<Map<String, dynamic>>(
       const AppEndpoint('/rest/v1/rpc/reverse_payment'),
       data: {'p_payment_id': paymentId, 'p_reason': reason.trim()}, fromJson: (row) => row);

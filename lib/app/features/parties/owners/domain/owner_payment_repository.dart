@@ -15,6 +15,6 @@ class OwnerPaymentPending extends Failure {
 abstract interface class OwnerPaymentRepository {
   Future<Either<Failure, PaginatedResult<OwnerPaymentReason>>> reasons(OwnerMovementKind kind, String search, int page);
   Future<Either<Failure, PaginatedResult<OwnerBankAccount>>> accounts(int branchId, String search, int page);
-  Future<Either<Failure, int>> createAndPost(OwnerPaymentDraft draft);
-  Future<Either<Failure, Unit>> reverse(int paymentId, String reason);
+  Future<Either<Failure, int>> createAndPost(OwnerPaymentDraft draft, {required bool Function() canContinue});
+  Future<Either<Failure, Unit>> reverse(int paymentId, String reason, {required bool Function() canContinue});
 }

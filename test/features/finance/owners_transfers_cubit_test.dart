@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/features/parties/owners/domain/owner.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_editor_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -15,6 +17,24 @@ import 'package:accounting_software/app/features/finance/transfers/presentation/
 import 'owners_transfers_fixtures.dart';
 
 void main() {
+  test('owner editor prevents duplicate update and keeps equivalent permissions', () async {
+    final auth = FixtureAccess();
+    final access = await fixtureAccess(auth);
+    final repo = FixtureOwners()..pending = Completer<Either<Failure, Owner>>();
+    final editor = OwnerEditorCubit(repo, access, fixtureOwner);
+    expect(editor.allowed, isTrue);
+    final first = editor.save(fixtureOwner.draft);
+    expect(editor.state.busy, isTrue);
+    expect((await editor.save(fixtureOwner.draft)).isLeft(), isTrue);
+    await access.retry();
+    expect(editor.allowed, isTrue);
+    repo.pending!.complete(Right(fixtureOwner));
+    expect((await first).isRight(), isTrue);
+    expect(repo.writes, 1);
+    expect(editor.allowed, isFalse);
+    await editor.close();
+    await access.close();
+  });
   test('owner permissions are separate from finance and read-only never mutates', () async {
     final auth = FixtureAccess(grants: {Permissions.accounting.view});
     final access = await fixtureAccess(auth);

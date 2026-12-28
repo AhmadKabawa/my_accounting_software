@@ -28,6 +28,11 @@ class OwnerDetailCubit extends Cubit<OwnerDetailState> {
   int _request = 0, _historyRequest = 0;
   static const pageSize = 25;
 
+  static bool canReadHistory(AccessCubit access) => access.canAny([
+    Permissions.finance.view, Permissions.finance.payments, Permissions.payment.cancel,
+    Permissions.accounting.view, Permissions.sales.view, Permissions.purchasing.view, Permissions.reports.view,
+  ]);
+
   Object? get _scope => (access.state.snapshot?.userId, access.state.selectedBranchId);
   Future<void> load() async {
     final request = ++_request;
@@ -48,10 +53,7 @@ class OwnerDetailCubit extends Cubit<OwnerDetailState> {
   Future<void> loadHistory(int page) async {
     final owner = state.owner;
     if (owner == null || !OwnerAccess.canRead(access)) return;
-    if (!access.canAny([
-      Permissions.finance.view, Permissions.finance.payments, Permissions.payment.cancel,
-      Permissions.accounting.view, Permissions.sales.view, Permissions.purchasing.view, Permissions.reports.view,
-    ])) {
+    if (!canReadHistory(access)) {
       emit(OwnerDetailState(owner: owner, loading: false, historyFailure: const PermissionFailure()));
       return;
     }
@@ -59,7 +61,7 @@ class OwnerDetailCubit extends Cubit<OwnerDetailState> {
     final scope = _scope;
     emit(OwnerDetailState(owner: owner, loading: false, historyLoading: true, history: state.history));
     final result = await repository.movements(owner.draft.partyId, page, pageSize);
-    if (isClosed || request != _historyRequest || scope != _scope || !OwnerAccess.canRead(access)) return;
+    if (isClosed || request != _historyRequest || scope != _scope || !OwnerAccess.canRead(access) || !canReadHistory(access)) return;
     result.fold(
       (failure) => emit(OwnerDetailState(owner: owner, loading: false, historyFailure: failure)),
       (rows) => emit(OwnerDetailState(owner: owner, loading: false, history: rows)),

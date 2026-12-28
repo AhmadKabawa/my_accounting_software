@@ -1,11 +1,11 @@
 import 'package:accounting_software/app/features/parties/owners/domain/owner_movement.dart';
-import 'package:accounting_software/app/features/parties/owners/presentation/owner_payment_editor.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_payment_screen.dart';
 import 'package:accounting_software/app/features/parties/owners/presentation/owner_payment_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/features/parties/owners/presentation/owner_access.dart';
 import 'package:accounting_software/app/features/parties/owners/presentation/owner_detail_cubit.dart';
 import 'package:accounting_software/app/features/parties/owners/presentation/owner_editor.dart';
@@ -20,6 +20,7 @@ class OwnerDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocBuilder<OwnerDetailCubit, OwnerDetailState>(
     builder: (context, state) {
+      context.watch<AccessCubit>();
       final cubit = context.read<OwnerDetailCubit>();
       final owner = state.owner;
       final party = owner?.party;

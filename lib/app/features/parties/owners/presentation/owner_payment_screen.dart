@@ -115,7 +115,7 @@ class _OwnerPaymentEditorState extends State<OwnerPaymentEditor> {
   );
 
   Widget _body(EntityEditorScope scope, OwnerPaymentState state) {
-    final enabled = !scope.busy;
+    final enabled = widget.cubit.canSubmit(_branch) && !scope.busy;
     final branches = widget.cubit.access.state.snapshot?.viewableBranches.where((branch) => branch.canOperate) ?? [];
     final repository = widget.cubit.repository;
     void change() {

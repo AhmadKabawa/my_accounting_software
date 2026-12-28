@@ -55,7 +55,8 @@ class _OwnerReversalEditorState extends State<OwnerReversalEditor> {
       messageArgs: {'id': widget.movement.id.toString()});
     if (!confirmed || !mounted) return null;
     if (!allowed) return const EntityEditorFailure(ErrorKeys.permission);
-    final result = await sl<OwnerPaymentRepository>().reverse(widget.movement.id, _reason.text);
+    final result = await sl<OwnerPaymentRepository>().reverse(widget.movement.id, _reason.text,
+      canContinue: () => mounted && allowed);
     if (!mounted || !allowed) return const EntityEditorFailure(ErrorKeys.permission);
     return result.fold((failure) {
       if (failure is OwnerPaymentPending) setState(() => _blocked = true);
@@ -72,7 +73,7 @@ class _OwnerReversalEditorState extends State<OwnerReversalEditor> {
       builder: (_, scope) => FormSection(children: [
         if (_blocked) const AppText(OwnerKeys.pending),
         AppTextField(controller: _reason, labelKey: OwnerKeys.reverseReason,
-          enabled: !scope.busy, isRequired: true, onChanged: (_) => scope.clearFailure()),
+          enabled: allowed && !scope.busy, isRequired: true, onChanged: (_) => scope.clearFailure()),
       ]),
     )),
   );

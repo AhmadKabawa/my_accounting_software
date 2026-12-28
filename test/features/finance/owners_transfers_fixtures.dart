@@ -53,15 +53,18 @@ final fixtureOwner = Owner(id: 7, draft: OwnerDraft(partyId: 9, percentage: Deci
 class FixtureOwners implements OwnerRepository {
   int reads = 0, writes = 0;
   bool empty = false, error = false;
+  Completer<Either<Failure, Owner>>? pending, pendingDetail;
+  Completer<Either<Failure, PaginatedResult<Owner>>>? pendingList;
   @override
   Future<Either<Failure, PaginatedResult<Owner>>> list(OwnerQuery query) async {
     reads++;
+    if (pendingList != null) return await pendingList!.future;
     if (error) return const Left(UnexpectedFailure());
     return Right(fixturePage(empty || query.search.isNotEmpty ? <Owner>[] : [fixtureOwner]));
   }
   @override
-  Future<Either<Failure, Owner>> detail(int id) async => error
-    ? const Left(UnexpectedFailure()) : Right(fixtureOwner);
+  Future<Either<Failure, Owner>> detail(int id) async => pendingDetail != null
+    ? await pendingDetail!.future : error ? const Left(UnexpectedFailure()) : Right(fixtureOwner);
   @override
   Future<Either<Failure, Decimal?>> activeShare() async => Right(Decimal.parse('25'));
   @override
@@ -72,7 +75,7 @@ class FixtureOwners implements OwnerRepository {
   @override
   Future<Either<Failure, Owner>> update(Owner original, OwnerDraft draft) async {
     writes++;
-    return Right(fixtureOwner);
+    return pending == null ? Right(fixtureOwner) : await pending!.future;
   }
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -91,16 +94,18 @@ final fixtureTransferDraft = TransferDraft(fromAccount: sourceAccount, toAccount
 class FixtureTransfers implements TransferRepository {
   int writes = 0, posts = 0, reads = 0;
   bool empty = false, error = false;
-  Completer<Either<Failure, MoneyTransfer>>? pending;
+  Completer<Either<Failure, MoneyTransfer>>? pending, pendingDetail;
+  Completer<Either<Failure, PaginatedResult<MoneyTransfer>>>? pendingList;
   @override
   Future<Either<Failure, PaginatedResult<MoneyTransfer>>> list(TransferQuery query) async {
     reads++;
+    if (pendingList != null) return await pendingList!.future;
     if (error) return const Left(UnexpectedFailure());
     return Right(fixturePage(empty || query.search.isNotEmpty ? <MoneyTransfer>[] : [fixtureTransfer]));
   }
   @override
-  Future<Either<Failure, MoneyTransfer>> detail(int id) async => error
-      ? const Left(UnexpectedFailure()) : Right(fixtureTransfer);
+  Future<Either<Failure, MoneyTransfer>> detail(int id) async => pendingDetail != null
+      ? await pendingDetail!.future : error ? const Left(UnexpectedFailure()) : Right(fixtureTransfer);
   @override
   Future<Either<Failure, MoneyTransfer?>> reversal(int originalId) async => const Right(null);
   @override
@@ -129,10 +134,13 @@ class FixtureOwnerPayments implements OwnerPaymentRepository {
   Future<Either<Failure, PaginatedResult<OwnerBankAccount>>> accounts(int branchId, String search, int page) async =>
     Right(fixturePage([const OwnerBankAccount(1, 'Bank USD', 1, 'USD', 2, 1, 5)]));
   @override
-  Future<Either<Failure, int>> createAndPost(OwnerPaymentDraft draft) async {
+  Future<Either<Failure, int>> createAndPost(OwnerPaymentDraft draft, {required bool Function() canContinue}) async {
+    if (!canContinue()) return const Left(PermissionFailure());
     writes++;
-    return pending == null ? const Right(8) : await pending!.future;
+    final result = pending == null ? const Right<Failure, int>(8) : await pending!.future;
+    return canContinue() ? result : const Left(PermissionFailure());
   }
   @override
-  Future<Either<Failure, Unit>> reverse(int paymentId, String reason) async => const Right(unit);
+  Future<Either<Failure, Unit>> reverse(int paymentId, String reason, {required bool Function() canContinue}) async =>
+    canContinue() ? const Right(unit) : const Left(PermissionFailure());
 }

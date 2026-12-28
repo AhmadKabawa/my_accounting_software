@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -14,7 +16,7 @@ import 'package:accounting_software/app/features/finance/transfers/domain/money_
 import 'package:accounting_software/app/features/finance/transfers/domain/transfer_failure.dart';
 import 'package:accounting_software/app/features/finance/transfers/presentation/money_transfer_keys.dart';
 import 'package:accounting_software/app/features/finance/transfers/presentation/transfer_detail_cubit.dart';
-import 'package:accounting_software/app/features/finance/transfers/presentation/transfer_editor.dart';
+import 'package:accounting_software/app/features/finance/transfers/presentation/transfer_editor_screen.dart';
 import 'package:accounting_software/app/features/finance/transfers/presentation/transfer_rows.dart';
 
 class TransferDetailPage extends StatelessWidget {
@@ -22,6 +24,7 @@ class TransferDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocBuilder<TransferDetailCubit, TransferDetailState>(
     builder: (context, state) {
+      context.watch<AccessCubit>();
       final cubit = context.read<TransferDetailCubit>();
       final row = state.transfer;
       return DetailPageTemplate(titleKey: MoneyTransferKeys.detail,
@@ -29,6 +32,7 @@ class TransferDetailPage extends StatelessWidget {
         state: state.loading ? AppPageState.loading : state.failure != null
           ? AppPageState.error : row == null ? AppPageState.empty : AppPageState.content,
         errorKey: state.failure?.messageKey, onRetry: cubit.load,
+        summary: state.blocked ? const InlineBanner(messageKey: MoneyTransferKeys.pending, variant: InlineBannerVariant.warning) : null,
         detailHeader: row == null ? null : AppDetailHeader(
           titleKey: MoneyTransferKeys.title,
           identity: AppText.raw(row.id.toString()), status: transferStatus(row),
@@ -37,16 +41,16 @@ class TransferDetailPage extends StatelessWidget {
             AppDetailField(MoneyTransferKeys.received, transferAmount(row.to)),
           ]),
           actions: [
-            if (cubit.canPost) ...[
-              AppButton(MoneyTransferKeys.post, icon: AppIcons.check,
-                onPressed: () => _post(context, cubit, row)),
-              AppButton(MoneyTransferKeys.saveDraft, variant: AppButtonVariant.outlined,
-                icon: AppIcons.edit, onPressed: () async {
+            if (cubit.canManage) ...[
+              AppButton(MoneyTransferKeys.post, icon: AppIcons.check, isLoading: state.busy,
+                onPressed: cubit.canPost ? () => _post(context, cubit, row) : null),
+              AppButton(MoneyTransferKeys.edit, variant: AppButtonVariant.outlined,
+                icon: AppIcons.edit, onPressed: cubit.canPost ? () async {
                   await showTransferEditor(context, cubit.repository, cubit.access, original: row);
                   if (!cubit.isClosed) await cubit.load();
-                }),
+                } : null),
             ],
-            if (state.blocked) AppButton(MoneyTransferKeys.pending, onPressed: cubit.load),
+            if (state.blocked) AppButton(CommonKeys.retry, onPressed: cubit.load),
           ],
         ),
         sections: row == null ? [] : [

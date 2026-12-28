@@ -1,4 +1,6 @@
 import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/features/parties/owners/domain/owner_failure.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_keys.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
@@ -34,14 +36,22 @@ class OwnerListCubit extends PagedListCubit<Owner, OwnerQuery, PagedMutationKind
     page: 1, pageSize: 1,
   ))).fold((_) => null, (rows) => rows.totalIsExact ? rows.totalCount : null);
 
-  Future<Either<Failure, Unit>> setActive(Owner owner, bool active) =>
-      runMutation(() async {
+  Future<Either<Failure, Unit>> setActive(Owner owner, bool active) async {
+    var pending = false;
+    final result = await runMutation(() async {
         if (!OwnerAccess.canWrite(access)) return const Left(PermissionFailure());
-        return (await repository.update(owner, OwnerDraft(
+        final result = await repository.update(owner, OwnerDraft(
           partyId: owner.draft.partyId, percentage: owner.draft.percentage, active: active,
-        ))).map((_) => unit);
+        ));
+        return result.fold((failure) {
+          pending = failure is OwnerWritePending;
+          return Left(pending ? const ValidationFailure(messageKey: OwnerKeys.pending) : failure);
+        }, (_) => const Right(unit));
       }, kind: PagedMutationKind.statusChanged,
         successMessage: PartyKeys.statusUpdated, flashFailure: true, rowId: owner.id);
+    if (pending && !isClosed) await refresh();
+    return result;
+  }
 
   @override
   Future<Either<Failure, Unit>> deleteItem(Owner item) async =>

@@ -31,7 +31,7 @@ class OwnerListPage extends StatelessWidget {
         errorKey: ErrorKeys.permission, onRetry: access.retry);
     }
     final scope = (access.state.snapshot?.userId,
-      access.state.selectedBranchId, id);
+      access.state.selectedBranchId, id, OwnerDetailCubit.canReadHistory(access));
     if (id case final ownerId?) {
       return BlocProvider(key: ValueKey(scope),
         create: (_) => OwnerDetailCubit(sl<OwnerRepository>(), access, ownerId)..load(),

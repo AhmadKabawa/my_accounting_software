@@ -130,19 +130,23 @@ class _TransferEditorState extends State<TransferEditor> {
         onSave: () => _save(post: true),
         secondaryAction: EntityEditorSecondaryAction(labelKey: MoneyTransferKeys.saveDraft,
           enabled: widget.cubit.allowed, submit: () => _save(post: false)),
-        builder: (_, scope) => _body(scope),
+        builder: (_, scope) => _body(scope, state),
       )),
     ),
   );
 
-  Widget _body(EntityEditorScope scope) {
-    final enabled = !scope.busy;
+  Widget _body(EntityEditorScope scope, TransferEditorState state) {
+    final enabled = widget.cubit.allowed && !scope.busy;
     void change() {
       setState(() {});
       scope.changed();
       scope.clearFailure();
     }
     return FormSection(children: [
+      if (state.blocked) ...[
+        const AppText(MoneyTransferKeys.pending),
+        if ((state.pendingId ?? state.saved?.id) case final id?) AppText.raw(id.toString()),
+      ],
       TransferAccountPicker(key: const ValueKey('source'), repository: widget.cubit.repository,
         access: widget.cubit.access, label: MoneyTransferKeys.from, selectedId: _from?.id, selected: _from,
         edit: true, excludeId: _to?.id, enabled: enabled, onChanged: (value) {

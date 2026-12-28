@@ -27,13 +27,15 @@ class TransferDetailCubit extends Cubit<TransferDetailState> {
   int _request = 0;
   Object? get scope => (access.state.snapshot?.userId, access.state.selectedBranchId);
 
-  bool get canPost {
+  bool get canManage {
     final transfer = state.transfer;
-    return !state.busy && !state.blocked && access.can(TransferAccess.write) &&
+    return access.can(TransferAccess.write) &&
       transfer?.status == TransferStatus.draft &&
       TransferAccess.canAccount(access.state.snapshot, transfer?.from.account) &&
       TransferAccess.canAccount(access.state.snapshot, transfer?.to.account);
   }
+
+  bool get canPost => canManage && !state.busy && !state.blocked;
 
   Future<void> load() async {
     final request = ++_request;

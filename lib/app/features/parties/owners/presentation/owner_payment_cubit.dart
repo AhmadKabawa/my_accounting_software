@@ -39,7 +39,7 @@ class OwnerPaymentCubit extends Cubit<OwnerPaymentState> {
         draft.partyId != owner.draft.partyId) return const Left(PermissionFailure());
     if (!draft.isValid) return const Left(ValidationFailure());
     emit(const OwnerPaymentState(busy: true));
-    final result = await repository.createAndPost(draft);
+    final result = await repository.createAndPost(draft, canContinue: () => !isClosed && canSubmit(draft.branchId));
     if (isClosed) return const Left(PermissionFailure());
     final authorized = canSubmit(draft.branchId);
     result.fold((failure) => emit(OwnerPaymentState(blocked: failure is OwnerPaymentPending,

@@ -18,6 +18,7 @@ import 'package:accounting_software/app/features/parties/owners/domain/owner_rep
 import 'package:accounting_software/app/features/parties/owners/domain/owner_failure.dart';
 import 'package:accounting_software/app/features/parties/owners/presentation/owner_access.dart';
 import 'package:accounting_software/app/features/parties/owners/presentation/owner_keys.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_editor_cubit.dart';
 
 Future<Owner?> showOwnerEditor(BuildContext context, OwnerRepository repository,
     AccessCubit access, {Owner? original}) {
@@ -43,8 +44,7 @@ class _OwnerEditorState extends State<OwnerEditor> {
   late final _percentage = TextEditingController(text: widget.original?.draft.percentage?.toString());
   late bool _active = widget.original?.draft.active ?? true;
   PartyReference? _party;
-  bool _blocked = false;
-  late final String? _user;
+  late final OwnerEditorCubit _cubit;
   late final Object _initial;
   Object get _snapshot => (_percentage.text.trim(), _active, _party?.id);
 
@@ -52,19 +52,17 @@ class _OwnerEditorState extends State<OwnerEditor> {
   void initState() {
     super.initState();
     _initial = _snapshot;
-    _user = widget.access.state.snapshot?.userId;
+    _cubit = OwnerEditorCubit(widget.repository, widget.access, widget.original);
   }
 
   @override
   void dispose() {
     _percentage.dispose();
+    _cubit.close();
     super.dispose();
   }
 
-  bool get _allowed => !_blocked &&
-      _user == widget.access.state.snapshot?.userId &&
-      OwnerAccess.canWrite(widget.access) &&
-      (widget.original != null || widget.access.can(Permissions.parties.view));
+  bool get _allowed => _cubit.allowed;
 
   Future<EntityEditorOutcome> _save() async {
     if (!_allowed) return const EntityEditorFailure(ErrorKeys.permission);
@@ -75,13 +73,9 @@ class _OwnerEditorState extends State<OwnerEditor> {
     if (raw.isNotEmpty && percent == null || !draft.isValid) {
       return const EntityEditorFailure(PartyKeys.invalid);
     }
-    final original = widget.original;
-    final response = original == null
-        ? await widget.repository.create(draft)
-        : await widget.repository.update(original, draft);
-    if (!mounted || !_allowed) return const EntityEditorFailure(ErrorKeys.permission);
+    final response = await _cubit.save(draft);
+    if (!mounted) return const EntityEditorFailure(ErrorKeys.permission);
     return response.fold((failure) {
-      if (failure is OwnerWritePending) setState(() => _blocked = true);
       return EntityEditorFailure(switch (failure) {
         OwnerAlreadyExists() => OwnerKeys.duplicate,
         OwnerWritePending() => OwnerKeys.pending,
@@ -93,18 +87,22 @@ class _OwnerEditorState extends State<OwnerEditor> {
   @override
   Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
     bloc: widget.access,
-    builder: (context, state) => EntityEditor(config: EntityEditorConfig(
+    builder: (context, state) => BlocBuilder<OwnerEditorCubit, OwnerEditorState>(
+      bloc: _cubit,
+      builder: (context, editorState) => EntityEditor(config: EntityEditorConfig(
       titleKey: widget.original == null ? OwnerKeys.create : PartyKeys.edit,
       isEditing: widget.original != null,
       requireDirtyToSave: widget.original != null,
       isDirty: () => _snapshot != _initial,
       canSave: _allowed,
+      saving: editorState.busy,
       changes: _percentage,
       onSave: _save,
       builder: (context, scope) => FormSection(children: [
+        if (editorState.blocked) const AppText(OwnerKeys.pending),
         if (widget.original == null)
           PartyLookupField(label: PartyKeys.chooseParty, selected: _party,
-            enabled: !scope.busy, onChanged: (value) {
+            enabled: _allowed && !scope.busy, onChanged: (value) {
               setState(() => _party = value);
               scope.changed();
               scope.clearFailure();
@@ -118,11 +116,12 @@ class _OwnerEditorState extends State<OwnerEditor> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           enabled: !scope.busy, onChanged: (_) => scope.clearFailure()),
         AppSwitch(value: _active, labelKey: PartyKeys.active,
-          onChanged: scope.busy ? null : (value) {
+          onChanged: !_allowed || scope.busy ? null : (value) {
             setState(() => _active = value);
             scope.changed();
           }),
       ]),
     )),
+    ),
   );
 }

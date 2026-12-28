@@ -49,7 +49,7 @@ Widget transferRows(CrudDataContext<MoneyTransfer, TransferQuery, TransferListCu
     CrudDataSection<MoneyTransfer, TransferQuery, TransferListCubit>(
       data: data, labels: const CrudLabels(edit: MoneyTransferKeys.detail), icon: AppIcons.stockTransfers,
       emptyTitleKey: MoneyTransferKeys.empty, emptyDescriptionKey: MoneyTransferKeys.description,
-      noResultsTitleKey: MoneyTransferKeys.empty, noResultsDescriptionKey: MoneyTransferKeys.search,
+      noResultsTitleKey: MoneyTransferKeys.noResults, noResultsDescriptionKey: MoneyTransferKeys.noResultsDescription,
       columns: [
         DataTableColumn(labelKey: MoneyTransferKeys.date, sortKey: TransferSort.date.name,
           priority: DataTableColumnPriority.primary, cellBuilder: (context, row) => AppText.raw(DateOnly.format(context, row.date))),

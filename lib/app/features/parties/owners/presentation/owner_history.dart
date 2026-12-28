@@ -1,6 +1,5 @@
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
-import 'package:accounting_software/app/features/parties/owners/presentation/owner_reversal_dialog.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_reversal_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';

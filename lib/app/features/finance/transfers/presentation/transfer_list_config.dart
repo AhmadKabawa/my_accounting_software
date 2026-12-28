@@ -15,7 +15,7 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/features/finance/transfers/domain/money_transfer.dart';
 import 'package:accounting_software/app/features/finance/transfers/presentation/money_transfer_keys.dart';
 import 'package:accounting_software/app/features/finance/transfers/presentation/transfer_account_picker.dart';
-import 'package:accounting_software/app/features/finance/transfers/presentation/transfer_editor.dart';
+import 'package:accounting_software/app/features/finance/transfers/presentation/transfer_editor_screen.dart';
 import 'package:accounting_software/app/features/finance/transfers/presentation/transfer_list_cubit.dart';
 import 'package:accounting_software/app/features/finance/transfers/presentation/transfer_rows.dart';
 

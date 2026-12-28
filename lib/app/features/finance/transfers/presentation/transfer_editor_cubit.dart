@@ -10,11 +10,12 @@ import 'package:accounting_software/app/features/finance/transfers/domain/transf
 import 'package:accounting_software/app/features/finance/transfers/domain/transfer_repository.dart';
 
 class TransferEditorState extends Equatable {
-  const TransferEditorState({this.saved, this.busy = false, this.blocked = false});
+  const TransferEditorState({this.saved, this.busy = false, this.blocked = false, this.pendingId});
   final MoneyTransfer? saved;
   final bool busy, blocked;
+  final int? pendingId;
   @override
-  List<Object?> get props => [saved, busy, blocked];
+  List<Object?> get props => [saved, busy, blocked, pendingId];
 }
 
 class TransferEditorCubit extends Cubit<TransferEditorState> {
@@ -40,7 +41,8 @@ class TransferEditorCubit extends Cubit<TransferEditorState> {
     final result = await repository.saveDraft(draft, original: old);
     if (isClosed) return const Left(PermissionFailure());
     final allowedAfter = canAccounts(draft.fromAccount, draft.toAccount);
-    result.fold((failure) => emit(TransferEditorState(saved: old, blocked: failure is TransferWritePending)),
+    result.fold((failure) => emit(TransferEditorState(saved: old, blocked: failure is TransferWritePending,
+      pendingId: failure is TransferWritePending ? failure.id : null)),
       (row) => emit(TransferEditorState(saved: row)));
     return allowedAfter ? result : const Left(PermissionFailure());
   }
@@ -58,7 +60,8 @@ class TransferEditorCubit extends Cubit<TransferEditorState> {
       final result = await repository.post(row.id);
       if (isClosed) return const Left(PermissionFailure());
       final allowedAfter = allowed;
-      result.fold((failure) => emit(TransferEditorState(saved: row, blocked: failure is TransferWritePending)),
+      result.fold((failure) => emit(TransferEditorState(saved: row, blocked: failure is TransferWritePending,
+          pendingId: failure is TransferWritePending ? failure.id ?? row.id : null)),
         (_) => emit(TransferEditorState(saved: row, blocked: true)));
       return allowedAfter ? result : const Left(PermissionFailure());
     });
