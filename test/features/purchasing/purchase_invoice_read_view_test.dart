@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoice_editor_cubit.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoice_editor_state.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_document_actions.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:accounting_software/app/features/purchasing/returns/data/return_repository.dart';
 import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
 import 'returns/return_fixture.dart';
@@ -26,6 +30,8 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_read_view.dart';
 
 import '../../helpers/localized_app.dart';
+
+class _InvoiceEditor extends Mock implements PurchaseInvoiceEditorCubit {}
 
 class _InvoiceReturns extends ReturnRepositoryFake {
   int? requestedInvoice;
@@ -107,6 +113,40 @@ void main() {
     ],
     warehouses: [],
     posTerminals: [],
+  );
+
+  testWidgets(
+    'posted invoice opens a return independently of payment permission',
+    (tester) async {
+      useTranslations(const Locale('en'));
+      final editor = _InvoiceEditor();
+      when(() => editor.canPay(1)).thenReturn(false);
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: PurchaseInvoiceDocumentActions(
+              state: PurchaseInvoiceEditorReady(
+                branchId: 1,
+                canEdit: false,
+                canPost: false,
+                invoice: invoice,
+              ),
+              editor: editor,
+              access: returnSnapshot(
+                permissions: const {
+                  Permission('purchasing.view'),
+                  Permission('purchasing.return'),
+                  Permission('costs.view'),
+                },
+              ),
+              canSeeCosts: true,
+            ),
+          ),
+        ),
+      );
+      expect(find.text(ReturnKeys.invoiceAction.en), findsOneWidget);
+      expect(find.text(PurchasingInvoiceKeys.paymentVoucher.en), findsNothing);
+    },
   );
 
   testWidgets('posted invoice loads the returns section for its own invoice', (
