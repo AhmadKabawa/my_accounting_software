@@ -46,7 +46,7 @@ class _VariantApi extends _Api {
     JsonFactory<T>? fromJson,
     JsonListFactory<T>? fromJsonList,
     CancelToken? cancelToken,
-    bool requiresAuth = true,
+    bool? requiresAuth,
   }) async {
     calls++;
     expect(path.path, '/rest/v1/product_variants');
