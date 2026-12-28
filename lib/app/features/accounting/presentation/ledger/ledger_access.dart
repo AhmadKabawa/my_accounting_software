@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
@@ -11,6 +12,18 @@ abstract final class LedgerAccess {
   static const periodRead = Permission('accounting.view|accounting.manage|finance.view|finance.manage');
   static const manage = Permission('accounting.manage');
   static const post = Permission('accounting.post');
+
+  /// Period option requests depend on the effective read scope, not profile
+  /// labels, unrelated permissions, or transient AccessState transitions.
+  static LedgerPeriodOptionScope? periodOptionScope(AccessState state) {
+    final snapshot = state.isReady ? state.snapshot : null;
+    if (snapshot == null ||
+        !snapshot.permissions.any((grant) => grant.covers(periodRead))) {
+      return null;
+    }
+    return LedgerPeriodOptionScope(snapshot.userId, state.selectedBranchId,
+      snapshot.isSuperAdmin, {for (final b in snapshot.viewableBranches) b.id});
+  }
 
   static bool canOperate(AccessCubit access, int? branch) => access.state.isReady &&
       (branch == null || (access.state.snapshot?.branches.any(
@@ -39,4 +52,14 @@ abstract final class LedgerAccess {
       _ => null,
     };
   }
+}
+
+final class LedgerPeriodOptionScope extends Equatable {
+  const LedgerPeriodOptionScope(this.userId, this.selectedBranchId, this.superAdmin, this.viewableBranches);
+  final String userId;
+  final int? selectedBranchId;
+  final bool superAdmin;
+  final Set<int> viewableBranches;
+  @override
+  List<Object?> get props => [userId, selectedBranchId, superAdmin, viewableBranches];
 }
