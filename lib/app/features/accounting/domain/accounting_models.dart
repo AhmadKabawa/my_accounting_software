@@ -92,14 +92,15 @@ class AccountBalance {
 }
 
 class AccountMapping extends Equatable {
-  const AccountMapping(this.key, this.branchId, this.accountId);
+  const AccountMapping(this.key, this.branchId, this.accountId, {this.updatedAt});
 
   final String key;
   final int? branchId;
   final int accountId;
+  final String? updatedAt;
 
   @override
-  List<Object?> get props => [key, branchId, accountId];
+  List<Object?> get props => [key, branchId, accountId, updatedAt];
 }
 
 const knownMappingKeys = [

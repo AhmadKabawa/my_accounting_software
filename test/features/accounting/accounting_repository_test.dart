@@ -1,3 +1,4 @@
+import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
@@ -15,6 +16,7 @@ class RecordingApi implements IApiClient {
   Map<String, dynamic>? query;
   Object? payload;
   Options? requestOptions;
+  bool duplicateMapping = false;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -60,6 +62,9 @@ class RecordingApi implements IApiClient {
     query = queryParameters;
     payload = data;
     requestOptions = options;
+    if (duplicateMapping) {
+      return ApiFailure(ApiException.conflict(errorCode: '23505'));
+    }
     return ApiSuccess(fromJsonList!([data]));
   }
 }
@@ -113,6 +118,70 @@ class _AccountApi extends RecordingApi {
   }
 }
 
+class _MappingApi extends RecordingApi {
+  final row = <String, dynamic>{
+    'mapping_key': 'AR_CUSTOMERS',
+    'branch_id': 3,
+    'gl_account_id': 5,
+    'updated_at': _AccountApi.initialVersion,
+  };
+
+  bool _matches(Map<String, dynamic>? query) {
+    expect(query?['mapping_key'], 'eq."AR_CUSTOMERS"');
+    expect(query?['branch_id'], 'eq.3');
+    return query?['updated_at'] == 'eq.${row['updated_at']}';
+  }
+
+  @override
+  Future<ApiResult<T>> patch<T>(
+    AppEndpoint path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    JsonFactory<T>? fromJson,
+    JsonListFactory<T>? fromJsonList,
+    CancelToken? cancelToken,
+    bool? requiresAuth,
+  }) async {
+    expect(path, AccountingRemote.mappings);
+    if (!_matches(queryParameters)) return ApiSuccess(fromJsonList!([]));
+    row.addAll(data as Map<String, dynamic>);
+    row['updated_at'] = _AccountApi.editedVersion;
+    return ApiSuccess(fromJsonList!([row]));
+  }
+
+  @override
+  Future<ApiResult<Unit>> delete(
+    AppEndpoint path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    bool? requiresAuth,
+  }) async {
+    expect(path, AccountingRemote.mappings);
+    if (_matches(queryParameters)) row.clear();
+    return const ApiSuccess(unit);
+  }
+
+  @override
+  Future<ApiResult<T>> get<T>(
+    AppEndpoint path, {
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    JsonFactory<T>? fromJson,
+    JsonListFactory<T>? fromJsonList,
+    CancelToken? cancelToken,
+    bool? requiresAuth,
+  }) async {
+    expect(path, AccountingRemote.mappings);
+    expect(queryParameters?['mapping_key'], 'eq."AR_CUSTOMERS"');
+    expect(queryParameters?['branch_id'], 'eq.3');
+    expect(queryParameters?['limit'], '1');
+    return ApiSuccess(fromJsonList!([if (row.isNotEmpty) row]));
+  }
+}
+
 void main() {
   test('a second editor cannot overwrite the first account update', () async {
     final api = _AccountApi();
@@ -156,16 +225,37 @@ void main() {
     });
   });
 
-  test('upsert sends explicit null and the full conflict target', () async {
+  test('global mapping creation sends explicit null and reports a collision', () async {
     final api = RecordingApi();
     final repository = AccountingRepositoryImpl(AccountingRemote(api));
     const mapping = AccountMapping('AR_CUSTOMERS', null, 2);
     final result = await repository.upsert(mapping);
     expect(result.getOrElse(() => throw StateError('failed')), mapping);
-    expect(api.query?['on_conflict'], 'mapping_key,branch_id');
+    expect(api.query?.containsKey('on_conflict'), isFalse);
     expect(api.payload, {'mapping_key': 'AR_CUSTOMERS', 'branch_id': null, 'gl_account_id': 2});
-    expect(api.requestOptions?.headers?['Prefer'], contains('resolution=merge-duplicates'));
+    expect(api.requestOptions?.headers?['Prefer'], 'return=representation');
+    api.duplicateMapping = true;
+    final duplicate = await repository.upsert(mapping);
+    expect(duplicate.fold((f) => f.messageKey, (_) => null),
+        AccountingFailureKeys.mappingChanged);
     expect((await repository.deleteOverride(mapping)).isLeft(), isTrue);
+  });
+
+  test('a stale mapping can neither update nor remove the current override', () async {
+    final api = _MappingApi();
+    final remote = AccountingRemote(api);
+    final repository = AccountingRepositoryImpl(remote);
+    final original = remote.decodeMapping(api.row);
+    final saved = await repository.upsert(const AccountMapping('AR_CUSTOMERS', 3, 6), original: original);
+    final current = saved.getOrElse(() => throw StateError('failed'));
+
+    final stale = await repository.upsert(const AccountMapping('AR_CUSTOMERS', 3, 7), original: original);
+    expect(stale.fold((f) => f.messageKey, (_) => null), AccountingFailureKeys.mappingChanged);
+    final rejectedDelete = await repository.deleteOverride(original);
+    expect(rejectedDelete.fold((f) => f.messageKey, (_) => null), AccountingFailureKeys.mappingChanged);
+    expect(api.row['gl_account_id'], 6);
+    expect((await repository.deleteOverride(current)).isRight(), isTrue);
+    expect(api.row, isEmpty);
   });
 
   for (final (code, key) in [

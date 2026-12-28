@@ -10,7 +10,9 @@ abstract interface class AccountingRepository {
     GlAccount? original,
   });
 
-  Future<Either<Failure, AccountMapping>> upsert(AccountMapping mapping);
+  Future<Either<Failure, AccountMapping>> upsert(
+    AccountMapping mapping, {AccountMapping? original},
+  );
 
   Future<Either<Failure, Unit>> deleteOverride(AccountMapping mapping);
 }

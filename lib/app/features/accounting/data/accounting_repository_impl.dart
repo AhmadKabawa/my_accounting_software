@@ -71,12 +71,25 @@ class AccountingRepositoryImpl implements AccountingRepository {
           : Right(account));
 
   @override
-  Future<Either<Failure, AccountMapping>> upsert(AccountMapping mapping) =>
-      _read(remote.upsert(mapping));
+  Future<Either<Failure, AccountMapping>> upsert(
+    AccountMapping mapping, {AccountMapping? original},
+  ) async {
+    const changed = ValidationFailure(messageKey: AccountingFailureKeys.mappingChanged);
+    final result = await _read(remote.upsert(mapping, original: original));
+    return result.fold(
+      (failure) => Left(failure.messageKey == AccountingFailureKeys.duplicate ? changed : failure),
+      (saved) => saved == null ? const Left(changed) : Right(saved),
+    );
+  }
 
   @override
-  Future<Either<Failure, Unit>> deleteOverride(AccountMapping mapping) =>
-      mapping.branchId == null
-      ? Future.value(const Left(ValidationFailure(messageKey: AccountingFailureKeys.invalid)))
-      : _read(remote.deleteOverride(mapping));
+  Future<Either<Failure, Unit>> deleteOverride(AccountMapping mapping) async {
+    if (mapping.branchId == null) {
+      return const Left(ValidationFailure(messageKey: AccountingFailureKeys.invalid));
+    }
+    final result = await _read(remote.deleteOverride(mapping));
+    return result.flatMap((absent) => absent
+        ? const Right(unit)
+        : const Left(ValidationFailure(messageKey: AccountingFailureKeys.mappingChanged)));
+  }
 }

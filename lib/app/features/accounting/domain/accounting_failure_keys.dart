@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 enum AccountingFailureKeys implements AppKey {
   duplicate('الرمز مستخدم مسبقاً', 'Code is already in use'),
   accountChanged('تغيّر الحساب. أعد فتحه من القائمة للمراجعة.', 'The account changed. Reopen it from the list to review.'),
+  mappingChanged('تغيّر الربط المحاسبي. أعد فتحه للمراجعة.', 'The account mapping changed. Reopen it to review.'),
   invalid('تحقق من الحقول المطلوبة', 'Check the required fields'),
   invalidParent('اختر أباً تجميعياً فعالاً ومن النوع نفسه', 'Choose an active aggregate parent of the same type'),
   children('الحساب له أبناء ولا يمكن ترحيله', 'An account with children cannot be postable'),

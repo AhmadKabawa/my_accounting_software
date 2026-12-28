@@ -120,7 +120,8 @@ class AccountingCubit extends Cubit<AccountingState> {
         },
       );
       final refresh = result.fold(
-        (failure) => failure.messageKey == AccountingFailureKeys.accountChanged,
+        (failure) => failure.messageKey == AccountingFailureKeys.accountChanged ||
+            failure.messageKey == AccountingFailureKeys.mappingChanged,
         (_) => true,
       );
       if (!isClosed && refresh) await load();
@@ -147,22 +148,31 @@ class AccountingCubit extends Cubit<AccountingState> {
     return repository.save(draft, original: original);
   });
 
-  Future<Either<Failure, AccountMapping>> upsert(AccountMapping mapping) =>
+  Future<Either<Failure, AccountMapping>> upsert(
+    AccountMapping mapping, {AccountMapping? original},
+  ) =>
       _mutate((snapshot) async {
         if ((mapping.branchId != null && !canOperateBranch(mapping.branchId!)) ||
             !snapshot.postingAccounts.any((row) => row.id == mapping.accountId) ||
             !snapshot.mappingKeys.contains(mapping.key)) {
           return const Left(ValidationFailure(messageKey: AccountingFailureKeys.invalidMapping));
         }
-        return repository.upsert(mapping);
+        final latest = snapshot.mappings.where(
+          (row) => row.key == mapping.key && row.branchId == mapping.branchId,
+        ).firstOrNull;
+        if (latest != original) {
+          return const Left(ValidationFailure(messageKey: AccountingFailureKeys.mappingChanged));
+        }
+        return repository.upsert(mapping, original: original);
       });
 
   Future<Either<Failure, Unit>> deleteOverride(AccountMapping mapping) =>
       _mutate((snapshot) async {
-        if (mapping.branchId == null ||
-            !canOperateBranch(mapping.branchId!) ||
-            !snapshot.mappings.contains(mapping)) {
+        if (mapping.branchId == null || !canOperateBranch(mapping.branchId!)) {
           return const Left(ValidationFailure(messageKey: AccountingFailureKeys.forbidden));
+        }
+        if (!snapshot.mappings.contains(mapping)) {
+          return const Left(ValidationFailure(messageKey: AccountingFailureKeys.mappingChanged));
         }
         return repository.deleteOverride(mapping);
       });

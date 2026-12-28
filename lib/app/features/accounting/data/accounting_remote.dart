@@ -22,7 +22,7 @@ class AccountingRemote {
   static const currencies = AppEndpoint('/rest/v1/currencies');
   static const accountFields =
       'id,parent_id,code,name,account_type,normal_balance,is_postable,is_system,is_active,updated_at';
-  static const mappingFields = 'mapping_key,branch_id,gl_account_id';
+  static const mappingFields = 'mapping_key,branch_id,gl_account_id,updated_at';
 
   GlAccount decodeAccount(Map<String, dynamic> row) => GlAccount(
     id: row['id'] as int,
@@ -43,6 +43,7 @@ class AccountingRemote {
     row['mapping_key'] as String,
     row['branch_id'] as int?,
     row['gl_account_id'] as int,
+    updatedAt: row['updated_at'] as String?,
   );
 
   AccountBalance decodeBalance(Map<String, dynamic> row) => AccountBalance(
@@ -160,30 +161,65 @@ class AccountingRemote {
     );
   }
 
-  Future<ApiResult<AccountMapping>> upsert(AccountMapping mapping) => api.post(
-    mappings,
-    data: {
-      'mapping_key': mapping.key,
-      'branch_id': mapping.branchId,
-      'gl_account_id': mapping.accountId,
-    },
-    queryParameters: {
-      'on_conflict': 'mapping_key,branch_id',
-      'select': mappingFields,
-    },
-    options: Options(headers: {
-      'Prefer': 'resolution=merge-duplicates,return=representation',
-    }),
-    fromJsonList: (rows) =>
-        PostgrestValue.single(rows, decodeMapping, what: 'GL mapping'),
-  );
+  Map<String, String> _mappingScope(AccountMapping mapping) => {
+    'mapping_key': 'eq."${PostgrestValue.escapeFilter(mapping.key)}"',
+    'branch_id': mapping.branchId == null ? 'is.null' : 'eq.${mapping.branchId}',
+  };
 
-  Future<ApiResult<Unit>> deleteOverride(AccountMapping mapping) => api.delete(
-    mappings,
-    queryParameters: {
-      'mapping_key': 'eq."${PostgrestValue.escapeFilter(mapping.key)}"', 
-      'branch_id': 'eq.${mapping.branchId}',
-      'gl_account_id': 'eq.${mapping.accountId}',
-    },
-  );
+  Future<ApiResult<AccountMapping?>> upsert(
+    AccountMapping mapping, {AccountMapping? original},
+  ) {
+    final options = Options(headers: {'Prefer': 'return=representation'});
+    AccountMapping decode(List<dynamic> rows) =>
+        PostgrestValue.single(rows, decodeMapping, what: 'GL mapping');
+    if (original == null) {
+      return api.post(
+        mappings,
+        data: {
+          'mapping_key': mapping.key,
+          'branch_id': mapping.branchId,
+          'gl_account_id': mapping.accountId,
+        },
+        queryParameters: {'select': mappingFields},
+        options: options,
+        fromJsonList: decode,
+      );
+    }
+    final version = original.updatedAt;
+    if (version == null || version.isEmpty ||
+        original.key != mapping.key || original.branchId != mapping.branchId) {
+      return Future.value(const ApiSuccess(null));
+    }
+    return api.patch(
+      mappings,
+      data: {'gl_account_id': mapping.accountId},
+      queryParameters: {
+        ..._mappingScope(original),
+        'updated_at': 'eq.$version',
+        'select': mappingFields,
+      },
+      options: options,
+      fromJsonList: (rows) => rows.isEmpty ? null : decode(rows),
+    );
+  }
+
+  Future<ApiResult<bool>> deleteOverride(AccountMapping mapping) async {
+    final version = mapping.updatedAt;
+    if (version == null || version.isEmpty) return const ApiSuccess(false);
+    final scope = _mappingScope(mapping);
+    final deleted = await api.delete(
+      mappings,
+      queryParameters: {...scope, 'updated_at': 'eq.$version'},
+    );
+    if (deleted case ApiFailure<Unit>(:final exception)) {
+      return ApiFailure(exception);
+    }
+    // The existing delete client returns Unit, including when a filter matched
+    // no rows. Verify that there is no override left for this key and branch.
+    return api.get(
+      mappings,
+      queryParameters: {...scope, 'select': 'mapping_key', 'limit': '1'},
+      fromJsonList: (rows) => rows.isEmpty,
+    );
+  }
 }
