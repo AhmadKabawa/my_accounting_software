@@ -34,3 +34,57 @@ class ReturnListCubit
     final cancellation = _cancellation;
     if (cancellation != null && !cancellation.isCompleted) cancellation.complete();
   }
+
+  @override
+  Future<Either<Failure, PaginatedResult<PurchaseReturn>>> fetch(
+    ReturnQuery q,
+  ) async {
+    _cancelRead();
+    final cancellation = _cancellation = Completer<void>();
+    final before = scope;
+    final key = _scopeKey;
+    try {
+      final data = await repository.list(
+        q,
+        before,
+        cancelled: cancellation.future,
+      );
+      return !isClosed && key == _scopeKey
+          ? Right(data)
+          : const Left(PermissionFailure());
+    } on Failure catch (failure) {
+      return Left(failure);
+    } catch (_) {
+      return const Left(UnexpectedFailure());
+    }
+  }
+
+  Future<void> setQuery(ReturnQuery q) => applyQueryAndLoad(q);
+
+  Future<List<int?>> counts(ReturnQuery query) async {
+    final before = scope;
+    final key = _scopeKey;
+    final result = await Future.wait([
+      for (final status in [null, ReturnStatus.draft, ReturnStatus.posted])
+        repository
+            .count(query.change(status: (status,)), before)
+            .onError((_, _) => null),
+    ]);
+    return !isClosed && key == _scopeKey
+        ? result
+        : const [null, null, null];
+  }
+
+  @override
+  Future<Either<Failure, Unit>> deleteItem(PurchaseReturn item) async =>
+      const Left(PermissionFailure());
+  @override
+  AppKey get deletedMessageKey => ReturnKeys.title;
+  @override
+  PagedMutationKind buildMutationEffect(PagedMutationKind kind) => kind;
+  @override
+  Future<void> close() {
+    _cancelRead();
+    return super.close();
+  }
+}

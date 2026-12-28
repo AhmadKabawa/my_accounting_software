@@ -32,3 +32,55 @@ class DamagedCubit
     final cancellation = _cancellation;
     if (cancellation != null && !cancellation.isCompleted) cancellation.complete();
   }
+
+  @override
+  Future<Either<Failure, PaginatedResult<DamagedStock>>> fetch(
+    DamagedQuery q,
+  ) async {
+    _cancelRead();
+    final cancellation = _cancellation = Completer<void>();
+    final before = scope;
+    final key = _scopeKey;
+    try {
+      final data = await repository.list(
+        q,
+        before,
+        cancelled: cancellation.future,
+      );
+      return !isClosed && key == _scopeKey
+          ? Right(data)
+          : const Left(PermissionFailure());
+    } on Failure catch (failure) {
+      return Left(failure);
+    } catch (_) {
+      return const Left(UnexpectedFailure());
+    }
+  }
+
+  Future<void> setQuery(DamagedQuery query) => applyQueryAndLoad(query);
+
+  Future<List<int?>> counts(DamagedQuery query) async {
+    final before = scope;
+    final key = _scopeKey;
+    final base = query.change(search: '');
+    final total = repository.count(base, before).onError((_, _) => null);
+    final matching = query.search.isEmpty
+        ? total
+        : repository.count(query, before).onError((_, _) => null);
+    final counts = await Future.wait([total, matching]);
+    return !isClosed && key == _scopeKey ? counts : const [null, null];
+  }
+
+  @override
+  Future<Either<Failure, Unit>> deleteItem(DamagedStock item) async =>
+      const Left(PermissionFailure());
+  @override
+  AppKey get deletedMessageKey => DamagedKeys.title;
+  @override
+  PagedMutationKind buildMutationEffect(PagedMutationKind kind) => kind;
+  @override
+  Future<void> close() {
+    _cancelRead();
+    return super.close();
+  }
+}

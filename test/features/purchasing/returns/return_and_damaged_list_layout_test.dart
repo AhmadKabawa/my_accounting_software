@@ -70,8 +70,7 @@ class _Returns extends ReturnRepositoryFake {
   Future<PaginatedResult<PurchaseReturn>> list(
     ReturnQuery q,
     ReturnAccess access, {
-<<<<<<< HEAD
-    CancelToken? token,
+    Future<void>? cancelled,
   }) async {
     listCalls++;
     return PaginatedResult(
@@ -81,15 +80,6 @@ class _Returns extends ReturnRepositoryFake {
       totalPages: 1,
     );
   }
-=======
-    Future<void>? cancelled,
-  }) async => PaginatedResult(
-    items: [await detail(7, access)],
-    totalCount: 1,
-    currentPage: q.page,
-    totalPages: 1,
-  );
->>>>>>> 328da252d (refactor(inventory): use domain contracts for returns and damaged stock)
 
   @override
   Future<int?> count(ReturnQuery q, ReturnAccess access) async => 1;
@@ -103,15 +93,10 @@ class _Damaged extends DamagedRepository {
   Future<PaginatedResult<DamagedStock>> list(
     DamagedQuery query,
     InventoryScope scope, {
-<<<<<<< HEAD
-    CancelToken? token,
+    Future<void>? cancelled,
   }) async {
     listCalls++;
     return PaginatedResult(
-=======
-    Future<void>? cancelled,
-  }) async => PaginatedResult(
->>>>>>> 328da252d (refactor(inventory): use domain contracts for returns and damaged stock)
     items: [
       DamagedStock(
         variant: 20,
