@@ -85,6 +85,19 @@ class InventoryRepository {
     };
   }
 
+  static StockRow movementRow(Map<String, dynamic> json) {
+    if (json['reference_type'] != 'STOCK_ADJ' ||
+        json['warehouse_id'] is! int) {
+      return json;
+    }
+    final id = json['reference_id'];
+    final StockAdjustmentReference source = (
+      id: id is int ? id : null,
+      warehouseId: json['warehouse_id'] as int,
+    );
+    return {...json, 'adjustment_source': source};
+  }
+
   static String _order(InventoryQuery q, bool transit) {
     final defaultOrder = q.history
         ? 'movement_date.desc,id.desc'
@@ -144,7 +157,7 @@ class InventoryRepository {
     }
     final page = await api.getPaginated<StockRow>(
       AppEndpoint('/rest/v1/${endpoint(q)}'),
-      fromJson: (j) => j,
+      fromJson: q.history ? movementRow : (j) => j,
       queryParameters: parameters(q, ids, options),
       parser: PaginatedParserPresets.supabase,
       page: q.page,

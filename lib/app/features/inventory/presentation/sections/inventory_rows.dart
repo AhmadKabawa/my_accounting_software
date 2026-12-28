@@ -90,8 +90,22 @@ Widget _data(_Data data) {
       ),
     ],
   );
-  Widget source(BuildContext context, StockRow r) =>
-      (r['movement_type'] == 'TRANSFER_IN' || r['movement_type'] == 'TRANSFER_OUT') &&
+  Widget source(BuildContext context, StockRow r) {
+    if (r['adjustment_source'] case final StockAdjustmentReference adjustment) {
+      final scope = CountScope(data.cubit.scope.snapshot);
+      final id = adjustment.id;
+      if (id != null &&
+          id > 0 &&
+          scope.warehouses.any((warehouse) => warehouse.id == adjustment.warehouseId)) {
+        return AppButton(
+          CountKeys.detail,
+          variant: AppButtonVariant.outlined,
+          onPressed: () => context.push(InventoryRoutes.adjustmentPath(id)),
+        );
+      }
+      return const AppText(CountKeys.detail);
+    }
+    return (r['movement_type'] == 'TRANSFER_IN' || r['movement_type'] == 'TRANSFER_OUT') &&
           r['reference_id'] is int &&
           TransferScope(data.cubit.scope.snapshot).canRead
       ? AppButton(
@@ -119,6 +133,8 @@ Widget _data(_Data data) {
       : r['reference_type'] == 'PURCHASE'
       ? const AppText(InventoryKeys.purchase)
       : _text(r['reference_type']);
+  }
+
   final columns = <DataTableColumn<StockRow>>[
     if (q.history) ...[
       DataTableColumn(
