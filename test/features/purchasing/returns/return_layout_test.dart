@@ -41,6 +41,14 @@ void main() {
             ),
           );
           expect(find.byType(StickySummaryBar), findsOneWidget);
+          // Returnable quantity must stay visible inside the editor even when
+          // the invoice reference is collapsed on a narrow pane.
+          final returnable = find.byKey(const ValueKey(('returnable', 10)));
+          expect(returnable, findsOneWidget);
+          expect(
+            find.descendant(of: returnable, matching: find.text('2')),
+            findsOneWidget,
+          );
           expect(
             find.byType(AppCollapsible),
             width >= 900 ? findsNothing : findsOneWidget,
