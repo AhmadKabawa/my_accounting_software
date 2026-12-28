@@ -1,21 +1,11 @@
 part of 'pricing_rule_v2_editor_dialog.dart';
 
 extension _PricingRuleV2EditorDialogFields on _PricingRuleV2EditorDialogState {
-  Widget _error(BuildContext context) => KeyedSubtree(
-    key: _errorAnchor,
-    child: _validationKey != null
-        ? InlineBanner(
-            messageKey: _validationKey!,
-            variant: InlineBannerVariant.error,
-          )
-        : AppText.raw(_serverError!, color: context.ui.theme.colors.error),
-  );
-
-  List<Widget> _generalFields(BuildContext context, StateSetter update) => [
+  List<Widget> _generalFields(BuildContext context, EntityEditorScope scope, StateSetter update) => [
     AppTextField(
       controller: _name,
       labelKey: PricingKeys.entityName,
-      enabled: !_readOnly,
+      enabled: !scope.busy,
     ),
     const AppText(PricingKeys.status, type: AppTextType.titleMedium),
     AppChipSelect<String>(
@@ -35,7 +25,7 @@ extension _PricingRuleV2EditorDialogFields on _PricingRuleV2EditorDialogState {
       ],
       selected: {_status},
       multiple: false,
-      enabled: !_readOnly,
+      enabled: !scope.busy,
       onChanged: (values) =>
           update(() => _status = values.firstOrNull ?? _status),
     ),
@@ -44,13 +34,13 @@ extension _PricingRuleV2EditorDialogFields on _PricingRuleV2EditorDialogState {
       labelKey: PricingKeys.priority,
       keyboardType: TextInputType.number,
       inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9-]'))],
-      enabled: !_readOnly,
+      enabled: !scope.busy,
     ),
     const AppText(PricingKeys.rulePriorityHint, type: AppTextType.bodySmall),
     AppSwitch(
       value: _forced,
       labelKey: PricingKeys.ruleForced,
-      onChanged: _readOnly ? null : (value) => update(() => _forced = value),
+      onChanged: scope.busy ? null : (value) => update(() => _forced = value),
     ),
     const AppText(PricingKeys.ruleForcedHint, type: AppTextType.bodySmall),
     PricingFieldRow(
@@ -59,11 +49,11 @@ extension _PricingRuleV2EditorDialogFields on _PricingRuleV2EditorDialogState {
         value: _from?.toLocal(),
         firstDate: DateTime(2000),
         lastDate: DateTime(2100),
-        enabled: !_readOnly,
-        clearable: !_readOnly,
+        enabled: !scope.busy,
+        clearable: !scope.busy,
         onChanged: (value) => update(() {
           _from = value;
-          _validationKey = null;
+          scope.clearFailure();
         }),
       ),
       second: AppDatePickerField(
@@ -71,11 +61,11 @@ extension _PricingRuleV2EditorDialogFields on _PricingRuleV2EditorDialogState {
         value: _to?.toLocal(),
         firstDate: DateTime(2000),
         lastDate: DateTime(2100),
-        enabled: !_readOnly,
-        clearable: !_readOnly,
+        enabled: !scope.busy,
+        clearable: !scope.busy,
         onChanged: (value) => update(() {
           _to = value;
-          _validationKey = null;
+          scope.clearFailure();
         }),
       ),
     ),
@@ -95,6 +85,7 @@ extension _PricingRuleV2EditorDialogFields on _PricingRuleV2EditorDialogState {
         lookups: widget.lookups,
         selected: _targets,
         readOnly: _readOnly,
+        enabled: !scope.busy,
         onChanged: (type, values) => update(() => _targets[type] = values),
       ),
   ];

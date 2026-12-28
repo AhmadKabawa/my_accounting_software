@@ -18,12 +18,14 @@ class PricingRuleV2TargetsSection extends StatefulWidget {
     required this.selected,
     required this.readOnly,
     required this.onChanged,
+    this.enabled = true,
   });
   final PricingRepository repository;
   final PricingRule? rule;
   final Map<String, List<PricingLookupOption>> lookups;
   final Map<String, Set<int>> selected;
   final bool readOnly;
+  final bool enabled;
   final void Function(String type, Set<int> values) onChanged;
   static const types = ['product', 'category', 'tag', 'brand', 'product_type'];
 
@@ -92,6 +94,7 @@ class _PricingRuleV2TargetsSectionState
               AppChipOption(value: type, label: _label(type).tr(context: context)),
           ],
           selected: _visibleTypes,
+          enabled: widget.enabled,
           onChanged: _selectTypes,
         ),
       for (final type in PricingRuleV2TargetsSection.types) ...[
@@ -107,6 +110,7 @@ class _PricingRuleV2TargetsSectionState
       key: ValueKey(type),
       label: _label(type).tr(context: context),
       selected: const [],
+      enabled: widget.enabled,
       source: EntityPickerSource(
         options: options,
         isLoading: _pending.containsKey(type),
@@ -144,7 +148,7 @@ class _PricingRuleV2TargetsSectionState
                 const AppBadge(label: PricingKeys.ruleInactiveTarget),
             ],
           ),
-          onDeleted: widget.readOnly
+          onDeleted: widget.readOnly || !widget.enabled
               ? null
               : () {
                   final next = {...selected}..remove(id);

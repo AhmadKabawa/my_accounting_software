@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/localization/keys/template_keys.dar
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_list_editor_loader.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_editor_loader.dart';
@@ -141,6 +142,43 @@ void main() {
     pending.complete(const Right(<PricingRulePriceList>[]));
     await tester.pump();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the direct pricing editor picks up read-only access after loading', (
+    tester,
+  ) async {
+    final repository = _LoaderRepository();
+    var readOnly = false;
+    late StateSetter update;
+    await tester.pumpWidget(buildTestApp(
+      home: Scaffold(
+        body: StatefulBuilder(
+          builder: (_, setState) {
+            update = setState;
+            return PricingRuleEditorLoader(
+              repository: repository,
+              embedded: true,
+              readOnly: readOnly,
+            );
+          },
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    EntityEditorConfig config() => tester.widget<EntityEditor>(
+      find.byType(EntityEditor),
+    ).config;
+    expect(config().presentation, EntityEditorPresentation.page);
+    expect(config().canSave, isTrue);
+    await tester.enterText(find.byType(TextFormField).first, 'Retained draft');
+    await tester.pump();
+    expect(config().isDirty(), isTrue);
+
+    update(() => readOnly = true);
+    await tester.pumpAndSettle();
+    expect(config().canSave, isFalse);
+    expect(find.text('Retained draft'), findsOneWidget);
+    expect(repository.ruleListRequests, 1);
   });
 
   testWidgets('new pricing rule clear-all can be undone', (tester) async {
