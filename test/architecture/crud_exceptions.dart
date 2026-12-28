@@ -29,6 +29,18 @@ const _debt = CrudExceptionType.temporaryDebt;
 
 const listExceptions = <CrudException>[
   CrudException(
+    'lib/app/features/inventory/transfers/presentation/transfer_document_page.dart',
+    CrudExceptionType.compositeDocument,
+    'INV-02 owns one scoped transfer document, selecting the draft editor or detail. Its index uses CrudListScreen.',
+    addedOn: '2026-12-27',
+  ),
+  CrudException(
+    'lib/app/features/inventory/transfers/presentation/transfer_editor_page.dart',
+    CrudExceptionType.compositeDocument,
+    'INV-02 uses FormPageTemplate for a single atomic draft header and grouped variant lines, with a fixed summary.',
+    addedOn: '2026-12-27',
+  ),
+  CrudException(
     'lib/app/features/pos/presentation/pos_workspace_page.dart',
     CrudExceptionType.compositeDocument,
     'POS shift, basket, payment, receipt and reconciliation are one transactional workspace.',

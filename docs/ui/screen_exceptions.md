@@ -20,3 +20,5 @@ The records below freeze existing violations from the integration baseline. Coun
 - 2026-12-26 — B7 count document route and editor: owner brief requires a composite count snapshot with pinned scanner, summary and grouped variant lines, not an independently paged index. [Brief](../briefs/inventory-adjustments-b7.md). Index uses CrudListScreen; no flat-list exception. Review after B7 owner verification.
 
 - 2026-12-26 — B9 bulk fill/copy use Core transaction dialogs because they stage multiple variants without persistence; list uses CrudListScreen and the existing pinned table. [Brief](../briefs/inventory-reorder-levels-b9.md).
+
+- 2026-12-27 — INV-02 transfer document route and draft editor are composite documents (one scoped document, header and variant lines, atomic draft lifecycle, `FormPageTemplate` and `DetailPageTemplate`). [Editor brief](../briefs/inventory-transfers-editor-b6.md). The independently paged index uses `CrudListScreen`; no flat-list or temporary-debt exception. Review after owner verification.
