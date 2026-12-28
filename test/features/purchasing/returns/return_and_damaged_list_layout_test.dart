@@ -22,7 +22,6 @@ import 'package:accounting_software/app/features/purchasing/returns/domain/retur
 import 'package:accounting_software/app/features/purchasing/returns/presentation/pages/return_list_page.dart';
 import 'package:dartz/dartz.dart';
 import 'package:decimal/decimal.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,6 +70,7 @@ class _Returns extends ReturnRepositoryFake {
   Future<PaginatedResult<PurchaseReturn>> list(
     ReturnQuery q,
     ReturnAccess access, {
+<<<<<<< HEAD
     CancelToken? token,
   }) async {
     listCalls++;
@@ -81,6 +81,15 @@ class _Returns extends ReturnRepositoryFake {
       totalPages: 1,
     );
   }
+=======
+    Future<void>? cancelled,
+  }) async => PaginatedResult(
+    items: [await detail(7, access)],
+    totalCount: 1,
+    currentPage: q.page,
+    totalPages: 1,
+  );
+>>>>>>> 328da252d (refactor(inventory): use domain contracts for returns and damaged stock)
 
   @override
   Future<int?> count(ReturnQuery q, ReturnAccess access) async => 1;
@@ -94,10 +103,15 @@ class _Damaged extends DamagedRepository {
   Future<PaginatedResult<DamagedStock>> list(
     DamagedQuery query,
     InventoryScope scope, {
+<<<<<<< HEAD
     CancelToken? token,
   }) async {
     listCalls++;
     return PaginatedResult(
+=======
+    Future<void>? cancelled,
+  }) async => PaginatedResult(
+>>>>>>> 328da252d (refactor(inventory): use domain contracts for returns and damaged stock)
     items: [
       DamagedStock(
         variant: 20,
