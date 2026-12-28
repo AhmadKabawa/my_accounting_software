@@ -1,6 +1,6 @@
 # Recipe — wizard
 
-[Classify](../screen_type_decision.md) · [Complete the Brief](../screen_capabilities.md) · [Editor contract](../editors.md) · [Layout](../layout_rules.md)
+[Classify](../screen_type_decision.md) · [Complete the Brief](../screen_capabilities.md) · [Editor contract](../editors.md) · [Layout](../layout_rules.md) · [Template card](../templates/wizard.md)
 
 ## Required
 
