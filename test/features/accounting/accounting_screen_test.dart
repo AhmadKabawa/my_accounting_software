@@ -213,7 +213,9 @@ void main() {
     expect(changes.single.queryParameters, {'sort': 'name', 'q': 'A2'});
 
     await tester.enterText(input, 'stale');
-    await tester.tap(find.text(AccountingKeys.mapping.en));
+    // The tab widget commits its route after an animation. Navigate directly
+    // so this case covers an exit that occurs before the search deadline.
+    router.go('/accounting/mapping');
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 300));
     expect(router.routeInformationProvider.value.uri.path, '/accounting/mapping');
