@@ -17,6 +17,7 @@ import 'package:accounting_software/app/core/presentation/widgets/sticky_summary
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 
 import '../../presentation/routing/inventory_routes.dart';
+import '../domain/stock_transfer.dart';
 import 'transfer_editor_cubit.dart';
 import 'transfer_editor_lines.dart';
 import 'transfer_keys.dart';
