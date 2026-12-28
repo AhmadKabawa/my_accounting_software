@@ -166,6 +166,8 @@ void main() {
       '/finance/deferred-expenses',
       '/finance/fx-revaluation',
       '/finance/categories-reasons',
+      '/accounting/chart',
+      '/accounting/mapping',
       '/finance/balances',
       '/finance/balance-adjustments',
     ]);
@@ -367,3 +369,4 @@ void main() {
     }
   });
 }
+

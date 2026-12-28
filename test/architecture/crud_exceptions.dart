@@ -29,6 +29,12 @@ const _debt = CrudExceptionType.temporaryDebt;
 
 const listExceptions = <CrudException>[
   CrudException(
+    'lib/app/features/accounting/presentation/accounting_screen.dart',
+    CrudExceptionType.hierarchy,
+    'Owner-approved ACC-01 nested chart and mapping companion use one route-controlled frame.',
+    addedOn: '2026-12-27',
+  ),
+  CrudException(
     'lib/app/features/pos/presentation/pos_workspace_page.dart',
     CrudExceptionType.compositeDocument,
     'POS shift, basket, payment, receipt and reconciliation are one transactional workspace.',
@@ -245,3 +251,4 @@ const deprecatedExceptions = <CrudException>[
 
 // Existing spacing findings retain the exact previous gate, not a blanket exemption.
 const spacingExceptions = <String, int>{};
+

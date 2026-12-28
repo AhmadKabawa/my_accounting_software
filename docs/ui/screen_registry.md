@@ -4,6 +4,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 
 | File | Type | Purpose / scope |
 |---|---|---|
+| lib/app/features/accounting/presentation/accounting_screen.dart | hierarchy | ACC-01 /accounting/chart and /accounting/mapping; [chart brief](../briefs/ACC-01-chart.md), [mapping brief](../briefs/ACC-01-mapping.md) |
 | lib/app/features/sales/presentation/pages/sales_history_page.dart | read-only | POS-08 posted invoice and return tabs; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#history) |
 | lib/app/features/sales/presentation/pages/sales_detail_page.dart | detail | POS-08 invoice and POS-06 return details; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#screen-design-briefs) |
 | lib/app/features/sales/presentation/pages/sales_return_page.dart | document | POS-06 atomic return editor and confirmation; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#new-return) |
@@ -108,3 +109,4 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/org/presentation/organization_overview_screen.dart | module-overview | `/organization`; permission-aware branch/currency navigation; [Brief](../briefs/module-overview.md) |
 | lib/app/features/system_settings/presentation/administration_overview_screen.dart | module-overview | `/settings`; system and permission-aware printing navigation; [Brief](../briefs/module-overview.md) |
 | lib/app/features/finance/revaluation/presentation/revaluation_positions.dart | embedded | Account and party positions within a single period detail. |
+

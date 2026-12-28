@@ -71,6 +71,11 @@ void main() {
       final current = source ?? '';
       final matches =
           isStandaloneList(exception.path, current) ||
+          (exception.type == CrudExceptionType.hierarchy &&
+              screenName.hasMatch(exception.path) &&
+              current.contains('AppPageBody(') &&
+              current.contains('AppPageHeader(') &&
+              current.contains('ChartSection(')) ||
           (exception.type == CrudExceptionType.compositeDocument &&
               isCompositeDocument(exception.path, current));
       expect(
@@ -199,3 +204,4 @@ void main() {
     );
   });
 }
+

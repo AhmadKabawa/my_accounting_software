@@ -6,6 +6,14 @@ import 'package:accounting_software/app/localization/key_registry.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('accounting chart and mapping keys are registered', () {
+    final keys = allKeys.map((key) => key.key);
+    expect(keys, containsAll([
+      'accounting.ui.chart',
+      'accounting.ui.mapping',
+      'accounting.failure.duplicate',
+    ]));
+  });
   test('payment keys have both languages', () {
     final keys = allKeys.where((k) => k.key.startsWith('finance.payments.'));
     expect(keys, isNotEmpty);
@@ -112,3 +120,4 @@ void main() {
     }
   });
 }
+

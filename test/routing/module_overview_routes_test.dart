@@ -20,6 +20,8 @@ void main() {
       containsAll([
         CatalogRoutes.hub.path,
         FinanceRoutes.overview.path,
+        '/accounting/chart',
+        '/accounting/mapping',
         FinanceRoutes.payments.path,
         FinanceRoutes.newPayment.path,
         FinanceRoutes.paymentDetail.path,
@@ -38,3 +40,4 @@ void main() {
     );
   });
 }
+

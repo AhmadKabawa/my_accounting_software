@@ -29,6 +29,8 @@ void main() {
     expect(
       protectedRoutes,
       containsAll([
+        '/accounting/chart',
+        '/accounting/mapping',
         '/finance/payments',
         '/finance/payments/new',
         '/finance/payments/:id',
@@ -394,3 +396,4 @@ void main() {
 }
 
 UserEntity _user() => const UserEntity(id: '1', email: 'a@b.c');
+
