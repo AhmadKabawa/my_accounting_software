@@ -34,8 +34,8 @@ class _LedgerListPageState extends State<LedgerListPage> {
   late LedgerQuery _initial = widget.query;
   late LedgerLookups _lookups = const LedgerLookups([], loading: true);
   int _version = 0;
-  LedgerPeriodOptionScope? _optionScope;
-  bool _optionsInFlight = false;
+  LedgerReadScope? _optionScope;
+  Widget? _authorizedList;
   bool get _journal => widget.kind == LedgerKind.journal;
   String get _path => _journal ? '/accounting/journal' : '/accounting/periods';
 
@@ -55,17 +55,13 @@ class _LedgerListPageState extends State<LedgerListPage> {
   }
 
   void _onAccess(AccessState state) {
+    if (state.status == AccessStatus.loading) return;
     if (!state.isReady) {
-      // Ignore a response issued for a now-unverified scope. A completed
-      // option list stays cached but the page is hidden by the access gate.
-      if (_optionsInFlight || state.status == AccessStatus.initial) {
-        ++_version;
-        _optionsInFlight = false;
-        _optionScope = null;
-      }
+      ++_version;
+      _optionScope = null;
       return;
     }
-    final scope = LedgerAccess.periodOptionScope(state);
+    final scope = LedgerAccess.readScope(state, LedgerAccess.periodRead);
     if (scope != _optionScope ||
         (scope == null && _lookups.error != LedgerFailureKeys.forbidden)) {
       _loadOptions();
@@ -76,19 +72,17 @@ class _LedgerListPageState extends State<LedgerListPage> {
     if (!mounted) return;
     final version = ++_version;
     final access = context.read<AccessCubit>();
-    final scope = LedgerAccess.periodOptionScope(access.state);
+    final scope = LedgerAccess.readScope(access.state, LedgerAccess.periodRead);
     _optionScope = scope;
     if (scope == null) {
-      _optionsInFlight = false;
       setState(() => _lookups = const LedgerLookups([], error: LedgerFailureKeys.forbidden));
       return;
     }
-    _optionsInFlight = true;
     setState(() => _lookups = const LedgerLookups([], loading: true));
     final result = await widget.repository.periodOptions();
     if (!mounted || version != _version ||
-        LedgerAccess.periodOptionScope(access.state) != scope) return;
-    _optionsInFlight = false;
+        (access.state.status != AccessStatus.loading &&
+            LedgerAccess.readScope(access.state, LedgerAccess.periodRead) != scope)) return;
     setState(() => _lookups = result.fold(
       (f) => LedgerLookups([], error: f.messageKey, retry: _loadOptions),
       LedgerLookups.new,
@@ -108,19 +102,28 @@ class _LedgerListPageState extends State<LedgerListPage> {
     child: BlocBuilder<AccessCubit, AccessState>(
       builder: (context, access) {
         final title = _journal ? LedgerKeys.journal : LedgerKeys.periods;
-        final allowed = context.read<AccessCubit>().can(_journal ? LedgerAccess.journalRead : LedgerAccess.periodRead);
-        if (!allowed) {
-          return DetailPageTemplate(titleKey: title, sections: const [],
+        final scope = LedgerAccess.readScope(
+          access, _journal ? LedgerAccess.journalRead : LedgerAccess.periodRead,
+        );
+        if (scope != null) {
+          final key = ValueKey((scope, widget.kind, _initial));
+          _authorizedList = _journal
+              ? CrudListScreen<JournalEntry, LedgerQuery, JournalListCubit, PagedMutationKind>(
+                  key: key, config: journalConfig(() => widget.createJournal(_initial), _lookups, _change))
+              : CrudListScreen<FiscalPeriod, LedgerQuery, PeriodListCubit, PagedMutationKind>(
+                  key: key, config: periodConfig(() => widget.createPeriod(_initial), _lookups, _change, _loadOptions));
+        } else if (access.status != AccessStatus.loading) {
+          _authorizedList = null;
+        }
+        return Visibility(
+          visible: scope != null,
+          maintainState: true,
+          replacement: DetailPageTemplate(titleKey: title, sections: const [],
             breadcrumb: ledgerBreadcrumb(context, title),
             state: access.status == AccessStatus.loading ? AppPageState.loading : AppPageState.error,
-            errorKey: LedgerFailureKeys.forbidden);
-        }
-        final key = ValueKey((access.snapshot, access.selectedBranchId, widget.kind, _initial));
-        return _journal
-          ? CrudListScreen<JournalEntry, LedgerQuery, JournalListCubit, PagedMutationKind>(
-              key: key, config: journalConfig(() => widget.createJournal(_initial), _lookups, _change))
-          : CrudListScreen<FiscalPeriod, LedgerQuery, PeriodListCubit, PagedMutationKind>(
-              key: key, config: periodConfig(() => widget.createPeriod(_initial), _lookups, _change, _loadOptions));
+            errorKey: LedgerFailureKeys.forbidden),
+          child: _authorizedList ?? const SizedBox.shrink(),
+        );
       },
     ),
   );

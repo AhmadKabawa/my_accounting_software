@@ -24,10 +24,10 @@ class LedgerListCubit<T> extends PagedListCubit<T, LedgerQuery, PagedMutationKin
 
   @override
   Future<Either<Failure, PaginatedResult<T>>> fetch(LedgerQuery query) async {
-    if (!access.can(permission)) return const Left(PermissionFailure());
-    final scope = access.state.snapshot;
+    final scope = LedgerAccess.readScope(access.state, permission);
+    if (scope == null) return const Left(PermissionFailure());
     final result = await request(query);
-    return scope == access.state.snapshot && access.can(permission)
+    return !isClosed && scope == LedgerAccess.readScope(access.state, permission)
         ? result : const Left(PermissionFailure());
   }
 
