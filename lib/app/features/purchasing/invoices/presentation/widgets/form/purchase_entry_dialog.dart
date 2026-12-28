@@ -1,3 +1,6 @@
+import '../../localization/purchasing_invoice_keys.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import '../purchase_barcode_input.dart';
 import 'package:flutter/material.dart';
 
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
@@ -25,6 +28,8 @@ class PurchaseEntryDialog extends StatefulWidget {
     required this.productName,
     required this.references,
     required this.warehouses,
+    required this.access,
+    required this.canScan,
   });
 
   final PurchaseInvoiceForm form;
@@ -32,6 +37,8 @@ class PurchaseEntryDialog extends StatefulWidget {
   final String productName;
   final PurchaseInvoiceReferenceRepository references;
   final List<AccessWarehouse> warehouses;
+  final AccessCubit access;
+  final bool Function() canScan;
 
   @override
   State<PurchaseEntryDialog> createState() => _PurchaseEntryDialogState();
@@ -39,6 +46,7 @@ class PurchaseEntryDialog extends StatefulWidget {
 
 class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
   PurchaseEntryPlan? _plan;
+  bool _scanning = false;
   AppKey? _error;
   bool _dirty = false;
 
@@ -77,20 +85,24 @@ class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
       costDecimals: widget.form.currency!.rounding.decimalPlaces,
       defaultWarehouseId: widget.form.warehouseId,
     );
-    plan.prefill([
-      for (final line in widget.form.lines)
-        if (line.productId == widget.productId &&
-            variants.containsKey(line.variantId))
-          PurchaseEntryLine(
-            variantId: line.variantId,
-            warehouseId: line.warehouseId,
-            quantity: line.quantity,
-            unitCost: line.unitCost,
-          ),
-    ], missingCostVariantIds: {
-      for (final line in widget.form.lines)
-        if (line.productId == widget.productId && line.needsCost) line.variantId,
-    });
+    plan.prefill(
+      [
+        for (final line in widget.form.lines)
+          if (line.productId == widget.productId &&
+              variants.containsKey(line.variantId))
+            PurchaseEntryLine(
+              variantId: line.variantId,
+              warehouseId: line.warehouseId,
+              quantity: line.quantity,
+              unitCost: line.unitCost,
+            ),
+      ],
+      missingCostVariantIds: {
+        for (final line in widget.form.lines)
+          if (line.productId == widget.productId && line.needsCost)
+            line.variantId,
+      },
+    );
     setState(() => _plan = plan);
   }
 
@@ -102,6 +114,7 @@ class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
   }
 
   Future<void> _apply() async {
+    if (_scanning || !widget.canScan()) return;
     final plan = _plan;
     final entries = plan?.build();
     if (plan == null || entries == null) return;
@@ -138,7 +151,7 @@ class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
       saveLabelKey: PurchaseEntryKeys.addToInvoice,
       dirty: _dirty,
       errorKey: _error,
-      saveEnabled: plan?.build() != null,
+      saveEnabled: !_scanning && plan?.build() != null,
       onSave: _apply,
       child: plan == null
           ? _error == null
@@ -164,6 +177,22 @@ class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
       spacing: context.ui.spacing.md,
       children: [
         AppText.raw(widget.productName, type: AppTextType.titleMedium),
+        PurchaseBarcodeInput(
+          access: widget.access,
+          references: widget.references,
+          canScan: widget.canScan,
+          onPendingChanged: (value) => setState(() => _scanning = value),
+          onVariant: (variant) {
+            if (!plan.included.any((item) => item.id == variant.id)) {
+              return PurchasingInvoiceKeys.scanOutsideMatrix;
+            }
+            if (!plan.incrementScannedVariant(variant.id)) {
+              return PurchasingInvoiceKeys.invalidQuantity;
+            }
+            _changed();
+            return null;
+          },
+        ),
         AppText.raw(
           PurchaseEntryKeys.variantsIncluded.tr(
             context: context,

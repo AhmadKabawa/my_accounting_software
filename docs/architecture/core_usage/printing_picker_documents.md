@@ -96,3 +96,7 @@ CoreEntityPickerField<int>.fromSource(
 ## Continuous receipt roll (runtime templates)
 
 For a receipt composed at runtime, use one record and a `PrintTemplate` with `kind: PrintTemplateKind.label`, `printerRole: PrinterRole.receipt`, the actual roll width, `heightMm: null` and no sheet grid. The shared renderer measures all visible elements at that width; PDF uses the result's physical height and serial printing uses the same raster. Use a text value with line breaks, not a list value (which joins values with slashes). Do not encode or persist this runtime-only template using the fixed-label template codec. Oversized receipts exceeding the renderer's bounded raster budget are blocking errors, not truncated prints. The usual serial printable-head-width guard remains in force. The physical scanner/printer validation remains separate from widget and renderer CI.
+
+## Report exports
+
+Use `PrintDocumentService.exportPdf` for a composed report and `encodeXlsxReport` for localized right-to-left or left-to-right spreadsheets. The XLSX adapter uses [excel_community 1.0.10](https://pub.dev/packages/excel_community/versions/1.0.10) (MIT) and encodes ordinary decimals as numeric cells and amounts above Excel's precision as exact text. Keep document numbers as text. Use `saveExportFile` for the resulting bytes. The feature owns the complete set of filtered rows, currency and scope recheck before saving.

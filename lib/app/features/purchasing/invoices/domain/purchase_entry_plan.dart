@@ -108,7 +108,10 @@ class PurchaseEntryPlan {
 
   /// Prefills from saved lines (one per variant), at the coarsest level that
   /// represents them exactly. Variants without a line start excluded.
-  void prefill(List<PurchaseEntryLine> lines, {Set<int> missingCostVariantIds = const {}}) {
+  void prefill(
+    List<PurchaseEntryLine> lines, {
+    Set<int> missingCostVariantIds = const {},
+  }) {
     if (lines.isEmpty) return;
     final byVariant = {for (final line in lines) line.variantId: line};
     excluded
@@ -120,7 +123,10 @@ class PurchaseEntryPlan {
     for (final field in PurchaseEntryField.values) {
       String read(PurchaseEntryLine line) => switch (field) {
         PurchaseEntryField.quantity => line.quantity.toString(),
-        PurchaseEntryField.cost => missingCostVariantIds.contains(line.variantId) ? '' : line.unitCost.toString(),
+        PurchaseEntryField.cost =>
+          missingCostVariantIds.contains(line.variantId)
+              ? ''
+              : line.unitCost.toString(),
         PurchaseEntryField.warehouse => '${line.warehouseId}',
       };
       for (final level in availableLevels) {
@@ -140,6 +146,27 @@ class PurchaseEntryPlan {
         }
       }
     }
+  }
+
+  bool incrementScannedVariant(int id) {
+    const field = PurchaseEntryField.quantity;
+    final variant = included.where((item) => item.id == id).firstOrNull;
+    if (variant == null) return false;
+    final level = levels[field]!;
+    final raw = value(field, groupKey(level, variant));
+    final quantity = raw.isEmpty ? Decimal.zero : Decimal.tryParse(raw);
+    if (quantity == null ||
+        quantity < Decimal.zero ||
+        quantity.scale > quantityDecimals)
+      return false;
+    final target = variants.length > 1 ? PurchaseEntryLevel.variant : level;
+    if (target != level) setLevel(field, target);
+    setValue(
+      field,
+      groupKey(target, variant),
+      (quantity + Decimal.one).toString(),
+    );
+    return true;
   }
 
   /// Number of included variants that still miss a valid value.

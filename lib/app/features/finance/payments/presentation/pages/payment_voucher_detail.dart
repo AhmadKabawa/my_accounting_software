@@ -1,3 +1,6 @@
+import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/features/finance/financial_accounts/presentation/routing/financial_accounts_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
@@ -23,11 +26,13 @@ class PaymentVoucherDetail extends StatelessWidget {
     required this.editor,
     required this.breadcrumb,
     required this.canReverse,
+    required this.canReadFinancialAccounts,
   });
 
   final PaymentEditorCubit editor;
   final Widget breadcrumb;
   final bool canReverse;
+  final bool canReadFinancialAccounts;
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +57,15 @@ class PaymentVoucherDetail extends StatelessWidget {
                   ? AppBadgeTone.success
                   : AppBadgeTone.neutral,
             ),
+            actions: [
+              if (canReadFinancialAccounts && voucher.lines.isNotEmpty)
+                AppButton(
+                  FinancialAccountsRoutes.accountsLabel,
+                  variant: AppButtonVariant.outlined,
+                  onPressed: () =>
+                      context.push(FinancialAccountsRoutes.accounts.path),
+                ),
+            ],
             amount: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

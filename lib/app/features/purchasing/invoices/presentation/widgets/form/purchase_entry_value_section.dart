@@ -41,6 +41,15 @@ class _PurchaseEntryValueSectionState extends State<PurchaseEntryValueSection> {
   final _controllers = <String, TextEditingController>{};
 
   @override
+  void didUpdateWidget(covariant PurchaseEntryValueSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    for (final entry in _controllers.entries) {
+      final text = widget.plan.value(widget.field, entry.key);
+      if (entry.value.text != text) entry.value.text = text;
+    }
+  }
+
+  @override
   void dispose() {
     for (final controller in _controllers.values) {
       controller.dispose();

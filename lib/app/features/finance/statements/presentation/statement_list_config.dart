@@ -21,6 +21,7 @@ import 'statement_keys.dart';
 import 'statement_list_cubit.dart';
 import 'statement_data_section.dart';
 import 'statement_header.dart';
+import 'statement_export_actions.dart';
 import 'statement_totals.dart';
 
 typedef _Slot =
@@ -86,6 +87,7 @@ statementListConfig(
         onChanged: slot.cubit.refresh,
       ),
       statementTotals(slot.context, slot.cubit),
+      StatementExportActions(cubit: slot.cubit),
     ],
   ),
   toolbarViewSelector: (slot) => AppTabs(

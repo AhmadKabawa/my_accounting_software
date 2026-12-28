@@ -107,6 +107,7 @@ final class PrintTemplateRenderer {
   Future<RenderedPrintDocument> render(
     ComposedDocument document, {
     bool includeRaster = true,
+    bool includeRgba = true,
     required int dpi,
   }) async {
     if (dpi <= 0) {
@@ -230,7 +231,8 @@ final class PrintTemplateRenderer {
       final int pageHeight;
       if (template.isContinuousReceiptRoll) {
         final record = document.records[pageIndex];
-        final cellWidth = pageWidth.toDouble() -
+        final cellWidth =
+            pageWidth.toDouble() -
             _pixels(template.margins.leftMm + template.margins.rightMm, dpi);
         final padding = _pixels(1, dpi).toDouble();
         final blocks = _prepareRecord(
@@ -243,20 +245,26 @@ final class PrintTemplateRenderer {
           preparedRecords: preparedRecords,
           loadedImages: loadedImages,
         );
-        pageHeight = (_blocksHeight(blocks, padding) +
-            padding * 2 +
-            _pixels(template.margins.topMm + template.margins.bottomMm, dpi))
-            .ceil();
+        pageHeight =
+            (_blocksHeight(blocks, padding) +
+                    padding * 2 +
+                    _pixels(
+                      template.margins.topMm + template.margins.bottomMm,
+                      dpi,
+                    ))
+                .ceil();
         // Bound raster memory and texture size. An oversized receipt fails
         // explicitly; never silently truncate or split it into paper sheets.
         if (pageHeight > 16384 || pageWidth * pageHeight > 16000000) {
-          issues.add(PrintLayoutIssue(
-            sourceRecordIndex: record.sourceIndex,
-            recordIndex: pageIndex,
-            elementIndex: -1,
-            reason: PrintLayoutIssueReason.contentOverflow,
-            blocking: true,
-          ));
+          issues.add(
+            PrintLayoutIssue(
+              sourceRecordIndex: record.sourceIndex,
+              recordIndex: pageIndex,
+              elementIndex: -1,
+              reason: PrintLayoutIssueReason.contentOverflow,
+              blocking: true,
+            ),
+          );
           continue;
         }
       } else {
@@ -347,13 +355,14 @@ final class PrintTemplateRenderer {
       final image = await picture.toImage(pageWidth, pageHeight);
       // ESC/POS consumes RGBA directly. Only PNG encoding is optional and is
       // needed by preview/PDF paths.
-      final rgbaData = await image.toByteData(
-        format: ui.ImageByteFormat.rawRgba,
-      );
+      final rgbaData = includeRgba
+          ? await image.toByteData(format: ui.ImageByteFormat.rawRgba)
+          : null;
       final pngData = includeRaster
           ? await image.toByteData(format: ui.ImageByteFormat.png)
           : null;
-      if (rgbaData == null || (includeRaster && pngData == null)) {
+      if ((includeRgba && rgbaData == null) ||
+          (includeRaster && pngData == null)) {
         image.dispose();
         picture.dispose();
         throw StateError('Unable to encode rendered print page.');
@@ -362,7 +371,7 @@ final class PrintTemplateRenderer {
         RenderedPrintPage(
           widthPx: pageWidth,
           heightPx: pageHeight,
-          rgba: rgbaData.buffer.asUint8List(),
+          rgba: rgbaData?.buffer.asUint8List() ?? Uint8List(0),
           png: pngData?.buffer.asUint8List(),
           labelCount: labelsOnPage,
         ),

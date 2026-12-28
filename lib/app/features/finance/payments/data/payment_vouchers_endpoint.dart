@@ -15,7 +15,6 @@ abstract final class PaymentVouchersEndpoint {
   static const fxRate = AppEndpoint('/rest/v1/rpc/fx_quote');
   static const postPayment = AppEndpoint('/rest/v1/rpc/post_payment');
   static const reversePayment = AppEndpoint('/rest/v1/rpc/reverse_payment');
-  static const applyAdvance = AppEndpoint('/rest/v1/rpc/apply_advance');
   static const lineSelect =
       'payment_lines(id,payment_id,account:financial_accounts(name),currency:currencies(code,decimal_places),financial_account_id,currency_id,amount,direction,line_type,payment_method,exchange_rate,fx_quote,fx_side,reference_number,notes)';
   static const listSelect =
