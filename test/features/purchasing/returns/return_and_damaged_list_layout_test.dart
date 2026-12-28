@@ -33,24 +33,49 @@ import '../../../helpers/screen_matrix.dart';
 import 'return_fixture.dart';
 
 class _Access extends Mock implements AccessRepository {}
+
 class _Settings extends Mock implements AppSettingsManager {}
-class _PurchaseReferences extends Fake implements PurchaseInvoiceReferenceRepository {
+
+class _PurchaseReferences extends Fake
+    implements PurchaseInvoiceReferenceRepository {
   @override
   Future<Either<Failure, PaginatedResult<PurchaseSupplierOption>>> suppliers({
-    required String search, required int page, Set<int> currencyIds = const {}, bool includeInactive = false,
-  }) async => Right(PaginatedResult(items: const [], totalCount: 0, currentPage: page, totalPages: 1));
+    required String search,
+    required int page,
+    Set<int> currencyIds = const {},
+    bool includeInactive = false,
+  }) async => Right(
+    PaginatedResult(
+      items: const [],
+      totalCount: 0,
+      currentPage: page,
+      totalPages: 1,
+    ),
+  );
 }
 
 class _Returns extends ReturnRepositoryFake {
   _Returns() {
-    savedDraft = ReturnDraft(date: DateTime.utc(2026, 12, 28), requestId: ReturnDraft.newRequestId(),
-      warehouse: 2, reason: 'Damaged', quantities: const {10: '1'});
+    savedDraft = ReturnDraft(
+      date: DateTime.utc(2026, 12, 28),
+      requestId: ReturnDraft.newRequestId(),
+      warehouse: 2,
+      reason: 'Damaged',
+      quantities: const {10: '1'},
+    );
   }
 
   @override
   Future<PaginatedResult<PurchaseReturn>> list(
-    ReturnQuery q, ReturnAccess access, {CancelToken? token},
-  ) async => PaginatedResult(items: [await detail(7, access)], totalCount: 1, currentPage: q.page, totalPages: 1);
+    ReturnQuery q,
+    ReturnAccess access, {
+    CancelToken? token,
+  }) async => PaginatedResult(
+    items: [await detail(7, access)],
+    totalCount: 1,
+    currentPage: q.page,
+    totalPages: 1,
+  );
 
   @override
   Future<int?> count(ReturnQuery q, ReturnAccess access) async => 1;
@@ -61,12 +86,28 @@ class _Damaged extends DamagedRepository {
 
   @override
   Future<PaginatedResult<DamagedStock>> list(
-    DamagedQuery query, InventoryScope scope, {CancelToken? token},
-  ) async => PaginatedResult(items: [
-    DamagedStock(variant: 20, warehouse: 2, branch: 1, sku: 'SKU-20',
-      product: 'Coat', variantName: 'Blue / M', warehouseName: 'Damaged warehouse',
-      color: 'Blue', size: 'M', available: Decimal.one),
-  ], totalCount: 1, currentPage: query.page, totalPages: 1);
+    DamagedQuery query,
+    InventoryScope scope, {
+    CancelToken? token,
+  }) async => PaginatedResult(
+    items: [
+      DamagedStock(
+        variant: 20,
+        warehouse: 2,
+        branch: 1,
+        sku: 'SKU-20',
+        product: 'Coat',
+        variantName: 'Blue / M',
+        warehouseName: 'Damaged warehouse',
+        color: 'Blue',
+        size: 'M',
+        available: Decimal.one,
+      ),
+    ],
+    totalCount: 1,
+    currentPage: query.page,
+    totalPages: 1,
+  );
 
   @override
   Future<int?> count(DamagedQuery query, InventoryScope scope) async => 1;
@@ -76,34 +117,75 @@ void main() {
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final direction in TextDirection.values) {
       for (final dark in [false, true]) {
-        testWidgets('returns and damaged lists $width $direction dark=$dark', (tester) async {
+        testWidgets('returns and damaged lists $width $direction dark=$dark', (
+          tester,
+        ) async {
           useTranslations(Locale(direction == TextDirection.rtl ? 'ar' : 'en'));
           final repo = _Access();
-          when(repo.getMyAccess).thenAnswer((_) async => Right(returnSnapshot(permissions: {
-            ...returnPermissions, const Permission('inventory.view'), const Permission('inventory.adjust'),
-            const Permission('inventory.transfer'),
-          })));
+          when(repo.getMyAccess).thenAnswer(
+            (_) async => Right(
+              returnSnapshot(
+                permissions: {
+                  ...returnPermissions,
+                  const Permission('inventory.view'),
+                  const Permission('inventory.adjust'),
+                  const Permission('inventory.transfer'),
+                },
+              ),
+            ),
+          );
           final access = AccessCubit(getMyAccess: GetMyAccessUseCase(repo));
           await access.load();
           final settings = _Settings();
-          when(() => settings.getViewMode(any(), deviceClass: any(named: 'deviceClass')))
-            .thenAnswer((_) async => width == 360 ? 'cards' : 'table');
+          when(
+            () => settings.getViewMode(
+              any(),
+              deviceClass: any(named: 'deviceClass'),
+            ),
+          ).thenAnswer((_) async => width == 360 ? 'cards' : 'table');
           sl.registerSingleton<AppSettingsManager>(settings);
-          sl.registerFactory(() => PurchaseSupplierLookupCubit(repository: _PurchaseReferences(), canRead: () => true));
+          sl.registerFactory(
+            () => PurchaseSupplierLookupCubit(
+              repository: _PurchaseReferences(),
+              canRead: () => true,
+            ),
+          );
           addTearDown(() async {
             await access.close();
             await sl.reset();
           });
           for (final screen in [
-            ReturnListPage(repository: _Returns(), access: access, messages: FlashMessages(), query: const ReturnQuery()),
-            DamagedPage(repository: _Damaged(), access: access, messages: FlashMessages(), query: const DamagedQuery()),
+            ReturnListPage(
+              repository: _Returns(),
+              access: access,
+              messages: FlashMessages(),
+              query: const ReturnQuery(),
+            ),
+            DamagedPage(
+              repository: _Damaged(),
+              access: access,
+              messages: FlashMessages(),
+              query: const DamagedQuery(),
+            ),
           ]) {
             await pumpScreenMatrix(
-              tester, width: width, direction: direction, dark: dark,
-              home: BlocProvider.value(value: access, child: Scaffold(body: screen)),
+              tester,
+              width: width,
+              direction: direction,
+              dark: dark,
+              home: BlocProvider.value(
+                value: access,
+                child: Scaffold(body: screen),
+              ),
             );
-            expect(find.byWidgetPredicate((widget) => widget is CrudListScreen), findsOneWidget);
-            expect(find.text(screen is ReturnListPage ? 'RET-7' : 'Coat'), findsWidgets);
+            expect(
+              find.byWidgetPredicate((widget) => widget is CrudListScreen),
+              findsOneWidget,
+            );
+            expect(
+              find.text(screen is ReturnListPage ? 'RET-7' : 'Coat'),
+              findsWidgets,
+            );
             expect(tester.takeException(), isNull);
           }
         });
