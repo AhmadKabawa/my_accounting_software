@@ -12,6 +12,8 @@
 - [ ] Handle loading/denied/not found/error and dirty/validation/busy/retry. Prevent duplicate submissions; confirm destructive transitions and keep user entry on failure.
 - [ ] Verify line validation, rounding and scope, exact status behavior, phone and desktop layouts.
 
+Use `ScreenEngine.documentSplitBreakpoint` for a document editor with a source reference beside the form. On narrower viewports keep both regions in the document scroll, with the reference collapsible.
+
 ## Optional
 
 - Allocations: use AllocationTable (UI contract, not accounting algorithm) when assigning payments or amounts; BalanceStrip, StickySummaryBar or StatusStepper only after checking their actual props/consumer fit.
