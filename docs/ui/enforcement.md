@@ -2,6 +2,8 @@
 
 Read the test source before relying on a gate. These are static checks, not a claim of CI success or visual parity. [AGENTS.md](../../AGENTS.md) is the human-readable rule source, with limits mirrored from [test constants](../../test/architecture/architecture_limits.dart).
 
+The [screen data contract](screen_data_contract.md) is a Brief/pre-PR review obligation; coverage of the specific behavior comes from the relevant test, not the existence of the document.
+
 ## Existing guard tests (actual paths)
 
 | Test | Actual protection and limit |
