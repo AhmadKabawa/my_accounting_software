@@ -7,7 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
