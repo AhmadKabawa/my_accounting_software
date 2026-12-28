@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/reports/presentation/localization/report_keys.dart';
 import 'package:accounting_software/app/features/purchasing/returns/presentation/localization/return_keys.dart';
 import 'package:accounting_software/app/features/inventory/damaged/presentation/damaged_keys.dart';
 import 'package:accounting_software/app/features/accounting/presentation/localization/ledger_keys.dart';
@@ -6,6 +7,7 @@ import 'package:accounting_software/app/features/accounting/presentation/localiz
 import 'package:accounting_software/app/features/accounting/domain/accounting_failure_keys.dart';
 import 'package:accounting_software/app/features/sales/presentation/localization/sales_keys.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
+import 'package:accounting_software/app/features/pos/presentation/localization/pos_collection_keys.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
 import 'package:accounting_software/app/features/inventory/transfers/presentation/transfer_keys.dart';
 import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/reorder_keys.dart';
@@ -54,6 +56,7 @@ import 'package:accounting_software/app/features/print_templates/presentation/lo
 import 'package:accounting_software/app/features/print_templates/presentation/localization/print_template_editor_property_keys.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/localization/print_template_transfer_keys.dart';
 import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
+import 'package:accounting_software/app/features/finance/opening_balances/presentation/localization/opening_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchase_entry_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
@@ -213,6 +216,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...CountriesKeys.values,
   // [catalogD:end]
   ...FinanceKeys.values,
+  ...OpeningKeys.values,
   ...DeferredExpenseKeys.values,
   ...ExpenseKeys.values,
   ...ExpenseReviewKeys.values,
@@ -302,8 +306,9 @@ final List<AppKey> allKeys = <AppKey>[
   ...AppTabsKeys.values,
   // [cat02:end]
   ...PosKeys.values,
+  ...PosCollectionKeys.values,
   ...SalesKeys.values,
   ...HomeKeys.values,
   ...OnboardingKeys.values,
+  ...ReportKeys.values,
 ];
-

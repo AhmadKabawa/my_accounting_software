@@ -1,3 +1,11 @@
+import 'package:excel_community/excel_community.dart';
+import 'package:accounting_software/app/core/platform/export/xlsx_report_encoder.dart';
+import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'package:accounting_software/app/features/finance/statements/presentation/statement_export_actions.dart';
+import 'package:accounting_software/app/features/finance/statements/presentation/statement_export_sheet.dart';
+import 'package:accounting_software/app/features/finance/statements/presentation/statement_pdf.dart';
+import '../../../core/platform/print/print_test_fakes.dart';
+import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,6 +64,7 @@ void main() {
   testWidgets('restricted statement never invokes repository', (tester) async {
     useTranslations(const Locale('en'));
     final access = await _access(false);
+    expect(FinanceRoutes.canStatement(access), isFalse);
     final ledger = _Ledger();
     await tester.pumpWidget(
       buildTestApp(
@@ -73,6 +82,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(StatementKeys.scopePending.en), findsOneWidget);
     verifyZeroInteractions(ledger);
+    expect(find.byType(StatementExportActions), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     await access.close();
   });
@@ -84,7 +94,9 @@ void main() {
             ? const Locale('ar')
             : const Locale('en');
         useTranslations(locale);
+        final exerciseExport = width == 1200 && direction == TextDirection.rtl;
         final access = await _access(true);
+        expect(FinanceRoutes.canStatement(access), isTrue);
         final settings = _Settings();
         when(
           () => settings.getViewMode(
@@ -134,6 +146,16 @@ void main() {
               currencyId: currency,
               period: period,
               entries: [
+                if (exerciseExport && currency == 3)
+                  for (var index = 2; index <= 33; index++)
+                    LedgerEntry(
+                      id: index,
+                      date: period.start.add(Duration(minutes: index)),
+                      type: index == 33 ? 'PAYMENT' : 'SALE',
+                      debit: Money.parse('$index.125', currency),
+                      credit: Money.zero(currency),
+                      documentNumber: index == 33 ? 'EXCLUDED' : 'EUR-00$index',
+                    ),
                 LedgerEntry(
                   id: 1,
                   date: period.start,
@@ -174,6 +196,72 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(find.text('Party A'), findsWidgets);
+        if (exerciseExport) {
+          final actions = find.byType(StatementExportActions);
+          final context = tester.element(actions);
+          final cubit = tester.widget<StatementExportActions>(actions).cubit;
+          final usd = cubit.exportData()!;
+          expect(usd.currency.code, 'USD');
+          expect(usd.rows.single.entry.documentNumber, 'S-1');
+          expect(usd.query.showRunning, isTrue);
+          final usdSheet = StatementExportSheet(context, usd);
+          expect(usdSheet.headers, contains(StatementKeys.running.ar));
+
+          await cubit.setQuery(
+            cubit.state.query.copyWith(
+              currencyId: 3,
+              page: 2,
+              search: 'EUR-',
+              type: 'SALE',
+              sort: StatementSort.amount,
+              ascending: false,
+            ),
+          );
+          await tester.pumpAndSettle();
+          final filtered = cubit.exportData()!;
+          expect(filtered.currency.code, 'EUR');
+          expect(filtered.rows.length, 31);
+          expect(cubit.state.result!.items, hasLength(6));
+          expect(filtered.rows.first.entry.documentNumber, 'EUR-0032');
+          expect(filtered.rows.last.entry.documentNumber, 'EUR-002');
+          expect(filtered.totals.movements.length, 33);
+          expect(find.text(StatementKeys.exportPdf.ar), findsOneWidget);
+          expect(find.text(StatementKeys.exportXlsx.ar), findsOneWidget);
+          final report = StatementExportSheet(context, filtered);
+          expect(report.rtl, isTrue);
+          expect(report.headers, isNot(contains(StatementKeys.running.ar)));
+          expect(report.totalsTitle, StatementKeys.fullPeriodTotals.ar);
+
+          final encoded = encodeXlsxReport(
+            rightToLeft: report.rtl,
+            rows: report.workbookRows,
+          );
+          final workbook = Excel.decodeBytes(encoded).tables.values.single;
+          expect(workbook.isRTL, isTrue);
+          final last = workbook.rows.singleWhere(
+            (row) => row.length > 3 && row[2]?.value.toString() == 'EUR-002',
+          );
+          expect(last[2]?.value, isA<TextCellValue>());
+          expect(last[3]?.value, isA<DoubleCellValue>());
+          expect(last[3]?.value.toString(), '2.125');
+          expect(last[4]?.value, isA<IntCellValue>());
+          final payment = workbook.rows
+              .expand((row) => row)
+              .any((cell) => cell?.value.toString() == 'EXCLUDED');
+          expect(payment, isFalse);
+
+          final document = composeStatementPdf(report);
+          expect(document.records.length, 4);
+          final system = FakeSystemPrintTransport();
+          final service = testPrintService(
+            settingsStore: PrinterSettingsStore(PrintTestStorage()),
+            system: system,
+            serial: FakeSerialGateway(),
+          );
+          final pdf = await tester.runAsync(() => service.exportPdf(document));
+          expect(String.fromCharCodes(pdf!.take(5)), '%PDF-');
+          expect(system.dialogCalls, 0);
+        }
         await tester.pumpWidget(const SizedBox.shrink());
       });
     }

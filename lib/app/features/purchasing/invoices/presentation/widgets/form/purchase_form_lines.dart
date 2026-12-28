@@ -1,3 +1,6 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import '../../../domain/purchase_invoice_access.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:flutter/material.dart';
 
@@ -46,6 +49,29 @@ class PurchaseFormLines extends StatelessWidget {
   bool get _enabled => !state.saving && !state.blocked;
 
   Future<void> _open(BuildContext context, int productId, String name) async {
+    final accessCubit = context.read<AccessCubit>();
+    final session = PurchaseInvoiceAccess.sessionScope(
+      access,
+      accessCubit.state.selectedBranchId,
+    );
+    bool canScan() {
+      final current = accessCubit.state;
+      final active = cubit.state;
+      return !cubit.isClosed &&
+          current.isReady &&
+          PurchaseInvoiceAccess.sessionScope(
+                current.snapshot!,
+                current.selectedBranchId,
+              ) ==
+              session &&
+          active is PurchaseInvoiceFormReady &&
+          !active.saving &&
+          !active.blocked &&
+          active.form.branchId == state.form.branchId &&
+          active.form.warehouseId == state.form.warehouseId &&
+          active.form.currency?.id == state.form.currency?.id;
+    }
+
     final result = await showAppFormDialog<PurchaseInvoiceForm>(
       context,
       (_) => PurchaseEntryDialog(
@@ -53,10 +79,12 @@ class PurchaseFormLines extends StatelessWidget {
         productId: productId,
         productName: name,
         references: references,
+        access: accessCubit,
+        canScan: canScan,
         warehouses: purchaseWarehousesFor(access, state.form.branchId),
       ),
     );
-    if (result != null && !cubit.isClosed) {
+    if (result != null && canScan()) {
       cubit.change((form) => form.copyWith(lines: result.lines));
     }
   }

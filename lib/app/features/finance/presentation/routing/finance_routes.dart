@@ -195,7 +195,9 @@ abstract final class FinanceRoutes {
   );
   static const statementLabel = StatementKeys.title;
   static bool canStatement(AccessCubit? access) =>
-      access?.can(StatementAccess.read) ?? false;
+      access != null &&
+      access.state.isReady &&
+      StatementAccess.canRead(access.state.snapshot);
   static String statementPath(int id, {int? currencyId}) => Uri(
     path: '/finance/statements/$id',
     queryParameters: currencyId == null ? null : {'currency': '$currencyId'},
@@ -244,6 +246,12 @@ abstract final class FinanceRoutes {
     ),
     partyId: partyId,
     currencyId: currencyId,
+  );
+
+  static const openingBalancesSegment = 'opening-balances';
+  static const openingBalances = RouteItem(
+    '/finance/$openingBalancesSegment',
+    'finance.openingBalances',
   );
 
   static const expenses = RouteItem('/finance/expenses', 'finance.expenses');
