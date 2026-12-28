@@ -36,9 +36,14 @@ PosVariant _variant(int id) => PosVariant({
 });
 
 class _Repo extends PosRepository {
-  _Repo({required this.catalogHasUnavailable, required this.options}) : super(_Api());
+  _Repo({
+    required this.catalogHasUnavailable,
+    required this.options,
+    required this.hasHeldDraft,
+  }) : super(_Api());
   final bool catalogHasUnavailable;
   final bool options;
+  final bool hasHeldDraft;
   int optionLoads = 0;
   @override
   Future<List<PosJson>> rows(String name, PosJson args) async {
@@ -117,7 +122,17 @@ class _Repo extends PosRepository {
           {'account_id': 20, 'currency_id': 3},
         ];
       case 'pos_held_drafts':
-        return [];
+        return [
+          if (hasHeldDraft)
+            {
+              'uuid': 'held-test-draft',
+              'invoice_number': 'DRAFT-702',
+              'piece_count': '1',
+              'total_amount': '12.50',
+              'currency_id': 3,
+              'cashier': 'Cashier',
+            },
+        ];
       case 'pos_cash_currencies':
         return [
           {'account_id': 20, 'currency_id': 3},
@@ -234,9 +249,11 @@ PosController cashierController({
   bool catalogHasUnavailable = false,
   bool options = false,
   bool otherBranches = false,
+  bool salesAccess = false,
+  bool hasHeldDraft = false,
 }) {
   final access = _Access();
-  const snapshot = AccessSnapshot(
+  final snapshot = AccessSnapshot(
     userId: 'cashier',
     username: 'Cashier',
     email: null,
@@ -247,6 +264,10 @@ PosController cashierController({
       Permission('sales.create'),
       Permission('sales.post'),
       Permission('finance.payments'),
+      if (salesAccess) ...{
+        Permission('sales.view'),
+        Permission('sales.return'),
+      },
     },
     branches: [
       AccessBranch(
@@ -269,11 +290,18 @@ PosController cashierController({
     ],
   );
   when(() => access.state).thenReturn(
-    const AccessState(
+    AccessState(
       status: AccessStatus.ready,
       snapshot: snapshot,
       selectedBranchId: 1,
     ),
+  );
+  when(
+    () => access.stream,
+  ).thenAnswer((_) => const Stream<AccessState>.empty());
+  when(() => access.can(any())).thenAnswer(
+    (invocation) =>
+        snapshot.permissions.contains(invocation.positionalArguments.single),
   );
   when(() => access.canOperate(any())).thenAnswer(
     (invocation) =>
@@ -288,7 +316,11 @@ PosController cashierController({
   final controller = PosController(
     repo:
         repository ??
-        _Repo(catalogHasUnavailable: catalogHasUnavailable, options: options),
+        _Repo(
+          catalogHasUnavailable: catalogHasUnavailable,
+          options: options,
+          hasHeldDraft: hasHeldDraft,
+        ),
     access: access,
     storage: _Storage(),
     network: _Network(),

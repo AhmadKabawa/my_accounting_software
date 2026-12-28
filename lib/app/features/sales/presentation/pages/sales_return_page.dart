@@ -187,7 +187,7 @@ class _ReturnEditorState extends State<_ReturnEditor> {
                 items: [
                   AppBreadcrumbItem(
                     label: SalesKeys.sales,
-                    onTap: () => context.go(SalesRoutes.list.path),
+                    onTap: () => SalesRoutes.backToHistory(context),
                   ),
                   AppBreadcrumbItem.text(
                     label: invoice.number,

@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -111,8 +110,10 @@ List<AppPageSection> salesDetailSections(
                   AppButton.raw(
                     previous.number,
                     variant: AppButtonVariant.outlined,
-                    onPressed: () =>
-                        context.push(SalesRoutes.postedReturn(previous.id)),
+                    onPressed: () => SalesRoutes.push(
+                      context,
+                      SalesRoutes.postedReturn(previous.id),
+                    ),
                   ),
                 ),
                 AppDetailField(
@@ -142,8 +143,10 @@ List<AppPageSection> salesDetailSections(
                 AppButton.raw(
                   row.invoiceNumber,
                   variant: AppButtonVariant.outlined,
-                  onPressed: () =>
-                      context.push(SalesRoutes.invoice(row.saleId)),
+                  onPressed: () => SalesRoutes.push(
+                    context,
+                    SalesRoutes.invoice(row.saleId),
+                  ),
                 ),
               ),
             AppDetailField(SalesKeys.date, salesDate(context, row.date)),

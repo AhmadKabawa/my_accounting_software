@@ -25,9 +25,14 @@ CrudListConfig<SalesHistoryRow, SalesQuery, SalesListCubit, Unit>
 salesListConfig({
   required bool returns,
   required ValueChanged<int> selectTab,
+  SalesPosEntry? pos,
 }) => CrudListConfig(
   screenId: returns ? 'sales.returns' : 'sales.history',
-  titleKey: SalesKeys.sales,
+  titleKey: switch (pos?.findingReturn) {
+    true => SalesKeys.findInvoiceForReturn,
+    false => SalesKeys.shiftSales,
+    null => SalesKeys.sales,
+  },
   manageAccess: SalesRoutes.view,
   searchHintKey: returns ? SalesKeys.searchReturn : SalesKeys.searchInvoice,
   addLabelKey: SalesKeys.newReturn,
@@ -35,6 +40,15 @@ salesListConfig({
     sl<SalesRepository>(),
     sl<FlashMessages>(),
     returns: returns,
+    scope: {
+      if (pos != null)
+        SalesFilter.branch: (
+          id: pos.branchId.toString(),
+          label: pos.branchName,
+        ),
+      if (pos?.sessionId case final id?)
+        SalesFilter.session: (id: id.toString(), label: pos!.sessionLabel!),
+    },
   ),
   rowId: (row) => row.id,
   itemLabel: (row) => row.number,
@@ -45,16 +59,24 @@ salesListConfig({
     bulkSelection: false,
   ),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
-  toolbarViewSelector: (_) => AppTabs(
-    tabs: const [
-      AppTab.selector(label: SalesKeys.invoices),
-      AppTab.selector(label: SalesKeys.returns),
+  toolbarViewSelector: pos?.findingReturn == true
+      ? null
+      : (_) => AppTabs(
+          tabs: const [
+            AppTab.selector(label: SalesKeys.invoices),
+            AppTab.selector(label: SalesKeys.returns),
+          ],
+          selectedIndex: returns ? 1 : 0,
+          onChanged: selectTab,
+        ),
+  breadcrumb: (_) => AppBreadcrumb(
+    items: [
+      const AppBreadcrumbItem(label: SalesKeys.sales),
+      if (pos != null) AppBreadcrumbItem.text(label: pos.branchName),
+      if (pos?.sessionLabel case final label?)
+        AppBreadcrumbItem.text(label: label),
     ],
-    selectedIndex: returns ? 1 : 0,
-    onChanged: selectTab,
   ),
-  breadcrumb: (_) =>
-      const AppBreadcrumb(items: [AppBreadcrumbItem(label: SalesKeys.sales)]),
   statsBuilder: (slot) => ListQueryStats<SalesKeys>(
     requestKey: (slot.cubit, slot.state.query.withSize(1)),
     refreshing: slot.state.isRefreshing,
@@ -104,5 +126,9 @@ salesListConfig({
   activeFilters: salesFilterChips,
   onPageSizeChanged: (cubit, size) =>
       cubit.apply(cubit.state.query.withSize(size)),
-  dataSection: (data) => SalesResults(data: data, returns: returns),
+  dataSection: (data) => SalesResults(
+    data: data,
+    returns: returns,
+    findingReturn: pos?.findingReturn ?? false,
+  ),
 );

@@ -1,6 +1,5 @@
 import 'package:dartz/dartz.dart' show Either;
 import 'package:flutter/widgets.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -91,7 +90,7 @@ class _SalesDetailPageState extends State<SalesDetailPage> {
       items: [
         AppBreadcrumbItem(
           label: SalesKeys.sales,
-          onTap: () => context.go(SalesRoutes.list.path),
+          onTap: () => SalesRoutes.backToHistory(context),
         ),
         AppBreadcrumbItem(label: title),
       ],
@@ -169,7 +168,8 @@ class _SalesDetailPageState extends State<SalesDetailPage> {
                       SalesKeys.newReturn,
                       onPressed: canReturn
                           ? () async {
-                              await context.push(
+                              await SalesRoutes.push(
+                                context,
                                 SalesRoutes.createReturn(widget.id),
                               );
                               if (mounted) setState(() => _document = _load());

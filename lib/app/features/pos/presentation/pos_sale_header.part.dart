@@ -80,6 +80,19 @@ extension _PosSaleHeader on _PosSaleState {
             variant: AppButtonVariant.text,
           ),
           children: [
+            if (c.access.can(SalesRoutes.view))
+              AppDropdownItem(
+                label: PosKeys.shiftSales,
+                icon: AppIcons.sale,
+                onPressed: () => _openSales(),
+              ),
+            if (c.access.can(SalesRoutes.view) &&
+                c.access.canOperate(SalesRoutes.operate))
+              AppDropdownItem(
+                label: PosKeys.salesReturn,
+                icon: AppIcons.undo,
+                onPressed: () => _openSales(findingReturn: true),
+              ),
             if (c.can('reconcile.cash'))
               AppDropdownItem(
                 label: PosKeys.close,
