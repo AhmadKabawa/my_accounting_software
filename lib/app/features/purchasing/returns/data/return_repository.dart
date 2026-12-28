@@ -363,6 +363,7 @@ class ReturnRepository {
     int warehouse,
     ReturnAccess access,
   ) async {
+    if (!access.can(ReturnAccess.stockRead)) throw const PermissionFailure();
     if (!access
         .warehouses(invoice.option.branch)
         .any((w) => w.id == warehouse)) {

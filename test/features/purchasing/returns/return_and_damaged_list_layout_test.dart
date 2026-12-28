@@ -127,7 +127,6 @@ void main() {
               returnSnapshot(
                 permissions: {
                   ...returnPermissions,
-                  const Permission('inventory.view'),
                   const Permission('inventory.adjust'),
                   const Permission('inventory.transfer'),
                 },

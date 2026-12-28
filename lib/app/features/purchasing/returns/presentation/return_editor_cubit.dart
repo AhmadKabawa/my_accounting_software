@@ -122,6 +122,9 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
     if (original == null) return ReturnKeys.pickInvoice;
     if (action != ReturnAction.save && original.hasDiscount)
       return ReturnKeys.discountBlocked;
+    if (action != ReturnAction.save && !access().can(ReturnAccess.stockRead)) {
+      return ReturnKeys.stockPermission;
+    }
     if (draft.settlement == ReturnSettlement.cashRefund &&
         !access().canRefund(original.option.branch)) {
       return ReturnKeys.refundPermission;
@@ -200,6 +203,7 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
 
   Future<void> _loadStock() async {
     balances = null;
+    if (!access().can(ReturnAccess.stockRead)) return;
     if (invoice case final original?) {
       if (draft.warehouse case final id?) {
         if (access()

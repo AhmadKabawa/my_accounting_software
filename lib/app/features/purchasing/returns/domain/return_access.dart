@@ -10,6 +10,9 @@ class ReturnAccess {
   static const write = Permission('purchasing.return');
   static const costs = Permission('costs.view');
   static const payments = Permission('finance.payments');
+  static const stockRead = Permission(
+    'inventory.view|accounting.view|reports.view',
+  );
   static const invoiceRead = Permission(
     'purchasing.view|purchasing.create|purchasing.post|accounting.view|reports.view|finance.view',
   );

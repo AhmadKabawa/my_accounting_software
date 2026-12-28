@@ -72,7 +72,6 @@ void main() {
   );
   const allowed = {
     ...returnPermissions,
-    Permission('inventory.view'),
     Permission('inventory.adjust'),
     Permission('inventory.transfer'),
   };

@@ -18,6 +18,7 @@ const returnPermissions = {
   Permission('purchasing.return'),
   Permission('costs.view'),
   Permission('finance.payments'),
+  Permission('inventory.view'),
 };
 
 AccessSnapshot returnSnapshot({

@@ -96,6 +96,10 @@ enum ReturnKeys implements AppKey {
     'الحفظ معطّل إلى حين نشر خدمة حفظ مسودة المرتجع.',
     'Saving is unavailable until the return draft service is deployed.',
   ),
+  stockPermission(
+    'تتطلب مراجعة الرصيد قراءة مخزون المستودع.',
+    'Stock verification requires warehouse stock read access.',
+  ),
   stockChanged(
     'تغيّر المخزون أو الكمية المتاحة للإرجاع. راجع الكميات.',
     'Stock or returnable quantities changed. Review the quantities.',
