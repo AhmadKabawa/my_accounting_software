@@ -221,12 +221,23 @@ class _ReturnLines extends StatelessWidget {
           ValueOrDash(value: group.first.product),
           for (final line in group) ...[
             ValueOrDash(value: line.variant),
-            ReturnField(
-              ReturnKeys.unitCost,
-              returnAmount(
-                Money(line.cost, invoice.currencyId),
-                invoice.currencyCode,
-              ),
+            Wrap(
+              spacing: context.ui.spacing.md,
+              runSpacing: context.ui.spacing.sm,
+              children: [
+                ReturnField(
+                  ReturnKeys.available,
+                  AppText.raw(line.available.toString()),
+                  key: ValueKey(('returnable', line.id)),
+                ),
+                ReturnField(
+                  ReturnKeys.unitCost,
+                  returnAmount(
+                    Money(line.cost, invoice.currencyId),
+                    invoice.currencyCode,
+                  ),
+                ),
+              ],
             ),
             ReturnInput(
               key: ValueKey(line.id),
