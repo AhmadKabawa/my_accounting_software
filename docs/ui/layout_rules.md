@@ -42,6 +42,7 @@ Source: [app_spacing.dart](../../lib/app/core/presentation/design_system/respons
 | Dashboard | DashboardTemplate exists (cards grid). Uses AppPageBody-equivalent ScreenEngine cap; GridView retains its single scroll. Do not nest a GridView with unbounded height. |
 
 - Center horizontally with AlignmentDirectional.topCenter + constrained content, use AppPageBody for shell pages that fit its single scroll. Do not place vertical Expanded/Flexible or unconstrained scrollable directly inside its unbounded-height child. Do not nest AppPageBody twice.
+- A feature may provide `FormPageTemplate.footerSummary` for a compact fixed summary above the existing action bar (default is absent). Keep its height content-sized and do not add another scroll.
 - FormPageTemplate uses the AppPageBody horizontal gutter and a centered 720 cap while preserving its bounded scroll body and fixed footer. AppPageHeader supplies vertical header padding; do not stack another page gutter. Pass ScrollView directly when needed (no nested scroll).
 - List content scrolls as a whole; header/stats/toolbar/data in engine. Preserve fixed footer for dialog forms, avoid nested scroll for tables. Use actual width to switch views, not device class alone.
 

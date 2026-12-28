@@ -29,6 +29,8 @@ void main() {
     expect(
       protectedRoutes,
       containsAll([
+        '/accounting/chart',
+        '/accounting/mapping',
         '/finance/payments',
         '/finance/payments/new',
         '/finance/payments/:id',
@@ -67,8 +69,13 @@ void main() {
       '/finance/expenses/7',
       '/finance/expenses/review',
       '/org/employees',
+      '/org/pos-terminals',
+      '/org/pos-terminals/new',
       '/inventory/balances',
       '/inventory/reorder-levels',
+      '/inventory/transfers',
+      '/inventory/transfers/new',
+      '/inventory/transfers/7',
       '/inventory/variants/7',
     ]) {
       expect(run(path), '/login', reason: path);
@@ -394,3 +401,4 @@ void main() {
 }
 
 UserEntity _user() => const UserEntity(id: '1', email: 'a@b.c');
+

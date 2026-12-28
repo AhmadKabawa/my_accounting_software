@@ -1,0 +1,16 @@
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:dartz/dartz.dart' hide State;
+import 'accounting_models.dart';
+
+abstract interface class AccountingRepository {
+  Future<Either<Failure, AccountingSnapshot>> load();
+
+  Future<Either<Failure, GlAccount>> save(
+    AccountDraft draft, {
+    GlAccount? original,
+  });
+
+  Future<Either<Failure, AccountMapping>> upsert(AccountMapping mapping);
+
+  Future<Either<Failure, Unit>> deleteOverride(AccountMapping mapping);
+}

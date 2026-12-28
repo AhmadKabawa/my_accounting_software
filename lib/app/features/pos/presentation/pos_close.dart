@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -30,6 +31,7 @@ class _PosCloseState extends State<PosClose> {
   PosShiftSummary? summary;
   List<PosCashCountResult>? review;
   bool busy = true;
+  bool requiresRecount = false;
   PosCashCountAttempt? countAttempt;
   @override
   void initState() {
@@ -74,12 +76,20 @@ class _PosCloseState extends State<PosClose> {
   ];
   Future<void> _review() async {
     if (busy) return;
-    setState(() => busy = true);
+    if (counts.values.any((field) => field.text.trim().isEmpty)) {
+      c.report(const ValidationFailure(messageKey: PosKeys.cashCountsRequired));
+      return;
+    }
     try {
       final counts = _counts();
-      if (countAttempt == null) {
+      final previous = countAttempt;
+      if (previous != null && previous.matches(counts)) {
+        countAttempt = previous.retry();
+      } else {
         String? reason;
-        if (summary?.countRecorded == true) {
+        if (requiresRecount ||
+            previous != null ||
+            summary?.countRecorded == true) {
           reason = await posReasonDialog(
             context,
             title: PosKeys.recount,
@@ -92,21 +102,8 @@ class _PosCloseState extends State<PosClose> {
           counts: counts,
           recountReason: reason,
         );
-      } else if (!countAttempt!.matches(counts)) {
-        final reason = await posReasonDialog(
-          context,
-          title: PosKeys.recount,
-          label: PosKeys.recountReason,
-        );
-        if (reason == null || !mounted) return;
-        countAttempt = countAttempt!.recount(
-          newUuid: posUuid(),
-          counts: counts,
-          reason: reason,
-        );
-      } else {
-        countAttempt = countAttempt!.retry();
       }
+      setState(() => busy = true);
       final result = await c.repo.expectedCash(
         widget.session,
         counts,
@@ -114,7 +111,15 @@ class _PosCloseState extends State<PosClose> {
         recountReason: countAttempt!.recountReason,
       );
       if (!mounted) return;
-      setState(() => review = result);
+      setState(() {
+        review = result;
+        requiresRecount = false;
+      });
+      if (c.notice == PosKeys.cashRecountRequired ||
+          c.notice == PosKeys.cashCountsRequired) {
+        c.notice = null;
+        c.changed();
+      }
       // The server only returns financial totals after a recorded count.
       final afterCount = await c.repo.shiftSummary(widget.session);
       if (mounted) setState(() => summary = afterCount);
@@ -135,7 +140,9 @@ class _PosCloseState extends State<PosClose> {
         return;
       }
     }
-    if (!await posConfirm(context, PosKeys.closeConfirm) || !mounted) return;
+    if (!await posConfirm(context, PosKeys.closeConfirm) || !mounted || busy) {
+      return;
+    }
     setState(() => busy = true);
     try {
       await c.repo.closeShift(widget.session, [
@@ -150,10 +157,25 @@ class _PosCloseState extends State<PosClose> {
       ], countAttempt!.uuid);
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
+      if (!mounted) return;
+      if (e is Failure && e.messageKey == PosKeys.cashRecountRequired) {
+        _restartCount();
+      }
       c.report(e);
     } finally {
       if (mounted) setState(() => busy = false);
     }
+  }
+
+  void _restartCount() {
+    setState(() {
+      review = null;
+      countAttempt = null;
+      requiresRecount = true;
+      for (final field in [...counts.values, ...reasons.values]) {
+        field.clear();
+      }
+    });
   }
 
   @override
@@ -242,37 +264,13 @@ class _PosCloseState extends State<PosClose> {
       ),
       if (review == null)
         AppButton(
-          PosKeys.preview,
+          requiresRecount ? PosKeys.recount : PosKeys.preview,
           onPressed: busy || counts.isEmpty ? null : _review,
         )
       else ...[
         AppButton(
           PosKeys.recount,
-          onPressed: busy
-              ? null
-              : () async {
-                  final reason = await posReasonDialog(
-                    context,
-                    title: PosKeys.recount,
-                    label: PosKeys.recountReason,
-                  );
-                  if (reason == null || !mounted) return;
-                  setState(() {
-                    // Even an unchanged re-count must create a different durable attempt.
-                    review = null;
-                    countAttempt = countAttempt == null
-                        ? PosCashCountAttempt(
-                            uuid: posUuid(),
-                            counts: _counts(),
-                            recountReason: reason,
-                          )
-                        : countAttempt!.recount(
-                            newUuid: posUuid(),
-                            counts: _counts(),
-                            reason: reason,
-                          );
-                  });
-                },
+          onPressed: busy ? null : _restartCount,
           variant: AppButtonVariant.outlined,
         ),
         AppButton(

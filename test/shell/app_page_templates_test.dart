@@ -97,6 +97,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('fixed summary remains outside the scroll and above actions', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: FormPageTemplate(
+            titleKey: TemplateKeys.save,
+            onSave: () {},
+            footerSummary: const Text('Fixed summary'),
+            child: ListView(children: const [Text('Scrollable row')]),
+          ),
+        ),
+      ),
+    );
+    final summary = find.text('Fixed summary');
+    expect(find.descendant(of: find.byType(ListView), matching: summary), findsNothing);
+    expect(tester.getRect(summary).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(AppButton)).top));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('saving disables the single save action and shows progress', (
     tester,
   ) async {

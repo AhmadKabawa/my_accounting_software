@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/accounting/presentation/routing/accounting_routes.dart';
 import 'package:accounting_software/app/features/finance/balance_adjustments/domain/adjustment_access.dart';
 import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustment_keys.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
@@ -137,6 +138,24 @@ class FinanceOverviewScreen extends StatelessWidget {
             ),
           ],
         ),
+        if (access.can(AccountingRoutes.read))
+          AppModuleOverviewSection(
+            titleKey: AccountingRoutes.title,
+            entries: [
+              AppModuleOverviewEntry(
+                icon: AppIcons.attributes,
+                titleKey: AccountingRoutes.chartTitle,
+                descriptionKey: AccountingRoutes.chartDescription,
+                onOpen: () => context.go(AccountingRoutes.chart.path),
+              ),
+              AppModuleOverviewEntry(
+                icon: AppIcons.checklist,
+                titleKey: AccountingRoutes.mappingTitle,
+                descriptionKey: AccountingRoutes.mappingDescription,
+                onOpen: () => context.go(AccountingRoutes.mapping.path),
+              ),
+            ],
+          ),
         if (canReadBalances || access.can(AdjustmentAccess.read))
           AppModuleOverviewSection(
             titleKey: FinanceKeys.groupBalances,
@@ -162,3 +181,4 @@ class FinanceOverviewScreen extends StatelessWidget {
     );
   }
 }
+

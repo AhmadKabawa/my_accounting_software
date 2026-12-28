@@ -44,6 +44,7 @@ void main() {
       'lib/app/features/finance/expenses/presentation/expense_review_page.dart',
       'lib/app/features/org/employees/presentation/employees_page.dart',
       'lib/app/features/inventory/presentation/inventory_page.dart',
+      'lib/app/features/inventory/transfers/presentation/transfer_list_page.dart',
     ]) {
       expect(
         engineConstruction.hasMatch(sources[path] ?? ''),
@@ -71,6 +72,11 @@ void main() {
       final current = source ?? '';
       final matches =
           isStandaloneList(exception.path, current) ||
+          (exception.type == CrudExceptionType.hierarchy &&
+              screenName.hasMatch(exception.path) &&
+              current.contains('AppPageBody(') &&
+              current.contains('AppPageHeader(') &&
+              current.contains('ChartSection(')) ||
           (exception.type == CrudExceptionType.compositeDocument &&
               isCompositeDocument(exception.path, current));
       expect(
@@ -199,3 +205,4 @@ void main() {
     );
   });
 }
+

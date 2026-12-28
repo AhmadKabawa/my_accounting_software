@@ -41,7 +41,8 @@ bool isStandaloneList(String path, String source) =>
 bool isCompositeDocument(String path, String source) =>
     screenName.hasMatch(path) &&
     (source.contains('AppPageBody(') ||
-        source.contains('DetailPageTemplate(')) &&
+        source.contains('DetailPageTemplate(') ||
+        source.contains('FormPageTemplate(')) &&
     RegExp(r'\b\w+EditorCubit\b').hasMatch(source) &&
     !engineConstruction.hasMatch(source)
     || (screenName.hasMatch(path) && source.contains('PosLayout(') &&

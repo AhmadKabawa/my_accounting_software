@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/accounting/presentation/routing/accounting_routes.dart';
 import 'package:accounting_software/app/features/sales/presentation/routing/sales_routes.dart';
 import 'package:accounting_software/app/features/pos/presentation/routing/pos_routes.dart';
 import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
@@ -82,6 +83,7 @@ List<RouteItem> buildRouteRegistry({
   ...SeasonsRoutes.all,
   ...CollectionsRoutes.all,
   FinanceRoutes.overview,
+  ...AccountingRoutes.all,
   FinanceRoutes.deferredExpenses,
   FinanceRoutes.expenses,
   FinanceRoutes.expenseDetail,
@@ -113,6 +115,7 @@ List<RouteItem> buildRouteRegistry({
   ...PurchaseInvoicesRoutes.all,
   InventoryRoutes.balances,
   InventoryRoutes.adjustments,
+  InventoryRoutes.transfers,
   ReorderRoutes.list,
   PosRoutes.home,
   SalesRoutes.list,
@@ -148,6 +151,8 @@ List<RouteItem> buildRegisteredRouteRegistry({
   InventoryRoutes.history,
   InventoryRoutes.newAdjustment,
   InventoryRoutes.adjustment,
+  InventoryRoutes.newTransfer,
+  InventoryRoutes.transfer,
   PosRoutes.sale,
   SalesRoutes.returnDetail,
   SalesRoutes.returnInvoice,
@@ -159,3 +164,4 @@ final List<RouteItem> allRoutes = buildRouteRegistry();
 
 /// Complete route registry used by routing guards and classification.
 final List<RouteItem> registeredRoutes = buildRegisteredRouteRegistry();
+

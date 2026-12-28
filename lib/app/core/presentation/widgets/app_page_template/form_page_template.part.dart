@@ -22,6 +22,7 @@ class FormPageTemplate extends StatefulWidget {
     this.cancelLabelKey = CommonKeys.cancel,
     this.cancelIcon,
     this.saving = false,
+    this.footerSummary,
     this.contentWidth = AppComponentSize.formContentWidth,
   });
 
@@ -39,6 +40,8 @@ class FormPageTemplate extends StatefulWidget {
   final AppKey cancelLabelKey;
   final AppIconData? cancelIcon;
   final bool saving;
+  /// Optional fixed content immediately before the action bar.
+  final Widget? footerSummary;
   final AppComponentSize contentWidth;
 
   @override
@@ -158,6 +161,11 @@ class _FormPageTemplateState extends State<FormPageTemplate> {
                       )
                     : const SizedBox.shrink(),
                 Expanded(child: _scrollableBody()),
+                if (widget.footerSummary case final summary?)
+                  Padding(
+                    padding: context.ui.padding.only(top: AppSpacing.sm),
+                    child: summary,
+                  ),
                 if (widget.onSave != null || widget.onCancel != null)
                   Padding(
                     padding: context.ui.padding.only(top: AppSpacing.sm),

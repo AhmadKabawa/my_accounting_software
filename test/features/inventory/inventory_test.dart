@@ -164,6 +164,7 @@ void main() {
       expect(query.page, 1);
       final transit = InventoryRepository.parameters(query, [2, 3], _lookups);
       expect(transit['and'], contains('from_warehouse_id.in.(2,3)'));
+      expect(transit['select'], contains('transfer_id,'));
       expect(transit['and'], contains('transfer_number.ilike."*TR-42*"'));
       expect(
         transit['order'],

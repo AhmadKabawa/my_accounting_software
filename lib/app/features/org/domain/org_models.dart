@@ -28,6 +28,7 @@ class OrgQuery extends Equatable implements PagedQuery<OrgQuery> {
     this.sort = const SortCriteria.single(OrgSortField.name),
     this.active,
     this.warehouseType,
+    this.sellable,
   });
 
   @override
@@ -39,6 +40,7 @@ class OrgQuery extends Equatable implements PagedQuery<OrgQuery> {
   final SortCriteria<OrgSortField> sort;
   final bool? active;
   final WarehouseType? warehouseType;
+  final bool? sellable;
 
   OrgQuery copyWith({
     String? search,
@@ -49,6 +51,8 @@ class OrgQuery extends Equatable implements PagedQuery<OrgQuery> {
     bool clearActive = false,
     WarehouseType? warehouseType,
     bool clearWarehouseType = false,
+    bool? sellable,
+    bool clearSellable = false,
   }) => OrgQuery(
     search: search ?? this.search,
     page: page ?? this.page,
@@ -58,6 +62,7 @@ class OrgQuery extends Equatable implements PagedQuery<OrgQuery> {
     warehouseType: clearWarehouseType
         ? null
         : warehouseType ?? this.warehouseType,
+    sellable: clearSellable ? null : sellable ?? this.sellable,
   );
 
   @override
@@ -72,11 +77,15 @@ class OrgQuery extends Equatable implements PagedQuery<OrgQuery> {
     page: 1,
     clearActive: true,
     clearWarehouseType: true,
+    clearSellable: true,
   );
 
   @override
   bool get hasActiveFilters =>
-      search.isNotEmpty || active != null || warehouseType != null;
+      search.isNotEmpty ||
+      active != null ||
+      warehouseType != null ||
+      sellable != null;
 
   @override
   List<Object?> get props => [
@@ -86,6 +95,7 @@ class OrgQuery extends Equatable implements PagedQuery<OrgQuery> {
     sort,
     active,
     warehouseType,
+    sellable,
   ];
 }
 

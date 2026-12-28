@@ -25,5 +25,20 @@ abstract final class OrgRoutes {
     'organization.legacy',
   );
 
-  static const List<RouteItem> all = [overview, management, legacy];
+  static const posTerminals = RouteItem(
+    '/org/pos-terminals',
+    'organization.posTerminals',
+  );
+  static const newPosTerminal = RouteItem(
+    '/org/pos-terminals/new',
+    'organization.newPosTerminal',
+  );
+
+  static const List<RouteItem> all = [
+    overview,
+    management,
+    legacy,
+    posTerminals,
+    newPosTerminal,
+  ];
 }
