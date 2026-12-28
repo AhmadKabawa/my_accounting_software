@@ -41,6 +41,18 @@
 
 - فُتح [PR #338](https://github.com/AhmadKabawa/my_accounting_software/pull/338) لمرحلة 3A فقط على رأس `c651a1911de1e5f856b2d99d9e56e34a6b589e86` وأساس `366b50e2a5d6a66528a1a7ef247501cced43d6e7`. الخطوة التالية: تحقق من [CI الكامل للرأس](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52333153547) ومن base/head، ثم ادمج عند النجاح وزامِن هذا الفرع.
 
+### فروع العمل المرفوعة أثناء CI لمرحلة 3A
+
+| المرحلة | الرأس المرفوع | حالة التحقق |
+|---|---|---|
+| 3B | [411738aa4](https://github.com/AhmadKabawa/my_accounting_software/commit/411738aa4) | ستة ملفات؛ الفهرس مؤجل إلى 3C |
+| 3C | [f1fd002ec](https://github.com/AhmadKabawa/my_accounting_software/commit/f1fd002ec) | ست بطاقات وروابطها وفهرس الأنواع العشرة |
+| 4A | [b2bbbdef6](https://github.com/AhmadKabawa/my_accounting_software/commit/b2bbbdef6) | نقل إصلاحي المرتجع وخيارات فترات ledger؛ بقية نطاق المرحلة مفتوح |
+| 4B | [4c3affde6](https://github.com/AhmadKabawa/my_accounting_software/commit/4c3affde6) | نقل عقود الورديات؛ بقية POS-06 مفتوحة |
+| 4C | [328da252d](https://github.com/AhmadKabawa/my_accounting_software/commit/328da252d) | تركيب عقود المرتجع والتالف فوق 4A/4B المحضّرتين، مع الإبقاء على 3A. تقليص baseline إلى 119/132 في فرع الفحص؛ يعاد احتسابه بعد دمج 4B. تدقيق M-05 وtimeout/reopen مفتوحان |
+
+هذه رؤوس فحص بانتظار إعادة المقارنة مع main والـCI الكامل قبل دمج مراحلها. Flutter 3.38.1 وDart 3.10.0 متاحان الآن محلياً، وبدأ الفحص الموجّه لـ3A.
+
 ## نقطة التوقف السابقة — بطلب المالك
 
 - `main@366b50e2a5d6a66528a1a7ef247501cced43d6e7` يحتوي 0A و1A و2A. تحققنا من شجرة الدمج `7b990e0dd55af36bf80f79fd13f2ab8b3cd906e5` المطابقة لرأس #337 المختبر. فرع المهمة زومن مع main ثم أضيف **هذا السجل فقط**. لا PR جديد للمرحلة التالية قبل استئناف المالك.
