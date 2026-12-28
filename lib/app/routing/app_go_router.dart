@@ -1,3 +1,8 @@
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/features/reports/data/reports_repository_impl.dart';
+import 'package:accounting_software/app/features/reports/presentation/reports_cubit.dart';
+import 'package:accounting_software/app/features/reports/presentation/reports_page.dart';
+import 'package:accounting_software/app/features/reports/presentation/routing/reports_routes.dart';
 import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
 import 'package:accounting_software/app/features/inventory/damaged/presentation/damaged_page.dart';
 import 'package:accounting_software/app/features/inventory/damaged/data/damaged_repository.dart';
@@ -260,6 +265,17 @@ class AppRouter {
               ...buildFinancialAccountsGoRoutes(accessCubit: accessCubit),
               ...buildFinanceGoRoutes(),
               ...buildAccountingGoRoutes(),
+              GoRoute(
+                path: ReportsRoutes.center.path,
+                name: ReportsRoutes.center.name,
+                builder: (_, _) => ReportsPage(
+                  access: accessCubit,
+                  createCubit: (scope, branch) => ReportsCubit(
+                    ReportsRepositoryImpl(sl<IApiClient>()),
+                    accessCubit, scope, branch, sl<FlashMessages>(),
+                  ),
+                ),
+              ),
             ],
           ),
           StatefulShellBranch(

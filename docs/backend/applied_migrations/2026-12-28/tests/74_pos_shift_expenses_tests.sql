@@ -46,6 +46,7 @@ declare
   own_shift bigint;
   expense bigint;
   late_expense bigint;
+  foreign_expense bigint;
   cash_account bigint;
   cash_currency bigint;
   attempt uuid:=gen_random_uuid();
@@ -80,7 +81,21 @@ begin
     exchange_rate,financial_account_id,expense_date,status)
   values(branch_id,category_id,1,cash_currency,1,cash_account,now(),'DRAFT') returning id into late_expense;
 
+  -- A second cashier's draft in the same branch is not owned by the
+  -- shift owner, even when both cashiers have identical permissions.
+  perform pg_temp.drawer_jwt(coworker);
+  insert into public.expenses(branch_id,expense_category_id,amount,currency_id,
+    exchange_rate,financial_account_id,expense_date,status)
+  values(branch_id,category_id,1,cash_currency,1,cash_account,now(),'DRAFT')
+  returning id into foreign_expense;
+  perform pg_temp.drawer_jwt(actor);
+
   set local role authenticated;
+  begin
+    perform public.pos_post_expense(own_shift,foreign_expense);
+    raise exception 'Shift owner could post another cashier''s expense';
+  exception when sqlstate 'ERP16' then null;
+  end;
   first_result:=public.pos_post_expense(own_shift,expense);
   if first_result->>'status' is distinct from 'POSTED'
      or public.pos_post_expense(own_shift,expense)->>'session_id' is distinct from own_shift::text then
@@ -98,6 +113,11 @@ begin
   end if;
   reset role;
 
+  if exists(select 1 from public.financial_transactions f where f.source_expense_id=foreign_expense)
+     or (select e.status from public.expenses e where e.id=foreign_expense) is distinct from 'DRAFT' then
+    raise exception 'Foreign-expense rejection left a posting effect';
+  end if;
+
   if (select count(*) from public.financial_transactions f where f.source_expense_id=expense
        and f.pos_session_id=own_shift and f.direction='OUT')<>1
      or erp.pos_expected_for_account(own_shift,cash_account) is distinct from 90 then
@@ -110,6 +130,11 @@ begin
 
   perform pg_temp.drawer_jwt(coworker);
   set local role authenticated;
+  begin
+    perform public.pos_expense_context(own_shift);
+    raise exception 'Another cashier could read the expense posting context';
+  exception when sqlstate 'ERP16' then null;
+  end;
   begin
     perform public.pos_my_shift_expenses(own_shift);
     raise exception 'Another cashier could read the expense list';
@@ -128,6 +153,10 @@ begin
   into counts from erp.pos_cash_accounts_to_count(own_shift,terminal_id) a;
   counts:=public.pos_expected_cash(own_shift,counts,attempt);
   perform public.pos_close_shift(own_shift,counts,attempt);
+  context:=public.pos_expense_context(own_shift);
+  if context is distinct from jsonb_build_object('status','SHIFT_CHANGED') then
+    raise exception 'Closed-shift context must fail closed without account data';
+  end if;
   begin
     perform public.pos_post_expense(own_shift,late_expense);
     raise exception 'A draft must not post after the shift closes';

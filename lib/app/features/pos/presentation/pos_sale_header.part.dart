@@ -90,6 +90,12 @@ extension _PosSaleHeader on _PosSaleState {
             variant: AppButtonVariant.text,
           ),
           children: [
+            if (c.allowed && c.can('finance.payments') && widget.onCollection != null)
+              AppDropdownItem(
+                label: PosCollectionKeys.title,
+                icon: AppIcons.payment,
+                onPressed: () => _dialog(() => widget.onCollection!(context, c.session!)),
+              ),
             if (c.can('finance.expenses') && widget.onAddExpense != null)
               FutureBuilder<AppKey?>(
                 future: _expenseCheck,

@@ -6,11 +6,12 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import '../domain/pos_models.dart';
+import '../domain/pos_collection_models.dart';
 import '../domain/pos_final_models.dart';
 import '../domain/pos_keys.dart';
 import 'pos_endpoints.dart';
 
-class PosRepository {
+class PosRepository implements PosCollectionGateway {
   const PosRepository(this._api);
   final IApiClient _api;
   T _unwrap<T>(
@@ -51,6 +52,26 @@ class PosRepository {
     posRpc: name.startsWith('pos_'),
     closingShift: name == 'pos_close_shift',
   );
+  @override
+  Future<CollectionCustomerPage> collectionCustomers(int session, String query, int offset) async =>
+      CollectionCustomerPage.fromJson(await rpc('pos_collection_customers', {
+        'p_session': session, 'p_search': query, 'p_offset': offset,
+      }));
+  @override
+  Future<CollectionContext> collectionContext(int session, int customer) async =>
+      CollectionContext.fromJson(await rpc('pos_collection_context', {
+        'p_session': session, 'p_customer': customer,
+      }));
+  @override
+  Future<CollectionReply> collectionPost(CollectionRequest request) async =>
+      CollectionReply.fromJson(await rpc('pos_post_collection', {'p_request': request.toJson()}));
+  @override
+  Future<CollectionReply> collectionStatus(String id) async =>
+      CollectionReply.fromJson(await rpc('pos_collection_status', {'p_request_id': id}));
+  @override
+  Future<CollectionReply> collectionCancel(CollectionRequest request) async =>
+      CollectionReply.fromJson(await rpc('pos_cancel_collection', {'p_request': request.toJson()}));
+
   Future<List<PosJson>> rows(String name, PosJson args) async => _unwrap(
     await _api.post<List<PosJson>>(
       PosEndpoints.rpc(name), data: args, fromJsonList: posRows,

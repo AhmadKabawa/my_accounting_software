@@ -7,28 +7,37 @@ class PartyAccess {
   final bool Function() ready;
   final bool Function(Permission) can;
 
-  bool get partiesRead => ready() && can(Permissions.parties.view);
+  static final readPermission = Permissions.parties.view;
+  bool get partiesRead => ready() && can(readPermission);
   bool get manage => partiesRead && can(Permissions.parties.manage);
-  bool read(PartyKind kind) => partiesRead &&
+  bool read(PartyKind kind) =>
+      partiesRead &&
       (can(Permissions.parties.view) ||
-        can(Permissions.accounting.view) ||
-        (kind == PartyKind.supplier
-          ? can(Permissions.purchasing.view)
-          : can(Permissions.sales.view) || can(Permissions.sales.create)));
-  bool write(PartyKind kind) => read(kind) &&
-      (manage || kind == PartyKind.supplier &&
-         can(Permissions.purchasing.create));
-  bool get notesRead => ready() &&
+          can(Permissions.accounting.view) ||
+          (kind == PartyKind.supplier
+              ? can(Permissions.purchasing.view)
+              : can(Permissions.sales.view) || can(Permissions.sales.create)));
+  bool write(PartyKind kind) =>
+      read(kind) &&
+      (manage ||
+          kind == PartyKind.supplier && can(Permissions.purchasing.create));
+  bool get notesRead =>
+      ready() &&
       (can(Permissions.parties.view) || can(Permissions.purchasing.view));
-  bool get notesWrite => notesRead &&
-      (manage || can(Permissions.purchasing.create));
-  bool get balancesRead => ready() &&
-      (can(Permissions.parties.view) || can(Permissions.accounting.view) ||
-       can(Permissions.finance.view) || can(Permissions.reports.view));
-  bool get invoicesRead => ready() &&
+  bool get notesWrite =>
+      notesRead && (manage || can(Permissions.purchasing.create));
+  bool get balancesRead =>
+      ready() &&
+      (can(Permissions.parties.view) ||
+          can(Permissions.accounting.view) ||
+          can(Permissions.finance.view) ||
+          can(Permissions.reports.view));
+  bool get invoicesRead =>
+      ready() &&
       (can(Permissions.purchasing.view) ||
-       can(Permissions.purchasing.create) ||
-       can(Permissions.purchasing.post) ||
-       can(Permissions.accounting.view) ||
-       can(Permissions.reports.view) || can(Permissions.finance.view));
+          can(Permissions.purchasing.create) ||
+          can(Permissions.purchasing.post) ||
+          can(Permissions.accounting.view) ||
+          can(Permissions.reports.view) ||
+          can(Permissions.finance.view));
 }

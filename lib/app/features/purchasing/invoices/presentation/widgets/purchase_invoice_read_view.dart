@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/features/parties/presentation/routing/parties_routes.dart';
 import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
@@ -38,6 +40,24 @@ class PurchaseInvoiceReadView extends StatelessWidget {
   final AppMoneyDisplayMode? displayMode;
   final Widget Function(int productId, List<PurchaseInvoiceItem> items)?
   groupActionsBuilder;
+
+  Widget _supplier(BuildContext context) {
+    final name = invoice.supplierName;
+    if (name == null ||
+        name.isEmpty ||
+        invoice.supplierId <= 0 ||
+        !PartiesRoutes.canReadSupplier(access)) {
+      return ValueOrDash(value: name);
+    }
+    return AppButton.raw(
+      name,
+      variant: AppButtonVariant.outlined,
+      onPressed: () => context.pushNamed(
+        PartiesRoutes.supplierDetails.name,
+        pathParameters: {'id': '${invoice.supplierId}'},
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,10 +114,7 @@ class PurchaseInvoiceReadView extends StatelessWidget {
                     PurchasingInvoiceKeys.invoiceNumber,
                     ValueOrDash(value: invoice.invoiceNumber),
                   ),
-                  _Field(
-                    PurchasingInvoiceKeys.supplier,
-                    ValueOrDash(value: invoice.supplierName),
-                  ),
+                  _Field(PurchasingInvoiceKeys.supplier, _supplier(context)),
                   _Field(
                     PurchasingInvoiceKeys.branch,
                     ValueOrDash(value: branch?.name),

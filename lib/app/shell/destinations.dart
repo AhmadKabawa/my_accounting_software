@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/reports/presentation/routing/reports_routes.dart';
 import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
 import 'package:accounting_software/app/features/inventory/damaged/presentation/damaged_keys.dart';
 import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
@@ -455,6 +456,11 @@ final appDestinations = List<AppDestination>.unmodifiable([
           icon: AppIcons.revaluation,
           path: FinanceRoutes.revaluation.path,
         ),
+        NavBarChild(
+          label: ReportsRoutes.title,
+          icon: AppIcons.reports,
+          path: ReportsRoutes.center.path,
+        ),
       ],
     ),
     branchIndex: 5,
@@ -465,6 +471,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
       AccountingRoutes.journal.path: AccountingRoutes.journalRead,
       AccountingRoutes.periods.path: AccountingRoutes.periodRead,
       FinanceRoutes.revaluation.path: RevaluationPage.read,
+      ReportsRoutes.center.path: ReportsRoutes.read,
     },
   ),
   AppDestination(

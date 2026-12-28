@@ -27,7 +27,10 @@ List<RouteBase> buildPurchaseInvoicesGoRoutes({
     path: PurchaseInvoicesRoutes.create.path,
     name: PurchaseInvoicesRoutes.create.name,
     builder: (_, state) => PurchaseInvoiceFormScreen(
-      proposal: state.extra is PurchaseProposal ? state.extra as PurchaseProposal : null,
+      copyFrom: state.uri.queryParameters['copyFrom'],
+      proposal: state.extra is PurchaseProposal
+          ? state.extra as PurchaseProposal
+          : null,
     ),
   ),
   GoRoute(

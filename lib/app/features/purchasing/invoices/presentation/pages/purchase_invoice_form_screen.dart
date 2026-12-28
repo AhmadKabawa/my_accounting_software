@@ -1,3 +1,4 @@
+import '../../domain/purchase_invoice_access.dart';
 import 'package:accounting_software/app/core/contracts/purchasing/purchase_proposal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -26,21 +27,42 @@ import '../widgets/form/purchase_form_lines.dart';
 /// New invoice ([id] null) or edit of a saved draft. Posting happens on the
 /// details screen, after the draft was saved.
 class PurchaseInvoiceFormScreen extends StatelessWidget {
-  const PurchaseInvoiceFormScreen({super.key, this.id, this.proposal});
+  const PurchaseInvoiceFormScreen({
+    super.key,
+    this.id,
+    this.proposal,
+    this.copyFrom,
+  });
 
   final int? id;
+  final String? copyFrom;
   final PurchaseProposal? proposal;
 
   @override
-  Widget build(BuildContext context) {
-    final access = context.watch<AccessCubit>().state;
+  Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
+    buildWhen: (_, current) => current.status != AccessStatus.loading,
+    builder: _build,
+  );
+
+  Widget _build(BuildContext context, AccessState access) {
     final snapshot = access.isReady ? access.snapshot : null;
     if (snapshot == null) {
       return const AppPageBody(child: AppSkeleton.card());
     }
     return BlocProvider(
-      key: ValueKey((id, snapshot, proposal)),
-      create: (_) => sl<PurchaseInvoiceFormCubit>()..start(id, proposal: proposal, preferredBranch: access.selectedBranchId),
+      key: ValueKey((
+        id,
+        PurchaseInvoiceAccess.sessionScope(snapshot, access.selectedBranchId),
+        proposal,
+        copyFrom,
+      )),
+      create: (_) => sl<PurchaseInvoiceFormCubit>()
+        ..start(
+          id,
+          proposal: proposal,
+          copyFrom: copyFrom,
+          preferredBranch: access.selectedBranchId,
+        ),
       child: BlocBuilder<PurchaseInvoiceFormCubit, PurchaseInvoiceFormState>(
         builder: (context, state) {
           final cubit = context.read<PurchaseInvoiceFormCubit>();
@@ -130,7 +152,7 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
       return;
     }
     if (!context.mounted) return;
-    final invoiceId = id;
+    final invoiceId = id ?? int.tryParse(copyFrom ?? '');
     context.go(
       invoiceId == null
           ? PurchaseInvoicesRoutes.list.path

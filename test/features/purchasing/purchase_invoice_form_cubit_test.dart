@@ -1,3 +1,9 @@
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_entry_plan.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_draft.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_supplier_defaults.dart';
 import 'package:accounting_software/app/core/localization/keys/erp_error_keys.dart';
 import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:dartz/dartz.dart';
@@ -22,6 +28,32 @@ class _Invoices extends Fake implements PurchaseInvoicesRepository {
   final ApprovedExchangeRate? quote;
   final Failure? failure;
   int? requestedBranchId;
+  DateTime? requestedRateDate;
+  PurchaseInvoice? source;
+  PurchaseInvoiceDraft? created;
+
+  @override
+  Future<Either<Failure, PurchaseInvoice>> getInvoice(int id) async =>
+      source?.id == id ? Right(source!) : const Left(NotFoundFailure());
+
+  @override
+  Future<Either<Failure, PurchaseInvoice>> createDraft(
+    PurchaseInvoiceDraft draft,
+  ) async {
+    created = draft;
+    return Right(_source(99));
+  }
+
+  @override
+  Future<Either<Failure, PurchaseSupplierDefaults>> getSupplierDefaults(
+    int id,
+  ) async => Right(
+    PurchaseSupplierDefaults(
+      supplierId: id,
+      currencyId: null,
+      paymentTermsDays: 10,
+    ),
+  );
 
   @override
   Future<Either<Failure, ApprovedExchangeRate>> getLatestApprovedRate({
@@ -31,12 +63,42 @@ class _Invoices extends Fake implements PurchaseInvoicesRepository {
     required DateTime onDate,
   }) async {
     requestedBranchId = branchId;
+    requestedRateDate = onDate;
     final error = failure;
     return error == null ? Right(quote!) : Left(error);
   }
 }
 
 class _References extends Fake implements PurchaseInvoiceReferenceRepository {
+  @override
+  Future<Either<Failure, PaginatedResult<PurchaseVariantOption>>> variants({
+    required String search,
+    required int page,
+    int? productId,
+  }) async => const Right(
+    PaginatedResult(
+      items: [PurchaseVariantOption(id: 80, productId: 81, sku: '080')],
+      totalCount: 1,
+      currentPage: 1,
+      totalPages: 1,
+    ),
+  );
+
+  @override
+  Future<Either<Failure, PaginatedResult<PurchaseProductOption>>> products({
+    required String search,
+    required int page,
+    Set<int> brandIds = const {},
+    Set<int> typeIds = const {},
+  }) async => Right(
+    PaginatedResult(
+      items: const [],
+      totalCount: 0,
+      currentPage: page,
+      totalPages: 1,
+    ),
+  );
+
   @override
   Future<Either<Failure, PurchaseCurrencyOption>> baseCurrency() async => Right(
     PurchaseCurrencyOption(
@@ -71,9 +133,59 @@ AccessSnapshot _access({bool costs = true, bool manualFx = false}) =>
           canOperate: true,
         ),
       ],
-      warehouses: const [],
+      warehouses: const [
+        AccessWarehouse(
+          id: 2,
+          code: 'W',
+          name: 'Receiving',
+          type: 'GENERAL',
+          branchId: 1,
+          isSellable: true,
+        ),
+      ],
       posTerminals: const [],
     );
+
+PurchaseInvoice _source(int id) {
+  final amount = Money.parse('50', 2);
+  return PurchaseInvoice(
+    id: id,
+    supplierId: 90,
+    branchId: 1,
+    currencyId: 2,
+    baseCurrencyId: 1,
+    exchangeRate: Decimal.parse('0.32'),
+    invoiceDate: DateTime(2026, 10, 3),
+    dueDate: DateTime(2026, 10, 20),
+    invoiceNumber: 'OLD-REFERENCE',
+    notes: 'old note',
+    exchangeRateReason: 'old rate reason',
+    subtotal: amount,
+    discount: amount,
+    tax: amount,
+    total: amount,
+    totalBase: Money.parse('16', 1),
+    status: PurchaseInvoiceStatus.posted,
+    paymentStatus: PurchaseInvoicePaymentStatus.paid,
+    items: [
+      for (final warehouse in [10, 11])
+        PurchaseInvoiceItem(
+          id: warehouse + 100,
+          variantId: 80,
+          productId: 81,
+          productName: 'Product',
+          warehouseId: warehouse,
+          quantity: Decimal.parse('1.5'),
+          unitCost: amount,
+          discount: amount,
+          tax: amount,
+          totalCost: amount,
+          taxRateId: 72,
+          notes: 'old line note',
+        ),
+    ],
+  );
+}
 
 void main() {
   late PurchaseInvoiceFormStash stash;
@@ -263,6 +375,117 @@ void main() {
       await offline.close();
     },
   );
+
+  test(
+    'posted invoice seeds unpriced quantities and only saves through createDraft',
+    () async {
+      final old = _source(42);
+      final today = DateTime(2026, 12, 24);
+      final invoices = _Invoices(
+        ApprovedExchangeRate(
+          fromCurrencyId: 2,
+          toCurrencyId: 1,
+          rate: Decimal.parse('0.5'),
+          source: 'manual',
+          rateId: 12,
+          rateDate: today,
+          isStale: false,
+        ),
+      )..source = old;
+      final cubit = PurchaseInvoiceFormCubit(
+        invoices: invoices,
+        references: _References(),
+        stash: stash,
+        readAccess: _access,
+        today: () => today,
+      );
+      addTearDown(cubit.close);
+      await cubit.start(null, copyFrom: '42');
+      final snapshot = (cubit.state as PurchaseInvoiceFormReady).form;
+      expect(snapshot.invoiceId, isNull);
+      expect(snapshot.supplierId, isNull);
+      expect(snapshot.invoiceNumber, isEmpty);
+      expect(snapshot.notes, isEmpty);
+      expect(snapshot.exchangeRateReason, isEmpty);
+      expect(snapshot.discount, isEmpty);
+      expect(snapshot.invoiceDate, today);
+      expect(snapshot.exchangeRate, '1');
+      expect(snapshot.dueDate, isNull);
+      final entry = snapshot.lines.single;
+      expect(entry.needsCost, isTrue);
+      expect(entry.quantity, Decimal.fromInt(3));
+      expect(entry.warehouseId, 2);
+      expect(entry.id, isNull);
+      expect(entry.taxRateId, isNull);
+      expect(entry.notes, isNull);
+      expect(snapshot.previewTotal, isNull);
+      expect(invoices.created, isNull);
+
+      await cubit.selectSupplier(
+        const PurchaseSupplierOption(
+          id: 31,
+          partyId: 20,
+          name: 'New supplier',
+          defaultCurrencyId: null,
+          paymentTermsDays: 4,
+        ),
+      );
+      await cubit.selectCurrency(
+        PurchaseCurrencyOption(
+          id: 2,
+          name: 'Foreign',
+          code: 'EUR',
+          isBase: false,
+          rounding: MoneyRounding(decimalPlaces: 2),
+        ),
+      );
+      final selected = (cubit.state as PurchaseInvoiceFormReady).form;
+      expect(selected.dueDate, DateTime(2027, 1, 3));
+      expect(selected.exchangeRate, '0.5');
+      expect(invoices.requestedRateDate, today);
+      expect(await cubit.save(), isNull);
+      cubit.change(
+        (form) => form
+            .copyWith(invoiceNumber: 'NEW-311')
+            .applyProduct(
+              productId: 81,
+              productName: 'Product',
+              variantLabels: {80: '080'},
+              entries: [
+                PurchaseEntryLine(
+                  variantId: 80,
+                  warehouseId: 2,
+                  quantity: Decimal.fromInt(3),
+                  unitCost: Decimal.fromInt(12),
+                ),
+              ],
+            ),
+      );
+      expect(await cubit.save(), 99);
+      final saved = invoices.created!;
+      expect(saved.supplierId, 31);
+      expect(saved.invoiceNumber, 'NEW-311');
+      expect(saved.lines.single.id, isNull);
+      expect(saved.lines.single.unitCost.toPlainString(), '12');
+      expect(invoices.source, same(old));
+      expect(old.items.first.unitCost!.toPlainString(), '50');
+    },
+  );
+
+  test('closing the copied draft performs no write', () async {
+    final invoices = _Invoices()..source = _source(42);
+    final cubit = PurchaseInvoiceFormCubit(
+      invoices: invoices,
+      references: _References(),
+      stash: stash,
+      readAccess: _access,
+    );
+    await cubit.start(null, copyFrom: '42');
+    expect(cubit.state, isA<PurchaseInvoiceFormReady>());
+    await cubit.close();
+    expect(invoices.created, isNull);
+    expect(invoices.source!.id, 42);
+  });
 
   test('a stashed new invoice is restored once', () async {
     final first = build(_access());

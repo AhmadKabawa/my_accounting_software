@@ -1,3 +1,4 @@
+import '../../shared/data/advance_application_request.dart';
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
@@ -118,24 +119,20 @@ class StatementDocumentsRepository {
   ) async {
     if (!draft.isValid(operableBranches))
       return const Left(ValidationFailure());
-    final date = draft.date.toIso8601String().split('T').first;
     final result = await api.post<int>(
-      const AppEndpoint('/rest/v1/rpc/apply_advance'),
-      data: {
-        'p_party_id': draft.partyId,
-        'p_currency_id': draft.currencyId,
-        'p_date': date,
-        'p_allocations': [
-          for (final allocation in draft.allocations)
-            {
-              (allocation.document.kind == 'SALE'
-                      ? 'sale_id'
-                      : 'purchase_invoice_id'):
-                  allocation.document.id,
-              'amount': allocation.amount.toPlainString(),
-            },
-        ],
-      },
+      AdvanceApplicationRequest.endpoint,
+      data: AdvanceApplicationRequest.payload(
+        partyId: draft.partyId,
+        currencyId: draft.currencyId,
+        date: draft.date,
+        allocations: draft.allocations.map(
+          (allocation) => (
+            id: allocation.document.id,
+            sale: allocation.document.kind == 'SALE',
+            amount: allocation.amount,
+          ),
+        ),
+      ),
       fromJson: (row) => row['payment_id'] as int,
     );
     if (result case ApiFailure<int>(:final exception)) {

@@ -7,6 +7,8 @@ import 'package:mocktail/mocktail.dart';
 
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/pos/data/pos_repository.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
@@ -39,6 +41,25 @@ void main() {
         setScreenSize(tester, const Size(360, 850));
         final controller = cashierController();
         addTearDown(controller.close);
+        if (scenario.privileged) {
+          final original = controller.access.state.snapshot!;
+          when(() => controller.access.state).thenReturn(AccessState(
+            status: AccessStatus.ready,
+            selectedBranchId: 1,
+            snapshot: AccessSnapshot(
+              userId: original.userId,
+              username: original.username,
+              email: original.email,
+              isSuperAdmin: false,
+              roles: original.roles,
+              permissions: {...original.permissions, const Permission('pos.manage')},
+              branches: original.branches,
+              warehouses: original.warehouses,
+              posTerminals: original.posTerminals,
+            ),
+          ));
+        }
+        final printed = <ComposedDocument>[];
         final repository = _HistoryRepository(
           open: scenario.open,
           privileged: scenario.privileged,
@@ -52,6 +73,10 @@ void main() {
               home: PosShiftHistoryDetailPage(
                 session: 7,
                 repository: repository,
+                sendReport: (document) async {
+                  printed.add(document);
+                  return const Sent();
+                },
               ),
             ),
           ),
@@ -63,10 +88,24 @@ void main() {
         if (scenario.open && !scenario.privileged) {
           expect(find.text(PosKeys.shiftCashierBlind.ar), findsOneWidget);
           expect(find.text(PosKeys.expected.ar), findsNothing);
+          expect(find.text(PosKeys.print58.ar), findsNothing);
         } else if (scenario.open) {
           expect(find.text(PosKeys.shiftBalances.ar), findsOneWidget);
         } else {
           expect(find.text(PosKeys.openingBalances.ar), findsOneWidget);
+        }
+        if (!scenario.open || scenario.privileged) {
+          final print = find.text(PosKeys.print58.ar);
+          expect(print, findsOneWidget);
+          await tester.ensureVisible(print);
+          await tester.tap(print);
+          await tester.pumpAndSettle();
+          expect(printed, hasLength(1));
+          expect(printed.single.template.widthMm, 58);
+          final value = (printed.single.records.single.elements.single.value
+            as PrintTextValue).value;
+          expect(value, startsWith(scenario.open ? 'X' : 'Z'));
+          expect(repository.requests, [...scenario.expected, ...scenario.expected]);
         }
         expect(tester.takeException(), isNull);
       },
@@ -149,10 +188,12 @@ class _HistoryRepository extends PosRepository {
       case 'pos_shift_balances':
         return {
           'session_id': 7,
+          'as_of': '2026-12-26T09:00:00Z',
           'lines': [
             {
               'currency_id': 3,
               'currency_code': 'TEST',
+              'account_id': 20,
               'payment_method': 'CASH',
               'opening': '10',
               'receipts': '2.30',
