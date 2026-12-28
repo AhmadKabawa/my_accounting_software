@@ -2,8 +2,6 @@
   "data-layer | lib/app/features/catalog/attributes/data/repositories/attributes_repository_impl.dart | lib/app/features/catalog/attributes/presentation/localization/attributes_keys.dart": 1,
   "data-layer | lib/app/features/catalog/collections/data/datasources/collections_remote_data_source_impl.dart | lib/app/core/presentation/widgets/app_date_text/app_date_formatter.dart": 1,
   "data-layer | lib/app/features/catalog/products/details/publish/data/repositories/product_review_repository_impl.dart | lib/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart": 1,
-  "data-layer | lib/app/features/inventory/adjustments/data/count_repository.dart | lib/app/features/inventory/adjustments/presentation/count_keys.dart": 1,
-  "data-layer | lib/app/features/inventory/transfers/data/transfer_repository.dart | lib/app/features/inventory/transfers/presentation/transfer_keys.dart": 1,
   "data-layer | lib/app/features/on_boarding/data/model/on_boarding_model.dart | lib/app/features/on_boarding/presentation/localization/onboarding_keys.dart": 1,
   "domain-layer | lib/app/features/pricing/shared/domain/pricing_draft_validator.dart | lib/app/features/pricing/shared/presentation/localization/pricing_keys.dart": 1,
   "domain-layer | lib/app/features/pricing/shared/domain/pricing_failures.dart | lib/app/features/pricing/shared/presentation/localization/pricing_keys.dart": 1,

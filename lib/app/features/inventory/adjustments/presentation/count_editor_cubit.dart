@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/inventory/adjustments/domain/count_failures.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -192,7 +193,7 @@ class CountEditorCubit extends Cubit<int> {
               local?.notes.trim() == l.notes.trim();
         });
     if (!matches) {
-      failure = CountKeys.versionConflict;
+      failure = CountFailureKeys.versionConflict;
       dirty = true;
       return false;
     }
@@ -206,7 +207,7 @@ class CountEditorCubit extends Cubit<int> {
     }
     dirty = false;
     if (changedStock) {
-      failure = CountKeys.stockChanged;
+      failure = CountFailureKeys.stockChanged;
       return false;
     }
     if (!postAfter) return true;
@@ -221,7 +222,7 @@ class CountEditorCubit extends Cubit<int> {
     failure = postError.messageKey;
     if (postError is CountStockChanged) {
       await loadBalances(refresh: true);
-      if (!isClosed) failure = CountKeys.stockChanged;
+      if (!isClosed) failure = CountFailureKeys.stockChanged;
     } else if (postError is CountMissingCost) {
       attemptedCost = true;
       draft.lines[postError.variant]?.missingCost = true;

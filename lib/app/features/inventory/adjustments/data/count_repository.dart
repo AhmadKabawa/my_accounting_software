@@ -18,25 +18,11 @@ import 'package:dio/dio.dart';
 
 import '../domain/count_query.dart';
 import '../domain/stock_adjustment.dart';
-import '../presentation/count_keys.dart';
+import '../domain/count_failures.dart';
 
 typedef CountRow = Map<String, dynamic>;
 
-class CountStockChanged extends Failure {
-  const CountStockChanged(this.variants)
-    : super(messageKey: CountKeys.stockChanged);
-  final Set<int> variants;
-  @override
-  List<Object?> get props => [...super.props, variants];
-}
 
-class CountMissingCost extends Failure {
-  const CountMissingCost(this.variant)
-    : super(messageKey: CountKeys.missingCost);
-  final int variant;
-  @override
-  List<Object?> get props => [...super.props, variant];
-}
 
 class CountRepository {
   const CountRepository(this.api, {this.preferences});
@@ -259,7 +245,7 @@ class CountRepository {
     return remaining.fold(
       (f) => f is NotFoundFailure ? const Right(unit) : Left(f),
       (_) =>
-          const Left(ValidationFailure(messageKey: CountKeys.versionConflict)),
+          const Left(ValidationFailure(messageKey: CountFailureKeys.versionConflict)),
     );
   }
 
@@ -290,7 +276,7 @@ class CountRepository {
           }
           if (e.details == 'STOCK_ADJUSTMENT_VERSION_CONFLICT') {
             return const Left(
-              ValidationFailure(messageKey: CountKeys.versionConflict),
+              ValidationFailure(messageKey: CountFailureKeys.versionConflict),
             );
           }
           if (e.errorCode == 'ERP22') {
