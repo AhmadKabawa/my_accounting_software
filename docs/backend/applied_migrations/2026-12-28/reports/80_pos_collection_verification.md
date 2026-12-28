@@ -1,3 +1,7 @@
+## Durable test installation — 2026-12-28
+
+Owner explicitly authorized installation on test only. Supabase applied migration `80_pos_collection`, version `20261228134558`; acceptance suite rerun unchanged except result label: `80 collection acceptance passed; installed migration verified`. Residual request count 0, anon cancel execute false, authenticated cancel true, authenticated SELECT on private table false. 75 prerequisite confirmed, no 80 collision at installation. No production, no main merge. Concurrency across independent connections, REST/UI/physical printer and full shared finance regression remain release gates. Do not reapply. Historical rehearsal text below predates approval.
+
 # Migration 80 — C2 debt collection rehearsal (2026-12-28)
 
 **Pending, not installed.** Test project `mgtkjmkaydqrugvhplci`, 75 installed; production untouched. Exact SQL + acceptance fixture executed together inside BEGIN/ROLLBACK. Result: `80 collection acceptance passed; pending migration not installed`. Independent rollback rehearsal compared hashes of original post_payment_core/reverse_payment definitions; no C2 table or public post RPC after rollback.
@@ -10,6 +14,6 @@ Verified with synthetic authenticated cashier/manager/accountant actors, two bra
 
 Limitations: one transaction sequential test, not a simultaneous multi-connection load/deadlock test. Common ordered sale lock affects finance post/reverse paths; repeat shared finance regression suite and concurrent collection vs normal payment/return/reversal/close before production. Open POS invoice excluded by design pending owner review. No REST/mobile/physical printer proof. Durable migration must be approved separately; verify anchor drift, migration sequence and rollback guard. Don't run rollback if collections exist. No merge to main.
 
-Run from test-only DB already including 75: embed migration body without its transaction wrapper immediately after BEGIN of `80_pos_collection_tests.sql`; final ROLLBACK is mandatory. Do not execute migration alone unless explicitly approved. After approved installation, use tests as-is, always rollback fixtures.
+Run from test-only DB already including 75: embed migration body without its transaction wrapper immediately after BEGIN of `../tests/80_pos_collection_tests.sql`; final ROLLBACK is mandatory. Do not execute migration alone unless explicitly approved. After approved installation, use tests as-is, always rollback fixtures.
 
 Additional cancellation/replay rehearsal: PASSED. The shared request advisory lock serializes cancellation against pending posts; an immutable CANCELLED row prevents a delayed send from posting after cancellation. Cancel on already posted returns receipt, no payment reversal. Status alone does not permit deleting pending requests. Tested after closed shift, including retry and changed payload. Every request row (including cancellation) blocks rollback, preserving safety.

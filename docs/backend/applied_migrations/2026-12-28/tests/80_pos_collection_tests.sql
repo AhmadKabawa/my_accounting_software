@@ -238,4 +238,4 @@ begin
   reset role;
 end $test$;
 rollback;
-select '80 collection acceptance passed; pending migration not installed' result;
+select '80 collection acceptance passed; installed migration verified' result;

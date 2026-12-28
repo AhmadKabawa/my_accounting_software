@@ -797,4 +797,4 @@ B-78 يعيد السعر الحالي المحلول بعملة القائمة،
 
 
 ### C2 / N-06 — POS collection (2026-12-28)
-Migration 80 pending, not applied. Canonical net outstanding debt, strict native amounts, immutable idempotency key and status, own open shift and assigned branch cashbox, real ledger posting, common sorted sale locks on shared payment/reversal. Rollback-only rehearsal passed; simultaneous finance contention, shared regression and actual REST/UI pending. [SQL verification](pending_migrations/80_pos_collection_verification.md).
+Migration 80 applied to test only on owner approval, version 20261228134558; post-install acceptance passed. Canonical net outstanding debt, strict native amounts, immutable idempotency key and status, own open shift and assigned branch cashbox, real ledger posting, common sorted sale locks on shared payment/reversal. Rollback-only rehearsal passed; simultaneous finance contention, shared regression and actual REST/UI pending. [SQL verification](applied_migrations/2026-12-28/reports/80_pos_collection_verification.md).

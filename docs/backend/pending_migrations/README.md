@@ -88,6 +88,6 @@ Pending. The [draft save and refund link RPC](61_purchase_return_draft.sql),
 and a disposable database. REST, JWT and RLS were outside this change's verification.
 
 
-## Migration 80 — C2 POS debt collection (pending; not installed)
+## Migration 80 — C2 POS debt collection (applied on test only)
 
-[SQL](80_pos_collection.sql), [rollback](80_pos_collection_rollback.sql), [acceptance suite](80_pos_collection_tests.sql), [test report](80_pos_collection_verification.md). Rehearsed against the test project with rollback; separate owner approval required to install. Depends on 75, guarded shared finance locking patch, no new role grants. Do not merge main.
+Owner approved. Applied `20261228134558`, post-install acceptance passed. See [archived verification](../applied_migrations/2026-12-28/reports/80_pos_collection_verification.md). Do not reapply. Production unchanged.
