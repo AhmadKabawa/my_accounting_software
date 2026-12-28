@@ -6,15 +6,18 @@ extension _PosSaleLayout on _PosSaleState {
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.f2): _search,
-        const SingleActivator(LogicalKeyboardKey.f4): () =>
-            _dialog(() => showPosCustomer(context, c)),
+        const SingleActivator(LogicalKeyboardKey.f4): () {
+          if (c.editable) _dialog(() => showPosCustomer(context, c));
+        },
         const SingleActivator(LogicalKeyboardKey.f6): () {
           if (c.can('sales.discount') && c.editable) {
-            _toggleDiscount?.call();
+            _discount();
           }
         },
-        const SingleActivator(LogicalKeyboardKey.f8): _pay,
-        const SingleActivator(LogicalKeyboardKey.f9): _hold,
+        const SingleActivator(LogicalKeyboardKey.f8, includeRepeats: false):
+            _pay,
+        const SingleActivator(LogicalKeyboardKey.f9, includeRepeats: false):
+            _hold,
         if (!_textEditing && !modal) ...{
           const SingleActivator(LogicalKeyboardKey.numpadAdd): () =>
               _adjust(true),
@@ -36,8 +39,10 @@ extension _PosSaleLayout on _PosSaleState {
         header: _buildHeader(context),
         cartHeader: basket.pending == null ? _buildCartHeader(context) : null,
         cart: PosCart(
+          key: ValueKey(basket.uuid),
           controller: c,
           selected: selected,
+          scrollController: cartScroll,
           onSelected: (i) {
             _updateUi(() => selected = i);
             _focus();
@@ -51,6 +56,8 @@ extension _PosSaleLayout on _PosSaleState {
         catalog: basket.pending == null
             ? PosCatalog(
                 key: ValueKey((
+                  c.session,
+                  basket.uuid,
                   c.shift!.terminalId,
                   basket.listId,
                   basket.currency,
@@ -59,17 +66,28 @@ extension _PosSaleLayout on _PosSaleState {
                 focus: searchFocus,
                 scanService: widget.scanService,
                 onScan: _scan,
-                onAdded: _focus,
+                onAdded: _added,
               )
             : null,
         mobileCatalogAction: basket.pending == null
-            ? AppButton(
-                PosKeys.search,
-                icon: AppIcons.search,
-                expand: true,
-                onPressed: c.editable ? _search : null,
-                size: AppButtonSize.small,
-                variant: AppButtonVariant.outlined,
+            ? Row(
+                children: [
+                  Expanded(
+                    child: AppButton(
+                      PosKeys.search,
+                      icon: AppIcons.search,
+                      expand: true,
+                      onPressed: c.editable ? _search : null,
+                      size: AppButtonSize.small,
+                      variant: AppButtonVariant.outlined,
+                    ),
+                  ),
+                  AppIconButton(
+                    AppIcons.productsPricing,
+                    tooltipKey: PosCounterKeys.checkPrice,
+                    onPressed: c.editable ? _checkPrice : null,
+                  ),
+                ],
               )
             : null,
         summary: _buildSummary(context, basket),
@@ -102,9 +120,11 @@ extension _PosSaleLayout on _PosSaleState {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (hasLines && (!c.can('sales.post') || !c.can('finance.payments')))
+            const AppText(PosKeys.noPermission, type: AppTextType.bodySmall),
           if (discountAmount > Decimal.zero) ...[
             PosSummaryRow(
-              label: PosKeys.discount,
+              label: PosCounterKeys.invoice,
               labelType: AppTextType.bodySmall,
               muted: true,
               value: posMoney(c, Money(discountAmount, basket.currency)),
@@ -132,11 +152,28 @@ extension _PosSaleLayout on _PosSaleState {
                 ),
               ),
               SizedBox(width: context.ui.spacing.sm),
-              posMoney(c, basket.estimate, large: true, approx: true),
+              Flexible(
+                flex: 3,
+                child: c.draft?['total_amount'] != null
+                    ? posMoney(
+                        c,
+                        Money.fromRaw(
+                          c.draft!['total_amount'],
+                          basket.currency,
+                        ),
+                        large: true,
+                      )
+                    : posMoney(c, basket.estimate, large: true, approx: true),
+              ),
             ],
           ),
           if (basket.pending != null) ...[
             context.ui.spacing.gap(AppSpacing.xs),
+            const InlineBanner(
+              messageKey: PosKeys.uncertain,
+              variant: InlineBannerVariant.warning,
+              selectable: false,
+            ),
             PosAction(
               PosKeys.recover,
               icon: AppIcons.refresh,
@@ -146,7 +183,8 @@ extension _PosSaleLayout on _PosSaleState {
               onPressed: c.busy || !c.online ? null : c.recover,
             ),
           ] else if (!PosLayout.compact(context) &&
-              c.removed == null && !c.can('sales.discount')) ...[
+              c.removed == null &&
+              !c.can('sales.discount')) ...[
             context.ui.spacing.gap(AppSpacing.xs),
             Row(
               children: [
@@ -171,24 +209,12 @@ extension _PosSaleLayout on _PosSaleState {
                     size: AppButtonSize.small,
                   ),
                 if (c.can('sales.discount'))
-                  AppDropdownMenu(
-                    anchorBuilder: (context, toggle, open) {
-                      _toggleDiscount = toggle;
-                      return AppButton(
-                        PosKeys.discount,
-                        onPressed: c.editable ? toggle : null,
-                        variant: AppButtonVariant.outlined,
-                      );
-                    },
-                    children: [
-                      SizedBox(
-                        width: AppComponentSize.fieldMediumWidth.of(context),
-                        child: PosInlineDiscount(
-                          controller: c,
-                          onApplied: () => _toggleDiscount?.call(),
-                        ),
-                      ),
-                    ],
+                  AppButton(
+                    PosKeys.discount,
+                    icon: AppIcons.productsPricing,
+                    onPressed: c.editable && hasLines ? _discount : null,
+                    variant: AppButtonVariant.outlined,
+                    size: AppButtonSize.small,
                   ),
                 hold,
               ],

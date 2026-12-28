@@ -6,13 +6,18 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import '../domain/pos_keys.dart';
+import 'localization/pos_counter_keys.dart';
 import '../domain/pos_final_models.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'pos_catalog_filters.dart';
 import 'pos_catalog_preferences.dart';
 import 'pos_controller.dart';
 import 'pos_catalog_results.dart';
 import 'pos_catalog_toolbar.dart';
 import 'pos_catalog_variant_dialog.dart';
+
+part 'pos_catalog_load.part.dart';
 
 class PosCatalog extends StatefulWidget {
   const PosCatalog({
@@ -38,6 +43,8 @@ class _PosCatalogState extends State<PosCatalog> {
   final search = TextEditingController();
   List<PosCatalogProduct> products = [];
   List<PosCatalogCategory> categories = [];
+  bool stale = false, limited = false;
+  int generation = 0;
   int? category;
   bool available = false, favoritesOnly = false, busy = true;
   bool hasMore = false, failed = false, categoryFailed = false;
@@ -68,59 +75,8 @@ class _PosCatalogState extends State<PosCatalog> {
     super.dispose();
   }
 
-  Future<void> _categories() async {
-    try {
-      final rows = await c.repo.catalogCategories(c.shift!.terminalId);
-      if (mounted)
-        setState(() {
-          categories = rows;
-          categoryFailed = false;
-        });
-    } catch (e) {
-      if (mounted) {
-        c.report(e);
-        setState(() => categoryFailed = true);
-      }
-    }
-  }
-
-  Future<void> _load({bool more = false}) async {
-    final revision = ++_revision;
-    setState(() {
-      busy = true;
-      failed = false;
-      if (!more) {
-        products = [];
-        _offset = 0;
-        hasMore = false;
-      }
-    });
-    try {
-      final rows = await c.repo.catalogProducts(
-        c.shift!.terminalId,
-        c.basket!.listId,
-        c.basket!.currency,
-        query: search.text.trim(),
-        category: category,
-        onlyAvailable: available,
-        sort: prefs.bestSelling ? PosCatalogSort.bestSelling : PosCatalogSort.name,
-        limit: _pageSize,
-        offset: _offset,
-      );
-      if (!mounted || revision != _revision) return;
-      setState(() {
-        _offset += rows.length;
-        products = [...products, ...rows];
-        hasMore = rows.length == _pageSize;
-      });
-    } catch (e) {
-      if (mounted && revision == _revision) {
-        c.report(e);
-        setState(() => failed = true);
-      }
-    } finally {
-      if (mounted && revision == _revision) setState(() => busy = false);
-    }
+  void _update(VoidCallback change) {
+    if (mounted) setState(change);
   }
 
   void _search(String value) {
@@ -128,7 +84,7 @@ class _PosCatalogState extends State<PosCatalog> {
     debounce?.cancel();
     _revision++;
     setState(() {
-      products = [];
+      stale = true;
       hasMore = false;
       busy = true;
       failed = false;
@@ -183,6 +139,7 @@ class _PosCatalogState extends State<PosCatalog> {
     setState(() {
       if (!prefs.favorites.remove(id)) prefs.favorites.add(id);
     });
+    if (favoritesOnly) _load();
     _savePrefs();
   }
 
@@ -203,12 +160,6 @@ class _PosCatalogState extends State<PosCatalog> {
 
   @override
   Widget build(BuildContext context) {
-    final shown = products
-        .where(
-          (row) =>
-              !favoritesOnly || prefs.favorites.contains(row.productId),
-        )
-        .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -218,7 +169,7 @@ class _PosCatalogState extends State<PosCatalog> {
             scanService: scanService,
             onScan: widget.onScan ?? (_) {},
             focusNode: widget.focus,
-            labelKey: PosKeys.scanSearch,
+            labelKey: PosCounterKeys.scan,
             enabled: c.editable,
             onQueryChanged: _search,
             onQuerySubmitted: _submit,
@@ -226,7 +177,7 @@ class _PosCatalogState extends State<PosCatalog> {
         else
           AppTextField(
             controller: search,
-            labelKey: PosKeys.scanSearch,
+            labelKey: PosCounterKeys.scan,
             prefixIcon: AppIcons.search,
             focusNode: widget.focus,
             onChanged: _search,
@@ -264,7 +215,10 @@ class _PosCatalogState extends State<PosCatalog> {
             _savePrefs();
             _load();
           },
-          onFavorites: () => setState(() => favoritesOnly = !favoritesOnly),
+          onFavorites: () {
+            favoritesOnly = !favoritesOnly;
+            _load();
+          },
           onView: (value) {
             setState(() => prefs.view = value);
             _savePrefs();
@@ -272,18 +226,48 @@ class _PosCatalogState extends State<PosCatalog> {
         ),
         context.ui.spacing.gap(AppSpacing.sm),
         Expanded(
-          child: PosCatalogResults(
-            controller: c,
-            rows: shown,
-            prefs: prefs,
-            busy: busy,
-            failed: failed,
-            hasMore: hasMore,
-            onFavorite: _favorite,
-            onAdded: widget.onAdded,
-            onMore: () => _load(more: true),
-            onRetry: _load,
-            onReset: _filtered ? _resetFilters : null,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ExcludeFocus(
+                excluding: stale,
+                child: IgnorePointer(
+                  ignoring: stale,
+                  child: PosCatalogResults(
+                    key: ValueKey(generation),
+                    favoritesOnly: favoritesOnly,
+                    limited: limited,
+                    controller: c,
+                    rows: products,
+                    prefs: prefs,
+                    busy: busy,
+                    failed: failed,
+                    hasMore: hasMore,
+                    onFavorite: _favorite,
+                    onAdded: widget.onAdded,
+                    onMore: () => _load(more: true),
+                    onRetry: _load,
+                    onReset: _filtered ? _resetFilters : null,
+                  ),
+                ),
+              ),
+              if (busy && (products.isNotEmpty || favoritesOnly))
+                Align(
+                  alignment: AlignmentDirectional.topCenter,
+                  child: Material(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const AppLoadingIndicator(),
+                        if (favoritesOnly)
+                          const Flexible(
+                            child: AppText(PosCounterKeys.loadingStars),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       ],

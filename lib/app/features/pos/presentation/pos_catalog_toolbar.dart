@@ -36,6 +36,7 @@ class PosCatalogToolbar extends StatelessWidget {
         SizedBox(width: context.ui.spacing.xs),
         AppButton(
           PosKeys.bestSelling,
+          icon: AppIcons.sort,
           onPressed: onSort,
           variant: prefs.bestSelling
               ? AppButtonVariant.secondary

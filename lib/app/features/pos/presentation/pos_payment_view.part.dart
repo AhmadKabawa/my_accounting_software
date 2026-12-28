@@ -131,8 +131,8 @@ extension _PosPaymentView on _PosPaymentState {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
                             children: [
                               const AppText(
                                 PosKeys.total,

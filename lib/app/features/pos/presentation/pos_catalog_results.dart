@@ -7,6 +7,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_loading/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_final_models.dart';
+import 'localization/pos_counter_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'pos_catalog_preferences.dart';
 import 'pos_controller.dart';
 import 'pos_catalog_product_tile.dart';
@@ -16,6 +18,8 @@ class PosCatalogResults extends StatelessWidget {
     super.key,
     required this.controller,
     required this.rows,
+    required this.limited,
+    required this.favoritesOnly,
     required this.prefs,
     required this.busy,
     required this.failed,
@@ -29,6 +33,7 @@ class PosCatalogResults extends StatelessWidget {
 
   final PosController controller;
   final List<PosCatalogProduct> rows;
+  final bool limited, favoritesOnly;
   final PosCatalogPreferences prefs;
   final bool busy, failed, hasMore;
   final ValueChanged<int> onFavorite;
@@ -38,7 +43,10 @@ class PosCatalogResults extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (rows.isEmpty) {
-      if (busy) return const Center(child: AppLoadingIndicator());
+      if (busy)
+        return favoritesOnly
+            ? const SizedBox.shrink()
+            : const Center(child: AppLoadingIndicator());
       if (failed) {
         return AppEmptyState(
           icon: AppIcons.error,
@@ -52,7 +60,11 @@ class PosCatalogResults extends StatelessWidget {
         return AppEmptyState(
           icon: AppIcons.search,
           titleKey: PosKeys.noResults,
-          descriptionKey: PosKeys.catalogNoPublished,
+          descriptionKey: limited
+              ? PosCounterKeys.limit
+              : favoritesOnly
+              ? PosCounterKeys.noStars
+              : PosKeys.catalogNoPublished,
           compact: true,
           action: AppButton(
             onReset == null ? PosKeys.retry : PosKeys.showAllProducts,
@@ -62,9 +74,10 @@ class PosCatalogResults extends StatelessWidget {
         );
       }
     }
-    final hasFooter = hasMore || failed;
+    final hasFooter = limited || hasMore || failed;
     Widget item(BuildContext context, int index) {
       if (index == rows.length) {
+        if (limited) return const AppText(PosCounterKeys.limit);
         return Center(
           child: busy
               ? const AppLoadingIndicator()
@@ -105,11 +118,31 @@ class PosCatalogResults extends StatelessWidget {
           PosCatalogView.compact => ProductCardLayout.compact,
           PosCatalogView.list => ProductCardLayout.list,
         };
-        final width = AppComponentSize.fieldMediumWidth.of(context) *
+        final width =
+            AppComponentSize.fieldMediumWidth.of(context) *
             scale.clamp(1.0, 2.0);
         final columns = layout == ProductCardLayout.list
             ? 1
             : math.max(1, ((bounds.maxWidth + gap) / (width + gap)).floor());
+        if (layout == ProductCardLayout.compact) {
+          return ListView.separated(
+            itemCount: (count + columns - 1) ~/ columns,
+            separatorBuilder: (_, _) => SizedBox(height: gap),
+            itemBuilder: (context, row) => Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < columns; i++) ...[
+                  if (i > 0) SizedBox(width: gap),
+                  Expanded(
+                    child: row * columns + i < count
+                        ? item(context, row * columns + i)
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ],
+            ),
+          );
+        }
         final cell = (bounds.maxWidth + gap) / columns - gap;
         return GridView.builder(
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(

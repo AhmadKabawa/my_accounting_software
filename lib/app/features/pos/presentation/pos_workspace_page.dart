@@ -57,10 +57,7 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
       if (state.isReady && c.shift == null && !opening) {
         _load();
       }
-      if (state.isReady &&
-          c.shift != null &&
-          c.shift!.branchId != state.selectedBranchId &&
-          mounted) {
+      if (state.isReady && c.shift != null && !c.inScope && mounted) {
         context.go('/home');
       }
     });
@@ -90,8 +87,14 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
 
   Future<void> _collections(BuildContext context, int? session) async {
     if (!_canCollect || c.busy) return;
-    await showPosCollection(context, gateway: c.repo, storage: c.storage,
-      access: c.access, sendPrint: widget.printer.print, session: session);
+    await showPosCollection(
+      context,
+      gateway: c.repo,
+      storage: c.storage,
+      access: c.access,
+      sendPrint: widget.printer.print,
+      session: session,
+    );
   }
 
   Future<void> _close(PosShiftSession session) async {
@@ -131,6 +134,8 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
     builder: (context, state) {
       final basket = c.basket;
       if (!opening && basket != null && c.shift != null) {
+        if (!c.inScope)
+          return const Center(child: AppText(PosKeys.noPermission));
         if (!widget.saleRoute && !_saleNavigationScheduled) {
           _saleNavigationScheduled = true;
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -154,6 +159,8 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
             summary: const SizedBox.shrink(),
           );
         return PosSale(
+          key: ValueKey(c.session),
+          printer: widget.printer,
           controller: c,
           scanService: widget.scanService,
           onExit: () => context.go('/home'),

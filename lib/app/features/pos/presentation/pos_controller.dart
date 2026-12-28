@@ -36,18 +36,22 @@ class PosController extends Cubit<int> {
   final Map<String, (PosVariant, DateTime)> _barcodeCache = {};
   final Map<int, PosJson> currencies = {};
   final List<PosJson> priceLists = [];
+  final List<PosJson> _walkInLists = [];
   List<PosShiftSession> sessions = [];
   PosShiftSession? shift;
   PosBasket? basket;
   final List<PosBasket> basketTabs = [];
   int activeBasketTab = 0;
-  PosJson? draft;
+  PosJson? draft, lastReceipt;
   PosLine? removed;
+  int? addedVariant;
   AppKey? notice;
   Decimal? capPercent;
   PosJson? customerContext;
   bool busy = false, online = true, sound = true;
   late final String _user = access.state.snapshot!.userId;
+  bool isOpenDraft(String uuid) =>
+      basket?.uuid == uuid || basketTabs.any((t) => t.uuid == uuid);
   int? get session => shift?.id;
   bool get allowed => access.canOperate(const Permission('pos.session'));
   bool can(String code) => access.canOperate(Permission(code));
@@ -56,7 +60,17 @@ class PosController extends Cubit<int> {
       canManageBalances &&
       session.cashierUserId != _user &&
       session.branchId == access.state.selectedBranchId;
+  bool owns(PosShiftSession value) =>
+      !isClosed &&
+      access.state.isReady &&
+      access.state.snapshot?.userId == _user &&
+      value.cashierUserId == _user &&
+      access.state.selectedBranchId == value.branchId &&
+      allowed &&
+      can('sales.create');
+  bool get inScope => shift != null && owns(shift!);
   bool get editable =>
+      inScope &&
       !busy &&
       basket?.pending == null &&
       basket?.receipt == null &&
@@ -121,52 +135,80 @@ class PosController extends Cubit<int> {
       });
   Future<void> select(PosShiftSession value) => perform(() => _select(value));
   Future<void> _select(PosShiftSession value) async {
-    if (value.cashierUserId != _user) throw StateError('Not cashier');
-    final branchId = value.branchId;
-    if (branchId != access.state.selectedBranchId)
-      throw StateError('Wrong branch');
+    if (!owns(value) || basket?.pending != null) {
+      notice = PosKeys.noPermission;
+      return;
+    }
+    await _persistTail;
+    final key = StorageKey('pos.v57.$_user.${value.id}');
+    final saved = await storage.read<String>(key);
+    final restored = saved == null ? null : PosBasketSnapshot.decode(saved);
+    final walkIn = await repo.lists(value.branchId, value.terminalId);
+    final lists =
+        restored?.active.customerId == null ||
+            restored?.active.pending != null ||
+            restored?.active.receipt != null
+        ? walkIn
+        : await repo.lists(
+            value.branchId,
+            value.terminalId,
+            customer: restored!.active.customerId,
+          );
+    if (lists.isEmpty) throw StateError('No permitted price list');
+    final list = lists.firstWhere(
+      (p) => p['is_default'] == true,
+      orElse: () => lists.first,
+    );
+    final next =
+        restored ??
+        PosBasketSnapshot([
+          PosBasket(
+            uuid: posUuid(),
+            listId: list['price_list_id'] as int,
+            currency: list['currency_id'] as int,
+          ),
+        ], 0);
+    final policy = await repo.rpc('pos_sale_policy', {'p_session': value.id});
+    final cap = policy['discount_cap_percent'];
+    final limit = cap == null ? null : posDecimal(cap);
+    final customer = await _contextFor(value.id, next.active);
+    if (!owns(value)) throw StateError('Session changed');
+    if (saved == null) await storage.write(key, next.encode());
+    if (!owns(value)) throw StateError('Session changed');
+    _walkInLists
+      ..clear()
+      ..addAll(walkIn);
+    lastReceipt = next.active.receipt;
     shift = value;
-    final terminal = value.terminalId;
-    final branch = value.branchId;
+    capPercent = limit;
+    _publish(next, lists, customer);
+  }
+
+  Future<PosJson?> _contextFor(int id, PosBasket target) async {
+    if (target.customerId == null ||
+        target.pending != null ||
+        target.receipt != null)
+      return null;
+    return repo.customerContext(id, target.customerId!, target.currency);
+  }
+
+  void _publish(
+    PosBasketSnapshot next,
+    List<PosJson> lists,
+    PosJson? customer,
+  ) {
+    basketTabs
+      ..clear()
+      ..addAll(next.tabs);
+    activeBasketTab = next.activeIndex;
+    basket = next.active;
     priceLists
       ..clear()
-      ..addAll(await repo.lists(branch, terminal));
-    if (priceLists.isEmpty) throw StateError('No permitted price list');
-    final saved = await storage.read<String>(_storageKey);
-    if (saved != null) {
-      final restored = PosBasketSnapshot.decode(saved);
-      basketTabs
-        ..clear()
-        ..addAll(restored.tabs);
-      activeBasketTab = restored.activeIndex;
-      basket = restored.active;
-    } else {
-      basketTabs.clear();
-      activeBasketTab = 0;
-      final list = priceLists.firstWhere(
-        (p) => p['is_default'] == true,
-        orElse: () => priceLists.first,
-      );
-      basket = PosBasket(
-        uuid: posUuid(),
-        listId: list['price_list_id'] as int,
-        currency: list['currency_id'] as int,
-      );
-    }
-    final policy = await repo.rpc('pos_sale_policy', {'p_session': session});
-    capPercent = policy['discount_cap_percent'] == null
-        ? null
-        : posDecimal(policy['discount_cap_percent']);
-    customerContext = null;
-    if (basket!.customerId != null)
-      customerContext = await repo.customerContext(
-        session!,
-        basket!.customerId!,
-        basket!.currency,
-      );
+      ..addAll(lists);
+    customerContext = customer;
     _barcodeCache.clear();
     draft = null;
-    await persist();
+    removed = null;
     changed();
   }
 
@@ -178,6 +220,10 @@ class PosController extends Cubit<int> {
       List.of(basketTabs),
       activeBasketTab,
     ).encode();
+    return _enqueue(key, value);
+  }
+
+  Future<void> _enqueue(StorageKey key, String value) {
     final next = _persistTail.then((_) => storage.write(key, value));
     _persistTail = next.then<void>(
       (_) {},

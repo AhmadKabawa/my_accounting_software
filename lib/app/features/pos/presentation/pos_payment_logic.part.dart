@@ -55,7 +55,10 @@ extension _PosPaymentLogic on _PosPaymentState {
         final excess = -posDecimal(result.remaining);
         // Exact same-currency cash overpayment can propose change immediately.
         // Foreign cash change stays an explicit choice and is validated by RPC.
-        if (autoChange && excess > Decimal.zero && this._change() == null) {
+        if (!exact &&
+            autoChange &&
+            excess > Decimal.zero &&
+            this._change() == null) {
           final parent = tenders.indexWhere(
             (t) =>
                 t.method == 'CASH' &&

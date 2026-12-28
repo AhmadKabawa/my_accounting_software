@@ -40,6 +40,11 @@ class _PosCloseState extends State<PosClose> {
   }
 
   Future<void> _load() async {
+    if (!busy) {
+      setState(() => busy = true);
+      c.notice = null;
+      c.changed();
+    }
     try {
       final rows = await c.repo.cashCurrencies(widget.session);
       final result = await c.repo.shiftSummary(widget.session);
@@ -262,7 +267,9 @@ class _PosCloseState extends State<PosClose> {
         onPressed: busy ? null : () => Navigator.pop(context, false),
         variant: AppButtonVariant.outlined,
       ),
-      if (review == null)
+      if (summary == null && !busy)
+        AppButton(PosKeys.retry, onPressed: _load)
+      else if (review == null)
         AppButton(
           requiresRecount ? PosKeys.recount : PosKeys.preview,
           onPressed: busy || counts.isEmpty ? null : _review,

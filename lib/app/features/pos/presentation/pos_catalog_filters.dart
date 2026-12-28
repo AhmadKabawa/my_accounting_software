@@ -32,9 +32,7 @@ class PosCatalogFilters extends StatelessWidget {
         if (aPin >= 0) return -1;
         if (bPin >= 0) return 1;
         final order = b.sold30d.compareTo(a.sold30d);
-        return order != 0
-            ? order
-            : a.name.compareTo(b.name);
+        return order != 0 ? order : a.name.compareTo(b.name);
       });
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -47,16 +45,6 @@ class PosCatalogFilters extends StatelessWidget {
                 ? AppButtonVariant.secondary
                 : AppButtonVariant.outlined,
           ),
-          for (final row in ordered.take(3)) ...[
-            SizedBox(width: context.ui.spacing.xs),
-            AppButton.raw(
-              row.name,
-              onPressed: () => onCategory(row.categoryId),
-              variant: selected == row.categoryId
-                  ? AppButtonVariant.secondary
-                  : AppButtonVariant.outlined,
-            ),
-          ],
           if (ordered.isNotEmpty) ...[
             SizedBox(width: context.ui.spacing.xs),
             AppDropdownMenu(
@@ -87,6 +75,16 @@ class PosCatalogFilters extends StatelessWidget {
                   ),
                 ],
               ],
+            ),
+          ],
+          for (final row in ordered) ...[
+            SizedBox(width: context.ui.spacing.xs),
+            AppButton.raw(
+              row.name,
+              onPressed: () => onCategory(row.categoryId),
+              variant: selected == row.categoryId
+                  ? AppButtonVariant.secondary
+                  : AppButtonVariant.outlined,
             ),
           ],
         ],

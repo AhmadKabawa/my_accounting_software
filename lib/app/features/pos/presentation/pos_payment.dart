@@ -20,6 +20,7 @@ import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/localization/keys/erp_error_keys.dart';
 import '../domain/pos_keys.dart';
+import 'localization/pos_counter_keys.dart';
 import '../domain/pos_models.dart';
 import 'pos_controller.dart';
 import 'pos_customer_balances.dart';
@@ -28,6 +29,7 @@ import 'pos_widgets.dart';
 
 part 'pos_payment_logic.part.dart';
 part 'pos_payment_checkout.dart';
+part 'pos_payment_exact.part.dart';
 part 'pos_payment_view.part.dart';
 part 'pos_payment_preview.part.dart';
 part 'pos_payment_line.part.dart';
@@ -38,10 +40,12 @@ class PosPayment extends StatefulWidget {
     required this.controller,
     required this.accounts,
     required this.draft,
+    this.preferExact = false,
   });
   final PosController controller;
   final List<PosPaymentAccount> accounts;
   final PosJson draft;
+  final bool preferExact;
   @override
   State<PosPayment> createState() => _PosPaymentState();
 }
@@ -68,6 +72,8 @@ class _PosPaymentState extends State<PosPayment> {
   bool busy = false;
   int _revision = 0;
   Timer? debounce;
+  bool exact = false;
+  bool scanInput = false;
   bool autoChange = true;
   int activeTender = 0;
   TextEditingController? get activeAmount => activeTender < 0
@@ -116,7 +122,9 @@ class _PosPaymentState extends State<PosPayment> {
     super.initState();
     final accounts = prioritizedAccounts;
     if (accounts.isEmpty) return;
-    final first = accounts.first;
+    final choices = this._exactAccounts;
+    exact = widget.preferExact && choices.isNotEmpty && total > Decimal.zero;
+    final first = exact ? choices.first : accounts.first;
     final sameCurrency = first.currencyId == currency;
     tenders.add(
       _Tender(
@@ -149,6 +157,9 @@ class _PosPaymentState extends State<PosPayment> {
   @override
   Widget build(BuildContext context) => BlocBuilder<PosController, int>(
     bloc: c,
-    builder: (context, _) => this._buildDialog(context),
+    builder: (context, _) => PopScope(
+      canPop: !busy,
+      child: exact ? this._exactDialog(context) : this._buildDialog(context),
+    ),
   );
 }

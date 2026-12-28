@@ -9,7 +9,7 @@ enum PosCatalogView { images, compact, list }
 final class PosCatalogPreferences {
   PosCatalogPreferences(this.controller);
   final PosController controller;
-  PosCatalogView view = PosCatalogView.images;
+  PosCatalogView view = PosCatalogView.compact;
   bool bestSelling = false;
   final favorites = <int>{};
   final pins = <int>[];

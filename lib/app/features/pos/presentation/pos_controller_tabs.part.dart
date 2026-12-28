@@ -1,105 +1,81 @@
 part of 'pos_controller.dart';
 
 extension PosControllerTabsExtension on PosController {
-  /// Opens a new empty basket tab inheriting the current price list & currency.
-  Future<void> addBasketTab() async {
-    if (busy || basket == null || basket!.pending != null) return;
-    await scans.drained;
-    if (busy || basket!.pending != null) return;
-    _saveActiveTab();
-    final current = basket!;
-    final fresh = PosBasket(
-      uuid: posUuid(),
-      listId: current.listId,
-      currency: current.currency,
-    );
-    basketTabs.add(fresh);
-    activeBasketTab = basketTabs.length - 1;
-    basket = fresh;
-    _barcodeCache.clear();
-    draft = null;
-    removed = null;
-    customerContext = null;
-    changed();
-    await persist();
-  }
-
-  /// Switches to another open basket tab without losing items in the previous one.
-  Future<void> switchBasketTab(int index) async {
-    if (busy ||
-        index < 0 ||
-        index >= basketTabs.length ||
-        index == activeBasketTab ||
-        basket?.pending != null) {
-      return;
-    }
-    await scans.drained;
-    if (busy || basket?.pending != null || index >= basketTabs.length) return;
-    _saveActiveTab();
-    activeBasketTab = index;
-    basket = basketTabs[index];
-    _barcodeCache.clear();
-    draft = null;
-    removed = null;
-    customerContext = null;
-    if (basket!.customerId != null && session != null) {
-      try {
-        customerContext = await repo.customerContext(
-          session!,
-          basket!.customerId!,
-          basket!.currency,
-        );
-      } catch (e) {
-        report(e);
-      }
-    }
-    changed();
-    await persist();
-  }
-
-  /// Closes a basket tab; if it's the only tab, resets it to a fresh empty basket.
-  Future<void> closeBasketTab(int index) async {
-    if (busy || index < 0 || index >= basketTabs.length) return;
-    await scans.drained;
-    if (busy ||
-        basket?.pending != null ||
-        index >= basketTabs.length ||
-        basketTabs[index].pending != null ||
-        basketTabs[index].receipt != null)
-      return;
-    if (basketTabs.length == 1) {
-      await newSale();
-      return;
-    }
-    _saveActiveTab();
-    final closingActive = index == activeBasketTab;
-    basketTabs.removeAt(index);
-    if (activeBasketTab >= basketTabs.length) {
-      activeBasketTab = basketTabs.length - 1;
-    } else if (index < activeBasketTab) {
-      activeBasketTab--;
-    }
-    if (closingActive) {
-      basket = basketTabs[activeBasketTab];
-      _barcodeCache.clear();
-      draft = null;
-      removed = null;
-      customerContext = null;
-      if (basket!.customerId != null && session != null) {
-        try {
-          customerContext = await repo.customerContext(
-            session!,
-            basket!.customerId!,
-            basket!.currency,
+  Future<void> _transition(List<PosBasket> tabs, int index) async {
+    final next = PosBasketSnapshot(tabs, index);
+    final sessionValue = shift!;
+    final active = next.active;
+    final lists = active.customerId == basket!.customerId
+        ? List<PosJson>.of(priceLists)
+        : await repo.lists(
+            sessionValue.branchId,
+            sessionValue.terminalId,
+            customer: active.customerId,
           );
-        } catch (e) {
-          report(e);
-        }
-      }
-    }
-    changed();
-    await persist();
+    if (lists.isEmpty) throw StateError('No permitted price list');
+    final customer = await _contextFor(sessionValue.id, active);
+    if (!inScope || session != sessionValue.id) return;
+    await _enqueue(_storageKey, next.encode());
+    if (inScope && session == sessionValue.id) _publish(next, lists, customer);
   }
+
+  Future<void> _tabs(Future<void> Function(List<PosBasket>) update) async {
+    if (!editable) return;
+    final before = basket!.uuid;
+    await scans.drained;
+    if (!editable || basket?.uuid != before) return;
+    await perform(() async {
+      _saveActiveTab();
+      await update(List.of(basketTabs));
+    });
+  }
+
+  Future<void> addBasketTab() => _tabs((tabs) async {
+    final allowed = basket!.customerId == null ? priceLists : _walkInLists;
+    final list =
+        allowed
+            .where((p) => p['price_list_id'] == basket!.listId)
+            .firstOrNull ??
+        allowed.where((p) => p['is_default'] == true).firstOrNull ??
+        allowed.firstOrNull;
+    if (list == null) throw StateError('No walk-in price list');
+    tabs.add(
+      PosBasket(
+        uuid: posUuid(),
+        listId: list['price_list_id'] as int,
+        currency: basket!.currency,
+      ),
+    );
+    await _transition(tabs, tabs.length - 1);
+  });
+
+  Future<void> switchBasketTab(int index) => _tabs((tabs) async {
+    if (index < 0 || index >= tabs.length || index == activeBasketTab) return;
+    await _transition(tabs, index);
+  });
+
+  Future<void> closeBasketTab(int index) => _tabs((tabs) async {
+    if (index < 0 ||
+        index >= tabs.length ||
+        tabs[index].pending != null ||
+        tabs[index].receipt != null)
+      return;
+    if (tabs.length == 1) return newSale();
+    tabs.removeAt(index);
+    final active = index < activeBasketTab
+        ? activeBasketTab - 1
+        : activeBasketTab;
+    if (index != activeBasketTab) {
+      final next = PosBasketSnapshot(tabs, active);
+      await _enqueue(_storageKey, next.encode());
+      basketTabs
+        ..clear()
+        ..addAll(tabs);
+      activeBasketTab = active;
+      return;
+    }
+    await _transition(tabs, active < tabs.length ? active : tabs.length - 1);
+  });
 
   void _saveActiveTab() {
     final current = basket;

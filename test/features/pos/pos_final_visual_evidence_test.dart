@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:decimal/decimal.dart';
 import 'dart:ui' as ui;
 
 import 'package:accounting_software/app/core/access/permission.dart';
@@ -116,7 +117,11 @@ void main() {
     testWidgets('sale remains usable at enlarged text and width $width', (
       tester,
     ) async {
-      final c = cashierController(lineCount: 5, secondCurrency: true, options: true);
+      final c = cashierController(
+        lineCount: 5,
+        secondCurrency: true,
+        options: true,
+      );
       setScreenSize(tester, Size(width, width == 1366 ? 768 : 850));
       await tester.pumpWidget(_app(_sale(c), dark: false, scale: 1.3));
       await tester.pumpAndSettle();
@@ -141,10 +146,31 @@ void main() {
     });
   }
 
+  testWidgets('100 lines keep latest scan and payment visible', (tester) async {
+    final c = cashierController(lineCount: 100, discountAccess: true);
+    setScreenSize(tester, const Size(360, 800));
+    await tester.pumpWidget(_app(_sale(c), dark: false, scale: 1.3));
+    await tester.pumpAndSettle();
+    expect(find.text('Item 109'), findsOneWidget);
+    expect(find.text('Item 10'), findsNothing);
+    expect(_button(PosKeys.pay).hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   for (final width in [390.0, 800.0, 1366.0]) {
     for (final dark in [false, true]) {
       testWidgets('capture Arabic POS $width dark=$dark', (tester) async {
-        final c = cashierController(lineCount: 5, secondCurrency: true, options: true);
+        final c = cashierController(
+          lineCount: 5,
+          secondCurrency: true,
+          options: true,
+          discountAccess: true,
+          salesAccess: true,
+        );
+        final lines = [...c.basket!.lines];
+        lines.last = lines.last.change(discount: Decimal.parse('2.5'));
+        c.basket = c.basket!.change(lines: lines);
         final name = '${width.toInt()}-${dark ? 'dark' : 'light'}';
         setScreenSize(tester, Size(width, width == 1366 ? 768 : 850));
         await tester.pumpWidget(_app(_sale(c), dark: dark));
