@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'package:accounting_software/app/core/platform/scan/scan.dart';
 
 import '../domain/pos_keys.dart';
 
@@ -14,6 +15,7 @@ ComposedDocument composePosReceiptDocument({
   final barcode =
       invoiceNumber != null &&
           invoiceNumber.trim().isNotEmpty &&
+          ScanInputNormalizer.normalize(invoiceNumber) == invoiceNumber &&
           !RegExp(r'[^\x20-\x7E]').hasMatch(invoiceNumber) &&
           BarcodeSymbology.code128.isValid(invoiceNumber)
       ? invoiceNumber

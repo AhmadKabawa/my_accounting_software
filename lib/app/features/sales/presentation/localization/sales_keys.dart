@@ -16,6 +16,11 @@ enum SalesKeys implements AppKey {
     ar: 'رقم الفاتورة أو اسم الزبون',
     en: 'Invoice number or customer',
   ),
+  scanInvoice(ar: 'مسح باركود الفاتورة', en: 'Scan invoice barcode'),
+  scanBranchRequired(
+    ar: 'اختر الفرع أولاً لمسح الفاتورة',
+    en: 'Select a branch before scanning an invoice',
+  ),
   searchReturn(
     ar: 'رقم المرتجع أو الفاتورة أو اسم الزبون',
     en: 'Return number, invoice number or customer',

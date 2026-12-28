@@ -1,0 +1,168 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/platform/scan/scan.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
+import 'package:accounting_software/app/features/sales/domain/sales_history.dart';
+import 'package:accounting_software/app/features/sales/domain/sales_invoice_lookup.dart';
+import 'package:accounting_software/app/features/sales/domain/sales_query.dart';
+import 'package:accounting_software/app/features/sales/presentation/localization/sales_keys.dart';
+import 'package:accounting_software/app/features/sales/presentation/routing/sales_routes.dart';
+
+class SalesInvoiceScanAction extends StatelessWidget {
+  const SalesInvoiceScanAction({
+    super.key,
+    required this.query,
+    required this.isPageActive,
+    this.pos,
+  });
+
+  final SalesQuery query;
+  final SalesPosEntry? pos;
+  final bool Function() isPageActive;
+
+  @override
+  Widget build(BuildContext context) {
+    final access = context.watch<AccessCubit>();
+    final initial = access.state;
+    final filters = query.effectiveFilters;
+    final branchId = pos?.branchId ??
+        int.tryParse(filters[SalesFilter.branch]?.id ?? '') ??
+        initial.selectedBranchId;
+    final sessionId = pos?.sessionId ??
+        int.tryParse(filters[SalesFilter.session]?.id ?? '');
+    final canViewBranch = initial.snapshot?.branches.any(
+          (branch) => branch.id == branchId && branch.canView,
+        ) ??
+        false;
+
+    return AppIconButton(
+      AppIcons.scan,
+      tooltipKey: SalesKeys.scanInvoice,
+      disabledReasonKey: branchId == null
+          ? SalesKeys.scanBranchRequired
+          : null,
+      onPressed: branchId == null || !access.can(SalesRoutes.view) || !canViewBranch
+          ? null
+          : () async {
+              bool isCurrent() =>
+                  context.mounted &&
+                  isPageActive() &&
+                  !access.isClosed &&
+                  identical(access.state, initial) &&
+                  access.can(SalesRoutes.view);
+              final id = await showAppFormDialog<int>(
+                context,
+                (_) => SalesInvoiceScanDialog(
+                  lookup: sl<SalesInvoiceLookup>(),
+                  scanService: sl<ScanService>(),
+                  branchId: branchId,
+                  sessionId: sessionId,
+                  isCurrent: isCurrent,
+                ),
+              );
+              if (id != null && context.mounted && isCurrent()) {
+                await SalesRoutes.push(context, SalesRoutes.invoice(id));
+              }
+            },
+    );
+  }
+}
+
+/// One read-only lookup at a time; a failed scan remains correctable.
+class SalesInvoiceScanDialog extends StatefulWidget {
+  const SalesInvoiceScanDialog({
+    super.key,
+    required this.lookup,
+    required this.scanService,
+    required this.branchId,
+    required this.sessionId,
+    required this.isCurrent,
+  });
+
+  final SalesInvoiceLookup lookup;
+  final ScanService scanService;
+  final int branchId;
+  final int? sessionId;
+  final bool Function() isCurrent;
+
+  @override
+  State<SalesInvoiceScanDialog> createState() => _SalesInvoiceScanDialogState();
+}
+
+class _SalesInvoiceScanDialogState extends State<SalesInvoiceScanDialog> {
+  String _query = '';
+  bool _busy = false;
+  AppKey? _error;
+
+  Future<bool> _submit(String raw, {bool normalized = false}) async {
+    if (_busy || !mounted) return false;
+    if (!widget.isCurrent()) {
+      setState(() => _error = const PermissionFailure().messageKey);
+      return false;
+    }
+    final number = normalized ? raw : ScanInputNormalizer.normalize(raw);
+    if (number.isEmpty) return false;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final result = await widget.lookup.find(
+        number,
+        branchId: widget.branchId,
+        sessionId: widget.sessionId,
+      );
+      if (!mounted) return false;
+      if (!widget.isCurrent()) {
+        setState(() => _error = const PermissionFailure().messageKey);
+        return false;
+      }
+      return result.fold(
+        (failure) {
+          setState(() => _error = failure.messageKey);
+          return false;
+        },
+        (id) {
+          Navigator.of(context).pop(id);
+          return true;
+        },
+      );
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = const UnexpectedFailure().messageKey);
+      }
+      return false;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AppFormDialog(
+    titleKey: SalesKeys.scanInvoice,
+    saveLabelKey: SalesKeys.open,
+    requireDirtyToSave: false,
+    saveEnabled: _query.trim().isNotEmpty,
+    busy: _busy,
+    errorKey: _error,
+    onSave: () async {
+      await _submit(_query);
+    },
+    child: AppScanInput(
+      scanService: widget.scanService,
+      labelKey: SalesKeys.number,
+      enabled: !_busy,
+      onScan: (event) => _submit(event.value, normalized: true),
+      onQuerySubmitted: _submit,
+      onQueryChanged: (value) => setState(() => _query = value),
+    ),
+  );
+}
