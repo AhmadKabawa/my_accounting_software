@@ -35,6 +35,7 @@ class ReturnListPage extends StatefulWidget {
 
 class _ReturnListPageState extends State<ReturnListPage> {
   ReturnListCubit? _list;
+  Widget? _authorizedList;
 
   @override
   void didUpdateWidget(covariant ReturnListPage oldWidget) {
@@ -55,8 +56,32 @@ class _ReturnListPageState extends State<ReturnListPage> {
     bloc: widget.access,
     builder: (_, state) {
       final scope = ReturnAccess(state.isReady ? state.snapshot : null);
-      if (!scope.can(ReturnAccess.read)) {
-        return DetailPageTemplate(
+      final allowed = scope.can(ReturnAccess.read);
+      if (allowed) {
+        _authorizedList = CrudListScreen<
+          PurchaseReturn,
+          ReturnQuery,
+          ReturnListCubit,
+          PagedMutationKind
+        >(
+          key: ValueKey((scope.scopeKey(state.selectedBranchId), widget.repository, widget.access)),
+          config: returnListConfig(
+            () => _list = ReturnListCubit(
+              widget.repository,
+              widget.access,
+              widget.messages,
+              widget.query,
+            ),
+            showAdd: scope.canWrite,
+          ),
+        );
+      } else if (state.status != AccessStatus.loading) {
+        _authorizedList = null;
+      }
+      return Visibility(
+        visible: allowed,
+        maintainState: true,
+        replacement: DetailPageTemplate(
           titleKey: ReturnKeys.title,
           sections: const [],
           state: state.status == AccessStatus.loading
@@ -66,24 +91,8 @@ class _ReturnListPageState extends State<ReturnListPage> {
           onRetry: state.status == AccessStatus.failure
               ? widget.access.retry
               : null,
-        );
-      }
-      return CrudListScreen<
-        PurchaseReturn,
-        ReturnQuery,
-        ReturnListCubit,
-        PagedMutationKind
-      >(
-        key: ValueKey(state.snapshot),
-        config: returnListConfig(
-          () => _list = ReturnListCubit(
-            widget.repository,
-            widget.access,
-            widget.messages,
-            widget.query,
-          ),
-          showAdd: scope.canWrite,
         ),
+        child: _authorizedList ?? const SizedBox.shrink(),
       );
     },
   );

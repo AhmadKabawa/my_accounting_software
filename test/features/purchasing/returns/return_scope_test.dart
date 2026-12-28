@@ -68,10 +68,16 @@ void main() {
     expect(find.byType(ReturnDocumentView), findsNothing);
     expect(initial.isClosed, isFalse);
     expect(initial.access().canWrite, isFalse);
-    pending.complete(Right(returnSnapshot(permissions: {
+    pending.complete(const Left(ServerFailure()));
+    await refresh;
+    await tester.pumpAndSettle();
+    expect(find.byType(ReturnDocumentView), findsNothing);
+    expect(initial.isClosed, isFalse);
+    expect(initial.access().canWrite, isFalse);
+    when(accessRepo.getMyAccess).thenAnswer((_) async => Right(returnSnapshot(permissions: {
       ...returnPermissions, const Permission('sales.view'),
     })));
-    await refresh;
+    await access.retry();
     await tester.pumpAndSettle();
     expect(editor(), same(initial));
     expect(editor().draft.requestId, requestId);
