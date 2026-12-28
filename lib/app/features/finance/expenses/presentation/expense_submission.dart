@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/finance/expenses/data/expenses_
 import 'package:accounting_software/app/features/finance/expenses/domain/expense.dart';
 import 'package:accounting_software/app/features/finance/expenses/domain/expense_access.dart';
 import 'package:accounting_software/app/features/finance/expenses/presentation/expense_keys.dart';
+import 'expense_shift_messages.dart';
 
 class ExpenseSubmissionState extends Equatable {
   const ExpenseSubmissionState({
@@ -76,7 +77,7 @@ class ExpenseSubmission extends Cubit<ExpenseSubmissionState> {
         final error = result.fold((failure) => failure, (_) => null);
         if (error != null) {
           posted = false;
-          return failed(error.messageKey);
+          return failed(localizeExpenseShiftFailure(error).messageKey);
         }
       }
       if (!posted && !current.fold((_) => false, (row) => row.draft)) {
@@ -97,7 +98,9 @@ class ExpenseSubmission extends Cubit<ExpenseSubmissionState> {
         final error = result.fold((failure) => failure, (_) => null);
         if (error != null)
           return failed(
-            shift == null ? ExpenseKeys.draftRetained : error.messageKey,
+            shift == null
+                ? ExpenseKeys.draftRetained
+                : localizeExpenseShiftFailure(error).messageKey,
           );
         posted = true;
       }
