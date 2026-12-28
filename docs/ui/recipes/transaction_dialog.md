@@ -1,5 +1,7 @@
 # Recipe for a short transaction dialog
 
+[Template card](../templates/transaction_dialog.md).
+
 Use when the operation fits a single form and a summary footer. Classify the parent list or document independently. Follow the [screen standard](../screen_standard.md) and [defaults and context](../defaults_and_context.md).
 
 - Open showTransactionDialog with EntityEditor over the initiating route. The phone sheet fills its safe viewport. Tablet and desktop use the 720 and 960 logical pixel limits of AppComponentSize.transactionDialogWidth and spacing.lg exterior padding.
