@@ -69,6 +69,9 @@ void main() {
       '/org/employees',
       '/inventory/balances',
       '/inventory/reorder-levels',
+      '/inventory/transfers',
+      '/inventory/transfers/new',
+      '/inventory/transfers/7',
       '/inventory/variants/7',
     ]) {
       expect(run(path), '/login', reason: path);

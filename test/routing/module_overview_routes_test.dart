@@ -33,6 +33,9 @@ void main() {
         OrgRoutes.employees.path,
         InventoryRoutes.balances.path,
         InventoryRoutes.history.path,
+        InventoryRoutes.transfers.path,
+        InventoryRoutes.newTransfer.path,
+        InventoryRoutes.transfer.path,
         SystemSettingsRoutes.overview.path,
       ]),
     );

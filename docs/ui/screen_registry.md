@@ -75,6 +75,10 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/home/presentation/pages/home_screen.dart | report | Dashboard only; navigation in shell, not CRUD |
 | lib/app/features/on_boarding/presentation/pages/on_boarding_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/on_boarding/presentation/pages/widgets/on_boarding_page.dart | utility | Non-CRUD access/authentication/navigation workflow |
+| lib/app/features/inventory/transfers/presentation/transfer_list_page.dart | crud | `/inventory/transfers`; [B6 list](../briefs/inventory-transfers-list-b6.md) |
+| lib/app/features/inventory/transfers/presentation/transfer_document_page.dart | document | `/inventory/transfers/new`, `/:id`; [B6 document](../briefs/inventory-transfers-editor-b6.md) |
+| lib/app/features/inventory/transfers/presentation/transfer_editor_page.dart | document | [B6 editor](../briefs/inventory-transfers-editor-b6.md) |
+| lib/app/features/inventory/transfers/presentation/transfer_detail_page.dart | detail | [B6 detail and operations](../briefs/inventory-transfers-detail-b6.md) |
 | lib/app/features/inventory/adjustments/presentation/count_list_page.dart | crud | `/inventory/adjustments`; [B7 brief](../briefs/inventory-adjustments-b7.md) |
 | lib/app/features/inventory/reorder_levels/presentation/reorder_page.dart | crud | `/inventory/reorder-levels`; [B9 brief](../briefs/inventory-reorder-levels-b9.md) |
 | lib/app/features/inventory/adjustments/presentation/count_document_page.dart | document | `/inventory/adjustments/new` and `/:id`; access and document lifecycle |

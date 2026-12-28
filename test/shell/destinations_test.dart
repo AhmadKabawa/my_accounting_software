@@ -149,6 +149,7 @@ void main() {
       '/inventory/balances',
       '/inventory/adjustments',
       '/inventory/reorder-levels',
+      '/inventory/transfers',
     ]);
     expect(children['nav.parties'], [
       '/parties/customers',
@@ -302,13 +303,16 @@ void main() {
         '/inventory/balances',
         '/inventory/adjustments',
         '/inventory/reorder-levels',
+      '/inventory/transfers',
       ]);
       for (final grant in ['inventory.adjust', 'accounting.view']) {
         expect(inventoryChildren(grant), [
           '/inventory/adjustments',
         ], reason: grant);
       }
-      expect(inventoryChildren('reports.view'), isEmpty);
+      for (final grant in ['reports.view', 'inventory.transfer', 'inventory.transfer.approve']) {
+        expect(inventoryChildren(grant), ['/inventory/transfers'], reason: grant);
+      }
     },
   );
 
