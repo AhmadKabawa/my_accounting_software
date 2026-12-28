@@ -13,10 +13,10 @@
 | 3A | عقد المستند المركب وتجربة مرتجع الشراء | [CI 52333153547 ناجح كاملاً](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52333153547)؛ 28 اختباراً موجهاً محلياً | نعم — [PR #338](https://github.com/AhmadKabawa/my_accounting_software/pull/338) | سقف الفاتورة 2 مقابل مخزون فعلي 1 في اختبار الكيوبت؛ مصفوفة 16 حالة ومسار المرتجع |
 | 3B | بطاقات CRUD والقراءة والتفاصيل مرفوعة بستة ملفات | [CI 52335773814](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52335773814) جارٍ | لا — [PR #339](https://github.com/AhmadKabawa/my_accounting_software/pull/339) | الرأس `d6f7ef073a28b4dd773ff481e2ab1c62565fba80` والأساس دمج 3A؛ الفهرس في 3C |
 | 3C | بطاقات V1 جاهزة بفرع الفحص | نفس preflight 52304092102 ناجح | لا | الأنواع الستة المتبقية + فهرس العشرة |
-| 4A | إصلاحان منفذان في فروع الفحص | [مرتجع 52303532685](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52303532685) و[ledger 52304598809](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52304598809) ناجحان | لا | حفظ draft/requestId عند scope مكافئ، fail-closed/revoke، عدم تكرار period options؛ بقية مفاتيح القائمة/المخزون مفتوحة |
+| 4A | إصلاحات النطاق مرفوعة في [6d8d9972e](https://github.com/AhmadKabawa/my_accounting_software/commit/6d8d9972e) | Analyze واختبارات موجهة محلياً؛ CI الكامل بعد 3C | لا | الدليل والقيود والفترات والمخزون والمرتجعات والتالف وسجل الورديات؛ المسودة تبقى عند فشل تحقق مؤقت وتختفي عند سحب الصلاحية |
 | 4B | عقود POS typed reads جاهزة | [preflight 52305101438 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52305101438) | لا | history/expenses/detail/filters، 7 مفاتيح و9 occurrences متقاعدة؛ بقية POS-06 (catalog) مفتوحة |
 | 4C | عقود Domain وDI للمرتجعات والتالف جاهزة؛ إصلاح خطأ تحليل الفلتر | [preflight 52306285056 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52306285056) بعد [فشل 52305805842](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52305805842) | لا | 8 مفاتيح/occurrences متقاعدة في دفعتها؛ إلغاء طلب القائمة؛ timeout/reopen العابر للجلسات وM-05 باقيان |
-| 5A | لم يبدأ | — | لا | أمان ومال وسلامة البيانات |
+| 5A | بدء POS-01/04 في [2b05bca23](https://github.com/AhmadKabawa/my_accounting_software/commit/2b05bca23) | أُعيد إنتاج الخللين ثم نجح 14 اختباراً محلياً | لا | نشر سياق الوردية بعد اكتماله وقفل تبديل السلة خلالها؛ بقية الأمان والمال مفتوحة |
 | 5B | لم يبدأ | — | لا | وظائف معطلة/ناقصـة |
 | 5C | لم يبدأ | — | لا | التنقل والصلاحيات |
 | 6A | لم يبدأ | — | لا | تقليص baseline طبقات |
@@ -47,8 +47,8 @@
 |---|---|---|
 | 3B | [411738aa4](https://github.com/AhmadKabawa/my_accounting_software/commit/411738aa4) | ستة ملفات؛ الفهرس مؤجل إلى 3C |
 | 3C | [f1fd002ec](https://github.com/AhmadKabawa/my_accounting_software/commit/f1fd002ec) | ست بطاقات وروابطها وفهرس الأنواع العشرة |
-| 4A | [27d74c89c](https://github.com/AhmadKabawa/my_accounting_software/commit/27d74c89c) | نقل إصلاحي المرتجع وخيارات الفترات؛ ثبت تكرار طلبات الدليل والمخزون وقائمة القيود وأصلح محلياً. بقية نطاق المرحلة مفتوح |
-| 4B | [4c3affde6](https://github.com/AhmadKabawa/my_accounting_software/commit/4c3affde6) | نقل عقود الورديات؛ بقية POS-06 مفتوحة |
+| 4A | [6d8d9972e](https://github.com/AhmadKabawa/my_accounting_software/commit/6d8d9972e) | عُزلت طلبات النطاق في القوائم والتفاصيل، مع استمرار تجربة المسودة عبر فشل تحقق مؤقت. نجحت الفحوص المحلية المذكورة أعلاه |
+| 4B | [ad4d13f77](https://github.com/AhmadKabawa/my_accounting_software/commit/ad4d13f77) | عقود الورديات وحقنها في المسارات فوق 4A و3C المحضرتين؛ نقل كتالوج POS إلى projections typed قيد التحقق |
 | 4C | [328da252d](https://github.com/AhmadKabawa/my_accounting_software/commit/328da252d) | تركيب عقود المرتجع والتالف فوق 4A/4B المحضّرتين، مع الإبقاء على 3A. نجح 70 اختباراً محلياً شملت حراس الوثائق والطبقات والمرتجعات والتالف وقراءة الورديات. تقليص baseline إلى 119/132 في فرع الفحص؛ يعاد احتسابه بعد دمج 4B. تدقيق M-05 وtimeout/reopen مفتوحان |
 
 هذه رؤوس فحص بانتظار إعادة المقارنة مع main والـCI الكامل قبل دمج مراحلها. Flutter 3.38.1 وDart 3.10.0 متاحان الآن محلياً، وبدأ الفحص الموجّه لـ3A.
@@ -76,7 +76,7 @@
 
 **عند 4C:** أعد احتساب baseline من main بعد 4B؛ احذف فقط المخالفات الثماني التي أصلحتها 4C، ولا تستبدله بنسخة الفرع المتفرع من 2A (تعيد مخالفات 4B). التوقع إن لم يتغير main: 119 مفتاحاً/132 occurrence؛ اختبر الحارس الفعلي. لا ادعاء حل timeout/reopen عبر إغلاق التطبيق أو ترحيل قاعدة حية.
 
-**5A وما بعدها:** لم تُرفع دفعة 5A. بدأ فحص مصدر POS-01/04: `_select` ينشر shift قبل اكتمال البيانات، وتبديل السلال/العميل يحتاج قفل انتقال أو revision وعقد سياق واحد. أعد إثبات الأثر باختبارات فشل البيانات وتأخر الرد قبل التطبيق. بقية الأمان والمال والوظائف خاضعة للخطة والموافقات؛ لا تعتبر المهمة منتهية.
+**5A وما بعدها:** فشل اختبارا POS-01 وPOS-04 على الأساس قبل الإصلاح، ثم نجحا مع 12 اختباراً للوردية والكاشير والتنقل في [فرع الفحص](https://github.com/AhmadKabawa/my_accounting_software/tree/audit-preflight/development-foundation-resume-5a-pos). تعاد مراجعة الدمج بعد 4C. بقية الأمان والمال والوظائف خاضعة للخطة والموافقات.
 
 ## نموذج تحديث (يضاف لكل دفعة)
 
