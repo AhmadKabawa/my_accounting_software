@@ -109,6 +109,23 @@ abstract final class FinanceRoutes {
     invoiceId: invoiceId,
   );
 
+  static Future<void> launchSupplierRefund(
+    BuildContext context, {
+    required int returnId,
+    required Money amount,
+    required int branch,
+    required int supplierRoleId,
+    int? draftId,
+  }) => openVoucher(
+    context,
+    type: PaymentVoucherType.refund,
+    branch: branch,
+    supplierRoleId: supplierRoleId,
+    draftId: draftId,
+    returnId: returnId,
+    returnAmount: amount,
+  );
+
   static Future<void> openVoucher(
     BuildContext context, {
     required PaymentVoucherType type,
@@ -117,7 +134,12 @@ abstract final class FinanceRoutes {
     int? supplierRoleId,
     int? invoiceId,
     int? draftId,
+    int? returnId,
+    Money? returnAmount,
   }) async {
+    if (returnId != null &&
+        (type != PaymentVoucherType.refund || supplierRoleId == null ||
+            returnAmount == null || !returnAmount.isPositive)) return;
     final access = context.read<AccessCubit?>();
     final allowed = paymentBranch(access, branch: branch);
     if (access == null || allowed == null || !context.mounted) return;
@@ -131,6 +153,8 @@ abstract final class FinanceRoutes {
       supplier: supplierRoleId,
       invoice: invoiceId,
       userId: access.state.snapshot?.userId,
+      returnId: returnId,
+      returnAmount: returnAmount,
     );
     try {
       if (draftId == null) {
@@ -139,7 +163,7 @@ abstract final class FinanceRoutes {
         await editor.load();
         if (!context.mounted || !editor.canOperate(access)) return;
         if (editor.ready && !editor.editable) {
-          await context.push('/finance/payments/$draftId');
+          if (returnId == null) await context.push('/finance/payments/$draftId');
           return;
         }
       }
@@ -153,7 +177,7 @@ abstract final class FinanceRoutes {
         );
       }
       final id = editor.id;
-      if (!editor.editable && id != null) {
+      if (!editor.editable && id != null && returnId == null) {
         await context.push('/finance/payments/$id');
       }
     } finally {
@@ -244,6 +268,7 @@ abstract final class FinanceRoutes {
     '/finance/payments/:id',
     'finance.paymentDetail',
   );
+  static String paymentPath(int id) => '/finance/payments/$id';
   static const payroll = RouteItem('/finance/payroll', 'finance.payroll');
   static const overview = RouteItem('/finance', 'finance.overview');
 }

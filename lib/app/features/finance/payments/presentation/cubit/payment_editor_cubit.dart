@@ -31,11 +31,16 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
     this.supplier,
     this.openingParty,
     this.userId,
+    this.returnId,
+    this.returnAmount,
   }) : super(const PaymentEditorLoading());
   final PaymentVouchersRepository repo;
   final PaymentLookups refs;
   final int? invoice, supplier, openingParty;
   final String? userId;
+  final int? returnId;
+  final Money? returnAmount;
+  bool get targetedRefund => returnId != null;
   int? _lastCashAccount;
   int? id, party, reason;
   int branch;
@@ -142,8 +147,20 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
 
   Future<void> load() => run(() async {
     await refs.load();
+    if (targetedRefund) refundToCustomer = false;
     if (id != null) {
       final v = (await repo.getVoucher(id!)).fold((f) => throw f, (v) => v);
+      if (targetedRefund &&
+          (v.type != PaymentVoucherType.refund ||
+              v.branchId != branch ||
+              supplier == null ||
+              v.partyId != await refs.supplierParty(supplier!) ||
+              v.lines.any((l) => l.lineType != PaymentLineType.supplierRefund) ||
+              v.allocations.isEmpty ||
+              v.allocations.any((a) => a.documentId != returnId ||
+                  a.documentKind != PaymentAllocationDocumentKind.purchaseReturn))) {
+        throw const PermissionFailure();
+      }
       saved = v;
       manual = true;
       party = v.partyId;
@@ -176,7 +193,14 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
     }
     if (editable) await _loadPickerBalances();
     await details();
-    if (saved == null) lines.single.account = defaultCashAccount;
+    if (saved == null) {
+      lines.single.account = defaultCashAccount;
+      if (targetedRefund) {
+        lines.single.text = returnAmount!.toPlainString();
+        lines.single.sources[returnId!] = returnAmount!.toPlainString();
+        manual = true;
+      }
+    }
     if (saved != null && editable) {
       lines = [
         for (final l in saved!.lines)
@@ -200,7 +224,7 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
     ready = true;
   });
   Future<void> setRefundDirection(bool? customer) => run(() async {
-    if (!refund || refundToCustomer == customer) return;
+    if (!refund || targetedRefund || refundToCustomer == customer) return;
     refundToCustomer = customer;
     await _select(null);
   });
@@ -209,6 +233,10 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
       run(() => _select(partyId, branchId: branchId));
 
   Future<void> _select(int? partyId, {int? branchId}) async {
+    if (targetedRefund &&
+        (partyId != party || branchId != null && branchId != branch)) {
+      throw const PermissionFailure();
+    }
     if (partyId != null &&
         partyId != party &&
         !eligibleParties.containsKey(partyId)) {
@@ -260,13 +288,21 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
               return byName == 0 ? a.id.compareTo(b.id) : byName;
             }),
     );
+    if (targetedRefund) {
+      accounts = accounts.where((a) => a.currencyId == returnAmount?.currencyId).toList();
+    }
     if (party == null) return;
     balances = (await repo.getPartyBalances(
       party!,
       branchId: branch,
     )).fold((f) => throw f, (v) => v);
     if (refund) {
-      final returns = await refs.returns(party!, branch, customerRefund);
+      final returns = await refs.returns(
+        party!, branch, customerRefund, returnId: returnId, amount: returnAmount,
+      );
+      if (targetedRefund && editable && returns.length != 1) {
+        throw const ValidationFailure(messageKey: KeyText.empty);
+      }
       docs = returns.map((e) => e.$1).toList();
       for (final e in returns) {
         originals[e.$1.id] = e.$2;
@@ -326,6 +362,7 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
   }
 
   void addLine() {
+    if (targetedRefund) return;
     final account = lines.lastOrNull?.account ?? defaultCashAccount;
     final remaining = account == null
         ? null
@@ -346,6 +383,14 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
   }
 
   void amountChanged() {
+    if (targetedRefund) {
+      final line = lines.single;
+      line.sources
+        ..clear()
+        ..[returnId!] = returnAmount!.toPlainString();
+      change();
+      return;
+    }
     change();
     if (!manual) auto();
   }
@@ -382,6 +427,14 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
         ))
       throw const ValidationFailure(messageKey: KeyText.fxRequired);
     final d = draft();
+    if (targetedRefund &&
+        (d.lines.length != 1 || d.allocations.length != 1 ||
+            d.allocations.single.documentId != returnId ||
+            d.allocations.single.documentKind != PaymentAllocationDocumentKind.purchaseReturn ||
+            d.allocations.single.settledAmount != returnAmount ||
+            d.lines.single.amount != returnAmount)) {
+      throw const ValidationFailure(messageKey: KeyText.overAllocated);
+    }
     final result = id == null
         ? await repo.createDraft(d)
         : await repo.updateDraft(id!, d);

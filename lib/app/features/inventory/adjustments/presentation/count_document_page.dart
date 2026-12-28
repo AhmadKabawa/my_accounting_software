@@ -34,8 +34,11 @@ class CountDocumentPage extends StatelessWidget {
     required this.messages,
     this.id,
     this.warehouse,
+    this.variant,
+    this.reason,
   });
-  final int? id, warehouse;
+  final int? id, warehouse, variant;
+  final CountReason? reason;
   final CountRepository repository;
   final AccessCubit access;
   final FlashMessages messages;
@@ -54,12 +57,14 @@ class CountDocumentPage extends StatelessWidget {
           onRetry: access.retry,
         );
       return _DocumentBody(
-        key: ValueKey((id, state.snapshot, state.selectedBranchId)),
+        key: ValueKey((id, warehouse, variant, reason, state.snapshot, state.selectedBranchId)),
         repository: repository,
         access: access,
         messages: messages,
         id: id,
         warehouse: warehouse,
+        variant: variant,
+        reason: reason,
       );
     },
   );
@@ -73,11 +78,14 @@ class _DocumentBody extends StatefulWidget {
     required this.messages,
     this.id,
     this.warehouse,
+    this.variant,
+    this.reason,
   });
   final CountRepository repository;
   final AccessCubit access;
   final FlashMessages messages;
-  final int? id, warehouse;
+  final int? id, warehouse, variant;
+  final CountReason? reason;
   @override
   State<_DocumentBody> createState() => _DocumentBodyState();
 }
@@ -109,6 +117,8 @@ class _DocumentBodyState extends State<_DocumentBody> {
             widget.warehouse,
           )
         : row.warehouse;
+    if (row == null && widget.variant != null && widget.warehouse != null &&
+        preferred != widget.warehouse) return const Left(PermissionFailure());
     final catalog = await widget.repository.catalog();
     if (s.snapshot != _scope.snapshot) return const Left(PermissionFailure());
     return catalog.map(
@@ -173,14 +183,14 @@ class _DocumentBodyState extends State<_DocumentBody> {
               uuid: row?.uuid ?? CountDraft.newUuid(),
               warehouse: wh,
               date: row?.date ?? CountDates.today(),
-              reason: row?.reason ?? CountReason.countCorrection,
+              reason: row?.reason ?? widget.reason ?? CountReason.countCorrection,
               notes: row?.notes ?? '',
               id: row?.id,
               version: row?.version,
               number: row?.number,
               initial: doc.lines,
             ),
-          )..loadBalances();
+          )..loadBalances(openingVariant: row == null ? widget.variant : null);
           return CountEditorPage(
             editor: _editor!,
             onSaved: (id, posted) {

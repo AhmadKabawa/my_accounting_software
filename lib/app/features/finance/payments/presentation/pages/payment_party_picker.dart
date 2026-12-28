@@ -41,7 +41,7 @@ class PaymentPartyPicker extends StatelessWidget {
     return CoreEntityPickerField<int>(
       label: K.party.tr(context: context),
       selected: [if (c.party case final party?) party],
-      enabled: c.invoice == null && (!c.refund || c.refundToCustomer != null),
+      enabled: c.invoice == null && !c.targetedRefund && (!c.refund || c.refundToCustomer != null),
       options: [
         for (final party in c.eligibleParties.entries)
           AppEntityOption(value: party.key, label: party.value),
