@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/features/parties/presentation/routing/parties_routes.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/routing/purchase_invoices_routes.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoices_repository.dart';
@@ -215,6 +217,61 @@ void main() {
       expect(find.text('Copy source 9'), findsOneWidget);
     },
   );
+
+  for (final permitted in [true, false]) {
+    testWidgets(
+      'supplier detail link follows role read permission ($permitted)',
+      (tester) async {
+        useTranslations(const Locale('en'));
+        final snapshot = returnSnapshot(
+          permissions: {
+            const Permission('purchasing.view'),
+            if (permitted) const Permission('parties.view'),
+          },
+        );
+        final router = GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => Scaffold(
+                body: AppPageBody(
+                  child: PurchaseInvoiceReadView(
+                    invoice: invoice,
+                    access: snapshot,
+                  ),
+                ),
+              ),
+            ),
+            GoRoute(
+              path: PartiesRoutes.supplierDetails.path,
+              name: PartiesRoutes.supplierDetails.name,
+              builder: (_, state) => Scaffold(
+                body: Text('Supplier role ${state.pathParameters['id']}'),
+              ),
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          buildTestApp(router: router, locale: const Locale('en')),
+        );
+        await tester.pumpAndSettle();
+        final supplier = find.text('Supplier A');
+        final link = find.ancestor(
+          of: supplier,
+          matching: find.byType(AppButton),
+        );
+        expect(supplier, findsOneWidget);
+        if (permitted) {
+          await tester.tap(link);
+          await tester.pumpAndSettle();
+          expect(find.text('Supplier role 1'), findsOneWidget);
+        } else {
+          expect(link, findsNothing);
+        }
+      },
+    );
+  }
 
   testWidgets('posted invoice loads the returns section for its own invoice', (
     tester,

@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,6 +57,7 @@ void main() {
   testWidgets('restricted statement never invokes repository', (tester) async {
     useTranslations(const Locale('en'));
     final access = await _access(false);
+    expect(FinanceRoutes.canStatement(access), isFalse);
     final ledger = _Ledger();
     await tester.pumpWidget(
       buildTestApp(
@@ -85,6 +87,7 @@ void main() {
             : const Locale('en');
         useTranslations(locale);
         final access = await _access(true);
+        expect(FinanceRoutes.canStatement(access), isTrue);
         final settings = _Settings();
         when(
           () => settings.getViewMode(

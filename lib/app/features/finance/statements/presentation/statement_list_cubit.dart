@@ -43,8 +43,7 @@ class StatementListCubit
   StatementCurrency get currency =>
       currencies.firstWhere((c) => c.id == state.query.currencyId);
   bool get canRead =>
-      access.can(StatementAccess.read) &&
-      access.state.snapshot?.isSuperAdmin == true;
+      access.state.isReady && StatementAccess.canRead(access.state.snapshot);
   Set<int> get operableBranches => {
     if (access.can(StatementAccess.applyAdvance))
       for (final b in access.state.snapshot?.viewableBranches ?? [])

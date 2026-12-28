@@ -35,8 +35,7 @@ class StatementPage extends StatelessWidget {
   final FlashMessages messages;
 
   bool get allowed =>
-      access.can(StatementAccess.read) &&
-      access.state.snapshot?.isSuperAdmin == true;
+      access.state.isReady && StatementAccess.canRead(access.state.snapshot);
 
   @override
   Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(

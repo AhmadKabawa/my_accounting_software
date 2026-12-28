@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/finance/financial_accounts/presentation/routing/financial_accounts_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -150,6 +151,9 @@ class _PaymentRouteState extends State<_PaymentRoute> {
           return PaymentVoucherDetail(
             editor: c,
             canReverse: widget.access.can(Permissions.payment.cancel),
+            canReadFinancialAccounts: FinancialAccountsRoutes.canRead(
+              widget.access,
+            ),
             breadcrumb: breadcrumb,
           );
         }
