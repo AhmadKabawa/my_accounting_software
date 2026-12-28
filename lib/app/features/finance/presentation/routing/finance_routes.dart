@@ -246,6 +246,11 @@ abstract final class FinanceRoutes {
     currencyId: currencyId,
   );
 
+  static const openingBalances = RouteItem(
+    '/finance/opening-balances',
+    'finance.openingBalances',
+  );
+
   static const expenses = RouteItem('/finance/expenses', 'finance.expenses');
   static const expenseReview = RouteItem(
     '/finance/expenses/review',

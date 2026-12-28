@@ -21,26 +21,34 @@ sealed class OpeningCommand {
 
 final class OpeningStock extends OpeningCommand {
   OpeningStock(super.target, super.date, Iterable<OpeningStockLine> lines)
-      : lines = List.unmodifiable(lines);
+    : lines = List.unmodifiable(lines);
   final List<OpeningStockLine> lines;
 
   @override
   OpeningStep get step => OpeningStep.stock;
   @override
-  Iterable<Object> get keys => lines.map((line) => (step, target.id, line.variant.id));
+  Iterable<Object> get keys =>
+      lines.map((line) => (step, target.id, line.variant.id));
 
   Map<int, Money> get totals {
     final totals = <int, Money>{};
     for (final line in lines) {
       final id = line.currency.id;
-      totals[id] = (totals[id] ?? Money.zero(id)) + line.cost.times(line.quantity);
+      totals[id] =
+          (totals[id] ?? Money.zero(id)) + line.cost.times(line.quantity);
     }
     return totals;
   }
 }
 
 final class OpeningCash extends OpeningCommand {
-  const OpeningCash(super.target, super.date, this.amount, this.currency, this.notes);
+  const OpeningCash(
+    super.target,
+    super.date,
+    this.amount,
+    this.currency,
+    this.notes,
+  );
   final Money amount;
   final OpeningCurrency currency;
   final String notes;
@@ -52,7 +60,13 @@ final class OpeningCash extends OpeningCommand {
 }
 
 final class OpeningParty extends OpeningCommand {
-  const OpeningParty(super.target, super.date, this.amount, this.currency, this.kind);
+  const OpeningParty(
+    super.target,
+    super.date,
+    this.amount,
+    this.currency,
+    this.kind,
+  );
   final Money amount;
   final OpeningCurrency currency;
   final OpeningKind kind;

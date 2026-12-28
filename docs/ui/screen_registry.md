@@ -62,6 +62,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/catalog/units/presentation/pages/units_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/costs/presentation/costs_history_screen.dart | read-only | Shared CRUD engine with target and date filters |
 | lib/app/features/costs/presentation/costs_screen.dart | crud | Shared CRUD engine with variant and model cost adjustments |
+| lib/app/features/finance/opening_balances/presentation/opening_page.dart | wizard | FIN-09 `/finance/opening-balances`; معالج بخمس خطوات. [Brief](../briefs/finance-opening-balances-b10.md) |
 | lib/app/features/finance/balances/presentation/balances_page.dart | read-only | `/finance/balances`; A6 scoped balances, in-place tabs; [Brief](../briefs/finance-balances-a6.md) |
 | lib/app/features/finance/statements/presentation/statement_page.dart | read-only | `/finance/statements/:partyId`; ledger and advance dialog; [Brief](../briefs/finance-statements-a7.md) |
 | lib/app/features/finance/balance_adjustments/presentation/adjustments_page.dart | crud | `/finance/balance-adjustments`; draft/post dialog over list or statement; [Brief](../briefs/finance-adjustments-a8.md) |

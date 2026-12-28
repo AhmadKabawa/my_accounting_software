@@ -54,6 +54,7 @@ import 'package:accounting_software/app/features/print_templates/presentation/lo
 import 'package:accounting_software/app/features/print_templates/presentation/localization/print_template_editor_property_keys.dart';
 import 'package:accounting_software/app/features/print_templates/presentation/localization/print_template_transfer_keys.dart';
 import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
+import 'package:accounting_software/app/features/finance/opening_balances/presentation/localization/opening_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchase_entry_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
@@ -213,6 +214,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...CountriesKeys.values,
   // [catalogD:end]
   ...FinanceKeys.values,
+  ...OpeningKeys.values,
   ...DeferredExpenseKeys.values,
   ...ExpenseKeys.values,
   ...ExpenseReviewKeys.values,

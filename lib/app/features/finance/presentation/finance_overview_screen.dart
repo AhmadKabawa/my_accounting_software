@@ -41,6 +41,9 @@ import 'package:accounting_software/app/features/finance/expenses/presentation/e
 import 'package:accounting_software/app/features/finance/expenses/domain/expense_review.dart';
 import 'package:accounting_software/app/features/finance/expenses/presentation/expense_review_keys.dart';
 
+import 'package:accounting_software/app/features/finance/opening_balances/presentation/opening_access.dart';
+import 'package:accounting_software/app/features/finance/opening_balances/presentation/localization/opening_keys.dart';
+
 class FinanceOverviewScreen extends StatelessWidget {
   const FinanceOverviewScreen({super.key});
 
@@ -172,10 +175,19 @@ class FinanceOverviewScreen extends StatelessWidget {
                 ),
             ],
           ),
-        if (canReadBalances || access.can(AdjustmentAccess.read))
+        if (canReadBalances ||
+            access.can(AdjustmentAccess.read) ||
+            access.can(OpeningScope.route))
           AppModuleOverviewSection(
             titleKey: FinanceKeys.groupBalances,
             entries: [
+              if (access.can(OpeningScope.route))
+                AppModuleOverviewEntry(
+                  icon: AppIcons.checklist,
+                  titleKey: OpeningKeys.title,
+                  descriptionKey: OpeningKeys.description,
+                  onOpen: () => context.go(FinanceRoutes.openingBalances.path),
+                ),
               if (canReadBalances)
                 AppModuleOverviewEntry(
                   icon: AppIcons.payment,

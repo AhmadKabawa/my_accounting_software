@@ -29,7 +29,14 @@ class OpeningCurrency {
 }
 
 class OpeningVariant {
-  const OpeningVariant(this.id, this.label, this.colorId, this.color, this.sizeId, this.size);
+  const OpeningVariant(
+    this.id,
+    this.label,
+    this.colorId,
+    this.color,
+    this.sizeId,
+    this.size,
+  );
   final int id;
   final String label;
   final int? colorId, sizeId;
@@ -37,7 +44,11 @@ class OpeningVariant {
 }
 
 class OpeningLookups {
-  const OpeningLookups(this.targets, this.currencies, {this.products = const []});
+  const OpeningLookups(
+    this.targets,
+    this.currencies, {
+    this.products = const [],
+  });
   final List<OpeningOption> targets, products;
   final List<OpeningCurrency> currencies;
   OpeningCurrency? currency(int? id) =>
@@ -59,6 +70,7 @@ class OpeningReadiness {
 }
 
 enum OpeningEvidence { found, partial, inconclusive }
+
 enum OpeningResult { posted, rejected, duplicate, unknown }
 
 /// Cancellation for a single read, without leaking its transport to callers.

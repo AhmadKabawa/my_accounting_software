@@ -5,8 +5,15 @@ import 'opening_command.dart';
 import 'opening_models.dart';
 
 abstract interface class OpeningRepository {
-  Future<Either<Failure, OpeningLookups>> lookups(OpeningStep step, int? branchId, OpeningRead read);
-  Future<Either<Failure, List<OpeningVariant>>> variants(int productId, OpeningRead read);
+  Future<Either<Failure, OpeningLookups>> lookups(
+    OpeningStep step,
+    int? branchId,
+    OpeningRead read,
+  );
+  Future<Either<Failure, List<OpeningVariant>>> variants(
+    int productId,
+    OpeningRead read,
+  );
   Future<Either<Failure, OpeningReadiness>> readiness(OpeningRead read);
   Future<OpeningEvidence> evidence(OpeningCommand command, OpeningRead read);
 }

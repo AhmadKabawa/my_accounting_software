@@ -53,6 +53,8 @@ import 'package:accounting_software/app/features/finance/categories_reasons/di/f
 import 'package:accounting_software/app/features/finance/balances/di/balances_di.dart';
 import 'package:accounting_software/app/features/finance/expenses/di/expenses_di.dart';
 
+import 'package:accounting_software/app/features/finance/opening_balances/di/opening_di.dart';
+
 /// Composition root: infrastructure first, then core access and features.
 Future<void> initServiceLocator() async {
   await initCoreDI(refreshEndpoint: AuthEndpoints.token);
@@ -101,6 +103,7 @@ Future<void> initServiceLocator() async {
   initPaymentVouchersDI();
   initBalancesDI();
   initExpensesDI();
+  initOpeningBalancesDI();
   initPosDI();
   initSalesDI();
   initInventoryDI();
