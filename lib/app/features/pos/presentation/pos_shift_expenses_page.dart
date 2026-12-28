@@ -1,3 +1,4 @@
+import 'package:dartz/dartz.dart' show Unit;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -41,92 +42,111 @@ class PosShiftExpensesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
-      child: CrudListScreen(
-        config: CrudListConfig(
-          screenId: 'pos.shift.expenses',
-          titleKey: PosKeys.shiftExpenses,
-          manageAccess: const Permission('finance.expenses'),
-          searchHintKey: PosKeys.expenseSearch,
-          addLabelKey: PosKeys.shiftExpenses,
-          createCubit: () => PosReadListCubit<PosShiftExpenseRecord>(
-            query: const PosListQuery(sort: PosListSort.date),
-            messages: messages,
-            loadPage: (query) async {
-              final json = await repository.rpc('pos_my_shift_expenses', {
-                'p_session': session,
-                'p_search': query.search,
-                'p_sort': query.order,
-                'p_limit': query.pageSize,
-                'p_offset': query.offset,
-              });
-              final page = posReadPage(
-                json,
-                query,
-                PosShiftExpenseRecord.fromJson,
-              );
-              return (
-                page: page,
-                counts: [page.totalCount, json['unreviewed_count'] as int],
-              );
-            },
+      child:
+          CrudListScreen<
+            PosShiftExpenseRecord,
+            PosListQuery,
+            PosReadListCubit<PosShiftExpenseRecord>,
+            Unit
+          >(
+            config:
+                CrudListConfig<
+                  PosShiftExpenseRecord,
+                  PosListQuery,
+                  PosReadListCubit<PosShiftExpenseRecord>,
+                  Unit
+                >(
+                  screenId: 'pos.shift.expenses',
+                  titleKey: PosKeys.shiftExpenses,
+                  manageAccess: const Permission('finance.expenses'),
+                  searchHintKey: PosKeys.expenseSearch,
+                  addLabelKey: PosKeys.shiftExpenses,
+                  createCubit: () => PosReadListCubit<PosShiftExpenseRecord>(
+                    query: const PosListQuery(sort: PosListSort.date),
+                    messages: messages,
+                    loadPage: (query) async {
+                      final json = await repository
+                          .rpc('pos_my_shift_expenses', {
+                            'p_session': session,
+                            'p_search': query.search,
+                            'p_sort': query.order,
+                            'p_limit': query.pageSize,
+                            'p_offset': query.offset,
+                          });
+                      final page = posReadPage(
+                        json,
+                        query,
+                        PosShiftExpenseRecord.fromJson,
+                      );
+                      return (
+                        page: page,
+                        counts: [
+                          page.totalCount,
+                          json['unreviewed_count'] as int,
+                        ],
+                      );
+                    },
+                  ),
+                  rowId: (row) => row.id,
+                  itemLabel: (row) => row.reference ?? row.category,
+                  capabilities: const CrudCapabilities(
+                    showAddAction: false,
+                    showRowActions: false,
+                    duplicate: false,
+                    bulkSelection: false,
+                  ),
+                  viewModes: const [AppViewMode.table, AppViewMode.cards],
+                  breadcrumb: (context) => AppBreadcrumb(
+                    items: [
+                      AppBreadcrumbItem(
+                        label: PosKeys.backToSale,
+                        onTap: () {
+                          if (context.canPop()) {
+                            context.pop();
+                          } else {
+                            context.go(PosRoutes.sale.path);
+                          }
+                        },
+                      ),
+                      const AppBreadcrumbItem(label: PosKeys.shiftExpenses),
+                    ],
+                  ),
+                  statsBuilder: (slot) => ListQueryStats<PosKeys>(
+                    requestKey: (
+                      slot.cubit,
+                      slot.state.query.copyWith(pageSize: 1),
+                    ),
+                    refreshing: slot.state.isRefreshing,
+                    items: const [
+                      StatItem(
+                        labelKey: PosKeys.shiftExpenses,
+                        value: null,
+                        icon: AppIcons.sale,
+                        tone: AppBadgeTone.neutral,
+                      ),
+                      StatItem(
+                        labelKey: PosKeys.expensePending,
+                        value: null,
+                        icon: AppIcons.payment,
+                        tone: AppBadgeTone.warning,
+                      ),
+                    ],
+                    loadCounts: () => slot.cubit.counts(slot.state.query),
+                  ),
+                  sort: posListSort<PosShiftExpenseRecord>(const [
+                    FilterBarSortOption(key: 'date', label: PosKeys.shiftDate),
+                    FilterBarSortOption(
+                      key: 'reference',
+                      label: PosKeys.expenseReference,
+                    ),
+                  ], PosListSort.date),
+                  filterControls: (_) => const [],
+                  activeFilters: (_) => const [],
+                  onPageSizeChanged: (cubit, size) =>
+                      cubit.apply(cubit.state.query.copyWith(pageSize: size)),
+                  dataSection: _expenses,
+                ),
           ),
-          rowId: (row) => row.id,
-          itemLabel: (row) => row.reference ?? row.category,
-          capabilities: const CrudCapabilities(
-            showAddAction: false,
-            showRowActions: false,
-            duplicate: false,
-            bulkSelection: false,
-          ),
-          viewModes: const [AppViewMode.table, AppViewMode.cards],
-          breadcrumb: (context) => AppBreadcrumb(
-            items: [
-              AppBreadcrumbItem(
-                label: PosKeys.backToSale,
-                onTap: () {
-                  if (context.canPop()) {
-                    context.pop();
-                  } else {
-                    context.go(PosRoutes.sale.path);
-                  }
-                },
-              ),
-              const AppBreadcrumbItem(label: PosKeys.shiftExpenses),
-            ],
-          ),
-          statsBuilder: (slot) => ListQueryStats<PosKeys>(
-            requestKey: (slot.cubit, slot.state.query.copyWith(pageSize: 1)),
-            refreshing: slot.state.isRefreshing,
-            items: const [
-              StatItem(
-                labelKey: PosKeys.shiftExpenses,
-                value: null,
-                icon: AppIcons.sale,
-                tone: AppBadgeTone.neutral,
-              ),
-              StatItem(
-                labelKey: PosKeys.expensePending,
-                value: null,
-                icon: AppIcons.payment,
-                tone: AppBadgeTone.warning,
-              ),
-            ],
-            loadCounts: () => slot.cubit.counts(slot.state.query),
-          ),
-          sort: posListSort<PosShiftExpenseRecord>(const [
-            FilterBarSortOption(key: 'date', label: PosKeys.shiftDate),
-            FilterBarSortOption(
-              key: 'reference',
-              label: PosKeys.expenseReference,
-            ),
-          ], PosListSort.date),
-          filterControls: (_) => const [],
-          activeFilters: (_) => const [],
-          onPageSizeChanged: (cubit, size) =>
-              cubit.apply(cubit.state.query.copyWith(pageSize: size)),
-          dataSection: _expenses,
-        ),
-      ),
     ),
   );
 }

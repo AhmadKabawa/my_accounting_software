@@ -56,7 +56,13 @@ class PosShiftHistoryPage extends StatelessWidget {
   Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
     builder: (context, access) => Scaffold(
       body: SafeArea(
-        child: CrudListScreen(key: ValueKey(access), config: _config()),
+        child:
+            CrudListScreen<
+              PosShiftHistoryRecord,
+              PosListQuery,
+              _HistoryCubit,
+              Unit
+            >(key: ValueKey(access), config: _config()),
       ),
     ),
   );
