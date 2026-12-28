@@ -98,7 +98,7 @@ class _AccountApi extends RecordingApi {
     JsonFactory<T>? fromJson,
     JsonListFactory<T>? fromJsonList,
     CancelToken? cancelToken,
-    bool requiresAuth = true,
+    bool? requiresAuth,
   }) async {
     expect(path, AccountingRemote.accounts);
     expect(queryParameters?['id'], 'eq.7');
