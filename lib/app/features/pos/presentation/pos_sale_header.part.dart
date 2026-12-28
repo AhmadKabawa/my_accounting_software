@@ -76,10 +76,49 @@ extension _PosSaleHeader on _PosSaleState {
           anchorBuilder: (context, toggle, open) => AppIconButton(
             AppIcons.more,
             tooltipKey: PosKeys.more,
-            onPressed: c.busy ? null : toggle,
+            onPressed: c.busy
+                ? null
+                : () {
+                    if (!open && c.can('finance.expenses')) {
+                      _updateUi(
+                        () => _expenseCheck = widget.checkExpense?.call(
+                          c.session!,
+                        ),
+                      );
+                    }
+                    toggle();
+                  },
             variant: AppButtonVariant.text,
           ),
           children: [
+            if (c.can('finance.expenses') && widget.onAddExpense != null)
+              FutureBuilder<AppKey?>(
+                future: _expenseCheck,
+                builder: (context, snapshot) {
+                  final enabled =
+                      snapshot.connectionState == ConnectionState.done &&
+                      !snapshot.hasError &&
+                      snapshot.data == null;
+                  final item = AppDropdownItem(
+                    label: PosKeys.addExpense,
+                    icon: AppIcons.payment,
+                    onPressed: enabled ? _addExpense : null,
+                  );
+                  final reason = snapshot.data;
+                  return reason == null
+                      ? item
+                      : Tooltip(
+                          message: reason.tr(context: context),
+                          child: item,
+                        );
+                },
+              ),
+            if (c.access.can(const Permission('finance.expenses')))
+              AppDropdownItem(
+                label: PosKeys.shiftExpenses,
+                icon: AppIcons.sale,
+                onPressed: _openExpenses,
+              ),
             if (c.access.can(SalesRoutes.view))
               AppDropdownItem(
                 label: PosKeys.shiftSales,

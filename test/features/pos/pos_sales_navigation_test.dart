@@ -12,6 +12,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_message/fl
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_sale.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_shift_expenses_page.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/features/pos/presentation/routing/pos_routes.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
 import 'package:accounting_software/app/features/sales/domain/sales_history.dart';
@@ -29,13 +31,17 @@ import 'pos_cashier_test_fixture.dart';
 void main() {
   setUpAll(() => registerFallbackValue(const Permission('test')));
 
-  testWidgets('shift sales and a return keep the cashier workspace mounted', (
+  testWidgets('all shift actions keep the cashier workspace mounted', (
     tester,
   ) async {
     useTranslations(const Locale('en'));
     setScreenSize(tester, const Size(1440, 1000));
 
-    final controller = cashierController(salesAccess: true, hasHeldDraft: true);
+    final controller = cashierController(
+      salesAccess: true,
+      expenseAccess: true,
+      hasHeldDraft: true,
+    );
     await controller.addBasketTab();
     await controller.switchBasketTab(0);
     final basket = controller.basket!;
@@ -71,6 +77,30 @@ void main() {
                     scanService: scan,
                     onExit: () {},
                     onClose: () {},
+                    checkExpense: (_) async => null,
+                    onAddExpense: (context, session) async {
+                      expect(session, 7);
+                      await showDialog<void>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: Text(PosKeys.addExpense.en),
+                          actions: [
+                            AppButton(
+                              PosKeys.backToSale,
+                              onPressed: () => Navigator.pop(context),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                GoRoute(
+                  path: PosRoutes.shiftExpenses.path,
+                  builder: (_, state) => PosShiftExpensesPage(
+                    session: int.parse(state.pathParameters['id']!),
+                    repository: controller.repo,
+                    messages: sl<FlashMessages>(),
                   ),
                 ),
               ],
@@ -106,8 +136,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Future<void> returnToSale() async {
-      await tester.tap(find.text(SalesKeys.backToPos.en));
+    Future<void> returnToSale([String? label]) async {
+      await tester.tap(find.text(label ?? SalesKeys.backToPos.en));
       await tester.pumpAndSettle();
       expect(tester.state(find.byType(PosSale)), same(saleState));
       expect(controller.basket, same(basket));
@@ -115,6 +145,14 @@ void main() {
       expect(controller.activeBasketTab, 0);
       expect(tester.takeException(), isNull);
     }
+
+    await openAction(PosKeys.addExpense);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await returnToSale(PosKeys.backToSale.en);
+
+    await openAction(PosKeys.shiftExpenses);
+    expect(find.text('POS-EXPENSE-74'), findsWidgets);
+    await returnToSale(PosKeys.backToSale.en);
 
     await openAction(PosKeys.shiftSales);
     expect(

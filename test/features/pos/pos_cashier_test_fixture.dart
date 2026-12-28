@@ -179,6 +179,25 @@ class _Repo extends PosRepository {
               {'id': id, 'color_id': id == 13 ? 2 : 1},
           ],
         };
+      case 'pos_my_shift_expenses':
+        if (args['p_session'] != 7) throw StateError('Wrong expense session');
+        return {
+          'total_count': 1,
+          'unreviewed_count': 1,
+          'rows': [
+            {
+              'id': 74,
+              'reference': 'POS-EXPENSE-74',
+              'category': 'Office',
+              'expense_date': '2026-12-26T09:00:00Z',
+              'amount': '10.25',
+              'currency_id': 3,
+              'currency_code': 'BASE',
+              'decimal_places': 2,
+              'review_status': 'PENDING',
+            },
+          ],
+        };
       case 'pos_shift_summary':
         return {
           'invoice_count': 1,
@@ -250,6 +269,7 @@ PosController cashierController({
   bool options = false,
   bool otherBranches = false,
   bool salesAccess = false,
+  bool expenseAccess = false,
   bool hasHeldDraft = false,
 }) {
   final access = _Access();
@@ -264,6 +284,7 @@ PosController cashierController({
       Permission('sales.create'),
       Permission('sales.post'),
       Permission('finance.payments'),
+      if (expenseAccess) const Permission('finance.expenses'),
       if (salesAccess) ...{
         Permission('sales.view'),
         Permission('sales.return'),

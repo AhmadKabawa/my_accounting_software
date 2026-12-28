@@ -154,6 +154,7 @@ List<RouteItem> buildRegisteredRouteRegistry({
   InventoryRoutes.newTransfer,
   InventoryRoutes.transfer,
   PosRoutes.sale,
+  PosRoutes.shiftExpenses,
   SalesRoutes.returnDetail,
   SalesRoutes.returnInvoice,
   SalesRoutes.invoiceDetail,
@@ -164,4 +165,3 @@ final List<RouteItem> allRoutes = buildRouteRegistry();
 
 /// Complete route registry used by routing guards and classification.
 final List<RouteItem> registeredRoutes = buildRegisteredRouteRegistry();
-

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
@@ -27,11 +28,15 @@ class PosWorkspacePage extends StatefulWidget {
     required this.scanService,
     required this.printer,
     required this.saleRoute,
+    this.checkExpense,
+    this.onAddExpense,
   });
   final PosController Function() createController;
   final ScanService scanService;
   final PrintDocumentService printer;
   final bool saleRoute;
+  final Future<AppKey?> Function(int session)? checkExpense;
+  final Future<void> Function(BuildContext context, int session)? onAddExpense;
   @override
   State<PosWorkspacePage> createState() => _PosWorkspacePageState();
 }
@@ -141,6 +146,8 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
           scanService: widget.scanService,
           onExit: () => context.go('/home'),
           onClose: () => _close(c.shift!),
+          checkExpense: widget.checkExpense,
+          onAddExpense: widget.onAddExpense,
         );
       }
       return PosLayout(

@@ -3,6 +3,12 @@ import 'package:accounting_software/app/features/sales/presentation/routing/sale
 import 'package:accounting_software/app/features/access/presentation/routing/access_routes.dart';
 import 'package:accounting_software/app/features/pos/presentation/routing/pos_routes.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_workspace_page.dart';
+import 'package:accounting_software/app/features/pos/data/pos_repository.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_shift_expenses_page.dart';
+import 'package:accounting_software/app/features/finance/expenses/data/expenses_repository.dart';
+import 'package:accounting_software/app/features/finance/expenses/data/expense_receipts.dart';
+import 'package:accounting_software/app/features/finance/expenses/data/pos_expense_remote.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/pos_expense_editor.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
@@ -149,7 +155,8 @@ class AppRouter {
       ...buildAccessGoRoutes(),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
-          if (state.uri.path == PosRoutes.home.path || state.uri.path == PosRoutes.sale.path) {
+          if (state.uri.path == PosRoutes.home.path ||
+              state.uri.path == PosRoutes.sale.path) {
             return FlashMessageListener(child: navigationShell);
           }
           if (OrgAccess(accessCubit).hasStandaloneDestination(state.uri.path)) {
@@ -331,15 +338,22 @@ class AppRouter {
                 onExit: (context, state) async {
                   final scope = UnsavedChangesGuardScope.maybeOf(context);
                   if (scope == null) return true;
-                  final allowed = await scope.guard.confirmBranch(scope.activeBranchIndex);
+                  final allowed = await scope.guard.confirmBranch(
+                    scope.activeBranchIndex,
+                  );
                   if (!allowed || !context.mounted) return false;
                   scope.guard.discardBranch(scope.activeBranchIndex);
                   return true;
                 },
-                builder: (_, state) => ReorderPage(repository: sl<ReorderRepository>(),
-                  access: accessCubit, messages: sl<FlashMessages>(),
+                builder: (_, state) => ReorderPage(
+                  repository: sl<ReorderRepository>(),
+                  access: accessCubit,
+                  messages: sl<FlashMessages>(),
                   launcher: sl<PurchaseProposalLauncher>(),
-                  contextWarehouse: int.tryParse(state.uri.queryParameters['warehouse'] ?? '')),
+                  contextWarehouse: int.tryParse(
+                    state.uri.queryParameters['warehouse'] ?? '',
+                  ),
+                ),
               ),
               GoRoute(
                 path: InventoryRoutes.newAdjustment.path,
@@ -379,7 +393,9 @@ class AppRouter {
                 onExit: (context, state) async {
                   final scope = UnsavedChangesGuardScope.maybeOf(context);
                   if (scope == null) return true;
-                  final allowed = await scope.guard.confirmBranch(scope.activeBranchIndex);
+                  final allowed = await scope.guard.confirmBranch(
+                    scope.activeBranchIndex,
+                  );
                   if (!allowed || !context.mounted) return false;
                   scope.guard.discardBranch(scope.activeBranchIndex);
                   return true;
@@ -388,7 +404,9 @@ class AppRouter {
                   repository: sl<TransferRepository>(),
                   access: accessCubit,
                   from: int.tryParse(state.uri.queryParameters['from'] ?? ''),
-                  variant: int.tryParse(state.uri.queryParameters['variant'] ?? ''),
+                  variant: int.tryParse(
+                    state.uri.queryParameters['variant'] ?? '',
+                  ),
                 ),
               ),
               GoRoute(
@@ -397,7 +415,9 @@ class AppRouter {
                 onExit: (context, state) async {
                   final scope = UnsavedChangesGuardScope.maybeOf(context);
                   if (scope == null) return true;
-                  final allowed = await scope.guard.confirmBranch(scope.activeBranchIndex);
+                  final allowed = await scope.guard.confirmBranch(
+                    scope.activeBranchIndex,
+                  );
                   if (!allowed || !context.mounted) return false;
                   scope.guard.discardBranch(scope.activeBranchIndex);
                   return true;
@@ -426,16 +446,55 @@ class AppRouter {
           StatefulShellBranch(
             routes: [
               for (final route in [PosRoutes.home, PosRoutes.sale])
-                GoRoute(path: route.path, name: route.name,
-                  redirect: (_, _) => accessCubit.state.isReady &&
-                    !accessCubit.canAny(const [Permission('pos.session'), Permission('pos.manage')])
-                    ? AccessRoutes.denied.path : null,
+                GoRoute(
+                  path: route.path,
+                  name: route.name,
+                  redirect: (_, _) =>
+                      accessCubit.state.isReady &&
+                          !accessCubit.canAny(const [
+                            Permission('pos.session'),
+                            Permission('pos.manage'),
+                          ])
+                      ? AccessRoutes.denied.path
+                      : null,
                   builder: (_, _) => PosWorkspacePage(
                     createController: () => sl<PosController>(),
-                    scanService: sl<ScanService>(), printer: sl<PrintDocumentService>(),
+                    scanService: sl<ScanService>(),
+                    printer: sl<PrintDocumentService>(),
                     saleRoute: route == PosRoutes.sale,
+                    checkExpense: (session) async {
+                      final result = await PosExpenseRemote(
+                        sl<ExpensesRepository>().api,
+                      ).context(session);
+                      return result.fold(
+                        (failure) => failure.messageKey,
+                        (_) => null,
+                      );
+                    },
+                    onAddExpense: (context, session) => launchPosExpenseEditor(
+                      context,
+                      access: accessCubit,
+                      repository: sl<ExpensesRepository>(),
+                      receipts: sl<ExpenseReceipts>(),
+                      session: session,
+                    ),
                   ),
                 ),
+              GoRoute(
+                path: PosRoutes.shiftExpenses.path,
+                name: PosRoutes.shiftExpenses.name,
+                redirect: (_, _) =>
+                    accessCubit.state.isReady &&
+                        !accessCubit.can(const Permission('finance.expenses'))
+                    ? AccessRoutes.denied.path
+                    : null,
+                builder: (_, state) => PosShiftExpensesPage(
+                  key: state.pageKey,
+                  session: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+                  repository: sl<PosRepository>(),
+                  messages: sl<FlashMessages>(),
+                ),
+              ),
             ],
           ),
           StatefulShellBranch(routes: buildSalesGoRoutes(accessCubit)),
@@ -458,4 +517,3 @@ class AppRouter {
     branchSelectionRequired: accessCubit.state.needsBranchSelection,
   );
 }
-

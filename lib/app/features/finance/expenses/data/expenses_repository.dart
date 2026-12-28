@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/storage/storage_key.dart';
 import 'package:accounting_software/app/core/storage/storage_service.dart';
 import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import 'package:dartz/dartz.dart';
+import 'pos_expense_remote.dart';
 import 'package:dio/dio.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
@@ -219,6 +220,9 @@ class ExpensesRepository {
 
   Future<Either<Failure, Unit>> post(int id) =>
       _rpc('post_expense', {'p_expense_id': id});
+  Future<Either<Failure, Unit>> postForShift(int session, int id) =>
+      PosExpenseRemote(api).post(session, id);
+
   Future<Either<Failure, Unit>> reverse(int id, String reason) =>
       _rpc('reverse_expense', {'p_expense_id': id, 'p_reason': reason});
   Future<Either<Failure, Unit>> attach(int id, String path) =>
