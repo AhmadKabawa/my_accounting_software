@@ -1,7 +1,7 @@
 import 'package:accounting_software/app/core/foundation/costs/accounting_cost_operations.dart';
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_result.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_adjustment.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_change_preview.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_entry.dart';
@@ -11,8 +11,8 @@ import 'package:accounting_software/app/features/costs/domain/costs_query.dart';
 abstract interface class CostsRepository implements AccountingCostOperations {
   bool get searchWasTruncated;
   Future<Either<Failure, List<CostCurrency>>> getActiveCurrencies();
-  Future<Either<Failure, PagedResult<CostEntry>>> getCosts(CostsQuery query);
-  Future<Either<Failure, PagedResult<CostAdjustment>>> getHistory({
+  Future<Either<Failure, PaginatedResult<CostEntry>>> getCosts(CostsQuery query);
+  Future<Either<Failure, PaginatedResult<CostAdjustment>>> getHistory({
     required int page,
     required int pageSize,
     int? productId,

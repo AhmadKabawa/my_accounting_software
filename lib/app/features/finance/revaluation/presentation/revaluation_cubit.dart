@@ -1,10 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
-import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/features/finance/revaluation/data/revaluation_remote.dart';
+import 'package:accounting_software/app/features/finance/revaluation/domain/revaluation_repository.dart';
 import 'package:accounting_software/app/features/finance/revaluation/domain/revaluation.dart';
 
 class RevaluationState extends Equatable {
@@ -18,7 +16,7 @@ class RevaluationState extends Equatable {
 
 class RevaluationEditorCubit extends Cubit<RevaluationState> {
   RevaluationEditorCubit(this.remote, this.branch) : super(const RevaluationState());
-  final RevaluationRemote remote;
+  final RevaluationRepository remote;
   final int branch;
   int _load = 0;
   bool _busy = false;
@@ -28,14 +26,14 @@ class RevaluationEditorCubit extends Cubit<RevaluationState> {
     emit(RevaluationState(period: period));
     final result = await remote.read(branch, period);
     if (isClosed || load != _load) return;
-    result.when(
-      success: (data) => emit(RevaluationState(period: period, data: data)),
-      failure: (error) => emit(
+    result.fold(
+      (failure) => emit(
         RevaluationState(
           period: period,
-          error: ExceptionMapper.map(error).messageKey,
+          error: failure.messageKey,
         ),
       ),
+      (data) => emit(RevaluationState(period: period, data: data)),
     );
   }
 
@@ -46,10 +44,7 @@ class RevaluationEditorCubit extends Cubit<RevaluationState> {
     _busy = true;
     try {
       final result = await remote.run(action, branch, period);
-      return result.when(
-        success: (_) => null,
-        failure: (error) => ExceptionMapper.map(error).messageKey,
-      );
+      return result.fold((failure) => failure.messageKey, (_) => null);
     } finally {
       _busy = false;
     }

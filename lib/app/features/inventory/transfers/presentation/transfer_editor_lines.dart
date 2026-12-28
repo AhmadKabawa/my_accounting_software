@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/inventory/transfers/domain/transfer_failures.dart';
 import 'package:flutter/material.dart';
 import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -23,7 +24,7 @@ class TransferEditorLines extends StatelessWidget {
       spacing: context.ui.spacing.sm,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (groups.isEmpty) const AppText(TransferKeys.noItems),
+        if (groups.isEmpty) const AppText(TransferFailureKeys.noItems),
         for (final group in groups.entries)
           AppCard(child: Column(
             spacing: context.ui.spacing.sm,
@@ -84,7 +85,7 @@ class _LineFieldState extends State<_LineField> {
         if (available == null)
           const AppText(TransferKeys.unavailable)
         else AppText.raw(available.toString(), color: exceeds ? Theme.of(context).colorScheme.error : null),
-        if (exceeds) AppText(TransferKeys.insufficient, color: Theme.of(context).colorScheme.error),
+        if (exceeds) AppText(TransferFailureKeys.insufficient, color: Theme.of(context).colorScheme.error),
         AppTextField(
           controller: _quantity, labelKey: TransferKeys.requested,
           enabled: widget.enabled, keyboardType: const TextInputType.numberWithOptions(decimal: true),

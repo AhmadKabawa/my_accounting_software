@@ -16,7 +16,7 @@ import 'package:accounting_software/app/features/org/presentation/pages/central_
 import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
 
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/features/org/employees/data/employees_repository.dart';
+import 'package:accounting_software/app/features/org/employees/domain/employees_repository.dart';
 import 'package:accounting_software/app/features/org/employees/presentation/employees_page.dart';
 import 'package:accounting_software/app/features/org/pos_terminals/domain/org_pos_models.dart';
 import 'package:accounting_software/app/features/org/pos_terminals/presentation/pages/org_pos_terminals_page.dart';

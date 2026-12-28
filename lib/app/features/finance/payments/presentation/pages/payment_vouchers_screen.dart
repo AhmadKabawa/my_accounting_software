@@ -32,7 +32,7 @@ import 'package:accounting_software/app/features/finance/payments/domain/payment
 import 'package:accounting_software/app/features/finance/payments/domain/payment_voucher_list_query.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/cubit/payment_vouchers_list_cubit.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
-import 'package:accounting_software/app/features/finance/payments/data/payment_lookups.dart';
+import 'package:accounting_software/app/features/finance/payments/domain/payment_lookups.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
