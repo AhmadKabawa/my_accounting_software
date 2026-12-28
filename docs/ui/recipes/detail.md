@@ -1,6 +1,6 @@
 # Recipe — entity detail
 
-[Classify](../screen_type_decision.md) · [Complete the Brief](../screen_capabilities.md) · [Layout](../layout_rules.md)
+[Classify](../screen_type_decision.md) · [Complete the Brief](../screen_capabilities.md) · [Layout](../layout_rules.md) · [Template card](../templates/entity_detail.md)
 
 ## Required
 
