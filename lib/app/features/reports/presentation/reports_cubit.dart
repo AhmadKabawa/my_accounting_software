@@ -14,8 +14,9 @@ import 'package:accounting_software/app/features/reports/presentation/localizati
 class ReportsCubit extends PagedListCubit<ReportRow, ReportQuery, PagedMutationKind> {
   ReportsCubit(
     this.repository, this.access, this.scope, this.selectedBranch,
-    FlashMessages messages, {DateTime? today},
-  ) : super(
+    FlashMessages messages, {
+    DateTime? today,
+  }) : super(
     initialQuery: ReportQuery.initial(today ?? DateTime.now(), selectedBranch),
     flashMessages: messages,
   );

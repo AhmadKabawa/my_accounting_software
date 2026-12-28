@@ -96,7 +96,7 @@ ReportKeys _label(ReportType type) => switch (type) {
 Widget _stats(ReportSlot slot) {
   final result = slot.state.result;
   final page = result is ReportPageResult ? result : null;
-  return ListStatsBar.standard<ReportType>(
+  return ListStatsBar<ReportType>.standard(
     items: [
       StatItem(labelKey: ReportKeys.groups, value: page?.totalCount.toString(),
         icon: AppIcons.reports, tone: AppBadgeTone.info),

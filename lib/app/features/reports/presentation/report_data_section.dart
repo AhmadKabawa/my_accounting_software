@@ -64,7 +64,7 @@ Widget reportDataSection(CrudDataContext<ReportRow, ReportQuery, ReportsCubit> d
 }
 
 DataTableColumn<ReportRow> _amountColumn(AppKey label, Money? Function(ReportRow) value) =>
-    DataTableColumn(labelKey: label, numeric: true, cellBuilder: (_, row) => _money(value(row)));
+    DataTableColumn(labelKey: label, numeric: true, cellBuilder: (_, row) => _money(value(row), row.currencyCode));
 
 Widget _cashier(ReportRow row) => row.cashierId == null
     ? const AppText(ReportKeys.unassigned)
@@ -81,12 +81,20 @@ Widget _field(AppKey key, Widget value) => Row(
   ],
 );
 
-Widget _money(Money? money) {
+Widget _money(Money? money, String? currencyCode) {
   if (money == null) return const AppText(ReportKeys.unknown);
   final exact = money.toPlainString();
   final point = exact.indexOf('.');
   final scale = point < 0 ? 0 : exact.length - point - 1;
+  final code = currencyCode ?? money.currencyId.toString();
   return AppText.raw(scale <= MoneyRounding.maxDecimalPlaces
-    ? AmountFormatter.formatDecimal(money.amount, decimalPlaces: scale)
-    : exact);
+    ? AmountFormatter.format(
+        money,
+        currency: CurrencyDisplay(
+          currencyId: money.currencyId,
+          decimalPlaces: scale,
+          label: code,
+        ),
+      )
+    : '$exact $code');
 }

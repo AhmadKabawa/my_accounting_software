@@ -12,9 +12,9 @@ import 'package:accounting_software/app/features/reports/domain/report_row.dart'
 import 'package:accounting_software/app/features/reports/presentation/localization/report_keys.dart';
 import 'package:accounting_software/app/features/reports/presentation/reports_cubit.dart';
 
-typedef _Slot = CrudSlotContext<ReportRow, ReportQuery, ReportsCubit>;
+typedef ReportFilterSlot = CrudSlotContext<ReportRow, ReportQuery, ReportsCubit>;
 
-List<Widget> reportFilters(_Slot slot) {
+List<Widget> reportFilters(ReportFilterSlot slot) {
   final query = slot.state.query;
   final snapshot = slot.cubit.scope.snapshot;
   return [
@@ -74,7 +74,7 @@ List<Widget> reportFilters(_Slot slot) {
   ];
 }
 
-List<FilterBarFilter> reportFilterChips(_Slot slot) {
+List<FilterBarFilter> reportFilterChips(ReportFilterSlot slot) {
   final query = slot.state.query;
   final snapshot = slot.cubit.scope.snapshot;
   return [
