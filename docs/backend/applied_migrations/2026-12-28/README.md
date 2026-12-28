@@ -26,3 +26,7 @@ Existing open-shift count attempts created before this migration require a fresh
 | [Executed acceptance](tests/74_pos_shift_expenses_acceptance.sql) | Real database, synthetic rollback-only drawer and actors using existing CASHIER/ACCOUNTANT roles. |
 
 Acceptance passed before installation (migration + test in one rolled-back transaction) and again after registered installation. Authenticated SQL role exercised actual expense INSERT/RETURNING, posting, journal, attribution, retry and list; this is **not external JWT/HTTP or Flutter UI acceptance**. See [verification](reports/74_pos_shift_expenses_verification.md).
+
+## POS shift history — migration 75
+
+Applied to approved test project only, version `20261228133147`, exact registered SQL verified. Do not reapply. [Migration](migrations/75_pos_shift_history.sql), [rollback](rollbacks/75_pos_shift_history_rollback.sql), [original tests](tests/75_pos_shift_history_tests.sql), [executed acceptance](tests/75_pos_shift_history_acceptance.sql), [verification](reports/75_pos_shift_history_verification.md). Actual authenticated SQL-role acceptance passed before and after deployment; no durable fixtures. X/Z and branch permissions verified at database projection level, not physical printing.
