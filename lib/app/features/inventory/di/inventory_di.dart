@@ -5,7 +5,10 @@ import 'package:accounting_software/app/features/inventory/data/inventory_reposi
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import '../adjustments/data/count_repository.dart';
 
+import '../transfers/di/transfer_di.dart';
+
 void initInventoryDI() {
+  initTransferDI();
   sl.registerLazySingleton<InventoryRepository>(
     () => InventoryRepository(sl<IApiClient>()),
   );
