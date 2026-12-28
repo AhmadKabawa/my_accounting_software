@@ -402,13 +402,15 @@ class ReturnRepository {
       'allocation_type': 'eq.REFUND',
       'payment.branch_id': 'eq.${record.branch}',
       'payment.payment_type': 'eq.REFUND',
-      'payment.status': 'in.(DRAFT,POSTED)',
+      'payment.status': 'in.(DRAFT,POSTED,REVERSED)',
+      'payment.reversal_of_payment_id': 'is.null',
       'order': 'id.asc',
     });
     final unique = <int, ReturnRefund>{};
     for (final row in rows) {
       final id = row['payment_id'] as int;
       final payment = row['payment'] as Map;
+      if (payment['status'] == 'REVERSED') throw const ReturnRefundConflict();
       unique[id] = ReturnRefund(
         id,
         payment['reference_number'] as String?,

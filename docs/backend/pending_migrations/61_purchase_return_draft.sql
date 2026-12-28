@@ -28,7 +28,7 @@ begin
     select 1 from public.payment_allocations a join public.payments p on p.id=a.payment_id
     where a.purchase_return_id=v_return_id and a.allocation_type='REFUND'
       and p.id<>new.payment_id and p.payment_type='REFUND'
-      and p.status in ('DRAFT','POSTED') and p.reversal_of_payment_id is null
+      and p.status in ('DRAFT','POSTED','REVERSED') and p.reversal_of_payment_id is null
   ) then
     perform erp.raise_err('ERP18','DOC_LINK_MISMATCH','A supplier refund voucher already exists');
   end if;
@@ -116,8 +116,8 @@ begin
         join public.payment_lines l on l.id=a.payment_line_id and l.payment_id=p.id
         join public.suppliers s on s.id=v_return.supplier_id
         where a.purchase_return_id=v_return.id and p.id=v_payment
-          and p.status='POSTED' and p.payment_type='REFUND'
-          and l.line_type='SUPPLIER_REFUND'
+          and p.status='POSTED' and p.payment_type='REFUND' and p.reversal_of_payment_id is null
+          and l.line_type='SUPPLIER_REFUND' and l.direction='IN'
           and p.branch_id=v_return.branch_id and p.party_id=s.party_id
           and a.allocation_type='REFUND' and a.debt_currency_id=v_return.currency_id
         group by p.id having sum(a.settled_amount)=v_total
