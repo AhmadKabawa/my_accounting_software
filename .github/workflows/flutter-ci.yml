@@ -64,6 +64,28 @@ jobs:
         with:
           ref: ${{ github.event_name == 'push' && github.ref || github.sha }}
 
+      - name: Require layer baseline to only shrink
+        if: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          path = 'test/architecture/layer_boundaries_baseline.json'
+          base = os.environ['BASE_SHA']
+          current = json.loads(pathlib.Path(path).read_text())
+          entry = subprocess.check_output(['git', 'ls-tree', base, '--', path], text=True)
+          if not entry.strip():
+              print('First baseline initialization; full exact-inventory test still required.')
+          else:
+              previous = json.loads(subprocess.check_output(['git', 'show', f'{base}:{path}'], text=True))
+              increases = {key: count for key, count in current.items() if count > previous.get(key, 0)}
+              if increases:
+                  raise SystemExit('Layer debt baseline grew: ' + json.dumps(increases, ensure_ascii=False))
+              print('Layer debt baseline did not grow.')
+          PY
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:

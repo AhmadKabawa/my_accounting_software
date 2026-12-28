@@ -6,9 +6,9 @@
 
 | مرحلة | حالة التطبيق | التحقق | دمج main | الدليل / المتبقي |
 |---|---|---|---|---|
-| 0A | منفذ في دفعة البداية؛ مراجعة CI مطلوبة | لم يتحقق بعد | لا | استيراد 14 تقريراً (منها ملف المالك)، تقسيم آمن؛ M-02 typed failure وترجمة عند العرض؛ اختبار انحدار؛ [حالة الهجرات](../backend/MIGRATION_VERIFICATION_2026-12-28.md) |
-| 1A | لم يبدأ | — | لا | حارس طبقات وخط أساس دقيق؛ الأولوية التالية بعد دمج 0A |
-| 1B | لم يبدأ | — | لا | تنسيق منضبط وحارس format |
+| 0A | منفذ | ناجح كاملاً | نعم — [PR #335](https://github.com/AhmadKabawa/my_accounting_software/pull/335) | استيراد 14 تقريراً (منها ملف المالك)، تقسيم آمن؛ M-02 typed failure وترجمة عند العرض؛ اختبار انحدار؛ [حالة الهجرات](../backend/MIGRATION_VERIFICATION_2026-12-28.md) |
+| 1A | حارس وخط أساس مثبتان في الدفعة | جرد واختبارات fixtures ناجحة؛ CI كامل معلق | لا | [جرد 52301500671](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52301500671): 134 مفتاحاً/149 occurrence؛ guard + منع نمو baseline في CI |
+| 1B | قياس أولي من الفرع المؤقت | 406 ملفات من 3527 تحتاج format؛ إعادة قياس بعد 1A | لا | تنسيق منضبط وحارس format، معالجة تجاوزات الأحجام دون زيادة baseline |
 | 2A | لم يبدأ | — | لا | عقود المهارات والتوثيق وحلقة منع التكرار |
 | 3A | لم يبدأ | — | لا | بطاقة المستند المركب + مراجعة ui-ux-pro-max + اعتماد وتطبيق |
 | 3B | لم يبدأ | — | لا | CRUD، قراءة، تفاصيل |
@@ -27,12 +27,12 @@
 
 | المعرّف | الحالة | الدليل / القرار |
 |---|---|---|
-| M-01 | منقول ومقسّم بالدفعة؛ CI معلق | لا زيادة في docs_size_baseline؛ أسماء التقارير الأصلية فهارس لأجزائها، محتوى الأجزاء الأصلي محفوظ |
-| M-02 | إصلاح منفذ في الدفعة؛ CI معلق | `expense_shift_failure.dart` Domain و`expense_shift_messages.dart` Presentation؛ data دون ExpenseKeys؛ اختبار `pos_expense_remote_test.dart` و`expense_submission_test.dart` |
+| M-01 | منقول ومقسّم؛ CI ناجح ومدمج | لا زيادة في docs_size_baseline؛ أسماء التقارير الأصلية فهارس لأجزائها، محتوى الأجزاء الأصلي محفوظ |
+| M-02 | إصلاح منفذ؛ CI ناجح ومدمج | `expense_shift_failure.dart` Domain و`expense_shift_messages.dart` Presentation؛ data دون ExpenseKeys؛ اختبار `pos_expense_remote_test.dart` و`expense_submission_test.dart` |
 | M-03 | موثق؛ تحقق قاعدة حية غير منفذ | 61 pending، 72 موثق applied test، 74/75 غير مثبت تطبيقهما؛ [سجل الهجرات](../backend/MIGRATION_VERIFICATION_2026-12-28.md) |
 | M-04 | تحقق أساس البداية | `main@95bda32444276b50befc8ebddd08215fe89245f8` [CI ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52297253334) |
 | M-05 | مفتوح | اكتمال تدقيق القيود والفترات والمرتجعات والتالف والورديات في 4C |
-| R-01 / D-01 | مفتوح — التالي | baseline دقيق من شجرة الكود، حارس استيراد + RPC |
+| R-01 / D-01 | 1A منفذ؛ CI كامل معلق | 9 data-layer، 4 domain-layer، 104 presentation-data، 14 API client، 17 RPC member، 1 endpoint. لا domain-framework. قائمة دقيقة قابلة للتقليص؛ إصلاح الديون في 4/6A |
 | R-02/03/05/06/07/08/09 | مفتوح | المراحل 1B–3C |
 | R-04/N-01…05 | مفتوح | المراحل 4A–4C |
 | بقية معرفات التدقيق | مفتوح؛ إعادة تحقق مطلوبة | مراحل 5A–7 حسب [الخطة](DEVELOPMENT_FOUNDATION_PLAN.md#3-خريطة-الإصلاح-المتتالية) |
@@ -41,10 +41,11 @@
 
 - الفرع منشأ من `95bda32444276b50befc8ebddd08215fe89245f8`. المهارة `ui-ux-pro-max` موجودة فعلاً في المشروع (2.15.0).
 - البيئة المحلية لا تحتوي Flutter/Dart؛ يجب أن تثبت GitHub Actions نجاح رأس كل مرحلة. لا تشغيل SQL حي أو تعديل Supabase.
-- الخطوة التالية: تحقق CI للدفعة 0A ودمجها إن نجحت؛ ثم تحديث السجل وبدء 1A. لا تعتبر وجود سجل أو كود اختبار نتيجة نجاح.
+- 0A دُمج فعلياً؛ فرع المهمة زومن مع main. 1A جُرد من نسخة 0A نفسها بفرع `audit-preflight/development-foundation-layer` (workflow read-only لا يدخل main). الخطوة التالية: CI الكامل للدفعة 1A، وفي أثناءه تحضير 1B و2A. لا تعتبر وجود سجل أو كود اختبار نتيجة نجاح.
 
 ## نموذج تحديث (يضاف لكل دفعة)
 
 | التاريخ / المرحلة | التغيير ومبرر الأولوية | SHA الاختبار | CI (Analyze + 5/full + gate) | PR ودمج main | متبقٍ/حاجز |
 |---|---|---|---|---|---|
-| 2026-12-28 / 0A | تأسيس سجل المهمة وإصلاح الاعتماد الخاطئ في مصروف الوردية | يثبت بعد الرفع | قيد التحقق | لم يدمج | بعد CI ابدأ حارس الطبقات |
+| 2026-12-28 / 0A | تأسيس سجل المهمة وإصلاح اعتماد مصروف الوردية | `272ec6d57f444843c8010dcb0a9088e6233217d7` | [52300182778 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52300182778) | [#335](https://github.com/AhmadKabawa/my_accounting_software/pull/335) — `9a3a11580fa9bffbf6ca832af3b7e07e94f4e53a`، شجرة main مطابقة | 1A |
+| 2026-12-28 / 1A | حارس AST + markers وbaseline وno growth | `d4c92cbd2832a02ccb754b6d968f390fe2136fdf` (preflight فقط) | [52301500671 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52301500671)؛ CI كامل معلق | لم يدمج | تشغيل PR كامل، 1B بالتوازي |
