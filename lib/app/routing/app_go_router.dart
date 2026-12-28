@@ -1,3 +1,8 @@
+import 'package:accounting_software/app/features/inventory/adjustments/domain/stock_adjustment.dart';
+import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
+import 'package:accounting_software/app/features/inventory/damaged/presentation/damaged_page.dart';
+import 'package:accounting_software/app/features/inventory/damaged/data/damaged_repository.dart';
+import 'package:accounting_software/app/features/inventory/damaged/domain/damaged_stock.dart';
 import 'package:accounting_software/app/features/accounting/presentation/routing/accounting_go_routes.dart';
 import 'package:accounting_software/app/features/sales/presentation/routing/sales_go_routes.dart';
 import 'package:accounting_software/app/features/access/presentation/routing/access_routes.dart';
@@ -228,12 +233,15 @@ class AppRouter {
           ),
           StatefulShellBranch(
             initialLocation: '/purchasing',
-            routes: buildPurchaseInvoicesGoRoutes(
-              displayModeOf: (context) => context.select(
-                (DisplayPreferencesCubit cubit) =>
-                    _moneyMode(cubit.state.saved?.displayMode),
+            routes: [
+              ...buildPurchaseInvoicesGoRoutes(
+                displayModeOf: (context) => context.select(
+                  (DisplayPreferencesCubit cubit) =>
+                      _moneyMode(cubit.state.saved?.displayMode),
+                ),
               ),
-            ),
+              ...ReturnsRoutes.build(accessCubit),
+            ],
           ),
           StatefulShellBranch(
             initialLocation: '/finance',
@@ -317,6 +325,16 @@ class AppRouter {
                 ),
               ),
               GoRoute(
+                path: InventoryRoutes.damaged.path,
+                name: InventoryRoutes.damaged.name,
+                builder: (_, state) => DamagedPage(
+                  repository: sl<DamagedRepository>(),
+                  access: accessCubit,
+                  messages: sl<FlashMessages>(),
+                  query: DamagedQuery.fromUri(state.uri.queryParameters),
+                ),
+              ),
+              GoRoute(
                 path: InventoryRoutes.adjustments.path,
                 name: InventoryRoutes.adjustments.name,
                 builder: (_, _) => CountListPage(
@@ -348,6 +366,9 @@ class AppRouter {
                   repository: sl<CountRepository>(),
                   access: accessCubit,
                   messages: sl<FlashMessages>(),
+                  variant: int.tryParse(state.uri.queryParameters['variant'] ?? ''),
+                  reason: CountReason.values.where((reason) =>
+                    reason.code == state.uri.queryParameters['reason']).firstOrNull,
                   warehouse: int.tryParse(
                     state.uri.queryParameters['warehouse'] ?? '',
                   ),

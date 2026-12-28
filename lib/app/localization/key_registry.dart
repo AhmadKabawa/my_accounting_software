@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/purchasing/returns/presentation/localization/return_keys.dart';
+import 'package:accounting_software/app/features/inventory/damaged/presentation/damaged_keys.dart';
 import 'package:accounting_software/app/features/accounting/presentation/localization/ledger_keys.dart';
 import 'package:accounting_software/app/features/accounting/domain/ledger_failure_keys.dart';
 import 'package:accounting_software/app/features/accounting/presentation/localization/accounting_keys.dart';
@@ -218,6 +220,8 @@ final List<AppKey> allKeys = <AppKey>[
   ...InventoryKeys.values,
   ...CountKeys.values,
   ...TransferKeys.values,
+  ...DamagedKeys.values,
+  ...ReturnKeys.values,
   ...ReorderKeys.values,
   ...RevaluationKeys.values,
   ...PayrollKeys.values,

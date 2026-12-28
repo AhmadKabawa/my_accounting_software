@@ -99,7 +99,13 @@ Widget _data(_Data data) {
           variant: AppButtonVariant.outlined,
           onPressed: () => context.push(InventoryRoutes.transferPath(r['reference_id'] as int)),
         )
-      :      r['reference_type'] == 'PURCHASE' &&
+      : (r['movement_type'] == 'PURCHASE_RETURN' || r['reference_type'] == 'PURCHASE_RETURN') &&
+          r['reference_id'] is int && ReturnsRoutes.canRead(data.cubit.scope.snapshot)
+      ? AppButton(InventoryKeys.purchaseReturn,
+          variant: AppButtonVariant.outlined,
+          onPressed: () => context.push(ReturnsRoutes.detailPath(r['reference_id'] as int)),
+        )
+      : r['reference_type'] == 'PURCHASE' &&
           r['reference_id'] is int &&
           data.cubit.scope.can(const Permission('purchasing.view'))
       ? AppButton(
