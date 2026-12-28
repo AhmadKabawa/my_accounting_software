@@ -73,6 +73,7 @@ class _ShiftDetailBody extends StatefulWidget {
     super.key,
     required this.session,
     required this.repository,
+    this.sendReport,
   });
   final int? session;
   final PosRepository repository;

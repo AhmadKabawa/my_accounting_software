@@ -92,3 +92,6 @@ Live read-only inspection confirms X RPC requires the caller not be the shift ca
 - Owner instructs continue C2 remediation, still no main merge. Any migration beyond 75 remains pending for separate application approval.
 
 - Ahmad explicitly authorized limited X/Z history detail wiring despite 4B reservation. Added one report section + full live snapshot preservation in existing pos_shift_history_detail_page.dart and separate part pos_report_history_action.part.dart; the existing detail read is repeated before dispatch/retry to revalidate server scope/status/permission, access snapshot identity and branch remain checked, same displayed as-of snapshot printed. No controller/catalog/close/expense changes. The test now supplies as_of/account ID and checks X/Z actual print dispatch plus cashier denial. **Integration conflict to reconcile:** repair 4B owns history loader, detail page and scoped reads; preserve report-action seam and typed snapshots when integrating rather than copying old raw loader. No merge. Flutter CI pending.
+
+
+CI follow-up (2026-12-28): run 52306162108 Analyze reported the optional sendReport argument missing on the inner _ShiftDetailBody constructor. Fixed the local constructor only; rerun on new SHA required. No merge.
