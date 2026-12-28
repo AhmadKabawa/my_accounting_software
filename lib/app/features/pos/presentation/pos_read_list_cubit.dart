@@ -10,7 +10,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_message/fl
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import '../domain/pos_list_query.dart';
 
-typedef PosReadPage<T> = ({PaginatedResult<T> page, List<int> counts});
+import '../domain/pos_shift_read_repository.dart';
+
+export '../domain/pos_shift_read_repository.dart' show PosReadPage;
 
 final class PosReadListCubit<T> extends PagedListCubit<T, PosListQuery, Unit> {
   PosReadListCubit({

@@ -1,6 +1,6 @@
 part of 'pos_shift_history_page.dart';
 
-List<Widget> _historyFilters(_HistorySlot slot, PosRepository repository) {
+List<Widget> _historyFilters(_HistorySlot slot, PosShiftReadRepository repository) {
   final query = slot.state.query;
   return [
     AppDateRangeField.openEnded(
@@ -13,7 +13,7 @@ List<Widget> _historyFilters(_HistorySlot slot, PosRepository repository) {
     _ShiftScopePicker(
       key: const ValueKey('cashier'),
       repository: repository,
-      kind: 'cashier',
+      kind: PosShiftOptionKind.cashier,
       label: PosKeys.shiftCashier,
       selected: query.cashier,
       onChanged: (id) =>
@@ -22,7 +22,7 @@ List<Widget> _historyFilters(_HistorySlot slot, PosRepository repository) {
     _ShiftScopePicker(
       key: const ValueKey('terminal'),
       repository: repository,
-      kind: 'terminal',
+      kind: PosShiftOptionKind.terminal,
       label: PosKeys.terminal,
       selected: query.terminal?.toString(),
       onChanged: (id) => slot.cubit.apply(
@@ -94,8 +94,8 @@ class _ShiftScopePicker extends StatefulWidget {
     required this.onChanged,
   });
 
-  final PosRepository repository;
-  final String kind;
+  final PosShiftReadRepository repository;
+  final PosShiftOptionKind kind;
   final AppKey label;
   final String? selected;
   final ValueChanged<String?> onChanged;
@@ -127,22 +127,17 @@ class _ShiftScopePickerState extends State<_ShiftScopePicker> {
       _search = search;
     });
     try {
-      final result = await widget.repository.rpc('pos_shift_history_options', {
-        'p_kind': widget.kind,
-        'p_search': search,
-        'p_offset': offset,
-      });
+      final result = await widget.repository.shiftHistoryOptions(
+        widget.kind, search, offset,
+      );
       if (!mounted || version != _request) return;
-      final rows = posRows(result['rows']).map(
-        (row) => AppEntityOption<String>(
-          value: row['id'] as String,
-          label: row['label'] as String,
-        ),
+      final rows = result.rows.map(
+        (row) => AppEntityOption<String>(value: row.id, label: row.label),
       );
       setState(() {
         if (!append) _options.clear();
         _options.addAll(rows);
-        _hasMore = _options.length < (result['total_count'] as int);
+        _hasMore = _options.length < result.totalCount;
         _busy = false;
       });
     } on Failure catch (failure) {

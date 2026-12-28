@@ -1,0 +1,22 @@
+name: Typed POS shift reads preflight (read-only)
+on:
+  push:
+    branches:
+      - audit-preflight/development-foundation-pos-reads
+permissions:
+  contents: read
+jobs:
+  reads:
+    name: POS read contracts and retired layer debt
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test test/features/pos/pos_shift_read_repository_test.dart test/features/pos/pos_shift_history_list_test.dart test/features/pos/pos_shift_history_detail_test.dart test/architecture/layer_boundaries_test.dart --reporter expanded
