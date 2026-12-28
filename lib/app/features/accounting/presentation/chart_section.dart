@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -33,35 +35,61 @@ class ChartSection extends StatefulWidget {
 
 class _ChartSectionState extends State<ChartSection> {
   late final _search = TextEditingController(text: widget.query['q']);
+  late AccountTree _tree = AccountTree(widget.snapshot.accounts);
   final _expanded = <int>{};
+  Timer? _searchTimer;
 
   @override
   void didUpdateWidget(covariant ChartSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final term = widget.query['q'] ?? '';
-    if (_search.text != term) _search.text = term;
+    if (!identical(widget.snapshot.accounts, oldWidget.snapshot.accounts)) {
+      _tree = AccountTree(widget.snapshot.accounts);
+    }
+    if (widget.query['q'] != oldWidget.query['q']) {
+      _searchTimer?.cancel();
+      final term = widget.query['q'] ?? '';
+      if (_search.text != term) _search.text = term;
+    }
   }
 
   @override
   void dispose() {
+    _searchTimer?.cancel();
     _search.dispose();
     super.dispose();
   }
 
   void _query(String key, String? value) {
-    final params = {...widget.query};
+    _searchTimer?.cancel();
+    final params = {...widget.query, 'q': _search.text};
     if (value == null || value.isEmpty) {
       params.remove(key);
     } else {
       params[key] = value;
     }
+    if (params['q'] == '') params.remove('q');
     context.go(Uri(path: AccountingRoutes.chart.path, queryParameters: params).toString());
+  }
+
+  void _searchChanged(String value) {
+    _searchTimer?.cancel();
+    _searchTimer = Timer(const Duration(milliseconds: 250), () {
+      if (!mounted || value == (widget.query['q'] ?? '')) return;
+      final path = GoRouter.of(context).routeInformationProvider.value.uri.path;
+      if (path == AccountingRoutes.chart.path) _query('q', value);
+    });
+  }
+
+  void _clearFilters() {
+    _searchTimer?.cancel();
+    _search.clear();
+    context.go(AccountingRoutes.chart.path);
   }
 
   @override
   Widget build(BuildContext context) {
     final snapshot = widget.snapshot;
-    final tree = AccountTree(snapshot.accounts);
+    final tree = _tree;
     final type = AccountType.values.where((v) => v.name == widget.query['type']).firstOrNull;
     final active = switch (widget.query['active']) {
       'true' => true,
@@ -91,7 +119,7 @@ class _ChartSectionState extends State<ChartSection> {
         AppTextField(
           controller: _search,
           labelKey: AccountingKeys.search,
-          onChanged: (value) => _query('q', value),
+          onChanged: _searchChanged,
         ),
         context.ui.spacing.gap(AppSpacing.sm),
         Wrap(
@@ -132,7 +160,7 @@ class _ChartSectionState extends State<ChartSection> {
             icon: AppIcons.attributes,
             titleKey: filtered ? AccountingKeys.noResults : AccountingKeys.empty,
             descriptionKey: filtered ? AccountingKeys.clear : AccountingKeys.chartDescription,
-            action: filtered ? AppButton(AccountingKeys.clear, onPressed: () => context.go(AccountingRoutes.chart.path)) : null,
+            action: filtered ? AppButton(AccountingKeys.clear, onPressed: _clearFilters) : null,
           )
         else
           for (final (row, depth) in tree.visibleRows(rows, order, _expanded, flat: filtered))
