@@ -1,0 +1,6 @@
+# ACC-02 — journal detail / reversal
+Route /accounting/journal/:id; entity detail and scoped transaction dialog. No generic CRUD operations.
+Contract: journal_entries + all journal_entry_lines (exact complete pages); references are nullable when hidden. Decimal original amounts by line currency, saved base values, never live FX or combined native currencies. Totals only after complete authorized line read. RLS journal read; reverse accounting.post and can operate branch, POSTED, not reversal and source_id null.
+Desktop: breadcrumb → AppDetailHeader identity/status/action → AppDetailFields metadata → original/reversal and permitted source link → totals and line cards. Phone same reading order, stacked fields and cards; one scroll.
+Reversal: showTransactionDialog + EntityEditor, required reason, confirmation, busy and dirty handling (including UnsavedChangesGuard), reread before RPC, reread after RPC/timeout; never retry an ambiguous write. Disabled action with reason if ineligible; hidden only lacking permission. Source routes only if existing and readable. Missing values no ID/no invented zeros. No attachments/history/export without contract.
+Verify fakes at 360/600/900/1200, both directions/themes, not found/denied/error/retry, eligibility and route permissions. Manual m3 and REST/JWT/RLS pending.

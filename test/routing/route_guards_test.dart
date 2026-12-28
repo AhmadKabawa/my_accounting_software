@@ -31,6 +31,9 @@ void main() {
       containsAll([
         '/accounting/chart',
         '/accounting/mapping',
+        '/accounting/journal',
+        '/accounting/journal/:id',
+        '/accounting/periods',
         '/finance/payments',
         '/finance/payments/new',
         '/finance/payments/:id',

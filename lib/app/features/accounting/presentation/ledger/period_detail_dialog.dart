@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -91,10 +92,10 @@ class _PeriodContent extends StatelessWidget {
         AppText.raw(period.label, type: AppTextType.titleLarge),
         ledgerStatus(period.status.name.toUpperCase()),
         AppDetailFields(fields: [
-          AppDetailField(LedgerKeys.start, ledgerText(period.start.toIso8601String().split('T').first)),
-          AppDetailField(LedgerKeys.end, ledgerText(period.end.toIso8601String().split('T').first)),
+          AppDetailField(LedgerKeys.start, AppDateText(value: period.start, dateOnly: true)),
+          AppDetailField(LedgerKeys.end, AppDateText(value: period.end, dateOnly: true)),
           AppDetailField(LedgerKeys.closer, ledgerText(period.closedByName)),
-          AppDetailField(LedgerKeys.closedAt, ledgerText(period.closedAt?.toLocal().toString())),
+          AppDetailField(LedgerKeys.closedAt, AppDateText(value: period.closedAt)),
           AppDetailField(LedgerKeys.draft, ledgerText(data.counts.draft?.toString())),
           AppDetailField(LedgerKeys.posted, ledgerText(data.counts.posted?.toString())),
           AppDetailField(LedgerKeys.reversed, ledgerText(data.counts.reversed?.toString())),

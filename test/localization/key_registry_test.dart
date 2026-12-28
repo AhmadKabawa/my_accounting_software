@@ -12,6 +12,9 @@ void main() {
       'accounting.ui.chart',
       'accounting.ui.mapping',
       'accounting.failure.duplicate',
+      'accounting.ledger.journal',
+      'accounting.ledger.periods',
+      'accounting.ledger.failure.conflict',
     ]));
   });
   test('payment keys have both languages', () {

@@ -168,6 +168,8 @@ void main() {
       '/finance/categories-reasons',
       '/accounting/chart',
       '/accounting/mapping',
+      '/accounting/journal',
+      '/accounting/periods',
       '/finance/balances',
       '/finance/balance-adjustments',
     ]);
@@ -348,6 +350,15 @@ void main() {
       );
     },
   );
+
+  test('accounting post-only grant exposes journal but not periods or chart', () {
+    final finance = filterDestinations(appDestinations, const Permission('accounting.post').covers)
+        .singleWhere((d) => d.item.label == NavKeys.finance);
+    final paths = finance.item.children.map((c) => c.path);
+    expect(paths, contains('/accounting/journal'));
+    expect(paths, isNot(contains('/accounting/periods')));
+    expect(paths, isNot(contains('/accounting/chart')));
+  });
 
   test('filters destinations for each documented system role', () {
     expect(rolePermissions.keys, {

@@ -10,6 +10,8 @@ Source review of the finance/inventory integration branch and its shared Core be
 | Screen | Cards | Search | Sort | Currency | Fields | Defaults |
 |---|---|---|---|---|---|---|
 | `lib/app/features/accounting/presentation/accounting_screen.dart` | Server counts and mapping coverage | Full authorized hierarchy | Code/name | Base currency, own-account only | Core entity editor and pickers | Inherited type; no guessed balance |
+| `lib/app/features/accounting/presentation/ledger/ledger_list_page.dart` | Exact server counts | Engine | Date and number/name | N/A | Core filters and transaction editor | Date descending, stable id |
+| `lib/app/features/accounting/presentation/ledger/journal_detail_page.dart` | Base totals | N/A | N/A | Decimal totals of all lines | Detail fields, reversal editor | Read-only until eligible |
 | `lib/app/features/sales/presentation/pages/sales_history_page.dart` | Server counts | Engine | Date and amount | Saved native amount | Core filters and pickers | Date descending |
 | `lib/app/features/sales/presentation/pages/sales_detail_page.dart` | N/A | N/A | N/A | Saved native amount | Read-only Core sections | Posted records |
 | `lib/app/features/sales/presentation/pages/sales_return_page.dart` | Fixed refund summary | Core scan field | N/A | Invoice currency | Core fields in line cards | Eligible warehouse and own shift |

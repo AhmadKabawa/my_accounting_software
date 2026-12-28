@@ -40,6 +40,7 @@ void main() {
 
   test('B feature lists use CrudListScreen', () {
     for (final path in [
+      'lib/app/features/accounting/presentation/ledger/ledger_list_page.dart',
       'lib/app/features/finance/expenses/presentation/expenses_page.dart',
       'lib/app/features/finance/expenses/presentation/expense_review_page.dart',
       'lib/app/features/org/employees/presentation/employees_page.dart',

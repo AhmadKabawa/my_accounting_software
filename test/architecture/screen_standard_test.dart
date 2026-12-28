@@ -90,6 +90,14 @@ void main() {
     expect(_hasOperationalTemplate('document', source), isTrue);
   });
 
+  test('ACC-02/03 use shared list, detail and transaction templates', () {
+    const root = 'lib/app/features/accounting/presentation/ledger';
+    expect(_hasOperationalTemplate('crud', File('$root/ledger_list_page.dart').readAsStringSync()), isTrue);
+    expect(_hasOperationalTemplate('detail', File('$root/journal_detail_page.dart').readAsStringSync()), isTrue);
+    expect(_hasOperationalTemplate('transaction', File('$root/ledger_editors.dart').readAsStringSync()), isTrue);
+    expect(_hasOperationalTemplate('transaction', File('$root/period_detail_dialog.dart').readAsStringSync()), isTrue);
+  });
+
   test('PosLayout is a composite-document template only', () {
     const cashier = 'Widget build() => PosLayout(header: header, cart: cart, summary: summary);';
     expect(_hasOperationalTemplate('document', cashier), isTrue);

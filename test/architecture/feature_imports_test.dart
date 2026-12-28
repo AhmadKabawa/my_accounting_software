@@ -115,6 +115,11 @@ Map<String, String> _readCoreSources() => {
 };
 
 void main() {
+  test('accounting ledger uses only feature route boundaries', () {
+    const path = 'lib/app/features/accounting/presentation/ledger/ledger_access.dart';
+    expect(crossFeatureViolations({path: File(path).readAsStringSync()}), isEmpty);
+  });
+
   test('payroll links employee administration through routing only', () {
     final sources = _readFeatureSources();
     final payroll =
@@ -219,3 +224,4 @@ import 'package:accounting_software/app/features/finance/banks/presentation/rout
     expect(found, isEmpty);
   });
 }
+

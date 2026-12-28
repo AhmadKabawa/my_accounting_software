@@ -54,6 +54,10 @@ List<String> _scan(Iterable<File> files) {
 }
 
 void main() {
+  test('ledger presentation uses only Core visual dimension tokens', () {
+    expect(_scan(_dartFiles(Directory('lib/app/features/accounting/presentation/ledger'))), isEmpty);
+  });
+
   const how =
       'Use a design token (docs/architecture/ARCHITECTURE_RULES.md, '
       'no-raw-numbers rule). If none fits, add one in core first.';
@@ -90,3 +94,4 @@ final d = SizedBox(width: 0);
     expect(_scan([file]), hasLength(3));
   });
 }
+

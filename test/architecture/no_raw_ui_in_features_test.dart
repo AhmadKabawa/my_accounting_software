@@ -25,6 +25,16 @@ final _forbidden = <String, RegExp>{
 };
 
 void main() {
+  test('ledger presentation uses Core controls', () {
+    final paths = Directory('lib/app/features/accounting/presentation/ledger')
+        .listSync().whereType<File>().where((f) => f.path.endsWith('.dart'));
+    for (final file in paths) {
+      for (final rule in _forbidden.entries) {
+        expect(rule.value.hasMatch(file.readAsStringSync()), isFalse, reason: file.path);
+      }
+    }
+  });
+
   test('features use core widgets, not raw Material elements', () {
     final violations = <String>[];
     final features = Directory(
@@ -68,3 +78,4 @@ void main() {
     );
   });
 }
+

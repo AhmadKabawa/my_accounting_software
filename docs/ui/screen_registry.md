@@ -5,6 +5,8 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | File | Type | Purpose / scope |
 |---|---|---|
 | lib/app/features/accounting/presentation/accounting_screen.dart | hierarchy | ACC-01 /accounting/chart and /accounting/mapping; [chart brief](../briefs/ACC-01-chart.md), [mapping brief](../briefs/ACC-01-mapping.md) |
+| lib/app/features/accounting/presentation/ledger/ledger_list_page.dart | crud | ACC-02 read-only journal and ACC-03 fiscal periods via CrudListScreen; [journal](../briefs/ACC-02-journal.md), [periods](../briefs/ACC-03-periods.md) |
+| lib/app/features/accounting/presentation/ledger/journal_detail_page.dart | detail | ACC-02 /accounting/journal/:id; [detail](../briefs/ACC-02-journal-detail.md) |
 | lib/app/features/sales/presentation/pages/sales_history_page.dart | read-only | POS-08 posted invoice and return tabs; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#history) |
 | lib/app/features/sales/presentation/pages/sales_detail_page.dart | detail | POS-08 invoice and POS-06 return details; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#screen-design-briefs) |
 | lib/app/features/sales/presentation/pages/sales_return_page.dart | document | POS-06 atomic return editor and confirmation; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#new-return) |
