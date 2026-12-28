@@ -1,0 +1,21 @@
+name: Return effective-access scope preflight (read-only)
+on:
+  push:
+    branches:
+      - audit-preflight/development-foundation-return-scope
+permissions:
+  contents: read
+jobs:
+  scope:
+    name: Draft retention and fail-closed access
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test test/features/purchasing/returns/return_scope_test.dart test/features/purchasing/returns/return_route_test.dart test/features/purchasing/returns/return_layout_test.dart test/architecture/layer_boundaries_test.dart test/architecture/screen_registry_test.dart test/architecture/ui_quality_gate_test.dart --reporter expanded
