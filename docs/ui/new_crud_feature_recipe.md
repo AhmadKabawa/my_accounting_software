@@ -2,6 +2,8 @@
 
 Mandatory for conventional flat entity lists; use the same engine for flat read-only lists. Follow actual Brands/Colors structure; do not copy their enabled capabilities indiscriminately. Keep feature fields, query policy, validation and access in the owning feature; shared list mechanics in Core.
 
+[Template card: CRUD layout and data contract](templates/crud_list.md).
+
 ## Preflight — before any Dart
 
 1. Follow [AGENTS](../../AGENTS.md), read [screen type decision](screen_type_decision.md), then write the Screen Design Brief using the fields in AGENTS.md and the capabilities in this recipe: Yes/No with reason. Consult the capability matrix only if a needed capability is not covered. Include field coverage, integration impact and permissions. Disable unwanted engine defaults explicitly.
