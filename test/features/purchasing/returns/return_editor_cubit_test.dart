@@ -96,6 +96,27 @@ void main() {
     expect(current.dirty, isFalse);
   });
 
+  test('reopen without a return ID resumes the same unresolved save', () async {
+    final committed = _CommittedReturnRepository();
+    repository = committed;
+    final original = open();
+    await original.load();
+    original.update(original.draft.change(reason: 'Damaged in stock'));
+    original.quantity(10, '1');
+    await original.advance(unexpectedVoucher);
+    expect(original.record, isNull);
+    expect(committed.committed.values, [7]);
+    await original.close();
+
+    final reopened = open();
+    await reopened.load();
+    reopened.update(reopened.draft.change(reason: 'Damaged in stock'));
+    reopened.quantity(10, '1');
+    await reopened.advance(unexpectedVoucher);
+    expect(committed.committed.values, [7]);
+    expect(reopened.record?.id, 7);
+  });
+
   test('rounds gross and prorated tax per original line', () {
     final invoice = originalInvoice();
     final preview = ReturnPreview.calculate(invoice, {
