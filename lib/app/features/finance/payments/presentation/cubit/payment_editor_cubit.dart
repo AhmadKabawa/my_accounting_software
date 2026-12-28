@@ -68,6 +68,7 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
     final ids = switch (type) {
       PaymentVoucherType.supplierPayment => refs.supplierParties,
       PaymentVoucherType.customerReceipt => refs.customerParties,
+      PaymentVoucherType.ownerWithdrawal || PaymentVoucherType.ownerContribution => const <int>{},
       PaymentVoucherType.refund => switch (refundToCustomer) {
         true => refs.customerParties,
         false => refs.supplierParties,
@@ -85,6 +86,8 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
       PaymentVoucherType.customerReceipt => 'CUSTOMER_RECEIPT',
       PaymentVoucherType.supplierPayment => 'SUPPLIER_PAYMENT',
       PaymentVoucherType.refund => 'REFUND',
+      PaymentVoucherType.ownerWithdrawal => 'OWNER_WITHDRAWAL',
+      PaymentVoucherType.ownerContribution => 'OWNER_CONTRIBUTION',
     };
     return {
       for (final entry in refs.reasons.entries)
@@ -105,7 +108,7 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
   }
 
   bool get editable =>
-      saved == null || saved!.status == PaymentVoucherStatus.draft;
+      type.genericEditable && (saved == null || saved!.status == PaymentVoucherStatus.draft);
   PaymentDistribution get plan =>
       PaymentDistribution(type, refs.base, refs.rounding, quotes, refs.policy);
   void refresh() {
@@ -146,6 +149,7 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
   }
 
   Future<void> load() => run(() async {
+    if (id == null && !type.genericEditable) throw const PermissionFailure();
     await refs.load();
     if (targetedRefund) refundToCustomer = false;
     if (id != null) {
@@ -276,6 +280,7 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
   Future<void> details() async {
     docs = [];
     balances = [];
+    if (!type.genericEditable) return;
     quotes.clear();
     originals.clear();
     accounts = (await repo.getFinancialAccounts(branch)).fold(

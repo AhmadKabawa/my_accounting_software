@@ -1,3 +1,6 @@
+import 'package:accounting_software/app/features/parties/owners/domain/owner_movement.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_payment_editor.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_payment_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -33,6 +36,12 @@ class OwnerDetailPage extends StatelessWidget {
             AppDetailField(OwnerKeys.percentage, ownerText(owner.draft.percentage?.toString())),
           ]),
           actions: [
+            if (OwnerPaymentCubit.canStart(cubit.access, owner))
+              for (final kind in OwnerMovementKind.values)
+                AppButton(ownerPaymentKind(kind), icon: AppIcons.payment, onPressed: () async {
+                  await showOwnerPayment(context, cubit.access, owner, kind);
+                  if (!cubit.isClosed) await cubit.load();
+                }),
             if (OwnerAccess.canWrite(cubit.access))
               AppButton(PartyKeys.edit, icon: AppIcons.edit, onPressed: () async {
                 await showOwnerEditor(context, cubit.repository, cubit.access, original: owner);

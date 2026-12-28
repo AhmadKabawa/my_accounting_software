@@ -137,6 +137,12 @@ abstract final class FinanceRoutes {
     int? returnId,
     Money? returnAmount,
   }) async {
+    if (!type.genericEditable) {
+      if (draftId != null && paymentBranch(context.read<AccessCubit?>(), branch: branch) != null) {
+        await context.push('/finance/payments/$draftId');
+      }
+      return;
+    }
     if (returnId != null &&
         (type != PaymentVoucherType.refund ||
             supplierRoleId == null ||
@@ -188,7 +194,6 @@ abstract final class FinanceRoutes {
       await editor.close();
     }
   }
-
   static const statement = RouteItem(
     '/finance/statements/:partyId',
     'finance.statement',
@@ -219,7 +224,6 @@ abstract final class FinanceRoutes {
       _ => null,
     };
   }
-
   static const balanceAdjustments = RouteItem(
     '/finance/balance-adjustments',
     'finance.balanceAdjustments',
@@ -287,6 +291,7 @@ abstract final class FinanceRoutes {
   );
   static String paymentPath(int id) => '/finance/payments/$id';
   static const payroll = RouteItem('/finance/payroll', 'finance.payroll');
+  static const paymentReasonsPath = '/finance/categories-reasons?kind=payment_reason';
   static const transfers = RouteItem('/finance/transfers', 'finance.transfers');
   static const transferDetail = RouteItem('/finance/transfers/:id', 'finance.transferDetail');
   static const overview = RouteItem('/finance', 'finance.overview');

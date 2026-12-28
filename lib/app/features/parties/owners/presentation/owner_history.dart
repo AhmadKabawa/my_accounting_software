@@ -1,3 +1,6 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_reversal_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
@@ -35,7 +38,15 @@ class OwnerHistory extends StatelessWidget {
     if (history.items.isEmpty) return const AppText(OwnerKeys.emptyHistory);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       for (final item in history.items)
-        AppCard(child: AppDetailFields(fields: [
+        AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (canReverseOwnerPayment(cubit.access, item))
+            AppRowActions(primary: [
+              AppRowAction(icon: AppIcons.restartAlt, labelKey: OwnerKeys.reverse, onPressed: () async {
+                await showOwnerReversal(context, cubit.access, item);
+                if (!cubit.isClosed) await cubit.loadHistory(history.currentPage);
+              }),
+            ]),
+          AppDetailFields(fields: [
           AppDetailField(OwnerKeys.date, AppText.raw(DateOnly.format(context, item.date))),
           AppDetailField(PartyKeys.type, AppText(item.kind == OwnerMovementKind.withdrawal
             ? OwnerKeys.withdrawal : OwnerKeys.contribution)),
@@ -50,7 +61,7 @@ class OwnerHistory extends StatelessWidget {
                 currencyId: line.money.currencyId, decimalPlaces: line.places!, label: line.currency,
               ), keepNative: true)),
           ],
-        ])),
+        ]), ])),
       AppPaginationBar(page: history.currentPage, pageSize: OwnerDetailCubit.pageSize,
         totalCount: history.totalCount, shownCount: history.items.length,
         onPageChanged: cubit.loadHistory),

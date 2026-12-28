@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -47,6 +48,13 @@ class OwnerDetailCubit extends Cubit<OwnerDetailState> {
   Future<void> loadHistory(int page) async {
     final owner = state.owner;
     if (owner == null || !OwnerAccess.canRead(access)) return;
+    if (!access.canAny([
+      Permissions.finance.view, Permissions.finance.payments, Permissions.payment.cancel,
+      Permissions.accounting.view, Permissions.sales.view, Permissions.purchasing.view, Permissions.reports.view,
+    ])) {
+      emit(OwnerDetailState(owner: owner, loading: false, historyFailure: const PermissionFailure()));
+      return;
+    }
     final request = ++_historyRequest;
     final scope = _scope;
     emit(OwnerDetailState(owner: owner, loading: false, historyLoading: true, history: state.history));

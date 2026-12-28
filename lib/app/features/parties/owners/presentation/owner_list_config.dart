@@ -1,17 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_stats.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_query_stats.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/parties/domain/party_models.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
 import 'package:accounting_software/app/features/parties/owners/domain/owner.dart';
@@ -66,34 +63,11 @@ ownerListConfig(OwnerListCubit Function() createCubit) => CrudListConfig(
         value: _label(_filter(slot.state.query)).tr(context: slot.context),
         onRemove: () => _select(slot.cubit, PartyStatusFilter.all)),
   ],
-  statsBuilder: (slot) {
-    final query = slot.state.query.copyWith(clearActive: true, page: 1);
-    return ListQueryStats<PartyStatusFilter>(
-      requestKey: (query.search, slot.cubit.access.state.snapshot?.userId),
-      refreshing: slot.state.isRefreshing,
-      selected: _filter(slot.state.query),
-      onSelected: (filter) => _select(slot.cubit, filter),
-      loadCounts: () => Future.wait([
-        slot.cubit.count(query),
-        slot.cubit.count(query.copyWith(active: true)),
-        slot.cubit.count(query.copyWith(active: false)),
-        Future<int?>.value(),
-      ]),
-      items: const [
-        StatItem(labelKey: PartyKeys.all, value: null, icon: AppIcons.customers,
-          tone: AppBadgeTone.neutral, filter: PartyStatusFilter.all),
-        StatItem(labelKey: PartyKeys.active, value: null, icon: AppIcons.check,
-          tone: AppBadgeTone.success, filter: PartyStatusFilter.active),
-        StatItem(labelKey: PartyKeys.inactive, value: null, icon: AppIcons.info,
-          tone: AppBadgeTone.neutral, filter: PartyStatusFilter.inactive),
-        StatItem(labelKey: OwnerKeys.totalShare, value: null, icon: AppIcons.info,
-          tone: AppBadgeTone.neutral),
-      ],
-    );
-  },
+  statsBuilder: (slot) => OwnerStats(cubit: slot.cubit, query: slot.state.query,
+    refreshing: slot.state.isRefreshing, selected: _filter(slot.state.query),
+    onSelected: (filter) => _select(slot.cubit, filter)),
   headerExtras: (slot) => [
     if (!slot.canManage) const AppBadge(label: PartyKeys.readOnly),
-    const AppText(OwnerKeys.shareUnavailable),
   ],
   breadcrumb: (context) => const OwnerBreadcrumb(),
   onPageSizeChanged: (cubit, size) => cubit.setQuery(cubit.state.query.copyWith(page: 1, pageSize: size)),

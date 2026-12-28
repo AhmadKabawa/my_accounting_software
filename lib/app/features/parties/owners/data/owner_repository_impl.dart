@@ -65,17 +65,25 @@ class OwnerRepositoryImpl implements OwnerRepository {
   }
 
   @override
+  Future<Either<Failure, Decimal?>> activeShare() async =>
+      (await api.post<Decimal?>(const AppEndpoint('/rest/v1/rpc/owner_active_share'),
+        data: const <String, dynamic>{}, fromJson: (row) =>
+          row['missing_count'] == 0 && row['total_percentage'] != null
+            ? Decimal.parse(row['total_percentage'].toString()) : null,
+      )).toEither();
+
+  @override
   Future<Either<Failure, PaginatedResult<OwnerMovement>>> movements(int partyId, int page, int pageSize) async =>
       (await api.getPaginated(const AppEndpoint('/rest/v1/payments'),
         queryParameters: {
-          'select': 'id,payment_date,payment_type,status,reason:payment_reasons(name),payment_lines(amount,currency_id,account:financial_accounts(name),currency:currencies(code,decimal_places))',
+          'select': 'id,branch_id,payment_date,payment_type,status,reason:payment_reasons(name),payment_lines(amount,currency_id,account:financial_accounts(name),currency:currencies(code,decimal_places))',
           'party_id': 'eq.$partyId',
           'payment_type': 'in.(OWNER_WITHDRAWAL,OWNER_CONTRIBUTION)',
           'order': 'payment_date.desc,id.desc',
         },
         page: page, limit: pageSize, parser: PaginatedParserPresets.supabase,
         fromJson: (row) => OwnerMovement(
-          id: row['id'] as int, date: DateTime.parse(row['payment_date'] as String),
+          id: row['id'] as int, branchId: row['branch_id'] as int, date: DateTime.parse(row['payment_date'] as String),
           kind: OwnerMovementKind.values.firstWhere((kind) => kind.code == row['payment_type']),
           status: row['status'] as String,
           reason: (row['reason'] as Map<String, dynamic>?)?['name'] as String?,

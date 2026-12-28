@@ -14,9 +14,9 @@ class OwnerMovementLine {
 }
 
 class OwnerMovement {
-  const OwnerMovement({required this.id, required this.date, required this.kind,
+  const OwnerMovement({required this.id, required this.branchId, required this.date, required this.kind,
     required this.status, required this.lines, this.reason});
-  final int id;
+  final int id, branchId;
   final DateTime date;
   final OwnerMovementKind kind;
   final String status;

@@ -125,6 +125,8 @@ class PaymentVoucherModel {
     'SUPPLIER_PAYMENT' => PaymentVoucherType.supplierPayment,
     'CUSTOMER_RECEIPT' => PaymentVoucherType.customerReceipt,
     'REFUND' => PaymentVoucherType.refund,
+    'OWNER_WITHDRAWAL' => PaymentVoucherType.ownerWithdrawal,
+    'OWNER_CONTRIBUTION' => PaymentVoucherType.ownerContribution,
     _ => throw FormatException('Unsupported payment type: $v'),
   };
   static PaymentVoucherContext _context(String v) => switch (v) {

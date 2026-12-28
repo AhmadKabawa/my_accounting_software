@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/parties/owners/domain/owner_payment_repository.dart';
+import 'package:accounting_software/app/features/parties/owners/data/owner_payment_repository_impl.dart';
 import 'package:accounting_software/app/features/parties/owners/domain/owner_repository.dart';
 import 'package:accounting_software/app/features/parties/owners/data/owner_repository_impl.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -21,6 +23,7 @@ PartyAccess partiesAccess() {
 
 void initPartiesDI() {
   sl.registerLazySingleton<OwnerRepository>(() => OwnerRepositoryImpl(sl<IApiClient>()));
+  sl.registerLazySingleton<OwnerPaymentRepository>(() => OwnerPaymentRepositoryImpl(sl<IApiClient>(), sl<OwnerRepository>()));
   sl.registerLazySingleton(() => PartiesRemote(sl<IApiClient>()));
   sl.registerLazySingleton<PartiesRepository>(
     () => PartiesRepositoryImpl(sl<PartiesRemote>()),
