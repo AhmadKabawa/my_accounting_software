@@ -141,24 +141,25 @@ class FinanceOverviewScreen extends StatelessWidget {
             ),
           ],
         ),
-        if (access.can(AccountingRoutes.read) || access.can(AccountingRoutes.journalRead))
+        if (access.can(AccountingRoutes.read) ||
+            access.can(AccountingRoutes.journalRead))
           AppModuleOverviewSection(
             titleKey: AccountingRoutes.title,
             entries: [
               if (access.can(AccountingRoutes.read))
                 AppModuleOverviewEntry(
-                icon: AppIcons.attributes,
-                titleKey: AccountingRoutes.chartTitle,
-                descriptionKey: AccountingRoutes.chartDescription,
-                onOpen: () => context.go(AccountingRoutes.chart.path),
-              ),
+                  icon: AppIcons.attributes,
+                  titleKey: AccountingRoutes.chartTitle,
+                  descriptionKey: AccountingRoutes.chartDescription,
+                  onOpen: () => context.go(AccountingRoutes.chart.path),
+                ),
               if (access.can(AccountingRoutes.read))
                 AppModuleOverviewEntry(
-                icon: AppIcons.checklist,
-                titleKey: AccountingRoutes.mappingTitle,
-                descriptionKey: AccountingRoutes.mappingDescription,
-                onOpen: () => context.go(AccountingRoutes.mapping.path),
-              ),
+                  icon: AppIcons.checklist,
+                  titleKey: AccountingRoutes.mappingTitle,
+                  descriptionKey: AccountingRoutes.mappingDescription,
+                  onOpen: () => context.go(AccountingRoutes.mapping.path),
+                ),
               if (access.can(AccountingRoutes.journalRead))
                 AppModuleOverviewEntry(
                   icon: AppIcons.checklist,
@@ -209,4 +210,3 @@ class FinanceOverviewScreen extends StatelessWidget {
     );
   }
 }
-

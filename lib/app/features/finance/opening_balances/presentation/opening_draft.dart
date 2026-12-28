@@ -75,8 +75,9 @@ class OpeningDraft {
       fractionDigits: currency?.decimalPlaces.clamp(0, 4) ?? 4,
     );
     if (value == null) errors.add(OpeningField.amount);
-    if (step != OpeningStep.cash && kind?.step != step)
+    if (step != OpeningStep.cash && kind?.step != step) {
       errors.add(OpeningField.kind);
+    }
     if (errors.isNotEmpty) return (command: null, errors: errors);
     final money = Money(value!, currency!.id);
     final command = step == OpeningStep.cash

@@ -50,8 +50,9 @@ import '../domain/opening_models.dart';
 OpeningReadiness decodeOpeningReadiness(Map<String, dynamic> json) {
   int count(String key) {
     final value = json[key];
-    if (value is! int || value < 0)
+    if (value is! int || value < 0) {
       throw FormatException('opening_readiness: invalid $key');
+    }
     return value;
   }
 

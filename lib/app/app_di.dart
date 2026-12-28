@@ -143,4 +143,3 @@ Future<void> initServiceLocator() async {
   initOnBoardingDI();
   initSplashDI(checkSession: sl<SessionCubit>().checkAuthentication);
 }
-

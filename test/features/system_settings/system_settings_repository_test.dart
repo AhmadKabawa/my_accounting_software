@@ -8,25 +8,30 @@ import 'package:accounting_software/app/features/system_settings/domain/entity/s
 import 'package:accounting_software/app/features/system_settings/domain/failures/system_settings_failures.dart';
 
 void main() {
-  test('does not write REQUIRE_COST_ON_SALE=Y without verified readiness', () async {
-    final remote = _FakeSettingsRemoteDataSource();
-    final repository = SystemSettingsRepositoryImpl(remote);
+  test(
+    'does not write REQUIRE_COST_ON_SALE=Y without verified readiness',
+    () async {
+      final remote = _FakeSettingsRemoteDataSource();
+      final repository = SystemSettingsRepositoryImpl(remote);
+      final readiness = await repository.getOpeningReadiness();
+      expect(readiness.isRight(), isTrue);
 
-    final result = await repository.saveSetting(
-      const SystemSettingDraft(
-        scope: SystemSettingScope.global,
-        settingKey: SystemSettingKey.requireCostOnSale,
-        value: 'Y',
-      ),
-    );
+      final result = await repository.saveSetting(
+        const SystemSettingDraft(
+          scope: SystemSettingScope.global,
+          settingKey: SystemSettingKey.requireCostOnSale,
+          value: 'Y',
+        ),
+      );
 
-    expect(result.isLeft(), isTrue);
-    expect(
-      result.swap().getOrElse(() => throw StateError('missing failure')),
-      isA<SystemSettingReadinessUnverifiedFailure>(),
-    );
-    expect(remote.saveCalls, 0);
-  });
+      expect(result.isLeft(), isTrue);
+      expect(
+        result.swap().getOrElse(() => throw StateError('missing failure')),
+        isA<SystemSettingReadinessUnverifiedFailure>(),
+      );
+      expect(remote.saveCalls, 0);
+    },
+  );
 
   test('allows the documented safe N value through the repository', () async {
     final remote = _FakeSettingsRemoteDataSource();
@@ -81,7 +86,14 @@ class _FakeSettingsRemoteDataSource implements SystemSettingsRemoteDataSource {
 
   @override
   Future<ApiResult<Map<String, dynamic>>> getOpeningReadiness() async =>
-      const ApiSuccess({});
+      const ApiSuccess({
+        'require_cost_on_sale': 'N',
+        'variants_total': 1,
+        'variants_without_cost': 0,
+        'variants_with_stock_without_cost': 0,
+        'financial_accounts_without_opening': 0,
+        'opening_stock_movements': 1,
+      });
 
   @override
   Future<ApiResult<SystemSettingModel>> saveSetting(

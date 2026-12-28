@@ -160,8 +160,9 @@ class _OpeningStepBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final step = flow.step;
-    if (!flow.allows(step))
+    if (!flow.allows(step)) {
       return const InlineBanner(messageKey: OpeningKeys.noPermission);
+    }
     if (step == OpeningStep.readiness) {
       return OpeningReadinessView(flow: flow);
     }

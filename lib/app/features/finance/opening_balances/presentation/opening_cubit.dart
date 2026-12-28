@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:dartz/dartz.dart';
-import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../domain/opening_command.dart';
@@ -11,26 +10,9 @@ import '../domain/opening_repository.dart';
 import 'opening_access.dart';
 import 'opening_draft.dart';
 
-enum OpeningOperation {
-  idle,
-  submitting,
-  rejected,
-  duplicate,
-  posted,
-  unknown,
-  checking,
-  found,
-  partial,
-}
+import 'opening_state.dart';
 
-final class OpeningState extends Equatable {
-  const OpeningState(this.step, this.operation, this.revision);
-  final OpeningStep step;
-  final OpeningOperation operation;
-  final int revision;
-  @override
-  List<Object> get props => [step, operation, revision];
-}
+export 'opening_state.dart';
 
 class OpeningCubit extends Cubit<OpeningState> {
   OpeningCubit(this.repo, this.scope, {OpeningWriter? writer})
@@ -144,7 +126,7 @@ class OpeningCubit extends Cubit<OpeningState> {
 
   Future<void> _read<T>(
     Object key,
-    Future<Either<Failure, T>> Function(OpeningRead) get,
+    Future<Either<Failure, T>> Function(OpeningRead) fetch,
     void Function(T) save,
   ) async {
     if (isClosed || !_active || _reads.containsKey(key)) return;
@@ -152,13 +134,14 @@ class OpeningCubit extends Cubit<OpeningState> {
     _failures.remove(key);
     _update();
     try {
-      final value = await get(read);
+      final value = await fetch(read);
       if (_reads[key] == read && !isClosed && !read.cancelled) {
         value.fold((failure) => _failures[key] = failure, save);
       }
     } on Object {
-      if (_reads[key] == read && !isClosed)
+      if (_reads[key] == read && !isClosed) {
         _failures[key] = const UnexpectedFailure();
+      }
     } finally {
       if (_reads[key] == read) {
         _reads.remove(key);
@@ -213,8 +196,9 @@ class OpeningCubit extends Cubit<OpeningState> {
 
   OpeningCommand? makePreview() {
     final data = lookups;
-    if (busy || !allows(step) || data == null || failure(step) != null)
+    if (busy || !allows(step) || data == null || failure(step) != null) {
       return null;
+    }
     final checked = draft.check(step, data, scope.operates);
     _errors[step] = checked.errors;
     preview = checked.command;
@@ -273,8 +257,9 @@ class OpeningCubit extends Cubit<OpeningState> {
     if (command == null ||
         !unresolved ||
         !allows(command.step) ||
-        !scope.operates(command.target.branchId))
+        !scope.operates(command.target.branchId)) {
       return;
+    }
     final read = _reads[command] = OpeningRead();
     _update(operation: OpeningOperation.checking);
     var evidence = OpeningEvidence.inconclusive;

@@ -137,8 +137,9 @@ class OpeningOperationStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final command = flow.lastCommand;
-    if (command == null || command.step != flow.step)
+    if (command == null || command.step != flow.step) {
       return const SizedBox.shrink();
+    }
     final (label, severity) = switch (flow.operation) {
       OpeningOperation.posted => (
         OpeningKeys.posted,

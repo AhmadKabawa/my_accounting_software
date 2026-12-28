@@ -308,4 +308,3 @@ final List<AppKey> allKeys = <AppKey>[
   ...HomeKeys.values,
   ...OnboardingKeys.values,
 ];
-
