@@ -1,3 +1,5 @@
+> **Migration 74 (2026-12-28):** مطبّقة على مشروع الاختبار فقط، version `20261228131546`. [الأرشيف والتحقق](../applied_migrations/2026-12-28/reports/74_pos_shift_expenses_verification.md). لا تعِد تطبيقها. 75 ما زالت Pending.
+
 > **FX-71 (2026-12-26):** نُقلت ملفات `71_fx_rate_field` (migration وrollback وtests) إلى [الأرشيف المطبّق](../applied_migrations/2026-12-26/README.md) بعد مطابقة SQL مع سجل Supabase وتشغيل اختبار rollback-only بنجاح. لا تُعد تشغيل migration أو اختبارها من هذا المجلد؛ راجع README الأرشيف وشرط rollback قبل أي إجراء.
 
 > نُقلت ترحيلات FX من 53 إلى 70 واختباراتها إلى [سجل الترحيلات المطبّقة في 2026-12-25](../applied_migrations/2026-12-25/README.md) بعد مطابقتها مع سجل مشروع الاختبار.

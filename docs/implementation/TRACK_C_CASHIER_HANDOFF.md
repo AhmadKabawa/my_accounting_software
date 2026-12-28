@@ -7,8 +7,8 @@ Branch: `feat/c1-pos-documents`; base: `main@95bda32444276b50befc8ebddd08215fe89
 
 | ID | Task | State at start | Acceptance / next action |
 |---|---|---|---|
-| C0.1 | Cashier add expense | Audited; repair overlap blocks editor edits | Verify entry, shift/account/currency binding, draft/post and retries; close verified gaps with isolated tests. |
-| C0.2 | Expense backend 74 | Pending; absent from test migration ledger; extra SQL tests added | Inspect exact SQL/test/rollback and 72 dependency. No database changes; request owner approval for isolated execution. |
+| C0.1 | Cashier add expense | SQL acceptance passed; UI/HTTP acceptance pending | Verify entry, shift/account/currency binding, draft/post and retries; close verified gaps with isolated tests. |
+| C0.2 | Expense backend 74 | Applied test only; SQL acceptance passed | Do not reapply; test deployment version 20261228131546. External REST/JWT/UI remains pending. |
 | C1.1 | 58/80 receipt invoice barcode | Implemented in code; CI pending | Use Core print; decode exact invoice number, no extra financial data. |
 | C1.2 | Scan receipt in /sales | Pending | Find exact authorized invoice; not-found/denied; existing return route and dirty guard. |
 | C1.3 | Z closed shift | Pending | Use authorized `pos_closed_shift_detail` (75 pending); native currency groups, print failure retry. |
@@ -54,3 +54,5 @@ Existing /pos/sale receipt (composite read-only document). Same two receipt prin
 - Live read-only migration ledger check (Supabase connector list_migrations, 2026-12-28): active healthy project **test vaude store with claude**, 186 registered migrations; latest `20261228002912 / 72_pos_drawer_financial_movements` matches the repository application record. No 74_pos_shift_expenses or 75_pos_shift_history registration found. This does not prove that no manual RPC definitions exist; actual RPC existence/privileges, isolated SQL test/rollback and REST/JWT/RLS remain unverified. No SQL query, migration, mutation or production access. Owner approval needed before isolated application/testing, and repair 0A must land before touching its editor files.
 
 - Added independent Dart regression file `test/features/finance/expenses/pos_expense_submission_safety_test.dart`: overlapping submissions save/post exactly one expense; POS rejects draft-only and alternate currency before a write. Reuses existing fake and production submission; does not change files owned by repair 0A. CI pending. These tests complement SQL tests, not evidence of live posting.
+
+- Owner approval received for 74 test deployment. Dry run and post-application synthetic SQL acceptance passed (two currencies, actual CASHIER/ACCOUNTANT roles, authenticated draft creation/RLS, posting, exact journal, correct shift, duplicate retry, invalid account/owner, scoped list, close). Version `20261228131546`; registry SQL exact; rollback rehearsal passed; zero residual test records. See [applied migration verification](../backend/applied_migrations/2026-12-28/reports/74_pos_shift_expenses_verification.md). No more SQL deployments without approval; 75 pending. HTTP and UI not verified. Old pending filenames archived; other repair-branch references must be reconciled at integration, no main merge.
