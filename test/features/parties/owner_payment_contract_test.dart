@@ -1,4 +1,12 @@
 import 'package:decimal/decimal.dart';
+import 'package:dartz/dartz.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/api_end_points.dart';
+import 'package:accounting_software/app/features/parties/owners/domain/owner_payment_repository.dart';
+import '../finance/owners_transfers_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/features/parties/owners/data/owner_payment_repository_impl.dart';
@@ -7,6 +15,23 @@ import 'package:accounting_software/app/features/parties/owners/domain/owner_pay
 import 'package:accounting_software/app/features/finance/payments/data/models/payment_voucher_model.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_voucher.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_voucher_draft.dart';
+
+class _Api extends Mock implements IApiClient {}
+
+const _headers = AppEndpoint('/rest/v1/payments');
+const _lines = AppEndpoint('/rest/v1/payment_lines');
+const _post = AppEndpoint('/rest/v1/rpc/post_payment');
+
+void _eligible(_Api api, OwnerPaymentDraft draft) {
+  when(() => api.get<List<OwnerPaymentReason>>(
+    const AppEndpoint('/rest/v1/payment_reasons'), queryParameters: any(named: 'queryParameters'),
+    fromJsonList: any(named: 'fromJsonList'),
+  )).thenAnswer((_) async => ApiSuccess([draft.reason]));
+  when(() => api.get<List<OwnerBankAccount>>(
+    const AppEndpoint('/rest/v1/financial_accounts'), queryParameters: any(named: 'queryParameters'),
+    fromJsonList: any(named: 'fromJsonList'),
+  )).thenAnswer((_) async => ApiSuccess([draft.account]));
+}
 
 const account = OwnerBankAccount(3, 'Bank', 1, 'USD', 2, 1, 42);
 OwnerPaymentDraft sample(OwnerMovementKind kind, {String amount = '2.25', int branch = 1,
@@ -38,6 +63,69 @@ void main() {
     expect(sample(OwnerMovementKind.contribution, amount: '0').isValid, isFalse);
     expect(sample(OwnerMovementKind.contribution, branch: 2).isValid, isFalse);
   });
+  test('scope loss after durable header blocks line and post, keeps pending ID', () async {
+    final api = _Api();
+    final draft = sample(OwnerMovementKind.withdrawal);
+    _eligible(api, draft);
+    var authorized = true;
+    when(() => api.post<int>(_headers, data: any(named: 'data'),
+      options: any(named: 'options'), fromJsonList: any(named: 'fromJsonList'),
+    )).thenAnswer((_) async {
+      authorized = false;
+      return const ApiSuccess(15);
+    });
+    final result = await OwnerPaymentRepositoryImpl(api, FixtureOwners())
+      .createAndPost(draft, canContinue: () => authorized);
+    final failure = result.fold((failure) => failure, (_) => null);
+    expect(failure, isA<OwnerPaymentPending>());
+    expect((failure as OwnerPaymentPending).id, 15);
+    verifyNever(() => api.post<Unit>(_lines, data: any(named: 'data'),
+      options: any(named: 'options'), fromJson: any(named: 'fromJson')));
+    verifyNever(() => api.post<Map<String, dynamic>>(_post, data: any(named: 'data'),
+      fromJson: any(named: 'fromJson')));
+  });
+
+  test('unknown header insertion is pending and never retried', () async {
+    final api = _Api();
+    final draft = sample(OwnerMovementKind.contribution);
+    _eligible(api, draft);
+    when(() => api.post<int>(_headers, data: any(named: 'data'),
+      options: any(named: 'options'), fromJsonList: any(named: 'fromJsonList'),
+    )).thenAnswer((_) async => ApiFailure(ApiException.timeout()));
+    final result = await OwnerPaymentRepositoryImpl(api, FixtureOwners())
+      .createAndPost(draft, canContinue: () => true);
+    expect(result.fold((f) => f, (_) => null), isA<OwnerPaymentPending>());
+    verify(() => api.post<int>(_headers, data: any(named: 'data'),
+      options: any(named: 'options'), fromJsonList: any(named: 'fromJsonList'))).called(1);
+    verifyNever(() => api.post<Unit>(_lines, data: any(named: 'data'),
+      options: any(named: 'options'), fromJson: any(named: 'fromJson')));
+  });
+
+  test('lost post response re-reads known state, no second post', () async {
+    final api = _Api();
+    final draft = sample(OwnerMovementKind.contribution);
+    _eligible(api, draft);
+    when(() => api.post<int>(_headers, data: any(named: 'data'),
+      options: any(named: 'options'), fromJsonList: any(named: 'fromJsonList'),
+    )).thenAnswer((_) async => const ApiSuccess(15));
+    when(() => api.post<Unit>(_lines, data: any(named: 'data'),
+      options: any(named: 'options'), fromJson: any(named: 'fromJson'),
+    )).thenAnswer((_) async => const ApiSuccess(unit));
+    var reads = 0;
+    when(() => api.get<String>(_headers, queryParameters: any(named: 'queryParameters'),
+      fromJsonList: any(named: 'fromJsonList'),
+    )).thenAnswer((_) async => ApiSuccess(++reads == 1 ? 'DRAFT' : 'POSTED'));
+    when(() => api.post<Map<String, dynamic>>(_post, data: any(named: 'data'),
+      fromJson: any(named: 'fromJson'),
+    )).thenAnswer((_) async => ApiFailure(ApiException.timeout()));
+    final result = await OwnerPaymentRepositoryImpl(api, FixtureOwners())
+      .createAndPost(draft, canContinue: () => true);
+    expect(result.fold((_) => null, (id) => id), 15);
+    expect(reads, 2);
+    verify(() => api.post<Map<String, dynamic>>(_post, data: any(named: 'data'),
+      fromJson: any(named: 'fromJson'))).called(1);
+  });
+
   test('voucher reader understands both owner types without enabling generic editor', () {
     for (final kind in OwnerMovementKind.values) {
       final voucher = PaymentVoucherModel.fromJson({

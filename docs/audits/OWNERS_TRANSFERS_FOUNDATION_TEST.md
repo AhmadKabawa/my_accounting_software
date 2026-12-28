@@ -1,22 +1,22 @@
 # Owners/transfers development foundation test
 
-Status: pre-Dart checkpoint, not a completed foundation implementation test. Base main b22c81b17c68c6b4e9c9f38dc7bc61f25b5e9fa4 (#344). Draft PR checkpoint.
+Status: implementation in draft PR #346; compile, full-suite, and real-device validation are not yet all green. Original base main b22c81b17c68c6b4e9c9f38dc7bc61f25b5e9fa4 (#344). Chronological attempts below.
 | Rule/template/skill/guard | Applied? | Prevented error? Evidence | Miss/conflict | Proposal |
 |---|---|---|---|---|
-| AGENTS / build-screen | P0-P2 planning | No code before brief; 7 files | Local clone unavailable | Use CI evidence after implementation; review briefs first |
-| screen-spec + cards | Yes, design | O1 CRUD, T1 read-only with explicitly permitted creation; O2 central editor, O3/T3 detail, O4/T2 transaction | O3 nested flat history vs one-scrolling detail; embedded engine not proven | Resolve shared Core capability; no bypass |
+| AGENTS / build-screen | Yes, design and implementation | Seven committed briefs preceded Dart; review checklist and iterative CI | Local clone unavailable; no visual acceptance | Finish CI and review actual widgets |
+| screen-spec + cards | Yes | O1 CRUD, T1 read-only with explicitly permitted creation; O2 central editor, O3/T3 detail, O4/T2 transaction | O3 uses subordinate cards and Core pagination in one scrolling detail; runtime not yet verified | Verify at all widths |
 | screen-data-contract | Yes, source inspection | O1 parties.view independent; T1 OR vs write AND account association; status DRAFT explicit | PostgREST sort/search, REST/JWT and active sum unverified | Fixture/API tests; backend request for gap |
-| screen-layout-architect | Design only | Phone/desktop section order, fixed operation footer and money groups | No rendered evidence | Constraints tests at 360/600/900/1200 |
-| screen-ux-review | Planning only | P0 safety: POS owner cash excluded by 72; P1 false zero/unknown RLS; P1 ambiguous timeout | no screenshot/interaction evidence | Fail closed; explicit pending and confirmation states |
+| screen-layout-architect | Yes, code and matrix | Phone/desktop section order, fixed operation footer and money groups | No rendered evidence | Constraints tests at 360/600/900/1200 |
+| screen-ux-review | Yes, source review | P0 safety: POS owner cash excluded by 72; P1 false zero/unknown RLS; P1 ambiguous timeout | no screenshot/interaction evidence | Fail closed; explicit pending and confirmation states |
 | UI UX Pro Max 2.15 | Advisory CSV rows Flutter 13/25/43/44, UX 28/33/36/37 | Review constraints, async, focus, errors, semantics, large text, contrast, status not color-only | advisory newer framework examples not authority | Existing ScreenEngine, AppFieldShell/tokens, AR/EN and actual tests |
-| core-usage | Partially, signatures and consumers | CrudCapabilities explicitly disable bulk/duplicate; picker fromSource exists; detail/editor signatures inspected | not all consumers/tests reviewed | finish source/test discovery at implementation gate |
-| Screen standard / FIN-UX / P-30 | Design only | one stats group, no cross-currency totals, stable route/key intent, equivalent access does not wipe draft | missing runtime proof | tests after Dart |
+| core-usage | Yes, signatures and consumers | CrudCapabilities explicitly disable bulk/duplicate; picker fromSource exists; detail/editor signatures inspected | shared components preserve established lifecycle; tests still pending | verify runtime against Core |
+| Screen standard / FIN-UX / P-30 | Yes, code and matrix | one stats group, no cross-currency totals, stable route/key intent, equivalent access does not wipe draft | missing runtime proof | tests after Dart |
 | SQL53 + 58 vs S33 | Yes, source review | SQL53 sets rate null same currency, otherwise received/sent; SQL58 requires DRAFT and returns fx_difference_base | S33 describes input rate/derived equivalent and reason; reason table contract absent | SQL wins; no manual rate/reason |
 | SQL53 + 72 + 80 vs S36 | Yes, source review | OUT/IN, no allocations, reason GL; 72 excludes owner types, 80 patches sale lock and not owner check | active owner guard/permission wrapper unproved | bank-only proposal, active owner/branch guard server request |
 | B75 vs S72 | Yes | existing save_party_role only customer/supplier, no unsafe two-step party creation | owner+party atomic creation absent | pending migration proposal after contract approved |
-| Architecture/translation/size guards | Not run | new design files <150 lines; BACKEND_REQUESTS baseline 796 so append link on existing line only | no Dart diff or actual test yet | no baseline/guard changes; run architecture suite |
-| screen-builder/ui-review/pre-pr-review | Not executed on application | skills read, implementation gate not passed | no UI or final diff | execute sequentially after brief approval |
-| CI / widget / domain tests | Not run at checkpoint | none | flutter/dart not found; no local clone | draft PR CI where available, record first failures before repair |
+| Architecture/translation/size guards | CI attempted; not all complete | layer-baseline shrink step passed before main advanced; sidebar uniqueness test detected duplicate glyph | full architecture-suite evidence still pending | preserve guards and run against current main |
+| screen-builder/ui-review/pre-pr-review | Applied / in progress | Seven Core-based screen roots, registry, typed ports, permission and scope review, migrations isolated | no rendered screenshot; CI not green | complete review with actual widget results |
+| CI / widget / domain tests | Tests added and CI attempted | baseline docs CI passed; code CI found syntax/import/sidebar errors | flutter/dart not present locally; full shards cancelled after new commits | record results and repair actual failures before review |
 | Live SQL / Supabase | Deliberately not run | no production/test DB changes | RLS/deployment not validated by this task | obtain explicit owner approval for live checks |
 
 ## Foundation status discrepancy
@@ -59,3 +59,10 @@ Merged status is verified; not evidence that new screens pass CI. No 4B or later
 - Post-review corrections: move owner writes to a dedicated Cubit (duplicate submission and equivalent access-refresh test), prevent duplicate draft-detail posting during busy state, show pending identifier/reload action, and stop further owner payment/reversal write stages when the captured user/branch scope changes. Server-side grants/atomicity remain mandatory; no bypass.
 
 - Expanded responsive widget matrix to exercise loading, content, empty/no-results, refresh error, read-only and denied lists/details; editors dirty/permission refresh, busy and read-only with preserved draft across all matrix dimensions. Editor prerequisite/validation/partial-write failures and real platform visual review are still separate verification obligations; no passed result claimed before CI.
+
+- **First guard failure:** run 52394508465 shard 0 job 162068263625, `test/shell/destinations_test.dart: no two visible entries share an icon`: expected 54, actual 53. `moneyTransfers` and `exchangeRates` both resolved to `Icons.currency_exchange`. Replace the transfer icon with `Icons.sync_alt` (distinct semantic navigation icon) and update Core changelog; no guard or exception change. The same run's five shards also reported compilation failures in opening_route_test, owners_transfers_layout_test, party_cubit_test from renamed imports already corrected in fcd1dd6; all were subsequently cancelled. No full-suite pass claimed.
+- Main advanced independently by seven commits to 0f3fce576451a8c93b183163136205089e8fe2f5 and then sixteen in total to fed5111e9e8b90c27c3735a5e171751ca5088f06. Verified zero overlapping paths in the two diffs; synchronize feature branch with exact main blobs, including main's existing baseline shrink, not a feature change or guard weakening. No PR merge, no unrelated foundation-remediation implementation in this PR.
+
+- Preflight check of `test/architecture/screen_standard_test.dart` found the registry/audit one-to-one inventory requirement. Added descriptions for each of the seven new registered source roots to `SCREEN_STANDARD_AUDIT.md`, not to exceptions; this prevents a predictable coverage mismatch. Added owner payment data tests for durable-header permission loss, ambiguous header timeout, and post-response reconciliation.
+
+- CI 52395913530 Analyze job 162072173773 completed **success** on fcd1dd6 after the import/editor fixes. Full shards were still running at this checkpoint; the identified icon/audit issues must be validated on the next head, not claimed as passed here.

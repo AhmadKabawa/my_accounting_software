@@ -94,6 +94,16 @@ void main() {
     expect(category.sold30d, Decimal.parse('7.5'));
   });
 
+  test('malformed catalog rows fail before reaching presentation', () async {
+    final api = _Api()..response = [
+      {'product_id': 9, 'available': 'unknown'},
+    ];
+    await expectLater(
+      PosRepository(api).catalogProducts(1, 2, 3),
+      throwsA(isA<ServerFailure>()),
+    );
+  });
+
   test('shift balances keep currency, method, account and server expected value', () async {
     final api = _Api()..response = {
       'session_id': 8, 'as_of': '2026-12-27T12:00:00Z',

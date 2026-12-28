@@ -75,6 +75,9 @@ void main() {
                 repository: repository,
                 sendReport: (document) async {
                   printed.add(document);
+                  if (scenario.open && printed.length == 1) {
+                    return const Unsupported('retry the same snapshot');
+                  }
                   return const Sent();
                 },
               ),
@@ -106,6 +109,27 @@ void main() {
             as PrintTextValue).value;
           expect(value, startsWith(scenario.open ? 'X' : 'Z'));
           expect(repository.requests, [...scenario.expected, ...scenario.expected]);
+          if (scenario.open) {
+            expect(value, contains('11.37'));
+            expect(value, contains('${PosKeys.account.ar}: 20'));
+            expect(value, isNot(contains('93.25')));
+            await tester.tap(print);
+            await tester.pumpAndSettle();
+            expect(printed, hasLength(2));
+            expect(
+              (printed.last.records.single.elements.single.value as PrintTextValue).value,
+              value,
+            );
+            expect(repository.requests, [
+              ...scenario.expected, ...scenario.expected, ...scenario.expected,
+            ]);
+
+            repository.privileged = false;
+            await tester.tap(print);
+            await tester.pumpAndSettle();
+            expect(printed, hasLength(2));
+            expect(repository.requests.last, 'pos_shift_history_entry');
+          }
         }
         expect(tester.takeException(), isNull);
       },
@@ -163,7 +187,9 @@ class _HistoryRepository extends PosRepository {
   _HistoryRepository({required this.open, required this.privileged})
     : super(_Api());
 
-  final bool open, privileged;
+  final bool open;
+  bool privileged;
+  int balanceReads = 0;
   final requests = <String>[];
 
   PosJson get session => {
@@ -186,9 +212,10 @@ class _HistoryRepository extends PosRepository {
       case 'pos_shift_history_entry':
         return session;
       case 'pos_shift_balances':
+        final initial = balanceReads++ == 0;
         return {
           'session_id': 7,
-          'as_of': '2026-12-26T09:00:00Z',
+          'as_of': initial ? '2026-12-26T09:00:00Z' : '2026-12-26T09:30:00Z',
           'lines': [
             {
               'currency_id': 3,
@@ -199,7 +226,7 @@ class _HistoryRepository extends PosRepository {
               'receipts': '2.30',
               'payouts': '1',
               'change_given': '0',
-              'expected': '11.30',
+              'expected': initial ? '11.37' : '93.25',
             },
           ],
         };

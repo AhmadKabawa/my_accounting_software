@@ -34,27 +34,12 @@ extension PosControllerTabsExtension on PosController {
       return;
     }
     await scans.drained;
-    if (busy || basket?.pending != null || index >= basketTabs.length) return;
-    _saveActiveTab();
-    activeBasketTab = index;
-    basket = basketTabs[index];
-    _barcodeCache.clear();
-    draft = null;
-    removed = null;
-    customerContext = null;
-    if (basket!.customerId != null && session != null) {
-      try {
-        customerContext = await repo.customerContext(
-          session!,
-          basket!.customerId!,
-          basket!.currency,
-        );
-      } catch (e) {
-        report(e);
-      }
-    }
-    changed();
-    await persist();
+    if (busy || basket?.pending != null || index >= basketTabs.length ||
+        index == activeBasketTab || shift == null) return;
+    await perform(() async {
+      _saveActiveTab();
+      await _commitTabs(List.of(basketTabs), index, changingBasket: true);
+    });
   }
 
   /// Closes a basket tab; if it's the only tab, resets it to a fresh empty basket.
@@ -62,43 +47,47 @@ extension PosControllerTabsExtension on PosController {
     if (busy || index < 0 || index >= basketTabs.length) return;
     await scans.drained;
     if (busy ||
+        shift == null ||
         basket?.pending != null ||
         index >= basketTabs.length ||
         basketTabs[index].pending != null ||
         basketTabs[index].receipt != null)
       return;
     if (basketTabs.length == 1) {
-      await newSale();
+      await perform(newSale);
       return;
     }
-    _saveActiveTab();
-    final closingActive = index == activeBasketTab;
-    basketTabs.removeAt(index);
-    if (activeBasketTab >= basketTabs.length) {
-      activeBasketTab = basketTabs.length - 1;
-    } else if (index < activeBasketTab) {
-      activeBasketTab--;
-    }
-    if (closingActive) {
-      basket = basketTabs[activeBasketTab];
+    await perform(() async {
+      _saveActiveTab();
+      final tabs = List<PosBasket>.of(basketTabs)..removeAt(index);
+      var nextIndex = activeBasketTab;
+      if (index < nextIndex || nextIndex == tabs.length) nextIndex--;
+      await _commitTabs(tabs, nextIndex, changingBasket: index == activeBasketTab);
+    });
+  }
+
+  Future<void> _commitTabs(List<PosBasket> tabs, int index, {required bool changingBasket}) async {
+    final currentShift = shift!;
+    final next = PosBasketSnapshot(tabs, index);
+    final context = changingBasket
+        ? await _loadBasketCustomer(currentShift, next.active)
+        : customerContext;
+    if (isClosed || !identical(shift, currentShift)) return;
+    _requireShiftScope(currentShift);
+    await _persistSnapshot(_storageKeyFor(currentShift.id), next);
+    if (isClosed || !identical(shift, currentShift)) return;
+    _requireShiftScope(currentShift);
+    basketTabs
+      ..clear()
+      ..addAll(tabs);
+    activeBasketTab = index;
+    if (changingBasket) {
+      basket = next.active;
+      customerContext = context;
       _barcodeCache.clear();
       draft = null;
       removed = null;
-      customerContext = null;
-      if (basket!.customerId != null && session != null) {
-        try {
-          customerContext = await repo.customerContext(
-            session!,
-            basket!.customerId!,
-            basket!.currency,
-          );
-        } catch (e) {
-          report(e);
-        }
-      }
     }
-    changed();
-    await persist();
   }
 
   void _saveActiveTab() {

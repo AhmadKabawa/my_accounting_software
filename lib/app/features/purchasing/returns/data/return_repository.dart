@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
@@ -15,18 +17,13 @@ import '../domain/purchase_return.dart';
 import '../domain/return_access.dart';
 import '../domain/return_draft.dart';
 import '../domain/return_query.dart';
+import '../domain/purchase_return_repository.dart';
+
+export '../domain/purchase_return_repository.dart' show ReturnSaveUnavailable, ReturnRefundConflict;
 
 typedef ReturnRow = Map<String, dynamic>;
 
-class ReturnSaveUnavailable implements Exception {
-  const ReturnSaveUnavailable();
-}
-
-class ReturnRefundConflict implements Exception {
-  const ReturnRefundConflict();
-}
-
-class ReturnRepository {
+class ReturnRepository implements PurchaseReturnRepository {
   const ReturnRepository(this.api);
   final IApiClient api;
   static const _table = 'purchase_returns';
@@ -101,11 +98,14 @@ class ReturnRepository {
     };
   }
 
+  @override
   Future<PaginatedResult<PurchaseReturn>> list(
     ReturnQuery q,
     ReturnAccess access, {
-    CancelToken? token,
+    Future<void>? cancelled,
   }) async {
+    final token = cancelled == null ? null : CancelToken();
+    if (cancelled != null) unawaited(cancelled.then((_) => token!.cancel()));
     if (!access.can(ReturnAccess.read)) throw const PermissionFailure();
     if (access.branches.isEmpty)
       return PaginatedResult(
@@ -127,6 +127,7 @@ class ReturnRepository {
     );
   }
 
+  @override
   Future<int?> count(ReturnQuery q, ReturnAccess access) async {
     if (!access.can(ReturnAccess.read)) throw const PermissionFailure();
     if (access.branches.isEmpty) return 0;
@@ -143,6 +144,7 @@ class ReturnRepository {
     return page.totalIsExact ? page.totalCount : null;
   }
 
+  @override
   Future<PurchaseReturn> detail(int id, ReturnAccess access) async {
     if (!access.can(ReturnAccess.read) || access.branches.isEmpty)
       throw const PermissionFailure();
@@ -192,6 +194,7 @@ class ReturnRepository {
     failure: (error) => throw ExceptionMapper.map(error),
   );
 
+  @override
   Future<PaginatedResult<ReturnInvoiceOption>> invoiceOptions(
     ReturnAccess access, {
     int? warehouse,
@@ -244,6 +247,7 @@ class ReturnRepository {
     row['branch_id'] as int,
   );
 
+  @override
   Future<ReturnInvoice> invoice(int id, ReturnAccess access) async {
     if (!access.can(ReturnAccess.invoiceRead) || !access.canWrite)
       throw const PermissionFailure();
@@ -317,6 +321,7 @@ class ReturnRepository {
     );
   }
 
+  @override
   Future<List<ReturnLine>> lines(
     PurchaseReturn record,
     ReturnAccess access,
@@ -346,6 +351,7 @@ class ReturnRepository {
     ];
   }
 
+  @override
   Future<List<PurchaseReturn>> forInvoice(
     int invoice,
     ReturnAccess access,
@@ -358,6 +364,7 @@ class ReturnRepository {
     return rows.map(ReturnRepository._record).toList();
   }
 
+  @override
   Future<Map<int, Decimal>> stock(
     ReturnInvoice invoice,
     int warehouse,
@@ -389,6 +396,7 @@ class ReturnRepository {
     return balances;
   }
 
+  @override
   Future<ReturnRefund?> refund(
     PurchaseReturn record,
     ReturnAccess access,
@@ -424,6 +432,7 @@ class ReturnRepository {
     return unique.values.firstOrNull;
   }
 
+  @override
   Future<int> save(
     ReturnDraft draft,
     ReturnInvoice invoice,
@@ -456,6 +465,7 @@ class ReturnRepository {
     return result['id'] as int;
   }
 
+  @override
   Future<void> checkRefundService(
     PurchaseReturn record,
     ReturnAccess access,
@@ -467,6 +477,7 @@ class ReturnRepository {
     }, const []);
   }
 
+  @override
   Future<void> link(
     PurchaseReturn record,
     ReturnRefund refund,
@@ -502,6 +513,7 @@ class ReturnRepository {
     );
   }
 
+  @override
   Future<void> post(PurchaseReturn record, ReturnAccess access) async {
     if (!access.warehouses(record.branch).any((w) => w.id == record.warehouse))
       throw const PermissionFailure();

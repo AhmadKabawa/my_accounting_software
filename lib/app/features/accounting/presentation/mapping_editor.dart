@@ -74,6 +74,7 @@ class _MappingEditorState extends State<MappingEditor> {
         _syncGuard();
         final result = await widget.cubit.upsert(
           AccountMapping(widget.mappingKey, _branch, _account!),
+          original: widget.existing,
         ).whenComplete(() {
           widget.guard.busy = false;
           if (mounted) _syncGuard();

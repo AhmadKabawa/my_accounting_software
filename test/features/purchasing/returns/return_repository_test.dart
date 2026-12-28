@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
@@ -23,6 +25,7 @@ class _Api extends ReturnApiFake {
   Object? payload;
   bool exact = true;
   bool missingSave = false;
+  CancelToken? readToken;
 
   @override
   Future<ApiResult<PaginatedResult<T>>> getPaginated<T>(
@@ -38,6 +41,7 @@ class _Api extends ReturnApiFake {
   }) async {
     endpoint = path.toStringPath();
     params = queryParameters;
+    readToken = cancelToken;
     return ApiSuccess(
       PaginatedResult(
         items: const [],
@@ -69,6 +73,36 @@ class _Api extends ReturnApiFake {
 }
 
 void main() {
+  test('typed list cancellation reaches Data transport', () async {
+    final api = _Api();
+    final returns = ReturnRepository(api);
+    final damaged = DamagedRepository(api);
+    final snapshot = returnSnapshot(
+      permissions: {...returnPermissions, InventoryScope.read},
+    );
+    final returnCancelled = Completer<void>();
+    await returns.list(
+      const ReturnQuery(), ReturnAccess(snapshot),
+      cancelled: returnCancelled.future,
+    );
+    final returnToken = api.readToken!;
+    expect(returnToken.isCancelled, isFalse);
+    returnCancelled.complete();
+    await Future<void>.delayed(Duration.zero);
+    expect(returnToken.isCancelled, isTrue);
+
+    final damagedCancelled = Completer<void>();
+    await damaged.list(
+      const DamagedQuery(), InventoryScope(snapshot),
+      cancelled: damagedCancelled.future,
+    );
+    final damagedToken = api.readToken!;
+    expect(damagedToken.isCancelled, isFalse);
+    damagedCancelled.complete();
+    await Future<void>.delayed(Duration.zero);
+    expect(damagedToken.isCancelled, isTrue);
+  });
+
   test('return counts match filters and use exact server count', () async {
     final api = _Api();
     final repository = ReturnRepository(api);

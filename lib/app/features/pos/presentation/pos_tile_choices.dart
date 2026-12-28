@@ -6,28 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_product_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_color_swatch/app_color_swatch.dart';
 import '../domain/pos_keys.dart';
-import '../domain/pos_models.dart';
-import 'pos_controller.dart';
-
-/// Supplement the authorized POS rows only with the colour of the exact ID.
-/// Product context is optional for cashiers without catalog read permissions.
-Future<Map<int, String>> posSwatches(PosController c, int product) async {
-  try {
-    final data = await c.repo.rpc('get_product_context', {'p_product': product});
-    final byColor = {
-      for (final color in posRows(data['colors']))
-        color['id']: color['swatch_hex']?.toString(),
-    };
-    return {
-      for (final row in posRows(data['variants']))
-        if (byColor[row['color_id']] case final String hex)
-          (row['id'] as int): hex,
-    };
-  } catch (_) {
-    return const {};
-  }
-}
-
+import '../domain/pos_final_models.dart';
 class PosTileChoices extends StatelessWidget {
   const PosTileChoices({
     super.key,
@@ -37,23 +16,23 @@ class PosTileChoices extends StatelessWidget {
     required this.onSelect,
   });
 
-  final List<PosJson> rows;
-  final PosJson active;
+  final List<PosProductVariant> rows;
+  final PosProductVariant active;
   final Map<int, String> swatches;
-  final ValueChanged<PosJson> onSelect;
+  final ValueChanged<PosProductVariant> onSelect;
 
-  static bool sellable(PosJson row) =>
-      row['price'] != null && posDecimal(row['available']).sign > 0;
+  static bool sellable(PosProductVariant row) =>
+      row.price != null && row.available.sign > 0;
 
-  static PosJson initial(List<PosJson> rows) =>
+  static PosProductVariant initial(List<PosProductVariant> rows) =>
       rows.where(sellable).firstOrNull ?? rows.first;
 
   @override
   Widget build(BuildContext context) {
     final unit = AppProductCard.band(context);
     final gap = context.ui.spacing.xs;
-    final colors = rows.map((r) => r['color']).toSet();
-    final sizes = rows.map((r) => r['size']).toSet();
+    final colors = rows.map((r) => r.color).toSet();
+    final sizes = rows.map((r) => r.size).toSet();
     Widget strip(List<Widget> items) => SizedBox(
       height: unit,
       child: ListView.separated(
@@ -70,28 +49,28 @@ class PosTileChoices extends StatelessWidget {
         if (colors.length > 1 || colors.first != null)
           strip([
             for (final color in colors)
-              _swatch(context, color, rows.where((r) => r['color'] == color)),
+              _swatch(context, color, rows.where((r) => r.color == color)),
           ]),
         if (sizes.length > 1 || sizes.first != null)
           strip([
             for (final size in sizes)
               _size(context, size, rows.where(
-                (r) => r['color'] == active['color'] && r['size'] == size,
+                (r) => r.color == active.color && r.size == size,
               ).firstOrNull),
           ]),
       ],
     );
   }
 
-  Widget _swatch(BuildContext context, Object? color, Iterable<PosJson> group) {
-    final label = (color?.toString().trim() ?? '').isEmpty
+  Widget _swatch(BuildContext context, String? color, Iterable<PosProductVariant> group) {
+    final label = (color?.trim() ?? '').isEmpty
         ? PosKeys.noColor.tr(context: context)
-        : color.toString();
-    final selected = active['color'] == color;
-    final hex = swatches[group.first['variant_id']] ??
-        group.first['swatch_hex']?.toString();
+        : color!;
+    final selected = active.color == color;
+    final hex = swatches[group.first.variantId] ??
+        group.first.swatchHex;
     void select() {
-      final same = group.where((r) => r['size'] == active['size']);
+      final same = group.where((r) => r.size == active.size);
       onSelect(same.where(sellable).firstOrNull ??
           group.where(sellable).firstOrNull ?? same.firstOrNull ?? group.first);
     }
@@ -124,9 +103,9 @@ class PosTileChoices extends StatelessWidget {
     );
   }
 
-  Widget _size(BuildContext context, Object? size, PosJson? row) {
-    final selected = active['size'] == size;
-    final label = size?.toString() ?? PosKeys.noSize.tr(context: context);
+  Widget _size(BuildContext context, String? size, PosProductVariant? row) {
+    final selected = active.size == size;
+    final label = size ?? PosKeys.noSize.tr(context: context);
     final enabled = row != null && sellable(row);
     return Semantics(
       selected: selected,
@@ -135,7 +114,7 @@ class PosTileChoices extends StatelessWidget {
             ? label
             : (row == null
                   ? PosKeys.missingCombination
-                  : row['price'] == null
+                  : row.price == null
                   ? PosKeys.noPrice
                   : PosKeys.soldOutHere).tr(context: context),
         child: AppButton.raw(
