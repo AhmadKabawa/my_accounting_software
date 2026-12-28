@@ -13,7 +13,7 @@ import 'return_values.dart';
 
 List<Widget> returnFilters(ReturnSlot s) {
   final q = s.state.query;
-  String label(ReturnKeys key) => key.tr(context: s.context);
+  String label(AppKey key) => key.tr(context: s.context);
   Widget picker<T>(
     ReturnKeys key,
     T? selected,
@@ -66,7 +66,7 @@ List<Widget> returnFilters(ReturnSlot s) {
 
 List<FilterBarFilter> returnChips(ReturnSlot s) {
   final q = s.state.query;
-  String label(ReturnKeys key) => key.tr(context: s.context);
+  String label(AppKey key) => key.tr(context: s.context);
   return [
     if (q.status case final status?)
       FilterBarFilter(
