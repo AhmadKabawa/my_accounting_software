@@ -8,8 +8,8 @@
 |---|---|---|---|---|
 | 0A | منفذ | ناجح كاملاً | نعم — [PR #335](https://github.com/AhmadKabawa/my_accounting_software/pull/335) | استيراد 14 تقريراً (منها ملف المالك)، تقسيم آمن؛ M-02 typed failure وترجمة عند العرض؛ اختبار انحدار؛ [حالة الهجرات](../backend/MIGRATION_VERIFICATION_2026-12-28.md) |
 | 1A | حارس وخط أساس مثبتان في الدفعة | جرد واختبارات fixtures ناجحة؛ CI كامل معلق | لا | [جرد 52301500671](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52301500671): 134 مفتاحاً/149 occurrence؛ guard + منع نمو baseline في CI |
-| 1B | قياس أولي من الفرع المؤقت | 406 ملفات من 3527 تحتاج format؛ إعادة قياس بعد 1A | لا | تنسيق منضبط وحارس format، معالجة تجاوزات الأحجام دون زيادة baseline |
-| 2A | لم يبدأ | — | لا | عقود المهارات والتوثيق وحلقة منع التكرار |
+| 1B | خارج نطاق الوكيل — المالك | قياس سابق فقط؛ المالك سيشغّل dart format | لا / غير مطلوب من الوكيل | قرار المالك: تخطّ التنسيق والـformat gate؛ استمر في المشاكل الفعلية |
+| 2A | قيد التحضير بالتوازي | preflight مستقل؛ CI كامل بعد 1A | لا | مهارة screen-data-contract، P1.5 UI UX Pro Max، مراجعة العقود وسجل الأخطاء |
 | 3A | لم يبدأ | — | لا | بطاقة المستند المركب + مراجعة ui-ux-pro-max + اعتماد وتطبيق |
 | 3B | لم يبدأ | — | لا | CRUD، قراءة، تفاصيل |
 | 3C | لم يبدأ | — | لا | بقية أنواع الشاشات |
@@ -41,11 +41,11 @@
 
 - الفرع منشأ من `95bda32444276b50befc8ebddd08215fe89245f8`. المهارة `ui-ux-pro-max` موجودة فعلاً في المشروع (2.15.0).
 - البيئة المحلية لا تحتوي Flutter/Dart؛ يجب أن تثبت GitHub Actions نجاح رأس كل مرحلة. لا تشغيل SQL حي أو تعديل Supabase.
-- 0A دُمج فعلياً؛ فرع المهمة زومن مع main. 1A جُرد من نسخة 0A نفسها بفرع `audit-preflight/development-foundation-layer` (workflow read-only لا يدخل main). الخطوة التالية: CI الكامل للدفعة 1A، وفي أثناءه تحضير 1B و2A. لا تعتبر وجود سجل أو كود اختبار نتيجة نجاح.
+- 0A دُمج فعلياً؛ فرع المهمة زومن مع main. 1A جُرد من نسخة 0A نفسها بفرع `audit-preflight/development-foundation-layer` (workflow read-only لا يدخل main). الخطوة التالية: CI الكامل للدفعة 1A، وفي أثناءه تحضير 2A. المرحلة 1B (التنسيق) مسؤولية المالك وليست blocker. لا تعتبر وجود سجل أو كود اختبار نتيجة نجاح.
 
 ## نموذج تحديث (يضاف لكل دفعة)
 
 | التاريخ / المرحلة | التغيير ومبرر الأولوية | SHA الاختبار | CI (Analyze + 5/full + gate) | PR ودمج main | متبقٍ/حاجز |
 |---|---|---|---|---|---|
 | 2026-12-28 / 0A | تأسيس سجل المهمة وإصلاح اعتماد مصروف الوردية | `272ec6d57f444843c8010dcb0a9088e6233217d7` | [52300182778 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52300182778) | [#335](https://github.com/AhmadKabawa/my_accounting_software/pull/335) — `9a3a11580fa9bffbf6ca832af3b7e07e94f4e53a`، شجرة main مطابقة | 1A |
-| 2026-12-28 / 1A | حارس AST + markers وbaseline وno growth | `d4c92cbd2832a02ccb754b6d968f390fe2136fdf` (preflight فقط) | [52301500671 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52301500671)؛ CI كامل معلق | لم يدمج | تشغيل PR كامل، 1B بالتوازي |
+| 2026-12-28 / 1A | حارس AST + markers وbaseline وno growth | `d4c92cbd2832a02ccb754b6d968f390fe2136fdf` (preflight فقط) | [52301500671 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52301500671)؛ CI كامل معلق | لم يدمج | تشغيل PR كامل، 2A بالتوازي؛ 1B مسؤولية المالك |

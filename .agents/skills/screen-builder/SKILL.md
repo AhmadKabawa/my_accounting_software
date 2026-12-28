@@ -9,7 +9,7 @@ description: Use when implementing a Flutter screen based on the Screen Design B
 
 1. عند التشغيل عبر [build-screen](../build-screen/SKILL.md)، تابع من نتيجة Preflight والوصفة المحددة في المهمة. في الاستدعاء المباشر اتبع Preflight في [AGENTS.md](../../../AGENTS.md#preflight).
 2. راجع Screen Design Brief في وصف التغيير واربط المواصفة عند انطباقها. حدّث الـBrief إذا تغيّر قرار التنفيذ.
-3. نفّذ وفق الوصفة والعقد الفعلي. سلّم التغيير إلى المنسّق للتحقق والمراجعة.
+3. طابق [عقد البيانات](../../../docs/ui/screen_data_contract.md) مع API الحالية وDI؛ افصل typed Domain عن transport ولا تتجاوز scope أو lifecycle. نفّذ وفق الوصفة والعقد الفعلي. سلّم التغيير إلى المنسّق للتحقق والمراجعة.
 
 الحاكمية بالترتيب هي الحراس ثم [AGENTS.md](../../../AGENTS.md) ثم وثائق `docs/ui` ثم المهارات.
 

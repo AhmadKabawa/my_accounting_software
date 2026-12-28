@@ -1,0 +1,21 @@
+name: Development skills preflight (read-only)
+on:
+  push:
+    branches:
+      - audit-preflight/development-foundation-skills
+permissions:
+  contents: read
+jobs:
+  docs:
+    name: Skill links, docs limits and layer guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test test/architecture/docs_consistency_test.dart test/architecture/docs_size_test.dart test/architecture/layer_boundaries_test.dart --reporter expanded
