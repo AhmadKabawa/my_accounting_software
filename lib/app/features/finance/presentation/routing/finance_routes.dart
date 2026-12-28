@@ -248,6 +248,12 @@ abstract final class FinanceRoutes {
     currencyId: currencyId,
   );
 
+  static const openingBalancesSegment = 'opening-balances';
+  static const openingBalances = RouteItem(
+    '/finance/$openingBalancesSegment',
+    'finance.openingBalances',
+  );
+
   static const expenses = RouteItem('/finance/expenses', 'finance.expenses');
   static const expenseReview = RouteItem(
     '/finance/expenses/review',
