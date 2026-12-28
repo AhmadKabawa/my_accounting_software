@@ -13,16 +13,22 @@ abstract final class LedgerAccess {
   static const manage = Permission('accounting.manage');
   static const post = Permission('accounting.post');
 
-  /// Period option requests depend on the effective read scope, not profile
-  /// labels, unrelated permissions, or transient AccessState transitions.
-  static LedgerPeriodOptionScope? periodOptionScope(AccessState state) {
+  static LedgerReadScope? readScope(AccessState state, Permission read) {
     final snapshot = state.isReady ? state.snapshot : null;
-    if (snapshot == null ||
-        !snapshot.permissions.any((grant) => grant.covers(periodRead))) {
-      return null;
-    }
-    return LedgerPeriodOptionScope(snapshot.userId, state.selectedBranchId,
-      snapshot.isSuperAdmin, {for (final b in snapshot.viewableBranches) b.id});
+    if (snapshot == null) return null;
+    final grants = {
+      for (final permission in read.value.split('|'))
+        if (snapshot.permissions.any((grant) => grant.covers(Permission(permission))))
+          permission,
+    };
+    if (grants.isEmpty) return null;
+    return LedgerReadScope(
+      snapshot.userId,
+      state.selectedBranchId,
+      snapshot.isSuperAdmin,
+      {for (final branch in snapshot.viewableBranches) branch.id},
+      grants,
+    );
   }
 
   static bool canOperate(AccessCubit access, int? branch) => access.state.isReady &&
@@ -54,12 +60,13 @@ abstract final class LedgerAccess {
   }
 }
 
-final class LedgerPeriodOptionScope extends Equatable {
-  const LedgerPeriodOptionScope(this.userId, this.selectedBranchId, this.superAdmin, this.viewableBranches);
+final class LedgerReadScope extends Equatable {
+  const LedgerReadScope(this.userId, this.selectedBranchId, this.superAdmin, this.viewableBranches, this.grants);
   final String userId;
   final int? selectedBranchId;
   final bool superAdmin;
   final Set<int> viewableBranches;
+  final Set<String> grants;
   @override
-  List<Object?> get props => [userId, selectedBranchId, superAdmin, viewableBranches];
+  List<Object?> get props => [userId, selectedBranchId, superAdmin, viewableBranches, grants];
 }

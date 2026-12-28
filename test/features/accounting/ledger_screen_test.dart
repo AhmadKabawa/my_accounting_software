@@ -1,5 +1,6 @@
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
@@ -73,10 +74,13 @@ void main() {
     }
   }
 
-  testWidgets('equal access refreshes do not reload period lookups; clear does', (tester) async {
+  testWidgets('equal access refreshes keep period lookups and journal rows; clear reloads', (tester) async {
     useTranslations(const Locale('en'));
-    final access = await ledgerAccess({const Permission('accounting.view')});
+    const read = Permission('accounting.view');
+    final grants = {read};
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(LedgerTestAccess(grants)));
     addTearDown(access.close);
+    await access.load();
     sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage: MemoryStorage()));
     addTearDown(() => sl.reset());
     final repo = FakeLedgerRepository();
@@ -91,9 +95,12 @@ void main() {
       width: 900, direction: TextDirection.ltr, dark: false,
     );
     expect(repo.optionCalls, 1);
+    final initialRequests = repo.requests.length;
+    grants.add(const Permission('sales.view'));
     await access.retry();
     await tester.pumpAndSettle();
     expect(repo.optionCalls, 1);
+    expect(repo.requests, hasLength(initialRequests));
     access.clear();
     await tester.pumpAndSettle();
     expect(find.text('J-7'), findsNothing);
@@ -101,6 +108,7 @@ void main() {
     await access.load();
     await tester.pumpAndSettle();
     expect(repo.optionCalls, 2);
+    expect(repo.requests, hasLength(initialRequests * 2));
     expect(find.text('J-7'), findsWidgets);
   });
 

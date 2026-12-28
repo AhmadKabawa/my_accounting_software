@@ -19,7 +19,7 @@ class LedgerTestAccess implements AccessRepository {
   @override
   Future<Either<Failure, AccessSnapshot>> getMyAccess() async => Right(
     AccessSnapshot(userId: 'test', username: 'test', email: null,
-      isSuperAdmin: global, roles: const [], permissions: permissions,
+      isSuperAdmin: global, roles: const [], permissions: Set.of(permissions),
       branches: const [AccessBranch(id: 1, code: 'MAIN', name: 'Main', canView: true, canOperate: true)],
       warehouses: const [], posTerminals: const []),
   );
