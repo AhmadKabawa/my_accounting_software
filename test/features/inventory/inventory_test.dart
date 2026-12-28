@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,7 +39,12 @@ const _lookups = StockLookups(
     ),
   ],
 );
-AccessSnapshot _snapshot({bool cost = false, bool central = false}) =>
+AccessSnapshot _snapshot({
+  bool cost = false,
+  bool central = false,
+  bool read = true,
+  bool unrelatedGrant = false,
+}) =>
     AccessSnapshot(
       userId: 'u',
       username: 'test',
@@ -45,7 +52,8 @@ AccessSnapshot _snapshot({bool cost = false, bool central = false}) =>
       isSuperAdmin: false,
       roles: const [],
       permissions: {
-        const Permission('inventory.view'),
+        if (read) const Permission('inventory.view'),
+        if (unrelatedGrant) const Permission('sales.view'),
         if (cost) const Permission('costs.view'),
         if (central) const Permission('warehouse.central.access'),
       },
@@ -97,9 +105,13 @@ AccessSnapshot _snapshot({bool cost = false, bool central = false}) =>
 
 class _Repository extends InventoryRepository {
   _Repository() : super(_Api());
+  int lookupCalls = 0;
+
   @override
-  Future<Either<Failure, StockLookups>> lookups(InventoryScope scope) async =>
-      const Right(_lookups);
+  Future<Either<Failure, StockLookups>> lookups(InventoryScope scope) async {
+    lookupCalls++;
+    return const Right(_lookups);
+  }
   @override
   Future<Either<Failure, String>> summary(
     int variant,
@@ -238,6 +250,60 @@ void main() {
       );
     },
   );
+  testWidgets('inventory keeps its list through equivalent access refreshes', (tester) async {
+    useTranslations(const Locale('en'));
+    final authorization = _Access();
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(authorization));
+    await access.load();
+    sl.registerFactory<FlashMessages>(FlashMessages.new);
+    sl.registerSingleton<AppSettingsManager>(
+      AppSettingsManager(storage: MemoryStorage()),
+    );
+    addTearDown(() async {
+      await access.close();
+      await sl.reset();
+    });
+    final repository = _Repository();
+    await pumpScreenMatrix(
+      tester,
+      width: 900,
+      direction: TextDirection.ltr,
+      dark: false,
+      home: Scaffold(body: InventoryPage(
+        repository: repository,
+        flashMessages: FlashMessages(),
+        access: access,
+      )),
+    );
+    final list = find.byWidgetPredicate((widget) => widget is CrudListScreen);
+    final original = tester.element(list);
+    expect(repository.lookupCalls, 1);
+    final pending = Completer<Either<Failure, AccessSnapshot>>();
+    when(authorization.getMyAccess).thenAnswer((_) => pending.future);
+    final refresh = access.load();
+    await tester.pump();
+    await tester.pump();
+    expect(list, findsNothing);
+    pending.complete(Right(_snapshot(unrelatedGrant: true)));
+    await refresh;
+    await tester.pumpAndSettle();
+    expect(repository.lookupCalls, 1);
+    expect(tester.element(list), same(original));
+
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot(central: true)));
+    await access.load();
+    await tester.pumpAndSettle();
+    expect(repository.lookupCalls, 2);
+    expect(tester.element(list), isNot(same(original)));
+
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot(read: false)));
+    await access.load();
+    await tester.pumpAndSettle();
+    expect(list, findsNothing);
+    expect(repository.lookupCalls, 2);
+  });
+
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final direction in TextDirection.values) {
       for (final variant in <int?>[null, 2]) {
