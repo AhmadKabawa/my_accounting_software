@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/finance/transfers/presentation/transfer_list_page.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/prefs_storage_service.dart';
 import 'package:accounting_software/app/features/finance/balance_adjustments/data/adjustment_repository.dart';
 import 'package:accounting_software/app/features/finance/balance_adjustments/data/adjustment_lookups.dart';
@@ -47,6 +48,11 @@ import 'package:accounting_software/app/features/finance/opening_balances/domain
 import 'package:accounting_software/app/features/finance/opening_balances/presentation/opening_page.dart';
 
 List<RouteBase> buildFinanceGoRoutes() => [
+  GoRoute(path: FinanceRoutes.transfers.path, name: FinanceRoutes.transfers.name,
+    pageBuilder: (_, state) => NoTransitionPage(key: state.pageKey, child: const TransferListPage())),
+  GoRoute(path: FinanceRoutes.transferDetail.path, name: FinanceRoutes.transferDetail.name,
+    pageBuilder: (_, state) => NoTransitionPage(key: state.pageKey, child: TransferListPage(
+      id: int.tryParse(state.pathParameters['id'] ?? '') ?? -1))),
   GoRoute(
     path: FinanceRoutes.balanceAdjustments.path,
     name: FinanceRoutes.balanceAdjustments.name,

@@ -3,7 +3,12 @@ import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_allocation_plan.dart';
 
-enum PaymentVoucherType { supplierPayment, customerReceipt, refund }
+enum PaymentVoucherType {
+  supplierPayment, customerReceipt, refund, ownerWithdrawal, ownerContribution;
+
+  bool get isOwner => this == ownerWithdrawal || this == ownerContribution;
+  bool get genericEditable => !isOwner;
+}
 
 enum PaymentVoucherContext {
   regularPayment,

@@ -500,7 +500,7 @@ class PaymentVouchersRemoteDataSourceImpl
 
   Map<String, String> _typeFilter(PaymentVoucherTypeFilter t) => switch (t) {
     PaymentVoucherTypeFilter.all => const {
-      'payment_type': 'in.(SUPPLIER_PAYMENT,CUSTOMER_RECEIPT,REFUND)',
+      'payment_type': 'in.(SUPPLIER_PAYMENT,CUSTOMER_RECEIPT,REFUND,OWNER_WITHDRAWAL,OWNER_CONTRIBUTION)',
     },
     PaymentVoucherTypeFilter.supplierPayment => const {
       'payment_type': 'eq.SUPPLIER_PAYMENT',
@@ -509,6 +509,8 @@ class PaymentVouchersRemoteDataSourceImpl
       'payment_type': 'eq.CUSTOMER_RECEIPT',
     },
     PaymentVoucherTypeFilter.refund => const {'payment_type': 'eq.REFUND'},
+    PaymentVoucherTypeFilter.ownerWithdrawal => const {'payment_type': 'eq.OWNER_WITHDRAWAL'},
+    PaymentVoucherTypeFilter.ownerContribution => const {'payment_type': 'eq.OWNER_CONTRIBUTION'},
   };
   Map<String, String> _statusFilter(PaymentVoucherStatusFilter s) =>
       switch (s) {
@@ -524,6 +526,8 @@ class PaymentVouchersRemoteDataSourceImpl
     PaymentVoucherType.supplierPayment => 'SUPPLIER_PAYMENT',
     PaymentVoucherType.customerReceipt => 'CUSTOMER_RECEIPT',
     PaymentVoucherType.refund => 'REFUND',
+    PaymentVoucherType.ownerWithdrawal => 'OWNER_WITHDRAWAL',
+    PaymentVoucherType.ownerContribution => 'OWNER_CONTRIBUTION',
   };
   static String _context(PaymentVoucherContext c) => switch (c) {
     PaymentVoucherContext.regularPayment => 'REGULAR_PAYMENT',

@@ -4,6 +4,13 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 
 | File | Type | Purpose / scope |
 |---|---|---|
+| lib/app/features/parties/owners/presentation/owner_payment_screen.dart | transaction | O4 owner withdrawal/contribution. [Brief](../briefs/owners-transaction-o4.md) |
+| lib/app/features/parties/owners/presentation/owner_reversal_screen.dart | transaction | O4 reversal reason dialog. [Brief](../briefs/owners-transaction-o4.md) |
+| lib/app/features/finance/transfers/presentation/transfer_list_page.dart | crud | T1 money transfer list via CRUD engine. [Brief](../briefs/transfers-list-t1.md) |
+| lib/app/features/finance/transfers/presentation/transfer_detail_page.dart | detail | T3 transfer detail. [Brief](../briefs/transfers-detail-t3.md) |
+| lib/app/features/finance/transfers/presentation/transfer_editor_screen.dart | transaction | T2 create/post transfer via shared transaction dialog. [Brief](../briefs/transfers-editor-t2.md) |
+| lib/app/features/parties/owners/presentation/owner_list_page.dart | crud | O1 owner list and O2 shared entity-editor entry; route access. [O1 brief](../briefs/owners-list-o1.md), [O2 brief](../briefs/owners-editor-o2.md) |
+| lib/app/features/parties/owners/presentation/owner_detail_page.dart | detail | O3 owner details, O2 edit entry, and embedded paginated movements. [Brief](../briefs/owners-detail-o3.md) |
 | lib/app/features/purchasing/returns/presentation/pages/return_list_page.dart | crud | PUR-04 /purchasing/returns. [Brief](../briefs/purchase_returns_list.md) |
 | lib/app/features/purchasing/returns/presentation/pages/return_document_page.dart | document | PUR-04 /purchasing/returns/new and /:id. [Brief](../briefs/purchase_return_document.md) |
 | lib/app/features/purchasing/returns/presentation/pages/return_detail_page.dart | detail | PUR-04 posted or read-only scoped detail. [Brief](../briefs/purchase_return_document.md) |

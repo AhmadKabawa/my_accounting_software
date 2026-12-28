@@ -1,6 +1,9 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum PaymentVoucherKeys implements AppKey {
+  ownerWithdrawal(ar: 'سحب مالك', en: 'Owner withdrawal'),
+  ownerContribution(ar: 'مساهمة مالك', en: 'Owner contribution'),
+  ownerPaymentDescription(ar: 'تُدار حركة المالك من شاشة الملاك.', en: 'Manage owner transactions from the owners screen.'),
   supplierPaymentDescription(
     ar: 'سداد مستحقات المورد أو تسجيل دفعة مقدمة',
     en: 'Settle a supplier balance or record an advance',

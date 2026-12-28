@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_keys.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_access.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -32,6 +34,9 @@ class PartiesOverviewScreen extends StatelessWidget {
         AppModuleOverviewSection(
           titleKey: PartyKeys.overviewGroup,
           entries: [
+            if (OwnerAccess.canRead(access))
+              AppModuleOverviewEntry(icon: AppIcons.customers, titleKey: OwnerKeys.title,
+                descriptionKey: OwnerKeys.description, onOpen: () => context.go(PartiesRoutes.owners.path)),
             if (partyAccess.read(PartyKind.customer))
               AppModuleOverviewEntry(
                 icon: AppIcons.customers,
