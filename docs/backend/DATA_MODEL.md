@@ -1300,7 +1300,7 @@ from: currencies, price_lists, product_variants, variant_prices
 **الترحيل (`DRAFT → POSTED`)**
 - `post_sale(p_sale_id i8)` · `post_sales_return(p_return_id i8)` · `post_purchase_invoice(p_invoice_id i8)` · `post_purchase_return(p_return_id i8)`
 - `post_payment(p_payment_id i8)` · `post_expense(p_expense_id i8)` · `post_money_transfer(p_transfer_id i8)` · `post_balance_adjustment(p_adjustment_id i8)` · `post_cash_reconciliation(p_recon_id i8)` · `post_stock_adjustment(p_adjustment_id i8)`
-- `post_opening_cash(p_financial_account i8, p_amount numeric, p_date ts = now(), p_notes text = null)` · `post_opening_party_balance(p_party i8, p_kind text, p_currency i8, p_amount numeric, p_date ts = now())` · `post_opening_stock(p_warehouse i8, p_date ts, p_items jsonb)` · `opening_readiness() [S]`
+- `post_opening_cash(p_financial_account i8, p_amount numeric, p_date ts = now(), p_notes text = null)` · `post_opening_party_balance(p_party i8, p_kind text, p_currency i8, p_amount numeric, p_date ts = now())` · `post_opening_stock(p_warehouse i8, p_date ts, p_items jsonb)` · [`opening_readiness() [S]`](OPENING_READINESS.md)
 
 **العكس (الأصل → `REVERSED`، مستند معاكس مرتبط)**
 - `reverse_payment(p_payment_id i8, p_reason text = null)` (صلاحية `payment.cancel`) · `reverse_expense(p_expense_id i8, p_reason text = null)` · `reverse_balance_adjustment(p_adjustment_id i8, p_reason text = null)` · `reverse_money_transfer(p_transfer_id i8, p_reason text = null)`

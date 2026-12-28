@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../transport/web_serial/web_serial_print_transport.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import '../compose/print_composer.dart';
@@ -75,6 +77,19 @@ final class PrintDocumentService {
   }) async {
     final settings = await settingsForRole(document.template.printerRole);
     return _render(document, settings, includeRaster: includeRaster);
+  }
+
+  /// Reuses the shared page renderer and PDF encoder without printer settings.
+  Future<Uint8List> exportPdf(ComposedDocument document) async {
+    final rendered = await renderer.render(
+      document,
+      dpi: 150,
+      includeRgba: false,
+    );
+    if (rendered.issues.isNotEmpty) {
+      throw StateError('The report could not fit its PDF pages.');
+    }
+    return pdfEncoder.encode(rendered);
   }
 
   Future<PrintDocumentOutcome> print(

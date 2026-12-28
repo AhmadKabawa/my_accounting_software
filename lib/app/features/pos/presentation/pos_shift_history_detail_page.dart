@@ -3,6 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_formatter.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
@@ -22,16 +27,20 @@ import '../data/pos_repository.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
 import '../domain/pos_shift_history.dart';
+import 'pos_shift_history_gate.dart';
 import 'pos_shift_history_page.dart';
+import 'pos_report_document.dart';
+import 'pos_report_print_actions.dart';
 import 'pos_widgets.dart';
 import 'routing/pos_routes.dart';
 
 part 'pos_shift_history_detail_sections.part.dart';
+part 'pos_report_history_action.part.dart';
 
 typedef _ShiftDetail = ({
   PosShiftHistoryRecord session,
   PosClosedShiftDetail? closed,
-  List<PosJson>? live,
+  PosJson? live,
 });
 
 class PosShiftHistoryDetailPage extends StatelessWidget {
@@ -39,20 +48,21 @@ class PosShiftHistoryDetailPage extends StatelessWidget {
     super.key,
     required this.session,
     required this.repository,
+    this.sendReport,
   });
   final int? session;
   final PosRepository repository;
+  final Future<PrintDocumentOutcome> Function(ComposedDocument)? sendReport;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
-    builder: (context, access) => Scaffold(
-      body: SafeArea(
-        child: _ShiftDetailBody(
-          key: ValueKey((access, session)),
-          session: session,
-          repository: repository,
-        ),
-      ),
+  Widget build(BuildContext context) => PosShiftHistoryGate(
+    titleKey: PosKeys.shiftHistoryDetail,
+    resource: (repository, session),
+    content: (key) => _ShiftDetailBody(
+      key: key,
+      session: session,
+      repository: repository,
+      sendReport: sendReport,
     ),
   );
 }
@@ -62,9 +72,11 @@ class _ShiftDetailBody extends StatefulWidget {
     super.key,
     required this.session,
     required this.repository,
+    this.sendReport,
   });
   final int? session;
   final PosRepository repository;
+  final Future<PrintDocumentOutcome> Function(ComposedDocument)? sendReport;
 
   @override
   State<_ShiftDetailBody> createState() => _ShiftDetailBodyState();
@@ -92,16 +104,18 @@ class _ShiftDetailBodyState extends State<_ShiftDetailBody> {
       return (session: detail.session, closed: detail, live: null);
     }
 
-    List<PosJson>? live;
+    PosJson? live;
     if (session.canViewBalances) {
       final payload = await widget.repository.rpc('pos_shift_balances', {
         'p_session': id,
       });
       if (payload['session_id'] != id) throw const ServerFailure();
-      live = posRows(payload['lines']);
+      live = payload;
     }
     return (session: session, closed: null, live: live);
   }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -152,6 +166,8 @@ class _ShiftDetailBodyState extends State<_ShiftDetailBody> {
         final session = result.session;
         final closed = result.closed;
         final live = result.live;
+        final liveLines = live == null ? null : posRows(live['lines']);
+        final report = this._reportAction(context, result);
         return DetailPageTemplate(
           titleKey: PosKeys.shiftHistoryDetail,
           breadcrumb: breadcrumb,
@@ -181,6 +197,7 @@ class _ShiftDetailBodyState extends State<_ShiftDetailBody> {
             ),
           ),
           sections: [
+            if (report != null) AppPageSection(children: [report]),
             if (closed != null) ...[
               _amounts(PosKeys.openingBalances, closed.opening),
               _amounts(PosKeys.receipts, closed.receipts),
@@ -195,12 +212,12 @@ class _ShiftDetailBodyState extends State<_ShiftDetailBody> {
                     _reconciliation(row),
                 ],
               ),
-            ] else if (live != null)
+            ] else if (liveLines != null)
               AppPageSection(
                 titleKey: PosKeys.shiftBalances,
                 children: [
-                  if (live.isEmpty) const AppText(PosKeys.noResults),
-                  for (final row in live) _liveLine(row),
+                  if (liveLines.isEmpty) const AppText(PosKeys.noResults),
+                  for (final row in liveLines) _liveLine(row),
                 ],
               )
             else

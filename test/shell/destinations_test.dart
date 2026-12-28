@@ -164,6 +164,11 @@ void main() {
       '/pricing/costs',
       '/pricing/alerts',
     ]);
+    expect(pathsOf(section(NavKeys.finance)), contains('/finance/balances'));
+    expect(
+      pathsOf(section(NavKeys.purchasing)),
+      isNot(contains('/finance/balances')),
+    );
     final paths = appDestinations.expand(pathsOf).toList();
     expect(paths.toSet().length, paths.length);
     expect(registeredRoutes.map((r) => r.path), containsAll(paths));
@@ -215,9 +220,10 @@ void main() {
       registeredRoutes.map((r) => r.path),
       containsAll(['/pos', '/pos/sale', '/pos/shifts', '/pos/shifts/:id']),
     );
-    Iterable<AppDestination> visible(String grant) =>
-        filterDestinations(appDestinations, Permission(grant).covers)
-            .where((d) => d.item.label.key == 'pos.title');
+    Iterable<AppDestination> visible(String grant) => filterDestinations(
+      appDestinations,
+      Permission(grant).covers,
+    ).where((d) => d.item.label.key == 'pos.title');
     for (final grant in ['pos.session', 'pos.manage']) {
       final destination = visible(grant).single;
       expect(pathsOf(destination), ['/pos', '/pos/shifts']);

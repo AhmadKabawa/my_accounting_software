@@ -19,7 +19,7 @@ class LedgerTestAccess implements AccessRepository {
   @override
   Future<Either<Failure, AccessSnapshot>> getMyAccess() async => Right(
     AccessSnapshot(userId: 'test', username: 'test', email: null,
-      isSuperAdmin: global, roles: const [], permissions: permissions,
+      isSuperAdmin: global, roles: const [], permissions: Set.of(permissions),
       branches: const [AccessBranch(id: 1, code: 'MAIN', name: 'Main', canView: true, canOperate: true)],
       warehouses: const [], posTerminals: const []),
   );
@@ -37,7 +37,8 @@ class FakeLedgerRepository implements LedgerRepository {
   Failure? reverseFailure;
   bool failRead = false;
   bool conflict = false;
-  int reverseCalls = 0, transitions = 0, yearCalls = 0;
+  int reverseCalls = 0, transitions = 0, yearCalls = 0, optionCalls = 0;
+  int journalDetailCalls = 0, periodDetailCalls = 0;
   int? lastYear;
   final requests = <LedgerQuery>[];
   @override
@@ -53,13 +54,22 @@ class FakeLedgerRepository implements LedgerRepository {
     return Right(PaginatedResult(items: rows, totalCount: rows.length, currentPage: 1, totalPages: 1));
   }
   @override
-  Future<Either<Failure, List<FiscalPeriod>>> periodOptions() async => Right([fiscal]);
+  Future<Either<Failure, List<FiscalPeriod>>> periodOptions() async {
+    optionCalls++;
+    return Right([fiscal]);
+  }
   @override
-  Future<Either<Failure, JournalDetail>> journalDetail(int id) async => failRead
-      ? const Left(ServerFailure())
-      : Right(JournalDetail(entry: entry, lines: const [], baseCurrency: null));
+  Future<Either<Failure, JournalDetail>> journalDetail(int id) async {
+    journalDetailCalls++;
+    return failRead
+        ? const Left(ServerFailure())
+        : Right(JournalDetail(entry: entry, lines: const [], baseCurrency: null));
+  }
   @override
-  Future<Either<Failure, FiscalPeriod>> periodDetail(int id) async => Right(fiscal);
+  Future<Either<Failure, FiscalPeriod>> periodDetail(int id) async {
+    periodDetailCalls++;
+    return Right(fiscal);
+  }
   @override
   Future<Either<Failure, Unit>> reverse(int id, String reason) async {
     reverseCalls++;

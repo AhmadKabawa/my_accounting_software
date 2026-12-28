@@ -20,6 +20,7 @@ import 'package:accounting_software/app/features/sales/presentation/localization
 import 'package:accounting_software/app/features/sales/presentation/routing/sales_routes.dart';
 import 'package:accounting_software/app/features/sales/presentation/widgets/sales_filters.dart';
 import 'package:accounting_software/app/features/sales/presentation/widgets/sales_results.dart';
+import 'package:accounting_software/app/features/sales/presentation/widgets/sales_invoice_scan.dart';
 
 CrudListConfig<SalesHistoryRow, SalesQuery, SalesListCubit, Unit>
 salesListConfig({
@@ -69,6 +70,15 @@ salesListConfig({
           selectedIndex: returns ? 1 : 0,
           onChanged: selectTab,
         ),
+  extraToolbarActions: returns
+      ? null
+      : (slot) => [
+          SalesInvoiceScanAction(
+            query: slot.state.query,
+            pos: pos,
+            isPageActive: () => !slot.cubit.isClosed,
+          ),
+        ],
   breadcrumb: (_) => AppBreadcrumb(
     items: [
       const AppBreadcrumbItem(label: SalesKeys.sales),

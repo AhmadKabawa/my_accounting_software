@@ -1,3 +1,4 @@
+import '../../domain/purchase_invoice_access.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
 import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
@@ -34,11 +35,35 @@ class PurchaseInvoiceDocumentActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final invoice = state.invoice;
+    final snapshot = access;
+    final canCopy =
+        invoice != null &&
+        invoice.items.isNotEmpty &&
+        snapshot != null &&
+        canSeeCosts &&
+        !state.requiresReview &&
+        PurchaseInvoiceAccess.canView(snapshot, invoice.branchId) &&
+        snapshot.viewableBranches.any(
+          (branch) => PurchaseInvoiceAccess.canOperate(
+            snapshot,
+            branch.id,
+            PurchaseInvoiceAccess.createPermission,
+          ),
+        );
+    AppButton copyAction(int id) => AppButton(
+      PurchasingInvoiceKeys.createFromInvoice,
+      variant: AppButtonVariant.outlined,
+      onPressed: state.isBusy
+          ? null
+          : () => context.push(PurchaseInvoicesRoutes.copyPath(id)),
+    );
+
     if (invoice != null && invoice.isPosted) {
       final financeActions = canSeeCosts && !state.requiresReview;
       final canReturn = ReturnsRoutes.canReturn(access) && canSeeCosts;
       final canStart = ReturnsRoutes.canStart(access, invoice.branchId);
-      if (!financeActions && !canReturn) return const SizedBox.shrink();
+      if (!financeActions && !canReturn && !canCopy)
+        return const SizedBox.shrink();
       return Wrap(
         spacing: context.ui.spacing.sm,
         children: [
@@ -56,6 +81,7 @@ class PurchaseInvoiceDocumentActions extends StatelessWidget {
                     },
             ),
           if (canReturn && !canStart) const AppText(ReturnKeys.branchDenied),
+          if (canCopy) copyAction(invoice.id),
           if (financeActions)
             PurchaseInvoicePrintAction(id: invoice.id, enabled: !state.isBusy),
           if (financeActions && editor.canPay(invoice.branchId))
@@ -94,6 +120,7 @@ class PurchaseInvoiceDocumentActions extends StatelessWidget {
       spacing: context.ui.spacing.sm,
       runSpacing: context.ui.spacing.xs,
       children: [
+        if (canCopy) copyAction(invoice.id),
         if (state.canPost)
           AppButton(
             PurchasingInvoiceKeys.post,

@@ -16,6 +16,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_loading/ap
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
 import 'pos_controller.dart';
+import 'pos_receipt_document.dart';
 import 'pos_widgets.dart';
 
 class PosReceipt extends StatefulWidget {
@@ -76,36 +77,12 @@ class _PosReceiptState extends State<PosReceipt> {
     try {
       // Exactly one logical receipt. The shared renderer measures its
       // contents, retaining the selected physical roll width.
-      final document = PrintComposer.compose(
-        template: PrintTemplate(
-          id: 'builtin.pos.receipt.${width.toInt()}',
-          name: title,
-          kind: PrintTemplateKind.label,
-          printerRole: PrinterRole.receipt,
-          widthMm: width,
-          heightMm: null,
-          schemaVersion: 1,
-          margins: const PrintMargins(
-            topMm: 3,
-            bottomMm: 3,
-            leftMm: 3,
-            rightMm: 3,
-          ),
-          elements: const [
-            PrintTextFieldElement(fieldId: 'receipt', fontSizePt: 9),
-          ],
-        ),
-        records: [
-          PrintRecord({'receipt': PrintTextValue(lines.join('\n'))}),
-        ],
-        registry: PrintFieldRegistry(const [
-          PrintFieldDefinition(
-            id: 'receipt',
-            group: 'pos',
-            type: PrintFieldType.text,
-            labelKey: PosKeys.receipt,
-          ),
-        ]),
+      final number = receipt['invoice_number'];
+      final document = composePosReceiptDocument(
+        widthMm: width,
+        title: title,
+        lines: lines,
+        invoiceNumber: number is String ? number : null,
       );
       final result = await widget.printer.print(document);
       if (mounted)

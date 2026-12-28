@@ -14,6 +14,8 @@ import 'package:accounting_software/app/core/presentation/widgets/pos_layout/pos
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
 import 'pos_close.dart';
+import 'pos_collection_dialog.dart';
+import 'localization/pos_collection_keys.dart';
 import 'pos_controller.dart';
 import 'pos_receipt.dart';
 import 'pos_reconciliations.dart';
@@ -84,6 +86,14 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
     super.dispose();
   }
 
+  bool get _canCollect => c.allowed && c.can('finance.payments');
+
+  Future<void> _collections(BuildContext context, int? session) async {
+    if (!_canCollect || c.busy) return;
+    await showPosCollection(context, gateway: c.repo, storage: c.storage,
+      access: c.access, sendPrint: widget.printer.print, session: session);
+  }
+
   Future<void> _close(PosShiftSession session) async {
     final baskets = <PosBasket>[
       if (c.basket != null) c.basket!,
@@ -150,6 +160,7 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
           onClose: () => _close(c.shift!),
           checkExpense: widget.checkExpense,
           onAddExpense: widget.onAddExpense,
+          onCollection: _collections,
         );
       }
       return PosLayout(
@@ -160,6 +171,12 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
           runSpacing: context.ui.spacing.sm,
           children: [
             const AppText(PosKeys.title, type: AppTextType.titleLarge),
+            if (!opening && _canCollect)
+              AppButton(
+                PosCollectionKeys.recovery,
+                onPressed: c.busy ? null : () => _collections(context, null),
+                variant: AppButtonVariant.outlined,
+              ),
             if (c.access.can(PosRoutes.historyRead))
               AppButton(
                 PosKeys.shiftHistory,

@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
@@ -11,6 +12,24 @@ abstract final class LedgerAccess {
   static const periodRead = Permission('accounting.view|accounting.manage|finance.view|finance.manage');
   static const manage = Permission('accounting.manage');
   static const post = Permission('accounting.post');
+
+  static LedgerReadScope? readScope(AccessState state, Permission read) {
+    final snapshot = state.isReady ? state.snapshot : null;
+    if (snapshot == null) return null;
+    final grants = {
+      for (final permission in read.value.split('|'))
+        if (snapshot.permissions.any((grant) => grant.covers(Permission(permission))))
+          permission,
+    };
+    if (grants.isEmpty) return null;
+    return LedgerReadScope(
+      snapshot.userId,
+      state.selectedBranchId,
+      snapshot.isSuperAdmin,
+      {for (final branch in snapshot.viewableBranches) branch.id},
+      grants,
+    );
+  }
 
   static bool canOperate(AccessCubit access, int? branch) => access.state.isReady &&
       (branch == null || (access.state.snapshot?.branches.any(
@@ -39,4 +58,15 @@ abstract final class LedgerAccess {
       _ => null,
     };
   }
+}
+
+final class LedgerReadScope extends Equatable {
+  const LedgerReadScope(this.userId, this.selectedBranchId, this.superAdmin, this.viewableBranches, this.grants);
+  final String userId;
+  final int? selectedBranchId;
+  final bool superAdmin;
+  final Set<int> viewableBranches;
+  final Set<String> grants;
+  @override
+  List<Object?> get props => [userId, selectedBranchId, superAdmin, viewableBranches, grants];
 }

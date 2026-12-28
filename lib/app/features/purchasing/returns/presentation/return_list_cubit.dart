@@ -26,6 +26,7 @@ class ReturnListCubit
   final AccessCubit access;
   ReturnAccess get scope =>
       ReturnAccess(access.state.isReady ? access.state.snapshot : null);
+  ReturnScopeKey? get _scopeKey => scope.scopeKey(access.state.selectedBranchId);
   CancelToken? _token;
 
   @override
@@ -34,13 +35,14 @@ class ReturnListCubit
   ) async {
     _token?.cancel();
     final before = scope;
+    final key = _scopeKey;
     try {
       final data = await repository.list(
         q,
         before,
         token: _token = CancelToken(),
       );
-      return before.snapshot == scope.snapshot
+      return !isClosed && key == _scopeKey
           ? Right(data)
           : const Left(PermissionFailure());
     } on Failure catch (failure) {
@@ -54,13 +56,14 @@ class ReturnListCubit
 
   Future<List<int?>> counts(ReturnQuery query) async {
     final before = scope;
+    final key = _scopeKey;
     final result = await Future.wait([
       for (final status in [null, ReturnStatus.draft, ReturnStatus.posted])
         repository
             .count(query.change(status: (status,)), before)
             .onError((_, _) => null),
     ]);
-    return before.snapshot == scope.snapshot
+    return !isClosed && key == _scopeKey
         ? result
         : const [null, null, null];
   }

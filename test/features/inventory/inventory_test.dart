@@ -1,3 +1,9 @@
+import 'dart:async';
+
+import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
+import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,7 +43,12 @@ const _lookups = StockLookups(
     ),
   ],
 );
-AccessSnapshot _snapshot({bool cost = false, bool central = false}) =>
+AccessSnapshot _snapshot({
+  bool cost = false,
+  bool central = false,
+  bool read = true,
+  bool unrelatedGrant = false,
+}) =>
     AccessSnapshot(
       userId: 'u',
       username: 'test',
@@ -45,7 +56,8 @@ AccessSnapshot _snapshot({bool cost = false, bool central = false}) =>
       isSuperAdmin: false,
       roles: const [],
       permissions: {
-        const Permission('inventory.view'),
+        if (read) const Permission('inventory.view'),
+        if (unrelatedGrant) const Permission('sales.view'),
         if (cost) const Permission('costs.view'),
         if (central) const Permission('warehouse.central.access'),
       },
@@ -96,10 +108,15 @@ AccessSnapshot _snapshot({bool cost = false, bool central = false}) =>
     );
 
 class _Repository extends InventoryRepository {
-  _Repository() : super(_Api());
+  _Repository({this.adjustmentWarehouse}) : super(_Api());
+  final int? adjustmentWarehouse;
+  int lookupCalls = 0;
+
   @override
-  Future<Either<Failure, StockLookups>> lookups(InventoryScope scope) async =>
-      const Right(_lookups);
+  Future<Either<Failure, StockLookups>> lookups(InventoryScope scope) async {
+    lookupCalls++;
+    return const Right(_lookups);
+  }
   @override
   Future<Either<Failure, String>> summary(
     int variant,
@@ -114,15 +131,21 @@ class _Repository extends InventoryRepository {
     PaginatedResult(
       items: [
         if (q.history)
-          {
+          InventoryRepository.movementRow({
             'id': 5,
             'variant_id': 2,
-            'warehouse_id': 2,
-            'movement_type': 'PURCHASE_IN',
+            'warehouse_id': adjustmentWarehouse ?? 2,
+            'movement_type': adjustmentWarehouse == null
+                ? 'PURCHASE_IN'
+                : 'ADJUSTMENT_IN',
+            if (adjustmentWarehouse != null) ...{
+              'reference_type': 'STOCK_ADJ',
+              'reference_id': 41,
+            },
             'direction': 'IN',
             'quantity': '123456789012.1234',
             'movement_date': '2026-12-25T10:00:00Z',
-          }
+          })
         else if (q.tab == StockTab.transit)
           {
             'transfer_item_id': 9,
@@ -238,6 +261,124 @@ void main() {
       );
     },
   );
+  testWidgets('inventory keeps its list through equivalent access refreshes', (tester) async {
+    useTranslations(const Locale('en'));
+    final authorization = _Access();
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(authorization));
+    await access.load();
+    sl.registerFactory<FlashMessages>(FlashMessages.new);
+    sl.registerSingleton<AppSettingsManager>(
+      AppSettingsManager(storage: MemoryStorage()),
+    );
+    addTearDown(() async {
+      await access.close();
+      await sl.reset();
+    });
+    final repository = _Repository();
+    await pumpScreenMatrix(
+      tester,
+      width: 900,
+      direction: TextDirection.ltr,
+      dark: false,
+      home: Scaffold(body: InventoryPage(
+        repository: repository,
+        flashMessages: FlashMessages(),
+        access: access,
+      )),
+    );
+    final list = find.byWidgetPredicate((widget) => widget is CrudListScreen);
+    final original = tester.element(list);
+    expect(repository.lookupCalls, 1);
+    final pending = Completer<Either<Failure, AccessSnapshot>>();
+    when(authorization.getMyAccess).thenAnswer((_) => pending.future);
+    final refresh = access.load();
+    await tester.pump();
+    await tester.pump();
+    expect(list, findsNothing);
+    pending.complete(Right(_snapshot(unrelatedGrant: true)));
+    await refresh;
+    await tester.pumpAndSettle();
+    expect(repository.lookupCalls, 1);
+    expect(tester.element(list), same(original));
+
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot(central: true)));
+    await access.load();
+    await tester.pumpAndSettle();
+    expect(repository.lookupCalls, 2);
+    expect(tester.element(list), isNot(same(original)));
+
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot(read: false)));
+    await access.load();
+    await tester.pumpAndSettle();
+    expect(list, findsNothing);
+    expect(repository.lookupCalls, 2);
+  });
+
+  for (final warehouse in [2, 9]) {
+    testWidgets(
+      'adjustment source uses readable warehouse scope ($warehouse)',
+      (tester) async {
+        useTranslations(const Locale('en'));
+        final repo = _Access();
+        when(repo.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
+        final access = AccessCubit(getMyAccess: GetMyAccessUseCase(repo));
+        await access.load();
+        sl.registerFactory<FlashMessages>(FlashMessages.new);
+        sl.registerSingleton<AppSettingsManager>(
+          AppSettingsManager(storage: MemoryStorage()),
+        );
+        final router = GoRouter(
+          initialLocation: InventoryRoutes.historyPath(2),
+          routes: [
+            GoRoute(
+              path: InventoryRoutes.history.path,
+              builder: (_, _) => Scaffold(
+                body: InventoryPage(
+                  repository: _Repository(adjustmentWarehouse: warehouse),
+                  flashMessages: FlashMessages(),
+                  access: access,
+                  variant: 2,
+                ),
+              ),
+            ),
+            GoRoute(
+              path: InventoryRoutes.adjustment.path,
+              builder: (_, state) => Scaffold(
+                body: Text('adjustment id ${state.pathParameters['id']}'),
+              ),
+            ),
+          ],
+        );
+        addTearDown(() async {
+          router.dispose();
+          await access.close();
+          await sl.reset();
+        });
+        setScreenSize(tester, const Size(1200, 900));
+        await tester.pumpWidget(
+          buildTestApp(
+            router: router,
+            direction: TextDirection.ltr,
+            locale: const Locale('en'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final label = find.text(CountKeys.detail.en);
+        final link = find.ancestor(of: label, matching: find.byType(AppButton));
+        expect(label, findsOneWidget);
+        if (warehouse == 2) {
+          expect(link, findsOneWidget);
+          await tester.tap(link);
+          await tester.pumpAndSettle();
+          expect(find.text('adjustment id 41'), findsOneWidget);
+        } else {
+          expect(link, findsNothing);
+        }
+      },
+    );
+  }
+
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final direction in TextDirection.values) {
       for (final variant in <int?>[null, 2]) {

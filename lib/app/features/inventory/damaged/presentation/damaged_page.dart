@@ -35,6 +35,7 @@ class DamagedPage extends StatefulWidget {
 
 class _DamagedPageState extends State<DamagedPage> {
   DamagedCubit? _list;
+  Widget? _authorizedList;
 
   @override
   void didUpdateWidget(covariant DamagedPage oldWidget) {
@@ -55,8 +56,30 @@ class _DamagedPageState extends State<DamagedPage> {
     bloc: widget.access,
     builder: (context, state) {
       final scope = InventoryScope(state.isReady ? state.snapshot : null);
-      if (!scope.canRead) {
-        return DetailPageTemplate(
+      if (scope.canRead) {
+        _authorizedList = CrudListScreen<
+          DamagedStock,
+          DamagedQuery,
+          DamagedCubit,
+          PagedMutationKind
+        >(
+          key: ValueKey((scope, state.selectedBranchId, widget.repository, widget.access)),
+          config: damagedListConfig(
+            () => _list = DamagedCubit(
+              widget.repository,
+              widget.access,
+              widget.messages,
+              widget.query,
+            ),
+          ),
+        );
+      } else if (state.status != AccessStatus.loading) {
+        _authorizedList = null;
+      }
+      return Visibility(
+        visible: scope.canRead,
+        maintainState: true,
+        replacement: DetailPageTemplate(
           titleKey: DamagedKeys.title,
           sections: const [],
           state: state.status == AccessStatus.loading
@@ -66,23 +89,8 @@ class _DamagedPageState extends State<DamagedPage> {
           onRetry: state.status == AccessStatus.failure
               ? widget.access.retry
               : null,
-        );
-      }
-      return CrudListScreen<
-        DamagedStock,
-        DamagedQuery,
-        DamagedCubit,
-        PagedMutationKind
-      >(
-        key: ValueKey(state.snapshot),
-        config: damagedListConfig(
-          () => _list = DamagedCubit(
-            widget.repository,
-            widget.access,
-            widget.messages,
-            widget.query,
-          ),
         ),
+        child: _authorizedList ?? const SizedBox.shrink(),
       );
     },
   );

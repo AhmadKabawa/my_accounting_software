@@ -30,13 +30,18 @@ class JournalDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => createCubit()..load(),
-    child: BlocListener<AccessCubit, AccessState>(
-      listener: (context, _) => context.read<JournalDetailCubit>().load(),
-      child: BlocBuilder<JournalDetailCubit, LedgerDetailState<JournalDetail>>(
+    child: BlocConsumer<AccessCubit, AccessState>(
+      listener: (context, _) => context.read<JournalDetailCubit>().accessChanged(),
+      builder: (context, access) => BlocBuilder<JournalDetailCubit, LedgerDetailState<JournalDetail>>(
         builder: (context, state) {
           final cubit = context.read<JournalDetailCubit>();
           final breadcrumb = ledgerBreadcrumb(context, LedgerKeys.journal, detail: true);
-          return switch (state) {
+          final visibleState = access.status == AccessStatus.loading
+              ? const LedgerLoading<JournalDetail>()
+              : LedgerAccess.readScope(access, LedgerAccess.journalRead) == null
+                  ? const LedgerFailed<JournalDetail>(PermissionFailure())
+                  : state;
+          return switch (visibleState) {
             LedgerLoading() => DetailPageTemplate(titleKey: LedgerKeys.detail,
               sections: const [], state: AppPageState.loading, breadcrumb: breadcrumb),
             LedgerFailed(:final failure) => DetailPageTemplate(

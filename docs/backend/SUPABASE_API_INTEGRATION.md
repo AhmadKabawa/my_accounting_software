@@ -493,7 +493,7 @@ Authorization: Bearer <USER_ACCESS_TOKEN>
 
   `post_opening_stock`           `p_warehouse bigint, p_date timestamptz, p_items jsonb`                                  `jsonb`
 
-  `opening_readiness`            لا شيء                                                                                   `jsonb`
+  [`opening_readiness`](OPENING_READINESS.md)            لا شيء                                                                                   `jsonb`
   -----------------------------------------------------------------------------------------------------------------------------------------------
 
 #### عكس المستندات

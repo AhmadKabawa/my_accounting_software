@@ -36,8 +36,12 @@ class PurchaseInvoiceDetailsScreen extends StatelessWidget {
   final AppMoneyDisplayMode? displayMode;
 
   @override
-  Widget build(BuildContext context) {
-    final access = context.watch<AccessCubit>().state;
+  Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
+    buildWhen: (_, current) => current.status != AccessStatus.loading,
+    builder: _build,
+  );
+
+  Widget _build(BuildContext context, AccessState access) {
     if (access.status == AccessStatus.loading ||
         access.status == AccessStatus.initial) {
       return const AppPageBody(child: Center(child: AppSkeleton.card()));
@@ -72,7 +76,10 @@ class PurchaseInvoiceDetailsScreen extends StatelessWidget {
       );
     }
     return BlocProvider(
-      key: ValueKey((invoiceId, snapshot)),
+      key: ValueKey((
+        invoiceId,
+        PurchaseInvoiceAccess.sessionScope(snapshot, access.selectedBranchId),
+      )),
       create: (_) => sl<PurchaseInvoiceEditorCubit>()..load(invoiceId),
       child:
           BlocBuilder<PurchaseInvoiceEditorCubit, PurchaseInvoiceEditorState>(

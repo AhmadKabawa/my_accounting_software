@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:equatable/equatable.dart';
@@ -45,6 +46,7 @@ class AccountingCubit extends Cubit<AccountingState> {
   final AccessCubit access;
   int _version = 0;
   bool _busy = false;
+  _AccountingScope? _loadedScope;
 
   bool get canRead => access.can(AccountingRoutes.read);
   bool get canManage => access.can(Permissions.accounting.manage);
@@ -55,16 +57,42 @@ class AccountingCubit extends Cubit<AccountingState> {
         (branch) => branch.id == id && branch.canOperate,
       ) == true;
 
+  _AccountingScope? get _currentScope {
+    final state = access.state;
+    final snapshot = state.snapshot;
+    if (snapshot == null || !canRead) return null;
+    return _AccountingScope(
+      snapshot.userId,
+      state.selectedBranchId,
+      snapshot.isSuperAdmin,
+      {
+        for (final permission in AccountingRoutes.read.value.split('|'))
+          if (access.can(Permission(permission))) permission,
+      },
+      {for (final branch in snapshot.viewableBranches) (branch.id, branch.canOperate)},
+    );
+  }
+
+  Future<void> accessChanged() async {
+    if (access.state.status == AccessStatus.loading) return;
+    if (_currentScope != _loadedScope) {
+      await load();
+    }
+  }
+
   Future<void> load() async {
     final version = ++_version;
-    if (!canRead) {
+    final scope = _currentScope;
+    _loadedScope = scope;
+    if (scope == null) {
       emit(const AccountingDenied());
       return;
     }
     emit(const AccountingLoading());
     final result = await repository.load();
     if (isClosed || version != _version) return;
-    if (!canRead) {
+    if (_currentScope != scope) {
+      _loadedScope = null;
       emit(const AccountingDenied());
       return;
     }
@@ -134,4 +162,17 @@ class AccountingCubit extends Cubit<AccountingState> {
         }
         return repository.deleteOverride(mapping);
       });
+}
+
+final class _AccountingScope extends Equatable {
+  const _AccountingScope(this.user, this.branch, this.superAdmin, this.grants, this.branches);
+
+  final String user;
+  final int? branch;
+  final bool superAdmin;
+  final Set<String> grants;
+  final Set<(int, bool)> branches;
+
+  @override
+  List<Object?> get props => [user, branch, superAdmin, grants, branches];
 }

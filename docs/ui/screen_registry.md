@@ -16,7 +16,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/sales/presentation/pages/sales_history_page.dart | read-only | POS-08 posted invoice and return tabs; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#history) |
 | lib/app/features/sales/presentation/pages/sales_detail_page.dart | detail | POS-08 invoice and POS-06 return details; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#screen-design-briefs) |
 | lib/app/features/sales/presentation/pages/sales_return_page.dart | document | POS-06 atomic return editor and confirmation; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#new-return) |
-| lib/app/features/pos/presentation/pos_workspace_page.dart | document | POS cashier lifecycle, shift selection and blind count; [cashier brief](../briefs/pos-cashier.md), [shift selection](../briefs/pos-shift-selection-ux.md), [drawer count](../briefs/pos-drawer-financial-movements.md) |
+| lib/app/features/pos/presentation/pos_workspace_page.dart | document | POS cashier lifecycle, shift selection and blind count; C2 scoped [collection transaction dialog](../implementation/TRACK_C2_POS_COLLECTIONS_HANDOFF.md) is a child operation; [cashier brief](../briefs/pos-cashier.md), [shift selection](../briefs/pos-shift-selection-ux.md), [drawer count](../briefs/pos-drawer-financial-movements.md) |
 | lib/app/features/pos/presentation/pos_shift_expenses_page.dart | read-only | Own shift expenses and review status. [Brief](../briefs/pos-cashier-actions-shift-history.md) |
 | lib/app/features/pos/presentation/pos_shift_history_page.dart | read-only | Authorized shift history. [Brief](../briefs/pos-cashier-actions-shift-history.md) |
 | lib/app/features/pos/presentation/pos_shift_history_detail_page.dart | detail | Shift metadata and authorized drawer details. [Brief](../briefs/pos-cashier-actions-shift-history.md) |
@@ -62,6 +62,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/catalog/units/presentation/pages/units_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/costs/presentation/costs_history_screen.dart | read-only | Shared CRUD engine with target and date filters |
 | lib/app/features/costs/presentation/costs_screen.dart | crud | Shared CRUD engine with variant and model cost adjustments |
+| lib/app/features/finance/opening_balances/presentation/opening_page.dart | wizard | FIN-09 `/finance/opening-balances`; معالج بخمس خطوات. [Brief](../briefs/finance-opening-balances-b10.md) |
 | lib/app/features/finance/balances/presentation/balances_page.dart | read-only | `/finance/balances`; A6 scoped balances, in-place tabs; [Brief](../briefs/finance-balances-a6.md) |
 | lib/app/features/finance/statements/presentation/statement_page.dart | read-only | `/finance/statements/:partyId`; ledger and advance dialog; [Brief](../briefs/finance-statements-a7.md) |
 | lib/app/features/finance/balance_adjustments/presentation/adjustments_page.dart | crud | `/finance/balance-adjustments`; draft/post dialog over list or statement; [Brief](../briefs/finance-adjustments-a8.md) |
@@ -124,4 +125,4 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/org/presentation/organization_overview_screen.dart | module-overview | `/organization`; permission-aware branch/currency navigation; [Brief](../briefs/module-overview.md) |
 | lib/app/features/system_settings/presentation/administration_overview_screen.dart | module-overview | `/settings`; system and permission-aware printing navigation; [Brief](../briefs/module-overview.md) |
 | lib/app/features/finance/revaluation/presentation/revaluation_positions.dart | embedded | Account and party positions within a single period detail. |
-
+| lib/app/features/reports/presentation/reports_page.dart | report | `/reports`; server aggregates with read-only Core engine, permission-filtered tabs; [Brief](../briefs/reports-d1.md) |

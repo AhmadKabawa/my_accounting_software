@@ -1,3 +1,5 @@
+> **Migration 74 (2026-12-28):** مطبّقة على مشروع الاختبار فقط، version `20261228131546`. [الأرشيف والتحقق](../applied_migrations/2026-12-28/reports/74_pos_shift_expenses_verification.md). لا تعِد تطبيقها. 75 مطبّقة على الاختبار فقط، version `20261228133147`. [التحقق والأرشيف](../applied_migrations/2026-12-28/reports/75_pos_shift_history_verification.md). لا تعِد تطبيقها.
+
 > **FX-71 (2026-12-26):** نُقلت ملفات `71_fx_rate_field` (migration وrollback وtests) إلى [الأرشيف المطبّق](../applied_migrations/2026-12-26/README.md) بعد مطابقة SQL مع سجل Supabase وتشغيل اختبار rollback-only بنجاح. لا تُعد تشغيل migration أو اختبارها من هذا المجلد؛ راجع README الأرشيف وشرط rollback قبل أي إجراء.
 
 > نُقلت ترحيلات FX من 53 إلى 70 واختباراتها إلى [سجل الترحيلات المطبّقة في 2026-12-25](../applied_migrations/2026-12-25/README.md) بعد مطابقتها مع سجل مشروع الاختبار.
@@ -86,3 +88,8 @@ Pending. The [draft save and refund link RPC](61_purchase_return_draft.sql),
 [rollback](61_purchase_return_draft_rollback.sql), and
 [transactional SQL checks](61_purchase_return_draft_tests.sql) are for owner review
 and a disposable database. REST, JWT and RLS were outside this change's verification.
+
+
+## Migration 80 — C2 POS debt collection (applied on test only)
+
+Owner approved. Applied `20261228134558`, post-install acceptance passed. See [archived verification](../applied_migrations/2026-12-28/reports/80_pos_collection_verification.md). Do not reapply. Production unchanged.

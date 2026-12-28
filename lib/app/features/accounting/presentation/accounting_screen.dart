@@ -35,10 +35,11 @@ class AccountingScreen extends StatelessWidget {
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => createCubit()..load(),
     child: BlocListener<AccessCubit, AccessState>(
-      listener: (context, _) => context.read<AccountingCubit>().load(),
+      listener: (context, _) => context.read<AccountingCubit>().accessChanged(),
       child: BlocBuilder<AccountingCubit, AccountingState>(
         builder: (context, state) {
           final cubit = context.read<AccountingCubit>();
+          final access = context.watch<AccessCubit>().state;
           return AppPageBody(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -70,23 +71,33 @@ class AccountingScreen extends StatelessWidget {
                   ),
                 ),
                 context.ui.spacing.gap(AppSpacing.md),
-                switch (state) {
-                  AccountingLoading() => const AppSkeleton.card(),
-                  AccountingDenied() => const InlineBanner(
-                    messageKey: AccountingFailureKeys.forbidden,
-                    variant: InlineBannerVariant.error,
-                  ),
-                  AccountingFailed(:final failure) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      InlineBanner(messageKey: failure.messageKey, variant: InlineBannerVariant.error),
-                      AppButton(AccountingKeys.retry, onPressed: cubit.load),
-                    ],
-                  ),
-                  AccountingReady(:final snapshot) => mapping
-                      ? MappingSection(snapshot: snapshot, cubit: cubit, query: query)
-                      : ChartSection(snapshot: snapshot, cubit: cubit, query: query),
-                },
+                Visibility(
+                  visible: cubit.canRead,
+                  maintainState: true,
+                  replacement: access.status == AccessStatus.loading
+                      ? const AppSkeleton.card()
+                      : const InlineBanner(
+                          messageKey: AccountingFailureKeys.forbidden,
+                          variant: InlineBannerVariant.error,
+                        ),
+                  child: switch (state) {
+                    AccountingLoading() => const AppSkeleton.card(),
+                    AccountingDenied() => const InlineBanner(
+                      messageKey: AccountingFailureKeys.forbidden,
+                      variant: InlineBannerVariant.error,
+                    ),
+                    AccountingFailed(:final failure) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        InlineBanner(messageKey: failure.messageKey, variant: InlineBannerVariant.error),
+                        AppButton(AccountingKeys.retry, onPressed: cubit.load),
+                      ],
+                    ),
+                    AccountingReady(:final snapshot) => mapping
+                        ? MappingSection(snapshot: snapshot, cubit: cubit, query: query)
+                        : ChartSection(snapshot: snapshot, cubit: cubit, query: query),
+                  },
+                ),
               ],
             ),
           );

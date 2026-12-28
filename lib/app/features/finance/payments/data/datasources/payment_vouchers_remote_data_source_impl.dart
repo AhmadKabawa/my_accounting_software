@@ -1,3 +1,4 @@
+import '../../../shared/data/advance_application_request.dart';
 import 'package:dartz/dartz.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
@@ -341,24 +342,20 @@ class PaymentVouchersRemoteDataSourceImpl
     AdvanceApplicationDraft d,
   ) {
     d.validate();
-    final kind = d.allocations.first.documentKind;
     return _api.post(
-      PaymentVouchersEndpoint.applyAdvance,
-      data: {
-        'p_party_id': d.partyId,
-        'p_currency_id': d.currencyId,
-        'p_date': d.date == null ? null : _date(d.date!),
-        'p_allocations': [
-          for (final a in d.allocations)
-            {
-              if (kind == PaymentAllocationDocumentKind.purchaseInvoice)
-                'purchase_invoice_id': a.documentId,
-              if (kind == PaymentAllocationDocumentKind.sale)
-                'sale_id': a.documentId,
-              'amount': a.amount.toPlainString(),
-            },
-        ],
-      },
+      AdvanceApplicationRequest.endpoint,
+      data: AdvanceApplicationRequest.payload(
+        partyId: d.partyId,
+        currencyId: d.currencyId,
+        date: d.date,
+        allocations: d.allocations.map(
+          (allocation) => (
+            id: allocation.documentId,
+            sale: allocation.documentKind == PaymentAllocationDocumentKind.sale,
+            amount: allocation.amount,
+          ),
+        ),
+      ),
       fromJson: (j) => j,
     );
   }

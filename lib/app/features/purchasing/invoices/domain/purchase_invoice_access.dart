@@ -19,6 +19,31 @@ abstract final class PurchaseInvoiceAccess {
   static const manualFxPermission = Permission('fx.rate.manual');
   static const paymentsPermission = Permission('finance.payments');
 
+  static Object sessionScope(AccessSnapshot access, int? selectedBranch) {
+    final branches = [
+      for (final branch in access.branches)
+        if (branch.canView) '${branch.id}:${branch.canOperate}',
+    ]..sort();
+    final allowed = receivingWarehouseIds(access);
+    final receiving = [
+      for (final warehouse in access.warehouses)
+        if (allowed.contains(warehouse.id))
+          '${warehouse.id}:${warehouse.branchId}',
+    ]..sort();
+    return (
+      access.userId,
+      selectedBranch,
+      branches.join(','),
+      receiving.join(','),
+      can(access, viewPermission),
+      can(access, createPermission),
+      can(access, costsPermission),
+      can(access, postPermission),
+      can(access, manualFxPermission),
+      can(access, paymentsPermission),
+    );
+  }
+
   static bool can(AccessSnapshot? access, Permission permission) =>
       access != null &&
       access.permissions.any((granted) => granted.covers(permission));

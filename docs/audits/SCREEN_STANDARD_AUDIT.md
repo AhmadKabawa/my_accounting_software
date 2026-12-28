@@ -67,6 +67,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/catalog/units/presentation/pages/units_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/costs/presentation/costs_history_screen.dart` | Server current and previous month counts | Product ID | Batch cursor; [date and product sort requested](../backend/pending_migrations/list_sorting_request.md) | Saved costs through batch | Core inputs; review | N/A |
 | `lib/app/features/costs/presentation/costs_screen.dart` | Server product counts for all and base currency | Name, variant and SKU | Updated date; [name sort requested](../backend/pending_migrations/list_sorting_request.md) | Batch for current costs | Core inputs; review | Review |
+| `lib/app/features/finance/opening_balances/presentation/opening_page.dart` | Global readiness RPC | Core entity pickers | N/A | Native currency | Core wizard and matrix | Selected branch, explicit date, posting locked |
 | `lib/app/features/finance/balances/presentation/balances_page.dart` | Scoped counts; branch party counts need backend | Name | Name and currency | Batch wired | Core inputs; review | N/A |
 | `lib/app/features/finance/statements/presentation/statement_page.dart` | Ledger totals, complete keyset read | Document | Date and amount | Native batch | Period/type | Advance dialog |
 | `lib/app/features/finance/balance_adjustments/presentation/adjustments_page.dart` | Exact server counts by status | Number and party | Date, number, amount in currency, status | Batch; posted native | Party, currency, side, period | Transaction dialog |
@@ -128,4 +129,4 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/org/presentation/organization_overview_screen.dart` | Navigation | Navigation | N/A | N/A | N/A | N/A |
 | `lib/app/features/system_settings/presentation/administration_overview_screen.dart` | Navigation | Navigation | N/A | N/A | N/A | N/A |
 | `lib/app/features/finance/revaluation/presentation/revaluation_positions.dart` | N/A | N/A | N/A | Native, carrying and difference use saved balances | Embedded position table within DetailPageTemplate | N/A |
-
+| `lib/app/features/reports/presentation/reports_page.dart` | Exact filtered group / incomplete counts (pending) | Server dimension and cashier | Dimension and currency | Native decimal strings; no conversions | Core period, branch, warehouse and cashier filters | Selected branch, 30 days |

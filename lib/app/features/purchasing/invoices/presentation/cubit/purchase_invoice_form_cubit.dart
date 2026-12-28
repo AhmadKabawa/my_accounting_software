@@ -1,3 +1,4 @@
+import '../../domain/purchase_supplier_defaults.dart';
 import 'package:accounting_software/app/core/contracts/purchasing/purchase_proposal.dart';
 import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -43,6 +44,7 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
   final AccessSnapshot? Function() _readAccess;
   final DateTime Function() _today;
   int _supplierRequest = 0;
+  bool _copying = false;
 
   @override
   PurchaseInvoiceFormReady? get _ready {
@@ -52,7 +54,12 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
         : null;
   }
 
-  Future<void> start(int? invoiceId, {PurchaseProposal? proposal, int? preferredBranch}) async {
+  Future<void> start(
+    int? invoiceId, {
+    PurchaseProposal? proposal,
+    int? preferredBranch,
+    String? copyFrom,
+  }) async {
     final access = _readAccess();
     if (!PurchaseInvoiceAccess.can(
       access,
@@ -70,18 +77,40 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
       return;
     }
     if (invoiceId != null) return _load(invoiceId);
+    if (copyFrom != null) {
+      _copying = true;
+      final branch = branches.contains(preferredBranch)
+          ? preferredBranch!
+          : branches.first;
+      return _loadCopy(int.tryParse(copyFrom), branch, access);
+    }
 
-    final receiving = proposal == null ? null : access.warehouses
-        .where((warehouse) => warehouse.id == proposal.warehouseId).firstOrNull;
-    final branch = receiving?.branchId ??
-        (branches.contains(preferredBranch) ? preferredBranch! : branches.first);
-    if (proposal != null && (receiving == null ||
-        !branches.contains(branch) ||
-        !PurchaseInvoiceAccess.receivingWarehouseIds(access).contains(proposal.warehouseId) ||
-        proposal.lines.isEmpty ||
-        proposal.lines.any((line) => line.quantity <= Decimal.zero ||
-            line.quantity.scale > 4 || line.variantId <= 0 || line.productId <= 0) ||
-        proposal.lines.map((line) => line.variantId).toSet().length != proposal.lines.length)) {
+    final receiving = proposal == null
+        ? null
+        : access.warehouses
+              .where((warehouse) => warehouse.id == proposal.warehouseId)
+              .firstOrNull;
+    final branch =
+        receiving?.branchId ??
+        (branches.contains(preferredBranch)
+            ? preferredBranch!
+            : branches.first);
+    if (proposal != null &&
+        (receiving == null ||
+            !branches.contains(branch) ||
+            !PurchaseInvoiceAccess.receivingWarehouseIds(
+              access,
+            ).contains(proposal.warehouseId) ||
+            proposal.lines.isEmpty ||
+            proposal.lines.any(
+              (line) =>
+                  line.quantity <= Decimal.zero ||
+                  line.quantity.scale > 4 ||
+                  line.variantId <= 0 ||
+                  line.productId <= 0,
+            ) ||
+            proposal.lines.map((line) => line.variantId).toSet().length !=
+                proposal.lines.length)) {
       _denied();
       return;
     }
@@ -92,7 +121,10 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
     }
     final base = await _references.baseCurrency();
     if (isClosed) return;
-    if (_readAccess() != access) { _denied(); return; }
+    if (_readAccess() != access) {
+      _denied();
+      return;
+    }
     final currency = base.fold((_) => null, (value) => value);
     final now = _today();
     emit(
@@ -108,11 +140,135 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
           lines: [
             if (proposal != null)
               for (final line in proposal.lines)
-                PurchaseFormLine(productId: line.productId, productName: line.product,
+                PurchaseFormLine(
+                  productId: line.productId,
+                  productName: line.product,
                   variantLabel: line.variant.isEmpty ? line.sku : line.variant,
-                  variantId: line.variantId, warehouseId: proposal.warehouseId,
-                  quantity: line.quantity, unitCost: Decimal.zero, needsCost: true),
+                  variantId: line.variantId,
+                  warehouseId: proposal.warehouseId,
+                  quantity: line.quantity,
+                  unitCost: Decimal.zero,
+                  needsCost: true,
+                ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _loadCopy(int? id, int branch, AccessSnapshot access) async {
+    const unavailable = PurchaseInvoiceFormUnavailable(
+      PurchasingInvoiceKeys.copyLinesUnavailable,
+    );
+    if (id == null || id <= 0) {
+      emit(
+        const PurchaseInvoiceFormUnavailable(
+          PurchasingInvoiceKeys.detailNotFound,
+        ),
+      );
+      return;
+    }
+    final result = await _invoices.getInvoice(id);
+    if (isClosed) return;
+    if (_readAccess() != access) {
+      _denied();
+      return;
+    }
+    final source = result.fold((failure) {
+      emit(PurchaseInvoiceFormUnavailable(failure.messageKey));
+      return null;
+    }, (invoice) => invoice);
+    if (source == null) return;
+    if (!PurchaseInvoiceAccess.canView(access, source.branchId)) {
+      _denied();
+      return;
+    }
+    if ((!source.isPosted && !source.isDraft) || source.items.isEmpty) {
+      emit(unavailable);
+      return;
+    }
+
+    final warehouse = _onlyWarehouse(branch);
+    final lines = <int, PurchaseFormLine>{};
+    final variants = <int, Set<int>>{};
+    for (final item in source.items) {
+      final product = item.productId;
+      if (product == null ||
+          product <= 0 ||
+          item.variantId <= 0 ||
+          item.quantity <= Decimal.zero ||
+          item.quantity.scale > 4) {
+        emit(unavailable);
+        return;
+      }
+      variants.putIfAbsent(product, () => {}).add(item.variantId);
+      lines[item.variantId] = PurchaseFormLine(
+        productId: product,
+        productName: item.productName ?? item.sku ?? '',
+        variantId: item.variantId,
+        variantLabel: item.variantLabel ?? item.sku ?? '',
+        warehouseId: warehouse ?? 0,
+        quantity:
+            (lines[item.variantId]?.quantity ?? Decimal.zero) + item.quantity,
+        unitCost: Decimal.zero,
+        needsCost: true,
+      );
+    }
+    for (final entry in variants.entries) {
+      final outstanding = entry.value;
+      for (var page = 1; outstanding.isNotEmpty; page++) {
+        final found = await _references.variants(
+          search: '',
+          page: page,
+          productId: entry.key,
+        );
+        if (isClosed) return;
+        if (_readAccess() != access) {
+          _denied();
+          return;
+        }
+        final choices = found.fold((failure) {
+          emit(PurchaseInvoiceFormUnavailable(failure.messageKey));
+          return null;
+        }, (choices) => choices);
+        if (choices == null) return;
+        outstanding.removeAll(
+          choices.items
+              .where((item) => item.productId == entry.key)
+              .map((item) => item.id),
+        );
+        if (outstanding.isNotEmpty &&
+            (page >= choices.totalPages ||
+                page != choices.currentPage ||
+                choices.items.isEmpty)) {
+          emit(unavailable);
+          return;
+        }
+      }
+    }
+    final base = await _references.baseCurrency();
+    if (isClosed) return;
+    if (_readAccess() != access || !_canCreate(branch)) {
+      _denied();
+      return;
+    }
+    final currency = base.fold((failure) {
+      emit(PurchaseInvoiceFormUnavailable(failure.messageKey));
+      return null;
+    }, (currency) => currency);
+    if (currency == null) return;
+    final now = _today();
+    emit(
+      PurchaseInvoiceFormReady(
+        baseCurrency: currency,
+        dirty: true,
+        form: PurchaseInvoiceForm(
+          branchId: branch,
+          invoiceDate: DateTime(now.year, now.month, now.day),
+          currency: currency,
+          exchangeRate: '1',
+          warehouseId: warehouse,
+          lines: lines.values.toList(growable: false),
         ),
       ),
     );
@@ -168,8 +324,17 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
 
   Future<void> selectSupplier(PurchaseSupplierOption supplier) async {
     change(
-      (form) =>
-          form.copyWith(supplierId: supplier.id, supplierName: supplier.name),
+      (form) => form.copyWith(
+        supplierId: supplier.id,
+        supplierName: supplier.name,
+        dueDate: _copying
+            ? () => PurchaseSupplierDefaults(
+                supplierId: supplier.id,
+                currencyId: supplier.defaultCurrencyId,
+                paymentTermsDays: supplier.paymentTermsDays,
+              ).dueDateFor(form.invoiceDate)
+            : null,
+      ),
     );
     final request = ++_supplierRequest;
     final result = await _invoices.getSupplierDefaults(supplier.id);
@@ -182,7 +347,13 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
     );
     final currencyId = defaults.currencyId;
     // Saved costs are in the current currency: never switch under them.
-    if (currencyId == null || (_ready?.form.lines.isNotEmpty ?? true)) return;
+    final unpriced = _ready?.form;
+    if (currencyId == null ||
+        unpriced == null ||
+        (unpriced.lines.isNotEmpty &&
+            (!_copying || unpriced.lines.any((line) => !line.needsCost)))) {
+      return;
+    }
     var page = 1;
     while (true) {
       final found = await _references.currencies(search: '', page: page);
@@ -190,7 +361,15 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
       final options = found.fold((_) => null, (value) => value);
       if (options == null) return;
       final match = options.items.where((item) => item.id == currencyId);
-      if (match.isNotEmpty) return selectCurrency(match.first);
+      if (match.isNotEmpty) {
+        final latest = _ready?.form;
+        if (latest == null ||
+            latest.currency?.id != unpriced.currency?.id ||
+            latest.lines.any((line) => !line.needsCost)) {
+          return;
+        }
+        return selectCurrency(match.first);
+      }
       if (page++ >= options.totalPages) return;
     }
   }
@@ -225,6 +404,10 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
     final access = _readAccess();
     final allowed = PurchaseInvoiceAccess.receivingWarehouseIds(access);
     if (!_canCreate(draft.branchId) ||
+        !PurchaseInvoiceAccess.can(
+          access,
+          PurchaseInvoiceAccess.costsPermission,
+        ) ||
         (draft.fxSelection?.side == FxRateSide.manual &&
             !PurchaseInvoiceAccess.can(
               access,
