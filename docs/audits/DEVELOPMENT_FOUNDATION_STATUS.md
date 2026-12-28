@@ -10,7 +10,7 @@
 | 1A | منفذ | ناجح كاملاً | نعم — [PR #336](https://github.com/AhmadKabawa/my_accounting_software/pull/336) | [جرد 52301500671](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52301500671): 134 مفتاحاً/149 occurrence؛ guard + منع نمو baseline في CI |
 | 1B | خارج نطاق الوكيل — المالك | قياس سابق فقط؛ المالك سيشغّل dart format | لا / غير مطلوب من الوكيل | قرار المالك: تخطّ التنسيق والـformat gate؛ استمر في المشاكل الفعلية |
 | 2A | منفذ | ناجح كاملاً — [CI 52304503784](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52304503784) | نعم — [PR #337](https://github.com/AhmadKabawa/my_accounting_software/pull/337) | مهارة screen-data-contract، P1.5 UI UX Pro Max، مراجعة العقود وسجل الأخطاء؛ شجرة main مطابقة |
-| 3A | تحضير مستقل: بطاقة مركب وpilot مرتجع الشراء | [preflight 52302860774 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52302860774) | لا | إظهار سقف الإرجاع بجوار الكمية؛ CI كامل بعد 2A |
+| 3A | بطاقة العقد وتجربة مرتجع الشراء مرفوعتان | [CI 52333153547](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52333153547) جارٍ | لا — [PR #338](https://github.com/AhmadKabawa/my_accounting_software/pull/338) | نقل مطابق للملفات الأربعة؛ سقف الفاتورة 2 مقابل مخزون فعلي 1 في اختبار الكيوبت |
 | 3B | بطاقات V1 جاهزة بفرع الفحص | [preflight 52304092102 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52304092102) | لا | CRUD، قراءة، تفاصيل؛ لا API جديدة |
 | 3C | بطاقات V1 جاهزة بفرع الفحص | نفس preflight 52304092102 ناجح | لا | الأنواع الستة المتبقية + فهرس العشرة |
 | 4A | إصلاحان منفذان في فروع الفحص | [مرتجع 52303532685](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52303532685) و[ledger 52304598809](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52304598809) ناجحان | لا | حفظ draft/requestId عند scope مكافئ، fail-closed/revoke، عدم تكرار period options؛ بقية مفاتيح القائمة/المخزون مفتوحة |
@@ -37,7 +37,11 @@
 | R-04/N-01…05 | إصلاحات جزئية متحققة مسبقاً، غير مدمجة | المراحل 4A–4C؛ انظر تسليم فروع الفحص أدناه |
 | بقية معرفات التدقيق | مفتوح؛ إعادة تحقق مطلوبة | مراحل 5A–7 حسب [الخطة](DEVELOPMENT_FOUNDATION_PLAN.md#3-خريطة-الإصلاح-المتتالية) |
 
-## آخر نقطة توقف — بطلب المالك
+## آخر نقطة استئناف
+
+- فُتح [PR #338](https://github.com/AhmadKabawa/my_accounting_software/pull/338) لمرحلة 3A فقط على رأس `c651a1911de1e5f856b2d99d9e56e34a6b589e86` وأساس `366b50e2a5d6a66528a1a7ef247501cced43d6e7`. الخطوة التالية: تحقق من [CI الكامل للرأس](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52333153547) ومن base/head، ثم ادمج عند النجاح وزامِن هذا الفرع.
+
+## نقطة التوقف السابقة — بطلب المالك
 
 - `main@366b50e2a5d6a66528a1a7ef247501cced43d6e7` يحتوي 0A و1A و2A. تحققنا من شجرة الدمج `7b990e0dd55af36bf80f79fd13f2ab8b3cd906e5` المطابقة لرأس #337 المختبر. فرع المهمة زومن مع main ثم أضيف **هذا السجل فقط**. لا PR جديد للمرحلة التالية قبل استئناف المالك.
 - الخطوة التالية **3A**: انقل تغييرات المستند المركب وpilot من SHA الفحص، وقارنها مع أحدث main، ثم PR وCI كامل. لا تخلطها مع بقية الدفعات. 3B ثم 3C؛ اقرأ العقود والـAGENTS والمهارات قبل التغيير.
