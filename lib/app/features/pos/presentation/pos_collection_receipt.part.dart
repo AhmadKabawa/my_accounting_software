@@ -38,7 +38,7 @@ extension _CollectionReceiptView on _CollectionState {
         ]),
       );
       try {
-        final result = await widget.printer.print(document);
+        final result = await widget.sendPrint(document);
         if (mounted) _updateUi(() => printFailed =
             result is! Sent && result is! DialogOpened && result is! Cancelled);
       } catch (_) {

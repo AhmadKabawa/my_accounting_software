@@ -91,7 +91,7 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
   Future<void> _collections(BuildContext context, int? session) async {
     if (!_canCollect || c.busy) return;
     await showPosCollection(context, gateway: c.repo, storage: c.storage,
-      access: c.access, printer: widget.printer, session: session);
+      access: c.access, sendPrint: widget.printer.print, session: session);
   }
 
   Future<void> _close(PosShiftSession session) async {

@@ -37,14 +37,14 @@ Future<void> showPosCollection(
   required PosCollectionGateway gateway,
   required StorageService storage,
   required AccessCubit access,
-  required PrintDocumentService printer,
+  required Future<PrintDocumentOutcome> Function(ComposedDocument) sendPrint,
   required int? session,
 }) async {
   final actor = access.state.snapshot?.userId;
   final branch = access.state.selectedBranchId;
   if (actor == null || branch == null) return;
   await showTransactionDialog<bool>(context, (_) => _CollectionDialog(
-    gateway: gateway, storage: storage, access: access, printer: printer,
+    gateway: gateway, storage: storage, access: access, sendPrint: sendPrint,
     actor: actor, branch: branch, session: session,
   ));
 }
@@ -52,13 +52,13 @@ Future<void> showPosCollection(
 class _CollectionDialog extends StatefulWidget {
   const _CollectionDialog({
     required this.gateway, required this.storage, required this.access,
-    required this.printer, required this.actor, required this.branch,
+    required this.sendPrint, required this.actor, required this.branch,
     required this.session,
   });
   final PosCollectionGateway gateway;
   final StorageService storage;
   final AccessCubit access;
-  final PrintDocumentService printer;
+  final Future<PrintDocumentOutcome> Function(ComposedDocument) sendPrint;
   final String actor;
   final int branch;
   final int? session;
