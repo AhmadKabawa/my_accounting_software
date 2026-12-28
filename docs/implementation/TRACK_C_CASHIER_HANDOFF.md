@@ -1,0 +1,40 @@
+# Track C — cashier delivery and handoff / مسار الكاشير
+
+Owner priority (2026-12-28): expense from the cashier first, then C1 documents, then C2 collections. D1 reports is separate and not touched here. Source brief: owner-provided PARALLEL_TRACKS_C_D_PROMPTS.md; scope summarized below.
+Branch: `feat/c1-pos-documents`; base: `main@95bda32444276b50befc8ebddd08215fe89245f8`. Parallel repair at start: `fix/development-foundation-audit@272ec6d57f444843c8010dcb0a9088e6233217d7`.
+
+## Task board (update this file each handoff)
+
+| ID | Task | State at start | Acceptance / next action |
+|---|---|---|---|
+| C0.1 | Cashier add expense | Existing implementation; audit in progress | Verify entry, shift/account/currency binding, draft/post and retries; close verified gaps with isolated tests. |
+| C0.2 | Expense backend 74 | Pending; deployment unverified | Inspect exact SQL/test/rollback and 72 dependency. No database changes; request owner approval for isolated execution. |
+| C1.1 | 58/80 receipt invoice barcode | Pending | Use Core print; decode exact invoice number, no extra financial data. |
+| C1.2 | Scan receipt in /sales | Pending | Find exact authorized invoice; not-found/denied; existing return route and dirty guard. |
+| C1.3 | Z closed shift | Pending | Use authorized `pos_closed_shift_detail` (75 pending); native currency groups, print failure retry. |
+| C1.4 | X open shift | Pending | Privileged contract only; blind count cashier cannot receive expected cash. Keep new files; defer attaching to 4B history UI. |
+| C2 | Collect customer debt during shift | Owner decision + backend preflight pending | Check post_payment/72 and N-06; confirm CASHIER authority, stable request ID and allocation. New branch feat/c2-pos-collections once C1 accepted. |
+| D1 | Reports center | Out of scope | Separate branch feat/d1-reports-center; no report changes in C. |
+
+## C0 screen and data brief
+
+Existing entry: /pos/sale compound document (PosLayout); Add expense is a transaction dialog, not a new CRUD screen. Preserve basket, scan focus and held invoices. Finance editor reuses the existing transaction dialog, single body scroll, fixed summary/actions, category, amount, date, optional receipt; branch/account/currency supplied by the open shift, never editable. No list, search, bulk, duplicate, export or new Core component. Keep validation, dirty exit, busy guard, retry and localized errors. Check 360 and 1200, RTL/LTR.
+ 
+| Contract | Authority / constraint |
+|---|---|
+| pos_expense_context(session) | 74; own open shift, finance.expenses, operating branch. Fail closed if no/ambiguous cash account; no expected cash. |
+| Existing finance draft | Existing expense editor/repository; fixed server-selected branch, account, currency; do not introduce a second posting path. |
+| pos_post_expense(session, expenseId) | 74; atomic post and movement linked to the exact shift/account; retry same posted expense ID; no expected balance. |
+| pos_my_shift_expenses | 74; own shift read-only rows/count, no drawer balance. Existing history files belong to 4B; do not modify. |
+
+## Working pattern and boundaries
+
+- Read AGENTS.md, screen type and selected recipe, applicable project skills and current source. Brief and contract precede Dart. Feature-first, domain pure, data handles RPC, presentation no direct Data/RPC; no cross-feature internals (use route/composition contracts). Money/Decimal, Core, AppKey ar/en, scope fail-closed.
+- Small commits by concern (docs, tests, isolated implementation, additive integration). Before changing any file check repair branch overlap; do not modify pos_controller*, pos_catalog*, pos_close.dart, pos_shift_history*, pos_shift_expenses*, purchasing/returns or inventory/damaged. Shared router/registry/BACKEND_REQUESTS additions last. No format-all.
+- Coordinate migrations: reserve 80–89 for C, 90–99 for D, leave 76–79 for repair; confirm with other implementer. Any new SQL has rollback and tests, stays pending. Do not execute SQL, deploy, merge or force-push without owner approval.
+- Test each change against its explicit failure cases; do not relax architecture guards. GitHub Actions only for Flutter: Analyze, all five full test shards and gate on actual branch SHA. After Analyze work independently if possible; otherwise wait as instructed in the brief, then check all statuses. Record SHA, run URL, omissions and manual acceptance status. Do not mark runtime verified from fakes or a green CI.
+- After repair merges, refresh main into this branch and recheck overlap and full CI. Open a draft PR only when a delivery batch is ready; never merge automatically.
+
+## Progress / handoff log
+
+- 2026-12-28: branch created from current main; owner brief, AGENTS.md, screen decision and transaction/composite/report recipes read. Found existing cashier-expense editor, RPC adapter, 74/75 pending SQL and approved expense contract in docs/briefs/pos-cashier-actions-shift-history.md. No implementation or deployment claimed. Next: check expense flow, permissions, retry, and existing tests before any Dart edit.
