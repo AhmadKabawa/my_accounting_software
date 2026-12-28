@@ -4,7 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
-import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_result.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/features/costs/data/costs_remote_data_source.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_adjustment.dart';
 import 'package:accounting_software/app/features/costs/domain/cost_change_preview.dart';
@@ -24,13 +24,13 @@ class CostsRepositoryImpl implements CostsRepository {
       (await _remote.getActiveCurrencies()).toEither();
 
   @override
-  Future<Either<Failure, PagedResult<CostEntry>>> getCosts(
+  Future<Either<Failure, PaginatedResult<CostEntry>>> getCosts(
     CostsQuery query,
   ) async {
     final result = await _remote.getCosts(query);
     return switch (result) {
       ApiSuccess(:final data) => Right(
-        PagedResult(
+        PaginatedResult(
           items: data.items,
           totalCount: data.totalCount,
           currentPage: data.currentPage,
@@ -42,7 +42,7 @@ class CostsRepositoryImpl implements CostsRepository {
   }
 
   @override
-  Future<Either<Failure, PagedResult<CostAdjustment>>> getHistory({
+  Future<Either<Failure, PaginatedResult<CostAdjustment>>> getHistory({
     required int page,
     required int pageSize,
     int? productId,
@@ -58,7 +58,7 @@ class CostsRepositoryImpl implements CostsRepository {
     );
     return switch (result) {
       ApiSuccess(:final data) => Right(
-        PagedResult(
+        PaginatedResult(
           items: data.items,
           totalCount: data.totalCount,
           currentPage: data.currentPage,
