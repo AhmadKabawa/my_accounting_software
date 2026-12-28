@@ -227,6 +227,7 @@ class _Repo extends PosRepository {
 }
 
 PosController cashierController({
+  PosRepository? repository,
   bool quickAdd = false,
   int lineCount = 2,
   bool secondCurrency = false,
@@ -285,7 +286,9 @@ PosController cashierController({
                 const Permission('parties.quick_add')),
   );
   final controller = PosController(
-    repo: _Repo(catalogHasUnavailable: catalogHasUnavailable, options: options),
+    repo:
+        repository ??
+        _Repo(catalogHasUnavailable: catalogHasUnavailable, options: options),
     access: access,
     storage: _Storage(),
     network: _Network(),

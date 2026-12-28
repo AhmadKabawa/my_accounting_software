@@ -258,6 +258,14 @@ enum PosKeys implements AppKey {
   cashier('الكاشير', 'Cashier'),
   recount('إعادة العدّ', 'Recount'),
   recountReason('سبب إعادة العدّ', 'Reason for recount'),
+  cashRecountRequired(
+    'تغيّرت حركات الدرج منذ آخر عدّ. أعد عدّ النقد قبل الإغلاق.',
+    'Drawer activity changed after the last count. Count the cash again before closing.',
+  ),
+  cashCountsRequired(
+    'أدخل المبلغ المعدود لكل عملة.',
+    'Enter the counted amount for each currency.',
+  ),
   olderFirst('الأقدم أولاً', 'Oldest first'),
   newerFirst('الأحدث أولاً', 'Newest first'),
   heldLoadFailed(
