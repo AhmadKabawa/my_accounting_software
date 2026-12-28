@@ -2,7 +2,10 @@ import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:decimal/decimal.dart';
 
 enum ReturnStatus {
-  draft, posted, cancelled;
+  draft,
+  posted,
+  cancelled;
+
   String get code => name.toUpperCase();
   static ReturnStatus decode(String code) => values.byName(code.toLowerCase());
 }
@@ -13,21 +16,40 @@ enum ReturnSettlement {
 
   const ReturnSettlement(this.code);
   final String code;
-  static ReturnSettlement decode(String code) => values.firstWhere((v) => v.code == code);
+  static ReturnSettlement decode(String code) =>
+      values.firstWhere((v) => v.code == code);
 }
 
 class PurchaseReturn {
   const PurchaseReturn({
-    required this.id, required this.number, required this.invoiceId,
-    required this.invoiceNumber, required this.supplierId, required this.supplier,
-    required this.branch, required this.warehouse, required this.currencyId,
-    required this.currencyCode, required this.date, required this.version,
-    required this.status, required this.settlement, this.amount, this.reason,
-    this.notes, this.refundId, this.refundNumber,
+    required this.id,
+    required this.number,
+    required this.invoiceId,
+    required this.invoiceNumber,
+    required this.supplierId,
+    required this.supplier,
+    required this.branch,
+    required this.warehouse,
+    required this.currencyId,
+    required this.currencyCode,
+    required this.date,
+    required this.version,
+    required this.status,
+    required this.settlement,
+    this.amount,
+    this.reason,
+    this.notes,
+    this.refundId,
+    this.refundNumber,
   });
   final int id, invoiceId, supplierId, branch, warehouse, currencyId;
   final String number, version;
-  final String? invoiceNumber, supplier, currencyCode, reason, notes, refundNumber;
+  final String? invoiceNumber,
+      supplier,
+      currencyCode,
+      reason,
+      notes,
+      refundNumber;
   final DateTime date;
   final ReturnStatus status;
   final ReturnSettlement settlement;
@@ -44,8 +66,12 @@ class ReturnInvoiceOption {
 
 class ReturnInvoice {
   const ReturnInvoice({
-    required this.option, required this.supplierId, required this.currencyId,
-    required this.currencyCode, required this.date, required this.discount,
+    required this.option,
+    required this.supplierId,
+    required this.currencyId,
+    required this.currencyCode,
+    required this.date,
+    required this.discount,
     required this.lines,
   });
   final ReturnInvoiceOption option;
@@ -54,20 +80,29 @@ class ReturnInvoice {
   final DateTime date;
   final Decimal discount;
   final List<ReturnInvoiceLine> lines;
-  bool get hasDiscount => discount != Decimal.zero ||
+  bool get hasDiscount =>
+      discount != Decimal.zero ||
       lines.any((line) => line.discount != Decimal.zero);
 }
 
 class ReturnInvoiceLine {
   const ReturnInvoiceLine({
-    required this.id, required this.variantId, required this.productId,
-    required this.product, required this.variant, required this.quantity,
-    required this.returned, required this.cost, required this.tax, required this.discount,
+    required this.id,
+    required this.variantId,
+    required this.productId,
+    required this.product,
+    required this.variant,
+    required this.quantity,
+    required this.returned,
+    required this.cost,
+    required this.tax,
+    required this.discount,
   });
   final int id, variantId, productId;
   final String? product, variant;
   final Decimal quantity, returned, cost, tax, discount;
-  Decimal get available => returned < quantity ? quantity - returned : Decimal.zero;
+  Decimal get available =>
+      returned < quantity ? quantity - returned : Decimal.zero;
 }
 
 class ReturnPreview {
@@ -76,7 +111,10 @@ class ReturnPreview {
   final Money value, tax;
   Money get total => value + tax;
 
-  factory ReturnPreview.calculate(ReturnInvoice invoice, Map<int, Decimal> quantities) {
+  factory ReturnPreview.calculate(
+    ReturnInvoice invoice,
+    Map<int, Decimal> quantities,
+  ) {
     var pieces = Decimal.zero;
     var value = Decimal.zero;
     var tax = Decimal.zero;
@@ -89,18 +127,30 @@ class ReturnPreview {
         // PostgreSQL round(numeric, 4), keeping the division exact to the tie.
         final share = line.tax * quantity / line.quantity;
         final scaled = share.numerator.abs() * BigInt.from(10000);
-        final rounded = (scaled * BigInt.two + share.denominator) ~/
+        final rounded =
+            (scaled * BigInt.two + share.denominator) ~/
             (share.denominator * BigInt.two);
-        tax += Decimal.parse(rounded.toString()) *
+        tax +=
+            Decimal.parse(rounded.toString()) *
             Decimal.parse(share.numerator.isNegative ? '-0.0001' : '0.0001');
       }
     }
-    return ReturnPreview(pieces, Money(value, invoice.currencyId), Money(tax, invoice.currencyId));
+    return ReturnPreview(
+      pieces,
+      Money(value, invoice.currencyId),
+      Money(tax, invoice.currencyId),
+    );
   }
 }
 
 class ReturnLine {
-  const ReturnLine(this.invoiceItem, this.variantId, this.label, this.quantity, this.cost);
+  const ReturnLine(
+    this.invoiceItem,
+    this.variantId,
+    this.label,
+    this.quantity,
+    this.cost,
+  );
   final int invoiceItem, variantId;
   final String? label;
   final Decimal quantity;

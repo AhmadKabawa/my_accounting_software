@@ -12,21 +12,35 @@ import '../data/damaged_repository.dart';
 import '../domain/damaged_stock.dart';
 import 'damaged_keys.dart';
 
-class DamagedCubit extends PagedListCubit<DamagedStock, DamagedQuery, PagedMutationKind> {
-  DamagedCubit(this.repository, this.access, FlashMessages messages, DamagedQuery query)
-    : super(initialQuery: query, flashMessages: messages);
+class DamagedCubit
+    extends PagedListCubit<DamagedStock, DamagedQuery, PagedMutationKind> {
+  DamagedCubit(
+    this.repository,
+    this.access,
+    FlashMessages messages,
+    DamagedQuery query,
+  ) : super(initialQuery: query, flashMessages: messages);
   final DamagedRepository repository;
   final AccessCubit access;
-  InventoryScope get scope => InventoryScope(access.state.isReady ? access.state.snapshot : null);
+  InventoryScope get scope =>
+      InventoryScope(access.state.isReady ? access.state.snapshot : null);
   CancelToken? _token;
 
   @override
-  Future<Either<Failure, PaginatedResult<DamagedStock>>> fetch(DamagedQuery q) async {
+  Future<Either<Failure, PaginatedResult<DamagedStock>>> fetch(
+    DamagedQuery q,
+  ) async {
     _token?.cancel();
     final before = scope;
     try {
-      final data = await repository.list(q, before, token: _token = CancelToken());
-      return before.snapshot == scope.snapshot ? Right(data) : const Left(PermissionFailure());
+      final data = await repository.list(
+        q,
+        before,
+        token: _token = CancelToken(),
+      );
+      return before.snapshot == scope.snapshot
+          ? Right(data)
+          : const Left(PermissionFailure());
     } on Failure catch (failure) {
       return Left(failure);
     } catch (_) {
@@ -40,13 +54,16 @@ class DamagedCubit extends PagedListCubit<DamagedStock, DamagedQuery, PagedMutat
     final before = scope;
     final base = query.change(search: '');
     final total = repository.count(base, before).onError((_, _) => null);
-    final matching = query.search.isEmpty ? total : repository.count(query, before).onError((_, _) => null);
+    final matching = query.search.isEmpty
+        ? total
+        : repository.count(query, before).onError((_, _) => null);
     final counts = await Future.wait([total, matching]);
     return before.snapshot == scope.snapshot ? counts : const [null, null];
   }
 
   @override
-  Future<Either<Failure, Unit>> deleteItem(DamagedStock item) async => const Left(PermissionFailure());
+  Future<Either<Failure, Unit>> deleteItem(DamagedStock item) async =>
+      const Left(PermissionFailure());
   @override
   AppKey get deletedMessageKey => DamagedKeys.title;
   @override

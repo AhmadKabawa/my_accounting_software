@@ -34,7 +34,12 @@ class _ReturnInvoicePickerState extends State<ReturnInvoicePicker> {
   @override
   void didUpdateWidget(covariant ReturnInvoicePicker oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.enabled && !oldWidget.enabled && _items.isEmpty && !_busy && !_failed) _load();
+    if (widget.enabled &&
+        !oldWidget.enabled &&
+        _items.isEmpty &&
+        !_busy &&
+        !_failed)
+      _load();
   }
 
   Future<void> _load({String? search, bool more = false}) async {
@@ -49,8 +54,11 @@ class _ReturnInvoicePickerState extends State<ReturnInvoicePicker> {
     });
     try {
       final result = await editor.repository.invoiceOptions(
-        editor.access(), warehouse: editor.warehouse, variant: editor.variant,
-        search: _search, page: page,
+        editor.access(),
+        warehouse: editor.warehouse,
+        variant: editor.variant,
+        search: _search,
+        page: page,
       );
       if (!mounted || request != _request) return;
       setState(() {
@@ -79,8 +87,13 @@ class _ReturnInvoicePickerState extends State<ReturnInvoicePicker> {
         canRead: widget.editor.access().canWrite,
         options: [
           if (selected != null && !_items.any((i) => i.id == selected.id))
-            AppEntityOption(value: selected.id, label: selected.number, subtitle: selected.supplier),
-          for (final i in _items) AppEntityOption(value: i.id, label: i.number, subtitle: i.supplier),
+            AppEntityOption(
+              value: selected.id,
+              label: selected.number,
+              subtitle: selected.supplier,
+            ),
+          for (final i in _items)
+            AppEntityOption(value: i.id, label: i.number, subtitle: i.supplier),
         ],
         isLoading: _busy,
         loadError: _failed ? ErrorKeys.server.tr(context: context) : null,

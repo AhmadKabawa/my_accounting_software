@@ -16,12 +16,12 @@ import '../domain/return_access.dart';
 import '../domain/return_draft.dart';
 import '../domain/return_query.dart';
 
-
 typedef ReturnRow = Map<String, dynamic>;
 
 class ReturnSaveUnavailable implements Exception {
   const ReturnSaveUnavailable();
 }
+
 class ReturnRefundConflict implements Exception {
   const ReturnRefundConflict();
 }
@@ -30,7 +30,8 @@ class ReturnRepository {
   const ReturnRepository(this.api);
   final IApiClient api;
   static const _table = 'purchase_returns';
-  static const _fields = 'id,return_number,purchase_invoice_id,supplier_id,'
+  static const _fields =
+      'id,return_number,purchase_invoice_id,supplier_id,'
       'branch_id,warehouse_id,currency_id,return_date,updated_at,status,'
       'settlement_method,return_reason,notes,refund_payment_id,'
       'invoice:purchase_invoices(invoice_number),'
@@ -41,44 +42,58 @@ class ReturnRepository {
   static String _ids(Iterable<int> ids) => 'in.(${ids.join(',')})';
   static Decimal _decimal(Object? value) => Decimal.parse(value.toString());
   static String? _supplier(Object? value) {
-    if (value case {'company_name': final String name} when name.trim().isNotEmpty) return name;
-    return value is Map ? (value['party'] as Map?)?['name'] as String? : null;
+    if (value case {
+      'company_name': final String name,
+    } when name.trim().isNotEmpty)
+      return name;
+    if (value is! Map) return null;
+    return (value['party'] as Map?)?['name'] as String?;
   }
 
   static PurchaseReturn _record(ReturnRow r) {
     final currency = r['currency_id'] as int;
     final status = ReturnStatus.decode(r['status'] as String);
     return PurchaseReturn(
-      id: r['id'] as int, number: r['return_number'] as String,
+      id: r['id'] as int,
+      number: r['return_number'] as String,
       invoiceId: r['purchase_invoice_id'] as int,
       invoiceNumber: (r['invoice'] as Map?)?['invoice_number'] as String?,
-      supplierId: r['supplier_id'] as int, supplier: _supplier(r['supplier']),
-      branch: r['branch_id'] as int, warehouse: r['warehouse_id'] as int,
-      currencyId: currency, currencyCode: (r['currency'] as Map?)?['code'] as String?,
+      supplierId: r['supplier_id'] as int,
+      supplier: _supplier(r['supplier']),
+      branch: r['branch_id'] as int,
+      warehouse: r['warehouse_id'] as int,
+      currencyId: currency,
+      currencyCode: (r['currency'] as Map?)?['code'] as String?,
       date: DateTime.parse(r['return_date'] as String),
       version: r['updated_at'] as String,
-      status: status, settlement: ReturnSettlement.decode(r['settlement_method'] as String),
+      status: status,
+      settlement: ReturnSettlement.decode(r['settlement_method'] as String),
       amount: status == ReturnStatus.posted && r['subtotal'] != null
-          ? Money.fromRaw(r['subtotal'], currency) : null,
-      reason: r['return_reason'] as String?, notes: r['notes'] as String?,
+          ? Money.fromRaw(r['subtotal'], currency)
+          : null,
+      reason: r['return_reason'] as String?,
+      notes: r['notes'] as String?,
       refundId: r['refund_payment_id'] as int?,
       refundNumber: (r['refund'] as Map?)?['reference_number'] as String?,
     );
   }
 
-  Map<String, dynamic> parameters(ReturnQuery q, ReturnAccess access, {bool count = false}) {
+  Map<String, dynamic> parameters(
+    ReturnQuery q,
+    ReturnAccess access, {
+    bool count = false,
+  }) {
     final search = PostgrestValue.escapeLike(q.search.trim());
     final sort = q.sort == ReturnSort.date ? 'return_date' : 'return_number';
     return {
-      'select': count ? 'id' : '$_fields${access.can(ReturnAccess.costs) ? ',subtotal:subtotal::text' : ''}',
+      'select': count
+          ? 'id'
+          : '$_fields${access.can(ReturnAccess.costs) ? ',subtotal:subtotal::text' : ''}',
       'branch_id': _ids(access.branches.map((v) => v.id)),
       'order': '$sort.${q.ascending ? 'asc' : 'desc'},id.asc',
       if (q.branch != null || q.start != null || q.end != null)
-        'and': '(${[
-          if (q.branch != null) 'branch_id.eq.${q.branch}',
-          if (q.start case final start?) 'return_date.gte.${DateTime(start.year,start.month,start.day).toUtc().toIso8601String()}',
-          if (q.end case final end?) 'return_date.lt.${DateTime(end.year,end.month,end.day+1).toUtc().toIso8601String()}',
-        ].join(',')})',
+        'and':
+            '(${[if (q.branch != null) 'branch_id.eq.${q.branch}', if (q.start case final start?) 'return_date.gte.${DateTime(start.year, start.month, start.day).toUtc().toIso8601String()}', if (q.end case final end?) 'return_date.lt.${DateTime(end.year, end.month, end.day + 1).toUtc().toIso8601String()}'].join(',')})',
       if (search.isNotEmpty) 'return_number': 'ilike."*$search*"',
       if (q.status != null) 'status': 'eq.${q.status!.code}',
       if (q.supplier != null) 'supplier_id': 'eq.${q.supplier}',
@@ -86,28 +101,51 @@ class ReturnRepository {
     };
   }
 
-  Future<PaginatedResult<PurchaseReturn>> list(ReturnQuery q, ReturnAccess access, {CancelToken? token}) async {
+  Future<PaginatedResult<PurchaseReturn>> list(
+    ReturnQuery q,
+    ReturnAccess access, {
+    CancelToken? token,
+  }) async {
     if (!access.can(ReturnAccess.read)) throw const PermissionFailure();
-    if (access.branches.isEmpty) return PaginatedResult(items: const [], totalCount: 0, currentPage: q.page, totalPages: 1);
-    return _unwrap(await api.getPaginated<PurchaseReturn>(
-      _endpoint(_table), fromJson: _record, queryParameters: parameters(q, access),
-      parser: PaginatedParserPresets.supabase, page: q.page, limit: q.pageSize, cancelToken: token,
-    ));
+    if (access.branches.isEmpty)
+      return PaginatedResult(
+        items: const [],
+        totalCount: 0,
+        currentPage: q.page,
+        totalPages: 1,
+      );
+    return _unwrap(
+      await api.getPaginated<PurchaseReturn>(
+        _endpoint(_table),
+        fromJson: _record,
+        queryParameters: parameters(q, access),
+        parser: PaginatedParserPresets.supabase,
+        page: q.page,
+        limit: q.pageSize,
+        cancelToken: token,
+      ),
+    );
   }
 
   Future<int?> count(ReturnQuery q, ReturnAccess access) async {
     if (!access.can(ReturnAccess.read)) throw const PermissionFailure();
     if (access.branches.isEmpty) return 0;
-    final page = _unwrap(await api.getPaginated<int>(
-      _endpoint(_table), fromJson: (r) => r['id'] as int,
-      queryParameters: parameters(q, access, count: true),
-      parser: PaginatedParserPresets.supabase, page: 1, limit: 1,
-    ));
+    final page = _unwrap(
+      await api.getPaginated<int>(
+        _endpoint(_table),
+        fromJson: (r) => r['id'] as int,
+        queryParameters: parameters(q, access, count: true),
+        parser: PaginatedParserPresets.supabase,
+        page: 1,
+        limit: 1,
+      ),
+    );
     return page.totalIsExact ? page.totalCount : null;
   }
 
   Future<PurchaseReturn> detail(int id, ReturnAccess access) async {
-    if (!access.can(ReturnAccess.read) || access.branches.isEmpty) throw const PermissionFailure();
+    if (!access.can(ReturnAccess.read) || access.branches.isEmpty)
+      throw const PermissionFailure();
     final rows = await _rows(_table, {
       ...parameters(const ReturnQuery(), access),
       'id': 'eq.$id',
@@ -116,96 +154,148 @@ class ReturnRepository {
     return _record(rows.single);
   }
 
-  Future<List<ReturnRow>> _rows(String table, Map<String, dynamic> query) async =>
-      _unwrap(await api.get<List<ReturnRow>>(
-        _endpoint(table), queryParameters: query,
-        fromJsonList: (rows) => rows.cast<ReturnRow>(),
-      ));
+  Future<List<ReturnRow>> _rows(
+    String table,
+    Map<String, dynamic> query,
+  ) async => _unwrap(
+    await api.get<List<ReturnRow>>(
+      _endpoint(table),
+      queryParameters: query,
+      fromJsonList: (rows) => rows.cast<ReturnRow>(),
+    ),
+  );
 
   Future<List<ReturnRow>> _all(String table, Map<String, dynamic> query) async {
     final rows = <ReturnRow>[];
     const limit = 100;
     for (var page = 1; ; page++) {
-      final result = _unwrap(await api.getPaginated<ReturnRow>(
-        _endpoint(table), queryParameters: query, fromJson: (r) => r,
-        parser: PaginatedParserPresets.supabase, page: page, limit: limit,
-      ));
+      final result = _unwrap(
+        await api.getPaginated<ReturnRow>(
+          _endpoint(table),
+          queryParameters: query,
+          fromJson: (r) => r,
+          parser: PaginatedParserPresets.supabase,
+          page: page,
+          limit: limit,
+        ),
+      );
       rows.addAll(result.items);
       if (result.items.isEmpty ||
-          (!result.hasNextPage && (result.totalIsExact || result.items.length < limit))) return rows;
+          (!result.hasNextPage &&
+              (result.totalIsExact || result.items.length < limit)))
+        return rows;
     }
   }
 
   static T _unwrap<T>(ApiResult<T> result) => result.when(
-    success: (data) => data, failure: (error) => throw ExceptionMapper.map(error),
+    success: (data) => data,
+    failure: (error) => throw ExceptionMapper.map(error),
   );
 
   Future<PaginatedResult<ReturnInvoiceOption>> invoiceOptions(
-    ReturnAccess access, {int? warehouse, int? variant, String search = '', int page = 1},
-  ) async {
-    final branches = access.branches.where((b) => access.operates(b.id) &&
-        (warehouse == null || access.warehouses(b.id).any((w) => w.id == warehouse))).map((b) => b.id);
+    ReturnAccess access, {
+    int? warehouse,
+    int? variant,
+    String search = '',
+    int page = 1,
+  }) async {
+    final branches = access.branches
+        .where(
+          (b) =>
+              access.operates(b.id) &&
+              (warehouse == null ||
+                  access.warehouses(b.id).any((w) => w.id == warehouse)),
+        )
+        .map((b) => b.id);
     if (!access.can(ReturnAccess.invoiceRead) || branches.isEmpty) {
-      return PaginatedResult(items: const [], totalCount: 0, currentPage: page, totalPages: 1);
+      return PaginatedResult(
+        items: const [],
+        totalCount: 0,
+        currentPage: page,
+        totalPages: 1,
+      );
     }
     final term = PostgrestValue.escapeLike(search.trim());
-    return ReturnRepository._unwrap(await api.getPaginated<ReturnInvoiceOption>(
-      ReturnRepository._endpoint('purchase_invoices'),
-      fromJson: _option,
-      queryParameters: {
-        'select': 'id,invoice_number,branch_id,supplier:suppliers(company_name,party:parties(name))'
-            '${variant == null ? '' : ',matching:purchase_invoice_items!inner()'}',
-        'branch_id': ReturnRepository._ids(branches), 'doc_status': 'eq.POSTED',
-        if (variant != null) 'matching.variant_id': 'eq.$variant',
-        if (term.isNotEmpty) 'invoice_number': 'ilike."*$term*"',
-        'order': 'invoice_date.desc,id.desc',
-      },
-      parser: PaginatedParserPresets.supabase, page: page, limit: 25,
-    ));
+    return ReturnRepository._unwrap(
+      await api.getPaginated<ReturnInvoiceOption>(
+        ReturnRepository._endpoint('purchase_invoices'),
+        fromJson: _option,
+        queryParameters: {
+          'select':
+              'id,invoice_number,branch_id,supplier:suppliers(company_name,party:parties(name))'
+              '${variant == null ? '' : ',matching:purchase_invoice_items!inner()'}',
+          'branch_id': ReturnRepository._ids(branches),
+          'doc_status': 'eq.POSTED',
+          if (variant != null) 'matching.variant_id': 'eq.$variant',
+          if (term.isNotEmpty) 'invoice_number': 'ilike."*$term*"',
+          'order': 'invoice_date.desc,id.desc',
+        },
+        parser: PaginatedParserPresets.supabase,
+        page: page,
+        limit: 25,
+      ),
+    );
   }
 
   ReturnInvoiceOption _option(ReturnRow row) => ReturnInvoiceOption(
-    row['id'] as int, row['invoice_number'] as String,
-    ReturnRepository._supplier(row['supplier']), row['branch_id'] as int,
+    row['id'] as int,
+    row['invoice_number'] as String,
+    ReturnRepository._supplier(row['supplier']),
+    row['branch_id'] as int,
   );
 
   Future<ReturnInvoice> invoice(int id, ReturnAccess access) async {
-    if (!access.can(ReturnAccess.invoiceRead) || !access.canWrite) throw const PermissionFailure();
-    final ids = access.branches.where((b) => access.operates(b.id)).map((b) => b.id);
+    if (!access.can(ReturnAccess.invoiceRead) || !access.canWrite)
+      throw const PermissionFailure();
+    final ids = access.branches
+        .where((b) => access.operates(b.id))
+        .map((b) => b.id);
     if (ids.isEmpty) throw const PermissionFailure();
     final rows = await _rows('purchase_invoices', {
-      'select': 'id,invoice_number,supplier_id,branch_id,currency_id,invoice_date,'
+      'select':
+          'id,invoice_number,supplier_id,branch_id,currency_id,invoice_date,'
           'discount:discount::text,currency:currencies(code),'
           'supplier:suppliers(company_name,party:parties(name))',
-      'id': 'eq.$id', 'branch_id': ReturnRepository._ids(ids), 'doc_status': 'eq.POSTED',
+      'id': 'eq.$id',
+      'branch_id': ReturnRepository._ids(ids),
+      'doc_status': 'eq.POSTED',
     });
     if (rows.length != 1) throw const NotFoundFailure();
     final row = rows.single;
     final results = await Future.wait([
       _all('purchase_invoice_items', {
-        'select': 'id,variant_id,quantity:quantity::text,unit_cost:unit_cost::text,'
+        'select':
+            'id,variant_id,quantity:quantity::text,unit_cost:unit_cost::text,'
             'discount:discount::text,tax:tax_amount::text,variant:product_variants(sku,variant_name,product_id,product:products(name))',
-        'purchase_invoice_id': 'eq.$id', 'order': 'id.asc',
+        'purchase_invoice_id': 'eq.$id',
+        'order': 'id.asc',
       }),
       _all('purchase_return_items', {
-        'select': 'id,purchase_invoice_item_id,quantity:quantity::text,'
+        'select':
+            'id,purchase_invoice_item_id,quantity:quantity::text,'
             'header:purchase_returns!inner(status,purchase_invoice_id)',
-        'header.purchase_invoice_id': 'eq.$id', 'header.status': 'eq.POSTED',
+        'header.purchase_invoice_id': 'eq.$id',
+        'header.status': 'eq.POSTED',
         'order': 'id.asc',
       }),
     ]);
     final returned = <int, Decimal>{};
     for (final line in results[1]) {
       final item = line['purchase_invoice_item_id'] as int;
-      returned[item] = (returned[item] ?? Decimal.zero) + ReturnRepository._decimal(line['quantity']);
+      returned[item] =
+          (returned[item] ?? Decimal.zero) +
+          ReturnRepository._decimal(line['quantity']);
     }
     return ReturnInvoice(
-      option: _option(row), supplierId: row['supplier_id'] as int,
-      currencyId: row['currency_id'] as int, currencyCode: (row['currency'] as Map)['code'] as String,
+      option: _option(row),
+      supplierId: row['supplier_id'] as int,
+      currencyId: row['currency_id'] as int,
+      currencyCode: (row['currency'] as Map)['code'] as String,
       date: DateTime.parse(row['invoice_date'] as String),
       discount: ReturnRepository._decimal(row['discount']),
       lines: [
-        for (final line in results[0]) _invoiceLine(line, returned[line['id']] ?? Decimal.zero),
+        for (final line in results[0])
+          _invoiceLine(line, returned[line['id']] ?? Decimal.zero),
       ],
     );
   }
@@ -213,47 +303,69 @@ class ReturnRepository {
   ReturnInvoiceLine _invoiceLine(ReturnRow row, Decimal returned) {
     final variant = row['variant'] as Map?;
     return ReturnInvoiceLine(
-      id: row['id'] as int, variantId: row['variant_id'] as int,
+      id: row['id'] as int,
+      variantId: row['variant_id'] as int,
       productId: variant?['product_id'] as int? ?? row['variant_id'] as int,
       product: (variant?['product'] as Map?)?['name'] as String?,
-      variant: variant?['variant_name'] as String? ?? variant?['sku'] as String?,
-      quantity: ReturnRepository._decimal(row['quantity']), returned: returned,
+      variant:
+          variant?['variant_name'] as String? ?? variant?['sku'] as String?,
+      quantity: ReturnRepository._decimal(row['quantity']),
+      returned: returned,
       cost: ReturnRepository._decimal(row['unit_cost']),
       tax: ReturnRepository._decimal(row['tax'] ?? '0'),
       discount: ReturnRepository._decimal(row['discount']),
     );
   }
 
-  Future<List<ReturnLine>> lines(PurchaseReturn record, ReturnAccess access) async {
-    if (!access.can(ReturnAccess.read) || !access.branches.any((b) => b.id == record.branch)) {
+  Future<List<ReturnLine>> lines(
+    PurchaseReturn record,
+    ReturnAccess access,
+  ) async {
+    if (!access.can(ReturnAccess.read) ||
+        !access.branches.any((b) => b.id == record.branch)) {
       throw const PermissionFailure();
     }
     final costs = access.can(ReturnAccess.costs);
     final rows = await _all('purchase_return_items', {
-      'select': 'id,purchase_invoice_item_id,variant_id,quantity:quantity::text,'
+      'select':
+          'id,purchase_invoice_item_id,variant_id,quantity:quantity::text,'
           'variant:product_variants(variant_name,sku)${costs ? ',unit_cost:unit_cost::text' : ''}',
-      'purchase_return_id': 'eq.${record.id}', 'order': 'id.asc',
+      'purchase_return_id': 'eq.${record.id}',
+      'order': 'id.asc',
     });
     return [
-      for (final r in rows) ReturnLine(
-        r['purchase_invoice_item_id'] as int, r['variant_id'] as int,
-        (r['variant'] as Map?)?['variant_name'] as String? ?? (r['variant'] as Map?)?['sku'] as String?,
-        ReturnRepository._decimal(r['quantity']),
-        costs ? Money.fromRaw(r['unit_cost'], record.currencyId) : null,
-      ),
+      for (final r in rows)
+        ReturnLine(
+          r['purchase_invoice_item_id'] as int,
+          r['variant_id'] as int,
+          (r['variant'] as Map?)?['variant_name'] as String? ??
+              (r['variant'] as Map?)?['sku'] as String?,
+          ReturnRepository._decimal(r['quantity']),
+          costs ? Money.fromRaw(r['unit_cost'], record.currencyId) : null,
+        ),
     ];
   }
 
-  Future<List<PurchaseReturn>> forInvoice(int invoice, ReturnAccess access) async {
+  Future<List<PurchaseReturn>> forInvoice(
+    int invoice,
+    ReturnAccess access,
+  ) async {
     if (!access.can(ReturnAccess.read) || access.branches.isEmpty) return [];
     final rows = await _all('purchase_returns', {
-      ...parameters(const ReturnQuery(), access), 'purchase_invoice_id': 'eq.$invoice',
+      ...parameters(const ReturnQuery(), access),
+      'purchase_invoice_id': 'eq.$invoice',
     });
     return rows.map(ReturnRepository._record).toList();
   }
 
-  Future<Map<int, Decimal>> stock(ReturnInvoice invoice, int warehouse, ReturnAccess access) async {
-    if (!access.warehouses(invoice.option.branch).any((w) => w.id == warehouse)) {
+  Future<Map<int, Decimal>> stock(
+    ReturnInvoice invoice,
+    int warehouse,
+    ReturnAccess access,
+  ) async {
+    if (!access
+        .warehouses(invoice.option.branch)
+        .any((w) => w.id == warehouse)) {
       throw const PermissionFailure();
     }
     final variants = invoice.lines.map((l) => l.variantId).toSet();
@@ -262,31 +374,45 @@ class ReturnRepository {
     final ids = variants.toList();
     for (var start = 0; start < ids.length; start += batchSize) {
       final rows = await _all('v_stock_available', {
-        'select': 'variant_id,quantity:quantity_available::text', 'warehouse_id': 'eq.$warehouse',
-        'variant_id': ReturnRepository._ids(ids.skip(start).take(batchSize)), 'order': 'variant_id.asc',
+        'select': 'variant_id,quantity:quantity_available::text',
+        'warehouse_id': 'eq.$warehouse',
+        'variant_id': ReturnRepository._ids(ids.skip(start).take(batchSize)),
+        'order': 'variant_id.asc',
       });
       for (final row in rows) {
-        balances[row['variant_id'] as int] = ReturnRepository._decimal(row['quantity']);
+        balances[row['variant_id'] as int] = ReturnRepository._decimal(
+          row['quantity'],
+        );
       }
     }
     return balances;
   }
 
-  Future<ReturnRefund?> refund(PurchaseReturn record, ReturnAccess access) async {
+  Future<ReturnRefund?> refund(
+    PurchaseReturn record,
+    ReturnAccess access,
+  ) async {
     if (!access.canRefund(record.branch)) throw const PermissionFailure();
     final rows = await _all('payment_allocations', {
-      'select': 'id,payment_id,debt_currency_id,settled_amount:settled_amount::text,'
+      'select':
+          'id,payment_id,debt_currency_id,settled_amount:settled_amount::text,'
           'payment:payments!payment_allocations_payment_id_fkey!inner(reference_number,status,branch_id,payment_type)',
-      'purchase_return_id': 'eq.${record.id}', 'allocation_type': 'eq.REFUND',
-      'payment.branch_id': 'eq.${record.branch}', 'payment.payment_type': 'eq.REFUND',
-      'payment.status': 'in.(DRAFT,POSTED)', 'order': 'id.asc',
+      'purchase_return_id': 'eq.${record.id}',
+      'allocation_type': 'eq.REFUND',
+      'payment.branch_id': 'eq.${record.branch}',
+      'payment.payment_type': 'eq.REFUND',
+      'payment.status': 'in.(DRAFT,POSTED)',
+      'order': 'id.asc',
     });
     final unique = <int, ReturnRefund>{};
     for (final row in rows) {
       final id = row['payment_id'] as int;
       final payment = row['payment'] as Map;
-      unique[id] = ReturnRefund(id, payment['reference_number'] as String?,
-        posted: payment['status'] == 'POSTED');
+      unique[id] = ReturnRefund(
+        id,
+        payment['reference_number'] as String?,
+        posted: payment['status'] == 'POSTED',
+      );
     }
     if (unique.length > 1 ||
         (record.refundId != null && unique[record.refundId]?.posted != true)) {
@@ -295,33 +421,58 @@ class ReturnRepository {
     return unique.values.firstOrNull;
   }
 
-  Future<int> save(ReturnDraft draft, ReturnInvoice invoice, ReturnAccess access, {PurchaseReturn? record}) async {
-    if (!access.warehouses(invoice.option.branch).any((w) => w.id == draft.warehouse)) {
+  Future<int> save(
+    ReturnDraft draft,
+    ReturnInvoice invoice,
+    ReturnAccess access, {
+    PurchaseReturn? record,
+  }) async {
+    if (!access
+        .warehouses(invoice.option.branch)
+        .any((w) => w.id == draft.warehouse)) {
       throw const PermissionFailure();
     }
     if (!draft.validFor(invoice)) throw const ValidationFailure();
-    final result = await _save(record?.id, {
-      if (record == null) 'request_id': draft.requestId,
-      if (record != null) 'updated_at': record.version,
-      'purchase_invoice_id': invoice.option.id, 'warehouse_id': draft.warehouse,
-      'return_date': draft.date.toUtc().toIso8601String(), 'return_reason': draft.reason.trim(),
-      'notes': draft.notes.trim(), 'settlement_method': draft.settlement.code,
-    }, [
-      for (final e in draft.parsed!.entries)
-        {'purchase_invoice_item_id': e.key, 'quantity': e.value.toString()},
-    ]);
+    final result = await _save(
+      record?.id,
+      {
+        if (record == null) 'request_id': draft.requestId,
+        if (record != null) 'updated_at': record.version,
+        'purchase_invoice_id': invoice.option.id,
+        'warehouse_id': draft.warehouse,
+        'return_date': draft.date.toUtc().toIso8601String(),
+        'return_reason': draft.reason.trim(),
+        'notes': draft.notes.trim(),
+        'settlement_method': draft.settlement.code,
+      },
+      [
+        for (final e in draft.parsed!.entries)
+          {'purchase_invoice_item_id': e.key, 'quantity': e.value.toString()},
+      ],
+    );
     return result['id'] as int;
   }
 
-  Future<void> link(PurchaseReturn record, ReturnRefund refund, ReturnAccess access) async {
-    if (!access.canRefund(record.branch) || !refund.posted ||
-        !access.warehouses(record.branch).any((w) => w.id == record.warehouse)) {
+  Future<void> link(
+    PurchaseReturn record,
+    ReturnRefund refund,
+    ReturnAccess access,
+  ) async {
+    if (!access.canRefund(record.branch) ||
+        !refund.posted ||
+        !access
+            .warehouses(record.branch)
+            .any((w) => w.id == record.warehouse)) {
       throw const PermissionFailure();
     }
     await _save(record.id, {'refund_payment_id': refund.id}, const []);
   }
 
-  Future<ReturnRow> _save(int? id, ReturnRow header, List<ReturnRow> items) async {
+  Future<ReturnRow> _save(
+    int? id,
+    ReturnRow header,
+    List<ReturnRow> items,
+  ) async {
     final result = await api.post<ReturnRow>(
       ReturnRepository._endpoint('rpc/save_purchase_return_draft'),
       data: {'p_return_id': id, 'p_header': header, 'p_items': items},
@@ -330,17 +481,21 @@ class ReturnRepository {
     return result.when(
       success: (data) => data,
       failure: (error) {
-        if (error is ApiException && error.errorCode == 'PGRST202') throw const ReturnSaveUnavailable();
+        if (error is ApiException && error.errorCode == 'PGRST202')
+          throw const ReturnSaveUnavailable();
         throw ExceptionMapper.map(error);
       },
     );
   }
 
   Future<void> post(PurchaseReturn record, ReturnAccess access) async {
-    if (!access.warehouses(record.branch).any((w) => w.id == record.warehouse)) throw const PermissionFailure();
-    ReturnRepository._unwrap(await api.post<dynamic>(
-      ReturnRepository._endpoint('rpc/post_purchase_return'),
-      data: {'p_return_id': record.id},
-    ));
+    if (!access.warehouses(record.branch).any((w) => w.id == record.warehouse))
+      throw const PermissionFailure();
+    ReturnRepository._unwrap(
+      await api.post<dynamic>(
+        ReturnRepository._endpoint('rpc/post_purchase_return'),
+        data: {'p_return_id': record.id},
+      ),
+    );
   }
 }

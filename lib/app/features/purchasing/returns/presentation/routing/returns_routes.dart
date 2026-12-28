@@ -21,20 +21,37 @@ export '../localization/return_keys.dart' show ReturnKeys;
 
 abstract final class ReturnsRoutes {
   static const list = RouteItem('/purchasing/returns', 'purchasing.returns');
-  static const create = RouteItem('/purchasing/returns/new', 'purchasing.returns.new');
-  static const detail = RouteItem('/purchasing/returns/:id', 'purchasing.returns.detail');
+  static const create = RouteItem(
+    '/purchasing/returns/new',
+    'purchasing.returns.new',
+  );
+  static const detail = RouteItem(
+    '/purchasing/returns/:id',
+    'purchasing.returns.detail',
+  );
   static const read = ReturnAccess.read;
   static const write = ReturnAccess.write;
-  static bool canReturn(AccessSnapshot? access) => ReturnAccess(access).can(write);
+  static bool canReturn(AccessSnapshot? access) =>
+      ReturnAccess(access).can(write);
   static bool canRead(AccessSnapshot? access) => ReturnAccess(access).can(read);
   static bool canStart(AccessSnapshot? access, int branch) {
     final scope = ReturnAccess(access);
-    return scope.can(ReturnAccess.invoiceRead) && scope.warehouses(branch).isNotEmpty;
+    return scope.can(ReturnAccess.invoiceRead) &&
+        scope.warehouses(branch).isNotEmpty;
   }
-  static bool canStartFromWarehouse(AccessSnapshot? access, int warehouse, int? branch) {
+
+  static bool canStartFromWarehouse(
+    AccessSnapshot? access,
+    int warehouse,
+    int? branch,
+  ) {
     final scope = ReturnAccess(access);
-    return scope.can(ReturnAccess.invoiceRead) && scope.branches.any((b) =>
-      (branch == null || b.id == branch) && scope.warehouses(b.id).any((w) => w.id == warehouse));
+    return scope.can(ReturnAccess.invoiceRead) &&
+        scope.branches.any(
+          (b) =>
+              (branch == null || b.id == branch) &&
+              scope.warehouses(b.id).any((w) => w.id == warehouse),
+        );
   }
 
   static String newPath({int? invoice, int? warehouse, int? variant}) {
@@ -43,53 +60,83 @@ abstract final class ReturnsRoutes {
       if (warehouse != null) 'warehouse': '$warehouse',
       if (variant != null) 'variant': '$variant',
     };
-    return Uri(path: create.path, queryParameters: filters.isEmpty ? null : filters).toString();
+    return Uri(
+      path: create.path,
+      queryParameters: filters.isEmpty ? null : filters,
+    ).toString();
   }
 
   static String detailPath(int id) => '${list.path}/$id';
 
   static Widget invoiceSection(int invoice, AccessSnapshot access) =>
       sl.isRegistered<ReturnRepository>() && canRead(access)
-          ? InvoiceReturnsSection(repository: sl<ReturnRepository>(), invoice: invoice, access: ReturnAccess(access))
-          : const SizedBox.shrink();
+      ? InvoiceReturnsSection(
+          repository: sl<ReturnRepository>(),
+          invoice: invoice,
+          access: ReturnAccess(access),
+        )
+      : const SizedBox.shrink();
 
-  static Widget breadcrumb(BuildContext context, {bool document = false, VoidCallback? onList}) =>
-      AppBreadcrumb(items: [
-        AppBreadcrumbItem(label: NavKeys.purchasing,
-          onTap: onList ?? () => context.go('/purchasing')),
-        AppBreadcrumbItem(label: ReturnKeys.title,
-          onTap: document ? onList ?? () => context.go(list.path) : null),
-        if (document) const AppBreadcrumbItem(label: ReturnKeys.details),
-      ]);
+  static Widget breadcrumb(
+    BuildContext context, {
+    bool document = false,
+    VoidCallback? onList,
+  }) => AppBreadcrumb(
+    items: [
+      AppBreadcrumbItem(
+        label: NavKeys.purchasing,
+        onTap: onList ?? () => context.go('/purchasing'),
+      ),
+      AppBreadcrumbItem(
+        label: ReturnKeys.title,
+        onTap: document ? onList ?? () => context.go(list.path) : null,
+      ),
+      if (document) const AppBreadcrumbItem(label: ReturnKeys.details),
+    ],
+  );
 
   static List<RouteBase> build(AccessCubit access) => [
     GoRoute(
-      path: list.path, name: list.name,
+      path: list.path,
+      name: list.name,
       builder: (_, state) => ReturnListPage(
-        repository: sl<ReturnRepository>(), access: access, messages: sl<FlashMessages>(),
+        repository: sl<ReturnRepository>(),
+        access: access,
+        messages: sl<FlashMessages>(),
         query: ReturnQuery.fromUri(state.uri.queryParameters),
       ),
     ),
     GoRoute(
-      path: create.path, name: create.name, onExit: _confirmExit,
+      path: create.path,
+      name: create.name,
+      onExit: _confirmExit,
       builder: (_, state) => ReturnDocumentPage(
-        repository: sl<ReturnRepository>(), access: access,
-        invoice: _queryId(state, 'invoice'), warehouse: _queryId(state, 'warehouse'),
+        repository: sl<ReturnRepository>(),
+        access: access,
+        invoice: _queryId(state, 'invoice'),
+        warehouse: _queryId(state, 'warehouse'),
         variant: _queryId(state, 'variant'),
       ),
     ),
     GoRoute(
-      path: detail.path, name: detail.name, onExit: _confirmExit,
+      path: detail.path,
+      name: detail.name,
+      onExit: _confirmExit,
       builder: (_, state) => ReturnDocumentPage(
-        repository: sl<ReturnRepository>(), access: access,
+        repository: sl<ReturnRepository>(),
+        access: access,
         id: int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
       ),
     ),
   ];
 
-  static int? _queryId(GoRouterState state, String key) => int.tryParse(state.uri.queryParameters[key] ?? '');
+  static int? _queryId(GoRouterState state, String key) =>
+      int.tryParse(state.uri.queryParameters[key] ?? '');
 
-  static Future<bool> _confirmExit(BuildContext context, GoRouterState state) async {
+  static Future<bool> _confirmExit(
+    BuildContext context,
+    GoRouterState state,
+  ) async {
     final scope = UnsavedChangesGuardScope.maybeOf(context);
     if (scope == null) return true;
     final allowed = await scope.guard.confirmBranch(scope.activeBranchIndex);

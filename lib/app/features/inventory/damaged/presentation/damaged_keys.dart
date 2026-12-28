@@ -12,9 +12,15 @@ enum DamagedKeys implements AppKey {
   dispose('إتلاف', 'Write off'),
   returnSupplier('إرجاع للمورد', 'Return to supplier'),
   resell('إعادة للبيع', 'Return to sellable stock'),
-  blocked('لا تتوفر صلاحية التشغيل أو شروط هذا الإجراء.', 'Operating access or action prerequisites are missing.'),
+  blocked(
+    'لا تتوفر صلاحية التشغيل أو شروط هذا الإجراء.',
+    'Operating access or action prerequisites are missing.',
+  ),
   empty('لا يوجد مخزون تالف متاح', 'No available damaged stock'),
-  emptyDescription('تظهر هنا الأصناف المتاحة في مستودعات التالف المصرح بها.', 'Available items in authorized damaged warehouses appear here.'),
+  emptyDescription(
+    'تظهر هنا الأصناف المتاحة في مستودعات التالف المصرح بها.',
+    'Available items in authorized damaged warehouses appear here.',
+  ),
   noResults('لا يوجد مخزون تالف مطابق', 'No matching damaged stock'),
   clearFilters('غيّر البحث أو الفلاتر.', 'Adjust your search or filters.'),
   unavailable('—', '—');

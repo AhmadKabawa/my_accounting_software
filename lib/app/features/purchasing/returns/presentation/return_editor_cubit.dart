@@ -15,17 +15,20 @@ import 'localization/return_keys.dart';
 sealed class ReturnEditorState extends Equatable {
   const ReturnEditorState();
 }
+
 final class ReturnEditorLoading extends ReturnEditorState {
   const ReturnEditorLoading();
   @override
   List<Object?> get props => [];
 }
+
 final class ReturnEditorUnavailable extends ReturnEditorState {
   const ReturnEditorUnavailable(this.reason);
   final AppKey reason;
   @override
   List<Object?> get props => [reason];
 }
+
 final class ReturnEditorReady extends ReturnEditorState {
   const ReturnEditorReady(this.revision);
   final int revision;
@@ -35,18 +38,33 @@ final class ReturnEditorReady extends ReturnEditorState {
 
 enum ReturnAction { save, refund, checkRefund, post, retryPost }
 
-typedef LaunchReturnRefund = Future<void> Function(
-  int returnId, Money amount, int branch, int supplier, int? draftId,
-);
+typedef LaunchReturnRefund =
+    Future<void> Function(
+      int returnId,
+      Money amount,
+      int branch,
+      int supplier,
+      int? draftId,
+    );
 
 class ReturnEditorCubit extends Cubit<ReturnEditorState> {
-  ReturnEditorCubit(this.repository, this.access, {this.id, this.invoiceId, this.warehouse, this.variant})
-    : super(const ReturnEditorLoading());
+  ReturnEditorCubit(
+    this.repository,
+    this.access, {
+    this.id,
+    this.invoiceId,
+    this.warehouse,
+    this.variant,
+  }) : super(const ReturnEditorLoading());
 
   final ReturnRepository repository;
   final ReturnAccess Function() access;
   final int? id, invoiceId, warehouse, variant;
-  late ReturnDraft draft = ReturnDraft(date: DateTime.now().toUtc(), requestId: ReturnDraft.newRequestId(), warehouse: warehouse);
+  late ReturnDraft draft = ReturnDraft(
+    date: DateTime.now().toUtc(),
+    requestId: ReturnDraft.newRequestId(),
+    warehouse: warehouse,
+  );
   ReturnDraft? _savedDraft;
   PurchaseReturn? record;
   ReturnInvoice? invoice;
@@ -61,38 +79,60 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
   int? _savedId;
   int _revision = 0;
 
-  bool get dirty => _savedDraft != draft || (record == null && invoice?.option.id != invoiceId);
+  bool get dirty =>
+      _savedDraft != draft ||
+      (record == null && invoice?.option.id != invoiceId);
   bool get canEdit => record?.status == ReturnStatus.draft || record == null;
-  bool get locked => refund != null || record?.refundId != null || _refundUnknown || _conflict;
-  bool get canWrite => access().canWrite && (record == null ||
-      access().warehouses(record!.branch).any((w) => w.id == record!.warehouse));
-  ReturnPreview? get preview => invoice == null ? null :
-      ReturnPreview.calculate(invoice!, draft.parsed ?? const {});
+  bool get locked =>
+      refund != null || record?.refundId != null || _refundUnknown || _conflict;
+  bool get canWrite =>
+      access().canWrite &&
+      (record == null ||
+          access()
+              .warehouses(record!.branch)
+              .any((w) => w.id == record!.warehouse));
+  ReturnPreview? get preview => invoice == null
+      ? null
+      : ReturnPreview.calculate(invoice!, draft.parsed ?? const {});
 
   ReturnAction get action {
     if (_refundUnknown) return ReturnAction.checkRefund;
-    if (refund?.posted == true || record?.refundId != null) return ReturnAction.retryPost;
+    if (refund?.posted == true || record?.refundId != null)
+      return ReturnAction.retryPost;
     if (record == null || dirty || _savedId != null) return ReturnAction.save;
-    return draft.settlement == ReturnSettlement.cashRefund ? ReturnAction.refund : ReturnAction.post;
+    return draft.settlement == ReturnSettlement.cashRefund
+        ? ReturnAction.refund
+        : ReturnAction.post;
   }
 
   AppKey? get disabledReason {
     if (!canWrite || !canEdit) return ReturnKeys.branchDenied;
     if (_conflict) return ReturnKeys.changedElsewhere;
     if (action == ReturnAction.checkRefund) {
-      return access().canRefund(record!.branch) ? null : ReturnKeys.refundPermission;
+      return access().canRefund(record!.branch)
+          ? null
+          : ReturnKeys.refundPermission;
     }
-    if (_saveUnavailable && (action == ReturnAction.save ||
-        action == ReturnAction.retryPost && record?.refundId == null)) return ReturnKeys.missingRpc;
+    if (_saveUnavailable &&
+        (action == ReturnAction.save ||
+            action == ReturnAction.retryPost && record?.refundId == null))
+      return ReturnKeys.missingRpc;
     final original = invoice;
     if (original == null) return ReturnKeys.pickInvoice;
-    if (action != ReturnAction.save && original.hasDiscount) return ReturnKeys.discountBlocked;
-    if (draft.settlement == ReturnSettlement.cashRefund && !access().canRefund(original.option.branch)) {
+    if (action != ReturnAction.save && original.hasDiscount)
+      return ReturnKeys.discountBlocked;
+    if (draft.settlement == ReturnSettlement.cashRefund &&
+        !access().canRefund(original.option.branch)) {
       return ReturnKeys.refundPermission;
     }
-    if (!access().warehouses(original.option.branch).any((w) => w.id == draft.warehouse)) return ReturnKeys.branchDenied;
-    if (action == ReturnAction.save && !draft.validFor(original)) return ReturnKeys.invalidDraft;
-    if (action == ReturnAction.refund && preview?.total.isPositive != true) return ReturnKeys.invalidDraft;
+    if (!access()
+        .warehouses(original.option.branch)
+        .any((w) => w.id == draft.warehouse))
+      return ReturnKeys.branchDenied;
+    if (action == ReturnAction.save && !draft.validFor(original))
+      return ReturnKeys.invalidDraft;
+    if (action == ReturnAction.refund && preview?.total.isPositive != true)
+      return ReturnKeys.invalidDraft;
     return null;
   }
 
@@ -131,7 +171,8 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
   }
 
   void _checkOpeningVariant() {
-    if (variant != null && invoice?.lines.any((l) => l.variantId == variant) != true) {
+    if (variant != null &&
+        invoice?.lines.any((l) => l.variantId == variant) != true) {
       invoice = null;
       throw const NotFoundFailure();
     }
@@ -141,7 +182,9 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
     if (record != null || locked || !canWrite) return;
     invoice = await repository.invoice(value, access());
     _checkOpeningVariant();
-    if (!access().warehouses(invoice!.option.branch).any((w) => w.id == draft.warehouse)) {
+    if (!access()
+        .warehouses(invoice!.option.branch)
+        .any((w) => w.id == draft.warehouse)) {
       draft = draft.change(clearWarehouse: true);
     }
     draft = draft.change(quantities: const {});
@@ -158,7 +201,9 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
     balances = null;
     if (invoice case final original?) {
       if (draft.warehouse case final id?) {
-        if (access().warehouses(original.option.branch).any((w) => w.id == id)) {
+        if (access()
+            .warehouses(original.option.branch)
+            .any((w) => w.id == id)) {
           try {
             balances = await repository.stock(original, id, access());
           } catch (failure) {
@@ -182,9 +227,8 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
     _ready();
   }
 
-  void quantity(int item, String value) => update(draft.change(
-    quantities: {...draft.quantities, item: value},
-  ));
+  void quantity(int item, String value) =>
+      update(draft.change(quantities: {...draft.quantities, item: value}));
 
   void fillAvailable() {
     final original = invoice;
@@ -215,7 +259,13 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
         if (_refundUnknown) return;
         if (refund?.posted != true) {
           final saved = record!;
-          await launch(saved.id, preview!.total, saved.branch, saved.supplierId, refund?.id);
+          await launch(
+            saved.id,
+            preview!.total,
+            saved.branch,
+            saved.supplierId,
+            refund?.id,
+          );
           if (isClosed) return;
           await _recover();
         }
@@ -232,7 +282,12 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
       await _recover();
       if (locked) return;
     }
-    _savedId ??= await repository.save(draft, original, access(), record: record);
+    _savedId ??= await repository.save(
+      draft,
+      original,
+      access(),
+      record: record,
+    );
     final saved = await repository.detail(_savedId!, access());
     final savedLines = await repository.lines(saved, access());
     record = saved;
@@ -247,15 +302,24 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
     _savedDraft = draft;
   }
 
-  ReturnDraft _fromRecord(PurchaseReturn saved, List<ReturnLine> savedLines) => ReturnDraft(
-    date: saved.date.toUtc(), requestId: draft.requestId, warehouse: saved.warehouse,
-    reason: saved.reason ?? '', notes: saved.notes ?? '', settlement: saved.settlement,
-    quantities: {for (final line in savedLines) line.invoiceItem: line.quantity.toString()},
-  );
+  ReturnDraft _fromRecord(PurchaseReturn saved, List<ReturnLine> savedLines) =>
+      ReturnDraft(
+        date: saved.date.toUtc(),
+        requestId: draft.requestId,
+        warehouse: saved.warehouse,
+        reason: saved.reason ?? '',
+        notes: saved.notes ?? '',
+        settlement: saved.settlement,
+        quantities: {
+          for (final line in savedLines)
+            line.invoiceItem: line.quantity.toString(),
+        },
+      );
 
   Future<void> _recover() async {
     final saved = record;
-    if (saved == null || saved.settlement != ReturnSettlement.cashRefund) return;
+    if (saved == null || saved.settlement != ReturnSettlement.cashRefund)
+      return;
     if (!access().canRefund(saved.branch)) {
       _refundUnknown = true;
       error = ReturnKeys.refundPermission;
@@ -287,15 +351,18 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
     }
     final original = await repository.invoice(saved.invoiceId, access());
     invoice = original;
-    if (original.hasDiscount) throw const ValidationFailure(messageKey: ReturnKeys.discountBlocked);
-    if (!draft.validFor(original)) throw const ValidationFailure(messageKey: ReturnKeys.stockChanged);
+    if (original.hasDiscount)
+      throw const ValidationFailure(messageKey: ReturnKeys.discountBlocked);
+    if (!draft.validFor(original))
+      throw const ValidationFailure(messageKey: ReturnKeys.stockChanged);
     final stock = await repository.stock(original, saved.warehouse, access());
     balances = stock;
     final required = <int, Decimal>{};
     final quantities = draft.parsed!;
     for (final line in original.lines) {
-      required[line.variantId] = (required[line.variantId] ?? Decimal.zero) +
-        (quantities[line.id] ?? Decimal.zero);
+      required[line.variantId] =
+          (required[line.variantId] ?? Decimal.zero) +
+          (quantities[line.id] ?? Decimal.zero);
     }
     if (required.entries.any((e) => e.value > (stock[e.key] ?? Decimal.zero))) {
       throw const ValidationFailure(messageKey: ReturnKeys.stockChanged);

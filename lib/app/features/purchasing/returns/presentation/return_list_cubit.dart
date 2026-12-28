@@ -13,22 +13,36 @@ import '../domain/return_access.dart';
 import '../domain/return_query.dart';
 import 'localization/return_keys.dart';
 
-class ReturnListCubit extends PagedListCubit<PurchaseReturn, ReturnQuery, PagedMutationKind> {
-  ReturnListCubit(this.repository, this.access, FlashMessages messages, ReturnQuery query)
-    : super(initialQuery: query, flashMessages: messages);
+class ReturnListCubit
+    extends PagedListCubit<PurchaseReturn, ReturnQuery, PagedMutationKind> {
+  ReturnListCubit(
+    this.repository,
+    this.access,
+    FlashMessages messages,
+    ReturnQuery query,
+  ) : super(initialQuery: query, flashMessages: messages);
 
   final ReturnRepository repository;
   final AccessCubit access;
-  ReturnAccess get scope => ReturnAccess(access.state.isReady ? access.state.snapshot : null);
+  ReturnAccess get scope =>
+      ReturnAccess(access.state.isReady ? access.state.snapshot : null);
   CancelToken? _token;
 
   @override
-  Future<Either<Failure, PaginatedResult<PurchaseReturn>>> fetch(ReturnQuery q) async {
+  Future<Either<Failure, PaginatedResult<PurchaseReturn>>> fetch(
+    ReturnQuery q,
+  ) async {
     _token?.cancel();
     final before = scope;
     try {
-      final data = await repository.list(q, before, token: _token = CancelToken());
-      return before.snapshot == scope.snapshot ? Right(data) : const Left(PermissionFailure());
+      final data = await repository.list(
+        q,
+        before,
+        token: _token = CancelToken(),
+      );
+      return before.snapshot == scope.snapshot
+          ? Right(data)
+          : const Left(PermissionFailure());
     } on Failure catch (failure) {
       return Left(failure);
     } catch (_) {
@@ -42,13 +56,18 @@ class ReturnListCubit extends PagedListCubit<PurchaseReturn, ReturnQuery, PagedM
     final before = scope;
     final result = await Future.wait([
       for (final status in [null, ReturnStatus.draft, ReturnStatus.posted])
-        repository.count(query.change(status: (status,)), before).onError((_, _) => null),
+        repository
+            .count(query.change(status: (status,)), before)
+            .onError((_, _) => null),
     ]);
-    return before.snapshot == scope.snapshot ? result : const [null, null, null];
+    return before.snapshot == scope.snapshot
+        ? result
+        : const [null, null, null];
   }
 
   @override
-  Future<Either<Failure, Unit>> deleteItem(PurchaseReturn item) async => const Left(PermissionFailure());
+  Future<Either<Failure, Unit>> deleteItem(PurchaseReturn item) async =>
+      const Left(PermissionFailure());
   @override
   AppKey get deletedMessageKey => ReturnKeys.title;
   @override

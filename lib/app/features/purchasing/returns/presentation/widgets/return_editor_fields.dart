@@ -36,41 +36,54 @@ class ReturnEditorFields extends StatelessWidget {
         if (editor.record == null)
           ReturnInvoicePicker(editor, enabled: editable),
         if (original != null) ...[
-          AppPageSection(children: [
-            CoreEntityPickerField<int>(
-              label: ReturnKeys.warehouse.tr(context: context),
-              selected: [if (editor.draft.warehouse case final id?) id],
-              enabled: editable,
-              isRequired: true,
-              options: [
-                for (final w in editor.access().warehouses(original.option.branch))
-                  AppEntityOption(value: w.id, label: w.name, code: w.code),
-              ],
-              onChanged: (v) => editor.selectWarehouse(v.firstOrNull),
-              unknownItemLabel: ReturnKeys.unavailable.tr(context: context),
-            ),
-            SearchableDropdown<ReturnSettlement>(
-              labelKey: ReturnKeys.settlement,
-              value: editor.draft.settlement,
-              options: ReturnSettlement.values,
-              optionLabel: (value) => settlementLabel(value).tr(context: context),
-              onChanged: (value) {
-                if (editable && value != null) editor.update(editor.draft.change(settlement: value));
-              },
-              enabled: editable,
-            ),
-            AppText(editor.draft.settlement == ReturnSettlement.cashRefund
-                ? ReturnKeys.refundImpact : ReturnKeys.creditImpact),
-            _ReturnInput(
-              label: ReturnKeys.reason, value: editor.draft.reason,
-              enabled: editable, requiredField: true,
-              changed: (v) => editor.update(editor.draft.change(reason: v)),
-            ),
-            _ReturnInput(
-              label: ReturnKeys.notes, value: editor.draft.notes, enabled: editable,
-              changed: (v) => editor.update(editor.draft.change(notes: v)),
-            ),
-          ]).build(),
+          AppPageSection(
+            children: [
+              CoreEntityPickerField<int>(
+                label: ReturnKeys.warehouse.tr(context: context),
+                selected: [if (editor.draft.warehouse case final id?) id],
+                enabled: editable,
+                isRequired: true,
+                options: [
+                  for (final w in editor.access().warehouses(
+                    original.option.branch,
+                  ))
+                    AppEntityOption(value: w.id, label: w.name, code: w.code),
+                ],
+                onChanged: (v) => editor.selectWarehouse(v.firstOrNull),
+                unknownItemLabel: ReturnKeys.unavailable.tr(context: context),
+              ),
+              SearchableDropdown<ReturnSettlement>(
+                labelKey: ReturnKeys.settlement,
+                value: editor.draft.settlement,
+                options: ReturnSettlement.values,
+                optionLabel: (value) =>
+                    settlementLabel(value).tr(context: context),
+                onChanged: (value) {
+                  if (editable && value != null)
+                    editor.update(editor.draft.change(settlement: value));
+                },
+                enabled: editable,
+              ),
+              AppText(
+                editor.draft.settlement == ReturnSettlement.cashRefund
+                    ? ReturnKeys.refundImpact
+                    : ReturnKeys.creditImpact,
+              ),
+              _ReturnInput(
+                label: ReturnKeys.reason,
+                value: editor.draft.reason,
+                enabled: editable,
+                requiredField: true,
+                changed: (v) => editor.update(editor.draft.change(reason: v)),
+              ),
+              _ReturnInput(
+                label: ReturnKeys.notes,
+                value: editor.draft.notes,
+                enabled: editable,
+                changed: (v) => editor.update(editor.draft.change(notes: v)),
+              ),
+            ],
+          ).build(),
           _ReturnLines(editor, original, editable: editable),
         ],
       ],
@@ -82,7 +95,10 @@ class ReturnEditorFields extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: context.ui.spacing.md,
         children: [
-          SizedBox(width: AppComponentSize.detailsPanelWidth.of(context), child: reference),
+          SizedBox(
+            width: AppComponentSize.detailsPanelWidth.of(context),
+            child: reference,
+          ),
           Expanded(child: form),
         ],
       );
@@ -106,8 +122,14 @@ class _InvoiceReference extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.ui.spacing.sm,
       children: [
-        ReturnField(ReturnKeys.supplier, ValueOrDash(value: invoice.option.supplier)),
-        ReturnField(ReturnKeys.invoiceDate, AppDateText(value: invoice.date, dateOnly: true)),
+        ReturnField(
+          ReturnKeys.supplier,
+          ValueOrDash(value: invoice.option.supplier),
+        ),
+        ReturnField(
+          ReturnKeys.invoiceDate,
+          AppDateText(value: invoice.date, dateOnly: true),
+        ),
         ReturnField(ReturnKeys.currency, AppText.raw(invoice.currencyCode)),
         const AppText(ReturnKeys.invoiceLines, type: AppTextType.titleSmall),
         if (invoice.lines.isEmpty) const AppText(ReturnKeys.noLines),
@@ -117,21 +139,35 @@ class _InvoiceReference extends StatelessWidget {
             spacing: context.ui.spacing.md,
             runSpacing: context.ui.spacing.sm,
             children: [
-              ReturnField(ReturnKeys.purchased, AppText.raw(line.quantity.toString())),
-              ReturnField(ReturnKeys.returned, AppText.raw(line.returned.toString())),
-              ReturnField(ReturnKeys.available, AppText.raw(line.available.toString())),
+              ReturnField(
+                ReturnKeys.purchased,
+                AppText.raw(line.quantity.toString()),
+              ),
+              ReturnField(
+                ReturnKeys.returned,
+                AppText.raw(line.returned.toString()),
+              ),
+              ReturnField(
+                ReturnKeys.available,
+                AppText.raw(line.available.toString()),
+              ),
             ],
           ),
         ],
       ],
     );
-    final title = AppText.raw(invoice.option.number, type: AppTextType.titleMedium);
+    final title = AppText.raw(
+      invoice.option.number,
+      type: AppTextType.titleMedium,
+    );
     return AppCard(
-      child: collapsible ? AppCollapsible(header: title, child: content) : Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: context.ui.spacing.md,
-        children: [title, content],
-      ),
+      child: collapsible
+          ? AppCollapsible(header: title, child: content)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: context.ui.spacing.md,
+              children: [title, content],
+            ),
     );
   }
 }
@@ -153,18 +189,30 @@ class _ReturnLines extends StatelessWidget {
       titleKey: ReturnKeys.lines,
       children: [
         if (groups.isEmpty) const AppText(ReturnKeys.noLines),
-        AppButton(ReturnKeys.allAvailable, variant: AppButtonVariant.outlined,
-          onPressed: editable && editor.balances != null ? editor.fillAvailable : null),
+        AppButton(
+          ReturnKeys.allAvailable,
+          variant: AppButtonVariant.outlined,
+          onPressed: editable && editor.balances != null
+              ? editor.fillAvailable
+              : null,
+        ),
         for (final group in groups.values) ...[
           ValueOrDash(value: group.first.product),
           for (final line in group) ...[
             ValueOrDash(value: line.variant),
-            ReturnField(ReturnKeys.unitCost,
-              returnAmount(Money(line.cost, invoice.currencyId), invoice.currencyCode)),
+            ReturnField(
+              ReturnKeys.unitCost,
+              returnAmount(
+                Money(line.cost, invoice.currencyId),
+                invoice.currencyCode,
+              ),
+            ),
             _ReturnInput(
-              key: ValueKey(line.id), label: ReturnKeys.quantity,
+              key: ValueKey(line.id),
+              label: ReturnKeys.quantity,
               value: editor.draft.quantities[line.id] ?? '',
-              enabled: editable && line.available > Decimal.zero, numeric: true,
+              enabled: editable && line.available > Decimal.zero,
+              numeric: true,
               changed: (value) => editor.quantity(line.id, value),
             ),
           ],
@@ -176,8 +224,13 @@ class _ReturnLines extends StatelessWidget {
 
 class _ReturnInput extends StatefulWidget {
   const _ReturnInput({
-    super.key, required this.label, required this.value, required this.enabled,
-    required this.changed, this.numeric = false, this.requiredField = false,
+    super.key,
+    required this.label,
+    required this.value,
+    required this.enabled,
+    required this.changed,
+    this.numeric = false,
+    this.requiredField = false,
   });
   final ReturnKeys label;
   final String value;
@@ -205,9 +258,14 @@ class _ReturnInputState extends State<_ReturnInput> {
 
   @override
   Widget build(BuildContext context) => AppTextField(
-    controller: _controller, labelKey: widget.label, enabled: widget.enabled,
-    isRequired: widget.requiredField, onChanged: widget.changed,
-    keyboardType: widget.numeric ? const TextInputType.numberWithOptions(decimal: true) : null,
+    controller: _controller,
+    labelKey: widget.label,
+    enabled: widget.enabled,
+    isRequired: widget.requiredField,
+    onChanged: widget.changed,
+    keyboardType: widget.numeric
+        ? const TextInputType.numberWithOptions(decimal: true)
+        : null,
     textDirection: widget.numeric ? TextDirection.ltr : null,
   );
 }

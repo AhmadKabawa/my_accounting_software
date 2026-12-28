@@ -15,8 +15,13 @@ import 'damaged_keys.dart';
 import 'damaged_list_config.dart';
 
 class DamagedPage extends StatelessWidget {
-  const DamagedPage({super.key, required this.repository, required this.access,
-    required this.messages, required this.query});
+  const DamagedPage({
+    super.key,
+    required this.repository,
+    required this.access,
+    required this.messages,
+    required this.query,
+  });
 
   final DamagedRepository repository;
   final AccessCubit access;
@@ -30,15 +35,25 @@ class DamagedPage extends StatelessWidget {
       final scope = InventoryScope(state.isReady ? state.snapshot : null);
       if (!scope.canRead) {
         return DetailPageTemplate(
-          titleKey: DamagedKeys.title, sections: const [],
-          state: state.status == AccessStatus.loading ? AppPageState.loading : AppPageState.error,
+          titleKey: DamagedKeys.title,
+          sections: const [],
+          state: state.status == AccessStatus.loading
+              ? AppPageState.loading
+              : AppPageState.error,
           errorKey: state.failure?.messageKey ?? ErrorKeys.permission,
           onRetry: state.status == AccessStatus.failure ? access.retry : null,
         );
       }
-      return CrudListScreen<DamagedStock, DamagedQuery, DamagedCubit, PagedMutationKind>(
+      return CrudListScreen<
+        DamagedStock,
+        DamagedQuery,
+        DamagedCubit,
+        PagedMutationKind
+      >(
         key: ValueKey((state.snapshot, query)),
-        config: damagedListConfig(() => DamagedCubit(repository, access, messages, query)),
+        config: damagedListConfig(
+          () => DamagedCubit(repository, access, messages, query),
+        ),
       );
     },
   );

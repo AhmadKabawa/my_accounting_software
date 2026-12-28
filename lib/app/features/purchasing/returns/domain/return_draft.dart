@@ -7,9 +7,13 @@ import 'purchase_return.dart';
 
 class ReturnDraft extends Equatable {
   const ReturnDraft({
-    required this.date, required this.requestId,
-    this.warehouse, this.reason = '', this.notes = '',
-    this.settlement = ReturnSettlement.supplierCredit, this.quantities = const {},
+    required this.date,
+    required this.requestId,
+    this.warehouse,
+    this.reason = '',
+    this.notes = '',
+    this.settlement = ReturnSettlement.supplierCredit,
+    this.quantities = const {},
   });
   final DateTime date;
   final String requestId;
@@ -19,14 +23,20 @@ class ReturnDraft extends Equatable {
   final Map<int, String> quantities;
 
   ReturnDraft change({
-    int? warehouse, bool clearWarehouse = false,
-    String? reason, String? notes, ReturnSettlement? settlement,
+    int? warehouse,
+    bool clearWarehouse = false,
+    String? reason,
+    String? notes,
+    ReturnSettlement? settlement,
     Map<int, String>? quantities,
   }) => ReturnDraft(
-    date: date, requestId: requestId,
+    date: date,
+    requestId: requestId,
     warehouse: clearWarehouse ? null : warehouse ?? this.warehouse,
-    reason: reason ?? this.reason, notes: notes ?? this.notes,
-    settlement: settlement ?? this.settlement, quantities: quantities ?? this.quantities,
+    reason: reason ?? this.reason,
+    notes: notes ?? this.notes,
+    settlement: settlement ?? this.settlement,
+    quantities: quantities ?? this.quantities,
   );
 
   Map<int, Decimal>? get parsed {
@@ -34,7 +44,10 @@ class ReturnDraft extends Equatable {
     for (final entry in quantities.entries) {
       if (entry.value.trim().isEmpty) continue;
       final amount = Decimal.tryParse(entry.value.trim());
-      if (amount == null || amount < Decimal.zero || amount != amount.round(scale: 4)) return null;
+      if (amount == null ||
+          amount < Decimal.zero ||
+          amount != amount.round(scale: 4))
+        return null;
       if (amount > Decimal.zero) values[entry.key] = amount;
     }
     return values;
@@ -42,16 +55,23 @@ class ReturnDraft extends Equatable {
 
   bool validFor(ReturnInvoice invoice) {
     final values = parsed;
-    if (values == null || values.isEmpty || warehouse == null ||
-        reason.trim().isEmpty || reason.trim().length > 250) return false;
+    if (values == null ||
+        values.isEmpty ||
+        warehouse == null ||
+        reason.trim().isEmpty ||
+        reason.trim().length > 250)
+      return false;
     final limits = {for (final line in invoice.lines) line.id: line.available};
-    return values.entries.every((e) => e.value <= (limits[e.key] ?? Decimal.zero));
+    return values.entries.every(
+      (e) => e.value <= (limits[e.key] ?? Decimal.zero),
+    );
   }
 
   Map<int, Decimal> allAvailable(ReturnInvoice invoice, {int? variant}) {
     final result = <int, Decimal>{};
     for (final line in invoice.lines) {
-      if (line.available > Decimal.zero && (variant == null || variant == line.variantId)) {
+      if (line.available > Decimal.zero &&
+          (variant == null || variant == line.variantId)) {
         result[line.id] = line.available;
       }
     }
@@ -69,5 +89,12 @@ class ReturnDraft extends Equatable {
   }
 
   @override
-  List<Object?> get props => [date, warehouse, reason.trim(), notes.trim(), settlement, parsed ?? quantities];
+  List<Object?> get props => [
+    date,
+    warehouse,
+    reason.trim(),
+    notes.trim(),
+    settlement,
+    parsed ?? quantities,
+  ];
 }

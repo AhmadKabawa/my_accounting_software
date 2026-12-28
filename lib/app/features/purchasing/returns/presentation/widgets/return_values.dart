@@ -17,18 +17,35 @@ ReturnKeys settlementLabel(ReturnSettlement method) => switch (method) {
 
 Widget returnStatus(ReturnStatus status) => AppBadge(
   label: returnStatusKey(status.code),
-  tone: status == ReturnStatus.posted ? AppBadgeTone.success : AppBadgeTone.neutral,
+  tone: status == ReturnStatus.posted
+      ? AppBadgeTone.success
+      : AppBadgeTone.neutral,
 );
 
 CurrencyDisplay returnCurrency(int currency, String? code) =>
     CurrencyDisplay(currencyId: currency, decimalPlaces: 4, label: code);
 
-Widget returnAmount(Money? amount, String? code, {bool saved = false, AppTextType textType = AppTextType.bodyMedium}) {
-  if (amount == null || code == null) return const AppText(ReturnKeys.unavailable);
+Widget returnAmount(
+  Money? amount,
+  String? code, {
+  bool saved = false,
+  AppTextType textType = AppTextType.bodyMedium,
+}) {
+  if (amount == null || code == null)
+    return const AppText(ReturnKeys.unavailable);
   final currency = returnCurrency(amount.currencyId, code);
   return saved
-      ? AppBatchedMoneyText.resolved(money: amount, currency: currency, textType: textType)
-      : AppBatchedMoneyText(money: amount, currency: currency, keepNative: true, textType: textType);
+      ? AppBatchedMoneyText.resolved(
+          money: amount,
+          currency: currency,
+          textType: textType,
+        )
+      : AppBatchedMoneyText(
+          money: amount,
+          currency: currency,
+          keepNative: true,
+          textType: textType,
+        );
 }
 
 class ReturnField extends StatelessWidget {
@@ -41,6 +58,9 @@ class ReturnField extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     spacing: context.ui.spacing.xs,
-    children: [AppText(label, type: AppTextType.bodySmall), value],
+    children: [
+      AppText(label, type: AppTextType.bodySmall),
+      value,
+    ],
   );
 }

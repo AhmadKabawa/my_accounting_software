@@ -12,12 +12,16 @@ import 'package:go_router/go_router.dart';
 import '../../data/return_repository.dart';
 import '../../domain/purchase_return.dart';
 import '../../domain/return_access.dart';
-import '../localization/return_keys.dart';
 import '../routing/returns_routes.dart';
 import 'return_values.dart';
 
 class InvoiceReturnsSection extends StatefulWidget {
-  const InvoiceReturnsSection({super.key, required this.repository, required this.invoice, required this.access});
+  const InvoiceReturnsSection({
+    super.key,
+    required this.repository,
+    required this.invoice,
+    required this.access,
+  });
   final ReturnRepository repository;
   final int invoice;
   final ReturnAccess access;
@@ -29,13 +33,16 @@ class InvoiceReturnsSection extends StatefulWidget {
 class _InvoiceReturnsSectionState extends State<InvoiceReturnsSection> {
   late Future<List<PurchaseReturn>> _rows = _load();
 
-  Future<List<PurchaseReturn>> _load() => widget.repository.forInvoice(widget.invoice, widget.access);
+  Future<List<PurchaseReturn>> _load() =>
+      widget.repository.forInvoice(widget.invoice, widget.access);
   void _reload() => setState(() => _rows = _load());
 
   @override
   void didUpdateWidget(covariant InvoiceReturnsSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.invoice != oldWidget.invoice || widget.access.snapshot != oldWidget.access.snapshot) _rows = _load();
+    if (widget.invoice != oldWidget.invoice ||
+        widget.access.snapshot != oldWidget.access.snapshot)
+      _rows = _load();
   }
 
   @override
@@ -47,19 +54,31 @@ class _InvoiceReturnsSectionState extends State<InvoiceReturnsSection> {
         if (snapshot.connectionState == ConnectionState.waiting)
           const AppSkeleton.line()
         else if (snapshot.hasError) ...[
-          const InlineBanner(messageKey: ErrorKeys.server, variant: InlineBannerVariant.error),
+          const InlineBanner(
+            messageKey: ErrorKeys.server,
+            variant: InlineBannerVariant.error,
+          ),
           AppButton(CommonKeys.retry, onPressed: _reload),
         ] else if (snapshot.data?.isEmpty ?? true)
           const AppText(ReturnKeys.empty)
         else
           for (final row in snapshot.data!)
-            Wrap(spacing: context.ui.spacing.sm, runSpacing: context.ui.spacing.xs, children: [
-              AppText.raw(row.number), returnStatus(row.status),
-              AppButton(ReturnKeys.details, variant: AppButtonVariant.outlined, onPressed: () async {
-                await context.push(ReturnsRoutes.detailPath(row.id));
-                if (mounted) _reload();
-              }),
-            ]),
+            Wrap(
+              spacing: context.ui.spacing.sm,
+              runSpacing: context.ui.spacing.xs,
+              children: [
+                AppText.raw(row.number),
+                returnStatus(row.status),
+                AppButton(
+                  ReturnKeys.details,
+                  variant: AppButtonVariant.outlined,
+                  onPressed: () async {
+                    await context.push(ReturnsRoutes.detailPath(row.id));
+                    if (mounted) _reload();
+                  },
+                ),
+              ],
+            ),
       ],
     ).build(),
   );

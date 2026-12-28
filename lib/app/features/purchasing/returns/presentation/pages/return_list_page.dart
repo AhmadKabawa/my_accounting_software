@@ -17,8 +17,11 @@ import '../return_list_cubit.dart';
 
 class ReturnListPage extends StatelessWidget {
   const ReturnListPage({
-    super.key, required this.repository, required this.access,
-    required this.messages, required this.query,
+    super.key,
+    required this.repository,
+    required this.access,
+    required this.messages,
+    required this.query,
   });
   final ReturnRepository repository;
   final AccessCubit access;
@@ -32,15 +35,26 @@ class ReturnListPage extends StatelessWidget {
       final scope = ReturnAccess(state.isReady ? state.snapshot : null);
       if (!scope.can(ReturnAccess.read)) {
         return DetailPageTemplate(
-          titleKey: ReturnKeys.title, sections: const [],
-          state: state.status == AccessStatus.loading ? AppPageState.loading : AppPageState.error,
+          titleKey: ReturnKeys.title,
+          sections: const [],
+          state: state.status == AccessStatus.loading
+              ? AppPageState.loading
+              : AppPageState.error,
           errorKey: state.failure?.messageKey ?? ErrorKeys.permission,
           onRetry: state.status == AccessStatus.failure ? access.retry : null,
         );
       }
-      return CrudListScreen<PurchaseReturn, ReturnQuery, ReturnListCubit, PagedMutationKind>(
+      return CrudListScreen<
+        PurchaseReturn,
+        ReturnQuery,
+        ReturnListCubit,
+        PagedMutationKind
+      >(
         key: ValueKey((state.snapshot, query)),
-        config: returnListConfig(() => ReturnListCubit(repository, access, messages, query), showAdd: scope.canWrite),
+        config: returnListConfig(
+          () => ReturnListCubit(repository, access, messages, query),
+          showAdd: scope.canWrite,
+        ),
       );
     },
   );
