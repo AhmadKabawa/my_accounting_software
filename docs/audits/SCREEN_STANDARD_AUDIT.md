@@ -20,7 +20,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/pos/presentation/pos_workspace_page.dart` | Transaction | Server search; review | Held newest; review | Batch/native + server settlement; review | Core inputs + touch keypad; verify | Assigned default terminal/list; review |
 | `lib/app/features/pos/presentation/pos_shift_expenses_page.dart` | Scoped server total and unreviewed counts | Server reference and category | Date and reference with stable ID | Saved native expense amount | Core read-only list | Own shift, newest first |
 | `lib/app/features/pos/presentation/pos_shift_history_page.dart` | Scoped server total and open counts | Server terminal and cashier | Opening and closing date with stable ID | N/A | Core history list and scoped filters | Most recently opened first |
-| `lib/app/features/pos/presentation/pos_shift_history_detail.dart` | N/A | N/A | N/A | Native server projection and stored reconciliation amounts | Read-only Core detail fields and document links | Open cashier view remains blind |
+| `lib/app/features/pos/presentation/pos_shift_history_detail_page.dart` | N/A | N/A | N/A | Native server projection and stored reconciliation amounts | Read-only Core detail fields and document links | Open cashier view remains blind |
 | `lib/app/features/access/presentation/pages/access_denied_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
 | `lib/app/features/auth/presentation/pages/change_password/force_password_change_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |
 | `lib/app/features/auth/presentation/pages/forgot_password/forgot_password_screen.dart` | N/A | N/A | N/A | N/A | Core inputs; review | Review |

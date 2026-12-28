@@ -8,7 +8,7 @@ import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/pos/data/pos_repository.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_models.dart';
-import 'package:accounting_software/app/features/pos/presentation/pos_shift_history_detail.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_shift_history_detail_page.dart';
 import '../../helpers/localized_app.dart';
 import 'pos_cashier_test_fixture.dart';
 

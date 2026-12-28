@@ -569,20 +569,9 @@ final appDestinations = List<AppDestination>.unmodifiable([
     },
   ),
   AppDestination(
-    item: NavBarItem.icons(
-      icon: AppIcons.cash,
-      label: PosKeys.title,
-      children: [
-        NavBarChild(
-          label: PosKeys.shiftHistory,
-          icon: AppIcons.sale,
-          path: PosRoutes.history.path,
-        ),
-      ],
-    ),
+    item: NavBarItem.icons(icon: AppIcons.cash, label: PosKeys.title),
     branchIndex: 10,
     permission: PosRoutes.historyRead,
-    childPermissions: {PosRoutes.history.path: PosRoutes.historyRead},
   ),
   AppDestination(
     item: NavBarItem.icons(icon: AppIcons.sale, label: SalesKeys.sales),

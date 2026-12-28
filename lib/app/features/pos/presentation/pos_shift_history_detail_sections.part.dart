@@ -1,4 +1,4 @@
-part of 'pos_shift_history_detail.dart';
+part of 'pos_shift_history_detail_page.dart';
 
 String? _documentPath(PosShiftDocument document, int branch) =>
     switch (document.type) {

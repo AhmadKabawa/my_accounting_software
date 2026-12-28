@@ -6,7 +6,7 @@ import 'package:accounting_software/app/features/pos/presentation/pos_workspace_
 import 'package:accounting_software/app/features/pos/data/pos_repository.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_shift_expenses_page.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_shift_history_page.dart';
-import 'package:accounting_software/app/features/pos/presentation/pos_shift_history_detail.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_shift_history_detail_page.dart';
 import 'package:accounting_software/app/features/finance/expenses/data/expenses_repository.dart';
 import 'package:accounting_software/app/features/finance/expenses/data/expense_receipts.dart';
 import 'package:accounting_software/app/features/finance/expenses/data/pos_expense_remote.dart';
