@@ -19,6 +19,7 @@ void main() {
     expect(tree.descendants(1), {2, 3, 5});
     expect(tree.parentOptions(1).map((a) => a.id), [4]);
     expect(tree.parentPath(tree.byId[3]!), ['Account 1', 'Account 2']);
+    expect(tree.visibleRows(tree.roots(AccountOrder.code), AccountOrder.code, {1, 2}).map((row) => (row.$1.id, row.$2)), [(1, 0), (2, 1), (3, 2), (5, 1), (4, 0)]);
   });
 
   test('cycle is not hidden and traversal terminates', () {

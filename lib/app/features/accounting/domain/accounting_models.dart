@@ -1,4 +1,5 @@
 import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 
@@ -126,18 +127,35 @@ const knownMappingKeys = [
   'TAX_OUTPUT',
 ];
 
+class AccountCounts {
+  const AccountCounts(this.total, this.active, this.postable);
+  final int? total;
+  final int? active;
+  final int? postable;
+}
+
 class AccountingSnapshot {
   const AccountingSnapshot({
     required this.accounts,
     required this.mappings,
     required this.balances,
     required this.baseCurrency,
+    this.counts,
+    this.accountsFailure,
+    this.mappingsFailure,
+    this.balancesFailure,
+    this.currencyFailure,
   });
 
   final List<GlAccount> accounts;
   final List<AccountMapping> mappings;
   final Map<int, AccountBalance> balances;
   final CurrencyDisplay? baseCurrency;
+  final AccountCounts? counts;
+  final Failure? accountsFailure;
+  final Failure? mappingsFailure;
+  final Failure? balancesFailure;
+  final Failure? currencyFailure;
 
   GlAccount? account(int? id) {
     for (final account in accounts) {

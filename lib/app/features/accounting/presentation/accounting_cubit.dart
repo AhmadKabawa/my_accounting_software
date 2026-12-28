@@ -85,7 +85,11 @@ class AccountingCubit extends Cubit<AccountingState> {
       }
       final result = await current.fold(
         (failure) async => Left<Failure, T>(failure),
-        execute,
+        (snapshot) async {
+          final failure = snapshot.accountsFailure ?? snapshot.mappingsFailure;
+          if (failure != null) return Left<Failure, T>(failure);
+          return execute(snapshot);
+        },
       );
       if (!isClosed && result.isRight()) await load();
       return result;

@@ -15,13 +15,18 @@ enum AccountProblem {
 
 class AccountTree {
   AccountTree(this.accounts)
-    : byId = {for (final row in accounts) row.id: row};
+    : byId = {for (final row in accounts) row.id: row} {
+    for (final row in accounts) {
+      _children.putIfAbsent(row.parentId, () => []).add(row);
+    }
+  }
 
   final List<GlAccount> accounts;
   final Map<int, GlAccount> byId;
+  final _children = <int?, List<GlAccount>>{};
 
   List<GlAccount> children(int? id, {AccountOrder order = AccountOrder.code}) =>
-      _sorted(accounts.where((row) => row.parentId == id), order);
+      _sorted(_children[id] ?? const <GlAccount>[], order);
 
   List<GlAccount> roots(AccountOrder order) {
     return _sorted(
@@ -48,6 +53,30 @@ class AccountTree {
       }),
       order,
     );
+  }
+
+  /// Build only rows reachable through expanded nodes, avoiding recursive
+  /// widget construction and ensuring corrupt cycles cannot loop.
+  Iterable<(GlAccount, int)> visibleRows(
+    List<GlAccount> roots,
+    AccountOrder order,
+    Set<int> expanded, {
+    bool flat = false,
+  }) sync* {
+    final seen = <int>{};
+    final stack = <(GlAccount, int)>[
+      for (final root in roots.reversed) (root, 0),
+    ];
+    while (stack.isNotEmpty) {
+      final (row, depth) = stack.removeLast();
+      if (!seen.add(row.id)) continue;
+      yield (row, depth);
+      if (!flat && expanded.contains(row.id)) {
+        for (final child in children(row.id, order: order).reversed) {
+          stack.add((child, depth + 1));
+        }
+      }
+    }
   }
 
   Set<int> descendants(int id) {
@@ -127,6 +156,9 @@ class AccountTree {
       return AccountProblem.invalidParent;
     }
     if (original != null) {
+      if (children(original.id).any((child) => child.type != draft.type)) {
+        return AccountProblem.invalidParent;
+      }
       if (draft.postable && children(original.id).isNotEmpty) {
         return AccountProblem.children;
       }

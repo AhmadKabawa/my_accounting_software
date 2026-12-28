@@ -1,4 +1,6 @@
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
+import 'package:accounting_software/app/core/foundation/money/money_rounding_method.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
@@ -70,6 +72,9 @@ class AccountingRemote {
         return ApiFailure<List<T>>(response.exception);
       }
       final data = (response as ApiSuccess<PaginatedResult<T>>).data;
+      if (!data.totalIsExact) {
+        return ApiFailure<List<T>>(ApiException.unknown());
+      }
       results.addAll(data.items);
       if (!data.hasNextPage) return ApiSuccess(List.unmodifiable(results));
       page++;
@@ -86,10 +91,24 @@ class AccountingRemote {
       _all(balances, 'gl_account_id,debit_base,credit_base,balance_base',
         'gl_account_id.asc', decodeBalance);
 
+  Future<ApiResult<PaginatedResult<int>>> countAccounts([String? flag]) =>
+      api.getPaginated<int>(
+        accounts,
+        fromJson: (row) => row['id'] as int,
+        queryParameters: {
+          'select': 'id',
+          if (flag != null) flag: 'eq.true',
+          'order': 'id.asc',
+        },
+        parser: PaginatedParserPresets.supabase,
+        page: 1,
+        limit: 1,
+      );
+
   Future<ApiResult<CurrencyDisplay?>> baseCurrency() => api.get(
     currencies,
     queryParameters: {
-      'select': 'id,code,decimal_places',
+      'select': 'id,code,decimal_places,rounding_method',
       'is_base': 'eq.true',
     },
     fromJsonList: (rows) {
@@ -99,6 +118,7 @@ class AccountingRemote {
         currencyId: row['id'] as int,
         decimalPlaces: row['decimal_places'] as int,
         label: row['code'] as String,
+        roundingMethod: MoneyRoundingMethod.fromCode(row['rounding_method'] as String),
       );
     },
   );
@@ -147,7 +167,7 @@ class AccountingRemote {
   Future<ApiResult<Unit>> deleteOverride(AccountMapping mapping) => api.delete(
     mappings,
     queryParameters: {
-      'mapping_key': 'eq.${mapping.key}',
+      'mapping_key': 'eq."${PostgrestValue.escapeFilter(mapping.key)}"', 
       'branch_id': 'eq.${mapping.branchId}',
       'gl_account_id': 'eq.${mapping.accountId}',
     },

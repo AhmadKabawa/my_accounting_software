@@ -9,6 +9,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 
 | Screen | Cards | Search | Sort | Currency | Fields | Defaults |
 |---|---|---|---|---|---|---|
+| `lib/app/features/accounting/presentation/accounting_screen.dart` | Server counts and mapping coverage | Full authorized hierarchy | Code/name | Base currency, own-account only | Core entity editor and pickers | Inherited type; no guessed balance |
 | `lib/app/features/sales/presentation/pages/sales_history_page.dart` | Server counts | Engine | Date and amount | Saved native amount | Core filters and pickers | Date descending |
 | `lib/app/features/sales/presentation/pages/sales_detail_page.dart` | N/A | N/A | N/A | Saved native amount | Read-only Core sections | Posted records |
 | `lib/app/features/sales/presentation/pages/sales_return_page.dart` | Fixed refund summary | Core scan field | N/A | Invoice currency | Core fields in line cards | Eligible warehouse and own shift |
@@ -112,3 +113,4 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/org/presentation/organization_overview_screen.dart` | Navigation | Navigation | N/A | N/A | N/A | N/A |
 | `lib/app/features/system_settings/presentation/administration_overview_screen.dart` | Navigation | Navigation | N/A | N/A | N/A | N/A |
 | `lib/app/features/finance/revaluation/presentation/revaluation_positions.dart` | N/A | N/A | N/A | Native, carrying and difference use saved balances | Embedded position table within DetailPageTemplate | N/A |
+

@@ -1,8 +1,10 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_stat_card/app_stat_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:flutter/material.dart';
@@ -77,6 +79,15 @@ class _ChartSectionState extends State<ChartSection> {
       children: [
         _stats(context, snapshot),
         context.ui.spacing.gap(AppSpacing.md),
+        for (final failure in [
+          snapshot.accountsFailure,
+          snapshot.mappingsFailure,
+          snapshot.balancesFailure,
+          snapshot.currencyFailure,
+        ].whereType<Failure>()) ...[
+          InlineBanner(messageKey: failure.messageKey, variant: InlineBannerVariant.error),
+          AppButton(AccountingKeys.retry, onPressed: widget.cubit.load),
+        ],
         AppTextField(
           controller: _search,
           labelKey: AccountingKeys.search,
@@ -114,7 +125,9 @@ class _ChartSectionState extends State<ChartSection> {
           ],
         ),
         context.ui.spacing.gap(AppSpacing.md),
-        if (rows.isEmpty)
+        if (snapshot.accountsFailure != null)
+          const SizedBox.shrink()
+        else if (rows.isEmpty)
           AppEmptyState(
             icon: AppIcons.attributes,
             titleKey: filtered ? AccountingKeys.noResults : AccountingKeys.empty,
@@ -122,35 +135,26 @@ class _ChartSectionState extends State<ChartSection> {
             action: filtered ? AppButton(AccountingKeys.clear, onPressed: () => context.go(AccountingRoutes.chart.path)) : null,
           )
         else
-          for (final row in rows)
-            _node(row, tree, order, 0, <int>{}, filtered),
+          for (final (row, depth) in tree.visibleRows(rows, order, _expanded, flat: filtered))
+            _node(row, tree, order, depth, filtered),
       ],
     );
   }
 
-  Widget _node(GlAccount row, AccountTree tree, AccountOrder order, int depth, Set<int> ancestry, bool flat) {
-    if (ancestry.contains(row.id)) return const SizedBox.shrink();
+  Widget _node(GlAccount row, AccountTree tree, AccountOrder order, int depth, bool flat) {
     final children = tree.children(row.id, order: order);
     final expanded = _expanded.contains(row.id);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AccountRow(
-          account: row, snapshot: widget.snapshot, cubit: widget.cubit,
-          path: tree.parentPath(row), depth: depth,
-          expanded: expanded,
-          onToggle: flat || children.isEmpty ? null : () => setState(() {
-            if (expanded) {
-              _expanded.remove(row.id);
-            } else {
-              _expanded.add(row.id);
-            }
-          }),
-        ),
-        if (!flat && expanded)
-          for (final child in children)
-            _node(child, tree, order, depth + 1, {...ancestry, row.id}, false),
-      ],
+    return AccountRow(
+      account: row, snapshot: widget.snapshot, cubit: widget.cubit,
+      path: tree.parentPath(row), depth: depth,
+      expanded: expanded,
+      onToggle: flat || children.isEmpty ? null : () => setState(() {
+        if (expanded) {
+          _expanded.remove(row.id);
+        } else {
+          _expanded.add(row.id);
+        }
+      }),
     );
   }
 
@@ -165,11 +169,11 @@ class _ChartSectionState extends State<ChartSection> {
 
   Widget _stats(BuildContext context, AccountingSnapshot snapshot) {
     final cards = [
-      AppStatCard(titleKey: AccountingKeys.total, value: snapshot.accounts.length.toString(), icon: AppIcons.attributes),
-      AppStatCard(titleKey: AccountingKeys.active, value: snapshot.accounts.where((row) => row.active).length.toString(), icon: AppIcons.checklist),
-      AppStatCard(titleKey: AccountingKeys.postable, value: snapshot.accounts.where((row) => row.postable).length.toString(), icon: AppIcons.payment),
-      AppStatCard(titleKey: AccountingKeys.missing, value: snapshot.missingKeys.length.toString(), icon: AppIcons.attributes,
-        onTap: () => context.go('${AccountingRoutes.mapping.path}?missing=1')),
+      AppStatCard(titleKey: AccountingKeys.total, value: snapshot.counts?.total?.toString(), icon: AppIcons.attributes),
+      AppStatCard(titleKey: AccountingKeys.active, value: snapshot.counts?.active?.toString(), icon: AppIcons.checklist),
+      AppStatCard(titleKey: AccountingKeys.postable, value: snapshot.counts?.postable?.toString(), icon: AppIcons.payment),
+      AppStatCard(titleKey: AccountingKeys.missing, value: snapshot.mappingsFailure == null ? snapshot.missingKeys.length.toString() : null, icon: AppIcons.attributes,
+        onTap: snapshot.mappingsFailure == null ? () => context.go('${AccountingRoutes.mapping.path}?missing=1') : null),
     ];
     return LayoutBuilder(builder: (context, constraints) {
       final gap = context.ui.spacing.sm;

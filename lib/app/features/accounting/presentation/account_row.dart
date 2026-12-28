@@ -32,6 +32,7 @@ class AccountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dataFailure = snapshot.accountsFailure ?? snapshot.mappingsFailure;
     final problem = account.active ? AccountTree(snapshot.accounts).deactivateProblem(
       account, snapshot, completeMovementScope: cubit.completeMovementScope,
     ) : null;
@@ -63,18 +64,19 @@ class AccountRow extends StatelessWidget {
               if (cubit.canManage)
                 AppRowActions(singleOrMenu: true, primary: [
                   AppRowAction(icon: AppIcons.add, labelKey: AccountingKeys.addChild,
-                    onPressed: !account.postable && account.active ? () => showAccountEditor(context, cubit, snapshot, parent: account) : null,
+                    onPressed: dataFailure == null && !account.postable && account.active ? () => showAccountEditor(context, cubit, snapshot, parent: account) : null,
                     disabledReasonKey: AccountingKeys.childBlocked),
                   AppRowAction(icon: AppIcons.edit, labelKey: AccountingKeys.edit,
-                    onPressed: () => showAccountEditor(context, cubit, snapshot, original: account)),
+                    disabledReasonKey: dataFailure?.messageKey,
+                    onPressed: dataFailure == null ? () => showAccountEditor(context, cubit, snapshot, original: account) : null),
                   AppRowAction(icon: account.active ? AppIcons.block : AppIcons.restore,
                     labelKey: account.active ? AccountingKeys.deactivate : AccountingKeys.activate,
-                    disabledReasonKey: problem == null ? null : AccountingFailureKeys.values.byName(problem.name),
-                    onPressed: problem != null ? null : () => _status(context)),
+                    disabledReasonKey: dataFailure?.messageKey ?? (problem == null ? null : AccountingFailureKeys.values.byName(problem.name)),
+                    onPressed: problem != null || dataFailure != null ? null : () => _status(context)),
                 ]),
             ]),
             if (path.isNotEmpty)
-              AppText.raw(path.join(' / '), type: AppTextType.labelSmall)
+              AppText.raw(path.length <= 3 ? path.join(' / ') : '… / ${path.skip(path.length - 3).join(' / ')}', type: AppTextType.labelSmall)
             else if (account.parentId != null)
               const AppText(AccountingKeys.parentUnavailable, type: AppTextType.labelSmall),
             context.ui.spacing.gap(AppSpacing.xs),

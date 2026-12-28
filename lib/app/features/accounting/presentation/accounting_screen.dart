@@ -53,7 +53,7 @@ class AccountingScreen extends StatelessWidget {
                       ? AppButton(
                           AccountingKeys.add,
                           icon: AppIcons.add,
-                          onPressed: state is AccountingReady
+                          onPressed: state is AccountingReady && state.snapshot.accountsFailure == null && state.snapshot.mappingsFailure == null
                               ? () => showAccountEditor(context, cubit, state.snapshot)
                               : null,
                         )

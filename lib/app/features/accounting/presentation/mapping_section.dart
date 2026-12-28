@@ -22,12 +22,25 @@ class MappingSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (snapshot.mappingsFailure case final failure?) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InlineBanner(messageKey: failure.messageKey, variant: InlineBannerVariant.error),
+          AppButton(AccountingKeys.retry, onPressed: cubit.load),
+        ],
+      );
+    }
     final missing = snapshot.missingKeys;
     final onlyMissing = query['missing'] == '1';
     final rows = onlyMissing ? missing : snapshot.mappingKeys;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (snapshot.accountsFailure case final failure?) ...[
+          InlineBanner(messageKey: failure.messageKey, variant: InlineBannerVariant.error),
+          AppButton(AccountingKeys.retry, onPressed: cubit.load),
+        ],
         if (missing.isNotEmpty)
           InlineBanner(messageKey: AccountingKeys.missingWarning,
             variant: InlineBannerVariant.warning,

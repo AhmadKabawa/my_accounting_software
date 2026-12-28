@@ -13,7 +13,7 @@ class AccountingRepositoryImpl implements AccountingRepository {
   final AccountingRemote remote;
 
   Future<Either<Failure, T>> _read<T>(Future<ApiResult<T>> request) async =>
-      (await request).when(success: Right.new, failure: (error) {
+      (await request).when(success: (value) => Right<Failure, T>(value), failure: (error) {
         final code = error is ApiException ? error.errorCode : null;
         final key = switch (code) {
           '23505' => AccountingFailureKeys.duplicate,
@@ -28,18 +28,40 @@ class AccountingRepositoryImpl implements AccountingRepository {
 
   @override
   Future<Either<Failure, AccountingSnapshot>> load() async {
-    final accounts = await _read(remote.readAccounts());
-    final mappings = await _read(remote.readMappings());
-    final balances = await _read(remote.readBalances());
-    final currency = await _read(remote.baseCurrency());
-    return accounts.flatMap((rows) => mappings.map((links) => AccountingSnapshot(
-      accounts: rows,
-      mappings: links,
+    final accountsRequest = _read(remote.readAccounts());
+    final mappingsRequest = _read(remote.readMappings());
+    final balanceRequest = _read(remote.readBalances());
+    final currencyRequest = _read(remote.baseCurrency());
+    final totalRequest = _read(remote.countAccounts());
+    final activeRequest = _read(remote.countAccounts('is_active'));
+    final postableRequest = _read(remote.countAccounts('is_postable'));
+    final accounts = await accountsRequest;
+    final mappings = await mappingsRequest;
+    final balances = await balanceRequest;
+    final currency = await currencyRequest;
+    final total = await totalRequest;
+    final active = await activeRequest;
+    final postable = await postableRequest;
+    if (accounts.isLeft() && mappings.isLeft()) {
+      return accounts.fold((failure) => Left<Failure, AccountingSnapshot>(failure), (_) => throw StateError('unreachable'));
+    }
+    return Right(AccountingSnapshot(
+      accounts: accounts.getOrElse(() => const []),
+      mappings: mappings.getOrElse(() => const []),
       balances: balances.fold((_) => {}, (values) => {
         for (final row in values) row.accountId: row,
       }),
-      baseCurrency: currency.fold((_) => null, (value) => value),
-    )));
+      baseCurrency: currency.getOrElse(() => null),
+      counts: AccountCounts(
+        total.fold((_) => null, (value) => value.totalIsExact ? value.totalCount : null),
+        active.fold((_) => null, (value) => value.totalIsExact ? value.totalCount : null),
+        postable.fold((_) => null, (value) => value.totalIsExact ? value.totalCount : null),
+      ),
+      accountsFailure: accounts.fold((failure) => failure, (_) => null),
+      mappingsFailure: mappings.fold((failure) => failure, (_) => null),
+      balancesFailure: balances.fold((failure) => failure, (_) => null),
+      currencyFailure: currency.fold((failure) => failure, (_) => null),
+    ));
   }
 
   @override

@@ -145,6 +145,14 @@ class _AccountEditorState extends State<AccountEditor> {
             AppTextField(
               controller: _code, labelKey: AccountingKeys.code,
               isRequired: true, enabled: !scope.busy && !system && widget.cubit.canManage,
+              validator: (value) {
+                final error = scope.fieldErrorFor('code');
+                if (error != null) return error.tr(context: context);
+                if (value == null || value.trim().isEmpty || value.trim().length > 30) {
+                  return AccountingFailureKeys.invalid.tr(context: context);
+                }
+                return null;
+              },
               onChanged: (_) => scope.clearFailure(),
             ),
             AppTextField(
