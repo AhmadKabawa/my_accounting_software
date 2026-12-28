@@ -19,7 +19,7 @@
 | 5A | إعداد POS-01/04 واسترداد المحاولة في [72e45100c](https://github.com/AhmadKabawa/my_accounting_software/commit/72e45100c4cf0cb771d04aea0c0461879fb153ab) | اختبارات محلية سابقة؛ تحقق كامل مطلوب للرأس الأحدث | لا | بقية الأمان والمال مفتوحة |
 | 5B | تحضير retry إغلاق الوردية في [1d030df8](https://github.com/AhmadKabawa/my_accounting_software/commit/1d030df8f801113640153e363e36e7d52694bf25) | لم يُثبت CI الكامل | لا | بقية المرحلة مفتوحة |
 | 5C | تحضير توحيد صلاحية البنك والتنقل في [c10b202d](https://github.com/AhmadKabawa/my_accounting_software/commit/c10b202d7d66246a5478c37782348d3cbc0da0ab) | لم يُثبت CI الكامل | لا | تحقق ودمج بعد المراحل السابقة |
-| 6A | لم يبدأ | — | لا | تقليص baseline طبقات |
+| 6A | تحضير نقل pagination إلى النوع الموجود في Core | انتظار CI | لا | [1aeeb9944](https://github.com/AhmadKabawa/my_accounting_software/commit/1aeeb9944) يقلص أربع مخالفات في التسعير والتكاليف |
 | 6B | لم يبدأ | — | لا | UX والأداء |
 | 7 | لم يبدأ | — | لا | قبول شامل وإقفال |
 
@@ -31,7 +31,7 @@
 | M-02 | إصلاح منفذ؛ CI ناجح ومدمج | `expense_shift_failure.dart` Domain و`expense_shift_messages.dart` Presentation؛ data دون ExpenseKeys؛ اختبار `pos_expense_remote_test.dart` و`expense_submission_test.dart` |
 | M-03 | موثق؛ تحقق قاعدة حية غير منفذ | 61 pending، 72 موثق applied test، 74/75 غير مثبت تطبيقهما؛ [سجل الهجرات](../backend/MIGRATION_VERIFICATION_2026-12-28.md) |
 | M-04 | تحقق أساس البداية | `main@95bda32444276b50befc8ebddd08215fe89245f8` [CI ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52297253334) |
-| M-05 | مفتوح | اكتمال تدقيق القيود والفترات والمرتجعات والتالف والورديات في 4C |
+| M-05 | مراجعة الكود والعقود موثقة | نتائج 4C أدناه؛ التحقق الحي وقياس الأحجام معلقان |
 | R-01 / D-01 | 1A منفذ وCI ناجح ومدمج | 9 data-layer، 4 domain-layer، 104 presentation-data، 14 API client، 17 RPC member، 1 endpoint. لا domain-framework. قائمة دقيقة قابلة للتقليص؛ إصلاح الديون في 4/6A |
 | R-02/03/05/06/08/09 | 2A و3A–3C مدمجة | CI الكامل ناجح لكل PR؛ العقود وفهرس الأنواع العشرة في main |
 | R-04/N-03/N-04 | 4A مدمجة | [#341](https://github.com/AhmadKabawa/my_accounting_software/pull/341) |
@@ -47,6 +47,19 @@
 - أساس الاستئناف الحالي `main@b22c81b17c68c6b4e9c9f38dc7bc61f25b5e9fa4` بعد [#344](https://github.com/AhmadKabawa/my_accounting_software/pull/344). يجمع B10 وB11 وC1 ([#343](https://github.com/AhmadKabawa/my_accounting_software/pull/343)) وC2 ([#342](https://github.com/AhmadKabawa/my_accounting_software/pull/342)) وD1 فوق 4A. [CI 52376679714](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52376679714) ناجح. زومن فرع التدقيق، والخطوة التالية تكييف 4B على هذا الأساس مع حفظ طباعة X/Z والتحصيل ومسار التقارير.
 
 - دُمجت 3C في `main@40df6f90c0bc2eb511ed46670fd413874cefc4c4`؛ تحققنا من عدم وجود فرق ملفات عن الرأس المختبر. افتُتح [PR #341](https://github.com/AhmadKabawa/my_accounting_software/pull/341) للمرحلة 4A، ورأسه `fa175d681ec024802024f65fcb217d6afd3a6af2`. تم دمج 4A لاحقاً في `main@de36d87f05ef413450b7ce104b69eea19704c42b` بعد نجاح [CI الكامل للرأس](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52340961431). تحققنا من عدم وجود فرق ملفات عن الرأس المختبر. عند استئناف العمل: زامن فرع المهمة مع main مع الحفاظ على هذا السجل، ثم ابدأ 4B. لا تعد دمج 3C أو 4A.
+
+### تحقق عقود 4C (M-05)
+
+- ACC-02: يبدأ `AccountingRepositoryImpl.load` سبعة طلبات تشمل الحسابات والربط والأرصدة وعملة الأساس وثلاثة عدادات. زمن التحميل وحجم البيانات الفعليان معلقان للقياس في 6B.
+- ACC-03: تعدل `AccountingRemote.save` الحساب بشرط المعرّف فقط. تحقق النموذج السابق للكتابة لا يجعل المقارنة ذرية. يلزم اعتماد عقد الكتابة أو إثباته من الخادم قبل تعديل العقد المالي.
+- PUR-04: يبقى عقد الخصومات والاسترداد النقدي قيد الاعتماد وفق [ملاحظات 61](../backend/pending_migrations/61_purchase_return_backend_requests.md). في N-05 تختبر 4C إعادة المحاولة في المحرر نفسه بعد فقد الرد. الاسترداد عبر الجلسات دون معرف مسودة يحتاج عقداً منفصلاً.
+- INV-04: عرض إعادة الطلب معرّف في [هجرة 56](../backend/pending_migrations/56_reorder_levels.md)، مع نشر وتحقق REST/JWT غير مثبتين. اعتماد Data على مفاتيح Transfer/Count في Presentation دين طبقات مستقل.
+- سجل الورديات: تماثل لقطة X الأصلية بعد إعادة التحقق ورفض عرض أرصدة الكاشير الخفي قيد اختبار [4B](https://github.com/AhmadKabawa/my_accounting_software/pull/345). الطباعة الفعلية وJWT حيان غير مختبرين.
+
+### دفعات مستقلة قيد الفحص
+
+- 5B / PP-02: إصلاح الربط بين مفاتيح تحميل خيارات الأنواع وأسماء الحقول، وعرض منتقيات الأنواع المختارة مع حفظ الأهداف ونبذ الردود القديمة. [7dadc5de2](https://github.com/AhmadKabawa/my_accounting_software/commit/7dadc5de2) و[فحص GitHub الموجّه 52388025932](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52388025932). موجز UX: اختيار النوع ثم الهدف في محرر القاعدة الحالي، وتبقى شرائح الأهداف مرئية عند إخفاء المنتقي حتى يحذفها المستخدم صراحة.
+- 5B / POS-02 وPP-09: عقد `pos_catalog_products` يقيّد النتائج بعد البحث والترتيب ويفتقر لمعامل معرّفات المفضلة، وعقد `pos_product_variants` لا يحمل حقول صف المنتج أو ترتيب الكتالوج. رمز العميل/المورد اختياري وفريد في `save_party_role` ولا يوجد مخصّص رمز فيه. اعتماد توسعة عقد الخادم منفصل لإتمام هذين البندين.
 
 ### فروع العمل المرفوعة أثناء CI لمرحلة 3A
 
