@@ -6,7 +6,7 @@ enum ReturnKeys implements AppKey {
     'مراجعة وإرجاع بنود فواتير الشراء',
     'Review and return purchase invoice items',
   ),
-  add('مرتجع جديد', 'New purchase return'),
+  add('مرتجع جديد', 'New return'),
   invoiceAction('مرتجع', 'Return'),
   invoice('الفاتورة الأصلية', 'Original invoice'),
   pickInvoice('اختر فاتورة شراء مرحّلة', 'Select a posted purchase invoice'),

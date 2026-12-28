@@ -153,39 +153,48 @@ void main() {
             await access.close();
             await sl.reset();
           });
-          for (final screen in [
-            ReturnListPage(
-              repository: _Returns(),
-              access: access,
-              messages: FlashMessages(),
-              query: const ReturnQuery(),
-            ),
-            DamagedPage(
-              repository: _Damaged(),
-              access: access,
-              messages: FlashMessages(),
-              query: const DamagedQuery(),
-            ),
-          ]) {
-            await pumpScreenMatrix(
-              tester,
-              width: width,
-              direction: direction,
-              dark: dark,
-              home: BlocProvider.value(
-                value: access,
-                child: Scaffold(body: screen),
+          final originalErrorHandler = FlutterError.onError;
+          FlutterError.onError = (details) {
+            FlutterError.presentError(details);
+            originalErrorHandler?.call(details);
+          };
+          try {
+            for (final screen in [
+              ReturnListPage(
+                repository: _Returns(),
+                access: access,
+                messages: FlashMessages(),
+                query: const ReturnQuery(),
               ),
-            );
-            expect(
-              find.byWidgetPredicate((widget) => widget is CrudListScreen),
-              findsOneWidget,
-            );
-            expect(
-              find.text(screen is ReturnListPage ? 'RET-7' : 'Coat'),
-              findsWidgets,
-            );
-            expect(tester.takeException(), isNull);
+              DamagedPage(
+                repository: _Damaged(),
+                access: access,
+                messages: FlashMessages(),
+                query: const DamagedQuery(),
+              ),
+            ]) {
+              await pumpScreenMatrix(
+                tester,
+                width: width,
+                direction: direction,
+                dark: dark,
+                home: BlocProvider.value(
+                  value: access,
+                  child: Scaffold(body: screen),
+                ),
+              );
+              expect(
+                find.byWidgetPredicate((widget) => widget is CrudListScreen),
+                findsOneWidget,
+              );
+              expect(
+                find.text(screen is ReturnListPage ? 'RET-7' : 'Coat'),
+                findsWidgets,
+              );
+              expect(tester.takeException(), isNull);
+            }
+          } finally {
+            FlutterError.onError = originalErrorHandler;
           }
         });
       }
