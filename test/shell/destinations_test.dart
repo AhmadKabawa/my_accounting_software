@@ -185,6 +185,20 @@ void main() {
     expect(icons.toSet().length, icons.length);
   });
 
+  test('owner and transfer entries follow their independent read grants', () {
+    Iterable<String?> paths(String grant) => filterDestinations(
+      appDestinations, Permission(grant).covers,
+    ).expand(pathsOf);
+    expect(paths('owner.transactions'), contains('/parties/owners'));
+    expect(paths('owner.transactions'), isNot(contains('/finance/transfers')));
+    for (final grant in ['finance.view', 'finance.manage', 'accounting.view']) {
+      expect(paths(grant), contains('/finance/transfers'), reason: grant);
+    }
+    expect(paths('accounting.view'), contains('/parties/owners'));
+    expect(paths('parties.view'), isNot(contains('/parties/owners')));
+    expect(paths('parties.view'), isNot(contains('/finance/transfers')));
+  });
+
   test('parties.view alone still reaches customers and suppliers', () {
     final visible = filterDestinations(
       appDestinations,

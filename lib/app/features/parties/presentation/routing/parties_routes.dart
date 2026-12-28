@@ -1,4 +1,10 @@
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_access.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_keys.dart';
+import 'package:accounting_software/app/features/parties/domain/party_models.dart';
+import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
+import 'package:accounting_software/app/features/parties/presentation/widgets/party_lookup_field.dart';
 import '../party_access.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -49,8 +55,25 @@ abstract final class PartiesRoutes {
     'parties.customerDetails',
   );
 
-  static const all = <RouteItem>[overview, suppliers, customers];
+  static final ownerReadPermission = OwnerAccess.read;
+  static const ownerLabel = OwnerKeys.title;
+  static const ownerDescription = OwnerKeys.description;
+  static bool canReadOwners(AccessCubit access) => OwnerAccess.canRead(access);
+  static Widget relatedPartyPicker({
+    required ({int id, String label})? selected,
+    required bool enabled,
+    required ValueChanged<({int id, String label})?> onChanged,
+  }) => PartyLookupField(
+    label: PartyKeys.chooseParty, enabled: enabled,
+    selected: selected == null ? null : PartyReference(id: selected.id, label: selected.label),
+    onChanged: (value) => onChanged(value == null ? null : (id: value.id, label: value.label)),
+  );
+
+  static const owners = RouteItem('/parties/owners', 'parties.owners');
+  static const ownerDetails = RouteItem('/parties/owners/:id', 'parties.ownerDetails');
+  static const all = <RouteItem>[overview, suppliers, customers, owners];
   static const forms = <RouteItem>[
+    ownerDetails,
     newSupplier,
     supplierDetails,
     newCustomer,

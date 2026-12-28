@@ -23,4 +23,5 @@
 - الكاشير `/pos`: `pos.session` أو `pos.manage`؛ سجل الورديات `/pos/shifts`: صلاحية القراءة `PosRoutes.historyRead`، بما فيها `accounting.post`. عند إخفاء الكاشير يفتح القسم سجل الورديات. مصروفات الوردية تُفتح من سياق الوردية ولا تُعرض كوجهة مستقلة تتطلب معرّفاً.
 - مرتجعات الشراء `/purchasing/returns`: `ReturnsRoutes.read`؛ فواتير الشراء والموردون يحتفظون بصلاحياتهم المستقلة.
 - المخزون التالف `/inventory/damaged`: `InventoryScope.read`؛ إجراءات الإتلاف والمرتجع وإعادة البيع تبقى خاضعة لصلاحيات التشغيل.
+- الملاك `/parties/owners`: `owner.transactions` أو `accounting.view`، تحت أرصدة الأطراف وبمركزَي الأطراف والمالية. التحويلات المالية `/finance/transfers`: `finance.view` أو `finance.manage` أو `accounting.view`، تحت العمليات المالية؛ الكتابة `finance.manage` مع نطاق الحسابين.
 - لا تتغير عناوين المسارات أو التحقق الخادمي. اختبارات الترتيب والصلاحيات والأيقونات الفريدة: [destinations_test.dart](../../test/shell/destinations_test.dart).

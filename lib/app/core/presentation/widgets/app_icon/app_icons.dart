@@ -147,6 +147,7 @@ abstract final class AppIcons {
   );
   static const costs = AppIconData.material(Icons.calculate_outlined);
   static const stockBalances = AppIconData.material(Icons.inventory_outlined);
+  static const moneyTransfers = AppIconData.material(Icons.sync_alt);
   static const stockTransfers = AppIconData.material(Icons.swap_horiz);
   static const stockCounts = AppIconData.material(Icons.fact_check_outlined);
   static const reorderLevels = AppIconData.material(
