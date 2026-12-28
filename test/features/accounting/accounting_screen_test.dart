@@ -179,6 +179,50 @@ void main() {
     expect(cubit.state, isA<AccountingDenied>());
   });
 
+  testWidgets('chart commits a search once per typing burst and cancels on route exit', (tester) async {
+    useTranslations(const Locale('en'));
+    final access = await accessFor(const Permission('accounting.view'));
+    addTearDown(access.close);
+    final repository = TestLedger();
+    final router = GoRouter(
+      initialLocation: '/accounting/chart?sort=name',
+      routes: [
+        for (final path in ['/accounting/chart', '/accounting/mapping'])
+          GoRoute(path: path, builder: (_, state) => BlocProvider.value(
+            value: access,
+            child: Scaffold(body: AccountingScreen(
+              mapping: path.endsWith('mapping'), query: state.uri.queryParameters,
+              createCubit: () => AccountingCubit(repository, access),
+            )),
+          )),
+      ],
+    );
+    addTearDown(router.dispose);
+    setScreenSize(tester, const Size(1024, 850));
+    await tester.pumpWidget(buildTestApp(router: router, direction: TextDirection.ltr));
+    await tester.pumpAndSettle();
+    final changes = <Uri>[];
+    router.routeInformationProvider.addListener(() {
+      changes.add(router.routeInformationProvider.value.uri);
+    });
+    final input = find.byType(EditableText);
+    await tester.enterText(input, 'A');
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.enterText(input, 'A2');
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(changes, isEmpty);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(changes.single.queryParameters, {'sort': 'name', 'q': 'A2'});
+
+    await tester.enterText(input, 'stale');
+    await tester.tap(find.text(AccountingKeys.mapping.en));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(router.routeInformationProvider.value.uri.path, '/accounting/mapping');
+    expect(changes.any((uri) => uri.queryParameters['q'] == 'stale'), isFalse);
+  });
+
   test('Cubit reports loading, failure and retry', () async {
     final access = await accessFor(const Permission('accounting.view'));
     final repo = TestLedger()..fail = true;
