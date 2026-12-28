@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/access/models/access_snapshot.dart'
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/wizard_scaffold/wizard_scaffold.dart';
@@ -139,6 +140,12 @@ void main() {
     router.go('/finance/opening-balances');
     await tester.pumpAndSettle();
     expect(find.byType(WizardScaffold), findsOneWidget);
+    await tester.tap(find.widgetWithText(AppButton, CommonKeys.cancel.en));
+    await tester.pumpAndSettle();
+    expect(
+      router.routeInformationProvider.value.uri.path,
+      FinanceRoutes.overview.path,
+    );
   });
 
   testWidgets(

@@ -246,8 +246,9 @@ abstract final class FinanceRoutes {
     currencyId: currencyId,
   );
 
+  static const openingBalancesSegment = 'opening-balances';
   static const openingBalances = RouteItem(
-    '/finance/opening-balances',
+    '/finance/$openingBalancesSegment',
     'finance.openingBalances',
   );
 

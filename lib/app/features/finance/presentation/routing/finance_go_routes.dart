@@ -48,21 +48,6 @@ import 'package:accounting_software/app/features/finance/opening_balances/presen
 
 List<RouteBase> buildFinanceGoRoutes() => [
   GoRoute(
-    path: FinanceRoutes.openingBalances.path,
-    name: FinanceRoutes.openingBalances.name,
-    onExit: (context, _) async {
-      final scope = UnsavedChangesGuardScope.maybeOf(context);
-      if (scope == null) return true;
-      final branch = scope.activeBranchIndex;
-      if (!await scope.guard.confirmBranch(branch) || !context.mounted) {
-        return false;
-      }
-      scope.guard.discardBranch(branch);
-      return true;
-    },
-    builder: (_, _) => OpeningPage(repository: sl<OpeningRepository>()),
-  ),
-  GoRoute(
     path: FinanceRoutes.balanceAdjustments.path,
     name: FinanceRoutes.balanceAdjustments.name,
     builder: (_, _) => AdjustmentsPage(
@@ -129,6 +114,23 @@ List<RouteBase> buildFinanceGoRoutes() => [
     path: FinanceRoutes.overview.path,
     name: FinanceRoutes.overview.name,
     builder: (_, _) => const FinanceOverviewScreen(),
+    routes: [
+      GoRoute(
+        path: FinanceRoutes.openingBalancesSegment,
+        name: FinanceRoutes.openingBalances.name,
+        onExit: (context, _) async {
+          final scope = UnsavedChangesGuardScope.maybeOf(context);
+          if (scope == null) return true;
+          final branch = scope.activeBranchIndex;
+          if (!await scope.guard.confirmBranch(branch) || !context.mounted) {
+            return false;
+          }
+          scope.guard.discardBranch(branch);
+          return true;
+        },
+        builder: (_, _) => OpeningPage(repository: sl<OpeningRepository>()),
+      ),
+    ],
   ),
   GoRoute(
     path: FinanceRoutes.expenses.path,
