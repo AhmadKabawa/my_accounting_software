@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/finance/expenses/domain/expense.dart';
 import 'package:accounting_software/app/features/finance/expenses/domain/expense_shift_context.dart';
+import 'package:accounting_software/app/features/finance/expenses/domain/expense_shift_failure.dart';
 import 'package:accounting_software/app/features/finance/expenses/presentation/expense_keys.dart';
 import 'package:accounting_software/app/features/finance/expenses/presentation/expense_submission.dart';
 import 'expense_test_support.dart';
@@ -156,7 +157,7 @@ final class _PosExpenseFake extends ExpensesFake {
     if (posted) return const Right(unit);
     if (closed)
       return const Left(
-        ValidationFailure(messageKey: ExpenseKeys.shiftChanged),
+        ExpenseShiftRejected(ExpenseShiftRejection.changed),
       );
     posted = true;
     attributedPosts++;

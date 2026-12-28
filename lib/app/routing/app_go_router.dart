@@ -15,6 +15,7 @@ import 'package:accounting_software/app/features/finance/expenses/data/expenses_
 import 'package:accounting_software/app/features/finance/expenses/data/expense_receipts.dart';
 import 'package:accounting_software/app/features/finance/expenses/data/pos_expense_remote.dart';
 import 'package:accounting_software/app/features/finance/expenses/presentation/pos_expense_editor.dart';
+import 'package:accounting_software/app/features/finance/expenses/presentation/expense_shift_messages.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
@@ -489,7 +490,7 @@ class AppRouter {
                         sl<ExpensesRepository>().api,
                       ).context(session);
                       return result.fold(
-                        (failure) => failure.messageKey,
+                        (failure) => localizeExpenseShiftFailure(failure).messageKey,
                         (_) => null,
                       );
                     },

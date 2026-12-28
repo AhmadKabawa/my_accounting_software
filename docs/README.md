@@ -14,7 +14,7 @@
 | [implementation/](implementation/) | مرجع عند الحاجة: عقود التنفيذ والمهام غير المحسومة. |
 | [pricing/](pricing/) | حي: قواعد تسعير V2. |
 | [testing/](testing/) | مرجع عند الحاجة: التحقق اليدوي والمعالجات الاختبارية. |
-| [audits/](audits/) | تدقيقات مؤرخة؛ ليست قواعد تنفيذ، تُقرأ فقط عند طلب تدقيق. |
+| [audits/](audits/) | تدقيقات مؤرخة؛ ليست قواعد تنفيذ، تُقرأ فقط عند طلب تدقيق. لفرع إصلاح أساس التطوير: [الخطة](audits/DEVELOPMENT_FOUNDATION_PLAN.md) و[سجل الحالة](audits/DEVELOPMENT_FOUNDATION_STATUS.md). |
 | [archive/](archive/) | تاريخ فقط؛ لا قراءة أو اعتماد إلا بطلب صريح. |
 | [OPEN_DECISIONS.md](OPEN_DECISIONS.md) | حي: سجل النقاط المفتوحة والمؤجلة. |
 

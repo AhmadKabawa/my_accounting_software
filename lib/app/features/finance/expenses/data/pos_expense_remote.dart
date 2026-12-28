@@ -8,7 +8,7 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/finance/expenses/domain/expense.dart';
 import 'package:accounting_software/app/features/finance/expenses/domain/expense_shift_context.dart';
-import 'package:accounting_software/app/features/finance/expenses/presentation/expense_keys.dart';
+import 'package:accounting_software/app/features/finance/expenses/domain/expense_shift_failure.dart';
 
 final class PosExpenseRemote {
   const PosExpenseRemote(this.client);
@@ -20,15 +20,15 @@ final class PosExpenseRemote {
       switch (json['status']) {
         case 'SHIFT_CHANGED':
           return const Left(
-            ValidationFailure(messageKey: ExpenseKeys.shiftChanged),
+            ExpenseShiftRejected(ExpenseShiftRejection.changed),
           );
         case 'NO_CASH_ACCOUNT':
           return const Left(
-            ValidationFailure(messageKey: ExpenseKeys.shiftNoCashAccount),
+            ExpenseShiftRejected(ExpenseShiftRejection.noCashAccount),
           );
         case 'AMBIGUOUS_CASH_ACCOUNT':
           return const Left(
-            ValidationFailure(messageKey: ExpenseKeys.shiftAmbiguousCash),
+            ExpenseShiftRejected(ExpenseShiftRejection.ambiguousCashAccount),
           );
         case 'READY' when json['session_id'] == session:
           if (json case {
@@ -87,11 +87,9 @@ final class PosExpenseRemote {
     return result.when(
       success: Right.new,
       failure: (error) => Left(switch (error) {
-        ApiException(errorCode: 'PGRST202') => const ServerFailure(
-          messageKey: ExpenseKeys.shiftServiceUnavailable,
-        ),
+        ApiException(errorCode: 'PGRST202') => const ExpenseShiftUnavailable(),
         ApiException(details: 'POS_EXPENSE_SHIFT_CHANGED') =>
-          const ValidationFailure(messageKey: ExpenseKeys.shiftChanged),
+          const ExpenseShiftRejected(ExpenseShiftRejection.changed),
         _ => ExceptionMapper.map(error),
       }),
     );

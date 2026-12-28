@@ -8,6 +8,7 @@ import '../data/pos_expense_remote.dart';
 import '../domain/expense_access.dart';
 import 'expense_editor.dart';
 import 'expense_keys.dart';
+import 'expense_shift_messages.dart';
 
 Future<void> launchPosExpenseEditor(
   BuildContext context, {
@@ -18,7 +19,10 @@ Future<void> launchPosExpenseEditor(
 }) async {
   final user = access.state.snapshot?.userId;
   final result = await PosExpenseRemote(repository.api).context(session);
-  final shift = result.fold((failure) => throw failure, (shift) => shift);
+  final shift = result.fold(
+    (failure) => throw localizeExpenseShiftFailure(failure),
+    (shift) => shift,
+  );
   if (!context.mounted) return;
   if (access.state.snapshot?.userId != user ||
       !ExpenseAccess.canWrite(access, shift.branch)) {
