@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/features/pos/domain/pos_shift_read_repository.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_models.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_shift_history.dart';
@@ -24,23 +26,23 @@ PosJson amount(int id, String code, int decimals, String value) => {
   'method': 'CASH',
 };
 
-PosJson liveLine(int id, String code, String expected) => {
-  'account_id': id + 10,
-  'currency_id': id,
-  'currency_code': code,
-  'payment_method': 'CASH',
-  'opening': '10',
-  'receipts': '2.30',
-  'payouts': '1',
-  'change_given': '0',
-  'expected': expected,
-};
+PosHistoryBalanceLine liveLine(int id, String code, String expected) =>
+    PosHistoryBalanceLine(
+      accountId: id + 10,
+      currencyCode: code,
+      paymentMethod: 'CASH',
+      opening: Money.parse('10', id),
+      receipts: Money.parse('2.30', id),
+      payouts: Money.parse('1', id),
+      changeGiven: Money.parse('0', id),
+      expected: Money.parse(expected, id),
+    );
 
-final balances = <String, dynamic>{
-  'session_id': 7,
-  'as_of': '2026-12-28T09:00:00Z',
-  'lines': [liveLine(1, 'USD', '987.65'), liveLine(2, 'SYP', '5000')],
-};
+PosHistoryBalances balances({int sessionId = 7}) => PosHistoryBalances(
+  sessionId: sessionId,
+  asOf: DateTime.utc(2026, 12, 28, 9),
+  lines: [liveLine(1, 'USD', '987.65'), liveLine(2, 'SYP', '5000')],
+);
 
 PosClosedShiftDetail closed({bool open = false}) =>
     PosClosedShiftDetail.fromJson({
@@ -82,7 +84,7 @@ void main() {
         session: PosShiftHistoryRecord.fromJson(
           session(open: true, privileged: true),
         ),
-        balances: balances,
+        balances: balances(),
         label: (key) => ar ? key.ar : key.en,
         date: (value) => value.toIso8601String(),
       );
@@ -120,9 +122,9 @@ void main() {
 
   test('X rejects blind cashier, closed shift and mismatched payload', () {
     for (final (metadata, payload) in [
-      (session(open: true), balances),
-      (session(open: false, privileged: true), balances),
-      (session(open: true, privileged: true), {...balances, 'session_id': 9}),
+      (session(open: true), balances()),
+      (session(open: false, privileged: true), balances()),
+      (session(open: true, privileged: true), balances(sessionId: 9)),
     ]) {
       expect(
         () => composePosXReport(
