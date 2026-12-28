@@ -77,6 +77,9 @@ dependency_overrides:
   archive: ^4.4.0
 
 dev_dependencies:
+  # Direct development dependency for AST-based architecture checks.
+  # Keep the existing locked analyzer until the generator toolchain is upgraded.
+  analyzer: 6.4.1
   flutter_test:
     sdk: flutter
   bloc_test: ^10.0.0 # blocTest for Cubit/Bloc tests (supports bloc 9)

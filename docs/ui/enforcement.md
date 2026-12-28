@@ -14,6 +14,7 @@ Read the test source before relying on a gate. These are static checks, not a cl
 | [legacy_lookup_wrapper_usage_test.dart](../../test/architecture/legacy_lookup_wrapper_usage_test.dart) | Rejects removed AppLookupPicker, LookupMultiPicker, LookupSinglePicker, CategorySelectionPicker, LookupFilterBar symbols/imports anywhere in lib. |
 | [lookup_picker_template_guard_test.dart](../../test/architecture/lookup_picker_template_guard_test.dart) | No direct AppEntityPicker construction in features; catalog template must delegate through CoreEntityPickerField.fromSource. |
 | [feature_imports_test.dart](../../test/architecture/feature_imports_test.dart), [catalog_details_boundaries_test.dart](../../test/architecture/catalog_details_boundaries_test.dart) | Feature dependency boundaries; inspect actual patterns for exception details. |
+| [layer_boundaries_test.dart](../../test/architecture/layer_boundaries_test.dart) | AST direct imports/exports/parts في طبقات Core/Feature المتداخلة وmarkers IApiClient/RPC في Presentation. exact baseline per file/target/count؛ CI يقارن baseline بقاعدة PR لمنع النمو. لا يحلل الأنواع transitive ولا كل JSON parsing. |
 | [quick_create_initial_name_contract_test.dart](../../test/architecture/quick_create_initial_name_contract_test.dart) | Quick-create initialName contract. |
 | [icon_tone_test.dart](../../test/architecture/icon_tone_test.dart), [sales_units_typography_test.dart](../../test/architecture/sales_units_typography_test.dart) | Targeted visual/typography conventions, not a complete layout audit. |
 

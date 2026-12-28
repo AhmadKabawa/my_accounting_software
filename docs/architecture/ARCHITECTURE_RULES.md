@@ -37,7 +37,7 @@ Core هو موضع البنية التحتية والقدرات العرضية �
 - Core لا يستورد Features.
 - Domain لا يعتمد على Flutter أو Dio أو تفاصيل Storage أو Data أو Presentation.
 - Data لا يستورد Presentation.
-- لا يوجد منطق أعمال داخل Widgets أو Core UI.
+- Presentation تتعامل مع عقود Domain وDI؛ لا استيراد Data ملموس أو IApiClient/RPC مباشر. لا يوجد منطق أعمال داخل Widgets أو Core UI.
 - Feature لا تنشئ Dio أو Storage أو Error system أو Service Locator موازياً.
 - لا تضف package أو abstraction دون حاجة موثقة.
 
@@ -45,7 +45,7 @@ Core هو موضع البنية التحتية والقدرات العرضية �
 
 لا تستورد Feature من Feature أخرى إلا ملف routes الخاص بها (للتنقل). لا صفحاتها ولا Cubits ولا data. التواصل الآخر عبر Core أو عقد Domain عام موثّق. أي استثناء يحتاج ADR. القاعدة **معتمدة** في [ADR-0004](ADR/0004-feature-imports-through-routes-only.md) ويفرضها `test/architecture/feature_imports_test.dart`.
 
-### المخالفات المعروفة — فحص استيرادات نصي بتاريخ 2026-11-04
+### المخالفات التاريخية — فحص استيرادات نصي بتاريخ 2026-11-04 (لا يمثل baseline الحالي)
 
 شمل الفحص ملفات Dart في `lib/app/core/` وفي `lib/app/features/` (الأعداد غير مثبّتة هنا لأنها تتقادم؛ المرجع الاختبار نفسه).
 
@@ -58,7 +58,7 @@ Core هو موضع البنية التحتية والقدرات العرضية �
 
 
 ### حالة الفرض الآلي
-تفرض اختبارات `test/architecture/` أجزاء من هذه القواعد: `platform_isolation_test` (واجهات المنصة خارج `core/platform/`، انظر [PLATFORM_STRATEGY](PLATFORM_STRATEGY.md))، و`feature_imports_test` (الاستيراد بين الميزات)، و`no_raw_ui_in_features_test` (العناصر الخام في الميزات)، و`no_magic_numbers_test` (الأرقام المباشرة). تعمل ضمن `flutter test`. يُتحقق بـ CI في `flutter-ci.yml` بالأوامر: `pub get`, `dart format --set-exit-if-changed .`, `analyze --no-fatal-infos`, `test`. يظل `analysis_options.yaml` معتمداً على `flutter_lints` فقط؛ لذلك لا يُدّعى فرض القواعد التي لا تغطيها اختبارات `test/architecture/`، وبقية القواعد تُراجع يدوياً وفق §9.
+تفرض اختبارات `test/architecture/` أجزاء من هذه القواعد: `feature_imports_test`، `platform_isolation_test`، `no_raw_ui_in_features_test`، `no_magic_numbers_test` و[حارس حدود الطبقات](../../test/architecture/layer_boundaries_test.dart). هذا الأخير يفحص AST للاستيراد والتصدير والـpart وعلامات transport المباشرة في العرض لكل طبقة Core/Feature متداخلة؛ [baseline](../../test/architecture/layer_boundaries_baseline.json) دقيق حسب الملف والهدف وعدد التكرارات ولا يُزاد، ويجب حذف كل إدخال متقاعد. استخراج الجرد للقراءة فقط عبر `dart run test/architecture/layer_boundary_inventory.dart`؛ لا يعيد كتابة baseline. CI يرفض نموه في PR. هذا فحص مباشر وليس تحليل graph للأنواع أو دليلاً على صحة العقد. أوامر CI الفعلية في [workflow](../../.github/workflows/flutter-ci.yml)؛ format gate مرحلة لاحقة. بقية القواعد تُراجع يدوياً وفق §9.
 
 ## 5. Responsive وTheme وWidgets
 
