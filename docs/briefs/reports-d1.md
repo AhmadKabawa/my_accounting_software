@@ -21,3 +21,5 @@ Business date uses existing configured TIMEZONE and erp.local_date; the server c
 - Verify mapper decimals, missing values, access/range/page, empty/error/not-found, RTL/LTR at 360/1200, scope change, and actual test REST/JWT roles following owner authorization. CI only (no local Flutter or Supabase migration execution).
 
 Independent technical review: conditional recommendation only. Existing PURCHASER shape can read reports+costs but not POS sessions, thus narrow identity lookup is necessary. Reviewer required an explicit cashier filter and separate revenue/cost incomplete flags; both are implemented in candidate. No owner approval or live execution; REST/JWT and fixture tests remain required. No direct table or role grants. 4B POS overlap with C1/C2 is left for integration after foundation 4B is accepted; no edits to POS in D1.
+
+Server denial/unavailable clears previous pages, including on refresh; an equivalent access refresh hides the mounted list without discarding its filters. A changed scope starts a new list.

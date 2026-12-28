@@ -80,6 +80,12 @@ void main() {
     final cubit = ReportsCubit(repo, fixture.access, ReportScope(fixture.access.state.snapshot!), 1, FlashMessages());
     await cubit.load();
     expect(cubit.state.result?.totalCount, 52);
+    repo.failure = const PermissionFailure();
+    await cubit.refresh();
+    expect(cubit.state.result, isNull);
+    expect(cubit.state.failure?.messageKey, ReportKeys.denied);
+    repo.failure = null;
+    await cubit.refresh();
     await cubit.setPage(2);
     expect(repo.queries.last.page, 2);
     repo.failure = const NotFoundFailure();

@@ -40,11 +40,31 @@ class ReportsCubit extends PagedListCubit<ReportRow, ReportQuery, PagedMutationK
       return const Left(PermissionFailure(messageKey: ReportKeys.denied));
     }
     return result.fold(
-      (failure) => Left(failure is NotFoundFailure
-          ? const NotFoundFailure(messageKey: ReportKeys.unavailable)
-          : failure),
+      (failure) => Left(switch (failure) {
+        NotFoundFailure() => const NotFoundFailure(messageKey: ReportKeys.unavailable),
+        PermissionFailure() || UnauthorizedFailure() =>
+          const PermissionFailure(messageKey: ReportKeys.denied),
+        _ => failure,
+      }),
       (page) => Right(page),
     );
+  }
+
+  @override
+  Future<void> load() async {
+    await super.load();
+    // Never preserve a previously successful page under a server denial or
+    // removed backend contract, even if the local access snapshot is stale.
+    if (!isClosed && (state.failure is PermissionFailure ||
+        state.failure is UnauthorizedFailure || state.failure is NotFoundFailure)) {
+      emit(state.copyWith(clearResult: true));
+    }
+  }
+
+  @override
+  Future<void> clearFilters() async {
+    applyQuery(state.query.copyWith(from: initialQuery.from, through: initialQuery.through));
+    await super.clearFilters();
   }
 
   @override

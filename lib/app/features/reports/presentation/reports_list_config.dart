@@ -64,6 +64,11 @@ reportsListConfig(ReportsCubit Function() createCubit) => CrudListConfig(
   },
   headerExtras: (slot) => [
     const AppText(ReportKeys.scope),
+    if (!slot.state.query.isValuation)
+      AppText.raw(
+        '${slot.state.query.from.toIso8601String().split('T').first} – '
+        '${slot.state.query.through.toIso8601String().split('T').first}',
+      ),
     AppText(switch (slot.state.query.type) {
       ReportType.sales => ReportKeys.salesBasis,
       ReportType.valuation => ReportKeys.valuationBasis,

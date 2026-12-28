@@ -34,6 +34,7 @@ enum ReportKeys implements AppKey {
   unavailable(ar: 'التقرير غير متاح؛ عقد الخادم لم يُنشر بعد.', en: 'Report unavailable; the server contract has not been deployed.'),
   denied(ar: 'لا تملك صلاحية عرض هذا التقرير.', en: 'You do not have permission to view this report.'),
   loadingAccess(ar: 'التحقق من صلاحية التقارير', en: 'Checking report access'),
+  accessFailed(ar: 'تعذر التحقق من صلاحيات التقارير.', en: 'Could not verify report access.'),
   apply(ar: 'تطبيق', en: 'Apply');
 
   const ReportKeys({required this.ar, required this.en});

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
@@ -25,7 +27,11 @@ class ReportsPage extends StatelessWidget {
     // scope; replace the engine when the user, branch, or permission changes.
     buildWhen: (_, current) => current.isReady || current.status == AccessStatus.initial,
     builder: (context, state) {
-      if (!state.isReady) return _status(ReportKeys.loadingAccess);
+      if (!state.isReady) {
+        return BlocBuilder<AccessCubit, AccessState>(
+          bloc: access, builder: (_, current) => _accessStatus(current),
+        );
+      }
       final scope = ReportScope(state.snapshot!);
       if (!scope.canRead) return _status(ReportKeys.denied);
       return BlocProvider.value(
@@ -50,7 +56,7 @@ class ReportsPage extends StatelessWidget {
                   ),
                 ),
               ),
-              if (!visible) _status(ReportKeys.loadingAccess),
+              if (!visible) _accessStatus(current),
             ],
           );
           },
@@ -59,12 +65,17 @@ class ReportsPage extends StatelessWidget {
     },
   );
 
-  Widget _status(ReportKeys status) => AppPageBody(
+  Widget _accessStatus(AccessState state) => state.status == AccessStatus.failure
+      ? _status(ReportKeys.accessFailed, retry: access.retry)
+      : _status(ReportKeys.loadingAccess);
+
+  Widget _status(ReportKeys status, {VoidCallback? retry}) => AppPageBody(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const AppPageHeader(titleKey: ReportKeys.title),
         AppText(status),
+        if (retry != null) AppButton(CommonKeys.retry, onPressed: retry),
       ],
     ),
   );
