@@ -88,6 +88,11 @@ class _CollectionState extends State<_CollectionDialog> {
       widget.access.canOperate(const Permission('pos.session')) &&
       widget.access.canOperate(const Permission('finance.payments'));
 
+  // Part extensions delegate state changes to the owning State object.
+  void _updateUi(VoidCallback update) {
+    if (mounted) setState(update);
+  }
+
   CollectionCurrency? get selected =>
       debt?.currencies.where((value) => value.id == currency).firstOrNull;
   Money? get entered {
