@@ -16,9 +16,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
 import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
 import 'package:accounting_software/app/features/sales/presentation/routing/sales_routes.dart';
-import '../data/pos_repository.dart';
+import '../domain/pos_shift_read_repository.dart';
 import '../domain/pos_keys.dart';
-import '../domain/pos_models.dart';
 import '../domain/pos_shift_history.dart';
 import 'pos_shift_history_gate.dart';
 import 'pos_shift_history_page.dart';
@@ -27,12 +26,6 @@ import 'routing/pos_routes.dart';
 
 part 'pos_shift_history_detail_sections.part.dart';
 
-typedef _ShiftDetail = ({
-  PosShiftHistoryRecord session,
-  PosClosedShiftDetail? closed,
-  List<PosJson>? live,
-});
-
 class PosShiftHistoryDetailPage extends StatelessWidget {
   const PosShiftHistoryDetailPage({
     super.key,
@@ -40,7 +33,7 @@ class PosShiftHistoryDetailPage extends StatelessWidget {
     required this.repository,
   });
   final int? session;
-  final PosRepository repository;
+  final PosShiftReadRepository repository;
 
   @override
   Widget build(BuildContext context) => PosShiftHistoryGate(
@@ -61,43 +54,19 @@ class _ShiftDetailBody extends StatefulWidget {
     required this.repository,
   });
   final int? session;
-  final PosRepository repository;
+  final PosShiftReadRepository repository;
 
   @override
   State<_ShiftDetailBody> createState() => _ShiftDetailBodyState();
 }
 
 class _ShiftDetailBodyState extends State<_ShiftDetailBody> {
-  late Future<_ShiftDetail> _data = _load();
+  late Future<PosShiftHistoryDetail> _data = _load();
 
-  Future<_ShiftDetail> _load() async {
+  Future<PosShiftHistoryDetail> _load() async {
     final id = widget.session;
     if (id == null || id <= 0) throw const NotFoundFailure();
-    final metadata = await widget.repository.rpc('pos_shift_history_entry', {
-      'p_session': id,
-    });
-    if (metadata.isEmpty) throw const NotFoundFailure();
-    final session = PosShiftHistoryRecord.fromJson(metadata);
-    if (session.id != id) throw const ServerFailure();
-    if (!session.isOpen) {
-      final payload = await widget.repository.rpc('pos_closed_shift_detail', {
-        'p_session': id,
-      });
-      final detail = PosClosedShiftDetail.fromJson(payload);
-      if (detail.session.id != id || detail.session.isOpen)
-        throw const ServerFailure();
-      return (session: detail.session, closed: detail, live: null);
-    }
-
-    List<PosJson>? live;
-    if (session.canViewBalances) {
-      final payload = await widget.repository.rpc('pos_shift_balances', {
-        'p_session': id,
-      });
-      if (payload['session_id'] != id) throw const ServerFailure();
-      live = posRows(payload['lines']);
-    }
-    return (session: session, closed: null, live: live);
+    return widget.repository.shiftHistoryDetail(id);
   }
 
   @override
@@ -117,7 +86,7 @@ class _ShiftDetailBodyState extends State<_ShiftDetailBody> {
         const AppBreadcrumbItem(label: PosKeys.shiftHistoryDetail),
       ],
     );
-    return FutureBuilder<_ShiftDetail>(
+    return FutureBuilder<PosShiftHistoryDetail>(
       future: _data,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {

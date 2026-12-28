@@ -24,11 +24,9 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import '../data/pos_repository.dart';
+import '../domain/pos_shift_read_repository.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_list_query.dart';
-import '../domain/pos_models.dart';
-import '../domain/pos_read_records.dart';
 import '../domain/pos_shift_history.dart';
 import 'pos_read_list_cubit.dart';
 import 'pos_shift_history_gate.dart';
@@ -47,7 +45,7 @@ class PosShiftHistoryPage extends StatelessWidget {
     required this.messages,
     this.fromSale = false,
   });
-  final PosRepository repository;
+  final PosShiftReadRepository repository;
   final FlashMessages messages;
   final bool fromSale;
 
@@ -73,27 +71,7 @@ class PosShiftHistoryPage extends StatelessWidget {
     createCubit: () => _HistoryCubit(
       query: const PosListQuery(sort: PosListSort.opened),
       messages: messages,
-      loadPage: (query) async {
-        final json = await repository.rpc('pos_shift_history', {
-          'p_query': {
-            'search': query.search,
-            'sort': query.order,
-            'limit': query.pageSize,
-            'offset': query.offset,
-            if (query.from case final date?) 'from': DateOnly.toApiString(date),
-            if (query.through case final date?)
-              'through': DateOnly.toApiString(date),
-            if (query.cashier case final id?) 'cashier_id': id,
-            if (query.terminal case final id?) 'terminal_id': id,
-            if (query.status case final status?) 'status': status,
-          },
-        });
-        final page = posReadPage(json, query, PosShiftHistoryRecord.fromJson);
-        return (
-          page: page,
-          counts: [page.totalCount, json['open_count'] as int],
-        );
-      },
+      loadPage: repository.shiftHistory,
     ),
     rowId: (row) => row.id,
     itemLabel: (row) => row.terminal,

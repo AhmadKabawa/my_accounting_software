@@ -1,4 +1,6 @@
 import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/core/foundation/date/date_only.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
@@ -8,9 +10,13 @@ import 'package:accounting_software/app/core/network/api_end_points.dart';
 import '../domain/pos_models.dart';
 import '../domain/pos_final_models.dart';
 import '../domain/pos_keys.dart';
+import '../domain/pos_list_query.dart';
+import '../domain/pos_read_records.dart';
+import '../domain/pos_shift_history.dart';
+import '../domain/pos_shift_read_repository.dart';
 import 'pos_endpoints.dart';
 
-class PosRepository {
+class PosRepository implements PosShiftReadRepository {
   const PosRepository(this._api);
   final IApiClient _api;
   T _unwrap<T>(
@@ -165,6 +171,106 @@ class PosRepository {
     int customer,
     int currency,
   ) async => PosCustomerContext(await customerContext(session, customer, currency));
+
+  // Decode the entire typed projection at the data boundary; a malformed
+  // backend response is a read failure, never an exception from a widget.
+  T _decodeShiftRead<T>(T Function() decode) {
+    try {
+      return decode();
+    } on FormatException {
+      throw const ServerFailure();
+    } on TypeError {
+      throw const ServerFailure();
+    }
+  }
+
+  @override
+  Future<PosReadPage<PosShiftExpenseRecord>> shiftExpenses(
+    int session, PosListQuery query,
+  ) async {
+    final json = await rpc('pos_my_shift_expenses', {
+      'p_session': session,
+      'p_search': query.search,
+      'p_sort': query.order,
+      'p_limit': query.pageSize,
+      'p_offset': query.offset,
+    });
+    return _decodeShiftRead(() {
+      final page = posReadPage(json, query, PosShiftExpenseRecord.fromJson);
+      return (page: page, counts: [page.totalCount, json['unreviewed_count'] as int]);
+    });
+  }
+
+  @override
+  Future<PosReadPage<PosShiftHistoryRecord>> shiftHistory(PosListQuery query) async {
+    final json = await rpc('pos_shift_history', {
+      'p_query': {
+        'search': query.search,
+        'sort': query.order,
+        'limit': query.pageSize,
+        'offset': query.offset,
+        if (query.from case final date?) 'from': DateOnly.toApiString(date),
+        if (query.through case final date?) 'through': DateOnly.toApiString(date),
+        if (query.cashier case final id?) 'cashier_id': id,
+        if (query.terminal case final id?) 'terminal_id': id,
+        if (query.status case final status?) 'status': status,
+      },
+    });
+    return _decodeShiftRead(() {
+      final page = posReadPage(json, query, PosShiftHistoryRecord.fromJson);
+      return (page: page, counts: [page.totalCount, json['open_count'] as int]);
+    });
+  }
+
+  @override
+  Future<PosShiftOptionsPage> shiftHistoryOptions(
+    PosShiftOptionKind kind, String search, int offset,
+  ) async {
+    final json = await rpc('pos_shift_history_options', {
+      'p_kind': kind.name, 'p_search': search, 'p_offset': offset,
+    });
+    return _decodeShiftRead(() => (
+      rows: posRows(json['rows']).map((row) => PosShiftOption(
+        id: row['id'] as String,
+        label: row['label'] as String,
+      )).toList(growable: false),
+      totalCount: json['total_count'] as int,
+    ));
+  }
+
+  @override
+  Future<PosShiftHistoryDetail> shiftHistoryDetail(int id) async {
+    if (id <= 0) throw const NotFoundFailure();
+    final metadata = await rpc('pos_shift_history_entry', {'p_session': id});
+    if (metadata.isEmpty) throw const NotFoundFailure();
+    final session = _decodeShiftRead(() => PosShiftHistoryRecord.fromJson(metadata));
+    if (session.id != id) throw const ServerFailure();
+    if (!session.isOpen) {
+      final payload = await rpc('pos_closed_shift_detail', {'p_session': id});
+      final detail = _decodeShiftRead(() => PosClosedShiftDetail.fromJson(payload));
+      if (detail.session.id != id || detail.session.isOpen) throw const ServerFailure();
+      return (session: detail.session, closed: detail, live: null);
+    }
+    List<PosHistoryBalanceLine>? live;
+    if (session.canViewBalances) {
+      final payload = await rpc('pos_shift_balances', {'p_session': id});
+      if (payload['session_id'] != id) throw const ServerFailure();
+      live = _decodeShiftRead(() => posRows(payload['lines']).map((row) {
+        final currency = row['currency_id'] as int;
+        Money amount(String field) => Money.parse(row[field] as String, currency);
+        return PosHistoryBalanceLine(
+          currencyCode: row['currency_code'] as String,
+          paymentMethod: row['payment_method'] as String?,
+          opening: amount('opening'),
+          receipts: amount('receipts'),
+          payouts: amount('payouts'),
+          changeGiven: amount('change_given'),
+          expected: amount('expected'),
+        );
+      }).toList(growable: false));
+    }
+    return (session: session, closed: null, live: live);
+  }
 
   Future<PosJson> save(int session,PosBasket basket) => rpc('pos_save_draft',{
     'p_session':session,'p_uuid':basket.uuid,'p_header':basket.header,'p_items':basket.items});
