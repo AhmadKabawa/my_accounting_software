@@ -22,8 +22,7 @@ enum DamagedKeys implements AppKey {
     'Available items in authorized damaged warehouses appear here.',
   ),
   noResults('لا يوجد مخزون تالف مطابق', 'No matching damaged stock'),
-  clearFilters('غيّر البحث أو الفلاتر.', 'Adjust your search or filters.'),
-  unavailable('—', '—');
+  clearFilters('غيّر البحث أو الفلاتر.', 'Adjust your search or filters.');
 
   const DamagedKeys(this.ar, this.en);
   @override

@@ -124,8 +124,7 @@ enum ReturnKeys implements AppKey {
   ),
   details('تفاصيل المرتجع', 'Return details'),
   voucher('سند الاسترداد', 'Refund voucher'),
-  movement('حركة الصنف', 'Variant movement history'),
-  unavailable('—', '—');
+  movement('حركة الصنف', 'Variant movement history');
 
   const ReturnKeys(this.ar, this.en);
   @override

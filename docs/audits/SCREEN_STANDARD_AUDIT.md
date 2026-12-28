@@ -9,6 +9,10 @@ Source review of the finance/inventory integration branch and its shared Core be
 
 | Screen | Cards | Search | Sort | Currency | Fields | Defaults |
 |---|---|---|---|---|---|---|
+| `lib/app/features/purchasing/returns/presentation/pages/return_list_page.dart` | Exact server counts with branch scope | Return number | Date and number | Posted native amount behind costs.view | Core filters and row links | Date descending |
+| `lib/app/features/purchasing/returns/presentation/pages/return_document_page.dart` | Fixed refund estimate | Scoped posted invoice picker | N/A | Invoice currency | Core fields, confirmation and guarded footer | Invoice, warehouse and variant from link |
+| `lib/app/features/purchasing/returns/presentation/pages/return_detail_page.dart` | N/A | N/A | N/A | Posted native amount behind costs.view | Detail fields and related links | Read-only |
+| `lib/app/features/inventory/damaged/presentation/damaged_page.dart` | Exact stock counts | Product, SKU or variant | Product and available quantity | N/A | Warehouse and branch filters, scoped row actions | Damaged warehouses with available units |
 | `lib/app/features/org/pos_terminals/presentation/pages/org_pos_terminals_page.dart` | Server counts by branch or selected terminal | Engine | Name and code; employee and username | N/A | Core pickers, editor and row actions | Selected operable branch |
 | `lib/app/features/org/pos_terminals/presentation/pages/org_pos_wizard_page.dart` | N/A | Core entity pickers | N/A | N/A | WizardScaffold and shared terminal fields | Selected branch and optional initial assignment |
 | `lib/app/features/accounting/presentation/accounting_screen.dart` | Server counts and mapping coverage | Full authorized hierarchy | Code/name | Base currency, own-account only | Core entity editor and pickers | Inherited type; no guessed balance |

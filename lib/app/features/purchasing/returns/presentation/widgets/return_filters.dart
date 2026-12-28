@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_range_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
@@ -23,7 +24,7 @@ List<Widget> returnFilters(ReturnSlot s) {
     selected: [if (selected != null) selected],
     source: EntityPickerSource(
       options: options,
-      unknownItemLabel: label(ReturnKeys.unavailable),
+      unknownItemLabel: label(CommonKeys.noValue),
     ),
     onChanged: (v) => update(v.firstOrNull),
   );
@@ -37,7 +38,7 @@ List<Widget> returnFilters(ReturnSlot s) {
     ], (v) => s.cubit.setQuery(q.change(status: (v,)))),
     PurchaseInvoicesRoutes.supplierFilter(
       supplierId: q.supplier,
-      supplierName: q.supplier == null ? null : label(ReturnKeys.unavailable),
+      supplierName: q.supplier == null ? null : label(CommonKeys.noValue),
       onChanged: (id) => s.cubit.setQuery(q.change(supplier: (id,))),
     ),
     picker(ReturnKeys.branch, q.branch, [
@@ -83,7 +84,7 @@ List<FilterBarFilter> returnChips(ReturnSlot s) {
                 .where((r) => r.supplierId == supplier)
                 .firstOrNull
                 ?.supplier ??
-            label(ReturnKeys.unavailable),
+            label(CommonKeys.noValue),
         onRemove: () => s.cubit.setQuery(q.change(supplier: (null,))),
       ),
     if (q.branch case final branch?)
@@ -95,7 +96,7 @@ List<FilterBarFilter> returnChips(ReturnSlot s) {
                 .where((b) => b.id == branch)
                 .firstOrNull
                 ?.name ??
-            label(ReturnKeys.unavailable),
+            label(CommonKeys.noValue),
         onRemove: () => s.cubit.setQuery(q.change(branch: (null,))),
       ),
     if (q.settlement case final method?)

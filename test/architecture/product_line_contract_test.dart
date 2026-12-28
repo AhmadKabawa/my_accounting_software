@@ -32,9 +32,12 @@ void main() {
     // Only explicit variant operations qualify. CAT-09 sets one independent
     // minimum/reorder quantity per warehouse + variant (B9 owner brief).
     // A product rollup cannot identify that row for editing or bulk staging.
+    // INV-04 dispositions likewise act on one warehouse + variant record.
+    // Its reviewed row contract is in docs/briefs/damaged_inventory.md.
     // Keep the allow-list exact: ordinary catalog lists remain prohibited.
     const exceptions = <String>{
       'lib/app/features/inventory/reorder_levels/presentation/reorder_list_config.dart',
+      'lib/app/features/inventory/damaged/presentation/damaged_list_config.dart',
     };
     final rawRow = RegExp(
       r'rowId\s*:\s*\([^)]*\)\s*=>\s*\w+\.(?:variantId|sku)\b',
@@ -55,7 +58,8 @@ void main() {
     expect(
       detected,
       exceptions,
-      reason: 'New raw SKU lists require explicit review; remove retired exemptions',
+      reason:
+          'New raw SKU lists require explicit review; remove retired exemptions',
     );
   });
 }

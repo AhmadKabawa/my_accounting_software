@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -120,7 +121,7 @@ List<Widget> _filters(_Slot s) {
       label: InventoryKeys.warehouse.tr(context: s.context),
       selected: [if (q.warehouse case final id?) id],
       source: EntityPickerSource(
-        unknownItemLabel: DamagedKeys.unavailable.tr(context: s.context),
+        unknownItemLabel: CommonKeys.noValue.tr(context: s.context),
         options: [
           for (final w in warehouses)
             if (q.branch == null || q.branch == w.branchId)
@@ -133,7 +134,7 @@ List<Widget> _filters(_Slot s) {
       label: DamagedKeys.branch.tr(context: s.context),
       selected: [if (q.branch case final id?) id],
       source: EntityPickerSource(
-        unknownItemLabel: DamagedKeys.unavailable.tr(context: s.context),
+        unknownItemLabel: CommonKeys.noValue.tr(context: s.context),
         options: [
           for (final branch in scope.snapshot?.viewableBranches ?? [])
             if (warehouses.any((w) => w.branchId == branch.id))
@@ -150,7 +151,7 @@ List<Widget> _filters(_Slot s) {
 List<FilterBarFilter> _chips(_Slot s) {
   final q = s.state.query;
   final scope = s.cubit.scope;
-  final unknown = DamagedKeys.unavailable.tr(context: s.context);
+  final unknown = CommonKeys.noValue.tr(context: s.context);
   return [
     if (q.warehouse case final id?)
       FilterBarFilter(

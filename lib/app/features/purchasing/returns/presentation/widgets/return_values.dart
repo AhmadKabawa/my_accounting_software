@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -31,8 +32,7 @@ Widget returnAmount(
   bool saved = false,
   AppTextType textType = AppTextType.bodyMedium,
 }) {
-  if (amount == null || code == null)
-    return const AppText(ReturnKeys.unavailable);
+  if (amount == null || code == null) return const AppText(CommonKeys.noValue);
   final currency = returnCurrency(amount.currencyId, code);
   return saved
       ? AppBatchedMoneyText.resolved(

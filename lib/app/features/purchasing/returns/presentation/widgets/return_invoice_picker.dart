@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
@@ -101,7 +102,7 @@ class _ReturnInvoicePickerState extends State<ReturnInvoicePicker> {
         onSearchChanged: (search) => _load(search: search),
         hasMore: _hasMore,
         onLoadMore: () => _load(more: true),
-        unknownItemLabel: ReturnKeys.unavailable.tr(context: context),
+        unknownItemLabel: CommonKeys.noValue.tr(context: context),
       ),
       onChanged: (values) {
         if (values.firstOrNull case final id?) widget.editor.selectInvoice(id);

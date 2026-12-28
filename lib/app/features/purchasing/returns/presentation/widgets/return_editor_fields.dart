@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -50,7 +51,7 @@ class ReturnEditorFields extends StatelessWidget {
                     AppEntityOption(value: w.id, label: w.name, code: w.code),
                 ],
                 onChanged: (v) => editor.selectWarehouse(v.firstOrNull),
-                unknownItemLabel: ReturnKeys.unavailable.tr(context: context),
+                unknownItemLabel: CommonKeys.noValue.tr(context: context),
               ),
               SearchableDropdown<ReturnSettlement>(
                 labelKey: ReturnKeys.settlement,
