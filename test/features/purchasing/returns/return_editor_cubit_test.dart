@@ -126,6 +126,18 @@ void main() {
     expect(repository.saves, 1);
   });
 
+  test(
+    'a legacy cash draft cannot open finance before the link RPC is deployed',
+    () async {
+      await chooseCashAndSave();
+      repository.saveFailure = const ReturnSaveUnavailable();
+      await editor.advance(unexpectedVoucher);
+      expect(editor.error, ReturnKeys.missingRpc);
+      expect(editor.disabledReason, ReturnKeys.missingRpc);
+      expect(repository.posts, 0);
+    },
+  );
+
   test('rechecks stock before opening a voucher', () async {
     await chooseCashAndSave();
     repository.available = Decimal.zero;

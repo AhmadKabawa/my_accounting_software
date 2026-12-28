@@ -115,6 +115,7 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
     }
     if (_saveUnavailable &&
         (action == ReturnAction.save ||
+            action == ReturnAction.refund ||
             action == ReturnAction.retryPost && record?.refundId == null))
       return ReturnKeys.missingRpc;
     final original = invoice;
@@ -259,6 +260,8 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
         if (_refundUnknown) return;
         if (refund?.posted != true) {
           final saved = record!;
+          await repository.checkRefundService(saved, access());
+          if (isClosed) return;
           await launch(
             saved.id,
             preview!.total,

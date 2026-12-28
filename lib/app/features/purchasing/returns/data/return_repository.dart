@@ -453,6 +453,17 @@ class ReturnRepository {
     return result['id'] as int;
   }
 
+  Future<void> checkRefundService(
+    PurchaseReturn record,
+    ReturnAccess access,
+  ) async {
+    if (!access.canRefund(record.branch)) throw const PermissionFailure();
+    await _save(record.id, {
+      'check_refund_service': true,
+      'updated_at': record.version,
+    }, const []);
+  }
+
   Future<void> link(
     PurchaseReturn record,
     ReturnRefund refund,

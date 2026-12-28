@@ -192,6 +192,14 @@ class ReturnRepositoryFake extends ReturnRepository {
   }
 
   @override
+  Future<void> checkRefundService(
+    PurchaseReturn record,
+    ReturnAccess access,
+  ) async {
+    if (saveFailure case final failure?) throw failure;
+  }
+
+  @override
   Future<void> link(
     PurchaseReturn record,
     ReturnRefund refund,

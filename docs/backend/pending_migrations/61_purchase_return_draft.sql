@@ -5,6 +5,43 @@ alter table public.purchase_returns add column draft_request_id uuid;
 alter table public.purchase_returns add constraint purchase_returns_draft_request_key
   unique (draft_request_id);
 
+-- Serialize cash-refund allocations for one purchase draft. Customer returns
+-- and allocations on posted purchase returns keep the existing payment rules.
+create function erp.guard_purchase_draft_refund() returns trigger
+language plpgsql security definer set search_path to ''
+as $guard$
+declare
+  v_return_id bigint;
+begin
+  if new.purchase_return_id is null or new.allocation_type <> 'REFUND' then
+    return new;
+  end if;
+  if exists (select 1 from public.payments
+      where id=new.payment_id and reversal_of_payment_id is not null) then
+    return new;
+  end if;
+  select id into v_return_id from public.purchase_returns
+    where id=new.purchase_return_id and status='DRAFT' and settlement_method='CASH_REFUND'
+      and erp.can_access_branch(branch_id, true)
+    for update;
+  if found and exists (
+    select 1 from public.payment_allocations a join public.payments p on p.id=a.payment_id
+    where a.purchase_return_id=v_return_id and a.allocation_type='REFUND'
+      and p.id<>new.payment_id and p.payment_type='REFUND'
+      and p.status in ('DRAFT','POSTED') and p.reversal_of_payment_id is null
+  ) then
+    perform erp.raise_err('ERP18','DOC_LINK_MISMATCH','A supplier refund voucher already exists');
+  end if;
+  return new;
+end
+$guard$;
+
+revoke all on function erp.guard_purchase_draft_refund() from public, anon, authenticated;
+create trigger trg_purchase_draft_refund_unique
+before insert or update of purchase_return_id,payment_id,allocation_type
+on public.payment_allocations for each row
+execute function erp.guard_purchase_draft_refund();
+
 create function public.save_purchase_return_draft(
   p_return_id bigint, p_header jsonb, p_items jsonb
 ) returns jsonb
@@ -34,7 +71,7 @@ begin
     or jsonb_typeof(p_items) is distinct from 'array'
     or exists (select 1 from jsonb_object_keys(p_header) as h(key)
       where key not in ('request_id','purchase_invoice_id','warehouse_id',
-        'return_date','return_reason','settlement_method','notes','updated_at','refund_payment_id'))
+        'return_date','return_reason','settlement_method','notes','updated_at','refund_payment_id','check_refund_service'))
   then
     perform erp.raise_err('ERP22','INVALID_STATE','Invalid return draft payload');
   end if;
@@ -49,6 +86,16 @@ begin
     if v_return.status <> 'DRAFT' then
       perform erp.raise_err('ERP03','DOC_ITEMS_LOCKED','Return is locked');
     end if;
+    if p_header ? 'check_refund_service' then
+      if p_header <> jsonb_build_object('check_refund_service', true, 'updated_at', p_header->>'updated_at')
+        or p_items <> '[]'::jsonb
+        or v_return.settlement_method <> 'CASH_REFUND'
+        or v_return.updated_at is distinct from v_version
+      then
+        perform erp.raise_err('ERP22','INVALID_STATE','Invalid refund service check');
+      end if;
+      return jsonb_build_object('id',v_return.id);
+    end if;
     if v_payment is not null then
       if p_header <> jsonb_build_object('refund_payment_id', v_payment)
         or p_items <> '[]'::jsonb
@@ -58,7 +105,7 @@ begin
         perform erp.raise_err('ERP18','DOC_LINK_MISMATCH','Invalid refund link');
       end if;
       select coalesce(sum(round(i.quantity * i.unit_cost,4)
-        + round(l.tax_amount * i.quantity / l.quantity,4)),0)
+        + round(coalesce(l.tax_amount,0) * i.quantity / l.quantity,4)),0)
         into v_total
         from public.purchase_return_items i
         join public.purchase_invoice_items l on l.id=i.purchase_invoice_item_id
@@ -94,7 +141,7 @@ begin
     if v_return.updated_at is distinct from v_version then
       perform erp.raise_err('ERP22','INVALID_STATE','PURCHASE_RETURN_VERSION_CONFLICT');
     end if;
-  elsif v_request is null or v_payment is not null or v_version is not null then
+  elsif v_request is null or v_payment is not null or v_version is not null or p_header ? 'check_refund_service' then
     perform erp.raise_err('ERP22','INVALID_STATE','Invalid return request identity');
   end if;
 
