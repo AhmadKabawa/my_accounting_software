@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/accounting/presentation/localization/accounting_keys.dart';
+import 'package:accounting_software/app/features/accounting/domain/accounting_failure_keys.dart';
 import 'package:accounting_software/app/features/sales/presentation/localization/sales_keys.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
@@ -233,6 +235,8 @@ final List<AppKey> allKeys = <AppKey>[
   ...FinancialAccountsFailureKeys.values,
   ...FinancialAccountKeys.values,
   ...FinanceMasterKeys.values,
+  ...AccountingKeys.values,
+  ...AccountingFailureKeys.values,
   ...BalanceKeys.values,
   ...StatementKeys.values,
   ...AdjustmentKeys.values,
@@ -288,3 +292,4 @@ final List<AppKey> allKeys = <AppKey>[
   ...HomeKeys.values,
   ...OnboardingKeys.values,
 ];
+

@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/accounting/presentation/routing/accounting_go_routes.dart';
 import 'package:accounting_software/app/features/sales/presentation/routing/sales_go_routes.dart';
 import 'package:accounting_software/app/features/access/presentation/routing/access_routes.dart';
 import 'package:accounting_software/app/features/pos/presentation/routing/pos_routes.dart';
@@ -237,6 +238,7 @@ class AppRouter {
               ...buildCashboxesGoRoutes(accessCubit: accessCubit),
               ...buildFinancialAccountsGoRoutes(accessCubit: accessCubit),
               ...buildFinanceGoRoutes(),
+              ...buildAccountingGoRoutes(),
             ],
           ),
           StatefulShellBranch(
@@ -406,3 +408,4 @@ class AppRouter {
     branchSelectionRequired: accessCubit.state.needsBranchSelection,
   );
 }
+

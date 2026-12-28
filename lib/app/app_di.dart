@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/accounting/di/accounting_di.dart';
 import 'package:accounting_software/app/features/sales/di/sales_di.dart';
 import 'package:accounting_software/app/features/pos/di/pos_di.dart';
 import 'package:accounting_software/app/features/finance/payments/di/payment_vouchers_di.dart';
@@ -65,6 +66,7 @@ Future<void> initServiceLocator() async {
   initCashboxesDI();
   initFinancialAccountsDI();
   initFinanceMasterDI();
+  initAccountingDI();
   initPaymentVouchersDI();
   initBalancesDI();
   initExpensesDI();
@@ -106,3 +108,4 @@ Future<void> initServiceLocator() async {
   initOnBoardingDI();
   initSplashDI(checkSession: sl<SessionCubit>().checkAuthentication);
 }
+

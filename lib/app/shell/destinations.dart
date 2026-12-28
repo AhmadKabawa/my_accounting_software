@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/accounting/presentation/routing/accounting_routes.dart';
 import 'package:accounting_software/app/features/sales/presentation/routing/sales_routes.dart';
 import 'package:accounting_software/app/features/sales/presentation/localization/sales_keys.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
@@ -379,6 +380,18 @@ final appDestinations = List<AppDestination>.unmodifiable([
           path: '/finance/categories-reasons',
         ),
         NavBarChild(
+          group: AccountingRoutes.title,
+          label: AccountingRoutes.chartTitle,
+          icon: AppIcons.attributes,
+          path: AccountingRoutes.chart.path,
+        ),
+        NavBarChild(
+          group: AccountingRoutes.title,
+          label: AccountingRoutes.mappingTitle,
+          icon: AppIcons.checklist,
+          path: AccountingRoutes.mapping.path,
+        ),
+        NavBarChild(
           group: FinanceKeys.groupBalances,
           label: BalanceKeys.title,
           icon: AppIcons.payment,
@@ -394,6 +407,8 @@ final appDestinations = List<AppDestination>.unmodifiable([
     ),
     branchIndex: 5,
     childPermissions: {
+      AccountingRoutes.chart.path: AccountingRoutes.read,
+      AccountingRoutes.mapping.path: AccountingRoutes.read,
       '/finance/accounts': FinancePermissions.financialRead,
       '/finance/cashboxes': FinancePermissions.financialRead,
       '/finance/payments': const Permission('finance.payments'),
@@ -569,3 +584,4 @@ AppDestination _filterChildren(
     ),
   );
 }
+
