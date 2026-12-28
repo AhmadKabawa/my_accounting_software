@@ -408,4 +408,3 @@ void main() {
 }
 
 UserEntity _user() => const UserEntity(id: '1', email: 'a@b.c');
-

@@ -86,34 +86,70 @@ void main() {
   );
 
   test('ACC-01 frame uses shared page body and header', () {
-    final source = File('lib/app/features/accounting/presentation/accounting_screen.dart').readAsStringSync();
+    final source = File(
+      'lib/app/features/accounting/presentation/accounting_screen.dart',
+    ).readAsStringSync();
     expect(_hasOperationalTemplate('document', source), isTrue);
   });
 
   test('ACC-02/03 use shared list, detail and transaction templates', () {
     const root = 'lib/app/features/accounting/presentation/ledger';
-    expect(_hasOperationalTemplate('crud', File('$root/ledger_list_page.dart').readAsStringSync()), isTrue);
-    expect(_hasOperationalTemplate('detail', File('$root/journal_detail_page.dart').readAsStringSync()), isTrue);
-    expect(_hasOperationalTemplate('transaction', File('$root/ledger_editors.dart').readAsStringSync()), isTrue);
-    expect(_hasOperationalTemplate('transaction', File('$root/period_detail_dialog.dart').readAsStringSync()), isTrue);
+    expect(
+      _hasOperationalTemplate(
+        'crud',
+        File('$root/ledger_list_page.dart').readAsStringSync(),
+      ),
+      isTrue,
+    );
+    expect(
+      _hasOperationalTemplate(
+        'detail',
+        File('$root/journal_detail_page.dart').readAsStringSync(),
+      ),
+      isTrue,
+    );
+    expect(
+      _hasOperationalTemplate(
+        'transaction',
+        File('$root/ledger_editors.dart').readAsStringSync(),
+      ),
+      isTrue,
+    );
+    expect(
+      _hasOperationalTemplate(
+        'transaction',
+        File('$root/period_detail_dialog.dart').readAsStringSync(),
+      ),
+      isTrue,
+    );
   });
 
   test('PUR-04 and INV-04 use shared document, detail and list frames', () {
     const root = 'lib/app/features';
     const screens = {
-      '$root/purchasing/returns/presentation/pages/return_list_page.dart': 'crud',
-      '$root/purchasing/returns/presentation/pages/return_document_page.dart': 'document',
-      '$root/purchasing/returns/presentation/pages/return_detail.dart': 'detail',
+      '$root/purchasing/returns/presentation/pages/return_list_page.dart':
+          'crud',
+      '$root/purchasing/returns/presentation/pages/return_document_page.dart':
+          'document',
+      '$root/purchasing/returns/presentation/pages/return_detail_page.dart':
+          'detail',
       '$root/inventory/damaged/presentation/damaged_page.dart': 'read-only',
     };
     for (final entry in screens.entries) {
-      expect(_hasOperationalTemplate(entry.value, File(entry.key).readAsStringSync()),
-        isTrue, reason: entry.key);
+      expect(
+        _hasOperationalTemplate(
+          entry.value,
+          File(entry.key).readAsStringSync(),
+        ),
+        isTrue,
+        reason: entry.key,
+      );
     }
   });
 
   test('PosLayout is a composite-document template only', () {
-    const cashier = 'Widget build() => PosLayout(header: header, cart: cart, summary: summary);';
+    const cashier =
+        'Widget build() => PosLayout(header: header, cart: cart, summary: summary);';
     expect(_hasOperationalTemplate('document', cashier), isTrue);
     for (final kind in ['crud', 'read-only', 'detail', 'transaction']) {
       expect(_hasOperationalTemplate(kind, cashier), isFalse, reason: kind);
@@ -202,7 +238,13 @@ bool _hasOperationalTemplate(String kind, String source) {
       }.contains,
     ),
     'document' =>
-      calls.any(const {'DetailPageTemplate', 'FormPageTemplate', 'PosLayout'}.contains) ||
+      calls.any(
+            const {
+              'DetailPageTemplate',
+              'FormPageTemplate',
+              'PosLayout',
+            }.contains,
+          ) ||
           calls.containsAll(const {'AppPageBody', 'AppPageHeader'}),
     'transaction' => calls.containsAll(const {
       'showTransactionDialog',
@@ -348,4 +390,3 @@ class _StandardVisitor extends RecursiveAstVisitor<void> {
     return false;
   }
 }
-

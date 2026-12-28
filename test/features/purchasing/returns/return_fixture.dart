@@ -14,35 +14,77 @@ import 'package:mocktail/mocktail.dart';
 class ReturnApiFake extends Fake implements IApiClient {}
 
 const returnPermissions = {
-  Permission('purchasing.view'), Permission('purchasing.return'),
-  Permission('costs.view'), Permission('finance.payments'),
+  Permission('purchasing.view'),
+  Permission('purchasing.return'),
+  Permission('costs.view'),
+  Permission('finance.payments'),
 };
 
 AccessSnapshot returnSnapshot({
-  Set<Permission> permissions = returnPermissions, bool operate = true,
+  Set<Permission> permissions = returnPermissions,
+  bool operate = true,
 }) => AccessSnapshot(
-  userId: 'buyer', username: 'buyer', email: null, isSuperAdmin: false,
-  roles: const [], permissions: permissions, posTerminals: const [],
+  userId: 'buyer',
+  username: 'buyer',
+  email: null,
+  isSuperAdmin: false,
+  roles: const [],
+  permissions: permissions,
+  posTerminals: const [],
   branches: [
-    AccessBranch(id: 1, code: 'B', name: 'Branch', canView: true, canOperate: operate),
+    AccessBranch(
+      id: 1,
+      code: 'B',
+      name: 'Branch',
+      canView: true,
+      canOperate: operate,
+    ),
   ],
   warehouses: const [
-    AccessWarehouse(id: 2, code: 'DMG', name: 'Damaged warehouse', type: 'DAMAGED', branchId: 1, isSellable: false),
-    AccessWarehouse(id: 3, code: 'MAIN', name: 'Main warehouse', type: 'STORE', branchId: 1, isSellable: true),
+    AccessWarehouse(
+      id: 2,
+      code: 'DMG',
+      name: 'Damaged warehouse',
+      type: 'DAMAGED',
+      branchId: 1,
+      isSellable: false,
+    ),
+    AccessWarehouse(
+      id: 3,
+      code: 'MAIN',
+      name: 'Main warehouse',
+      type: 'STORE',
+      branchId: 1,
+      isSellable: true,
+    ),
   ],
 );
 
 ReturnInvoice originalInvoice({
-  String discount = '0', String lineDiscount = '0',
-  String purchased = '3', String returned = '1',
+  String discount = '0',
+  String lineDiscount = '0',
+  String purchased = '3',
+  String returned = '1',
 }) => ReturnInvoice(
   option: const ReturnInvoiceOption(4, 'PUR-4', 'Supplier', 1),
-  supplierId: 5, currencyId: 1, currencyCode: 'USD', date: DateTime.utc(2026, 12, 20),
+  supplierId: 5,
+  currencyId: 1,
+  currencyCode: 'USD',
+  date: DateTime.utc(2026, 12, 20),
   discount: Decimal.parse(discount),
   lines: [
-    ReturnInvoiceLine(id: 10, variantId: 20, productId: 30, product: 'Product',
-      variant: 'Blue / M', quantity: Decimal.parse(purchased), returned: Decimal.parse(returned),
-      cost: Decimal.parse('12.345'), tax: Decimal.parse('0.00015'), discount: Decimal.parse(lineDiscount)),
+    ReturnInvoiceLine(
+      id: 10,
+      variantId: 20,
+      productId: 30,
+      product: 'Product',
+      variant: 'Blue / M',
+      quantity: Decimal.parse(purchased),
+      returned: Decimal.parse(returned),
+      cost: Decimal.parse('12.345'),
+      tax: Decimal.parse('0.00015'),
+      discount: Decimal.parse(lineDiscount),
+    ),
   ],
 );
 
@@ -63,37 +105,76 @@ class ReturnRepositoryFake extends ReturnRepository {
 
   @override
   Future<PaginatedResult<ReturnInvoiceOption>> invoiceOptions(
-    ReturnAccess access, {int? warehouse, int? variant, String search = '', int page = 1}
-  ) async => PaginatedResult(items: [original.option], totalCount: 1, currentPage: 1, totalPages: 1);
+    ReturnAccess access, {
+    int? warehouse,
+    int? variant,
+    String search = '',
+    int page = 1,
+  }) async => PaginatedResult(
+    items: [original.option],
+    totalCount: 1,
+    currentPage: 1,
+    totalPages: 1,
+  );
 
   @override
   Future<PurchaseReturn> detail(int id, ReturnAccess access) async {
     final draft = savedDraft;
     if (draft == null) throw const NotFoundFailure();
     return PurchaseReturn(
-      id: id, number: 'RET-7', invoiceId: original.option.id, invoiceNumber: original.option.number,
-      supplierId: original.supplierId, supplier: original.option.supplier, branch: 1,
-      warehouse: draft.warehouse!, currencyId: original.currencyId, currencyCode: original.currencyCode,
-      date: draft.date, version: '$version', status: posted ? ReturnStatus.posted : ReturnStatus.draft,
-      settlement: draft.settlement, reason: draft.reason, notes: draft.notes,
-      refundId: refundId, refundNumber: allocated?.number,
+      id: id,
+      number: 'RET-7',
+      invoiceId: original.option.id,
+      invoiceNumber: original.option.number,
+      supplierId: original.supplierId,
+      supplier: original.option.supplier,
+      branch: 1,
+      warehouse: draft.warehouse!,
+      currencyId: original.currencyId,
+      currencyCode: original.currencyCode,
+      date: draft.date,
+      version: '$version',
+      status: posted ? ReturnStatus.posted : ReturnStatus.draft,
+      settlement: draft.settlement,
+      reason: draft.reason,
+      notes: draft.notes,
+      refundId: refundId,
+      refundNumber: allocated?.number,
     );
   }
 
   @override
-  Future<List<ReturnLine>> lines(PurchaseReturn record, ReturnAccess access) async => [
+  Future<List<ReturnLine>> lines(
+    PurchaseReturn record,
+    ReturnAccess access,
+  ) async => [
     for (final e in savedDraft!.parsed!.entries)
-      ReturnLine(e.key, 20, original.lines.first.variant, e.value, Money(original.lines.first.cost, 1)),
+      ReturnLine(
+        e.key,
+        20,
+        original.lines.first.variant,
+        e.value,
+        Money(original.lines.first.cost, 1),
+      ),
   ];
 
   @override
-  Future<Map<int, Decimal>> stock(ReturnInvoice invoice, int warehouse, ReturnAccess access) async {
+  Future<Map<int, Decimal>> stock(
+    ReturnInvoice invoice,
+    int warehouse,
+    ReturnAccess access,
+  ) async {
     stockChecks++;
     return {20: available};
   }
 
   @override
-  Future<int> save(ReturnDraft draft, ReturnInvoice invoice, ReturnAccess access, {PurchaseReturn? record}) async {
+  Future<int> save(
+    ReturnDraft draft,
+    ReturnInvoice invoice,
+    ReturnAccess access, {
+    PurchaseReturn? record,
+  }) async {
     saves++;
     if (saveFailure case final failure?) throw failure;
     savedDraft = draft;
@@ -102,13 +183,20 @@ class ReturnRepositoryFake extends ReturnRepository {
   }
 
   @override
-  Future<ReturnRefund?> refund(PurchaseReturn record, ReturnAccess access) async {
+  Future<ReturnRefund?> refund(
+    PurchaseReturn record,
+    ReturnAccess access,
+  ) async {
     if (refundFailure case final failure?) throw failure;
     return allocated;
   }
 
   @override
-  Future<void> link(PurchaseReturn record, ReturnRefund refund, ReturnAccess access) async {
+  Future<void> link(
+    PurchaseReturn record,
+    ReturnRefund refund,
+    ReturnAccess access,
+  ) async {
     links++;
     if (linkFailure case final failure?) throw failure;
     refundId = refund.id;

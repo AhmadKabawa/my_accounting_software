@@ -6,7 +6,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 |---|---|---|
 | lib/app/features/purchasing/returns/presentation/pages/return_list_page.dart | crud | PUR-04 /purchasing/returns. [Brief](../briefs/purchase_returns_list.md) |
 | lib/app/features/purchasing/returns/presentation/pages/return_document_page.dart | document | PUR-04 /purchasing/returns/new and /:id. [Brief](../briefs/purchase_return_document.md) |
-| lib/app/features/purchasing/returns/presentation/pages/return_detail.dart | detail | PUR-04 posted or read-only scoped detail. [Brief](../briefs/purchase_return_document.md) |
+| lib/app/features/purchasing/returns/presentation/pages/return_detail_page.dart | detail | PUR-04 posted or read-only scoped detail. [Brief](../briefs/purchase_return_document.md) |
 | lib/app/features/inventory/damaged/presentation/damaged_page.dart | read-only | INV-04 /inventory/damaged. [Brief](../briefs/damaged_inventory.md) |
 | lib/app/features/org/pos_terminals/presentation/pages/org_pos_terminals_page.dart | crud | ORG-02 branch terminals and cashier roster through the engine. [Brief](../briefs/org-pos-terminals.md) |
 | lib/app/features/org/pos_terminals/presentation/pages/org_pos_wizard_page.dart | wizard | ORG-02 atomic setup. [Brief](../briefs/org-pos-terminals.md) |

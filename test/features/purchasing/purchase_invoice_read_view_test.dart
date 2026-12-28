@@ -1,9 +1,14 @@
+import 'package:accounting_software/app/features/purchasing/returns/data/return_repository.dart';
+import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
+import 'returns/return_fixture.dart';
 import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_document_adapter_impl.dart';
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/features/purchasing/returns/domain/return_access.dart';
+import 'package:accounting_software/app/features/purchasing/returns/domain/purchase_return.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
@@ -21,6 +26,19 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_read_view.dart';
 
 import '../../helpers/localized_app.dart';
+
+class _InvoiceReturns extends ReturnRepositoryFake {
+  int? requestedInvoice;
+
+  @override
+  Future<List<PurchaseReturn>> forInvoice(
+    int invoice,
+    ReturnAccess access,
+  ) async {
+    requestedInvoice = invoice;
+    return [];
+  }
+}
 
 void main() {
   final invoice = PurchaseInvoice(
@@ -90,6 +108,28 @@ void main() {
     warehouses: [],
     posTerminals: [],
   );
+
+  testWidgets('posted invoice loads the returns section for its own invoice', (
+    tester,
+  ) async {
+    useTranslations(const Locale('en'));
+    final returns = _InvoiceReturns();
+    sl.registerSingleton<ReturnRepository>(returns);
+    addTearDown(() => sl.reset());
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: AppPageBody(
+            child: PurchaseInvoiceReadView(invoice: invoice, access: access),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(returns.requestedInvoice, invoice.id);
+    expect(find.text(ReturnKeys.title.en), findsOneWidget);
+    expect(find.text(ReturnKeys.empty.en), findsOneWidget);
+  });
 
   testWidgets(
     'posted total displays its stored equivalent in the selected mode',

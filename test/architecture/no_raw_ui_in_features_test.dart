@@ -26,11 +26,16 @@ final _forbidden = <String, RegExp>{
 
 void main() {
   test('ledger presentation uses Core controls', () {
-    final paths = Directory('lib/app/features/accounting/presentation/ledger')
-        .listSync().whereType<File>().where((f) => f.path.endsWith('.dart'));
+    final paths = Directory(
+      'lib/app/features/accounting/presentation/ledger',
+    ).listSync().whereType<File>().where((f) => f.path.endsWith('.dart'));
     for (final file in paths) {
       for (final rule in _forbidden.entries) {
-        expect(rule.value.hasMatch(file.readAsStringSync()), isFalse, reason: file.path);
+        expect(
+          rule.value.hasMatch(file.readAsStringSync()),
+          isFalse,
+          reason: file.path,
+        );
       }
     }
   });
@@ -40,10 +45,16 @@ void main() {
       'lib/app/features/purchasing/returns/presentation',
       'lib/app/features/inventory/damaged/presentation',
     ]) {
-      final files = Directory(source).listSync(recursive: true).whereType<File>();
+      final files = Directory(
+        source,
+      ).listSync(recursive: true).whereType<File>();
       for (final file in files.where((f) => f.path.endsWith('.dart'))) {
         for (final rule in _forbidden.entries) {
-          expect(rule.value.hasMatch(file.readAsStringSync()), isFalse, reason: file.path);
+          expect(
+            rule.value.hasMatch(file.readAsStringSync()),
+            isFalse,
+            reason: file.path,
+          );
         }
       }
     }
@@ -92,4 +103,3 @@ void main() {
     );
   });
 }
-

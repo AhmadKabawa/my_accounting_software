@@ -116,8 +116,12 @@ Map<String, String> _readCoreSources() => {
 
 void main() {
   test('accounting ledger uses only feature route boundaries', () {
-    const path = 'lib/app/features/accounting/presentation/ledger/ledger_access.dart';
-    expect(crossFeatureViolations({path: File(path).readAsStringSync()}), isEmpty);
+    const path =
+        'lib/app/features/accounting/presentation/ledger/ledger_access.dart';
+    expect(
+      crossFeatureViolations({path: File(path).readAsStringSync()}),
+      isEmpty,
+    );
   });
 
   test('payroll links employee administration through routing only', () {
@@ -216,10 +220,15 @@ import 'package:accounting_software/app/features/b/presentation/pages/b_screen.d
     });
   });
   test('damaged stock accesses purchase returns through its route contract', () {
-    expect(crossFeatureViolations({
-      'lib/app/features/inventory/damaged/presentation/damaged_actions.dart':
-          File('lib/app/features/inventory/damaged/presentation/damaged_actions.dart').readAsStringSync(),
-    }), isEmpty);
+    expect(
+      crossFeatureViolations({
+        'lib/app/features/inventory/damaged/presentation/damaged_actions.dart':
+            File(
+              'lib/app/features/inventory/damaged/presentation/damaged_actions.dart',
+            ).readAsStringSync(),
+      }),
+      isEmpty,
+    );
   });
   test('nested feature route files are accepted', () {
     final found = crossFeatureViolations({
@@ -230,4 +239,3 @@ import 'package:accounting_software/app/features/finance/banks/presentation/rout
     expect(found, isEmpty);
   });
 }
-
