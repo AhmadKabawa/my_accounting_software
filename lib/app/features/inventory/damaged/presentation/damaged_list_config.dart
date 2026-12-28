@@ -23,6 +23,7 @@ import '../../domain/inventory_models.dart';
 import '../../presentation/inventory_keys.dart';
 import '../../presentation/routing/inventory_routes.dart';
 import '../domain/damaged_stock.dart';
+import '../domain/damaged_stock_repository.dart';
 import 'damaged_actions.dart';
 import 'damaged_cubit.dart';
 import 'damaged_keys.dart';
@@ -115,7 +116,7 @@ damagedListConfig(DamagedCubit Function() create) => CrudListConfig(
 List<Widget> _filters(_Slot s) {
   final q = s.state.query;
   final scope = s.cubit.scope;
-  final warehouses = s.cubit.repository.warehouses(scope, const DamagedQuery());
+  final warehouses = damagedWarehouses(scope, const DamagedQuery());
   return [
     CoreEntityPickerField<int>.fromSource(
       label: InventoryKeys.warehouse.tr(context: s.context),

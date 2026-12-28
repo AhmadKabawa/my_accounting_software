@@ -4,7 +4,7 @@ import 'package:accounting_software/app/core/access/domain/get_my_access_usecase
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
-import 'package:accounting_software/app/features/purchasing/returns/data/return_repository.dart';
+import 'package:accounting_software/app/features/purchasing/returns/domain/purchase_return_repository.dart';
 import 'package:accounting_software/app/features/purchasing/returns/domain/purchase_return.dart';
 import 'package:accounting_software/app/features/purchasing/returns/domain/return_draft.dart';
 import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
@@ -40,7 +40,7 @@ void main() {
         )
         ..allocated = const ReturnRefund(42, 'REF-42', posted: true)
         ..postFailure = const NetworkFailure();
-      sl.registerSingleton<ReturnRepository>(returns);
+      sl.registerSingleton<PurchaseReturnRepository>(returns);
       final router = GoRouter(
         initialLocation: ReturnsRoutes.detailPath(7),
         routes: [

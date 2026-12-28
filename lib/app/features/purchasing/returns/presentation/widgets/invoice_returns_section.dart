@@ -9,7 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/return_repository.dart';
+import '../../domain/purchase_return_repository.dart';
 import '../../domain/purchase_return.dart';
 import '../../domain/return_access.dart';
 import '../routing/returns_routes.dart';
@@ -22,7 +22,7 @@ class InvoiceReturnsSection extends StatefulWidget {
     required this.invoice,
     required this.access,
   });
-  final ReturnRepository repository;
+  final PurchaseReturnRepository repository;
   final int invoice;
   final ReturnAccess access;
 

@@ -8,7 +8,7 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../data/return_repository.dart';
+import '../../domain/purchase_return_repository.dart';
 import '../../domain/purchase_return.dart';
 import '../../domain/return_access.dart';
 import '../../domain/return_query.dart';
@@ -24,7 +24,7 @@ class ReturnListPage extends StatefulWidget {
     required this.messages,
     required this.query,
   });
-  final ReturnRepository repository;
+  final PurchaseReturnRepository repository;
   final AccessCubit access;
   final FlashMessages messages;
   final ReturnQuery query;
