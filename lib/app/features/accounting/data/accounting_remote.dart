@@ -1,0 +1,155 @@
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/api_end_points.dart';
+import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
+import 'package:dartz/dartz.dart';
+import 'package:decimal/decimal.dart';
+import 'package:dio/dio.dart';
+import '../domain/accounting_models.dart';
+
+class AccountingRemote {
+  AccountingRemote(this.api);
+  final IApiClient api;
+
+  static const accounts = AppEndpoint('/rest/v1/gl_accounts');
+  static const mappings = AppEndpoint('/rest/v1/gl_account_mappings');
+  static const balances = AppEndpoint('/rest/v1/v_account_balances');
+  static const currencies = AppEndpoint('/rest/v1/currencies');
+  static const accountFields =
+      'id,parent_id,code,name,account_type,normal_balance,is_postable,is_system,is_active';
+  static const mappingFields = 'mapping_key,branch_id,gl_account_id';
+
+  GlAccount decodeAccount(Map<String, dynamic> row) => GlAccount(
+    id: row['id'] as int,
+    parentId: row['parent_id'] as int?,
+    code: row['code'] as String,
+    name: row['name'] as String,
+    type: AccountType.values.byName((row['account_type'] as String).toLowerCase()),
+    normalBalance: NormalBalance.values.byName(
+      (row['normal_balance'] as String).toLowerCase(),
+    ),
+    postable: row['is_postable'] as bool,
+    system: row['is_system'] as bool,
+    active: row['is_active'] as bool,
+  );
+
+  AccountMapping decodeMapping(Map<String, dynamic> row) => AccountMapping(
+    row['mapping_key'] as String,
+    row['branch_id'] as int?,
+    row['gl_account_id'] as int,
+  );
+
+  AccountBalance decodeBalance(Map<String, dynamic> row) => AccountBalance(
+    row['gl_account_id'] as int,
+    Decimal.parse(row['debit_base'].toString()),
+    Decimal.parse(row['credit_base'].toString()),
+    Decimal.parse(row['balance_base'].toString()),
+  );
+
+  Future<ApiResult<List<T>>> _all<T>(
+    AppEndpoint endpoint,
+    String select,
+    String order,
+    T Function(Map<String, dynamic>) decode,
+  ) async {
+    final results = <T>[];
+    var page = 1;
+    while (true) {
+      final response = await api.getPaginated<T>(
+        endpoint,
+        fromJson: decode,
+        queryParameters: {'select': select, 'order': order},
+        parser: PaginatedParserPresets.supabase,
+        page: page,
+        limit: 100,
+      );
+      if (response is ApiFailure<PaginatedResult<T>>) {
+        return ApiFailure<List<T>>(response.exception);
+      }
+      final data = (response as ApiSuccess<PaginatedResult<T>>).data;
+      results.addAll(data.items);
+      if (!data.hasNextPage) return ApiSuccess(List.unmodifiable(results));
+      page++;
+    }
+  }
+
+  Future<ApiResult<List<GlAccount>>> readAccounts() =>
+      _all(accounts, accountFields, 'code.asc,id.asc', decodeAccount);
+
+  Future<ApiResult<List<AccountMapping>>> readMappings() =>
+      _all(mappings, mappingFields, 'mapping_key.asc,branch_id.asc,id.asc', decodeMapping);
+
+  Future<ApiResult<List<AccountBalance>>> readBalances() =>
+      _all(balances, 'gl_account_id,debit_base,credit_base,balance_base',
+        'gl_account_id.asc', decodeBalance);
+
+  Future<ApiResult<CurrencyDisplay?>> baseCurrency() => api.get(
+    currencies,
+    queryParameters: {
+      'select': 'id,code,decimal_places',
+      'is_base': 'eq.true',
+    },
+    fromJsonList: (rows) {
+      if (rows.length != 1) return null;
+      final row = rows.single as Map;
+      return CurrencyDisplay(
+        currencyId: row['id'] as int,
+        decimalPlaces: row['decimal_places'] as int,
+        label: row['code'] as String,
+      );
+    },
+  );
+
+  Future<ApiResult<GlAccount>> save(AccountDraft draft, GlAccount? original) {
+    final data = {
+      if (original?.system != true) ...{
+        'parent_id': draft.parentId,
+        'code': draft.code.trim(),
+        'account_type': draft.type.name.toUpperCase(),
+        'normal_balance': draft.normalBalance.name.toUpperCase(),
+      },
+      'name': draft.name.trim(),
+      'is_postable': draft.postable,
+      'is_active': draft.active,
+    };
+    final options = Options(headers: {'Prefer': 'return=representation'});
+    GlAccount decode(List<dynamic> rows) =>
+        PostgrestValue.single(rows, decodeAccount, what: 'GL account');
+    return original == null
+        ? api.post(accounts, data: data, options: options,
+            queryParameters: {'select': accountFields}, fromJsonList: decode)
+        : api.patch(accounts, data: data, options: options,
+            queryParameters: {'select': accountFields, 'id': 'eq.${original.id}'},
+            fromJsonList: decode);
+  }
+
+  Future<ApiResult<AccountMapping>> upsert(AccountMapping mapping) => api.post(
+    mappings,
+    data: {
+      'mapping_key': mapping.key,
+      'branch_id': mapping.branchId,
+      'gl_account_id': mapping.accountId,
+    },
+    queryParameters: {
+      'on_conflict': 'mapping_key,branch_id',
+      'select': mappingFields,
+    },
+    options: Options(headers: {
+      'Prefer': 'resolution=merge-duplicates,return=representation',
+    }),
+    fromJsonList: (rows) =>
+        PostgrestValue.single(rows, decodeMapping, what: 'GL mapping'),
+  );
+
+  Future<ApiResult<Unit>> deleteOverride(AccountMapping mapping) => api.delete(
+    mappings,
+    queryParameters: {
+      'mapping_key': 'eq.${mapping.key}',
+      'branch_id': 'eq.${mapping.branchId}',
+      'gl_account_id': 'eq.${mapping.accountId}',
+    },
+  );
+}
