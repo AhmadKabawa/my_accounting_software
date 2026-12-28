@@ -3,7 +3,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
 import '../domain/pos_keys.dart';
-import '../domain/pos_models.dart';
+import '../domain/pos_final_models.dart';
 
 class PosCatalogFilters extends StatelessWidget {
   const PosCatalogFilters({
@@ -16,7 +16,7 @@ class PosCatalogFilters extends StatelessWidget {
     required this.onMoveFirst,
   });
 
-  final List<PosJson> categories;
+  final List<PosCatalogCategory> categories;
   final int? selected;
   final List<int> pinned;
   final ValueChanged<int?> onCategory;
@@ -26,17 +26,15 @@ class PosCatalogFilters extends StatelessWidget {
   Widget build(BuildContext context) {
     final ordered = [...categories]
       ..sort((a, b) {
-        final aPin = pinned.indexOf(a['category_id'] as int);
-        final bPin = pinned.indexOf(b['category_id'] as int);
+        final aPin = pinned.indexOf(a.categoryId);
+        final bPin = pinned.indexOf(b.categoryId);
         if (aPin >= 0 && bPin >= 0) return aPin.compareTo(bPin);
         if (aPin >= 0) return -1;
         if (bPin >= 0) return 1;
-        final order = posDecimal(
-          b['sold_30d'],
-        ).compareTo(posDecimal(a['sold_30d']));
+        final order = b.sold30d.compareTo(a.sold30d);
         return order != 0
             ? order
-            : a['name'].toString().compareTo(b['name'].toString());
+            : a.name.compareTo(b.name);
       });
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -52,9 +50,9 @@ class PosCatalogFilters extends StatelessWidget {
           for (final row in ordered.take(3)) ...[
             SizedBox(width: context.ui.spacing.xs),
             AppButton.raw(
-              row['name'].toString(),
-              onPressed: () => onCategory(row['category_id'] as int),
-              variant: selected == row['category_id']
+              row.name,
+              onPressed: () => onCategory(row.categoryId),
+              variant: selected == row.categoryId
                   ? AppButtonVariant.secondary
                   : AppButtonVariant.outlined,
             ),
@@ -71,20 +69,20 @@ class PosCatalogFilters extends StatelessWidget {
               children: [
                 for (final row in ordered) ...[
                   AppDropdownItem.raw(
-                    label: '${row['name']} (${row['product_count']})',
-                    selected: row['category_id'] == selected,
-                    onPressed: () => onCategory(row['category_id'] as int),
+                    label: '${row.name} (${row.productCount})',
+                    selected: row.categoryId == selected,
+                    onPressed: () => onCategory(row.categoryId),
                   ),
-                  if (pinned.contains(row['category_id']))
+                  if (pinned.contains(row.categoryId))
                     AppDropdownItem(
                       label: PosKeys.moveFirst,
-                      onPressed: () => onMoveFirst(row['category_id'] as int),
+                      onPressed: () => onMoveFirst(row.categoryId),
                     ),
                   AppDropdownItem(
-                    label: pinned.contains(row['category_id'])
+                    label: pinned.contains(row.categoryId)
                         ? PosKeys.unpinCategory
                         : PosKeys.pinCategory,
-                    onPressed: () => onPin(row['category_id'] as int),
+                    onPressed: () => onPin(row.categoryId),
                     icon: AppIcons.pin,
                   ),
                 ],

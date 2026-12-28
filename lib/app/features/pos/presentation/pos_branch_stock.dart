@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import '../domain/pos_keys.dart';
+import '../domain/pos_final_models.dart';
 import '../domain/pos_models.dart';
 import 'pos_controller.dart';
 
@@ -12,7 +13,7 @@ Future<void> showBranchStock(
   PosController c,
   int id,
   String label, {
-  List<PosJson> choices = const [],
+  List<PosProductVariant> choices = const [],
 }) async {
   var selected = id;
   final branch = c.access.state.selectedBranchId;
@@ -47,19 +48,19 @@ Future<void> showBranchStock(
                       for (final option in choices)
                         AppButton.raw(
                           [
-                            option['color'],
-                            option['size'],
-                            if (option['color'] == null && option['size'] == null)
-                              option['barcode'] ?? option['variant_id'],
+                            option.color,
+                            option.size,
+                            if (option.color == null && option.size == null)
+                              option.barcode ?? option.variantId,
                           ].whereType<Object>().join(' · '),
                           size: AppButtonSize.small,
-                          variant: selected == option['variant_id']
+                          variant: selected == option.variantId
                               ? AppButtonVariant.primary
                               : AppButtonVariant.outlined,
                           onPressed: () {
-                            if (!allowed() || selected == option['variant_id']) return;
+                            if (!allowed() || selected == option.variantId) return;
                             update(() {
-                              selected = option['variant_id'] as int;
+                              selected = option.variantId;
                               request = fetch();
                             });
                           },

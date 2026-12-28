@@ -2,6 +2,7 @@ import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
+import 'package:accounting_software/app/features/pos/domain/pos_final_models.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_cart.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_catalog_product_tile.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_catalog_preferences.dart';
@@ -42,14 +43,14 @@ void main() {
                     title: 'Shirt',
                     rows: [
                       for (final id in [1, 2, 3, 4])
-                        {
+                        PosProductVariant({
                           'variant_id': id,
                           'color': id == 1 ? 'Blue' : 'Red',
                           'size': 'M',
                           'barcode': 'SKU-$id',
                           'price': id == 3 ? null : '12',
                           'available': id == 2 ? '0' : '5',
-                        },
+                        }),
                     ],
                   ),
                 );
@@ -146,13 +147,13 @@ void main() {
                 PosCatalogProductTile(
                   controller: c,
                   view: view,
-                  item: {
+                  item: PosCatalogProduct({
                     'product_id': 10,
                     'name': 'قميص قطني طويل الأكمام',
                     'variant_count': 2,
                     'price_min': '12.50',
                     'available': '100',
-                  },
+                  }),
                   favorite: false,
                   onFavorite: () {},
                   onAdded: () => adds++,
@@ -204,13 +205,14 @@ void main() {
           body: PosCatalogProductTile(
             controller: c,
             view: PosCatalogView.compact,
-            item: {
+            item: PosCatalogProduct({
               'product_id': 11,
+              'variant_count': 1,
               'single_variant_id': 11,
               'name': 'Shirt',
               'price_min': '12.50',
               'available': '0',
-            },
+            }),
             favorite: false,
             onFavorite: () {},
             onAdded: () => fail('Remote stock cannot be sold'),

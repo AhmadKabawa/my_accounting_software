@@ -6,7 +6,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import '../domain/pos_keys.dart';
-import '../domain/pos_models.dart';
+import '../domain/pos_final_models.dart';
 import 'pos_catalog_filters.dart';
 import 'pos_catalog_preferences.dart';
 import 'pos_controller.dart';
@@ -36,7 +36,8 @@ class _PosCatalogState extends State<PosCatalog> {
   PosController get c => widget.controller;
   late final prefs = PosCatalogPreferences(c);
   final search = TextEditingController();
-  List<PosJson> products = [], categories = [];
+  List<PosCatalogProduct> products = [];
+  List<PosCatalogCategory> categories = [];
   int? category;
   bool available = false, favoritesOnly = false, busy = true;
   bool hasMore = false, failed = false, categoryFailed = false;
@@ -69,9 +70,7 @@ class _PosCatalogState extends State<PosCatalog> {
 
   Future<void> _categories() async {
     try {
-      final rows = await c.repo.rows('pos_catalog_categories', {
-        'p_terminal': c.shift!.terminalId,
-      });
+      final rows = await c.repo.catalogCategories(c.shift!.terminalId);
       if (mounted)
         setState(() {
           categories = rows;
@@ -97,17 +96,17 @@ class _PosCatalogState extends State<PosCatalog> {
       }
     });
     try {
-      final rows = await c.repo.rows('pos_catalog_products', {
-        'p_terminal': c.shift!.terminalId,
-        'p_price_list': c.basket!.listId,
-        'p_currency': c.basket!.currency,
-        'p_query': search.text.trim(),
-        'p_category': category,
-        'p_only_available': available,
-        'p_sort': prefs.bestSelling ? 'BEST_SELLING' : 'NAME',
-        'p_limit': _pageSize,
-        'p_offset': _offset,
-      });
+      final rows = await c.repo.catalogProducts(
+        c.shift!.terminalId,
+        c.basket!.listId,
+        c.basket!.currency,
+        query: search.text.trim(),
+        category: category,
+        onlyAvailable: available,
+        sort: prefs.bestSelling ? PosCatalogSort.bestSelling : PosCatalogSort.name,
+        limit: _pageSize,
+        offset: _offset,
+      );
       if (!mounted || revision != _revision) return;
       setState(() {
         _offset += rows.length;
@@ -207,7 +206,7 @@ class _PosCatalogState extends State<PosCatalog> {
     final shown = products
         .where(
           (row) =>
-              !favoritesOnly || prefs.favorites.contains(row['product_id']),
+              !favoritesOnly || prefs.favorites.contains(row.productId),
         )
         .toList();
     return Column(
