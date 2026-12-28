@@ -41,7 +41,14 @@ void main() {
     );
   });
 
-  for (final invalid in <String?>[null, '', '  ', 'فاتورة', 'INV\n42']) {
+  for (final invalid in <String?>[
+    null,
+    '',
+    '  ',
+    'فاتورة',
+    'INV\n42',
+    'INV42\n',
+  ]) {
     test('unsupported number $invalid preserves a printable text receipt', () {
       final document = composePosReceiptDocument(
         widthMm: 80,

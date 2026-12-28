@@ -14,7 +14,7 @@ ComposedDocument composePosReceiptDocument({
   final barcode =
       invoiceNumber != null &&
           invoiceNumber.trim().isNotEmpty &&
-          RegExp(r'^[\x20-\x7E]+$').hasMatch(invoiceNumber) &&
+          !RegExp(r'[^\x20-\x7E]').hasMatch(invoiceNumber) &&
           BarcodeSymbology.code128.isValid(invoiceNumber)
       ? invoiceNumber
       : null;
