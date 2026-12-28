@@ -28,6 +28,8 @@ import '../domain/pos_read_records.dart';
 import 'pos_read_list_cubit.dart';
 import 'routing/pos_routes.dart';
 
+typedef _ShiftExpensesCubit = PosReadListCubit<PosShiftExpenseRecord>;
+
 class PosShiftExpensesPage extends StatelessWidget {
   const PosShiftExpensesPage({
     super.key,
@@ -46,14 +48,14 @@ class PosShiftExpensesPage extends StatelessWidget {
           CrudListScreen<
             PosShiftExpenseRecord,
             PosListQuery,
-            PosReadListCubit<PosShiftExpenseRecord>,
+            _ShiftExpensesCubit,
             Unit
           >(
             config:
                 CrudListConfig<
                   PosShiftExpenseRecord,
                   PosListQuery,
-                  PosReadListCubit<PosShiftExpenseRecord>,
+                  _ShiftExpensesCubit,
                   Unit
                 >(
                   screenId: 'pos.shift.expenses',
@@ -61,7 +63,7 @@ class PosShiftExpensesPage extends StatelessWidget {
                   manageAccess: const Permission('finance.expenses'),
                   searchHintKey: PosKeys.expenseSearch,
                   addLabelKey: PosKeys.shiftExpenses,
-                  createCubit: () => PosReadListCubit<PosShiftExpenseRecord>(
+                  createCubit: () => _ShiftExpensesCubit(
                     query: const PosListQuery(sort: PosListSort.date),
                     messages: messages,
                     loadPage: (query) async {
@@ -152,63 +154,54 @@ class PosShiftExpensesPage extends StatelessWidget {
 }
 
 Widget _expenses(
-  CrudDataContext<
-    PosShiftExpenseRecord,
-    PosListQuery,
-    PosReadListCubit<PosShiftExpenseRecord>
-  >
+  CrudDataContext<PosShiftExpenseRecord, PosListQuery, _ShiftExpensesCubit>
   data,
-) =>
-    CrudDataSection<
-      PosShiftExpenseRecord,
-      PosListQuery,
-      PosReadListCubit<PosShiftExpenseRecord>
-    >(
-      data: data,
-      labels: const CrudLabels(edit: PosKeys.expenseReference),
-      icon: AppIcons.payment,
-      emptyTitleKey: PosKeys.noShiftExpenses,
-      emptyDescriptionKey: PosKeys.noShiftExpenses,
-      noResultsTitleKey: PosKeys.noMatchingExpenses,
-      noResultsDescriptionKey: PosKeys.expenseSearch,
-      columns: [
-        DataTableColumn(
-          labelKey: PosKeys.expenseReference,
-          sortKey: 'reference',
-          priority: DataTableColumnPriority.primary,
-          cellBuilder: (_, row) => ValueOrDash(value: row.reference),
-        ),
-        DataTableColumn(
-          labelKey: PosKeys.expenseCategory,
-          cellBuilder: (_, row) => AppText.raw(row.category),
-        ),
-        DataTableColumn(
-          labelKey: PosKeys.shiftDate,
-          sortKey: 'date',
-          cellBuilder: (_, row) => AppDateText(value: row.date),
-        ),
-        DataTableColumn(
-          labelKey: PosKeys.amount,
-          numeric: true,
-          cellBuilder: (_, row) => _expenseAmount(row),
-        ),
-        DataTableColumn(
-          labelKey: PosKeys.shiftStatus,
-          cellBuilder: (_, row) => _expenseStatus(row),
-        ),
-      ],
-      cardBuilder: (context, row) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: context.ui.spacing.xs,
-        children: [
-          ValueOrDash(value: row.reference),
-          AppText.raw(row.category),
-          AppDateText(value: row.date),
-          _expenseAmount(row),
-          _expenseStatus(row),
-        ],
-      ),
-    );
+) => CrudDataSection<PosShiftExpenseRecord, PosListQuery, _ShiftExpensesCubit>(
+  data: data,
+  labels: const CrudLabels(edit: PosKeys.expenseReference),
+  icon: AppIcons.payment,
+  emptyTitleKey: PosKeys.noShiftExpenses,
+  emptyDescriptionKey: PosKeys.noShiftExpenses,
+  noResultsTitleKey: PosKeys.noMatchingExpenses,
+  noResultsDescriptionKey: PosKeys.expenseSearch,
+  columns: [
+    DataTableColumn(
+      labelKey: PosKeys.expenseReference,
+      sortKey: 'reference',
+      priority: DataTableColumnPriority.primary,
+      cellBuilder: (_, row) => ValueOrDash(value: row.reference),
+    ),
+    DataTableColumn(
+      labelKey: PosKeys.expenseCategory,
+      cellBuilder: (_, row) => AppText.raw(row.category),
+    ),
+    DataTableColumn(
+      labelKey: PosKeys.shiftDate,
+      sortKey: 'date',
+      cellBuilder: (_, row) => AppDateText(value: row.date),
+    ),
+    DataTableColumn(
+      labelKey: PosKeys.amount,
+      numeric: true,
+      cellBuilder: (_, row) => _expenseAmount(row),
+    ),
+    DataTableColumn(
+      labelKey: PosKeys.shiftStatus,
+      cellBuilder: (_, row) => _expenseStatus(row),
+    ),
+  ],
+  cardBuilder: (context, row) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: context.ui.spacing.xs,
+    children: [
+      ValueOrDash(value: row.reference),
+      AppText.raw(row.category),
+      AppDateText(value: row.date),
+      _expenseAmount(row),
+      _expenseStatus(row),
+    ],
+  ),
+);
 
 Widget _expenseAmount(PosShiftExpenseRecord row) =>
     AppBatchedMoneyText.resolved(money: row.amount, currency: row.currency);

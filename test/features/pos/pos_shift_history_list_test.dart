@@ -75,20 +75,17 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(
-      repository.queries,
-      contains({
-        'search': 'Till',
-        'cashier_id': 'synthetic-cashier',
-        'terminal_id': 8,
-        'status': 'CLOSED',
-        'from': '2026-12-25',
-        'through': '2026-12-27',
-        'limit': 10,
-        'offset': 10,
-        'sort': 'closed_desc',
-      }),
-    );
+    expect(repository.queries.singleWhere((query) => query['limit'] == 10), {
+      'search': 'Till',
+      'cashier_id': 'synthetic-cashier',
+      'terminal_id': 8,
+      'status': 'CLOSED',
+      'from': '2026-12-25',
+      'through': '2026-12-27',
+      'limit': 10,
+      'offset': 10,
+      'sort': 'closed_desc',
+    });
     expect(cubit.state.result?.totalCount, 50);
     expect(tester.takeException(), isNull);
   });

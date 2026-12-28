@@ -80,11 +80,10 @@ extension _PosSaleHeader on _PosSaleState {
                 ? null
                 : () {
                     if (!open && c.can('finance.expenses')) {
-                      _updateUi(
-                        () => _expenseCheck = widget.checkExpense?.call(
-                          c.session!,
-                        ),
-                      );
+                      final check = widget.checkExpense?.call(c.session!);
+                      _updateUi(() {
+                        _expenseCheck = check;
+                      });
                     }
                     toggle();
                   },
