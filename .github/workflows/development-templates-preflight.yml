@@ -1,0 +1,34 @@
+name: Template cards verification (read-only)
+on:
+  push:
+    branches:
+      - audit-preflight/development-foundation-templates
+permissions:
+  contents: read
+jobs:
+  docs:
+    name: Template contracts and architecture documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test test/architecture/docs_consistency_test.dart test/architecture/docs_size_test.dart test/architecture/screen_registry_test.dart --reporter expanded
+      - name: Verify local links in template cards
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          root = pathlib.Path('docs/ui/templates')
+          for file in root.glob('*.md'):
+              for raw in re.findall(r'\[[^\]\n]+\]\(([^\s)]+)\)',file.read_text()):
+                  if '://' in raw or raw.startswith('#'):
+                      continue
+                  if not (file.parent / raw.split('#')[0]).exists():
+                      raise SystemExit(f'Broken template link: {file}: {raw}')
+          print('Template card links exist.')
+          PY
