@@ -3,7 +3,7 @@ part of 'pos_shift_history_detail_page.dart';
 extension _ReportHistoryAction on _ShiftDetailBodyState {
   /// The existing detail read is the authority for print authorization. Do not
   /// use a cached open snapshot after a permission/status/branch change.
-  Widget? _reportAction(BuildContext context, _ShiftDetail result) {
+  Widget? _reportAction(BuildContext context, PosShiftHistoryDetail result) {
     final session = result.session;
     final live = result.live;
     final closed = result.closed;

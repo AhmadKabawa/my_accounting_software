@@ -11,12 +11,15 @@ Future<PosVariant?> showPosMatrix(
   PosController c,
   PosVariant current,
 ) async {
-  if (current.productId == null) return null;
+  final productId = current.productId;
+  if (productId == null) return null;
   final basket = c.basket;
-  final result = await choosePosCatalogVariant(context, c, {
-    'product_id': current.productId,
-    'name': current.title ?? PosKeys.unknownProduct.tr(context: context),
-  }, current: current);
+  final result = await choosePosCatalogVariant(
+    context, c,
+    productId: productId,
+    title: current.title ?? PosKeys.unknownProduct.tr(context: context),
+    current: current,
+  );
   return identical(c.basket, basket) ? result : null;
 }
 

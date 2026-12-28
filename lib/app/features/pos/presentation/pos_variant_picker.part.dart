@@ -10,7 +10,7 @@ class PosVariantPicker extends StatefulWidget {
     this.onPick,
   });
   final String title;
-  final List<PosJson> rows;
+  final List<PosProductVariant> rows;
   final PosController controller;
   final PosVariant? current;
   final ValueChanged<int>? onPick;
@@ -20,13 +20,13 @@ class PosVariantPicker extends StatefulWidget {
 }
 
 class _PickerState extends State<PosVariantPicker> {
-  String _color(PosJson row) => row['color']?.toString() ?? '';
+  String _color(PosProductVariant row) => row.color ?? '';
   String? selected;
 
   String _colorLabel(String color) {
     final name = color.isEmpty ? PosKeys.noColor.tr(context: context) : color;
     final stocked = widget.rows.any(
-      (r) => _color(r) == color && posDecimal(r['available']).sign > 0,
+      (r) => _color(r) == color && r.available.sign > 0,
     );
     if (stocked) return name;
     return [name, PosKeys.soldOutHere.tr(context: context)].join(' · ');
@@ -36,9 +36,9 @@ class _PickerState extends State<PosVariantPicker> {
   Widget build(BuildContext context) {
     final rows = widget.rows;
     final colors = rows.map(_color).toSet();
-    final current = rows.where((r) => r['variant_id'] == widget.current?.id);
+    final current = rows.where((r) => r.variantId == widget.current?.id);
     final sellable = rows.where(
-      (r) => r['price'] != null && posDecimal(r['available']) >= Decimal.one,
+      (r) => r.price != null && r.available >= Decimal.one,
     );
     final active = selected ??
         current.map(_color).firstOrNull ??
@@ -74,7 +74,7 @@ class _PickerState extends State<PosVariantPicker> {
           ),
           SizedBox(height: context.ui.spacing.md),
         ],
-        if (visible.any((r) => r['size'] != null))
+        if (visible.any((r) => r.size != null))
           const AppText(PosKeys.size, type: AppTextType.titleSmall),
         for (final row in visible) ...[
           SizedBox(height: gap),
@@ -99,14 +99,14 @@ class _PickerState extends State<PosVariantPicker> {
     );
   }
 
-  Widget _option(BuildContext context, PosJson row) {
+  Widget _option(BuildContext context, PosProductVariant row) {
     final c = widget.controller;
-    final id = row['variant_id'] as int;
+    final id = row.variantId;
     final current = widget.current?.id == id;
-    final stock = posDecimal(row['available']);
-    final price = row['price'];
-    final size = row['size']?.toString() ?? '';
-    final code = row['barcode']?.toString();
+    final stock = row.available;
+    final price = row.price;
+    final size = row.size ?? '';
+    final code = row.barcode;
     final label = [
       if (_color(row).isNotEmpty) _color(row),
       if (code != null && code.isNotEmpty) code else '#$id',
@@ -152,7 +152,7 @@ class _PickerState extends State<PosVariantPicker> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               if (price != null && c.basket != null)
-                posMoney(c, Money.fromRaw(price, c.basket!.currency))
+                posMoney(c, Money(price, c.basket!.currency))
               else
                 const AppText(PosKeys.noPrice),
               if (stock.sign <= 0)

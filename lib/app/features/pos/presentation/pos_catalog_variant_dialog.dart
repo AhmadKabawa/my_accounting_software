@@ -8,6 +8,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import '../domain/pos_keys.dart';
+import '../domain/pos_final_models.dart';
 import '../domain/pos_models.dart';
 import 'pos_branch_stock.dart';
 import 'pos_controller.dart';
@@ -15,18 +16,20 @@ import 'pos_widgets.dart';
 
 part 'pos_variant_picker.part.dart';
 
-Future<List<PosJson>> loadPosOptions(PosController c, int productId) =>
-    c.repo.rows('pos_product_variants', {
-      'p_terminal': c.shift!.terminalId,
-      'p_price_list': c.basket!.listId,
-      'p_currency': c.basket!.currency,
-      'p_product': productId,
-    });
+Future<List<PosProductVariant>> loadPosOptions(PosController c, int productId) =>
+    c.repo.productVariants(
+      c.shift!.terminalId,
+      c.basket!.listId,
+      c.basket!.currency,
+      productId,
+    );
 
 Future<PosVariant?> choosePosCatalogVariant(
   BuildContext context,
-  PosController c,
-  PosJson product, {
+  PosController c, {
+  required int productId,
+  required String title,
+  int? preferredVariantId,
   PosVariant? current,
 }) async {
   final basket = c.basket!;
@@ -35,15 +38,14 @@ Future<PosVariant?> choosePosCatalogVariant(
       c.basket?.uuid == basket.uuid &&
       c.basket?.listId == basket.listId &&
       c.basket?.currency == basket.currency;
-  final productId = product['product_id'] as int;
-  int? id = product['single_variant_id'] as int?;
+  int? id = preferredVariantId;
   if (id == null) {
     final rows = await loadPosOptions(c, productId);
     if (!context.mounted || !valid()) return null;
     id = await showDialog<int>(
       context: context,
       builder: (_) => PosVariantPicker(
-        title: product['name'].toString(),
+        title: title,
         rows: rows,
         controller: c,
         current: current,
@@ -85,26 +87,23 @@ Future<bool> submitPosCatalogQuery(
   String value,
 ) async {
   try {
-    final results = await c.repo.rows('pos_catalog_products', {
-      'p_terminal': c.shift!.terminalId,
-      'p_price_list': c.basket!.listId,
-      'p_currency': c.basket!.currency,
-      'p_query': ScanInputNormalizer.normalize(value),
-      'p_category': null,
-      'p_only_available': false,
-      'p_sort': 'NAME',
-      'p_limit': 60,
-      'p_offset': 0,
-    });
+    final results = await c.repo.catalogProducts(
+      c.shift!.terminalId,
+      c.basket!.listId,
+      c.basket!.currency,
+      query: ScanInputNormalizer.normalize(value),
+      onlyAvailable: false,
+    );
     if (!context.mounted) return false;
     final matches = results
-        .where((row) => row['matched_variant_id'] != null)
+        .where((row) => row.matchedVariantId != null)
         .toList();
     if (matches.length != 1) return false;
-    final variant = await choosePosCatalogVariant(context, c, {
-      ...matches.single,
-      'single_variant_id': matches.single['matched_variant_id'],
-    });
+    final match = matches.single;
+    final variant = await choosePosCatalogVariant(
+      context, c, productId: match.productId, title: match.name,
+      preferredVariantId: match.matchedVariantId,
+    );
     return variant != null && await c.add(variant);
   } catch (e) {
     c.report(e);

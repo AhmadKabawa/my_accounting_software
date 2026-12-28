@@ -111,9 +111,6 @@
   "presentation-data | lib/app/features/org/employees/presentation/employees_page.dart | lib/app/features/org/employees/data/employees_repository.dart": 1,
   "presentation-data | lib/app/features/org/presentation/org_go_routes.dart | lib/app/features/org/employees/data/employees_repository.dart": 1,
   "presentation-data | lib/app/features/pos/presentation/pos_controller.dart | lib/app/features/pos/data/pos_repository.dart": 1,
-  "presentation-data | lib/app/features/pos/presentation/pos_shift_expenses_page.dart | lib/app/features/pos/data/pos_repository.dart": 1,
-  "presentation-data | lib/app/features/pos/presentation/pos_shift_history_detail_page.dart | lib/app/features/pos/data/pos_repository.dart": 1,
-  "presentation-data | lib/app/features/pos/presentation/pos_shift_history_page.dart | lib/app/features/pos/data/pos_repository.dart": 1,
   "presentation-data | lib/app/features/purchasing/returns/presentation/pages/return_document_page.dart | lib/app/features/purchasing/returns/data/return_repository.dart": 1,
   "presentation-data | lib/app/features/purchasing/returns/presentation/pages/return_list_page.dart | lib/app/features/purchasing/returns/data/return_repository.dart": 1,
   "presentation-data | lib/app/features/purchasing/returns/presentation/return_editor_cubit.dart | lib/app/features/purchasing/returns/data/return_repository.dart": 1,
@@ -127,10 +124,5 @@
   "presentation-rpc-member | lib/app/features/pos/presentation/pos_held.dart | rpc": 1,
   "presentation-rpc-member | lib/app/features/pos/presentation/pos_quick_customer.dart | rpc": 1,
   "presentation-rpc-member | lib/app/features/pos/presentation/pos_reconciliations.dart | rpc": 1,
-  "presentation-rpc-member | lib/app/features/pos/presentation/pos_shift_balances.dart | rpc": 1,
-  "presentation-rpc-member | lib/app/features/pos/presentation/pos_shift_expenses_page.dart | rpc": 1,
-  "presentation-rpc-member | lib/app/features/pos/presentation/pos_shift_history_detail_page.dart | rpc": 3,
-  "presentation-rpc-member | lib/app/features/pos/presentation/pos_shift_history_filters.part.dart | rpc": 1,
-  "presentation-rpc-member | lib/app/features/pos/presentation/pos_shift_history_page.dart | rpc": 1,
-  "presentation-rpc-member | lib/app/features/pos/presentation/pos_tile_choices.dart | rpc": 1
+  "presentation-rpc-member | lib/app/features/pos/presentation/pos_shift_balances.dart | rpc": 1
 }
