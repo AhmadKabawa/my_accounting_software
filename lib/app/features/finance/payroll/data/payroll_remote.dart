@@ -42,7 +42,7 @@ class PayrollRemote {
     );
     if (data case ApiFailure<PayrollData>(
       exception: final ApiException error,
-    ) when error.statusCode == 404) {
+    ) when error.statusCode == 404 && error.errorCode == 'PGRST202') {
       return read(branch, query.month);
     }
     return data;
