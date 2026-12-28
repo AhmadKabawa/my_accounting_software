@@ -37,24 +37,7 @@ import 'package:accounting_software/app/core/access/permissions.dart'
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
-import 'package:accounting_software/app/features/catalog/brands/presentation/localization/brands_keys.dart';
-import 'package:accounting_software/app/features/catalog/colors/presentation/localization/colors_keys.dart';
-import 'package:accounting_software/app/features/catalog/tags/presentation/localization/tags_keys.dart';
-import 'package:accounting_software/app/features/catalog/sports/presentation/localization/sports_keys.dart';
-import 'package:accounting_software/app/features/catalog/categories/presentation/localization/categories_keys.dart';
-import 'package:accounting_software/app/features/catalog/units/presentation/localization/units_keys.dart';
-import 'package:accounting_software/app/features/catalog/option_sets/presentation/localization/option_sets_keys.dart';
-import 'package:accounting_software/app/features/catalog/genders/presentation/localization/genders_keys.dart';
-import 'package:accounting_software/app/features/catalog/age_groups/presentation/localization/age_groups_keys.dart';
-import 'package:accounting_software/app/features/catalog/countries/presentation/localization/countries_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
-import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
-import 'package:accounting_software/app/features/catalog/attributes/presentation/localization/attributes_keys.dart';
-import 'package:accounting_software/app/features/catalog/size_systems/presentation/localization/size_systems_keys.dart';
-import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
-import 'package:accounting_software/app/features/catalog/seasons/presentation/localization/seasons_keys.dart';
-import 'package:accounting_software/app/features/catalog/collections/presentation/localization/collections_keys.dart';
-import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
 import 'package:accounting_software/app/features/finance/presentation/finance_permissions.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
@@ -85,6 +68,9 @@ class AppDestination {
   /// Navigation uses this, never the position in the filtered list.
   final int branchIndex;
 
+  /// Other branches holding pages listed under this destination.
+  final Set<int> extraBranches;
+
   /// null = visible to everyone.
   final Permission? permission;
 
@@ -93,18 +79,46 @@ class AppDestination {
   final Map<String, Permission> childPermissions;
   final Set<String> branchReadablePaths;
 
+  /// False for pages reached elsewhere (the profile is in the user menu).
+  final bool showInNavigation;
+
+  /// The child the primary branch opens at. When the user cannot see it, the
+  /// destination opens its first visible child instead.
+  final String? branchRootChild;
+
+  /// True when the primary branch belongs to another destination.
+  final bool opensFirstChild;
+
   const AppDestination({
     required this.item,
     required this.branchIndex,
+    this.extraBranches = const {},
     this.permission,
     this.childPermissions = const {},
     this.branchReadablePaths = const {},
+    this.showInNavigation = true,
+    this.branchRootChild,
+    this.opensFirstChild = false,
   });
+
+  Set<int> get branches => {branchIndex, ...extraBranches};
+
+  /// The path to open instead of the primary branch, or null.
+  String? get landingPath {
+    final children = item.children;
+    if (children.isEmpty) return null;
+    final rootHidden =
+        branchRootChild != null &&
+        !children.any((child) => child.path == branchRootChild);
+    return opensFirstChild || rootHidden ? children.first.path : null;
+  }
 }
 
-/// The shell's destinations, defined once. Keep it equal to the branches of
-/// the shell route (`AppShell` asserts this in debug). A new module is one
-/// line here plus its branch in the router.
+/// The shell's destinations, defined once and listed in sidebar order. A
+/// destination opens `branchIndex`; a section that gathers pages of several
+/// router branches names the others in `extraBranches`, so URLs and routes do
+/// not depend on how the menu is grouped. Every branch needs an owner
+/// (`AppShell` asserts this in debug).
 final appDestinations = List<AppDestination>.unmodifiable([
   AppDestination(
     item: NavBarItem.icons(
@@ -116,426 +130,157 @@ final appDestinations = List<AppDestination>.unmodifiable([
   ),
   AppDestination(
     item: NavBarItem.icons(
-      icon: AppIcons.catalog,
-      activeIcon: AppIcons.catalog,
-      label: NavKeys.catalog,
-      // Sidebar-only sub-entries; the hub itself is the parent item. They sit
-      // under the same three headings as the catalog hub page
-      // (`catalog_hub_areas.dart`). Nothing is hidden: the headings only
-      // organize the list.
+      icon: AppIcons.posRegister,
+      label: PosKeys.title,
+      showOverview: false,
       children: [
-        // ── Product definition ──
         NavBarChild(
-          group: CatalogHubKeys.groupProductDefinition,
-          label: BrandsKeys.title,
-          icon: AppIcons.brands,
-          path: '/catalog/brands',
+          label: NavKeys.cashier,
+          icon: AppIcons.cashierCheckout,
+          path: PosRoutes.home.path,
+          exact: true,
+          alsoActiveFor: [PosRoutes.sale.path, '/pos/shift-expenses'],
         ),
         NavBarChild(
-          group: CatalogHubKeys.groupProductDefinition,
-          label: ProductsKeys.title,
-          icon: AppIcons.products,
-          path: '/catalog/products',
-        ),
-        NavBarChild(
-          group: CatalogHubKeys.groupProductDefinition,
-          label: CategoriesKeys.title,
-          icon: AppIcons.categories,
-          path: '/catalog/categories',
-        ),
-        NavBarChild(
-          group: CatalogHubKeys.groupProductDefinition,
-          label: ProductTypesKeys.title,
-          icon: AppIcons.productTypes,
-          path: '/catalog/product-types',
-        ),
-        NavBarChild(
-          group: CatalogHubKeys.groupProductDefinition,
-          label: UnitsKeys.title,
-          icon: AppIcons.units,
-          path: '/catalog/units',
-        ),
-        // ── Properties and specifications ──
-        NavBarChild(
-          group: CatalogHubKeys.groupProperties,
-          label: AttributesKeys.title,
-          icon: AppIcons.attributes,
-          path: '/catalog/attributes',
-        ),
-        NavBarChild(
-          group: CatalogHubKeys.groupProperties,
-          label: OptionSetsKeys.title,
-          icon: AppIcons.optionSets,
-          path: '/catalog/option-sets',
-        ),
-        NavBarChild(
-          group: CatalogHubKeys.groupProperties,
-          label: SizeSystemsKeys.systemsTitle,
-          icon: AppIcons.sizeSystems,
-          path: '/catalog/size-systems',
-        ),
-        NavBarChild(
-          group: CatalogHubKeys.groupProperties,
-          label: ColorsKeys.title,
-          icon: AppIcons.colors,
-          path: '/catalog/colors',
-        ),
-        NavBarChild(
-          group: CatalogHubKeys.groupProperties,
-          label: CatalogHubKeys.materialsTitle,
-          icon: AppIcons.materials,
-          path: '/catalog/materials',
-        ),
-        NavBarChild(
-          group: CatalogHubKeys.groupProperties,
-          label: CatalogHubKeys.fabricTypesTitle,
-          icon: AppIcons.fabricTypes,
-          path: '/catalog/fabric-types',
-        ),
-        // ── Descriptive classification ──
-        NavBarChild(
-          group: CatalogHubKeys.groupClassification,
-          label: TagsKeys.title,
-          icon: AppIcons.tags,
-          path: '/catalog/tags',
-        ),
-        NavBarChild(
-          group: CatalogHubKeys.groupClassification,
-          label: CatalogHubKeys.careInstructionsTitle,
-          icon: AppIcons.careInstructions,
-          path: '/catalog/care-instructions',
-        ),
-        NavBarChild(
-          group: CatalogHubKeys.groupClassification,
-          label: SeasonsKeys.title,
-          icon: AppIcons.seasons,
-          path: '/catalog/seasons',
-        ),
-        NavBarChild(
-          group: CatalogHubKeys.groupClassification,
-          label: CollectionsKeys.title,
-          icon: AppIcons.collections,
-          path: '/catalog/collections',
-        ),
-        NavBarChild(
-          group: CatalogHubKeys.groupClassification,
-          label: SportsKeys.title,
-          icon: AppIcons.sports,
-          path: '/catalog/sports',
-        ),
-        NavBarChild(
-          group: CatalogHubKeys.groupClassification,
-          label: GendersKeys.title,
-          icon: AppIcons.genders,
-          path: '/catalog/genders',
-        ),
-        NavBarChild(
-          group: CatalogHubKeys.groupClassification,
-          label: AgeGroupsKeys.title,
-          icon: AppIcons.ageGroups,
-          path: '/catalog/age-groups',
-        ),
-        NavBarChild(
-          group: CatalogHubKeys.groupClassification,
-          label: CountriesKeys.title,
-          icon: AppIcons.countries,
-          path: '/catalog/countries',
+          label: PosKeys.shiftHistory,
+          icon: AppIcons.shiftHistory,
+          path: PosRoutes.history.path,
         ),
       ],
     ),
-    branchIndex: 1,
+    branchIndex: 10,
+    branchRootChild: PosRoutes.home.path,
+    permission: PosRoutes.historyRead,
+    childPermissions: {
+      PosRoutes.home.path: const Permission('pos.session|pos.manage'),
+      PosRoutes.history.path: PosRoutes.historyRead,
+    },
   ),
   AppDestination(
     item: NavBarItem.icons(
       icon: AppIcons.sale,
-      activeIcon: AppIcons.sale,
-      label: PricingKeys.title,
+      label: SalesKeys.sales,
+      showOverview: false,
       children: [
         NavBarChild(
-          group: PricingKeys.overviewGroup,
-          label: PricingKeys.titleLists,
-          icon: AppIcons.cash,
-          path: '/pricing/price-lists',
+          label: NavKeys.salesInvoices,
+          icon: AppIcons.salesInvoices,
+          path: '/sales',
         ),
         NavBarChild(
-          group: PricingKeys.overviewGroup,
-          label: PricingKeys.titleRules,
-          icon: AppIcons.trendUp,
-          path: '/pricing/price-rules',
-        ),
-        NavBarChild(
-          group: PricingKeys.costsGroup,
-          label: CostsKeys.title,
-          icon: AppIcons.cash,
-          path: '/pricing/costs',
-        ),
-        NavBarChild(
-          group: PricingKeys.costsGroup,
-          label: CostsKeys.historyTitle,
-          icon: AppIcons.cash,
-          path: '/pricing/costs/history',
-        ),
-        NavBarChild(
-          group: PricingKeys.alertsGroup,
-          label: PricingKeys.titleAlerts,
-          icon: AppIcons.warning,
-          path: '/pricing/alerts',
-        ),
-      ],
-    ),
-    branchIndex: 2,
-  ),
-  AppDestination(
-    item: NavBarItem.icons(
-      icon: AppIcons.customers,
-      label: NavKeys.parties,
-      children: [
-        NavBarChild(
-          group: PartyKeys.overviewGroup,
           label: PartyKeys.customers,
           icon: AppIcons.customers,
           path: '/parties/customers',
         ),
-        NavBarChild(
-          group: PartyKeys.overviewGroup,
-          label: PartyKeys.suppliers,
-          icon: AppIcons.person,
-          path: '/parties/suppliers',
-        ),
       ],
     ),
-    branchIndex: 3,
-    permission: Permission('parties.view'),
+    branchIndex: 11,
+    extraBranches: {3},
+    branchRootChild: '/sales',
+    childPermissions: {
+      '/sales': SalesRoutes.view,
+      '/parties/customers': Permission('parties.view'),
+    },
   ),
   AppDestination(
     item: NavBarItem.icons(
       icon: AppIcons.purchase,
       label: NavKeys.purchasing,
+      showOverview: false,
       children: [
         NavBarChild(
-          group: PurchasingInvoiceKeys.overviewGroup,
           label: PurchasingInvoiceKeys.title,
-          icon: AppIcons.purchase,
+          icon: AppIcons.purchaseInvoices,
           path: '/purchasing/invoices',
         ),
         NavBarChild(
-          group: PurchasingInvoiceKeys.overviewGroup, label: ReturnKeys.title,
-          icon: AppIcons.purchase, path: ReturnsRoutes.list.path,
+          label: ReturnKeys.title,
+          icon: AppIcons.purchaseReturns,
+          path: ReturnsRoutes.list.path,
+        ),
+        NavBarChild(
+          label: PartyKeys.suppliers,
+          icon: AppIcons.suppliers,
+          path: '/parties/suppliers',
         ),
       ],
     ),
     branchIndex: 4,
-    permission: Permission.anyOf([PurchaseInvoiceAccess.viewPermission, ReturnsRoutes.read]),
+    extraBranches: {3},
+    branchRootChild: '/purchasing/invoices',
     childPermissions: {
       '/purchasing/invoices': PurchaseInvoiceAccess.viewPermission,
       ReturnsRoutes.list.path: ReturnsRoutes.read,
+      '/parties/suppliers': Permission('parties.view'),
     },
   ),
   AppDestination(
     item: NavBarItem.icons(
-      icon: AppIcons.cash,
-      label: NavKeys.finance,
+      icon: AppIcons.productsPricing,
+      label: NavKeys.productsPricing,
+      showOverview: false,
       children: [
         NavBarChild(
-          group: FinanceKeys.group,
-          label: FinancialAccountKeys.accounts,
-          icon: AppIcons.payment,
-          path: '/finance/accounts',
+          group: NavKeys.groupProducts,
+          label: ProductsKeys.title,
+          icon: AppIcons.products,
+          path: '/catalog/products',
         ),
         NavBarChild(
-          group: FinanceKeys.group,
-          label: CashboxKeys.cashboxes,
-          icon: AppIcons.cash,
-          path: '/finance/cashboxes',
+          group: NavKeys.groupProducts,
+          label: NavKeys.masterData,
+          icon: AppIcons.masterData,
+          path: '/catalog',
+          exact: true,
+          alsoActiveFor: [
+            '/catalog/brands',
+            '/catalog/categories',
+            '/catalog/product-types',
+            '/catalog/units',
+            '/catalog/attributes',
+            '/catalog/option-sets',
+            '/catalog/size-systems',
+            '/catalog/colors',
+            '/catalog/materials',
+            '/catalog/fabric-types',
+            '/catalog/tags',
+            '/catalog/care-instructions',
+            '/catalog/seasons',
+            '/catalog/collections',
+            '/catalog/sports',
+            '/catalog/genders',
+            '/catalog/age-groups',
+            '/catalog/countries',
+          ],
         ),
         NavBarChild(
-          group: FinanceKeys.group,
-          label: BankKeys.banks,
-          icon: AppIcons.cash,
-          path: '/finance/banks',
+          group: NavKeys.groupPricing,
+          label: PricingKeys.titleLists,
+          icon: AppIcons.priceLists,
+          path: '/pricing/price-lists',
         ),
         NavBarChild(
-          group: FinanceKeys.groupAccounting,
-          label: PaymentVoucherKeys.title,
-          icon: AppIcons.payment,
-          path: '/finance/payments',
+          group: NavKeys.groupPricing,
+          label: PricingKeys.titleRules,
+          icon: AppIcons.priceRules,
+          path: '/pricing/price-rules',
         ),
         NavBarChild(
-          group: FinanceKeys.groupAccounting,
-          label: ExpenseKeys.title,
-          icon: AppIcons.payment,
-          path: '/finance/expenses',
+          group: NavKeys.groupPricing,
+          label: CostsKeys.title,
+          icon: AppIcons.costs,
+          path: '/pricing/costs',
         ),
         NavBarChild(
-          group: FinanceKeys.groupAccounting,
-          label: ExpenseReviewKeys.title,
-          icon: AppIcons.checklist,
-          path: '/finance/expenses/review',
-        ),
-        NavBarChild(
-          group: FinanceKeys.groupAccounting,
-          label: PayrollKeys.title,
-          icon: AppIcons.payment,
-          path: FinanceRoutes.payroll.path,
-        ),
-        NavBarChild(
-          group: FinanceKeys.groupAccounting,
-          label: DeferredExpenseKeys.title,
-          icon: AppIcons.payment,
-          path: FinanceRoutes.deferredExpenses.path,
-        ),
-        NavBarChild(
-          group: FinanceKeys.groupAccounting,
-          label: RevaluationKeys.title,
-          icon: AppIcons.attributes,
-          path: FinanceRoutes.revaluation.path,
-        ),
-        NavBarChild(
-          group: FinanceKeys.groupAccounting,
-          label: FinanceMasterKeys.title,
-          icon: AppIcons.attributes,
-          path: '/finance/categories-reasons',
-        ),
-        NavBarChild(
-          group: AccountingRoutes.title,
-          label: AccountingRoutes.chartTitle,
-          icon: AppIcons.attributes,
-          path: AccountingRoutes.chart.path,
-        ),
-        NavBarChild(
-          group: AccountingRoutes.title,
-          label: AccountingRoutes.mappingTitle,
-          icon: AppIcons.checklist,
-          path: AccountingRoutes.mapping.path,
-        ),
-        NavBarChild(
-          group: AccountingRoutes.title,
-          label: AccountingRoutes.journalTitle,
-          icon: AppIcons.checklist,
-          path: AccountingRoutes.journal.path,
-        ),
-        NavBarChild(
-          group: AccountingRoutes.title,
-          label: AccountingRoutes.periodsTitle,
-          icon: AppIcons.attributes,
-          path: AccountingRoutes.periods.path,
-        ),
-        NavBarChild(
-          group: FinanceKeys.groupBalances,
-          label: BalanceKeys.title,
-          icon: AppIcons.payment,
-          path: '/finance/balances',
-        ),
-        NavBarChild(
-          group: FinanceKeys.groupBalances,
-          label: AdjustmentKeys.title,
-          icon: AppIcons.payment,
-          path: FinanceRoutes.balanceAdjustments.path,
+          group: NavKeys.groupPricing,
+          label: PricingKeys.titleAlerts,
+          icon: AppIcons.priceAlerts,
+          path: '/pricing/alerts',
         ),
       ],
     ),
-    branchIndex: 5,
-    childPermissions: {
-      AccountingRoutes.chart.path: AccountingRoutes.read,
-      AccountingRoutes.mapping.path: AccountingRoutes.read,
-      AccountingRoutes.journal.path: AccountingRoutes.journalRead,
-      AccountingRoutes.periods.path: AccountingRoutes.periodRead,
-      '/finance/accounts': FinancePermissions.financialRead,
-      '/finance/cashboxes': FinancePermissions.financialRead,
-      '/finance/payments': const Permission('finance.payments'),
-      '/finance/balances': BalanceScope.readPermission,
-      FinanceRoutes.balanceAdjustments.path: AdjustmentAccess.read,
-      '/finance/expenses': ExpenseAccess.read,
-      '/finance/expenses/review': ExpenseReviewAccess.read,
-      FinanceRoutes.deferredExpenses.path: DeferredExpensePage.read,
-      FinanceRoutes.revaluation.path: RevaluationPage.read,
-      FinanceRoutes.payroll.path: PayrollPage.read,
-    },
-  ),
-  AppDestination(
-    item: NavBarItem.icons(
-      icon: AppIcons.warehouses,
-      label: NavKeys.organization,
-      children: [
-        NavBarChild(
-          group: OrgKeys.overviewGroup,
-          label: OrgKeys.title,
-          icon: AppIcons.warehouses,
-          path: OrgRoutes.managementPath,
-        ),
-        NavBarChild(
-          group: OrgKeys.overviewGroup,
-          label: OrgPosKeys.title,
-          icon: AppIcons.cash,
-          path: OrgRoutes.posTerminals.path,
-        ),
-        NavBarChild(
-          group: OrgKeys.overviewGroup,
-          label: EmployeeKeys.title,
-          icon: AppIcons.person,
-          path: '/org/employees',
-        ),
-        NavBarChild(
-          group: OrgKeys.currenciesGroup,
-          label: CurrenciesKeys.title,
-          icon: AppIcons.cash,
-          path: '/finance/currencies',
-        ),
-        NavBarChild(
-          group: OrgKeys.currenciesGroup,
-          label: ExchangeRatesKeys.title,
-          icon: AppIcons.trendUp,
-          path: '/finance/exchange-rates',
-        ),
-      ],
-    ),
-    branchIndex: 6,
-    childPermissions: {
-      OrgRoutes.employees.path: EmployeeAccess.read,
-      OrgRoutes.posTerminals.path: Permissions.pos.manage,
-      OrgRoutes.managementPath: Permission(
-        'org.manage|warehouse.central.access',
-      ),
-    },
-    branchReadablePaths: {OrgRoutes.managementPath},
-  ),
-  AppDestination(
-    item: NavBarItem.icons(
-      icon: AppIcons.attributes,
-      label: NavKeys.administration,
-      children: [
-        NavBarChild(
-          group: SystemSettingsKeys.overviewGroup,
-          label: SystemSettingsKeys.title,
-          icon: AppIcons.attributes,
-          path: '/settings/system',
-        ),
-        NavBarChild(
-          group: SystemSettingsKeys.printingGroup,
-          label: PrintTemplateKeys.templates,
-          icon: AppIcons.attributes,
-          path: '/settings/printing/templates',
-        ),
-        NavBarChild(
-          group: SystemSettingsKeys.printingGroup,
-          label: PrintTemplateKeys.settings,
-          icon: AppIcons.attributes,
-          path: '/settings/printing',
-        ),
-      ],
-    ),
-    branchIndex: 7,
-    childPermissions: {
-      '/settings/printing/templates': Permission('print.templates.manage'),
-    },
-  ),
-  AppDestination(
-    item: NavBarItem.icons(
-      icon: AppIcons.profile,
-      activeIcon: AppIcons.profileActive,
-      label: NavKeys.person,
-    ),
-    branchIndex: 8,
+    branchIndex: 1,
+    extraBranches: {2},
   ),
   AppDestination(
     item: NavBarItem.icons(
@@ -543,32 +288,29 @@ final appDestinations = List<AppDestination>.unmodifiable([
       label: NavKeys.inventory,
       children: [
         NavBarChild(
-          group: NavKeys.inventory,
           label: InventoryKeys.title,
-          icon: AppIcons.warehouses,
+          icon: AppIcons.stockBalances,
           path: '/inventory/balances',
         ),
         NavBarChild(
-          group: NavKeys.inventory, label: DamagedKeys.title,
-          icon: AppIcons.warehouses, path: InventoryRoutes.damaged.path,
+          label: TransferKeys.title,
+          icon: AppIcons.stockTransfers,
+          path: '/inventory/transfers',
         ),
         NavBarChild(
-          group: NavKeys.inventory,
+          label: DamagedKeys.title,
+          icon: AppIcons.damagedStock,
+          path: InventoryRoutes.damaged.path,
+        ),
+        NavBarChild(
           label: CountKeys.title,
-          icon: AppIcons.checklist,
+          icon: AppIcons.stockCounts,
           path: '/inventory/adjustments',
         ),
         NavBarChild(
-          group: NavKeys.inventory,
           label: ReorderKeys.title,
-          icon: AppIcons.products,
+          icon: AppIcons.reorderLevels,
           path: ReorderRoutes.list.path,
-        ),
-        NavBarChild(
-          group: NavKeys.inventory,
-          label: TransferKeys.title,
-          icon: AppIcons.warehouses,
-          path: '/inventory/transfers',
         ),
       ],
     ),
@@ -585,14 +327,211 @@ final appDestinations = List<AppDestination>.unmodifiable([
     },
   ),
   AppDestination(
-    item: NavBarItem.icons(icon: AppIcons.cash, label: PosKeys.title),
-    branchIndex: 10,
-    permission: PosRoutes.historyRead,
+    item: NavBarItem.icons(
+      icon: AppIcons.cash,
+      label: NavKeys.finance,
+      children: [
+        NavBarChild(
+          group: NavKeys.groupCash,
+          label: FinancialAccountKeys.accounts,
+          icon: AppIcons.financialAccounts,
+          path: '/finance/accounts',
+        ),
+        NavBarChild(
+          group: NavKeys.groupCash,
+          label: CashboxKeys.cashboxes,
+          icon: AppIcons.cashboxes,
+          path: '/finance/cashboxes',
+        ),
+        NavBarChild(
+          group: NavKeys.groupCash,
+          label: BankKeys.banks,
+          icon: AppIcons.banks,
+          path: '/finance/banks',
+        ),
+        NavBarChild(
+          group: NavKeys.groupCash,
+          label: CurrenciesKeys.title,
+          icon: AppIcons.currencies,
+          path: '/finance/currencies',
+        ),
+        NavBarChild(
+          group: NavKeys.groupCash,
+          label: ExchangeRatesKeys.title,
+          icon: AppIcons.exchangeRates,
+          path: '/finance/exchange-rates',
+        ),
+        NavBarChild(
+          group: NavKeys.groupOperations,
+          label: PaymentVoucherKeys.title,
+          icon: AppIcons.payment,
+          path: '/finance/payments',
+        ),
+        NavBarChild(
+          group: NavKeys.groupOperations,
+          label: ExpenseKeys.title,
+          icon: AppIcons.expenses,
+          path: '/finance/expenses',
+        ),
+        NavBarChild(
+          group: NavKeys.groupOperations,
+          label: ExpenseReviewKeys.title,
+          icon: AppIcons.expenseReview,
+          path: '/finance/expenses/review',
+        ),
+        NavBarChild(
+          group: NavKeys.groupOperations,
+          label: PayrollKeys.title,
+          icon: AppIcons.payroll,
+          path: FinanceRoutes.payroll.path,
+        ),
+        NavBarChild(
+          group: NavKeys.groupOperations,
+          label: DeferredExpenseKeys.title,
+          icon: AppIcons.deferredExpenses,
+          path: FinanceRoutes.deferredExpenses.path,
+        ),
+        NavBarChild(
+          group: NavKeys.groupOperations,
+          label: FinanceMasterKeys.title,
+          icon: AppIcons.reasons,
+          path: '/finance/categories-reasons',
+        ),
+        NavBarChild(
+          group: NavKeys.groupPartyBalances,
+          label: BalanceKeys.title,
+          icon: AppIcons.partyBalances,
+          path: '/finance/balances',
+        ),
+        NavBarChild(
+          group: NavKeys.groupPartyBalances,
+          label: AdjustmentKeys.title,
+          icon: AppIcons.balanceAdjustments,
+          path: FinanceRoutes.balanceAdjustments.path,
+        ),
+      ],
+    ),
+    branchIndex: 5,
+    childPermissions: {
+      '/finance/accounts': FinancePermissions.financialRead,
+      '/finance/cashboxes': FinancePermissions.financialRead,
+      '/finance/payments': const Permission('finance.payments'),
+      '/finance/balances': BalanceScope.readPermission,
+      FinanceRoutes.balanceAdjustments.path: AdjustmentAccess.read,
+      '/finance/expenses': ExpenseAccess.read,
+      '/finance/expenses/review': ExpenseReviewAccess.read,
+      FinanceRoutes.deferredExpenses.path: DeferredExpensePage.read,
+      FinanceRoutes.payroll.path: PayrollPage.read,
+    },
   ),
   AppDestination(
-    item: NavBarItem.icons(icon: AppIcons.sale, label: SalesKeys.sales),
-    branchIndex: 11,
-    permission: SalesRoutes.view,
+    item: NavBarItem.icons(
+      icon: AppIcons.accounting,
+      label: NavKeys.accounting,
+      showOverview: false,
+      children: [
+        NavBarChild(
+          label: AccountingRoutes.chartTitle,
+          icon: AppIcons.chartOfAccounts,
+          path: AccountingRoutes.chart.path,
+        ),
+        NavBarChild(
+          label: AccountingRoutes.mappingTitle,
+          icon: AppIcons.accountMapping,
+          path: AccountingRoutes.mapping.path,
+        ),
+        NavBarChild(
+          label: AccountingRoutes.journalTitle,
+          icon: AppIcons.journal,
+          path: AccountingRoutes.journal.path,
+        ),
+        NavBarChild(
+          label: AccountingRoutes.periodsTitle,
+          icon: AppIcons.periods,
+          path: AccountingRoutes.periods.path,
+        ),
+        NavBarChild(
+          label: RevaluationKeys.title,
+          icon: AppIcons.revaluation,
+          path: FinanceRoutes.revaluation.path,
+        ),
+      ],
+    ),
+    branchIndex: 5,
+    opensFirstChild: true,
+    childPermissions: {
+      AccountingRoutes.chart.path: AccountingRoutes.read,
+      AccountingRoutes.mapping.path: AccountingRoutes.read,
+      AccountingRoutes.journal.path: AccountingRoutes.journalRead,
+      AccountingRoutes.periods.path: AccountingRoutes.periodRead,
+      FinanceRoutes.revaluation.path: RevaluationPage.read,
+    },
+  ),
+  AppDestination(
+    item: NavBarItem.icons(
+      icon: AppIcons.settings,
+      label: NavKeys.settings,
+      showOverview: false,
+      children: [
+        NavBarChild(
+          group: NavKeys.groupCompany,
+          label: OrgKeys.title,
+          icon: AppIcons.branches,
+          path: OrgRoutes.managementPath,
+        ),
+        NavBarChild(
+          group: NavKeys.groupCompany,
+          label: OrgPosKeys.title,
+          icon: AppIcons.posTerminals,
+          path: OrgRoutes.posTerminals.path,
+        ),
+        NavBarChild(
+          group: NavKeys.groupCompany,
+          label: EmployeeKeys.title,
+          icon: AppIcons.employees,
+          path: '/org/employees',
+        ),
+        NavBarChild(
+          group: NavKeys.groupSystem,
+          label: SystemSettingsKeys.title,
+          icon: AppIcons.systemSettings,
+          path: '/settings/system',
+        ),
+        NavBarChild(
+          group: NavKeys.groupSystem,
+          label: PrintTemplateKeys.templates,
+          icon: AppIcons.printTemplates,
+          path: '/settings/printing/templates',
+        ),
+        NavBarChild(
+          group: NavKeys.groupSystem,
+          label: PrintTemplateKeys.settings,
+          icon: AppIcons.printer,
+          path: '/settings/printing',
+        ),
+      ],
+    ),
+    branchIndex: 7,
+    extraBranches: {6},
+    branchRootChild: '/settings/system',
+    childPermissions: {
+      OrgRoutes.employees.path: EmployeeAccess.read,
+      OrgRoutes.posTerminals.path: Permissions.pos.manage,
+      OrgRoutes.managementPath: Permission(
+        'org.manage|warehouse.central.access',
+      ),
+      '/settings/printing/templates': Permission('print.templates.manage'),
+    },
+    branchReadablePaths: {OrgRoutes.managementPath},
+  ),
+  AppDestination(
+    item: NavBarItem.icons(
+      icon: AppIcons.profile,
+      activeIcon: AppIcons.profileActive,
+      label: NavKeys.person,
+    ),
+    branchIndex: 8,
+    showInNavigation: false,
   ),
 ]);
 
@@ -605,7 +544,10 @@ List<AppDestination> filterDestinations(
 }) => [
   for (final destination in destinations)
     if (destination.permission == null || can(destination.permission!))
-      _filterChildren(destination, can, hasBranchRead),
+      if (_filterChildren(destination, can, hasBranchRead) case final filtered
+          when destination.item.children.isEmpty ||
+              filtered.item.children.isNotEmpty)
+        filtered,
 ];
 
 AppDestination _filterChildren(
@@ -617,6 +559,10 @@ AppDestination _filterChildren(
   final item = destination.item;
   return AppDestination(
     branchIndex: destination.branchIndex,
+    extraBranches: destination.extraBranches,
+    showInNavigation: destination.showInNavigation,
+    branchRootChild: destination.branchRootChild,
+    opensFirstChild: destination.opensFirstChild,
     permission: destination.permission,
     childPermissions: destination.childPermissions,
     branchReadablePaths: destination.branchReadablePaths,
@@ -625,6 +571,7 @@ AppDestination _filterChildren(
       activeIcon: item.activeIcon,
       label: item.label,
       onTap: item.onTap,
+      showOverview: item.showOverview,
       children: [
         for (final child in item.children)
           if (destination.childPermissions[child.path] == null ||

@@ -554,14 +554,15 @@ class _Panel extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _PanelRow(
-                      key: activeChild == null ? activeRowKey : null,
-                      icon: item.icon,
-                      label: ShellKeys.overview,
-                      selected: activeChild == null,
-                      style: style,
-                      onTap: onOverview,
-                    ),
+                    if (item.showOverview)
+                      _PanelRow(
+                        key: activeChild == null ? activeRowKey : null,
+                        icon: item.icon,
+                        label: ShellKeys.overview,
+                        selected: activeChild == null,
+                        style: style,
+                        onTap: onOverview,
+                      ),
                     for (
                       var groupIndex = 0;
                       groupIndex < item.groups.length;
