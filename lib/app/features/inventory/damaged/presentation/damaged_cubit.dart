@@ -24,6 +24,7 @@ class DamagedCubit
   final AccessCubit access;
   InventoryScope get scope =>
       InventoryScope(access.state.isReady ? access.state.snapshot : null);
+  (InventoryScope, int?) get _scopeKey => (scope, access.state.selectedBranchId);
   CancelToken? _token;
 
   @override
@@ -32,13 +33,14 @@ class DamagedCubit
   ) async {
     _token?.cancel();
     final before = scope;
+    final key = _scopeKey;
     try {
       final data = await repository.list(
         q,
         before,
         token: _token = CancelToken(),
       );
-      return before.snapshot == scope.snapshot
+      return !isClosed && key == _scopeKey
           ? Right(data)
           : const Left(PermissionFailure());
     } on Failure catch (failure) {
@@ -52,13 +54,14 @@ class DamagedCubit
 
   Future<List<int?>> counts(DamagedQuery query) async {
     final before = scope;
+    final key = _scopeKey;
     final base = query.change(search: '');
     final total = repository.count(base, before).onError((_, _) => null);
     final matching = query.search.isEmpty
         ? total
         : repository.count(query, before).onError((_, _) => null);
     final counts = await Future.wait([total, matching]);
-    return before.snapshot == scope.snapshot ? counts : const [null, null];
+    return !isClosed && key == _scopeKey ? counts : const [null, null];
   }
 
   @override

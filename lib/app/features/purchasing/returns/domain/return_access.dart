@@ -43,10 +43,12 @@ class ReturnAccess {
     return ReturnScopeKey(
       userId: current.userId,
       selectedBranchId: selectedBranchId,
+      superAdmin: current.isSuperAdmin,
       permissions: {
-        for (final permission in [read, write, costs, payments, stockRead,
+        for (final requirement in [read, write, costs, payments, stockRead,
           invoiceRead, const Permission('warehouse.central.access')])
-          if (can(permission)) permission.value,
+          for (final permission in requirement.value.split('|'))
+            if (can(Permission(permission))) permission,
       },
       branches: {for (final b in branches) (b.id, b.canOperate)},
       warehouses: {
@@ -59,13 +61,15 @@ class ReturnAccess {
 
 final class ReturnScopeKey extends Equatable {
   const ReturnScopeKey({required this.userId, required this.selectedBranchId,
-    required this.permissions, required this.branches, required this.warehouses});
+    required this.superAdmin, required this.permissions, required this.branches,
+    required this.warehouses});
   final String userId;
   final int? selectedBranchId;
+  final bool superAdmin;
   final Set<String> permissions;
   final Set<(int, bool)> branches;
   final Set<(int, int, int?, String, bool)> warehouses;
 
   @override
-  List<Object?> get props => [userId, selectedBranchId, permissions, branches, warehouses];
+  List<Object?> get props => [userId, selectedBranchId, superAdmin, permissions, branches, warehouses];
 }
