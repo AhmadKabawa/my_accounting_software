@@ -1,3 +1,5 @@
+import '../../domain/purchase_invoice_access.dart';
+import '../widgets/purchase_barcode_input.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -21,6 +23,8 @@ import '../cubit/purchase_invoice_editor_state.dart';
 import '../localization/purchasing_invoice_keys.dart';
 import 'purchase_draft_quick_fill.dart';
 import 'purchase_variant_matrix.dart';
+
+part 'purchase_draft_matrix_body.dart';
 
 class PurchaseDraftLinesDialog extends StatefulWidget {
   const PurchaseDraftLinesDialog({
@@ -55,10 +59,29 @@ class _PurchaseDraftLinesDialogState extends State<PurchaseDraftLinesDialog> {
   bool _requested = false;
   bool _saving = false;
   bool _needsReload = false;
+  bool _scanning = false;
+  late final Object _session;
+
+  @override
+  void initState() {
+    super.initState();
+    _session = PurchaseInvoiceAccess.sessionScope(
+      widget.snapshot,
+      widget.access.state.selectedBranchId,
+    );
+  }
+
+  bool get _canScan =>
+      widget.invoice.isDraft &&
+      !_saving &&
+      !_needsReload &&
+      _hasOriginalAccess(widget.access.state) &&
+      _editableInvoice;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+
     if (_requested) return;
     _requested = true;
     _load();
@@ -138,7 +161,18 @@ class _PurchaseDraftLinesDialogState extends State<PurchaseDraftLinesDialog> {
     return values.length == 1 ? values.single : '';
   }
 
+  bool get _editableInvoice {
+    final state = widget.editor.state;
+    return !widget.editor.isClosed &&
+        state is PurchaseInvoiceEditorReady &&
+        state.invoice == widget.invoice &&
+        !state.readOnly &&
+        !state.requiresReview &&
+        !state.isBusy;
+  }
+
   Future<void> _save() async {
+    if (_scanning) return;
     final editor = widget.editor;
     final state = editor.state;
     if (editor.isClosed ||
@@ -206,6 +240,9 @@ class _PurchaseDraftLinesDialogState extends State<PurchaseDraftLinesDialog> {
     });
   }
 
+  void _scanningChanged(bool value) => setState(() => _scanning = value);
+  void _validationChanged(AppKey? error) => setState(() => _error = error);
+
   @override
   void dispose() {
     _matrix?.dispose();
@@ -217,6 +254,7 @@ class _PurchaseDraftLinesDialogState extends State<PurchaseDraftLinesDialog> {
   @override
   Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
     bloc: widget.access,
+    buildWhen: (_, current) => current.status != AccessStatus.loading,
     builder: (context, state) => _hasOriginalAccess(state)
         ? _dialog()
         : AppFormDialog(
@@ -229,7 +267,12 @@ class _PurchaseDraftLinesDialogState extends State<PurchaseDraftLinesDialog> {
   );
 
   bool _hasOriginalAccess(AccessState state) =>
-      state.isReady && identical(state.snapshot, widget.snapshot);
+      state.isReady &&
+      PurchaseInvoiceAccess.sessionScope(
+            state.snapshot!,
+            state.selectedBranchId,
+          ) ==
+          _session;
 
   Widget _dialog() {
     final matrix = _matrix;
@@ -258,34 +301,10 @@ class _PurchaseDraftLinesDialogState extends State<PurchaseDraftLinesDialog> {
         saveLabelKey: PurchasingInvoiceKeys.saveDraft,
         busy: _saving,
         dirty: matrix.controller.canUndo,
-        saveEnabled: !_needsReload,
+        saveEnabled: !_needsReload && !_scanning,
         errorKey: _error,
         onSave: _save,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: context.ui.spacing.md,
-          children: [
-            if (_preservedLines > 0)
-              AppText.raw(
-                PurchasingInvoiceKeys.preservedDraftLines.tr(
-                  context: context,
-                  namedArgs: {'count': '$_preservedLines'},
-                ),
-              ),
-            PurchaseDraftQuickFill(
-              matrix: matrix,
-              quantity: _quantity,
-              cost: _cost,
-              enabled: !_saving && !_needsReload,
-              onValidation: (error) => setState(() => _error = error),
-            ),
-            AppMatrixEditor(
-              controller: matrix.controller,
-              allowEnableDisabledCells: false,
-              readOnly: _saving || _needsReload,
-            ),
-          ],
-        ),
+        child: _matrixBody(this, matrix),
       ),
     );
   }

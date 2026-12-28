@@ -1,3 +1,4 @@
+import '../../domain/purchase_invoice_access.dart';
 import 'package:accounting_software/app/core/contracts/purchasing/purchase_proposal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -32,15 +33,28 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
   final PurchaseProposal? proposal;
 
   @override
-  Widget build(BuildContext context) {
-    final access = context.watch<AccessCubit>().state;
+  Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
+    buildWhen: (_, current) => current.status != AccessStatus.loading,
+    builder: _build,
+  );
+
+  Widget _build(BuildContext context, AccessState access) {
     final snapshot = access.isReady ? access.snapshot : null;
     if (snapshot == null) {
       return const AppPageBody(child: AppSkeleton.card());
     }
     return BlocProvider(
-      key: ValueKey((id, snapshot, proposal)),
-      create: (_) => sl<PurchaseInvoiceFormCubit>()..start(id, proposal: proposal, preferredBranch: access.selectedBranchId),
+      key: ValueKey((
+        id,
+        PurchaseInvoiceAccess.sessionScope(snapshot, access.selectedBranchId),
+        proposal,
+      )),
+      create: (_) => sl<PurchaseInvoiceFormCubit>()
+        ..start(
+          id,
+          proposal: proposal,
+          preferredBranch: access.selectedBranchId,
+        ),
       child: BlocBuilder<PurchaseInvoiceFormCubit, PurchaseInvoiceFormState>(
         builder: (context, state) {
           final cubit = context.read<PurchaseInvoiceFormCubit>();

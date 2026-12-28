@@ -1,3 +1,26 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:mocktail/mocktail.dart' as mocks;
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/domain/access_repository.dart';
+import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
+import 'package:accounting_software/app/core/platform/scan/scan.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_draft_line_scope.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_reference_data.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_reference_repository.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/matrix/purchase_draft_lines_dialog.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/matrix/purchase_variant_matrix.dart';
+import '../../core/platform/scan/fake_scan_service.dart';
+import '../../helpers/localized_app.dart';
+
 import 'package:dartz/dartz.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +43,14 @@ PurchaseInvoice _invoice(PurchaseInvoiceStatus status) => PurchaseInvoice(
   branchId: 1,
   currencyId: 1,
   baseCurrencyId: 1,
+  currency: PurchaseCurrencyOption(
+    id: 1,
+    code: 'USD',
+    name: 'US dollar',
+    isBase: true,
+    rounding: MoneyRounding(decimalPlaces: 2),
+  ),
+
   exchangeRate: Decimal.one,
   invoiceDate: DateTime(2026, 12, 19),
   subtotal: Money.parse('10', 1),
@@ -33,6 +64,7 @@ PurchaseInvoice _invoice(PurchaseInvoiceStatus status) => PurchaseInvoice(
     PurchaseInvoiceItem(
       id: 4,
       variantId: 3,
+      productId: 6,
       warehouseId: 2,
       quantity: Decimal.one,
       unitCost: Money.parse('10', 1),
@@ -106,6 +138,7 @@ AccessSnapshot _access({
 class _Repository extends Fake implements PurchaseInvoicesRepository {
   int reads = 0;
   int saves = 0;
+  PurchaseInvoiceDraft? savedDraft;
   int posts = 0;
   bool partial = false;
   bool postError = false;
@@ -139,6 +172,7 @@ class _Repository extends Fake implements PurchaseInvoicesRepository {
     PurchaseInvoiceDraft draft,
   ) async {
     saves++;
+    savedDraft = draft;
     if (partial) {
       return Left(
         PurchaseInvoiceSaveFailure(
@@ -173,6 +207,40 @@ class _Repository extends Fake implements PurchaseInvoicesRepository {
   }
 }
 
+const _variant = PurchaseVariantOption(id: 3, productId: 6, sku: '001');
+const _outside = PurchaseVariantOption(id: 4, productId: 7, sku: '002');
+
+class _AccessRepository extends mocks.Mock implements AccessRepository {}
+
+class _References extends Fake implements PurchaseInvoiceReferenceRepository {
+  final lookups = <Completer<Either<Failure, PurchaseVariantOption>>>[];
+  final codes = <String>[];
+
+  @override
+  Future<Either<Failure, PaginatedResult<PurchaseVariantOption>>> variants({
+    required String search,
+    required int page,
+    int? productId,
+  }) async => const Right(
+    PaginatedResult(
+      items: [_variant],
+      totalCount: 1,
+      currentPage: 1,
+      totalPages: 1,
+    ),
+  );
+
+  @override
+  Future<Either<Failure, PurchaseVariantOption>> variantForBarcode(
+    String code,
+  ) {
+    codes.add(code);
+    final pending = Completer<Either<Failure, PurchaseVariantOption>>();
+    lookups.add(pending);
+    return pending.future;
+  }
+}
+
 void main() {
   late _Repository repository;
   late AccessSnapshot? access;
@@ -185,6 +253,179 @@ void main() {
       repository: repository,
       readAccess: () => access,
     );
+  });
+
+  Future<({_References refs, AccessCubit guard})> openMatrix(
+    WidgetTester tester,
+  ) async {
+    final permissions = _AccessRepository();
+    mocks.when(permissions.getMyAccess).thenAnswer((_) async => Right(access!));
+    final guard = AccessCubit(getMyAccess: GetMyAccessUseCase(permissions));
+    await guard.load();
+    await cubit.load(9);
+    final invoice = (cubit.state as PurchaseInvoiceEditorReady).invoice!;
+    sl.registerSingleton<ScanService>(FakeScanService());
+    addTearDown(() async {
+      await guard.close();
+      await sl.reset();
+    });
+    useTranslations(const Locale('en'));
+    setScreenSize(tester, const Size(1200, 900));
+    final refs = _References();
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showAppFormDialog<bool>(
+                context,
+                (_) => PurchaseDraftLinesDialog(
+                  invoice: invoice,
+                  scope: const PurchaseDraftLineScope(6, 2),
+                  references: refs,
+                  editor: cubit,
+                  access: guard,
+                  snapshot: access!,
+                ),
+              ),
+              child: const Text('Open matrix'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open matrix'));
+    await tester.pumpAndSettle();
+    return (refs: refs, guard: guard);
+  }
+
+  Future<void> scan(WidgetTester tester, String code) async {
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AppScanInput),
+        matching: find.byType(EditableText),
+      ),
+      code,
+    );
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+  }
+
+  testWidgets(
+    'Save waits for two rapid valid scans and a failed lookup does not stop them',
+    (tester) async {
+      final (:refs, guard: _) = await openMatrix(tester);
+      final save = find.text(PurchasingInvoiceKeys.saveDraft.en);
+      await scan(tester, '001');
+      await scan(tester, 'network');
+      await scan(tester, '001');
+      await tester.tap(save);
+      expect(repository.saves, 0);
+      expect(refs.codes, ['001']);
+      refs.lookups[0].complete(const Right(_variant));
+      await tester.pump();
+      refs.lookups[1].complete(const Left(NetworkFailure()));
+      await tester.pump();
+      expect(find.text(const NetworkFailure().messageKey.en), findsOneWidget);
+      expect(find.text(PurchasingInvoiceKeys.scanUnknown.en), findsNothing);
+      expect(refs.codes, ['001', 'network', '001']);
+      expect(
+        tester.widget<AppFormDialog>(find.byType(AppFormDialog)).saveEnabled,
+        isFalse,
+      );
+      refs.lookups[2].complete(const Right(_variant));
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(repository.saves, 1);
+      expect(repository.savedDraft!.lines.single.quantity, Decimal.fromInt(3));
+    },
+  );
+
+  testWidgets('scanner distinguishes missing, outside and invalid quantity', (
+    tester,
+  ) async {
+    final (:refs, guard: _) = await openMatrix(tester);
+    await scan(tester, 'missing');
+    refs.lookups.last.complete(const Left(NotFoundFailure()));
+    await tester.pumpAndSettle();
+    expect(find.text(PurchasingInvoiceKeys.scanUnknown.en), findsOneWidget);
+    await scan(tester, '002');
+    refs.lookups.last.complete(const Right(_outside));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(PurchasingInvoiceKeys.scanOutsideMatrix.en),
+      findsOneWidget,
+    );
+    final matrix = tester
+        .widget<AppMatrixEditor>(find.byType(AppMatrixEditor))
+        .controller;
+    matrix.setCell(
+      PurchaseVariantMatrix.quantityLayer,
+      matrix.activeKeys.single,
+      'bad',
+    );
+    await scan(tester, '001');
+    refs.lookups.last.complete(const Right(_variant));
+    await tester.pumpAndSettle();
+    expect(find.text(PurchasingInvoiceKeys.invalidQuantity.en), findsOneWidget);
+    expect(find.text(PurchasingInvoiceKeys.scanOutsideMatrix.en), findsNothing);
+  });
+
+  testWidgets(
+    'equivalent access refresh preserves applied scans and drops pending ones',
+    (tester) async {
+      final (:refs, :guard) = await openMatrix(tester);
+      await scan(tester, '001');
+      refs.lookups.last.complete(const Right(_variant));
+      await tester.pumpAndSettle();
+      await scan(tester, 'delayed');
+      await guard.load();
+      await tester.pumpAndSettle();
+      refs.lookups.last.complete(const Right(_variant));
+      await tester.pumpAndSettle();
+      final matrix = tester
+          .widget<AppMatrixEditor>(find.byType(AppMatrixEditor))
+          .controller;
+      expect(
+        matrix
+            .valueOf(
+              PurchaseVariantMatrix.quantityLayer,
+              matrix.activeKeys.single,
+            )
+            .text,
+        '2',
+      );
+      expect(repository.saves, 0);
+    },
+  );
+
+  testWidgets('pending scan is discarded on close', (tester) async {
+    final (:refs, guard: _) = await openMatrix(tester);
+    await scan(tester, '001');
+    Navigator.of(tester.element(find.byType(PurchaseDraftLinesDialog))).pop();
+    await tester.pumpAndSettle();
+    refs.lookups.single.complete(const Right(_variant));
+    await tester.pumpAndSettle();
+    expect(repository.saves, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('pending scan is discarded when the invoice is posted', (
+    tester,
+  ) async {
+    final (:refs, guard: _) = await openMatrix(tester);
+    await scan(tester, '001');
+    repository.posted = true;
+    await cubit.load(9);
+    refs.lookups.single.complete(const Right(_variant));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<AppFormDialog>(find.byType(AppFormDialog)).dirty,
+      isFalse,
+    );
+    expect(repository.saves, 0);
   });
 
   test('deletes a saved draft once when the branch allows it', () async {

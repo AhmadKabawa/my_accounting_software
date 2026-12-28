@@ -147,6 +147,12 @@ enum PurchasingInvoiceKeys implements AppKey {
     en: 'Edit lines for {warehouse}',
   ),
   editDraftLines(ar: 'تعديل بنود المسودة', en: 'Edit draft lines'),
+  scanPending(ar: 'جارٍ التحقق من الباركود', en: 'Checking barcode'),
+  scanUnknown(ar: 'الباركود غير معروف', en: 'Barcode not found'),
+  scanOutsideMatrix(
+    ar: 'الصنف الممسوح خارج مجموعة البنود الحالية',
+    en: 'The scanned variant is outside the current line group',
+  ),
   matrixUnavailable(
     ar: 'بيانات المتغيرات اللازمة للتعديل غير متاحة.',
     en: 'The variant data required for editing is unavailable.',
