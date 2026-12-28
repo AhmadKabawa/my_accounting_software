@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
+
 import '../domain/pos_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'localization/pos_counter_keys.dart';
 import '../domain/pos_final_models.dart';
 
 class PosCatalogFilters extends StatelessWidget {
@@ -34,61 +38,149 @@ class PosCatalogFilters extends StatelessWidget {
         final order = b.sold30d.compareTo(a.sold30d);
         return order != 0 ? order : a.name.compareTo(b.name);
       });
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          AppButton(
-            PosKeys.all,
-            onPressed: () => onCategory(null),
-            variant: selected == null
-                ? AppButtonVariant.secondary
-                : AppButtonVariant.outlined,
-          ),
-          if (ordered.isNotEmpty) ...[
-            SizedBox(width: context.ui.spacing.xs),
-            AppDropdownMenu(
-              anchorBuilder: (context, toggle, open) => AppButton(
-                PosKeys.more,
-                onPressed: toggle,
-                icon: AppIcons.more,
-                variant: AppButtonVariant.outlined,
-              ),
+    final gap = context.ui.spacing.xs;
+    return Row(
+      children: [
+        AppButton(
+          PosKeys.all,
+          icon: AppIcons.gridView,
+          size: AppButtonSize.small,
+          onPressed: () => onCategory(null),
+          variant: selected == null
+              ? AppButtonVariant.primary
+              : AppButtonVariant.text,
+        ),
+        SizedBox(width: gap),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
               children: [
                 for (final row in ordered) ...[
-                  AppDropdownItem.raw(
-                    label: '${row.name} (${row.productCount})',
-                    selected: row.categoryId == selected,
+                  AppButton.raw(
+                    row.name,
+                    icon: pinned.contains(row.categoryId) ? AppIcons.pin : null,
+                    size: AppButtonSize.small,
                     onPressed: () => onCategory(row.categoryId),
+                    variant: selected == row.categoryId
+                        ? AppButtonVariant.primary
+                        : AppButtonVariant.secondary,
                   ),
-                  if (pinned.contains(row.categoryId))
-                    AppDropdownItem(
-                      label: PosKeys.moveFirst,
-                      onPressed: () => onMoveFirst(row.categoryId),
-                    ),
-                  AppDropdownItem(
-                    label: pinned.contains(row.categoryId)
-                        ? PosKeys.unpinCategory
-                        : PosKeys.pinCategory,
-                    onPressed: () => onPin(row.categoryId),
-                    icon: AppIcons.pin,
-                  ),
+                  SizedBox(width: gap),
                 ],
               ],
             ),
-          ],
-          for (final row in ordered) ...[
-            SizedBox(width: context.ui.spacing.xs),
-            AppButton.raw(
-              row.name,
-              onPressed: () => onCategory(row.categoryId),
-              variant: selected == row.categoryId
-                  ? AppButtonVariant.secondary
-                  : AppButtonVariant.outlined,
-            ),
-          ],
-        ],
+          ),
+        ),
+        if (ordered.isNotEmpty)
+          AppIconButton(
+            AppIcons.search,
+            tooltipKey: PosCounterKeys.categories,
+            onPressed: () => _directory(context, ordered),
+            variant: AppButtonVariant.outlined,
+            size: AppButtonSize.small,
+          ),
+      ],
+    );
+  }
+
+  Future<void> _directory(
+    BuildContext context,
+    List<PosCatalogCategory> rows,
+  ) async {
+    var query = '';
+    final search = TextEditingController();
+    final route = DialogRoute<int>(
+      context: context,
+      builder: (ctx) => Dialog(
+        insetPadding: ctx.ui.padding.all(AppSpacing.sm),
+        child: StatefulBuilder(
+          builder: (ctx, refresh) {
+            final visible = rows
+                .where((r) => r.name.toLowerCase().contains(query))
+                .toList();
+            return SizedBox(
+              width: AppComponentSize.formDialogWidth.of(ctx),
+              child: Padding(
+                padding: ctx.ui.padding.all(AppSpacing.sm),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: AppText(
+                            PosCounterKeys.categories,
+                            type: AppTextType.titleLarge,
+                          ),
+                        ),
+                        AppIconButton(
+                          AppIcons.close,
+                          tooltipKey: PosKeys.cancel,
+                          onPressed: () => Navigator.pop(ctx),
+                        ),
+                      ],
+                    ),
+                    AppTextField(
+                      controller: search,
+                      labelKey: PosCounterKeys.findCategory,
+                      prefixIcon: AppIcons.search,
+                      onChanged: (v) =>
+                          refresh(() => query = v.trim().toLowerCase()),
+                    ),
+                    if (visible.isEmpty) const AppText(PosKeys.noResults),
+                    Flexible(
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: visible.length,
+                        itemBuilder: (_, index) {
+                          final row = visible[index];
+                          final id = row.categoryId;
+                          final pin = pinned.contains(id);
+                          return Row(
+                            children: [
+                              Expanded(
+                                child: AppButton.raw(
+                                  '${row.name} (${row.productCount})',
+                                  variant: selected == id
+                                      ? AppButtonVariant.secondary
+                                      : AppButtonVariant.text,
+                                  onPressed: () => Navigator.pop(ctx, id),
+                                ),
+                              ),
+                              if (pin && pinned.first != id)
+                                AppIconButton(
+                                  AppIcons.sort,
+                                  tooltipKey: PosKeys.moveFirst,
+                                  onPressed: () =>
+                                      refresh(() => onMoveFirst(id)),
+                                ),
+                              AppIconButton(
+                                AppIcons.pin,
+                                tooltipKey: pin
+                                    ? PosKeys.unpinCategory
+                                    : PosKeys.pinCategory,
+                                variant: pin
+                                    ? AppButtonVariant.secondary
+                                    : AppButtonVariant.text,
+                                onPressed: () => refresh(() => onPin(id)),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
       ),
     );
+    final chosen = await Navigator.of(context, rootNavigator: true).push(route);
+    route.completed.whenComplete(search.dispose);
+    if (chosen != null && context.mounted) onCategory(chosen);
   }
 }

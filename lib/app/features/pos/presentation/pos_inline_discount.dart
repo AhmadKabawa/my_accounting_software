@@ -66,6 +66,11 @@ class _PosInlineDiscountState extends State<PosInlineDiscount> {
               if (index != null)
                 if (basket.lines[index!].variant.title case final String name)
                   AppText.raw(name, type: AppTextType.titleSmall),
+              if (index != null)
+                PosSummaryRow(
+                  label: PosCounterKeys.price,
+                  value: posMoney(c, basket.lines[index!].variant.price!),
+                ),
               PosSummaryRow(
                 label: PosCounterKeys.subtotal,
                 value: posMoney(

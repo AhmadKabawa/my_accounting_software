@@ -177,6 +177,13 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         await _capture(tester, 'sale-$name');
+        if (width >= 900) {
+          await tester.tap(find.byKey(const ValueKey('pos.choose.10')));
+          await tester.pumpAndSettle();
+          await _capture(tester, 'options-$name');
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await tester.pumpAndSettle();
+        }
         if (width < 900) {
           await tester.tap(_button(PosKeys.search));
           await tester.pumpAndSettle();
@@ -207,6 +214,12 @@ void main() {
                     currencyId: 3,
                     accountName: 'الصندوق',
                     accountType: 'CASH',
+                  ),
+                  PosPaymentAccount(
+                    accountId: 21,
+                    currencyId: 3,
+                    accountName: 'جهاز البطاقات',
+                    accountType: 'BANK',
                   ),
                 ],
                 draft: const {

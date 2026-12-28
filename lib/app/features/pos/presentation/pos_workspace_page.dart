@@ -155,7 +155,11 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
                 ),
               ],
             ),
-            cart: PosReceipt(controller: c, printer: widget.printer),
+            cart: PosPostedSale(
+              key: ValueKey(basket.uuid),
+              controller: c,
+              printer: widget.printer,
+            ),
             summary: const SizedBox.shrink(),
           );
         return PosSale(

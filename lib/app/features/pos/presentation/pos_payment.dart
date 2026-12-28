@@ -23,11 +23,17 @@ import '../domain/pos_keys.dart';
 import 'localization/pos_counter_keys.dart';
 import '../domain/pos_models.dart';
 import 'pos_controller.dart';
+import 'pos_print.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
 import 'pos_customer_balances.dart';
 import 'pos_payment_keypad.dart';
 import 'pos_widgets.dart';
 
 part 'pos_payment_logic.part.dart';
+part 'pos_payment_print.part.dart';
+part 'pos_payment_change.part.dart';
 part 'pos_payment_checkout.dart';
 part 'pos_payment_exact.part.dart';
 part 'pos_payment_view.part.dart';
@@ -69,10 +75,14 @@ class _PosPaymentState extends State<PosPayment> {
   DateTime? dueDate;
   int? changeAccount, changeParent;
   PosPaymentPreview? plan;
-  bool busy = false;
+  bool busy = false, quoting = false;
   int _revision = 0;
   Timer? debounce;
   bool exact = false;
+  bool printing = true, printLoading = true, printError = false, gift = false;
+  int width = 80;
+  bool showKeypad = false, editChange = false;
+  bool get locked => busy || printLoading;
   bool scanInput = false;
   bool autoChange = true;
   int activeTender = 0;
@@ -85,14 +95,21 @@ class _PosPaymentState extends State<PosPayment> {
   void _keypadInput(String key) {
     final input = activeAmount;
     if (busy || input == null) return;
-    var value = posNumber(input.text);
+    final selected = input.selection;
+    var value = selected.start == 0 && selected.end == input.text.length
+        ? ''
+        : posNumber(input.text);
     if (key == '⌫') {
       if (value.isNotEmpty) value = value.substring(0, value.length - 1);
     } else if (key != '.' || !value.contains('.')) {
       value += key;
     }
     input.text = value;
-    _dirty();
+    if (activeTender < 0) {
+      _dirty();
+    } else {
+      _tenderChanged();
+    }
   }
 
   PosPaymentAccount account(int id) =>
@@ -120,6 +137,7 @@ class _PosPaymentState extends State<PosPayment> {
   @override
   void initState() {
     super.initState();
+    _readPrinting();
     final accounts = prioritizedAccounts;
     if (accounts.isEmpty) return;
     final choices = this._exactAccounts;
@@ -158,7 +176,7 @@ class _PosPaymentState extends State<PosPayment> {
   Widget build(BuildContext context) => BlocBuilder<PosController, int>(
     bloc: c,
     builder: (context, _) => PopScope(
-      canPop: !busy,
+      canPop: !locked,
       child: exact ? this._exactDialog(context) : this._buildDialog(context),
     ),
   );

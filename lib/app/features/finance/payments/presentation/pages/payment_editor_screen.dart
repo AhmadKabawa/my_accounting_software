@@ -67,7 +67,7 @@ class PaymentEditorScreen extends StatelessWidget {
         id: id,
         type:
             PaymentVoucherType.values
-                .where((t) => t.name == params['type'])
+                .where((t) => t.genericEditable && t.name == params['type'])
                 .firstOrNull ??
             PaymentVoucherType.supplierPayment,
         supplier: param('supplier'),
@@ -150,7 +150,7 @@ class _PaymentRouteState extends State<_PaymentRoute> {
         if (authorized && state is PaymentEditorReadOnly && !_opening) {
           return PaymentVoucherDetail(
             editor: c,
-            canReverse: widget.access.can(Permissions.payment.cancel),
+            canReverse: !c.type.isOwner && widget.access.can(Permissions.payment.cancel),
             canReadFinancialAccounts: FinancialAccountsRoutes.canRead(
               widget.access,
             ),

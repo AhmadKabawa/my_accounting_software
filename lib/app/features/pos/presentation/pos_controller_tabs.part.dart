@@ -67,7 +67,9 @@ extension PosControllerTabsExtension on PosController {
         : activeBasketTab;
     if (index != activeBasketTab) {
       final next = PosBasketSnapshot(tabs, active);
+      final currentShift = shift;
       await _enqueue(_storageKey, next.encode());
+      if (!inScope || !identical(currentShift, shift)) return;
       basketTabs
         ..clear()
         ..addAll(tabs);

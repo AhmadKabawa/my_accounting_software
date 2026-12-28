@@ -37,9 +37,12 @@ extension _PosPaymentLogic on _PosPaymentState {
   }
 
   Future<void> _preview() async {
-    if (busy) return;
+    if (busy || quoting) return;
     final revision = _revision;
-    _updateUi(() => busy = true);
+    _updateUi(() {
+      quoting = true;
+      plan = null;
+    });
     c.notice = null;
     c.changed();
     try {
@@ -77,10 +80,10 @@ extension _PosPaymentLogic on _PosPaymentState {
         }
       }
     } catch (e) {
-      c.report(e);
+      if (mounted && revision == _revision) c.report(e);
     } finally {
       if (mounted) {
-        _updateUi(() => busy = false);
+        _updateUi(() => quoting = false);
         if (revision != _revision &&
             debounce?.isActive != true &&
             tenders.every((t) => t.amount.text.trim().isNotEmpty))
@@ -92,6 +95,8 @@ extension _PosPaymentLogic on _PosPaymentState {
   Future<void> _remainingTender(int index) async {
     if (busy) return;
     final tender = tenders[index];
+    debounce?.cancel();
+    _revision++;
     _updateUi(() => busy = true);
     try {
       final result = await c.repo.remainingTender(
@@ -103,7 +108,7 @@ extension _PosPaymentLogic on _PosPaymentState {
       );
       if (!mounted) return;
       tender.amount.text = result.amount;
-      this._dirty();
+      _tenderChanged();
     } catch (e) {
       c.report(e);
     } finally {

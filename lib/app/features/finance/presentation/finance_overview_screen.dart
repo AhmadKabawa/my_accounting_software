@@ -1,3 +1,6 @@
+import 'package:accounting_software/app/features/finance/transfers/domain/transfer_access.dart';
+import 'package:accounting_software/app/features/finance/transfers/presentation/money_transfer_keys.dart';
+import 'package:accounting_software/app/features/parties/presentation/routing/parties_routes.dart';
 import 'package:accounting_software/app/features/accounting/presentation/routing/accounting_routes.dart';
 import 'package:accounting_software/app/features/finance/balance_adjustments/domain/adjustment_access.dart';
 import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustment_keys.dart';
@@ -90,6 +93,12 @@ class FinanceOverviewScreen extends StatelessWidget {
         AppModuleOverviewSection(
           titleKey: FinanceKeys.groupAccounting,
           entries: [
+            if (access.can(TransferAccess.read))
+              AppModuleOverviewEntry(icon: AppIcons.stockTransfers, titleKey: MoneyTransferKeys.title,
+                descriptionKey: MoneyTransferKeys.description, onOpen: () => context.go(FinanceRoutes.transfers.path)),
+            if (PartiesRoutes.canReadOwners(access))
+              AppModuleOverviewEntry(icon: AppIcons.customers, titleKey: PartiesRoutes.ownerLabel,
+                descriptionKey: PartiesRoutes.ownerDescription, onOpen: () => context.go(PartiesRoutes.owners.path)),
             if (access.can(Permissions.finance.payments))
               AppModuleOverviewEntry(
                 icon: AppIcons.payment,

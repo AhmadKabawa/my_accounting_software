@@ -31,7 +31,7 @@ extension _ExactPayment on _PosPaymentState {
   }
 
   void _selectAccount(PosPaymentAccount next) {
-    if (busy || next.accountId == tenders.single.account) return;
+    if (busy || quoting || next.accountId == tenders.single.account) return;
     _updateUi(() {
       plan = null;
       tenders.single
@@ -45,6 +45,11 @@ extension _ExactPayment on _PosPaymentState {
     if (busy) return;
     _updateUi(() {
       exact = false;
+      if (!credit)
+        tenders.single.amount.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: tenders.single.amount.text.length,
+        );
       if (credit) {
         tenders.removeLast().dispose();
         plan = null;
@@ -55,7 +60,7 @@ extension _ExactPayment on _PosPaymentState {
 
   Widget _exactDialog(BuildContext context) {
     final current = tenders.single;
-    final ready = !busy && c.canPay && _exactReady;
+    final ready = !locked && c.canPay && _exactReady;
     final gap = context.ui.spacing.sm;
     return CallbackShortcuts(
       bindings: {
@@ -66,7 +71,7 @@ extension _ExactPayment on _PosPaymentState {
           if (ready && !scanInput) this._complete();
         },
         const SingleActivator(LogicalKeyboardKey.escape): () {
-          if (!busy) Navigator.pop(context);
+          if (!locked) Navigator.pop(context);
         },
       },
       child: Focus(
@@ -118,7 +123,9 @@ extension _ExactPayment on _PosPaymentState {
                           variant: current.account == a.accountId
                               ? AppButtonVariant.secondary
                               : AppButtonVariant.outlined,
-                          onPressed: busy ? null : () => _selectAccount(a),
+                          onPressed: busy || quoting
+                              ? null
+                              : () => _selectAccount(a),
                         ),
                     ],
                   ),
@@ -135,21 +142,25 @@ extension _ExactPayment on _PosPaymentState {
                       AppButton(
                         PosCounterKeys.split,
                         variant: AppButtonVariant.text,
-                        onPressed: busy ? null : _expand,
+                        onPressed: busy || quoting ? null : _expand,
                       ),
                       if (c.basket!.customerId != null)
                         AppButton(
                           PosCounterKeys.onCredit,
                           variant: AppButtonVariant.text,
-                          onPressed: busy ? null : () => _expand(credit: true),
+                          onPressed: busy || quoting
+                              ? null
+                              : () => _expand(credit: true),
                         ),
                     ],
                   ),
+                  _printSettings(context),
                   if (scanInput) const AppText(PosCounterKeys.checkScan),
-                  if (busy) const Center(child: AppLoadingIndicator()),
+                  if (busy || quoting)
+                    const Center(child: AppLoadingIndicator()),
                   if (!busy && plan != null && !_exactReady)
                     const AppText(PosKeys.quoteChanged),
-                  if (!busy && !ready)
+                  if (!locked && !quoting && !ready)
                     AppButton(
                       PosKeys.retry,
                       onPressed: c.online ? _preview : c.checkNetwork,
@@ -163,7 +174,7 @@ extension _ExactPayment on _PosPaymentState {
             AppButton(
               PosKeys.cancel,
               variant: AppButtonVariant.outlined,
-              onPressed: busy ? null : () => Navigator.pop(context),
+              onPressed: locked ? null : () => Navigator.pop(context),
             ),
             PosAction(
               current.method == 'CASH'

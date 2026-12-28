@@ -207,6 +207,22 @@ class _Repo extends PosRepository {
           'count_recorded': false,
         };
       case 'pos_payment_preview':
+        final tenders = args['p_tenders'] as List<PosJson>;
+        if (tenders.length == 1 && tenders.single['amount'] == '25') {
+          final paid = <String, dynamic>{
+            'paid': '25',
+            'change': null,
+            'tenders': [
+              {
+                ...tenders.single,
+                'currency_id': args['p_currency'],
+                'settled': '25',
+                'settlement_rate': '1',
+              },
+            ],
+          };
+          return {...paid, 'total': '25', 'remaining': '0', 'plan': paid};
+        }
         final plan = <String, dynamic>{
           'paid': '0',
           'tenders': [],

@@ -101,7 +101,7 @@ Future<void> _navigate(BuildContext context, String path) async {
 }
 
 Future<void> _open(BuildContext context, V v) async {
-  if (v.status != PaymentVoucherStatus.draft ||
+  if (!v.type.genericEditable || v.status != PaymentVoucherStatus.draft ||
       FinanceRoutes.paymentBranch(
             context.read<AccessCubit?>(),
             branch: v.branchId,
@@ -144,7 +144,7 @@ CrudListConfig<V, Q, C, PaymentVouchersListEffect> _config(
   addLabelKey: K.supplierPayment,
   onAdd: (context) => _openDialog(context, PaymentVoucherType.supplierPayment),
   addMenuEntries: (s) => [
-    for (final t in PaymentVoucherType.values)
+    for (final t in PaymentVoucherType.values.where((t) => t.genericEditable))
       AppMenuEntry(
         label: _label(t),
         icon: t == PaymentVoucherType.refund
@@ -154,6 +154,7 @@ CrudListConfig<V, Q, C, PaymentVouchersListEffect> _config(
           PaymentVoucherType.supplierPayment => K.supplierPaymentDescription,
           PaymentVoucherType.customerReceipt => K.customerReceiptDescription,
           PaymentVoucherType.refund => K.refundDescription,
+          PaymentVoucherType.ownerWithdrawal || PaymentVoucherType.ownerContribution => K.ownerPaymentDescription,
         },
         onSelected: () => _openDialog(s.context, t),
       ),

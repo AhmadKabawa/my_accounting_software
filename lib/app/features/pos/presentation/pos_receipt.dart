@@ -18,14 +18,18 @@ import 'pos_print.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
 import 'pos_widgets.dart';
 
+part 'pos_posted_sale.part.dart';
+
 class PosReceipt extends StatefulWidget {
   const PosReceipt({
     super.key,
     required this.controller,
     required this.printer,
+    this.failed = false,
   });
   final PosController controller;
   final PrintDocumentService printer;
+  final bool failed;
   @override
   State<PosReceipt> createState() => _PosReceiptState();
 }
@@ -35,7 +39,7 @@ class _PosReceiptState extends State<PosReceipt> {
   PosJson get receipt => c.basket!.receipt!;
   int get currency => receipt['currency_id'] as int;
   bool printing = false;
-  bool printFailed = false;
+  late bool printFailed = widget.failed;
   int? paper;
   @override
   void initState() {

@@ -80,13 +80,6 @@ extension _PosSaleCartHeader on _PosSaleState {
           },
         ),
         if (widget.printer != null) ...[
-          AppDropdownItem(
-            label: PosCounterKeys.printDraft,
-            icon: AppIcons.printer,
-            onPressed: basket.lines.isEmpty
-                ? null
-                : () => _printSale(draft: true),
-          ),
           if (c.lastReceipt != null)
             AppDropdownItem(
               label: PosCounterKeys.reprint,
@@ -136,11 +129,20 @@ extension _PosSaleCartHeader on _PosSaleState {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        tabs,
+        SizedBox(height: context.ui.spacing.xs),
         Row(
           children: [
-            Expanded(child: tabs),
-            SizedBox(width: context.ui.spacing.xs),
             Expanded(child: customer),
+            if (widget.printer != null)
+              AppIconButton(
+                AppIcons.printer,
+                tooltipKey: PosCounterKeys.printDraft,
+                onPressed: c.editable && basket.lines.isNotEmpty
+                    ? () => _printSale(draft: true)
+                    : null,
+                size: AppButtonSize.small,
+              ),
             tools,
           ],
         ),

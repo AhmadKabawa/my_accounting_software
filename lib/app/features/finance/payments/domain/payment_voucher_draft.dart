@@ -73,6 +73,8 @@ class PaymentVoucherDraft {
   final List<PaymentVoucherLineDraft> lines;
   final List<PaymentVoucherAllocationDraft> allocations;
   void validate() {
+    // Owner movements use their own one-line, non-allocation contract.
+    if (!type.genericEditable) throw ArgumentError('Owner payment requires the owner transaction editor');
     if (reasonId != null && reasonId! <= 0) throw ArgumentError('reasonId');
     if (branchId <= 0) throw ArgumentError.value(branchId, 'branchId');
     if (partyId == null || partyId! <= 0)
@@ -112,6 +114,9 @@ class PaymentVoucherDraft {
               'customer receipt lines must be incoming payment lines',
             );
           break;
+        case PaymentVoucherType.ownerWithdrawal:
+        case PaymentVoucherType.ownerContribution:
+          throw ArgumentError('Owner payment requires the owner transaction editor');
         case PaymentVoucherType.refund:
           final c =
               line.direction == PaymentLineDirection.outgoing &&
@@ -153,7 +158,7 @@ class PaymentVoucherDraft {
             PaymentAllocationDocumentKind.purchaseInvoice,
           PaymentVoucherType.customerReceipt =>
             PaymentAllocationDocumentKind.sale,
-          PaymentVoucherType.refund => null,
+          PaymentVoucherType.refund || PaymentVoucherType.ownerWithdrawal || PaymentVoucherType.ownerContribution => null,
         };
         if (expected == null ||
             a.documentKind != expected ||

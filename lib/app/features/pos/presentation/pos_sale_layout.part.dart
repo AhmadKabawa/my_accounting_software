@@ -97,6 +97,10 @@ extension _PosSaleLayout on _PosSaleState {
 
   Widget _buildSummary(BuildContext context, PosBasket basket) {
     final discountAmount = posDecimal(basket.discount);
+    final savings = basket.lines.fold(
+      Decimal.zero,
+      (sum, line) => sum + line.discount,
+    );
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final hasLines = basket.lines.isNotEmpty;
     final hold = AppButton(
@@ -122,6 +126,12 @@ extension _PosSaleLayout on _PosSaleState {
         children: [
           if (hasLines && (!c.can('sales.post') || !c.can('finance.payments')))
             const AppText(PosKeys.noPermission, type: AppTextType.bodySmall),
+          if (savings.sign > 0)
+            PosSummaryRow(
+              label: PosCounterKeys.lineSavings,
+              labelType: AppTextType.bodySmall,
+              value: posMoney(c, Money(savings, basket.currency)),
+            ),
           if (discountAmount > Decimal.zero) ...[
             PosSummaryRow(
               label: PosCounterKeys.invoice,

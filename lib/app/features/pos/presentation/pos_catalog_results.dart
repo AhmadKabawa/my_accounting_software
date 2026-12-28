@@ -92,6 +92,7 @@ class PosCatalogResults extends StatelessWidget {
       return PosCatalogProductTile(
         key: ValueKey((
           row.productId,
+          prefs.expanded,
           row.matchedVariantId,
           controller.session,
           controller.basket?.uuid,
@@ -100,6 +101,7 @@ class PosCatalogResults extends StatelessWidget {
         )),
         controller: controller,
         item: row,
+        expanded: prefs.expanded,
         view: prefs.view,
         favorite: prefs.favorites.contains(row.productId),
         onFavorite: () => onFavorite(row.productId),
@@ -119,12 +121,17 @@ class PosCatalogResults extends StatelessWidget {
           PosCatalogView.list => ProductCardLayout.list,
         };
         final width =
-            AppComponentSize.fieldMediumWidth.of(context) *
+            (layout == ProductCardLayout.compact
+                ? AppComponentSize.fieldSmallWidth.of(context) +
+                      (bounds.maxWidth > AppComponentSize.formDialogWidth.tablet
+                          ? context.ui.spacing.lg
+                          : 0)
+                : AppComponentSize.fieldMediumWidth.of(context)) *
             scale.clamp(1.0, 2.0);
         final columns = layout == ProductCardLayout.list
             ? 1
             : math.max(1, ((bounds.maxWidth + gap) / (width + gap)).floor());
-        if (layout == ProductCardLayout.compact) {
+        {
           return ListView.separated(
             itemCount: (count + columns - 1) ~/ columns,
             separatorBuilder: (_, _) => SizedBox(height: gap),
@@ -143,17 +150,6 @@ class PosCatalogResults extends StatelessWidget {
             ),
           );
         }
-        final cell = (bounds.maxWidth + gap) / columns - gap;
-        return GridView.builder(
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            crossAxisSpacing: gap,
-            mainAxisSpacing: gap,
-            mainAxisExtent: AppProductCard.extent(context, layout, cell),
-          ),
-          itemCount: count,
-          itemBuilder: item,
-        );
       },
     );
   }

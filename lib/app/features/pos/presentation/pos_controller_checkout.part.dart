@@ -60,9 +60,7 @@ extension PosControllerCheckoutExtension on PosController {
       await persist();
       report(e.failure);
     } catch (e) {
-      if (e is NetworkFailure) online = false;
-      notice = PosKeys.uncertain;
-      changed();
+      _markCheckoutUncertain(e);
     }
   });
   Future<void> recover() => perform(() async {
@@ -89,8 +87,16 @@ extension PosControllerCheckoutExtension on PosController {
       basket = basket!.change(clearPending: true);
       await persist();
       report(e.failure);
+    } catch (e) {
+      _markCheckoutUncertain(e);
     }
   });
+
+  void _markCheckoutUncertain(Object error) {
+    if (error is NetworkFailure) online = false;
+    notice = PosKeys.uncertain;
+  }
+
   Future<void> _acceptReceipt(PosJson receipt) async {
     if (receipt['status'] != 'POSTED' ||
         (receipt['uuid'] != null && receipt['uuid'] != basket!.uuid))

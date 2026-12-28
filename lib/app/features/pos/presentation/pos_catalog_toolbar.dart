@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
 import '../domain/pos_keys.dart';
+import 'localization/pos_counter_keys.dart';
 import 'pos_catalog_preferences.dart';
 
 class PosCatalogToolbar extends StatelessWidget {
@@ -15,10 +16,11 @@ class PosCatalogToolbar extends StatelessWidget {
     required this.onSort,
     required this.onFavorites,
     required this.onView,
+    required this.onExpand,
   });
   final PosCatalogPreferences prefs;
   final bool available, favoritesOnly;
-  final VoidCallback onAvailable, onSort, onFavorites;
+  final VoidCallback onExpand, onAvailable, onSort, onFavorites;
   final ValueChanged<PosCatalogView> onView;
 
   @override
@@ -28,6 +30,8 @@ class PosCatalogToolbar extends StatelessWidget {
       children: [
         AppButton(
           PosKeys.available,
+          size: AppButtonSize.small,
+          icon: AppIcons.warehouses,
           onPressed: onAvailable,
           variant: available
               ? AppButtonVariant.secondary
@@ -36,6 +40,7 @@ class PosCatalogToolbar extends StatelessWidget {
         SizedBox(width: context.ui.spacing.xs),
         AppButton(
           PosKeys.bestSelling,
+          size: AppButtonSize.small,
           icon: AppIcons.sort,
           onPressed: onSort,
           variant: prefs.bestSelling
@@ -45,6 +50,7 @@ class PosCatalogToolbar extends StatelessWidget {
         SizedBox(width: context.ui.spacing.xs),
         AppButton(
           PosKeys.favorites,
+          size: AppButtonSize.small,
           icon: AppIcons.starOutline,
           onPressed: onFavorites,
           variant: favoritesOnly
@@ -52,9 +58,19 @@ class PosCatalogToolbar extends StatelessWidget {
               : AppButtonVariant.outlined,
         ),
         SizedBox(width: context.ui.spacing.xs),
+        AppButton(
+          prefs.expanded ? PosCounterKeys.hideSizes : PosCounterKeys.showSizes,
+          icon: AppIcons.expand,
+          variant: prefs.expanded
+              ? AppButtonVariant.secondary
+              : AppButtonVariant.text,
+          onPressed: onExpand,
+        ),
+        SizedBox(width: context.ui.spacing.xs),
         AppDropdownMenu(
           anchorBuilder: (context, toggle, open) => AppButton(
             PosKeys.catalogView,
+            size: AppButtonSize.small,
             icon: AppIcons.gridView,
             onPressed: toggle,
             variant: AppButtonVariant.outlined,

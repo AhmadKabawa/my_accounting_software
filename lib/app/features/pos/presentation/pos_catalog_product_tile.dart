@@ -10,6 +10,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 import 'package:accounting_software/app/core/presentation/widgets/app_image/app_image.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import '../domain/pos_keys.dart';
+import 'localization/pos_counter_keys.dart';
 import '../domain/pos_final_models.dart';
 import '../domain/pos_models.dart';
 import 'pos_catalog_preferences.dart';
@@ -21,6 +22,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_loading/ap
 import 'pos_catalog_variant_dialog.dart';
 
 part 'pos_catalog_options.part.dart';
+part 'pos_product_choice.part.dart';
 
 class PosCatalogProductTile extends StatefulWidget {
   const PosCatalogProductTile({
@@ -31,12 +33,14 @@ class PosCatalogProductTile extends StatefulWidget {
     required this.favorite,
     required this.onFavorite,
     required this.onAdded,
+    this.expanded = false,
+    this.popup = false,
   });
 
   final PosController controller;
   final PosCatalogProduct item;
   final PosCatalogView view;
-  final bool favorite;
+  final bool favorite, expanded, popup;
   final VoidCallback onFavorite, onAdded;
 
   @override
@@ -58,7 +62,7 @@ class _ProductTileState extends State<PosCatalogProductTile> {
   void initState() {
     super.initState();
     if (multiple) {
-      _load();
+      if (widget.expanded) _load();
     } else {
       _checkBranch(widget.item.singleVariantId!, widget.item.available);
     }
@@ -71,6 +75,7 @@ class _ProductTileState extends State<PosCatalogProductTile> {
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
+    if (multiple && !widget.expanded) return _cover(context);
     final title = item.name;
     final image = active?.image ?? item.image;
     final pending = multiple && active == null;
@@ -155,13 +160,17 @@ class _ProductTileState extends State<PosCatalogProductTile> {
               active: active!,
               swatches: swatches,
               onSelect: _select,
+              inCart: {
+                for (final line in c.basket!.lines)
+                  line.variant.id: line.quantity,
+              },
             ),
           )
         : compact
         ? null
         : _single(context, qty);
     return AppProductCard(
-      uniform: !compact,
+      uniform: false,
       layout: switch (widget.view) {
         PosCatalogView.images => ProductCardLayout.images,
         PosCatalogView.compact => ProductCardLayout.compact,
@@ -189,12 +198,18 @@ class _ProductTileState extends State<PosCatalogProductTile> {
                 child: AppIcon(AppIcons.image, size: AppIconSize.lg),
               ),
       ),
-      accessory: AppIconButton(
-        widget.favorite ? AppIcons.star : AppIcons.starOutline,
-        tooltipKey: PosKeys.favorites,
-        onPressed: widget.onFavorite,
-        size: AppButtonSize.small,
-      ),
+      accessory: widget.popup
+          ? AppIconButton(
+              AppIcons.close,
+              tooltipKey: PosKeys.cancel,
+              onPressed: adding ? null : () => Navigator.pop(context),
+            )
+          : AppIconButton(
+              widget.favorite ? AppIcons.star : AppIcons.starOutline,
+              tooltipKey: PosKeys.favorites,
+              onPressed: widget.onFavorite,
+              size: AppButtonSize.small,
+            ),
       price: compact
           ? Wrap(
               spacing: context.ui.spacing.sm,
@@ -217,7 +232,7 @@ class _ProductTileState extends State<PosCatalogProductTile> {
                         useEllipsis: true,
                       )
                     : _single(context, qty),
-                ?options,
+                if (options != null) options,
               ],
             ),
       options: compact ? null : options,
@@ -234,6 +249,7 @@ class _ProductTileState extends State<PosCatalogProductTile> {
                   : PosKeys.addItem,
               icon: out && branches ? AppIcons.warehouses : AppIcons.add,
               isLoading: adding,
+              size: AppButtonSize.small,
               expand: true,
               variant: qty.sign > 0
                   ? AppButtonVariant.secondary

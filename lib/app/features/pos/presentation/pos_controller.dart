@@ -43,6 +43,8 @@ class PosController extends Cubit<int> {
   final List<PosBasket> basketTabs = [];
   int activeBasketTab = 0;
   PosJson? draft, lastReceipt;
+  // Never serialize this intent into the server request or replay it on restart.
+  ({String uuid, bool enabled, int width, bool gift})? printIntent;
   PosLine? removed;
   int? addedVariant;
   AppKey? notice;
@@ -71,6 +73,7 @@ class PosController extends Cubit<int> {
   bool get inScope => shift != null && owns(shift!);
   bool get editable =>
       inScope &&
+      basket != null &&
       !busy &&
       basket?.pending == null &&
       basket?.receipt == null &&
@@ -135,6 +138,7 @@ class PosController extends Cubit<int> {
       });
   Future<void> select(PosShiftSession value) => perform(() => _select(value));
   Future<void> _select(PosShiftSession value) async {
+    await scans.drained;
     if (!owns(value) || basket?.pending != null) {
       notice = PosKeys.noPermission;
       return;
@@ -173,11 +177,12 @@ class PosController extends Cubit<int> {
     final limit = cap == null ? null : posDecimal(cap);
     final customer = await _contextFor(value.id, next.active);
     if (!owns(value)) throw StateError('Session changed');
-    if (saved == null) await storage.write(key, next.encode());
+    await _enqueue(key, next.encode());
     if (!owns(value)) throw StateError('Session changed');
     _walkInLists
       ..clear()
       ..addAll(walkIn);
+    printIntent = null;
     lastReceipt = next.active.receipt;
     shift = value;
     capPercent = limit;

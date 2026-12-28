@@ -15,6 +15,15 @@ import 'pos_widgets.dart';
 extension PosPaperPreference on PosController {
   StorageKey get _paperKey =>
       StorageKey('pos.paper.${shift!.cashierUserId}.${shift!.terminalId}');
+  StorageKey get _printKey =>
+      StorageKey('pos.autoprint.${shift!.cashierUserId}.${shift!.terminalId}');
+
+  Future<bool> autoPrintEnabled() async =>
+      await storage.read<String>(_printKey) != 'off';
+  Future<void> rememberAutoPrint(bool enabled) =>
+      storage.write(_printKey, enabled ? 'on' : 'off');
+  Future<void> savePaper(int width) =>
+      storage.write(_paperKey, width.toString());
   Future<int> paperWidth() async {
     try {
       return await storage.read<String>(_paperKey) == '58' ? 58 : 80;

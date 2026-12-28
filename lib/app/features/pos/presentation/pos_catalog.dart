@@ -219,6 +219,10 @@ class _PosCatalogState extends State<PosCatalog> {
             favoritesOnly = !favoritesOnly;
             _load();
           },
+          onExpand: () {
+            setState(() => prefs.expanded = !prefs.expanded);
+            _savePrefs();
+          },
           onView: (value) {
             setState(() => prefs.view = value);
             _savePrefs();
