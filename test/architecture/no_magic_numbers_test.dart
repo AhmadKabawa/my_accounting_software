@@ -58,6 +58,15 @@ void main() {
     expect(_scan(_dartFiles(Directory('lib/app/features/accounting/presentation/ledger'))), isEmpty);
   });
 
+  test('purchase return and damaged stock presentation use Core dimensions', () {
+    for (final source in [
+      'lib/app/features/purchasing/returns/presentation',
+      'lib/app/features/inventory/damaged/presentation',
+    ]) {
+      expect(_scan(_dartFiles(Directory(source))), isEmpty, reason: source);
+    }
+  });
+
   const how =
       'Use a design token (docs/architecture/ARCHITECTURE_RULES.md, '
       'no-raw-numbers rule). If none fits, add one in core first.';

@@ -147,6 +147,7 @@ void main() {
     };
     expect(children['nav.inventory'], [
       '/inventory/balances',
+      '/inventory/damaged',
       '/inventory/adjustments',
       '/inventory/reorder-levels',
       '/inventory/transfers',
@@ -155,7 +156,7 @@ void main() {
       '/parties/customers',
       '/parties/suppliers',
     ]);
-    expect(children['nav.purchasing'], ['/purchasing/invoices']);
+    expect(children['nav.purchasing'], ['/purchasing/invoices', '/purchasing/returns']);
     expect(children['nav.finance'], [
       '/finance/accounts',
       '/finance/cashboxes',
@@ -302,6 +303,12 @@ void main() {
     );
   });
 
+  test('purchasing return grant exposes only the purchase return destination', () {
+    final visible = filterDestinations(appDestinations, const Permission('purchasing.return').covers);
+    final purchasing = visible.singleWhere((d) => d.item.label == NavKeys.purchasing);
+    expect(purchasing.item.children.map((child) => child.path), ['/purchasing/returns']);
+  });
+
   test(
     'inventory sidebar maintains separate grants for balances, counts and reorder levels',
     () {
@@ -315,6 +322,7 @@ void main() {
 
       expect(inventoryChildren('inventory.view'), [
         '/inventory/balances',
+      '/inventory/damaged',
         '/inventory/adjustments',
         '/inventory/reorder-levels',
       '/inventory/transfers',

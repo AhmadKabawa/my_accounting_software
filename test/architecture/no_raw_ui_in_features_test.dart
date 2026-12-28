@@ -35,6 +35,20 @@ void main() {
     }
   });
 
+  test('purchase return and damaged stock use Core controls', () {
+    for (final source in [
+      'lib/app/features/purchasing/returns/presentation',
+      'lib/app/features/inventory/damaged/presentation',
+    ]) {
+      final files = Directory(source).listSync(recursive: true).whereType<File>();
+      for (final file in files.where((f) => f.path.endsWith('.dart'))) {
+        for (final rule in _forbidden.entries) {
+          expect(rule.value.hasMatch(file.readAsStringSync()), isFalse, reason: file.path);
+        }
+      }
+    }
+  });
+
   test('features use core widgets, not raw Material elements', () {
     final violations = <String>[];
     final features = Directory(

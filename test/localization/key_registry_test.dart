@@ -36,6 +36,8 @@ void main() {
         'employees.title',
         'inventory.title',
         'stockTransfer.title',
+        'purchaseReturn.title',
+        'damagedStock.title',
       ]),
     );
   });

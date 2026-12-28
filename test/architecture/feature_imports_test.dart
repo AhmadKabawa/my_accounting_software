@@ -215,6 +215,12 @@ import 'package:accounting_software/app/features/b/presentation/pages/b_screen.d
       'lib/app/features/a/presentation/x.dart -> lib/app/features/c/data/c_endpoints.dart',
     });
   });
+  test('damaged stock accesses purchase returns through its route contract', () {
+    expect(crossFeatureViolations({
+      'lib/app/features/inventory/damaged/presentation/damaged_actions.dart':
+          File('lib/app/features/inventory/damaged/presentation/damaged_actions.dart').readAsStringSync(),
+    }), isEmpty);
+  });
   test('nested feature route files are accepted', () {
     final found = crossFeatureViolations({
       'lib/app/features/home/presentation/model/cards.dart': '''

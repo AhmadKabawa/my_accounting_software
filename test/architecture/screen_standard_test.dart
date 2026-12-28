@@ -98,6 +98,20 @@ void main() {
     expect(_hasOperationalTemplate('transaction', File('$root/period_detail_dialog.dart').readAsStringSync()), isTrue);
   });
 
+  test('PUR-04 and INV-04 use shared document, detail and list frames', () {
+    const root = 'lib/app/features';
+    const screens = {
+      '$root/purchasing/returns/presentation/pages/return_list_page.dart': 'crud',
+      '$root/purchasing/returns/presentation/pages/return_document_page.dart': 'document',
+      '$root/purchasing/returns/presentation/pages/return_detail.dart': 'detail',
+      '$root/inventory/damaged/presentation/damaged_page.dart': 'read-only',
+    };
+    for (final entry in screens.entries) {
+      expect(_hasOperationalTemplate(entry.value, File(entry.key).readAsStringSync()),
+        isTrue, reason: entry.key);
+    }
+  });
+
   test('PosLayout is a composite-document template only', () {
     const cashier = 'Widget build() => PosLayout(header: header, cart: cart, summary: summary);';
     expect(_hasOperationalTemplate('document', cashier), isTrue);
