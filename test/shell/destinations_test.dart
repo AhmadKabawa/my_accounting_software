@@ -130,10 +130,11 @@ void main() {
   });
 
   test('ERP modules and routes have one sidebar owner each', () {
-    expect(
-      appDestinations.map((d) => d.branchIndex),
-      [...List.generate(10, (i) => i), 10, 11],
-    );
+    expect(appDestinations.map((d) => d.branchIndex), [
+      ...List.generate(10, (i) => i),
+      10,
+      11,
+    ]);
     expect(appDestinations.first.item.children, isEmpty);
     final sales = appDestinations.singleWhere(
       (destination) => destination.item.label.key == 'sales.sales',
@@ -147,6 +148,7 @@ void main() {
     };
     expect(children['nav.inventory'], [
       '/inventory/balances',
+      '/inventory/damaged',
       '/inventory/adjustments',
       '/inventory/reorder-levels',
       '/inventory/transfers',
@@ -155,7 +157,10 @@ void main() {
       '/parties/customers',
       '/parties/suppliers',
     ]);
-    expect(children['nav.purchasing'], ['/purchasing/invoices']);
+    expect(children['nav.purchasing'], [
+      '/purchasing/invoices',
+      '/purchasing/returns',
+    ]);
     expect(children['nav.finance'], [
       '/finance/accounts',
       '/finance/cashboxes',
@@ -192,13 +197,36 @@ void main() {
   });
 
   test('POS is a distinct, permission-scoped standalone destination', () {
-    final pos = appDestinations.singleWhere((d) => d.item.label.key == 'pos.title');
+    final pos = appDestinations.singleWhere(
+      (d) => d.item.label.key == 'pos.title',
+    );
     expect(pos.branchIndex, 10);
     expect(pos.item.children, isEmpty);
-    expect(registeredRoutes.map((r) => r.path), containsAll(['/pos', '/pos/sale']));
-    expect(filterDestinations(appDestinations, const Permission('pos.session').covers), contains(pos));
-    expect(filterDestinations(appDestinations, const Permission('pos.manage').covers), contains(pos));
-    expect(filterDestinations(appDestinations, const Permission('inventory.view').covers), isNot(contains(pos)));
+    expect(
+      registeredRoutes.map((r) => r.path),
+      containsAll(['/pos', '/pos/sale']),
+    );
+    expect(
+      filterDestinations(
+        appDestinations,
+        const Permission('pos.session').covers,
+      ),
+      contains(pos),
+    );
+    expect(
+      filterDestinations(
+        appDestinations,
+        const Permission('pos.manage').covers,
+      ),
+      contains(pos),
+    );
+    expect(
+      filterDestinations(
+        appDestinations,
+        const Permission('inventory.view').covers,
+      ),
+      isNot(contains(pos)),
+    );
   });
 
   test('every module child is assigned to a collapsible section group', () {
@@ -303,6 +331,22 @@ void main() {
   });
 
   test(
+    'purchasing return grant exposes only the purchase return destination',
+    () {
+      final visible = filterDestinations(
+        appDestinations,
+        const Permission('purchasing.return').covers,
+      );
+      final purchasing = visible.singleWhere(
+        (d) => d.item.label == NavKeys.purchasing,
+      );
+      expect(purchasing.item.children.map((child) => child.path), [
+        '/purchasing/returns',
+      ]);
+    },
+  );
+
+  test(
     'inventory sidebar maintains separate grants for balances, counts and reorder levels',
     () {
       Iterable<String?> inventoryChildren(String grant) =>
@@ -315,17 +359,24 @@ void main() {
 
       expect(inventoryChildren('inventory.view'), [
         '/inventory/balances',
+        '/inventory/damaged',
         '/inventory/adjustments',
         '/inventory/reorder-levels',
-      '/inventory/transfers',
+        '/inventory/transfers',
       ]);
       for (final grant in ['inventory.adjust', 'accounting.view']) {
         expect(inventoryChildren(grant), [
           '/inventory/adjustments',
         ], reason: grant);
       }
-      for (final grant in ['reports.view', 'inventory.transfer', 'inventory.transfer.approve']) {
-        expect(inventoryChildren(grant), ['/inventory/transfers'], reason: grant);
+      for (final grant in [
+        'reports.view',
+        'inventory.transfer',
+        'inventory.transfer.approve',
+      ]) {
+        expect(inventoryChildren(grant), [
+          '/inventory/transfers',
+        ], reason: grant);
       }
     },
   );
@@ -365,14 +416,19 @@ void main() {
     },
   );
 
-  test('accounting post-only grant exposes journal but not periods or chart', () {
-    final finance = filterDestinations(appDestinations, const Permission('accounting.post').covers)
-        .singleWhere((d) => d.item.label == NavKeys.finance);
-    final paths = finance.item.children.map((c) => c.path);
-    expect(paths, contains('/accounting/journal'));
-    expect(paths, isNot(contains('/accounting/periods')));
-    expect(paths, isNot(contains('/accounting/chart')));
-  });
+  test(
+    'accounting post-only grant exposes journal but not periods or chart',
+    () {
+      final finance = filterDestinations(
+        appDestinations,
+        const Permission('accounting.post').covers,
+      ).singleWhere((d) => d.item.label == NavKeys.finance);
+      final paths = finance.item.children.map((c) => c.path);
+      expect(paths, contains('/accounting/journal'));
+      expect(paths, isNot(contains('/accounting/periods')));
+      expect(paths, isNot(contains('/accounting/chart')));
+    },
+  );
 
   test('filters destinations for each documented system role', () {
     expect(rolePermissions.keys, {
@@ -394,4 +450,3 @@ void main() {
     }
   });
 }
-

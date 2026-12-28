@@ -6,9 +6,11 @@ import 'package:accounting_software/app/core/storage/shared_preferences/app_sett
 import '../adjustments/data/count_repository.dart';
 
 import '../transfers/di/transfer_di.dart';
+import '../damaged/di/damaged_di.dart';
 
 void initInventoryDI() {
   initTransferDI();
+  initDamagedDI();
   sl.registerLazySingleton<InventoryRepository>(
     () => InventoryRepository(sl<IApiClient>()),
   );

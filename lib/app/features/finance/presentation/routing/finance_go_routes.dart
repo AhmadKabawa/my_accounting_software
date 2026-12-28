@@ -136,6 +136,7 @@ List<RouteBase> buildFinanceGoRoutes() => [
     name: FinanceRoutes.expenseDetail.name,
     builder: (_, state) => ExpenseDetailPage(
       id: int.tryParse(state.pathParameters['id'] ?? ''),
+      readBranch: int.tryParse(state.uri.queryParameters['branch'] ?? ''),
       repository: sl<ExpensesRepository>(),
       receipts: sl<ExpenseReceipts>(),
       access: sl<AccessCubit>(),

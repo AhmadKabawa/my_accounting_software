@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
@@ -29,6 +30,7 @@ abstract final class LedgerAccess {
     return switch (row.sourceType) {
       'SALE' when access.can(const Permission('sales.view')) => SalesRoutes.invoice(id),
       'SALES_RETURN' when access.can(const Permission('sales.view')) => SalesRoutes.postedReturn(id),
+      'PURCHASE_RETURN' when access.can(ReturnsRoutes.read) => ReturnsRoutes.detailPath(id),
       'PURCHASE' when access.can(const Permission('purchasing.view')) => '/purchasing/invoices/$id',
       'PAYMENT' when access.can(const Permission('finance.payments')) => '/finance/payments/$id',
       'EXPENSE' when access.can(const Permission('finance.view|finance.expenses|accounting.view|reports.view')) => '/finance/expenses/$id',

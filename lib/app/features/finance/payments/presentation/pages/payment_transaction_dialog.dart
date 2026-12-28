@@ -121,7 +121,7 @@ class _VoucherForm extends StatelessWidget {
         if (c.partial) const AppText(K.partial),
         if (c.error case final error?)
           InlineBanner(messageKey: error, variant: InlineBannerVariant.error),
-        if (c.refund)
+        if (c.refund && !c.targetedRefund)
           SearchableDropdown<bool>(
             options: const [false, true],
             value: c.refundToCustomer,
@@ -146,7 +146,7 @@ class _VoucherForm extends StatelessWidget {
               (value) {
                 if (value != null) c.select(partyId: c.party, branchId: value);
               },
-              enabled: c.invoice == null,
+              enabled: c.invoice == null && !c.targetedRefund,
             ),
             AppDatePickerField(
               label: K.paymentDate,

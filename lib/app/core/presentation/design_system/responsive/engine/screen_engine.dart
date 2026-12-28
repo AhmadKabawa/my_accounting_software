@@ -19,6 +19,9 @@ abstract final class ScreenEngine {
   static const double _tabletBreakpoint = 1200;
   static const double compactContentBreakpoint = 720;
 
+  /// Minimum viewport width for a document with a reference and editor side by side.
+  static const double documentSplitBreakpoint = 900;
+
   /// Used when no [MediaQuery] is above [context] (for example while the
   /// theme is built above MaterialApp). A common phone size, so the first
   /// frame never throws.

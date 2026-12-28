@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -22,28 +21,40 @@ import 'package:accounting_software/app/features/sales/presentation/routing/sale
 import 'sales_values.dart';
 
 class SalesResults extends StatelessWidget {
-  const SalesResults({super.key, required this.data, required this.returns});
+  const SalesResults({
+    super.key,
+    required this.data,
+    required this.returns,
+    this.findingReturn = false,
+  });
 
   final CrudDataContext<SalesHistoryRow, SalesQuery, SalesListCubit> data;
   final bool returns;
+  final bool findingReturn;
 
-  String _path(SalesHistoryRow row) =>
-      returns ? SalesRoutes.postedReturn(row.id) : SalesRoutes.invoice(row.id);
+  String _path(SalesHistoryRow row) {
+    if (findingReturn) return SalesRoutes.createReturn(row.id);
+    return returns
+        ? SalesRoutes.postedReturn(row.id)
+        : SalesRoutes.invoice(row.id);
+  }
 
   List<AppRowAction> _actions(BuildContext context, SalesHistoryRow row) {
     final access = context.read<AccessCubit>();
     return [
       AppRowAction(
         icon: AppIcons.visibility,
-        labelKey: SalesKeys.open,
-        onPressed: () => context.push(_path(row)),
+        labelKey: findingReturn ? SalesKeys.newReturn : SalesKeys.open,
+        onPressed: () => SalesRoutes.push(context, _path(row)),
       ),
-      AppRowAction(
-        icon: AppIcons.copy,
-        labelKey: SalesKeys.reprint,
-        onPressed: () => context.push('${_path(row)}?print=1'),
-      ),
-      if (!returns &&
+      if (!findingReturn)
+        AppRowAction(
+          icon: AppIcons.copy,
+          labelKey: SalesKeys.reprint,
+          onPressed: () => SalesRoutes.push(context, '${_path(row)}?print=1'),
+        ),
+      if (!findingReturn &&
+          !returns &&
           access.can(SalesRoutes.operate) &&
           (access.state.snapshot?.branches.any(
                 (branch) => branch.id == row.branchId && branch.canOperate,
@@ -53,7 +64,7 @@ class SalesResults extends StatelessWidget {
           icon: AppIcons.undo,
           labelKey: SalesKeys.newReturn,
           onPressed: () async {
-            await context.push(SalesRoutes.createReturn(row.id));
+            await SalesRoutes.push(context, SalesRoutes.createReturn(row.id));
             if (!data.cubit.isClosed) await data.cubit.refresh();
           },
         ),
@@ -79,7 +90,7 @@ class SalesResults extends StatelessWidget {
         emptyDescriptionKey: SalesKeys.noDocumentsHelp,
         noResultsTitleKey: SalesKeys.noMatches,
         noResultsDescriptionKey: SalesKeys.noDocumentsHelp,
-        onRowTap: (row) => context.push(_path(row)),
+        onRowTap: (row) => SalesRoutes.push(context, _path(row)),
         extraRowActions: _actions,
         columns: [
           DataTableColumn(
@@ -114,7 +125,7 @@ class SalesResults extends StatelessWidget {
           ),
         ],
         cardBuilder: (context, row) => AppCard(
-          onTap: () => context.push(_path(row)),
+          onTap: () => SalesRoutes.push(context, _path(row)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: context.ui.spacing.sm,

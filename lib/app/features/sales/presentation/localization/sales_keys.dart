@@ -2,6 +2,12 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum SalesKeys implements AppKey {
   sales(ar: 'المبيعات', en: 'Sales'),
+  shiftSales(ar: 'مبيعات ورديتي', en: 'My shift sales'),
+  findInvoiceForReturn(
+    ar: 'البحث عن فاتورة للمرتجع',
+    en: 'Find invoice for return',
+  ),
+  backToPos(ar: 'العودة إلى البيع', en: 'Back to checkout'),
   invoices(ar: 'الفواتير', en: 'Invoices'),
   returns(ar: 'المرتجعات', en: 'Returns'),
   invoice(ar: 'فاتورة البيع', en: 'Sales invoice'),

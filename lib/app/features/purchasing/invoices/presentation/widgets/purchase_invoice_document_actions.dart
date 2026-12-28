@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
 import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -21,24 +23,42 @@ class PurchaseInvoiceDocumentActions extends StatelessWidget {
     required this.state,
     required this.editor,
     required this.canSeeCosts,
+    this.access,
   });
 
   final PurchaseInvoiceEditorReady state;
   final PurchaseInvoiceEditorCubit editor;
   final bool canSeeCosts;
+  final AccessSnapshot? access;
 
   @override
   Widget build(BuildContext context) {
     final invoice = state.invoice;
-    if (invoice != null &&
-        invoice.isPosted &&
-        canSeeCosts &&
-        !state.requiresReview) {
+    if (invoice != null && invoice.isPosted) {
+      final financeActions = canSeeCosts && !state.requiresReview;
+      final canReturn = ReturnsRoutes.canReturn(access) && canSeeCosts;
+      final canStart = ReturnsRoutes.canStart(access, invoice.branchId);
+      if (!financeActions && !canReturn) return const SizedBox.shrink();
       return Wrap(
         spacing: context.ui.spacing.sm,
         children: [
-          PurchaseInvoicePrintAction(id: invoice.id, enabled: !state.isBusy),
-          if (editor.canPay(invoice.branchId))
+          if (canReturn)
+            AppButton(
+              ReturnKeys.invoiceAction,
+              variant: AppButtonVariant.outlined,
+              onPressed: state.isBusy || state.requiresReview || !canStart
+                  ? null
+                  : () async {
+                      await context.push(
+                        ReturnsRoutes.newPath(invoice: invoice.id),
+                      );
+                      if (!editor.isClosed) await editor.load(invoice.id);
+                    },
+            ),
+          if (canReturn && !canStart) const AppText(ReturnKeys.branchDenied),
+          if (financeActions)
+            PurchaseInvoicePrintAction(id: invoice.id, enabled: !state.isBusy),
+          if (financeActions && editor.canPay(invoice.branchId))
             if (editor.pendingPayment(invoice.id)) ...[
               AppButton(
                 PurchasingInvoiceKeys.retryPayment,

@@ -25,45 +25,58 @@ extension _ExpenseEditorFields on _ExpenseEditorState {
                 ? ExpenseKeys.invalidAmount.tr(context: context)
                 : null,
           ),
-          _picker(
-            ExpenseKeys.account,
-            lookups.accounts.where((a) => a.active),
-            _account,
-            !locking && !state.posted,
-            (id) {
-              _updateFields(() {
-                _account = id;
-                _dirty = true;
-              });
-              _loadQuote();
-            },
-            subtitle: (a) => lookups.currency(a.currencyId)?.code,
-            filters: [
-              AppEntityFilter(
-                id: 'currency',
-                label: ExpenseKeys.currency.tr(context: context),
-                values: [
-                  for (final currency in lookups.currencies)
-                    if (lookups.accounts.any(
-                      (a) => a.active && a.currencyId == currency.id,
-                    ))
-                      AppEntityFilterValue(
-                        id: currency.id.toString(),
-                        label: currency.code,
-                        matches: (option) =>
-                            (option.data as ExpenseOption).currencyId ==
-                            currency.id,
-                      ),
-                ],
+          if (submission.shift case final shift?)
+            AppText.raw(
+              ExpenseKeys.fixedAccount.tr(
+                context: context,
+                namedArgs: {'account': shift.account.name},
               ),
-            ],
-          ),
+            )
+          else
+            _picker(
+              ExpenseKeys.account,
+              lookups.accounts.where((a) => a.active),
+              _account,
+              !locking && !state.posted,
+              (id) {
+                _updateFields(() {
+                  _account = id;
+                  _dirty = true;
+                });
+                _loadQuote();
+              },
+              subtitle: (a) => lookups.currency(a.currencyId)?.code,
+              filters: [
+                AppEntityFilter(
+                  id: 'currency',
+                  label: ExpenseKeys.currency.tr(context: context),
+                  values: [
+                    for (final currency in lookups.currencies)
+                      if (lookups.accounts.any(
+                        (a) => a.active && a.currencyId == currency.id,
+                      ))
+                        AppEntityFilterValue(
+                          id: currency.id.toString(),
+                          label: currency.code,
+                          matches: (option) =>
+                              (option.data as ExpenseOption).currencyId ==
+                              currency.id,
+                        ),
+                  ],
+                ),
+              ],
+            ),
         ],
       ),
       AppText.raw(
-        '${ExpenseKeys.branch.tr(context: context)}: ${submission.access.state.snapshot?.viewableBranches.where((b) => b.id == submission.branch).firstOrNull?.name ?? CommonKeys.noValue.tr(context: context)}',
+        '${ExpenseKeys.branch.tr(context: context)}: ${submission.shift?.branchName ?? submission.access.state.snapshot?.viewableBranches.where((b) => b.id == submission.branch).firstOrNull?.name ?? CommonKeys.noValue.tr(context: context)}',
       ),
-      if (currency != null) AppText.raw(lookups.currency(currency)?.code ?? ''),
+      if (currency != null)
+        AppText.raw(
+          submission.shift?.currency.code ??
+              lookups.currency(currency)?.code ??
+              '',
+        ),
       if (_quote != null && currency != _quote!.baseCurrencyId)
         AppFxRateField(
           baseLabel: lookups.currency(_quote!.baseCurrencyId)?.code ?? '',
@@ -179,5 +192,41 @@ extension _ExpenseEditorFields on _ExpenseEditorState {
       if (_receiptPath != null && !state.posted)
         const AppText(ExpenseKeys.attachAfterPost),
     ],
+  );
+  Widget _picker(
+    ExpenseKeys label,
+    Iterable<ExpenseOption> options,
+    int? selected,
+    bool enabled,
+    ValueChanged<int?> onChanged, {
+    String? Function(ExpenseOption)? subtitle,
+    List<AppEntityFilter<int>>? filters,
+  }) => CoreEntityPickerField<int>(
+    label: label.tr(context: context),
+    selected: selected == null ? const [] : [selected],
+    enabled: enabled,
+    fieldWidth: AppFieldWidth.medium,
+    filters: filters,
+    sorts: [
+      AppEntitySort(
+        id: 'name',
+        label: label.tr(context: context),
+        compare: (a, b) {
+          final name = a.label.toLowerCase().compareTo(b.label.toLowerCase());
+          return name == 0 ? a.value.compareTo(b.value) : name;
+        },
+      ),
+    ],
+    initialLocalSortId: 'name',
+    options: [
+      for (final item in options)
+        AppEntityOption(
+          value: item.id,
+          label: item.name,
+          subtitle: subtitle?.call(item),
+          data: item,
+        ),
+    ],
+    onChanged: (values) => onChanged(values.firstOrNull),
   );
 }

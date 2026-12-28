@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
+import 'package:accounting_software/app/features/inventory/damaged/presentation/damaged_keys.dart';
+import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
+import 'package:accounting_software/app/features/pos/presentation/routing/pos_routes.dart';
 import 'package:accounting_software/app/features/accounting/presentation/routing/accounting_routes.dart';
 import 'package:accounting_software/app/features/sales/presentation/routing/sales_routes.dart';
 import 'package:accounting_software/app/features/sales/presentation/localization/sales_keys.dart';
@@ -28,7 +32,8 @@ import 'package:accounting_software/app/features/finance/financial_accounts/pres
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/localization/system_settings_keys.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
-import 'package:accounting_software/app/core/access/permissions.dart' show Permissions;
+import 'package:accounting_software/app/core/access/permissions.dart'
+    show Permissions;
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
@@ -313,10 +318,18 @@ final appDestinations = List<AppDestination>.unmodifiable([
           icon: AppIcons.purchase,
           path: '/purchasing/invoices',
         ),
+        NavBarChild(
+          group: PurchasingInvoiceKeys.overviewGroup, label: ReturnKeys.title,
+          icon: AppIcons.purchase, path: ReturnsRoutes.list.path,
+        ),
       ],
     ),
     branchIndex: 4,
-    permission: PurchaseInvoiceAccess.viewPermission,
+    permission: Permission.anyOf([PurchaseInvoiceAccess.viewPermission, ReturnsRoutes.read]),
+    childPermissions: {
+      '/purchasing/invoices': PurchaseInvoiceAccess.viewPermission,
+      ReturnsRoutes.list.path: ReturnsRoutes.read,
+    },
   ),
   AppDestination(
     item: NavBarItem.icons(
@@ -536,6 +549,10 @@ final appDestinations = List<AppDestination>.unmodifiable([
           path: '/inventory/balances',
         ),
         NavBarChild(
+          group: NavKeys.inventory, label: DamagedKeys.title,
+          icon: AppIcons.warehouses, path: InventoryRoutes.damaged.path,
+        ),
+        NavBarChild(
           group: NavKeys.inventory,
           label: CountKeys.title,
           icon: AppIcons.checklist,
@@ -556,9 +573,12 @@ final appDestinations = List<AppDestination>.unmodifiable([
       ],
     ),
     branchIndex: 9,
-    permission: Permission('inventory.view|inventory.adjust|accounting.view|inventory.transfer|inventory.transfer.approve|reports.view'),
+    permission: Permission(
+      'inventory.view|inventory.adjust|accounting.view|inventory.transfer|inventory.transfer.approve|reports.view',
+    ),
     childPermissions: {
       '/inventory/balances': InventoryScope.read,
+      InventoryRoutes.damaged.path: InventoryScope.read,
       '/inventory/adjustments': CountScope.read,
       ReorderRoutes.list.path: ReorderScope.read,
       '/inventory/transfers': TransferScope.read,
@@ -567,7 +587,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
   AppDestination(
     item: NavBarItem.icons(icon: AppIcons.cash, label: PosKeys.title),
     branchIndex: 10,
-    permission: Permission('pos.session|pos.manage'),
+    permission: PosRoutes.historyRead,
   ),
   AppDestination(
     item: NavBarItem.icons(icon: AppIcons.sale, label: SalesKeys.sales),
@@ -616,4 +636,3 @@ AppDestination _filterChildren(
     ),
   );
 }
-

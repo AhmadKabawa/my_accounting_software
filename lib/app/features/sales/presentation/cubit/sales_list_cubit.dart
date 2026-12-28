@@ -17,10 +17,12 @@ final class SalesListCubit
     this.repository,
     FlashMessages messages, {
     required bool returns,
+    Map<SalesFilter, SalesFilterOption> scope = const {},
   }) : super(
          initialQuery: SalesQuery(
            returns: returns,
            pageSize: AppConfig.defaultPageSize,
+           scope: scope,
          ),
          flashMessages: messages,
        );

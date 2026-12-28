@@ -156,6 +156,7 @@ class PurchaseInvoiceDetailsScreen extends StatelessWidget {
                                       if (ready.failure case final failure?)
                                         _DetailMessage(failure.messageKey),
                                       PurchaseInvoiceDocumentActions(
+                                        access: snapshot,
                                         state: ready,
                                         editor: cubit,
                                         canSeeCosts: PurchaseInvoiceAccess.can(

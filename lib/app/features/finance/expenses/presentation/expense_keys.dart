@@ -8,6 +8,26 @@ enum ExpenseKeys implements AppKey {
     en: 'Record and post immediate expenses',
   ),
   add(ar: 'إضافة مصروف', en: 'Add expense'),
+  shiftChanged(
+    ar: 'تغيّرت الوردية أو حسابها النقدي. افتح إجراء المصروف من الوردية الحالية.',
+    en: 'The shift or its cash account changed. Open the expense from the current shift.',
+  ),
+  shiftNoCashAccount(
+    ar: 'لا يوجد حساب نقدي مؤهل في صندوق الوردية.',
+    en: 'The shift drawer has no eligible cash account.',
+  ),
+  shiftAmbiguousCash(
+    ar: 'لا يمكن تحديد حساب نقدي واحد لصندوق الوردية.',
+    en: 'A single cash account could not be selected for this shift drawer.',
+  ),
+  shiftServiceUnavailable(
+    ar: 'خدمة تسجيل مصروف الوردية غير متاحة.',
+    en: 'The shift expense service is unavailable.',
+  ),
+  confirmShiftDebit(
+    ar: 'سيُخصم {amount} من {account} في فرع {branch}.',
+    en: '{amount} will be deducted from {account} in {branch}.',
+  ),
   generalExpense(ar: 'مصروف عام', en: 'General expense'),
   generalExpenseHint(
     ar: 'اختر التصنيف داخل نموذج المصروف',
@@ -36,6 +56,7 @@ enum ExpenseKeys implements AppKey {
   detail(ar: 'تفاصيل المصروف', en: 'Expense details'),
   branch(ar: 'الفرع', en: 'Branch'),
   account(ar: 'الحساب المالي', en: 'Financial account'),
+  fixedAccount(ar: 'الحساب النقدي · {account}', en: 'Cash account · {account}'),
   category(ar: 'الفئة', en: 'Category'),
   payee(ar: 'المستفيد (اختياري)', en: 'Payee (optional)'),
   addOptionalPayee(ar: 'إضافة مستفيد (اختياري)', en: 'Add payee (optional)'),

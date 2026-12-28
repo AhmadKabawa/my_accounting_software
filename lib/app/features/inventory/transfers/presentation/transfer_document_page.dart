@@ -19,10 +19,22 @@ import 'transfer_editor_page.dart';
 import 'transfer_keys.dart';
 import 'transfer_list_page.dart';
 
-typedef _Document = ({StockTransfer? row, CountCatalog catalog, List<TransferLine> lines});
+typedef _Document = ({
+  StockTransfer? row,
+  CountCatalog catalog,
+  List<TransferLine> lines,
+});
 
 class TransferDocumentPage extends StatelessWidget {
-  const TransferDocumentPage({super.key, required this.repository, required this.access, this.id, this.from, this.variant, this.edit = false});
+  const TransferDocumentPage({
+    super.key,
+    required this.repository,
+    required this.access,
+    this.id,
+    this.from,
+    this.variant,
+    this.edit = false,
+  });
   final TransferRepository repository;
   final AccessCubit access;
   final int? id, from, variant;
@@ -33,21 +45,37 @@ class TransferDocumentPage extends StatelessWidget {
     builder: (_, state) {
       final scope = TransferScope(state.isReady ? state.snapshot : null);
       if (!scope.canRead || (id == null && !scope.can(TransferScope.write))) {
-        return DetailPageTemplate(titleKey: TransferKeys.detail, sections: const [],
+        return DetailPageTemplate(
+          titleKey: TransferKeys.detail,
+          sections: const [],
           state: state.isReady ? AppPageState.error : AppPageState.loading,
-          errorKey: ErrorKeys.permission, onRetry: access.retry);
+          errorKey: ErrorKeys.permission,
+          onRetry: access.retry,
+        );
       }
       return _DocumentBody(
         key: ValueKey((state.snapshot, id, edit, from, variant)),
-        repository: repository, access: access, id: id, from: from,
-        variant: variant, edit: edit,
+        repository: repository,
+        access: access,
+        id: id,
+        from: from,
+        variant: variant,
+        edit: edit,
       );
     },
   );
 }
 
 class _DocumentBody extends StatefulWidget {
-  const _DocumentBody({super.key, required this.repository, required this.access, this.id, this.from, this.variant, required this.edit});
+  const _DocumentBody({
+    super.key,
+    required this.repository,
+    required this.access,
+    this.id,
+    this.from,
+    this.variant,
+    required this.edit,
+  });
   final TransferRepository repository;
   final AccessCubit access;
   final int? id, from, variant;
@@ -57,7 +85,9 @@ class _DocumentBody extends StatefulWidget {
 }
 
 class _DocumentBodyState extends State<_DocumentBody> {
-  TransferScope get scope => TransferScope(widget.access.state.isReady ? widget.access.state.snapshot : null);
+  TransferScope get scope => TransferScope(
+    widget.access.state.isReady ? widget.access.state.snapshot : null,
+  );
   late Future<Either<Failure, _Document>> _data = _load();
   TransferEditorCubit? _editor;
 
@@ -98,45 +128,81 @@ class _DocumentBodyState extends State<_DocumentBody> {
       uuid: row?.uuid ?? CountDraft.newUuid(),
       id: row?.id,
       version: row?.version,
-      from: row?.from ?? (widget.from != null && scope.operates(widget.from!) ? widget.from : null),
+      from:
+          row?.from ??
+          (widget.from != null && scope.operates(widget.from!)
+              ? widget.from
+              : null),
       to: row?.to,
       notes: row?.notes ?? '',
       initial: doc.lines,
     );
     final variant = widget.variant;
-    if (row == null && variant != null && doc.catalog.variants[variant]?.active == true) {
+    if (row == null &&
+        variant != null &&
+        doc.catalog.variants[variant]?.active == true) {
       draft.scan(variant);
     }
-    return TransferEditorCubit(widget.repository, widget.access, doc.catalog, draft)..loadBalances();
+    final fromDamaged =
+        row == null &&
+        variant != null &&
+        scope.warehouses.any((w) => w.id == draft.from && w.type == 'DAMAGED');
+    return TransferEditorCubit(
+      widget.repository,
+      widget.access,
+      doc.catalog,
+      draft,
+      sellableDestinationOnly: fromDamaged,
+    )..loadBalances();
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<Either<Failure, _Document>>(
+  Widget build(
+    BuildContext context,
+  ) => FutureBuilder<Either<Failure, _Document>>(
     future: _data,
     builder: (context, snapshot) {
       final data = snapshot.data;
       if (data == null || snapshot.connectionState == ConnectionState.waiting) {
-        return DetailPageTemplate(titleKey: TransferKeys.detail, sections: const [],
-          state: snapshot.hasError ? AppPageState.error : AppPageState.loading, onRetry: _reload);
+        return DetailPageTemplate(
+          titleKey: TransferKeys.detail,
+          sections: const [],
+          state: snapshot.hasError ? AppPageState.error : AppPageState.loading,
+          onRetry: _reload,
+        );
       }
       return data.fold(
-        (f) => DetailPageTemplate(titleKey: TransferKeys.detail,
-          breadcrumb: transferBreadcrumb(context, detail: true), sections: const [],
+        (f) => DetailPageTemplate(
+          titleKey: TransferKeys.detail,
+          breadcrumb: transferBreadcrumb(context, detail: true),
+          sections: const [],
           state: f is NotFoundFailure ? AppPageState.empty : AppPageState.error,
-          errorKey: f.messageKey, onRetry: _reload),
+          errorKey: f.messageKey,
+          onRetry: _reload,
+        ),
         (doc) {
           final row = doc.row;
-          if (row != null && (!widget.edit || row.status != TransferStatus.draft ||
-              !scope.can(TransferScope.write) || !scope.operates(row.from))) {
+          if (row != null &&
+              (!widget.edit ||
+                  row.status != TransferStatus.draft ||
+                  !scope.can(TransferScope.write) ||
+                  !scope.operates(row.from))) {
             return TransferDetailPage(
-              repository: widget.repository, access: widget.access, row: row,
-              catalog: doc.catalog, lines: doc.lines, onChanged: _reload,
+              repository: widget.repository,
+              access: widget.access,
+              row: row,
+              catalog: doc.catalog,
+              lines: doc.lines,
+              onChanged: _reload,
             );
           }
           _editor ??= _createEditor(doc);
-          return TransferEditorPage(editor: _editor!, onSaved: (id) {
-            context.replace(InventoryRoutes.transferPath(id));
-          });
+          return TransferEditorPage(
+            editor: _editor!,
+            onSaved: (id) {
+              context.replace(InventoryRoutes.transferPath(id));
+            },
+          );
         },
       );
     },

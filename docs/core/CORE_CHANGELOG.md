@@ -13,6 +13,7 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 - [ ] If shared behavior changes, add/update appropriate tests in that implementation task and state what verification was actually run.
 
 ## Log
+- 2026-12-28 — [ScreenEngine](../../lib/app/core/presentation/design_system/responsive/engine/screen_engine.dart) exposes an opt-in document split breakpoint for [purchase returns](../briefs/purchase_return_document.md). [Composite document layout](../ui/recipes/composite_document.md).
 - 2026-12-27 — [AppProductCard](../../lib/app/core/presentation/widgets/app_card/app_product_card.dart) adds an opt-in uniform footprint for [stable cashier grids](../briefs/pos-product-cards.md). [Tests](../../test/core/presentation/widgets/app_product_card_test.dart).
 - 2026-12-27 — Differentiate image, compact and list layout in [AppProductCard](../../lib/app/core/presentation/widgets/app_card/app_product_card.dart), with [responsive tests](../../test/core/presentation/widgets/app_product_card_test.dart) and [interaction brief](../briefs/pos-product-cards.md).
 - 2026-12-27 — Add [AppProductCard](../../lib/app/core/presentation/widgets/app_card/app_product_card.dart) for [cashier and catalog layouts](../briefs/pos-product-cards.md). [Slot tests](../../test/core/presentation/widgets/app_product_card_test.dart).

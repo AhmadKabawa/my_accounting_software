@@ -74,6 +74,10 @@ void main() {
       '/org/employees',
       '/org/pos-terminals',
       '/org/pos-terminals/new',
+      '/purchasing/returns',
+      '/purchasing/returns/new',
+      '/purchasing/returns/7',
+      '/inventory/damaged',
       '/inventory/balances',
       '/inventory/reorder-levels',
       '/inventory/transfers',
@@ -404,4 +408,3 @@ void main() {
 }
 
 UserEntity _user() => const UserEntity(id: '1', email: 'a@b.c');
-

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../domain/expense_shift_context.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -26,50 +29,7 @@ import 'package:accounting_software/app/features/finance/expenses/presentation/e
 import 'package:accounting_software/app/features/finance/expenses/presentation/expense_submission.dart';
 
 part 'sections/expense_editor_fields.dart';
-
-Future<bool> showExpenseEditor(
-  BuildContext context, {
-  required AccessCubit access,
-  required int branch,
-  required ExpenseLookups lookups,
-  required ExpensesRepository repository,
-  required ExpenseReceipts receipts,
-  Expense? original,
-  int? categoryId,
-}) async {
-  if (!ExpenseAccess.canWrite(access, branch)) return false;
-  final user = access.state.snapshot?.userId;
-  final lastAccount = user == null || original != null
-      ? null
-      : await repository.lastCashAccount(user, branch);
-  if (!context.mounted ||
-      access.state.snapshot?.userId != user ||
-      !ExpenseAccess.canWrite(access, branch))
-    return false;
-  final submission = ExpenseSubmission(
-    repository,
-    access,
-    branch,
-    originalId: original?.id,
-  );
-  try {
-    final result = await showTransactionDialog<bool>(
-      context,
-      (_) => ExpenseEditor(
-        submission: submission,
-        lookups: lookups,
-        receipts: receipts,
-        categoryId: categoryId,
-        lastCashAccount: lastAccount,
-        original: original,
-      ),
-    );
-    // A confirmed draft can exist even if the user closed after failed posting.
-    return result == true || submission.state.id != null;
-  } finally {
-    await submission.close();
-  }
-}
+part 'sections/expense_editor_launcher.dart';
 
 class ExpenseEditor extends StatefulWidget {
   const ExpenseEditor({
@@ -104,6 +64,7 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
           ? widget.categoryId
           : null);
   late int? _account =
+      submission.shift?.account.id ??
       widget.original?.accountId ??
       lookups.accountDefault(_category, widget.lastCashAccount);
   bool _showLegacyPayee = false;
@@ -116,6 +77,7 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
   ExpenseLookups get lookups => widget.lookups;
   ExpenseSubmission get submission => widget.submission;
   ExpenseOption? get account =>
+      submission.shift?.account ??
       lookups.accounts.where((a) => a.id == _account && a.active).firstOrNull;
   int? get currency => account?.currencyId;
 
@@ -216,16 +178,36 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
     );
   }
 
-  Future<EntityEditorOutcome> _save({required bool post}) async {
+  Future<EntityEditorOutcome?> _save({required bool post}) async {
     final draft = _draft;
     if (draft == null) return const EntityEditorFailure(ExpenseKeys.required);
+    final shift = submission.shift;
+    if (shift != null &&
+        !submission.state.posted &&
+        !await showConfirmDialog(
+          context,
+          titleKey: ExpenseKeys.post,
+          messageKey: ExpenseKeys.confirmShiftDebit,
+          messageArgs: {
+            'amount': AmountFormatter.format(
+              draft.amount,
+              currency: shift.currency.display,
+            ),
+            'account': shift.account.name,
+            'branch': shift.branchName,
+          },
+          confirmLabelKey: ExpenseKeys.post,
+        )) {
+      return null;
+    }
+    if (!mounted) return null;
     final success = await submission.submit(
       draft,
       post: post,
       receipt: _receiptPath,
     );
     final user = submission.access.state.snapshot?.userId;
-    if (success && user != null && account?.cash == true) {
+    if (success && shift == null && user != null && account?.cash == true) {
       await submission.repository.rememberCashAccount(
         user,
         submission.branch,
@@ -250,7 +232,7 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
           final valid = _draft != null && _reference.text.trim().length <= 100;
           final reason = !authorized
               ? ExpenseKeys.readOnly
-              : lookups.accounts.every((a) => !a.active)
+              : account == null && lookups.accounts.every((a) => !a.active)
               ? ExpenseKeys.noAccounts
               : lookups.categories.every((a) => !a.active)
               ? ExpenseKeys.noCategories
@@ -258,7 +240,9 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
               ? ExpenseKeys.required
               : null;
           final money = _money;
-          final currencyDisplay = lookups.currency(currency)?.display;
+          final currencyDisplay =
+              submission.shift?.currency.display ??
+              lookups.currency(currency)?.display;
           return EntityEditor(
             config: EntityEditorConfig(
               titleKey: widget.original == null
@@ -273,7 +257,7 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
               canSave: authorized && valid && !_loading,
               isEditing: widget.original != null,
               onSave: () => _save(post: true),
-              secondaryAction: state.posted
+              secondaryAction: state.posted || submission.shift != null
                   ? null
                   : EntityEditorSecondaryAction(
                       labelKey: ExpenseKeys.saveDraft,
@@ -301,41 +285,4 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
           );
         },
       );
-
-  Widget _picker(
-    ExpenseKeys label,
-    Iterable<ExpenseOption> options,
-    int? selected,
-    bool enabled,
-    ValueChanged<int?> onChanged, {
-    String? Function(ExpenseOption)? subtitle,
-    List<AppEntityFilter<int>>? filters,
-  }) => CoreEntityPickerField<int>(
-    label: label.tr(context: context),
-    selected: selected == null ? const [] : [selected],
-    enabled: enabled,
-    fieldWidth: AppFieldWidth.medium,
-    filters: filters,
-    sorts: [
-      AppEntitySort(
-        id: 'name',
-        label: label.tr(context: context),
-        compare: (a, b) {
-          final name = a.label.toLowerCase().compareTo(b.label.toLowerCase());
-          return name == 0 ? a.value.compareTo(b.value) : name;
-        },
-      ),
-    ],
-    initialLocalSortId: 'name',
-    options: [
-      for (final item in options)
-        AppEntityOption(
-          value: item.id,
-          label: item.name,
-          subtitle: subtitle?.call(item),
-          data: item,
-        ),
-    ],
-    onChanged: (values) => onChanged(values.firstOrNull),
-  );
 }

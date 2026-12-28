@@ -79,3 +79,10 @@
 - `13_market_cost_tests.sql` and `14_pricing_rules_market_cost_tests.sql` are rollback-only contract checks.
 - Migration 14 requires a live comparison of `pg_get_functiondef('public.resolve_price(...)')` before application. The repository has no archived source for that deployed function. Its guarded patch aborts if the expected `erp.resolve_cost_basis` call is not found.
 - No migration in this PRICE-3 branch has been applied to Supabase. Production and test projects are unchanged.
+
+## Migration 61 — PUR-04 purchase return draft
+
+Pending. The [draft save and refund link RPC](61_purchase_return_draft.sql),
+[rollback](61_purchase_return_draft_rollback.sql), and
+[transactional SQL checks](61_purchase_return_draft_tests.sql) are for owner review
+and a disposable database. REST, JWT and RLS were outside this change's verification.

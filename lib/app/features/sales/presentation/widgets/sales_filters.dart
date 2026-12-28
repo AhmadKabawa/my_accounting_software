@@ -33,7 +33,8 @@ List<Widget> salesFilters(SalesSlot slot) {
           slot.cubit.apply(query.withDates(start, end)),
     ),
     for (final filter in SalesFilter.values)
-      if (!query.returns || filter != SalesFilter.payment)
+      if (!query.scope.containsKey(filter) &&
+          (!query.returns || filter != SalesFilter.payment))
         _SalesPicker(
           key: ValueKey(filter),
           filter: filter,
