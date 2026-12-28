@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
@@ -8,8 +9,12 @@ import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import 'package:accounting_software/app/features/org/employees/domain/employee.dart';
 
-class EmployeesRepository {
-  const EmployeesRepository(this.api);
+import '../domain/employees_repository.dart';
+
+part 'employee_payload.part.dart';
+
+class EmployeesRepositoryImpl implements EmployeesRepository {
+  const EmployeesRepositoryImpl(this.api);
   final IApiClient api;
   static const employees = AppEndpoint('/rest/v1/employees');
   static const parties = AppEndpoint('/rest/v1/parties');
@@ -41,6 +46,7 @@ class EmployeesRepository {
         : party(Map<String, dynamic>.from(j['party'] as Map)),
   );
 
+  @override
   Future<Either<Failure, PaginatedResult<Employee>>> list(
     EmployeeQuery query,
     List<int> branches,
@@ -81,6 +87,7 @@ class EmployeesRepository {
     };
   }
 
+  @override
   Future<Either<Failure, List<EmployeeParty>>> availableParties() async {
     final rows = <EmployeeParty>[];
     for (var page = 1; ; page++) {
@@ -187,6 +194,7 @@ class EmployeesRepository {
   /// save_party_role supports CUSTOMER/SUPPLIER only. For new employees, only a
   /// party created by this request may be compensated. An uncertain lookup or
   /// cleanup returns its identity instead of blindly reinserting another party.
+  @override
   Future<EmployeeSaveResult> save(
     EmployeeDraft draft, {
     Employee? original,

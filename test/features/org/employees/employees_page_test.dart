@@ -10,11 +10,10 @@ import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
-import 'package:accounting_software/app/features/org/employees/data/employees_repository.dart';
+import 'package:accounting_software/app/features/org/employees/domain/employees_repository.dart';
 import 'package:accounting_software/app/features/org/employees/domain/employee.dart';
 import 'package:accounting_software/app/features/org/employees/presentation/employee_keys.dart';
 import 'package:accounting_software/app/features/org/employees/presentation/employee_editor.dart';
@@ -25,10 +24,13 @@ import '../../../helpers/screen_matrix.dart';
 
 class _Access extends Mock implements AccessRepository {}
 
-class _Api extends Mock implements IApiClient {}
-
-class _Repository extends EmployeesRepository {
-  _Repository() : super(_Api());
+class _Repository implements EmployeesRepository {
+  @override
+  Future<EmployeeSaveResult> save(
+    EmployeeDraft draft, {
+    Employee? original,
+    required bool Function() authorized,
+  }) async => throw UnimplementedError();
   @override
   Future<Either<Failure, List<EmployeeParty>>> availableParties() async =>
       const Right([]);

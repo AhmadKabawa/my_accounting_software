@@ -16,7 +16,7 @@ import 'package:accounting_software/app/core/presentation/widgets/core_entity_pi
 import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_row.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
-import 'package:accounting_software/app/features/org/employees/data/employees_repository.dart';
+import 'package:accounting_software/app/features/org/employees/domain/employees_repository.dart';
 import 'package:accounting_software/app/features/org/employees/domain/employee.dart';
 import 'package:accounting_software/app/features/org/employees/domain/employee_access.dart';
 import 'package:accounting_software/app/features/org/employees/presentation/employee_keys.dart';
