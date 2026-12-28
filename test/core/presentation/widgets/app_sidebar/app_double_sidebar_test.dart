@@ -10,7 +10,6 @@ import 'package:accounting_software/app/core/localization/keys/shell_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart';
-import 'package:accounting_software/app/features/catalog/age_groups/presentation/localization/age_groups_keys.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/localization/brands_keys.dart';
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
 import 'package:accounting_software/app/features/catalog/seasons/presentation/localization/seasons_keys.dart';
@@ -299,8 +298,14 @@ void main() {
   group('long lists', () {
     testWidgets('the panel scrolls to the page shown', (tester) async {
       final items = [for (final d in appDestinations) d.item];
-      await _pump(tester, items: items, activePath: '/catalog/age-groups');
-      final row = find.text(AgeGroupsKeys.title.en);
+      // A reference page is shown under "Master data".
+      await _pump(
+        tester,
+        items: items,
+        activeIndex: 4,
+        activePath: '/catalog/age-groups',
+      );
+      final row = find.text(NavKeys.masterData.en);
       expect(row, findsOneWidget);
       // Visible inside the 900px window, not hidden below the fold.
       expect(tester.getRect(row).bottom, lessThanOrEqualTo(900));

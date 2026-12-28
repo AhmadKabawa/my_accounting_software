@@ -13,6 +13,7 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 - [ ] If shared behavior changes, add/update appropriate tests in that implementation task and state what verification was actually run.
 
 ## Log
+- 2026-12-28 — Sidebar information architecture: `NavBarChild` adds `exact`/`alsoActiveFor`, `NavBarItem` adds `showOverview` ([model](../../lib/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart)), navigation icons in [AppIcons](../../lib/app/core/presentation/widgets/app_icon/app_icons.dart). Nine modules in [destinations](../../lib/app/shell/destinations.dart); routes and URLs are unchanged. [Shell test](../../test/shell/destinations_test.dart).
 - 2026-12-27 — [AppProductCard](../../lib/app/core/presentation/widgets/app_card/app_product_card.dart) adds an opt-in uniform footprint for [stable cashier grids](../briefs/pos-product-cards.md). [Tests](../../test/core/presentation/widgets/app_product_card_test.dart).
 - 2026-12-27 — Differentiate image, compact and list layout in [AppProductCard](../../lib/app/core/presentation/widgets/app_card/app_product_card.dart), with [responsive tests](../../test/core/presentation/widgets/app_product_card_test.dart) and [interaction brief](../briefs/pos-product-cards.md).
 - 2026-12-27 — Add [AppProductCard](../../lib/app/core/presentation/widgets/app_card/app_product_card.dart) for [cashier and catalog layouts](../briefs/pos-product-cards.md). [Slot tests](../../test/core/presentation/widgets/app_product_card_test.dart).

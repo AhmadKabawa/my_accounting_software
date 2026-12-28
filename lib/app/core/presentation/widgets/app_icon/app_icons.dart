@@ -119,6 +119,61 @@ abstract final class AppIcons {
   static const upload = AppIconData.material(Icons.upload_outlined);
   static const image = AppIconData.material(Icons.image_outlined);
 
+  // Navigation entries: one meaning per icon (see `shell/destinations.dart`).
+  static const posRegister = AppIconData.material(Icons.point_of_sale_outlined);
+  static const productsPricing = AppIconData.material(Icons.sell_outlined);
+  static const accounting = AppIconData.material(Icons.menu_book_outlined);
+  static const settings = AppIconData.material(Icons.settings_outlined);
+  static const salesInvoices = AppIconData.material(Icons.receipt_outlined);
+  static const purchaseInvoices = AppIconData.material(
+    Icons.description_outlined,
+  );
+  static const suppliers = AppIconData.material(Icons.local_shipping_outlined);
+  static const masterData = AppIconData.material(Icons.dataset_outlined);
+  static const priceLists = AppIconData.material(Icons.price_change_outlined);
+  static const priceRules = AppIconData.material(Icons.rule_outlined);
+  static const priceAlerts = AppIconData.material(
+    Icons.notification_important_outlined,
+  );
+  static const costs = AppIconData.material(Icons.calculate_outlined);
+  static const stockBalances = AppIconData.material(Icons.inventory_outlined);
+  static const stockTransfers = AppIconData.material(Icons.swap_horiz);
+  static const stockCounts = AppIconData.material(Icons.fact_check_outlined);
+  static const reorderLevels = AppIconData.material(
+    Icons.production_quantity_limits_outlined,
+  );
+  static const financialAccounts = AppIconData.material(Icons.wallet_outlined);
+  static const cashboxes = AppIconData.material(Icons.savings_outlined);
+  static const banks = AppIconData.material(Icons.account_balance_outlined);
+  static const currencies = AppIconData.material(
+    Icons.monetization_on_outlined,
+  );
+  static const exchangeRates = AppIconData.material(Icons.currency_exchange);
+  static const expenses = AppIconData.material(Icons.money_off_outlined);
+  static const expenseReview = AppIconData.material(Icons.rate_review_outlined);
+  static const payroll = AppIconData.material(Icons.paid_outlined);
+  static const deferredExpenses = AppIconData.material(Icons.schedule_outlined);
+  static const reasons = AppIconData.material(Icons.topic_outlined);
+  static const partyBalances = AppIconData.material(Icons.balance_outlined);
+  static const balanceAdjustments = AppIconData.material(
+    Icons.exposure_outlined,
+  );
+  static const chartOfAccounts = AppIconData.material(Icons.lan_outlined);
+  static const accountMapping = AppIconData.material(Icons.link_outlined);
+  static const journal = AppIconData.material(Icons.auto_stories_outlined);
+  static const periods = AppIconData.material(Icons.event_available_outlined);
+  static const revaluation = AppIconData.material(Icons.published_with_changes);
+  static const branches = AppIconData.material(Icons.store_outlined);
+  static const posTerminals = AppIconData.material(Icons.devices_outlined);
+  static const employees = AppIconData.material(Icons.badge_outlined);
+  static const systemSettings = AppIconData.material(
+    Icons.display_settings_outlined,
+  );
+  static const printTemplates = AppIconData.material(
+    Icons.design_services_outlined,
+  );
+  static const printer = AppIconData.material(Icons.print_outlined);
+
   /// Placeholder until a brand SVG asset (`AppIconData.svg(...)`) is added.
   static const google = AppIconData.material(Icons.account_circle_outlined);
 }

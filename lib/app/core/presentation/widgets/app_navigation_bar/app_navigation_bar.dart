@@ -32,12 +32,20 @@ class NavBarChild {
     required this.icon,
     required this.path,
     this.group,
+    this.exact = false,
+    this.alsoActiveFor = const [],
   });
 
   final AppKey label;
   final AppIconData icon;
   final String path;
   final AppKey? group;
+
+  /// Only [path] itself highlights the entry, not the pages beneath it.
+  final bool exact;
+
+  /// Other pages (and everything beneath them) that belong to this entry.
+  final List<String> alsoActiveFor;
 }
 
 /// The children of a [NavBarItem] that share one heading ([title]; null for
@@ -77,6 +85,9 @@ class NavBarItem {
   final AppKey label;
   final VoidCallback? onTap;
 
+  /// Whether the sidebar lists an "Overview" row before the children.
+  final bool showOverview;
+
   /// Preferred: take the icons from `AppIcons`.
   const NavBarItem.icons({
     required this.icon,
@@ -84,6 +95,7 @@ class NavBarItem {
     required this.label,
     this.onTap,
     this.children = const [],
+    this.showOverview = true,
   });
 
   /// Kept so existing call sites keep working; prefer [NavBarItem.icons].
@@ -93,7 +105,8 @@ class NavBarItem {
     required this.label,
     this.onTap,
     this.children = const [],
-  }) : icon = MaterialIconData(icon),
+  }) : showOverview = true,
+       icon = MaterialIconData(icon),
        activeIcon = activeIcon == null ? null : MaterialIconData(activeIcon);
 }
 

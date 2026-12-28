@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -9,29 +10,11 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_sidebar.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/localization/brands_keys.dart';
-import 'package:accounting_software/app/features/catalog/brands/presentation/routing/brands_routes.dart';
-import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
-import 'package:accounting_software/app/features/catalog/units/presentation/routing/units_routes.dart';
-import 'package:accounting_software/app/features/catalog/option_sets/presentation/routing/option_sets_routes.dart';
-import 'package:accounting_software/app/features/catalog/attributes/presentation/routing/attributes_routes.dart';
-import 'package:accounting_software/app/features/catalog/size_systems/presentation/routing/size_systems_routes.dart';
-import 'package:accounting_software/app/features/catalog/colors/presentation/routing/colors_routes.dart';
 import 'package:accounting_software/app/features/catalog/colors/presentation/localization/colors_keys.dart';
-import 'package:accounting_software/app/features/catalog/categories/presentation/routing/categories_routes.dart';
-import 'package:accounting_software/app/features/catalog/genders/presentation/routing/genders_routes.dart';
-import 'package:accounting_software/app/features/catalog/age_groups/presentation/routing/age_groups_routes.dart';
 import 'package:accounting_software/app/features/catalog/countries/presentation/routing/countries_routes.dart';
 import 'package:accounting_software/app/features/catalog/countries/presentation/localization/countries_keys.dart';
-import 'package:accounting_software/app/features/catalog/sports/presentation/routing/sports_routes.dart';
-import 'package:accounting_software/app/features/catalog/tags/presentation/routing/tags_routes.dart';
-import 'package:accounting_software/app/features/catalog/product_types/presentation/routing/product_types_routes.dart';
-import 'package:accounting_software/app/features/catalog/materials/presentation/routing/materials_routes.dart';
-import 'package:accounting_software/app/features/catalog/fabric_types/presentation/routing/fabric_types_routes.dart';
-import 'package:accounting_software/app/features/catalog/care_instructions/presentation/routing/care_instructions_routes.dart';
 import 'package:accounting_software/app/features/catalog/seasons/presentation/localization/seasons_keys.dart';
-import 'package:accounting_software/app/features/catalog/seasons/presentation/routing/seasons_routes.dart';
 import 'package:accounting_software/app/features/catalog/collections/presentation/localization/collections_keys.dart';
-import 'package:accounting_software/app/features/catalog/collections/presentation/routing/collections_routes.dart';
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
 import 'package:accounting_software/app/shell/destinations.dart';
 
@@ -126,25 +109,23 @@ void main() {
     expect(find.text('Brands'), findsOneWidget);
   });
 
-  testWidgets('catalog sidebar shows all linked catalog features', (
+  testWidgets('the products section lists products, master data and prices', (
     tester,
   ) async {
     await _pump(
       tester,
-      activeIndex: 1,
+      activeIndex: 4,
+      activePath: '/catalog/products',
       items: [for (final destination in appDestinations) destination.item],
       height: 2000,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text(CatalogHubKeys.groupProperties.en));
-    await tester.tap(find.text(CatalogHubKeys.groupClassification.en));
+    await tester.tap(find.text(NavKeys.groupPricing.en));
     await tester.pumpAndSettle();
-    expect(find.text(CatalogHubKeys.materialsTitle.en), findsOneWidget);
-    expect(find.text(CatalogHubKeys.fabricTypesTitle.en), findsOneWidget);
-    expect(find.text('Size systems'), findsOneWidget);
-    expect(find.text(CatalogHubKeys.careInstructionsTitle.en), findsOneWidget);
-    expect(find.text(SeasonsKeys.title.en), findsOneWidget);
-    expect(find.text(CollectionsKeys.title.en), findsOneWidget);
+    expect(find.text(NavKeys.masterData.en), findsOneWidget);
+    expect(find.text(PricingKeys.titleLists.en), findsOneWidget);
+    expect(find.text(PricingKeys.titleRules.en), findsOneWidget);
+    expect(find.text(SeasonsKeys.title.en), findsNothing);
   });
 
   testWidgets('a collapsed sidebar hides children', (tester) async {
@@ -278,46 +259,24 @@ void main() {
     expect(find.text('Brands'), findsNothing);
   });
 
-  test('the catalog destination children point at the real routes', () {
-    final catalog = appDestinations[1].item;
-    expect(catalog.children.map((child) => child.path), [
-      // Product definition
-      BrandsRoutes.brands.path,
-      ProductsRoutes.products.path,
-      CategoriesRoutes.categories.path,
-      ProductTypesRoutes.productTypes.path,
-      UnitsRoutes.units.path,
-      // Properties and specifications
-      AttributesRoutes.attributes.path,
-      OptionSetsRoutes.optionSets.path,
-      SizeSystemsRoutes.sizeSystems.path,
-      ColorsRoutes.colors.path,
-      MaterialsRoutes.materials.path,
-      FabricTypesRoutes.fabricTypes.path,
-      // Descriptive classification
-      TagsRoutes.tags.path,
-      CareInstructionsRoutes.careInstructions.path,
-      SeasonsRoutes.seasons.path,
-      CollectionsRoutes.collections.path,
-      SportsRoutes.sports.path,
-      GendersRoutes.genders.path,
-      AgeGroupsRoutes.ageGroups.path,
-      CountriesRoutes.countries.path,
-    ]);
+  test('master data owns the reference pages of the catalog', () {
+    final section = appDestinations[4].item;
+    final masterData = section.children.singleWhere(
+      (child) => child.path == '/catalog',
+    );
+    expect(AppSidebar.isChildActive(masterData, '/catalog'), isTrue);
+    expect(AppSidebar.isChildActive(masterData, '/catalog/brands/x'), isTrue);
+    expect(AppSidebar.isChildActive(masterData, '/catalog/products'), isFalse);
+    expect(masterData.alsoActiveFor, contains(CountriesRoutes.countries.path));
   });
 
-  test('the catalog children sit under the three hub headings, all kept', () {
-    final groups = appDestinations[1].item.groups;
+  test('the products section has two headings', () {
+    final groups = appDestinations[4].item.groups;
     expect(groups.map((group) => group.title), [
-      CatalogHubKeys.groupProductDefinition,
-      CatalogHubKeys.groupProperties,
-      CatalogHubKeys.groupClassification,
+      NavKeys.groupProducts,
+      NavKeys.groupPricing,
     ]);
-    expect(groups.map((group) => group.children.length), [5, 6, 8]);
-    expect(
-      groups.expand((group) => group.children).length,
-      appDestinations[1].item.children.length,
-    );
+    expect(groups.map((group) => group.children.length), [2, 4]);
   });
 
   test('children without a group stay in one heading-less group, in order', () {
@@ -404,13 +363,12 @@ void main() {
   testWidgets('the open list shows the headings of the groups', (tester) async {
     await _pump(
       tester,
-      activeIndex: 1,
+      activeIndex: 4,
       items: [for (final destination in appDestinations) destination.item],
       height: 2000,
     );
     await tester.pumpAndSettle();
-    expect(find.text(CatalogHubKeys.groupProductDefinition.en), findsOneWidget);
-    expect(find.text(CatalogHubKeys.groupProperties.en), findsOneWidget);
-    expect(find.text(CatalogHubKeys.groupClassification.en), findsOneWidget);
+    expect(find.text(NavKeys.groupProducts.en), findsOneWidget);
+    expect(find.text(NavKeys.groupPricing.en), findsOneWidget);
   });
 }
