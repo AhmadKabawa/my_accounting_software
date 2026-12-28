@@ -16,7 +16,12 @@ import 'package:accounting_software/app/features/finance/presentation/routing/fi
 import 'package:accounting_software/app/features/finance/presentation/finance_permissions.dart';
 import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
+import 'package:accounting_software/app/features/finance/banks/presentation/bank_access.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/routing/banks_routes.dart';
+import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
+import 'package:accounting_software/app/features/finance/currencies/presentation/routing/currencies_routes.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/presentation/routing/exchange_rates_routes.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/routing/cashboxes_routes.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_keys.dart';
@@ -79,11 +84,24 @@ class FinanceOverviewScreen extends StatelessWidget {
                 descriptionKey: FinanceKeys.cashboxesDescription,
                 onOpen: () => context.go(CashboxesRoutes.cashboxes.path),
               ),
+            if (BankAccess(access).canListBanks)
+              AppModuleOverviewEntry(
+                icon: AppIcons.banks,
+                titleKey: BankKeys.banks,
+                descriptionKey: FinanceKeys.banksDescription,
+                onOpen: () => context.go(BanksRoutes.banks.path),
+              ),
             AppModuleOverviewEntry(
-              icon: AppIcons.cash,
-              titleKey: BankKeys.banks,
-              descriptionKey: FinanceKeys.banksDescription,
-              onOpen: () => context.go(BanksRoutes.banks.path),
+              icon: AppIcons.currencies,
+              titleKey: CurrenciesKeys.title,
+              descriptionKey: FinanceKeys.currenciesDescription,
+              onOpen: () => context.go(CurrenciesRoutes.currencies.path),
+            ),
+            AppModuleOverviewEntry(
+              icon: AppIcons.exchangeRates,
+              titleKey: ExchangeRatesKeys.title,
+              descriptionKey: FinanceKeys.exchangeRatesDescription,
+              onOpen: () => context.go(ExchangeRatesRoutes.exchangeRates.path),
             ),
           ],
         ),

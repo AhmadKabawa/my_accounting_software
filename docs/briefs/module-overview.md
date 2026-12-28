@@ -9,8 +9,8 @@
 ## Data and permission contract
 - Entries are feature-owned, statically declared `AppModuleOverviewEntry` values with existing localized AppKeys, icons and the same `RouteItem` path constants used by `NavBarChild`. The Sidebar remains the canonical navigation tree; the overview is a searchable projection, not a second route authority. No new API, business calculation or database contract.
 - Catalog keeps its existing server-backed active/inactive counts in the CatalogAreaCard adapter; no new count is invented or generalized.
-- Finance cards mirror existing child visibility: shared `FinancePermissions.financialRead`, `BalanceScope.readPermission`, and always-listed bank/master-data routes.
-- Organization branch card uses `OrgAccess.canListBranches`; currency/rate entries follow the existing sidebar visibility.
+- Finance cards use `FinancePermissions.financialRead` for financial accounts and cashboxes, `BankAccess.readDirectory` for banks, and `BalanceScope.readPermission` for balances. Currency and exchange-rate destinations belong to Finance in the sidebar and overview.
+- Organization branch card uses `OrgAccess.canListBranches`.
 - Parties entries use `PartyAccess.read(PartyKind)`; administration hides print templates without `print.templates.manage`. Purchasing module visibility remains governed by its existing parent permission. Pricing keeps existing route access policy.
 - Card hiding is presentation only. Every destination continues to enforce its existing route/data authorization. No permission or backend policy is broadened.
 
@@ -19,7 +19,7 @@
 - `AppModuleOverviewCard`: shared AppCard surface, primary-container icon badge, title/description hierarchy, directional chevron, semantics and tap navigation.
 - Search matches localized section heading, entry title and description; a section-heading match reveals its permitted entries.
 - The existing DashboardTemplate is grid-only and has no grouped sections or search; extending it would change the Home dashboard contract. The specialized Core template supplies only the missing navigation-directory composition.
-- Sidebar child groups and overview sections use the same localized group keys. Catalog has three groups; Pricing has price lists/rules, costs and alerts; Finance has accounts, accounting setup and balances; Organization has structure and currencies/rates; Administration has system and printing; Parties and Purchasing each have one group.
+- Sidebar child groups and overview sections use the same localized group keys. Catalog has three groups; Pricing has price lists/rules, costs and alerts; Finance has accounts (including currencies and exchange rates), accounting setup and balances; Organization has a structure group; Administration has system and printing; Parties and Purchasing each have one group.
 - Phone uses a single Wrap column, tablet/desktop use available card width; AppPageBody/ScreenEngine own page width and scroll. Chevron direction follows RTL/LTR.
 
 ## Capability decisions
