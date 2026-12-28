@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/finance_access_page.dart';
+import 'package:accounting_software/app/features/parties/owners/domain/owner.dart';
+import 'package:accounting_software/app/features/parties/owners/domain/owner_repository.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_access.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_detail_cubit.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_detail_page.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_keys.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_list_config.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_list_cubit.dart';
+
+class OwnerListPage extends StatelessWidget {
+  const OwnerListPage({super.key, this.id, this.createCubit});
+  final int? id;
+  final OwnerListCubit Function()? createCubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final access = context.watch<AccessCubit>();
+    if (!OwnerAccess.canRead(access)) {
+      return FinanceAccessPage(titleKey: OwnerKeys.title, access: access);
+    }
+    final scope = (access.state.snapshot?.userId,
+      access.state.selectedBranchId, id);
+    if (id case final ownerId?) {
+      return BlocProvider(key: ValueKey(scope),
+        create: (_) => OwnerDetailCubit(sl<OwnerRepository>(), access, ownerId)..load(),
+        child: const OwnerDetailPage(),
+      );
+    }
+    return CrudListScreen<Owner, OwnerQuery, OwnerListCubit, PagedMutationKind>(
+      key: ValueKey(scope),
+      config: ownerListConfig(createCubit ?? () => OwnerListCubit(
+        sl<OwnerRepository>(), access, sl<FlashMessages>(),
+      )),
+    );
+  }
+}

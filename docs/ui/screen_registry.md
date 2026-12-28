@@ -4,6 +4,8 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 
 | File | Type | Purpose / scope |
 |---|---|---|
+| lib/app/features/parties/owners/presentation/owner_list_page.dart | crud | O1 owner list and route access. [Brief](../briefs/owners-list-o1.md) |
+| lib/app/features/parties/owners/presentation/owner_detail_page.dart | detail | O3 owner details and embedded paginated movements. [Brief](../briefs/owners-detail-o3.md) |
 | lib/app/features/purchasing/returns/presentation/pages/return_list_page.dart | crud | PUR-04 /purchasing/returns. [Brief](../briefs/purchase_returns_list.md) |
 | lib/app/features/purchasing/returns/presentation/pages/return_document_page.dart | document | PUR-04 /purchasing/returns/new and /:id. [Brief](../briefs/purchase_return_document.md) |
 | lib/app/features/purchasing/returns/presentation/pages/return_detail_page.dart | detail | PUR-04 posted or read-only scoped detail. [Brief](../briefs/purchase_return_document.md) |

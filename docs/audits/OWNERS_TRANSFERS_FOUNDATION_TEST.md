@@ -42,3 +42,6 @@ Merged status is verified; not evidence that new screens pass CI. No 4B or later
 - New tests cover percentage, sorting, unknown joins, Decimal amounts, DRAFT payload, server rate preview, typed ERP mapping, lost post read-back and ambiguous create. CI for this new commit pending; report any first failures before correcting.
 
 - **First code CI failure (before fix):** [52391298861 / Analyze](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52391298861/job/162056254481) reported `expected_token` at transfer_repository_impl.dart:119:51 (`Expected to find ')'`, trailing comma after named-parameter braces). Fixed syntax only; no guard or baseline modification. Shard outcomes still pending when this was recorded.
+
+- CI `52391633669` Analyze succeeded after syntax correction; full shards still running at checkpoint.
+- O1–O3 implementation: shared CRUD/EntityEditor/detail, embedded subordinate cards and Core pagination (not a standalone list); no Core API changes. Exact counts; active share explicitly unavailable pending aggregate contract. O4 and transfer UI remain separate checkpoints.

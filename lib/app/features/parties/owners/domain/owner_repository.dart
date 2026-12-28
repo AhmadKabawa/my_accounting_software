@@ -4,7 +4,10 @@ import 'package:accounting_software/app/core/foundation/types/paginated_result.d
 import 'package:accounting_software/app/features/parties/owners/domain/owner.dart';
 import 'package:accounting_software/app/features/parties/domain/party_models.dart';
 
+import 'package:accounting_software/app/features/parties/owners/domain/owner_movement.dart';
+
 abstract interface class OwnerRepository {
+  Future<Either<Failure, PaginatedResult<OwnerMovement>>> movements(int partyId, int page, int pageSize);
   Future<Either<Failure, PaginatedResult<Owner>>> list(OwnerQuery query);
   Future<Either<Failure, Owner>> detail(int id);
   Future<Either<Failure, Owner?>> byParty(int partyId);

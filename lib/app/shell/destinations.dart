@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_keys.dart';
+import 'package:accounting_software/app/features/parties/owners/presentation/owner_access.dart';
 import 'package:accounting_software/app/features/reports/presentation/routing/reports_routes.dart';
 import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
 import 'package:accounting_software/app/features/inventory/damaged/presentation/damaged_keys.dart';
@@ -363,6 +365,12 @@ final appDestinations = List<AppDestination>.unmodifiable([
           path: '/finance/exchange-rates',
         ),
         NavBarChild(
+          group: NavKeys.groupPartyBalances,
+          label: OwnerKeys.title,
+          icon: AppIcons.customers,
+          path: '/parties/owners',
+        ),
+        NavBarChild(
           group: NavKeys.groupOperations,
           label: PaymentVoucherKeys.title,
           icon: AppIcons.payment,
@@ -416,6 +424,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
     childPermissions: {
       '/finance/accounts': FinancePermissions.financialRead,
       '/finance/cashboxes': FinancePermissions.financialRead,
+      '/parties/owners': OwnerAccess.read,
       '/finance/payments': const Permission('finance.payments'),
       '/finance/balances': BalanceScope.readPermission,
       FinanceRoutes.balanceAdjustments.path: AdjustmentAccess.read,

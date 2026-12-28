@@ -19,6 +19,9 @@ import 'package:accounting_software/app/features/parties/owners/domain/owner.dar
 import 'package:accounting_software/app/features/parties/owners/domain/owner_failure.dart';
 import 'package:accounting_software/app/features/parties/owners/domain/owner_repository.dart';
 
+import 'package:accounting_software/app/features/parties/owners/domain/owner_movement.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+
 class OwnerRepositoryImpl implements OwnerRepository {
   const OwnerRepositoryImpl(this.api);
   final IApiClient api;
@@ -60,6 +63,33 @@ class OwnerRepositoryImpl implements OwnerRepository {
       if (query.active != null) 'is_active': 'eq.${query.active}',
     };
   }
+
+  @override
+  Future<Either<Failure, PaginatedResult<OwnerMovement>>> movements(int partyId, int page, int pageSize) async =>
+      (await api.getPaginated(const AppEndpoint('/rest/v1/payments'),
+        queryParameters: {
+          'select': 'id,payment_date,payment_type,status,reason:payment_reasons(name),payment_lines(amount,currency_id,account:financial_accounts(name),currency:currencies(code,decimal_places))',
+          'party_id': 'eq.$partyId',
+          'payment_type': 'in.(OWNER_WITHDRAWAL,OWNER_CONTRIBUTION)',
+          'order': 'payment_date.desc,id.desc',
+        },
+        page: page, limit: pageSize, parser: PaginatedParserPresets.supabase,
+        fromJson: (row) => OwnerMovement(
+          id: row['id'] as int, date: DateTime.parse(row['payment_date'] as String),
+          kind: OwnerMovementKind.values.firstWhere((kind) => kind.code == row['payment_type']),
+          status: row['status'] as String,
+          reason: (row['reason'] as Map<String, dynamic>?)?['name'] as String?,
+          lines: [
+            for (final line in (row['payment_lines'] as List).cast<Map<String, dynamic>>())
+              OwnerMovementLine(
+                Money.fromRaw(line['amount'], line['currency_id'] as int),
+                (line['account'] as Map<String, dynamic>?)?['name'] as String?,
+                (line['currency'] as Map<String, dynamic>?)?['code'] as String?,
+                (line['currency'] as Map<String, dynamic>?)?['decimal_places'] as int?,
+              ),
+          ],
+        ),
+      )).toEither();
 
   @override
   Future<Either<Failure, PaginatedResult<Owner>>> list(OwnerQuery query) async =>

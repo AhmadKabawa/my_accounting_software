@@ -49,8 +49,11 @@ abstract final class PartiesRoutes {
     'parties.customerDetails',
   );
 
-  static const all = <RouteItem>[overview, suppliers, customers];
+  static const owners = RouteItem('/parties/owners', 'parties.owners');
+  static const ownerDetails = RouteItem('/parties/owners/:id', 'parties.ownerDetails');
+  static const all = <RouteItem>[overview, suppliers, customers, owners];
   static const forms = <RouteItem>[
+    ownerDetails,
     newSupplier,
     supplierDetails,
     newCustomer,
