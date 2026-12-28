@@ -7,9 +7,9 @@ Branch: `feat/c1-pos-documents`; base: `main@95bda32444276b50befc8ebddd08215fe89
 
 | ID | Task | State at start | Acceptance / next action |
 |---|---|---|---|
-| C0.1 | Cashier add expense | Existing implementation; audit in progress | Verify entry, shift/account/currency binding, draft/post and retries; close verified gaps with isolated tests. |
-| C0.2 | Expense backend 74 | Pending; deployment unverified | Inspect exact SQL/test/rollback and 72 dependency. No database changes; request owner approval for isolated execution. |
-| C1.1 | 58/80 receipt invoice barcode | Pending | Use Core print; decode exact invoice number, no extra financial data. |
+| C0.1 | Cashier add expense | Audited; repair overlap blocks editor edits | Verify entry, shift/account/currency binding, draft/post and retries; close verified gaps with isolated tests. |
+| C0.2 | Expense backend 74 | Pending; extra SQL regression cases added | Inspect exact SQL/test/rollback and 72 dependency. No database changes; request owner approval for isolated execution. |
+| C1.1 | 58/80 receipt invoice barcode | Implementation next | Use Core print; decode exact invoice number, no extra financial data. |
 | C1.2 | Scan receipt in /sales | Pending | Find exact authorized invoice; not-found/denied; existing return route and dirty guard. |
 | C1.3 | Z closed shift | Pending | Use authorized `pos_closed_shift_detail` (75 pending); native currency groups, print failure retry. |
 | C1.4 | X open shift | Pending | Privileged contract only; blind count cashier cannot receive expected cash. Keep new files; defer attaching to 4B history UI. |
@@ -27,6 +27,10 @@ Existing entry: /pos/sale compound document (PosLayout); Add expense is a transa
 | pos_post_expense(session, expenseId) | 74; atomic post and movement linked to the exact shift/account; retry same posted expense ID; no expected balance. |
 | pos_my_shift_expenses | 74; own shift read-only rows/count, no drawer balance. Existing history files belong to 4B; do not modify. |
 
+## C1.1 receipt barcode brief
+
+Existing /pos/sale receipt (composite read-only document). Same two receipt print actions 58/80, same continuous-roll physical dimensions, text, currencies, totals, copy, new sale, busy and failure/retry behavior. No new screen, route, new Core API, permissions or packages. Authoritative data: posted receipt `invoice_number` (exact server string; no amount, party, branch, ID or secret encoded). Code128 via Core PrintBarcodeElement/PrintComposer; display human-readable value. If absent or unsupported, keep the textual receipt printable, do not manufacture a barcode; physical scan needs acceptance. No server writes. C1.2 exact scoped scan is separate and not yet implemented. Verify composition at both widths, exact value including leading zeros, invalid/missing values, text preservation, and later physical print/scan.
+
 ## Working pattern and boundaries
 
 - Read AGENTS.md, screen type and selected recipe, applicable project skills and current source. Brief and contract precede Dart. Feature-first, domain pure, data handles RPC, presentation no direct Data/RPC; no cross-feature internals (use route/composition contracts). Money/Decimal, Core, AppKey ar/en, scope fail-closed.
@@ -38,3 +42,7 @@ Existing entry: /pos/sale compound document (PosLayout); Add expense is a transa
 ## Progress / handoff log
 
 - 2026-12-28: branch created from current main; owner brief, AGENTS.md, screen decision and transaction/composite/report recipes read. Found existing cashier-expense editor, RPC adapter, 74/75 pending SQL and approved expense contract in docs/briefs/pos-cashier-actions-shift-history.md. No implementation or deployment claimed. Next: check expense flow, permissions, retry, and existing tests before any Dart edit.
+
+- C0 preflight: source shows own-shift scope, fixed branch/account/currency, existing draft ID retry, and receipt-only retry after confirmed posting. Migration 72 is documented applied on test; 74 and 75 still unverified. Repair 0A **already modifies** pos_expense_remote.dart, pos_expense_editor.dart and expense_submission.dart + tests (typed failures); do not duplicate or overwrite them. Found follow-up: ExpenseSubmission must bind initiating user, recheck after asynchronous detail/save before retry RPC, and report unknown outcomes when a draft insert response is lost. Coordinate with repair 4A/5A after merge; do not make competing edits. No new accounting policy.
+- C0 SQL regression commit `53520a23`: another cashier cannot read posting context or post another owner's draft even with same branch/permissions; closed context returns only SHIFT_CHANGED; no foreign expense posting effects. Only test file changed, not SQL functions; SQL execution requires isolated DB and owner approval.
+- Capabilities: source and write access via GitHub connector, branch and docs pushed; direct Git transport failed TLS certificate validation, Flutter/Dart executables absent. CI is the available Flutter verification route. No actual browser, printer, scanner, REST/JWT/RLS or database execution performed.
