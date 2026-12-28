@@ -11,7 +11,7 @@
 | 1B | خارج نطاق الوكيل — المالك | قياس سابق فقط؛ المالك سيشغّل dart format | لا / غير مطلوب من الوكيل | قرار المالك: تخطّ التنسيق والـformat gate؛ استمر في المشاكل الفعلية |
 | 2A | منفذ | ناجح كاملاً — [CI 52304503784](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52304503784) | نعم — [PR #337](https://github.com/AhmadKabawa/my_accounting_software/pull/337) | مهارة screen-data-contract، P1.5 UI UX Pro Max، مراجعة العقود وسجل الأخطاء؛ شجرة main مطابقة |
 | 3A | عقد المستند المركب وتجربة مرتجع الشراء | [CI 52333153547 ناجح كاملاً](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52333153547)؛ 28 اختباراً موجهاً محلياً | نعم — [PR #338](https://github.com/AhmadKabawa/my_accounting_software/pull/338) | سقف الفاتورة 2 مقابل مخزون فعلي 1 في اختبار الكيوبت؛ مصفوفة 16 حالة ومسار المرتجع |
-| 3B | بطاقات V1 جاهزة بفرع الفحص | [preflight 52304092102 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52304092102) | لا | CRUD، قراءة، تفاصيل؛ لا API جديدة |
+| 3B | بطاقات CRUD والقراءة والتفاصيل مرفوعة بستة ملفات | [CI 52335773814](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52335773814) جارٍ | لا — [PR #339](https://github.com/AhmadKabawa/my_accounting_software/pull/339) | الرأس `d6f7ef073a28b4dd773ff481e2ab1c62565fba80` والأساس دمج 3A؛ الفهرس في 3C |
 | 3C | بطاقات V1 جاهزة بفرع الفحص | نفس preflight 52304092102 ناجح | لا | الأنواع الستة المتبقية + فهرس العشرة |
 | 4A | إصلاحان منفذان في فروع الفحص | [مرتجع 52303532685](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52303532685) و[ledger 52304598809](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52304598809) ناجحان | لا | حفظ draft/requestId عند scope مكافئ، fail-closed/revoke، عدم تكرار period options؛ بقية مفاتيح القائمة/المخزون مفتوحة |
 | 4B | عقود POS typed reads جاهزة | [preflight 52305101438 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52305101438) | لا | history/expenses/detail/filters، 7 مفاتيح و9 occurrences متقاعدة؛ بقية POS-06 (catalog) مفتوحة |
@@ -39,7 +39,7 @@
 
 ## آخر نقطة استئناف
 
-- دُمجت 3A في `main@75be60347363bd1057e935624d2e26c14ad196f5` وزومن هذا الفرع. شجرة الدمج `f03e992eb39474102639851811898897533003f4` تطابق رأس الاختبار ومرجع دمج الـPR. الخطوة التالية 3B: PR الستة ملفات وCI الكامل على هذا الأساس.
+- دُمجت 3A في `main@75be60347363bd1057e935624d2e26c14ad196f5` وزومن هذا الفرع. شجرة الدمج `f03e992eb39474102639851811898897533003f4` تطابق رأس الاختبار ومرجع دمج الـPR. افتُتح [PR #339](https://github.com/AhmadKabawa/my_accounting_software/pull/339) لمرحلة 3B. الخطوة التالية: تحقق من [CI الكامل للرأس](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52335773814) ثم ادمج عند النجاح وزامِن الفرع.
 
 ### فروع العمل المرفوعة أثناء CI لمرحلة 3A
 
