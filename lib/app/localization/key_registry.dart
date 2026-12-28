@@ -63,6 +63,7 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
+import 'package:accounting_software/app/features/pricing/shared/domain/pricing_rule_failures.dart';
 import 'package:accounting_software/app/features/costs/presentation/localization/costs_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/domain/failures/currency_failure_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/failures/exchange_rate_failure_keys.dart';
@@ -235,6 +236,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...PaymentVoucherKeys.values,
   ...ExchangeRatesKeys.values,
   ...PricingKeys.values,
+  ...PricingRuleFailureKeys.values,
   ...CostsKeys.values,
   ...SystemSettingsKeys.values,
   ...SystemSettingsFailureKeys.values,
