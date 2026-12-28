@@ -45,6 +45,7 @@ void main() {
       'lib/app/features/finance/expenses/presentation/expense_review_page.dart',
       'lib/app/features/org/employees/presentation/employees_page.dart',
       'lib/app/features/inventory/presentation/inventory_page.dart',
+      'lib/app/features/inventory/transfers/presentation/transfer_list_page.dart',
     ]) {
       expect(
         engineConstruction.hasMatch(sources[path] ?? ''),

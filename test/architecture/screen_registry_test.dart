@@ -65,6 +65,7 @@ void main() {
       registry['lib/app/features/org/employees/presentation/employees_page.dart'],
       'crud',
     );
+    expect(registry['lib/app/features/inventory/transfers/presentation/transfer_list_page.dart'], 'crud');
     expect(
       registry['lib/app/features/inventory/presentation/inventory_page.dart'],
       'read-only',

@@ -116,7 +116,7 @@ void main() {
     testWidgets('sale remains usable at enlarged text and width $width', (
       tester,
     ) async {
-      final c = cashierController(lineCount: 5, secondCurrency: true);
+      final c = cashierController(lineCount: 5, secondCurrency: true, options: true);
       setScreenSize(tester, Size(width, width == 1366 ? 768 : 850));
       await tester.pumpWidget(_app(_sale(c), dark: false, scale: 1.3));
       await tester.pumpAndSettle();
@@ -144,7 +144,7 @@ void main() {
   for (final width in [390.0, 800.0, 1366.0]) {
     for (final dark in [false, true]) {
       testWidgets('capture Arabic POS $width dark=$dark', (tester) async {
-        final c = cashierController(lineCount: 5, secondCurrency: true);
+        final c = cashierController(lineCount: 5, secondCurrency: true, options: true);
         final name = '${width.toInt()}-${dark ? 'dark' : 'light'}';
         setScreenSize(tester, Size(width, width == 1366 ? 768 : 850));
         await tester.pumpWidget(_app(_sale(c), dark: dark));

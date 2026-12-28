@@ -13,9 +13,22 @@ import 'pos_endpoints.dart';
 class PosRepository {
   const PosRepository(this._api);
   final IApiClient _api;
-  T _unwrap<T>(ApiResult<T> result, {bool posRpc = false}) => result.when(
+  T _unwrap<T>(
+    ApiResult<T> result, {
+    bool posRpc = false,
+    bool closingShift = false,
+  }) => result.when(
     success: (value) => value,
     failure: (error) {
+      if (closingShift &&
+          error is ApiException &&
+          error.errorCode == 'ERP22' &&
+          error.details == 'POS_RECOUNT_REQUIRED') {
+        throw ValidationFailure(
+          messageKey: PosKeys.cashRecountRequired,
+          statusCode: error.statusCode,
+        );
+      }
       if (posRpc && error is ApiException && error.errorCode == 'PGRST202') {
         // The frontend owns this translation key. The backend branch remains
         // independently buildable before the frontend branch is integrated.
@@ -31,9 +44,12 @@ class PosRepository {
   );
   Future<PosJson> rpc(String name, PosJson args) async => _unwrap(
     await _api.post<PosJson>(
-      PosEndpoints.rpc(name), data: args, fromJson: (j) => j,
+      PosEndpoints.rpc(name),
+      data: args,
+      fromJson: (j) => j,
     ),
     posRpc: name.startsWith('pos_'),
+    closingShift: name == 'pos_close_shift',
   );
   Future<List<PosJson>> rows(String name, PosJson args) async => _unwrap(
     await _api.post<List<PosJson>>(

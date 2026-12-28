@@ -20,7 +20,7 @@ class InventoryRepository {
   static const balanceColumns =
       'warehouse_id,warehouse_name,variant_id,sku,variant_name,product_id,product_name,quantity_available,quantity_reserved,min_quantity';
   static const transitColumns =
-      'transfer_item_id,transfer_number,from_warehouse_id,to_warehouse_id,variant_id,sku,variant_name,quantity_in_transit,shipped_at';
+      'transfer_id,transfer_item_id,transfer_number,from_warehouse_id,to_warehouse_id,variant_id,sku,variant_name,quantity_in_transit,shipped_at';
   static const movementColumns =
       'id,variant_id,warehouse_id,movement_type,direction,quantity,reference_type,reference_id,movement_date';
   static String endpoint(InventoryQuery q) => q.history

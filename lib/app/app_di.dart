@@ -1,6 +1,12 @@
 import 'package:accounting_software/app/features/accounting/di/accounting_di.dart';
 import 'package:accounting_software/app/features/sales/di/sales_di.dart';
 import 'package:accounting_software/app/features/pos/di/pos_di.dart';
+import 'package:accounting_software/app/features/pos/domain/pos_models.dart'
+    show posUuid;
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
+import 'package:accounting_software/app/features/org/pos_terminals/domain/org_pos_models.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/domain/cashbox_models.dart';
+import 'package:accounting_software/app/features/finance/cashboxes/domain/cashboxes_repository.dart';
 import 'package:accounting_software/app/features/finance/payments/di/payment_vouchers_di.dart';
 import 'package:accounting_software/app/features/inventory/di/inventory_di.dart';
 import 'package:accounting_software/app/features/inventory/reorder_levels/di/reorder_di.dart';
@@ -60,7 +66,31 @@ Future<void> initServiceLocator() async {
   initCurrenciesDI();
   initExchangeRatesDI();
   initSystemSettingsDI();
-  initOrgDI();
+  initOrgDI(
+    newPosRequest: posUuid,
+    posCashboxes: (branch, search, page) async {
+      final result = await sl<CashboxesRepository>().cashboxes(
+        CashboxQuery(
+          branchId: branch,
+          active: true,
+          search: search,
+          page: page,
+        ),
+      );
+      return result.map(
+        (data) => PaginatedResult(
+          items: [
+            for (final box in data.items)
+              OrgPosReference(box.id, box.draft.name, box.draft.code),
+          ],
+          totalCount: data.totalCount,
+          currentPage: data.currentPage,
+          totalPages: data.totalPages,
+          totalIsExact: data.totalIsExact,
+        ),
+      );
+    },
+  );
   initPartiesDI();
   initBanksDI();
   initCashboxesDI();

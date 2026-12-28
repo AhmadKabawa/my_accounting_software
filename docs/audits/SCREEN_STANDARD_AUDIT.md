@@ -9,6 +9,8 @@ Source review of the finance/inventory integration branch and its shared Core be
 
 | Screen | Cards | Search | Sort | Currency | Fields | Defaults |
 |---|---|---|---|---|---|---|
+| `lib/app/features/org/pos_terminals/presentation/pages/org_pos_terminals_page.dart` | Server counts by branch or selected terminal | Engine | Name and code; employee and username | N/A | Core pickers, editor and row actions | Selected operable branch |
+| `lib/app/features/org/pos_terminals/presentation/pages/org_pos_wizard_page.dart` | N/A | Core entity pickers | N/A | N/A | WizardScaffold and shared terminal fields | Selected branch and optional initial assignment |
 | `lib/app/features/accounting/presentation/accounting_screen.dart` | Server counts and mapping coverage | Full authorized hierarchy | Code/name | Base currency, own-account only | Core entity editor and pickers | Inherited type; no guessed balance |
 | `lib/app/features/accounting/presentation/ledger/ledger_list_page.dart` | Exact server counts | Engine | Date and number/name | N/A | Core filters and transaction editor | Date descending, stable id |
 | `lib/app/features/accounting/presentation/ledger/journal_detail_page.dart` | Base totals | N/A | N/A | Decimal totals of all lines | Detail fields, reversal editor | Read-only until eligible |
@@ -83,6 +85,10 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/home/presentation/pages/home_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
 | `lib/app/features/on_boarding/presentation/pages/on_boarding_screen.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
 | `lib/app/features/on_boarding/presentation/pages/widgets/on_boarding_page.dart` | N/A | N/A | N/A | N/A | N/A | N/A |
+| `lib/app/features/inventory/transfers/presentation/transfer_list_page.dart` | Server status counts | Number | Request date, number | N/A | Core filters, cards and table | URL query |
+| `lib/app/features/inventory/transfers/presentation/transfer_document_page.dart` | N/A | N/A | N/A | N/A | Scope and route state | Source/variant context |
+| `lib/app/features/inventory/transfers/presentation/transfer_editor_page.dart` | Fixed quantity summary | Barcode and product | N/A | N/A | Core fields, scan, matrix | Context |
+| `lib/app/features/inventory/transfers/presentation/transfer_detail_page.dart` | N/A | N/A | N/A | Currency not established; withheld | Status and scoped operations | Shipping and receipt defaults |
 | `lib/app/features/inventory/adjustments/presentation/count_list_page.dart` | Exact warehouse-scoped server counts | Number and notes | Date, number, status | N/A | Warehouse, reason, status, type, period | N/A |
 | `lib/app/features/inventory/reorder_levels/presentation/reorder_page.dart` | Exact four server counts | Product, SKU, barcode | Product, available, shortage | No costs | Core warehouse, category/color/size/status, inline cells and staged copy | Context, user/branch preference, stable eligible warehouse |
 | `lib/app/features/inventory/adjustments/presentation/count_document_page.dart` | N/A | N/A | N/A | Permission scoped | Routes to editor/detail | Opening context, stored user/branch, stable eligible warehouse |

@@ -35,6 +35,7 @@ void main() {
         'expenseReview.title',
         'employees.title',
         'inventory.title',
+        'stockTransfer.title',
       ]),
     );
   });

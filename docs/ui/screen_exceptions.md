@@ -23,3 +23,5 @@ The records below freeze existing violations from the integration baseline. Coun
 
 
 - 2026-12-27 — ACC-01 owner-approved hierarchy exception, exact scope `accounting_screen.dart` (/accounting/chart, /accounting/mapping). AppPageBody, AppPageHeader, AppTabs, AppRowActions and EntityEditor replace the flat CRUD engine only for this coupled hierarchy and mapping screen. Review after owner acceptance. [Brief](../briefs/ACC-01-chart.md).
+
+- 2026-12-27 — INV-02 transfer document route and draft editor are composite documents (one scoped document, header and variant lines, atomic draft lifecycle, `FormPageTemplate` and `DetailPageTemplate`). [Editor brief](../briefs/inventory-transfers-editor-b6.md). The independently paged index uses `CrudListScreen`; no flat-list or temporary-debt exception. Review after owner verification.

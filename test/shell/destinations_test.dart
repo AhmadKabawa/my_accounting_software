@@ -149,6 +149,7 @@ void main() {
       '/inventory/balances',
       '/inventory/adjustments',
       '/inventory/reorder-levels',
+      '/inventory/transfers',
     ]);
     expect(children['nav.parties'], [
       '/parties/customers',
@@ -175,6 +176,7 @@ void main() {
     ]);
     expect(children['nav.organization'], [
       '/org/branches',
+      '/org/pos-terminals',
       '/org/employees',
       '/finance/currencies',
       '/finance/exchange-rates',
@@ -224,6 +226,15 @@ void main() {
             .map((child) => child.path)
             .toList();
     expect(orgPaths({}), isNot(contains('/org/branches')));
+    expect(orgPaths({}), isNot(contains('/org/pos-terminals')));
+    expect(
+      orgPaths({const Permission('pos.manage')}),
+      contains('/org/pos-terminals'),
+    );
+    expect(
+      orgPaths({const Permission('org.manage')}),
+      isNot(contains('/org/pos-terminals')),
+    );
     expect(orgPaths({}, branchRead: true), contains('/org/branches'));
     expect(
       orgPaths({const Permission('org.manage')}),
@@ -306,13 +317,16 @@ void main() {
         '/inventory/balances',
         '/inventory/adjustments',
         '/inventory/reorder-levels',
+      '/inventory/transfers',
       ]);
       for (final grant in ['inventory.adjust', 'accounting.view']) {
         expect(inventoryChildren(grant), [
           '/inventory/adjustments',
         ], reason: grant);
       }
-      expect(inventoryChildren('reports.view'), isEmpty);
+      for (final grant in ['reports.view', 'inventory.transfer', 'inventory.transfer.approve']) {
+        expect(inventoryChildren(grant), ['/inventory/transfers'], reason: grant);
+      }
     },
   );
 
