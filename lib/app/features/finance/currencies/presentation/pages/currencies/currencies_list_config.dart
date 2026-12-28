@@ -23,7 +23,8 @@ import 'package:accounting_software/app/features/finance/currencies/presentation
 import 'package:accounting_software/app/features/finance/currencies/presentation/cubit/country_picker_cubit.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/dialogs/currency_editor_launcher.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
-import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
+import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/widgets/currencies_filter_bar.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/widgets/currency_card.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/widgets/currency_status_badge.dart';
@@ -103,8 +104,8 @@ get currenciesListConfig => CrudListConfig(
   breadcrumb: (context) => AppBreadcrumb(
     items: [
       AppBreadcrumbItem(
-        label: FinanceKeys.title,
-        onTap: () => context.go('/finance/currencies'),
+        label: NavKeys.finance,
+        onTap: () => context.go(FinanceRoutes.overview.path),
       ),
       const AppBreadcrumbItem(label: CurrenciesKeys.title),
     ],
