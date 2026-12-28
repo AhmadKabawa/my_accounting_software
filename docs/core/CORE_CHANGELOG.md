@@ -13,6 +13,7 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 - [ ] If shared behavior changes, add/update appropriate tests in that implementation task and state what verification was actually run.
 
 ## Log
+- 2026-12-27 — `FormPageTemplate.footerSummary` adds an optional fixed widget above the existing action bar; absent by default. [Layout rules](../ui/layout_rules.md) · [Template test](../../test/shell/app_page_templates_test.dart) · [INV-02 editor](../briefs/inventory-transfers-editor-b6.md).
 - 2026-12-27 — [AppIcons](../../lib/app/core/presentation/widgets/app_icon/app_icons.dart) adds backspace for the [cashier keypad](../../lib/app/features/pos/presentation/pos_payment_keypad.dart); PosLayout uses smaller spacing tokens with the 64 dp settlement target unchanged. Verification: [POS widget evidence](../../test/features/pos/pos_final_visual_evidence_test.dart).
 - 2026-12-27 — AppScanInput supports optional query change/submit callbacks with async success-driven clearing, preserving legacy scanner-only Enter and camera behavior. [POS brief](../briefs/pos-handoff.md).
 - 2026-12-27 — Cashier PosLayout uses a 420dp start basket pane rather than scaling to 40%; new cashier row and shift-form sizing tokens reserve 48dp and 560dp respectively. [Brief](../briefs/pos-handoff.md) · [Layout tests](../../test/core/presentation/widgets/pos_layout_test.dart).
