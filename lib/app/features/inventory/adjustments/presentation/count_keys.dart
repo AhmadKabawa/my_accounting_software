@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import '../domain/count_failures.dart';
 import '../domain/stock_adjustment.dart';
 
 enum CountKeys implements AppKey {
@@ -38,7 +39,6 @@ enum CountKeys implements AppKey {
   shortage(ar: 'نقص', en: 'Shortage'),
   matching(ar: 'مطابق', en: 'Matching'),
   uncounted(ar: 'لم يُعدّ', en: 'Not counted'),
-  missingCost(ar: 'بلا تكلفة', en: 'Missing cost'),
   needCostPermission(
     ar: 'يلزم مستخدم بصلاحية التكاليف',
     en: 'A user with cost permission is required',
@@ -73,14 +73,6 @@ enum CountKeys implements AppKey {
   ),
   reverseReason(ar: 'سبب العكس', en: 'Reversal reason'),
   unknownBarcode(ar: 'باركود غير معروف', en: 'Unknown barcode'),
-  stockChanged(
-    ar: 'تغيّر الرصيد؛ راجع المتوقع القديم والجديد قبل الترحيل.',
-    en: 'Stock changed; review old and new balances before posting.',
-  ),
-  versionConflict(
-    ar: 'عُدلت المسودة من جهة أخرى. أعد فتحها.',
-    en: 'The draft was edited elsewhere. Reopen it.',
-  ),
   noDifference(ar: 'لا يوجد فرق لترحيله', en: 'No difference to post'),
   completeCounts(
     ar: 'أكمل عدّ البنود قبل الترحيل',
@@ -128,13 +120,13 @@ enum CountKeys implements AppKey {
     'REVERSED' => reversed,
     _ => cancelled,
   };
-  static CountKeys filterKey(CountFilter f) => switch (f) {
+  static AppKey filterKey(CountFilter f) => switch (f) {
     CountFilter.all => all,
     CountFilter.difference => difference,
     CountFilter.gain => gain,
     CountFilter.loss => shortage,
     CountFilter.match => matching,
     CountFilter.uncounted => uncounted,
-    CountFilter.missingCost => missingCost,
+    CountFilter.missingCost => CountFailureKeys.missingCost,
   };
 }

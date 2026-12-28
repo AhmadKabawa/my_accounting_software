@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/inventory/adjustments/domain/count_failures.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/domain/access_repository.dart';
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
@@ -134,7 +135,7 @@ void main() {
     () async {
       editor.addVariant(1).counted = Decimal.fromInt(2);
       expect(await editor.save(postAfter: true), isFalse);
-      expect(editor.failure, CountKeys.stockChanged);
+      expect(editor.failure, CountFailureKeys.stockChanged);
       expect(editor.draft.id, 81);
       expect(editor.draft.lines[1]!.counted, Decimal.fromInt(2));
       expect(editor.draft.lines[1]!.previousExpected, Decimal.one);
