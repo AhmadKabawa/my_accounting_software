@@ -55,6 +55,8 @@ class _PurchaseReferences extends Fake
 }
 
 class _Returns extends ReturnRepositoryFake {
+  int listCalls = 0;
+
   _Returns() {
     savedDraft = ReturnDraft(
       date: DateTime.utc(2026, 12, 28),
@@ -70,12 +72,15 @@ class _Returns extends ReturnRepositoryFake {
     ReturnQuery q,
     ReturnAccess access, {
     CancelToken? token,
-  }) async => PaginatedResult(
-    items: [await detail(7, access)],
-    totalCount: 1,
-    currentPage: q.page,
-    totalPages: 1,
-  );
+  }) async {
+    listCalls++;
+    return PaginatedResult(
+      items: [await detail(7, access)],
+      totalCount: 1,
+      currentPage: q.page,
+      totalPages: 1,
+    );
+  }
 
   @override
   Future<int?> count(ReturnQuery q, ReturnAccess access) async => 1;
@@ -83,13 +88,16 @@ class _Returns extends ReturnRepositoryFake {
 
 class _Damaged extends DamagedRepository {
   _Damaged() : super(ReturnApiFake());
+  int listCalls = 0;
 
   @override
   Future<PaginatedResult<DamagedStock>> list(
     DamagedQuery query,
     InventoryScope scope, {
     CancelToken? token,
-  }) async => PaginatedResult(
+  }) async {
+    listCalls++;
+    return PaginatedResult(
     items: [
       DamagedStock(
         variant: 20,
@@ -107,13 +115,68 @@ class _Damaged extends DamagedRepository {
     totalCount: 1,
     currentPage: query.page,
     totalPages: 1,
-  );
+    );
+  }
 
   @override
   Future<int?> count(DamagedQuery query, InventoryScope scope) async => 1;
 }
 
 void main() {
+  for (final damaged in [false, true]) {
+    testWidgets('equivalent access keeps the scoped list (damaged=$damaged)', (tester) async {
+      useTranslations(const Locale('en'));
+      final authorization = _Access();
+      when(authorization.getMyAccess).thenAnswer((_) async => Right(returnSnapshot()));
+      final access = AccessCubit(getMyAccess: GetMyAccessUseCase(authorization));
+      await access.load();
+      final settings = _Settings();
+      when(() => settings.getViewMode(any(), deviceClass: any(named: 'deviceClass')))
+          .thenAnswer((_) async => 'table');
+      sl.registerSingleton<AppSettingsManager>(settings);
+      sl.registerFactory(() => PurchaseSupplierLookupCubit(
+        repository: _PurchaseReferences(), canRead: () => true,
+      ));
+      addTearDown(() async {
+        await access.close();
+        await sl.reset();
+      });
+      final returns = _Returns();
+      final stock = _Damaged();
+      final messages = FlashMessages();
+      await pumpScreenMatrix(
+        tester,
+        width: 900,
+        direction: TextDirection.ltr,
+        dark: false,
+        home: BlocProvider.value(
+          value: access,
+          child: Scaffold(body: damaged
+              ? DamagedPage(repository: stock, access: access, messages: messages, query: const DamagedQuery())
+              : ReturnListPage(repository: returns, access: access, messages: messages, query: const ReturnQuery())),
+        ),
+      );
+      final list = find.byWidgetPredicate((widget) => widget is CrudListScreen);
+      final original = tester.element(list);
+      int requests() => damaged ? stock.listCalls : returns.listCalls;
+      final initialRequests = requests();
+      expect(initialRequests, greaterThan(0));
+      when(authorization.getMyAccess).thenAnswer((_) async => Right(returnSnapshot(
+        permissions: {...returnPermissions, const Permission('sales.view')},
+      )));
+      await access.retry();
+      await tester.pumpAndSettle();
+      expect(requests(), initialRequests);
+      expect(tester.element(list), same(original));
+
+      when(authorization.getMyAccess).thenAnswer((_) async => Right(returnSnapshot(permissions: const {})));
+      await access.retry();
+      await tester.pumpAndSettle();
+      expect(list, findsNothing);
+      expect(requests(), initialRequests);
+    });
+  }
+
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final direction in TextDirection.values) {
       for (final dark in [false, true]) {

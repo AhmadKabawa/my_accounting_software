@@ -1,9 +1,7 @@
 import 'package:dartz/dartz.dart' show Unit;
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -33,6 +31,7 @@ import '../domain/pos_models.dart';
 import '../domain/pos_read_records.dart';
 import '../domain/pos_shift_history.dart';
 import 'pos_read_list_cubit.dart';
+import 'pos_shift_history_gate.dart';
 import 'routing/pos_routes.dart';
 
 part 'pos_shift_history_filters.part.dart';
@@ -53,18 +52,15 @@ class PosShiftHistoryPage extends StatelessWidget {
   final bool fromSale;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
-    builder: (context, access) => Scaffold(
-      body: SafeArea(
-        child:
-            CrudListScreen<
-              PosShiftHistoryRecord,
-              PosListQuery,
-              _HistoryCubit,
-              Unit
-            >(key: ValueKey(access), config: _config()),
-      ),
-    ),
+  Widget build(BuildContext context) => PosShiftHistoryGate(
+    titleKey: PosKeys.shiftHistory,
+    resource: (repository, messages, fromSale),
+    content: (key) => CrudListScreen<
+      PosShiftHistoryRecord,
+      PosListQuery,
+      _HistoryCubit,
+      Unit
+    >(key: key, config: _config()),
   );
 
   CrudListConfig<PosShiftHistoryRecord, PosListQuery, _HistoryCubit, Unit>

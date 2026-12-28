@@ -36,10 +36,12 @@ class InventoryCubit
     InventoryQuery query,
   ) async {
     final current = scope;
+    final selectedBranch = access.state.selectedBranchId;
     bool allowed() =>
         !isClosed &&
         access.state.isReady &&
-        access.state.snapshot == current.snapshot;
+        access.state.selectedBranchId == selectedBranch &&
+        scope == current;
     final result = await repository.read(query, current, options);
     if (!allowed()) return const Left(PermissionFailure());
     if (result.isLeft()) return result;
@@ -107,6 +109,7 @@ class InventoryCubit
 
   Future<List<int?>> counts(InventoryQuery query) async {
     final current = scope;
+    final selectedBranch = access.state.selectedBranchId;
     final seed = query.change(pageSize: 1, clearSort: true);
     final totals = await Future.wait([
       for (final filter
@@ -134,7 +137,8 @@ class InventoryCubit
     ]);
     return !isClosed &&
             access.state.isReady &&
-            access.state.snapshot == current.snapshot
+            access.state.selectedBranchId == selectedBranch &&
+            scope == current
         ? totals
         : List<int?>.filled(2, null);
   }

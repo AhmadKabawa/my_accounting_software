@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/pos/data/pos_repository.dart';
@@ -69,6 +72,50 @@ void main() {
       },
     );
   }
+
+  testWidgets('shift detail waits for ready access and keeps an equivalent scope', (tester) async {
+    useTranslations(const Locale('en'));
+    setScreenSize(tester, const Size(900, 850));
+    final controller = cashierController();
+    final access = controller.access;
+    final ready = access.state;
+    var current = const AccessState(status: AccessStatus.loading);
+    final states = StreamController<AccessState>.broadcast();
+    addTearDown(states.close);
+    when(() => access.state).thenAnswer((_) => current);
+    when(() => access.stream).thenAnswer((_) => states.stream);
+    final repository = _HistoryRepository(open: true, privileged: true);
+    await tester.pumpWidget(BlocProvider.value(
+      value: access,
+      child: buildTestApp(home: PosShiftHistoryDetailPage(session: 7, repository: repository)),
+    ));
+    await tester.pump();
+    expect(repository.requests, isEmpty);
+
+    Future<void> switchAccess(AccessState next) async {
+      current = next;
+      states.add(next);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    await switchAccess(ready);
+    await tester.pumpAndSettle();
+    expect(repository.requests, ['pos_shift_history_entry', 'pos_shift_balances']);
+    expect(find.text(PosKeys.shiftBalances.en), findsOneWidget);
+
+    await switchAccess(const AccessState(status: AccessStatus.loading));
+    expect(find.text(PosKeys.shiftBalances.en), findsNothing);
+    await switchAccess(ready);
+    await tester.pumpAndSettle();
+    expect(find.text(PosKeys.shiftBalances.en), findsOneWidget);
+    expect(repository.requests, hasLength(2));
+
+    await switchAccess(const AccessState());
+    await tester.pumpAndSettle();
+    expect(find.text(PosKeys.shiftBalances.en), findsNothing);
+    expect(repository.requests, hasLength(2));
+  });
 }
 
 class _Api extends Mock implements IApiClient {}

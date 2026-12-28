@@ -20,13 +20,14 @@ import '../../helpers/screen_matrix.dart';
 import 'account_tree_test.dart' show account;
 
 class TestAccess implements AccessRepository {
-  TestAccess(this.permissions);
-  final Set<Permission> permissions;
+  TestAccess(this.permissions, {this.branches = const []});
+  Set<Permission> permissions;
+  final List<AccessBranch> branches;
   @override
   Future<Either<Failure, AccessSnapshot>> getMyAccess() async => Right(
     AccessSnapshot(userId: 'test', username: 'test', email: null,
       isSuperAdmin: false, roles: const [], permissions: permissions,
-      branches: const [], warehouses: const [], posTerminals: const []),
+      branches: branches, warehouses: const [], posTerminals: const []),
   );
 }
 
@@ -125,6 +126,54 @@ void main() {
     await tester.pumpAndSettle();
     expect(router.routeInformationProvider.value.uri.path, '/accounting/chart');
     expect(find.text(AccountingKeys.add.en), findsOneWidget);
+  });
+
+  testWidgets('chart reloads only when its effective access scope changes', (tester) async {
+    useTranslations(const Locale('en'));
+    const read = Permission('accounting.view');
+    final authorization = TestAccess({read}, branches: const [
+      AccessBranch(id: 1, code: 'A', name: 'A', canView: true, canOperate: true),
+      AccessBranch(id: 2, code: 'B', name: 'B', canView: true, canOperate: true),
+    ]);
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(authorization));
+    addTearDown(access.close);
+    await access.load(preferredBranchId: 1);
+    final repository = DeferredLedger();
+    late AccountingCubit cubit;
+    setScreenSize(tester, const Size(900, 900));
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.ltr,
+      home: BlocProvider.value(
+        value: access,
+        child: Scaffold(body: AccountingScreen(
+          mapping: false, query: const {},
+          createCubit: () => cubit = AccountingCubit(repository, access),
+        )),
+      ),
+    ));
+    expect(repository.requests, hasLength(1));
+    final chart = await TestLedger().load();
+    repository.requests.single.complete(chart);
+    await tester.pumpAndSettle();
+    expect(cubit.state, isA<AccountingReady>());
+
+    authorization.permissions = {read, const Permission('sales.view')};
+    await access.load();
+    await tester.pump();
+    expect(repository.requests, hasLength(1));
+    expect(cubit.state, isA<AccountingReady>());
+
+    await access.selectBranch(2);
+    await tester.pump();
+    expect(repository.requests, hasLength(2));
+    expect(cubit.state, isA<AccountingLoading>());
+
+    authorization.permissions = {};
+    await access.load();
+    repository.requests.last.complete(chart);
+    await tester.pumpAndSettle();
+    expect(repository.requests, hasLength(2));
+    expect(cubit.state, isA<AccountingDenied>());
   });
 
   test('Cubit reports loading, failure and retry', () async {

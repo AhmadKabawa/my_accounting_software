@@ -3,7 +3,7 @@ import 'package:accounting_software/app/core/access/models/access_snapshot.dart'
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 
-class InventoryScope {
+class InventoryScope extends Equatable {
   const InventoryScope(this.snapshot);
   final AccessSnapshot? snapshot;
   static const read = Permission('inventory.view');
@@ -30,6 +30,16 @@ class InventoryScope {
       .toList();
   String? warehouseName(int? id) =>
       warehouses.where((w) => w.id == id).firstOrNull?.name;
+
+  @override
+  List<Object?> get props => [
+    snapshot?.userId,
+    snapshot?.isSuperAdmin,
+    canRead,
+    canSeeCosts,
+    can(const Permission('catalog.view')),
+    {for (final warehouse in warehouses) (warehouse.id, warehouse.branchId, warehouse.type)},
+  ];
 }
 
 enum StockTab { balances, low, transit }

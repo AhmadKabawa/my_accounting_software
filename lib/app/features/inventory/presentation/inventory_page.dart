@@ -48,7 +48,7 @@ part 'inventory_list_config.dart';
 part 'sections/inventory_rows.dart';
 part 'sections/inventory_counts.dart';
 
-class InventoryPage extends StatelessWidget {
+class InventoryPage extends StatefulWidget {
   const InventoryPage({
     super.key,
     required this.repository,
@@ -60,16 +60,46 @@ class InventoryPage extends StatelessWidget {
   final AccessCubit access;
   final FlashMessages flashMessages;
   final int? variant;
+
+  @override
+  State<InventoryPage> createState() => _InventoryPageState();
+}
+
+class _InventoryPageState extends State<InventoryPage> {
+  _InventoryList? _authorizedList;
+
+  @override
+  void didUpdateWidget(covariant InventoryPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.access != oldWidget.access ||
+        widget.repository != oldWidget.repository ||
+        widget.variant != oldWidget.variant) {
+      _authorizedList = null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
-    bloc: access,
+    bloc: widget.access,
     builder: (context, state) {
       final scope = InventoryScope(state.isReady ? state.snapshot : null);
-      if (!scope.canRead)
-        return DetailPageTemplate(
-          titleKey: variant == null
-              ? InventoryKeys.title
-              : InventoryKeys.history,
+      if (scope.canRead) {
+        _authorizedList = _InventoryList(
+          key: ValueKey((scope, state.selectedBranchId, widget.variant, widget.repository, widget.access)),
+          repository: widget.repository,
+          access: widget.access,
+          flashMessages: widget.flashMessages,
+          variant: widget.variant,
+          scope: scope,
+        );
+      } else if (state.status != AccessStatus.loading) {
+        _authorizedList = null;
+      }
+      return Visibility(
+        visible: scope.canRead,
+        maintainState: true,
+        replacement: DetailPageTemplate(
+          titleKey: widget.variant == null ? InventoryKeys.title : InventoryKeys.history,
           sections: const [],
           state:
               state.status == AccessStatus.loading ||
@@ -77,15 +107,9 @@ class InventoryPage extends StatelessWidget {
               ? AppPageState.loading
               : AppPageState.error,
           errorKey: ErrorKeys.permission,
-          onRetry: access.retry,
-        );
-      return _InventoryList(
-        key: ValueKey(state),
-        repository: repository,
-        access: access,
-        flashMessages: flashMessages,
-        variant: variant,
-        scope: scope,
+          onRetry: widget.access.retry,
+        ),
+        child: _authorizedList ?? const SizedBox.shrink(),
       );
     },
   );
