@@ -167,8 +167,9 @@ class AccountingRemote {
   };
 
   Future<ApiResult<AccountMapping?>> upsert(
-    AccountMapping mapping, {AccountMapping? original},
-  ) {
+    AccountMapping mapping, {
+    AccountMapping? original,
+  }) {
     final options = Options(headers: {'Prefer': 'return=representation'});
     AccountMapping decode(List<dynamic> rows) =>
         PostgrestValue.single(rows, decodeMapping, what: 'GL mapping');

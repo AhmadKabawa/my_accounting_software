@@ -11,8 +11,9 @@ abstract interface class AccountingRepository {
   });
 
   Future<Either<Failure, AccountMapping>> upsert(
-    AccountMapping mapping, {AccountMapping? original},
-  );
+    AccountMapping mapping, {
+    AccountMapping? original,
+  });
 
   Future<Either<Failure, Unit>> deleteOverride(AccountMapping mapping);
 }

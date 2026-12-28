@@ -47,8 +47,9 @@ class TestLedger implements AccountingRepository {
 
   @override
   Future<Either<Failure, AccountMapping>> upsert(
-    AccountMapping mapping, {AccountMapping? original},
-  ) =>
+    AccountMapping mapping, {
+    AccountMapping? original,
+  }) =>
       throw UnimplementedError();
 
   @override

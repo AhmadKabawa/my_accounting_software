@@ -149,8 +149,9 @@ class AccountingCubit extends Cubit<AccountingState> {
   });
 
   Future<Either<Failure, AccountMapping>> upsert(
-    AccountMapping mapping, {AccountMapping? original},
-  ) =>
+    AccountMapping mapping, {
+    AccountMapping? original,
+  }) =>
       _mutate((snapshot) async {
         if ((mapping.branchId != null && !canOperateBranch(mapping.branchId!)) ||
             !snapshot.postingAccounts.any((row) => row.id == mapping.accountId) ||

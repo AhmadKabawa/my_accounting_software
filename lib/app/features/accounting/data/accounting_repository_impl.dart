@@ -72,8 +72,9 @@ class AccountingRepositoryImpl implements AccountingRepository {
 
   @override
   Future<Either<Failure, AccountMapping>> upsert(
-    AccountMapping mapping, {AccountMapping? original},
-  ) async {
+    AccountMapping mapping, {
+    AccountMapping? original,
+  }) async {
     const changed = ValidationFailure(messageKey: AccountingFailureKeys.mappingChanged);
     final result = await _read(remote.upsert(mapping, original: original));
     return result.fold(
