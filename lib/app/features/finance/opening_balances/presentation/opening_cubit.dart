@@ -37,12 +37,8 @@ class OpeningCubit extends Cubit<OpeningState> {
 
   OpeningStep get step => state.step;
   OpeningOperation get operation => state.operation;
-  bool get busy =>
-      operation == OpeningOperation.submitting ||
-      operation == OpeningOperation.checking;
-  bool get unresolved =>
-      operation == OpeningOperation.unknown ||
-      operation == OpeningOperation.partial;
+  bool get busy => state.busy;
+  bool get unresolved => state.unresolved;
   bool get dirty =>
       busy || unresolved || _drafts.values.any((draft) => draft.dirty);
   bool get postingAvailable => _writer != null;
@@ -160,7 +156,7 @@ class OpeningCubit extends Cubit<OpeningState> {
   }
 
   void chooseTarget(int? id) {
-    if (draft.targetId == id) return;
+    if (busy || !allows(step) || draft.targetId == id) return;
     if (step == OpeningStep.stock) _reads.remove(draft.productId)?.cancel();
     edit((draft) {
       if (step == OpeningStep.stock && draft.targetId != null) {
@@ -173,7 +169,11 @@ class OpeningCubit extends Cubit<OpeningState> {
   }
 
   void chooseProduct(int? id) {
-    if (id == draft.productId) return;
+    if (busy ||
+        step != OpeningStep.stock ||
+        !allows(step) ||
+        id == draft.productId)
+      return;
     _reads.remove(draft.productId)?.cancel();
     edit((draft) => draft.productId = id);
     if (id != null && allows(OpeningStep.stock) && !_variants.containsKey(id)) {
@@ -183,6 +183,8 @@ class OpeningCubit extends Cubit<OpeningState> {
 
   void clear({bool all = false}) {
     if (busy) return;
+    if (all || step == OpeningStep.stock)
+      _reads.remove(_drafts[OpeningStep.stock]?.productId)?.cancel();
     if (all) {
       _drafts.clear();
       _errors.clear();
