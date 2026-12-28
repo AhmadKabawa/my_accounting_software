@@ -178,15 +178,24 @@ class TransferRepository {
         return const Left(ValidationFailure(messageKey: TransferKeys.noDamaged));
       }
     }
-    final result = await _rpc('${action.name}_transfer', {
-      'p_transfer_id': t.id,
-      if (action == TransferAction.ship) 'p_items': shipment!.payload(),
-      if (action == TransferAction.receive) 'p_items': receipt!.payload(),
-    });
+    // Lifecycle RPCs return void; the shared client decodes a successful
+    // empty PostgREST response as Unit, not a JSON document.
+    final response = await api.post<Unit>(
+      AppEndpoint('/rest/v1/rpc/${action.name}_transfer'),
+      data: {
+        'p_transfer_id': t.id,
+        if (action == TransferAction.ship) 'p_items': shipment!.payload(),
+        if (action == TransferAction.receive) 'p_items': receipt!.payload(),
+      },
+    );
+    final result = response.when<Either<Failure, Unit>>(
+      success: (value) => Right(value),
+      failure: (error) => Left(mapError(error)),
+    );
     if (result.fold((f) => f is TransferUncertain, (_) => false)) {
       await detail(t.id, scope);
     }
-    return result.map((_) => unit);
+    return result;
   }
 
   Future<Either<Failure, Unit>> deleteDraft(StockTransfer t, TransferScope scope) async {

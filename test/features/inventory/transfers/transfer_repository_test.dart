@@ -7,6 +7,7 @@ import 'package:accounting_software/app/features/inventory/transfers/data/transf
 import 'package:accounting_software/app/features/inventory/transfers/domain/stock_transfer.dart';
 import 'package:accounting_software/app/features/inventory/transfers/domain/transfer_draft.dart';
 import 'package:accounting_software/app/features/inventory/transfers/presentation/transfer_keys.dart';
+import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -28,7 +29,13 @@ class _Api extends Fake implements IApiClient {
     bool requiresAuth = true,
   }) async {
     requests.add((path.toStringPath(), data));
-    return error == null ? ApiSuccess(fromJson!({'id': 8})) : ApiFailure(error!);
+    if (error case final failure?) return ApiFailure(failure);
+    if (path.toStringPath().endsWith('/save_stock_transfer_draft')) {
+      return ApiSuccess(fromJson!({'id': 8}));
+    }
+    // Match the shared Dio client: lifecycle RPCs have an empty body.
+    if (T == Unit) return ApiSuccess(unit as T);
+    return ApiFailure(ApiException.unknown(serverMessage: 'Unexpected empty response'));
   }
 
   @override
@@ -77,6 +84,21 @@ void main() {
     expect(api.requests.map((r) => r.$1), ['/rest/v1/rpc/ship_transfer', '/rest/v1/rpc/receive_transfer']);
     expect(api.requests[0].$2, {'p_transfer_id': 8, 'p_items': shipment.payload()});
     expect(api.requests[1].$2, {'p_transfer_id': 8, 'p_items': receipt.payload()});
+  });
+
+  test('transition timeout reads document once and never replays RPC', () async {
+    final api = _Api()..error = ApiException.timeout();
+    final repo = TransferRepository(api, CountRepository(api));
+    final lines = [line(1)];
+    final result = await repo.transition(
+      transfer(TransferStatus.approved), fixtureScope(), TransferAction.ship,
+      lines, shipment: Shipment(lines),
+    );
+    expect(result.fold((failure) => failure, (_) => null), isA<TransferUncertain>());
+    expect(api.requests.map((r) => r.$1), [
+      '/rest/v1/rpc/ship_transfer', '/rest/v1/stock_transfers',
+    ]);
+    expect(api.requests.last.$2, containsPair('id', 'eq.8'));
   });
 
   test('ERP codes mapped to specific localized keys; no cost read without permission', () async {
