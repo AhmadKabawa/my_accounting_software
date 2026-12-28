@@ -31,10 +31,10 @@ class _Api extends ReturnApiFake {
     Map<String, dynamic>? queryParameters,
     Options? options,
     CancelToken? cancelToken,
-    bool requiresAuth = true,
-    PaginatedParser parser = PaginatedParserPresets.supabase,
-    int page = 1,
-    int limit = 25,
+    bool? requiresAuth,
+    PaginatedParser? parser,
+    int? page,
+    int? limit,
   }) async {
     endpoint = path.toStringPath();
     params = queryParameters;
@@ -42,7 +42,7 @@ class _Api extends ReturnApiFake {
       PaginatedResult(
         items: const [],
         totalCount: 73,
-        currentPage: page,
+        currentPage: page ?? 1,
         totalPages: 73,
         totalIsExact: exact,
       ),
@@ -58,7 +58,7 @@ class _Api extends ReturnApiFake {
     JsonFactory<T>? fromJson,
     JsonListFactory<T>? fromJsonList,
     CancelToken? cancelToken,
-    bool requiresAuth = true,
+    bool? requiresAuth,
   }) async {
     endpoint = path.toStringPath();
     payload = data;
