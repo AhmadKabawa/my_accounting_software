@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/pos/presentation/routing/pos_routes.dart';
 import 'package:accounting_software/app/features/accounting/presentation/routing/accounting_routes.dart';
 import 'package:accounting_software/app/features/sales/presentation/routing/sales_routes.dart';
 import 'package:accounting_software/app/features/sales/presentation/localization/sales_keys.dart';
@@ -28,7 +29,8 @@ import 'package:accounting_software/app/features/finance/financial_accounts/pres
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
 import 'package:accounting_software/app/features/system_settings/presentation/localization/system_settings_keys.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
-import 'package:accounting_software/app/core/access/permissions.dart' show Permissions;
+import 'package:accounting_software/app/core/access/permissions.dart'
+    show Permissions;
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
@@ -556,7 +558,9 @@ final appDestinations = List<AppDestination>.unmodifiable([
       ],
     ),
     branchIndex: 9,
-    permission: Permission('inventory.view|inventory.adjust|accounting.view|inventory.transfer|inventory.transfer.approve|reports.view'),
+    permission: Permission(
+      'inventory.view|inventory.adjust|accounting.view|inventory.transfer|inventory.transfer.approve|reports.view',
+    ),
     childPermissions: {
       '/inventory/balances': InventoryScope.read,
       '/inventory/adjustments': CountScope.read,
@@ -565,9 +569,20 @@ final appDestinations = List<AppDestination>.unmodifiable([
     },
   ),
   AppDestination(
-    item: NavBarItem.icons(icon: AppIcons.cash, label: PosKeys.title),
+    item: NavBarItem.icons(
+      icon: AppIcons.cash,
+      label: PosKeys.title,
+      children: [
+        NavBarChild(
+          label: PosKeys.shiftHistory,
+          icon: AppIcons.sale,
+          path: PosRoutes.history.path,
+        ),
+      ],
+    ),
     branchIndex: 10,
-    permission: Permission('pos.session|pos.manage'),
+    permission: PosRoutes.historyRead,
+    childPermissions: {PosRoutes.history.path: PosRoutes.historyRead},
   ),
   AppDestination(
     item: NavBarItem.icons(icon: AppIcons.sale, label: SalesKeys.sales),
@@ -616,4 +631,3 @@ AppDestination _filterChildren(
     ),
   );
 }
-

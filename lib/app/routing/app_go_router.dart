@@ -5,6 +5,8 @@ import 'package:accounting_software/app/features/pos/presentation/routing/pos_ro
 import 'package:accounting_software/app/features/pos/presentation/pos_workspace_page.dart';
 import 'package:accounting_software/app/features/pos/data/pos_repository.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_shift_expenses_page.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_shift_history_page.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_shift_history_detail.dart';
 import 'package:accounting_software/app/features/finance/expenses/data/expenses_repository.dart';
 import 'package:accounting_software/app/features/finance/expenses/data/expense_receipts.dart';
 import 'package:accounting_software/app/features/finance/expenses/data/pos_expense_remote.dart';
@@ -449,14 +451,19 @@ class AppRouter {
                 GoRoute(
                   path: route.path,
                   name: route.name,
-                  redirect: (_, _) =>
-                      accessCubit.state.isReady &&
-                          !accessCubit.canAny(const [
-                            Permission('pos.session'),
-                            Permission('pos.manage'),
-                          ])
-                      ? AccessRoutes.denied.path
-                      : null,
+                  redirect: (_, _) {
+                    if (!accessCubit.state.isReady ||
+                        accessCubit.canAny(const [
+                          Permission('pos.session'),
+                          Permission('pos.manage'),
+                        ]))
+                      return null;
+                    if (route == PosRoutes.home &&
+                        accessCubit.can(PosRoutes.historyRead)) {
+                      return PosRoutes.history.path;
+                    }
+                    return AccessRoutes.denied.path;
+                  },
                   builder: (_, _) => PosWorkspacePage(
                     createController: () => sl<PosController>(),
                     scanService: sl<ScanService>(),
@@ -480,6 +487,32 @@ class AppRouter {
                     ),
                   ),
                 ),
+              GoRoute(
+                path: PosRoutes.history.path,
+                name: PosRoutes.history.name,
+                redirect: (_, _) =>
+                    accessCubit.state.isReady &&
+                        !accessCubit.can(PosRoutes.historyRead)
+                    ? AccessRoutes.denied.path
+                    : null,
+                builder: (_, state) => PosShiftHistoryPage(
+                  key: state.pageKey,
+                  repository: sl<PosRepository>(),
+                  messages: sl<FlashMessages>(),
+                  fromSale: state.extra == PosRoutes.sale.path,
+                ),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    name: PosRoutes.historyDetail.name,
+                    builder: (_, state) => PosShiftHistoryDetailPage(
+                      key: state.pageKey,
+                      session: int.tryParse(state.pathParameters['id'] ?? ''),
+                      repository: sl<PosRepository>(),
+                    ),
+                  ),
+                ],
+              ),
               GoRoute(
                 path: PosRoutes.shiftExpenses.path,
                 name: PosRoutes.shiftExpenses.name,

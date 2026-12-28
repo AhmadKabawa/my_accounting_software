@@ -20,6 +20,11 @@ extension _PosSaleActions on _PosSaleState {
   Future<void> _openExpenses() =>
       _dialog(() => context.push<void>(PosRoutes.expensesFor(c.session!)));
 
+  Future<void> _openHistory() => _dialog(
+    () =>
+        context.push<void>(PosRoutes.history.path, extra: PosRoutes.sale.path),
+  );
+
   Future<void> _openSales({bool findingReturn = false}) => _dialog(() async {
     final shift = c.shift!;
     final branch = c.access.state.snapshot?.branches

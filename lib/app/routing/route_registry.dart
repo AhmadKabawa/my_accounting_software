@@ -155,6 +155,8 @@ List<RouteItem> buildRegisteredRouteRegistry({
   InventoryRoutes.transfer,
   PosRoutes.sale,
   PosRoutes.shiftExpenses,
+  PosRoutes.history,
+  PosRoutes.historyDetail,
   SalesRoutes.returnDetail,
   SalesRoutes.returnInvoice,
   SalesRoutes.invoiceDetail,

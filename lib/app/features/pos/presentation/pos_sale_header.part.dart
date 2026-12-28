@@ -132,6 +132,12 @@ extension _PosSaleHeader on _PosSaleState {
                 icon: AppIcons.undo,
                 onPressed: () => _openSales(findingReturn: true),
               ),
+            if (c.access.can(PosRoutes.historyRead))
+              AppDropdownItem(
+                label: PosKeys.shiftHistory,
+                icon: AppIcons.sale,
+                onPressed: _openHistory,
+              ),
             if (c.can('reconcile.cash'))
               AppDropdownItem(
                 label: PosKeys.close,

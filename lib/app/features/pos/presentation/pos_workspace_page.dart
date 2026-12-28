@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -19,6 +20,7 @@ import 'pos_reconciliations.dart';
 import 'pos_sale.dart';
 import 'pos_shift_open.dart';
 import 'pos_widgets.dart';
+import 'routing/pos_routes.dart';
 
 /// Route-level owner of the shift, cart and receipt lifecycle.
 class PosWorkspacePage extends StatefulWidget {
@@ -151,10 +153,19 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
         );
       }
       return PosLayout(
-        header: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        header: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: context.ui.spacing.sm,
+          runSpacing: context.ui.spacing.sm,
           children: [
             const AppText(PosKeys.title, type: AppTextType.titleLarge),
+            if (c.access.can(PosRoutes.historyRead))
+              AppButton(
+                PosKeys.shiftHistory,
+                onPressed: () => context.push(PosRoutes.history.path),
+                variant: AppButtonVariant.outlined,
+              ),
             AppButton(
               PosKeys.exit,
               onPressed: () => context.go('/home'),

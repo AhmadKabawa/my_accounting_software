@@ -29,8 +29,9 @@ class ExpenseDetailPage extends StatelessWidget {
     required this.access,
     required this.repository,
     required this.receipts,
+    this.readBranch,
   });
-  final int? id;
+  final int? id, readBranch;
   final AccessCubit access;
   final ExpensesRepository repository;
   final ExpenseReceipts receipts;
@@ -39,15 +40,15 @@ class ExpenseDetailPage extends StatelessWidget {
   Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
     bloc: access,
     builder: (context, state) {
-      final branch = state.selectedBranchId;
-      if (branch == null || !ExpenseAccess.canRead(access, branch)) {
+      final branch = readBranch ?? state.selectedBranchId;
+      if (branch == null || !ExpenseAccess.canViewBranch(access, branch)) {
         return FinanceAccessPage(titleKey: ExpenseKeys.detail, access: access);
       }
       final id = this.id;
       if (id == null)
         return const FinanceStatusPage(titleKey: ExpenseKeys.detail);
       return _ExpenseDetail(
-        key: ValueKey((state, id)),
+        key: ValueKey((state, id, branch)),
         id: id,
         branch: branch,
         access: access,

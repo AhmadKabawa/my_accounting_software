@@ -227,6 +227,11 @@ abstract final class FinanceRoutes {
     '/finance/expenses/:id',
     'finance.expenseDetail',
   );
+  static String expenseInBranch(int id, int branch) => Uri(
+    path: '/finance/expenses/$id',
+    queryParameters: {'branch': '$branch'},
+  ).toString();
+
   static const deferredExpenses = RouteItem(
     '/finance/deferred-expenses',
     'finance.deferredExpenses',

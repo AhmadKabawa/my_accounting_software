@@ -10,7 +10,8 @@ abstract final class ExpenseAccess {
   static const parties = Permission('parties.view');
 
   static bool canRead(AccessCubit access, int branch) =>
-      access.state.selectedBranchId == branch &&
+      access.state.selectedBranchId == branch && canViewBranch(access, branch);
+  static bool canViewBranch(AccessCubit access, int branch) =>
       access.can(read) &&
       (access.state.snapshot?.viewableBranches.any((b) => b.id == branch) ??
           false);

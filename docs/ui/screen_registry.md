@@ -14,6 +14,8 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/sales/presentation/pages/sales_return_page.dart | document | POS-06 atomic return editor and confirmation; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#new-return) |
 | lib/app/features/pos/presentation/pos_workspace_page.dart | document | POS cashier lifecycle, shift selection and blind count; [cashier brief](../briefs/pos-cashier.md), [shift selection](../briefs/pos-shift-selection-ux.md), [drawer count](../briefs/pos-drawer-financial-movements.md) |
 | lib/app/features/pos/presentation/pos_shift_expenses_page.dart | read-only | Own shift expenses and review status. [Brief](../briefs/pos-cashier-actions-shift-history.md) |
+| lib/app/features/pos/presentation/pos_shift_history_page.dart | read-only | Authorized shift history. [Brief](../briefs/pos-cashier-actions-shift-history.md) |
+| lib/app/features/pos/presentation/pos_shift_history_detail.dart | detail | Shift metadata and authorized drawer details. [Brief](../briefs/pos-cashier-actions-shift-history.md) |
 | lib/app/features/access/presentation/pages/access_denied_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/auth/presentation/pages/change_password/force_password_change_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/auth/presentation/pages/forgot_password/forgot_password_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
