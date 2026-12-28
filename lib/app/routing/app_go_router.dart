@@ -5,7 +5,7 @@ import 'package:accounting_software/app/features/reports/presentation/reports_pa
 import 'package:accounting_software/app/features/reports/presentation/routing/reports_routes.dart';
 import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
 import 'package:accounting_software/app/features/inventory/damaged/presentation/damaged_page.dart';
-import 'package:accounting_software/app/features/inventory/damaged/data/damaged_repository.dart';
+import 'package:accounting_software/app/features/inventory/damaged/domain/damaged_stock_repository.dart';
 import 'package:accounting_software/app/features/inventory/damaged/domain/damaged_stock.dart';
 import 'package:accounting_software/app/features/accounting/presentation/routing/accounting_go_routes.dart';
 import 'package:accounting_software/app/features/sales/presentation/routing/sales_go_routes.dart';
@@ -353,7 +353,7 @@ class AppRouter {
                 path: InventoryRoutes.damaged.path,
                 name: InventoryRoutes.damaged.name,
                 builder: (_, state) => DamagedPage(
-                  repository: sl<DamagedRepository>(),
+                  repository: sl<DamagedStockRepository>(),
                   access: accessCubit,
                   messages: sl<FlashMessages>(),
                   query: DamagedQuery.fromUri(state.uri.queryParameters),
