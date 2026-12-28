@@ -34,6 +34,8 @@ class _LedgerListPageState extends State<LedgerListPage> {
   late LedgerQuery _initial = widget.query;
   late LedgerLookups _lookups = const LedgerLookups([], loading: true);
   int _version = 0;
+  LedgerPeriodOptionScope? _optionScope;
+  bool _optionsInFlight = false;
   bool get _journal => widget.kind == LedgerKind.journal;
   String get _path => _journal ? '/accounting/journal' : '/accounting/periods';
 
@@ -52,17 +54,41 @@ class _LedgerListPageState extends State<LedgerListPage> {
     }
   }
 
+  void _onAccess(AccessState state) {
+    if (!state.isReady) {
+      // Ignore a response issued for a now-unverified scope. A completed
+      // option list stays cached but the page is hidden by the access gate.
+      if (_optionsInFlight || state.status == AccessStatus.initial) {
+        ++_version;
+        _optionsInFlight = false;
+        _optionScope = null;
+      }
+      return;
+    }
+    final scope = LedgerAccess.periodOptionScope(state);
+    if (scope != _optionScope ||
+        (scope == null && _lookups.error != LedgerFailureKeys.forbidden)) {
+      _loadOptions();
+    }
+  }
+
   Future<void> _loadOptions() async {
     if (!mounted) return;
     final version = ++_version;
     final access = context.read<AccessCubit>();
-    if (!access.can(LedgerAccess.periodRead)) {
-      if (mounted) setState(() => _lookups = const LedgerLookups([], error: LedgerFailureKeys.forbidden));
+    final scope = LedgerAccess.periodOptionScope(access.state);
+    _optionScope = scope;
+    if (scope == null) {
+      _optionsInFlight = false;
+      setState(() => _lookups = const LedgerLookups([], error: LedgerFailureKeys.forbidden));
       return;
     }
-    if (mounted) setState(() => _lookups = const LedgerLookups([], loading: true));
+    _optionsInFlight = true;
+    setState(() => _lookups = const LedgerLookups([], loading: true));
     final result = await widget.repository.periodOptions();
-    if (!mounted || version != _version) return;
+    if (!mounted || version != _version ||
+        LedgerAccess.periodOptionScope(access.state) != scope) return;
+    _optionsInFlight = false;
     setState(() => _lookups = result.fold(
       (f) => LedgerLookups([], error: f.messageKey, retry: _loadOptions),
       LedgerLookups.new,
@@ -78,7 +104,7 @@ class _LedgerListPageState extends State<LedgerListPage> {
 
   @override
   Widget build(BuildContext context) => BlocListener<AccessCubit, AccessState>(
-    listener: (_, _) => _loadOptions(),
+    listener: (_, state) => _onAccess(state),
     child: BlocBuilder<AccessCubit, AccessState>(
       builder: (context, access) {
         final title = _journal ? LedgerKeys.journal : LedgerKeys.periods;

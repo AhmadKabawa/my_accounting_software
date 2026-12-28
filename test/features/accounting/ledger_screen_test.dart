@@ -73,6 +73,37 @@ void main() {
     }
   }
 
+  testWidgets('equal access refreshes do not reload period lookups; clear does', (tester) async {
+    useTranslations(const Locale('en'));
+    final access = await ledgerAccess({const Permission('accounting.view')});
+    addTearDown(access.close);
+    sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage: MemoryStorage()));
+    addTearDown(() => sl.reset());
+    final repo = FakeLedgerRepository();
+    await pumpScreenMatrix(tester,
+      home: BlocProvider<AccessCubit>.value(value: access,
+        child: Scaffold(body: LedgerListPage(kind: LedgerKind.journal,
+          query: const LedgerQuery(), repository: repo,
+          createJournal: (q) => JournalListCubit(repo, access, LedgerAccess.journalRead, repo.journals, q, FlashMessages()),
+          createPeriod: (q) => PeriodListCubit(repo, access, LedgerAccess.periodRead, repo.periods, q, FlashMessages()),
+        )),
+      ),
+      width: 900, direction: TextDirection.ltr, dark: false,
+    );
+    expect(repo.optionCalls, 1);
+    await access.retry();
+    await tester.pumpAndSettle();
+    expect(repo.optionCalls, 1);
+    access.clear();
+    await tester.pumpAndSettle();
+    expect(find.text('J-7'), findsNothing);
+    expect(repo.optionCalls, 1);
+    await access.load();
+    await tester.pumpAndSettle();
+    expect(repo.optionCalls, 2);
+    expect(find.text('J-7'), findsWidgets);
+  });
+
   testWidgets('period deep link and typed permanent lock confirmation', (tester) async {
     useTranslations(const Locale('en'));
     final access = await ledgerAccess({LedgerAccess.manage, LedgerAccess.post}, global: true);
