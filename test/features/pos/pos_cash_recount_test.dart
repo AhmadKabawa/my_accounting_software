@@ -11,7 +11,6 @@ import 'package:accounting_software/app/features/pos/presentation/pos_close.dart
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/localized_app.dart';
 import 'pos_cashier_test_fixture.dart';

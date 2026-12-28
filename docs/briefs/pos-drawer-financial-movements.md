@@ -14,3 +14,7 @@
 Desktop and phone follow the same reading order. The existing dialog has one scrollable body and fixed actions. The money input and shared buttons retain their keyboard and touch affordances. The UI test exercises English LTR at desktop width and Arabic RTL at phone width with enlarged text. The existing screen registry entry covers the workspace and embedded close flow.
 
 Finance movements in the eligible cash account attach at posting to the authenticated actor's own open shift. Reversals follow the original ledger line while its shift is open. The count snapshot stores the number of cash movements, so offsetting entries also invalidate it. See the [database and test record](../backend/applied_migrations/2026-12-28/README.md).
+
+## Local verification
+
+The cashier dialog and recount tests passed with the real repository error mapping in English LTR on a desktop-sized viewport and Arabic RTL on a 390-wide viewport with 1.5× text. The tests cover the transition back to blind entry, the reason prompt, a new attempt UUID, and visibility of the next server review. The documentation and translation guards passed. Physical device interaction and a live Flutter-to-Supabase UI session were outside this verification.
