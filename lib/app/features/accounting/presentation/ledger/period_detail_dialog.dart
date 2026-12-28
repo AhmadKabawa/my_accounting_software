@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
@@ -35,16 +36,22 @@ class _PeriodDetailDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<PeriodDetailCubit>();
-    return BlocListener<AccessCubit, AccessState>(
-      bloc: cubit.access, listener: (_, _) => cubit.load(),
-      child: BlocBuilder<PeriodDetailCubit, LedgerDetailState<PeriodDetailData>>(
+    return BlocConsumer<AccessCubit, AccessState>(
+      bloc: cubit.access, listener: (_, _) => cubit.accessChanged(),
+      builder: (context, access) => BlocBuilder<PeriodDetailCubit, LedgerDetailState<PeriodDetailData>>(
         builder: (context, state) => EntityEditor(config: EntityEditorConfig(
           titleKey: LedgerKeys.periodDetail,
           saveLabelKey: LedgerKeys.done,
           requireDirtyToSave: false,
           isDirty: () => false,
           onSave: () async => const EntityEditorSuccess(false),
-          builder: (context, _) => switch (state) {
+          builder: (context, _) => switch (
+            access.status == AccessStatus.loading
+                ? const LedgerLoading<PeriodDetailData>()
+                : LedgerAccess.readScope(access, LedgerAccess.periodRead) == null
+                    ? const LedgerFailed<PeriodDetailData>(PermissionFailure())
+                    : state
+          ) {
             LedgerLoading() => const AppSkeleton.card(),
             LedgerFailed(:final failure) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
