@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
@@ -22,6 +20,7 @@ import '../data/pos_repository.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
 import '../domain/pos_shift_history.dart';
+import 'pos_shift_history_gate.dart';
 import 'pos_shift_history_page.dart';
 import 'pos_widgets.dart';
 import 'routing/pos_routes.dart';
@@ -44,15 +43,13 @@ class PosShiftHistoryDetailPage extends StatelessWidget {
   final PosRepository repository;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
-    builder: (context, access) => Scaffold(
-      body: SafeArea(
-        child: _ShiftDetailBody(
-          key: ValueKey((access, session)),
-          session: session,
-          repository: repository,
-        ),
-      ),
+  Widget build(BuildContext context) => PosShiftHistoryGate(
+    titleKey: PosKeys.shiftHistoryDetail,
+    resource: (repository, session),
+    content: (key) => _ShiftDetailBody(
+      key: key,
+      session: session,
+      repository: repository,
     ),
   );
 }
