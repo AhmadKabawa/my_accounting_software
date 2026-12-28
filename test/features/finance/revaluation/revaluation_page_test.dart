@@ -9,12 +9,13 @@ import 'package:accounting_software/app/core/access/domain/access_repository.dar
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
-import 'package:accounting_software/app/core/foundation/types/api_result.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
-import 'package:accounting_software/app/features/finance/revaluation/data/revaluation_remote.dart';
+import 'package:accounting_software/app/features/finance/revaluation/domain/revaluation_repository.dart';
+import 'package:accounting_software/app/features/finance/revaluation/data/revaluation_mapping.dart';
 import 'package:accounting_software/app/features/finance/revaluation/domain/revaluation.dart';
+import 'package:accounting_software/app/features/finance/revaluation/domain/revaluation_query.dart';
 import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_keys.dart';
 import 'package:accounting_software/app/features/finance/revaluation/presentation/revaluation_page.dart';
 
@@ -23,17 +24,19 @@ import '../../../helpers/screen_matrix.dart';
 
 class _Access extends Mock implements AccessRepository {}
 
-class _Api extends Mock implements IApiClient {}
-
-class _Remote extends RevaluationRemote {
-  _Remote() : super(_Api());
+class _Remote implements RevaluationRepository {
   final actions = <RevaluationAction>[];
 
   @override
-  Future<ApiResult<RevaluationData>> read(int branch, int? period) async {
+  Future<Either<Failure, RevaluationData>> page(
+    int branch, RevaluationQuery query,
+  ) => read(branch, null);
+
+  @override
+  Future<Either<Failure, RevaluationData>> read(int branch, int? period) async {
     expect(branch, 4);
-    return ApiSuccess(
-      RevaluationData.fromJson({
+    return Right(
+      decodeRevaluationData({
         'base': 1,
         'periods': [
           {
@@ -82,14 +85,14 @@ class _Remote extends RevaluationRemote {
   }
 
   @override
-  Future<ApiResult<int>> run(
+  Future<Either<Failure, int>> run(
     RevaluationAction action,
     int branch,
     int period,
   ) async {
     expect((branch, period), (4, 5));
     actions.add(action);
-    return const ApiSuccess(8);
+    return const Right(8);
   }
 }
 

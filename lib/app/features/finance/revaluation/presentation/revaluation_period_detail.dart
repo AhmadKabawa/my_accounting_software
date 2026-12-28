@@ -11,7 +11,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_page_templ
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
 
-import '../data/revaluation_remote.dart';
+import '../domain/revaluation_repository.dart';
 import '../domain/revaluation.dart';
 import 'revaluation_cubit.dart';
 import 'revaluation_keys.dart';
