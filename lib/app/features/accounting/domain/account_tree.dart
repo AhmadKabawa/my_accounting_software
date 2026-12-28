@@ -137,8 +137,8 @@ class AccountTree {
     required bool completeMovementScope,
   }) {
     if (!draft.valid) return AccountProblem.invalid;
-    if (original?.system == true &&
-        (draft.parentId != original!.parentId ||
+    if (original != null && original.system &&
+        (draft.parentId != original.parentId ||
             draft.code.trim() != original.code ||
             draft.type != original.type ||
             draft.normalBalance != original.normalBalance)) {
@@ -158,6 +158,10 @@ class AccountTree {
     if (original != null) {
       if (children(original.id).any((child) => child.type != draft.type)) {
         return AccountProblem.invalidParent;
+      }
+      if (!draft.postable && original.postable &&
+          snapshot.mappings.any((row) => row.accountId == original.id)) {
+        return AccountProblem.mapped;
       }
       if (draft.postable && children(original.id).isNotEmpty) {
         return AccountProblem.children;

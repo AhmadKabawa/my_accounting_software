@@ -21,7 +21,7 @@ class AccountingRepositoryImpl implements AccountingRepository {
           'ERP16' => AccountingFailureKeys.forbidden,
           _ => null,
         };
-        return Left(key == null
+        return Left<Failure, T>(key == null
             ? ExceptionMapper.map(error)
             : ValidationFailure(messageKey: key));
       });

@@ -1,4 +1,4 @@
-import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
@@ -97,9 +97,10 @@ class AccountRow extends StatelessWidget {
             else if (balance == null || currency == null)
               const AppText(AccountingKeys.unavailable)
             else
-              AppText.raw(AmountFormatter.format(
-                Money(balance.balance, currency.currencyId), currency: currency,
-              )),
+              AppBatchedMoneyText.resolved(
+                money: Money(balance.balance, currency.currencyId),
+                currency: currency,
+              ),
           ],
         ),
       ),

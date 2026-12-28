@@ -1,5 +1,10 @@
+import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
+import 'editor_guard.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
@@ -22,24 +27,29 @@ Future<Object?> showAccountEditor(
   AccountingSnapshot snapshot, {
   GlAccount? original,
   GlAccount? parent,
-}) => showTransactionDialog<Object?>(
+}) {
+  final guard = AccountingEditorGuard(UnsavedChangesGuardScope.maybeOf(context));
+  return showTransactionDialog<Object?>(
   context,
   (_) => BlocBuilder<AccessCubit, AccessState>(
     bloc: cubit.access,
     builder: (_, _) => AccountEditor(
-      cubit: cubit, snapshot: snapshot, original: original, parent: parent,
+      cubit: cubit, snapshot: snapshot, original: original, parent: parent, guard: guard,
     ),
   ),
 );
+}
 
 class AccountEditor extends StatefulWidget {
   const AccountEditor({
     super.key,
     required this.cubit,
     required this.snapshot,
+    required this.guard,
     this.original,
     this.parent,
   });
+  final AccountingEditorGuard guard;
   final AccountingCubit cubit;
   final AccountingSnapshot snapshot;
   final GlAccount? original;
@@ -74,10 +84,15 @@ class _AccountEditorState extends State<AccountEditor> {
   void initState() {
     super.initState();
     _initial = _draft;
+    _changes.addListener(_syncGuard);
   }
+
+  void _syncGuard() => widget.guard.sync(context, _draft != _initial);
 
   @override
   void dispose() {
+    widget.guard.unregister();
+    _changes.removeListener(_syncGuard);
     _code.dispose();
     _name.dispose();
     super.dispose();
@@ -85,6 +100,7 @@ class _AccountEditorState extends State<AccountEditor> {
 
   void _changed(EntityEditorScope scope, VoidCallback update) {
     setState(update);
+    _syncGuard();
     scope.clearFailure();
     scope.changed();
   }
@@ -100,6 +116,9 @@ class _AccountEditorState extends State<AccountEditor> {
             completeMovementScope: widget.cubit.completeMovementScope)
         : null;
     final hasChildren = original != null && tree.children(original.id).isNotEmpty;
+    final mapped = original != null && widget.snapshot.mappings.any(
+      (row) => row.accountId == original.id,
+    );
     return EntityEditor(
       config: EntityEditorConfig(
         titleKey: original == null ? AccountingKeys.add : AccountingKeys.edit,
@@ -109,7 +128,13 @@ class _AccountEditorState extends State<AccountEditor> {
         isDirty: () => _draft != _initial,
         canSave: widget.cubit.canManage,
         onSave: () async {
-          final result = await widget.cubit.save(_draft, original: original);
+          widget.guard.busy = true;
+          _syncGuard();
+          final result = await widget.cubit.save(_draft, original: original).whenComplete(() {
+            widget.guard.busy = false;
+            if (mounted) _syncGuard();
+          });
+          if (result.isRight()) widget.guard.unregister();
           return result.fold(
             (failure) => EntityEditorFailure(failure.messageKey,
               fieldErrors: failure.messageKey == AccountingFailureKeys.duplicate
@@ -144,6 +169,7 @@ class _AccountEditorState extends State<AccountEditor> {
           FormFieldRow(children: [
             AppTextField(
               controller: _code, labelKey: AccountingKeys.code,
+              fieldWidth: AppFieldWidth.small,
               isRequired: true, enabled: !scope.busy && !system && widget.cubit.canManage,
               validator: (value) {
                 final error = scope.fieldErrorFor('code');
@@ -157,6 +183,9 @@ class _AccountEditorState extends State<AccountEditor> {
             ),
             AppTextField(
               controller: _name, labelKey: AccountingKeys.name,
+              fieldWidth: AppFieldWidth.medium,
+              validator: (value) => value == null || value.trim().isEmpty ||
+                  value.trim().length > 200 ? AccountingFailureKeys.invalid.tr(context: context) : null,
               isRequired: true, enabled: !scope.busy && widget.cubit.canManage,
               onChanged: (_) => scope.clearFailure(),
             ),
@@ -173,10 +202,11 @@ class _AccountEditorState extends State<AccountEditor> {
             (value) => AccountingKeys.values.byName(value.name)),
           AppSwitch(
             labelKey: AccountingKeys.postable, value: _postable,
-            onChanged: scope.busy || hasChildren || !widget.cubit.canManage
+            onChanged: scope.busy || hasChildren || mapped || !widget.cubit.canManage
                 ? null : (value) => _changed(scope, () => _postable = value),
           ),
           if (hasChildren) const InlineBanner(messageKey: AccountingFailureKeys.children),
+          if (mapped) const InlineBanner(messageKey: AccountingFailureKeys.mapped),
           AppSwitch(
             labelKey: AccountingKeys.active, value: _active,
             onChanged: scope.busy || deactivation != null || !widget.cubit.canManage
@@ -193,18 +223,23 @@ class _AccountEditorState extends State<AccountEditor> {
     BuildContext context, EntityEditorScope scope, AppKey key,
     List<T> values, T selected, bool enabled, ValueChanged<T> change,
     AppKey Function(T) label,
-  ) => CoreEntityPickerField<T>.fromSource(
-    source: EntityPickerSource<T>(
-      canQuickAdd: false,
-      options: [for (final value in values) AppEntityOption(value: value, label: label(value).tr(context: context))],
-    ),
-    label: key.tr(context: context),
-    selected: [selected],
-    isRequired: true,
-    clearable: false,
-    enabled: enabled && !scope.busy && widget.cubit.canManage,
-    onChanged: (ids) {
-      if (ids.isNotEmpty) _changed(scope, () => change(ids.single));
-    },
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      AppText(key, type: AppTextType.labelMedium),
+      context.ui.spacing.gap(AppSpacing.xs),
+      AppChipSelect<T>(
+        options: [
+          for (final value in values)
+            AppChipOption(value: value, label: label(value).tr(context: context)),
+        ],
+        selected: {selected},
+        multiple: false,
+        enabled: enabled && !scope.busy && widget.cubit.canManage,
+        onChanged: (ids) {
+          if (ids.isNotEmpty) _changed(scope, () => change(ids.single));
+        },
+      ),
+    ],
   );
 }

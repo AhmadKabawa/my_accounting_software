@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/domain/access_repository.dart';
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
@@ -9,7 +10,6 @@ import 'package:accounting_software/app/features/accounting/domain/accounting_re
 import 'package:accounting_software/app/features/accounting/presentation/accounting_cubit.dart';
 import 'package:accounting_software/app/features/accounting/presentation/accounting_screen.dart';
 import 'package:accounting_software/app/features/accounting/presentation/localization/accounting_keys.dart';
-import 'package:accounting_software/app/features/finance/presentation/finance_overview_screen.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -51,6 +51,17 @@ class TestLedger implements AccountingRepository {
   @override
   Future<Either<Failure, Unit>> deleteOverride(AccountMapping mapping) =>
       throw UnimplementedError();
+}
+
+class DeferredLedger extends TestLedger {
+  final requests = <Completer<Either<Failure, AccountingSnapshot>>>[];
+
+  @override
+  Future<Either<Failure, AccountingSnapshot>> load() {
+    final pending = Completer<Either<Failure, AccountingSnapshot>>();
+    requests.add(pending);
+    return pending.future;
+  }
 }
 
 Future<AccessCubit> accessFor(Permission permission) async {
@@ -130,15 +141,39 @@ void main() {
     expect(cubit.state, isA<AccountingReady>());
   });
 
-  testWidgets('accounting-only reader sees finance overview cards', (tester) async {
-    useTranslations(const Locale('en'));
+  test('latest request wins over an older failed load', () async {
     final access = await accessFor(const Permission('accounting.view'));
+    final repo = DeferredLedger();
+    final cubit = AccountingCubit(repo, access);
+    addTearDown(cubit.close);
     addTearDown(access.close);
-    await tester.pumpWidget(buildTestApp(home: BlocProvider.value(
-      value: access, child: const Scaffold(body: FinanceOverviewScreen()),
-    )));
-    await tester.pumpAndSettle();
-    expect(find.text(AccountingKeys.chart.en), findsOneWidget);
-    expect(find.text(AccountingKeys.mapping.en), findsOneWidget);
+    final first = cubit.load();
+    final second = cubit.load();
+    repo.requests[1].complete(await TestLedger().load());
+    await second;
+    expect(cubit.state, isA<AccountingReady>());
+    repo.requests[0].complete(const Left(ServerFailure()));
+    await first;
+    expect(cubit.state, isA<AccountingReady>());
+  });
+
+  test('concurrent mutations and reader mutations are refused', () async {
+    final access = await accessFor(const Permission('accounting.manage'));
+    final repo = DeferredLedger();
+    final cubit = AccountingCubit(repo, access);
+    addTearDown(cubit.close);
+    addTearDown(access.close);
+    const mapping = AccountMapping('AR_CUSTOMERS', null, 2);
+    final first = cubit.upsert(mapping);
+    expect((await cubit.upsert(mapping)).isLeft(), isTrue);
+    expect(repo.requests, hasLength(1));
+    repo.requests.single.complete(const Left(ServerFailure()));
+    expect((await first).isLeft(), isTrue);
+    final reader = await accessFor(const Permission('accounting.view'));
+    final readCubit = AccountingCubit(repo, reader);
+    addTearDown(readCubit.close);
+    addTearDown(reader.close);
+    expect((await readCubit.upsert(mapping)).isLeft(), isTrue);
+    expect(repo.requests, hasLength(1));
   });
 }

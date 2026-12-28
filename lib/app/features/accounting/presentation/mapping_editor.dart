@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
+import 'editor_guard.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
@@ -14,21 +16,25 @@ import 'localization/accounting_keys.dart';
 Future<Object?> showMappingEditor(
   BuildContext context, AccountingCubit cubit, AccountingSnapshot snapshot, String key, {
   AccountMapping? existing, bool branchOverride = false,
-}) => showTransactionDialog<Object?>(
+}) {
+  final guard = AccountingEditorGuard(UnsavedChangesGuardScope.maybeOf(context));
+  return showTransactionDialog<Object?>(
   context, (_) => BlocBuilder<AccessCubit, AccessState>(
     bloc: cubit.access,
     builder: (_, _) => MappingEditor(
       cubit: cubit, snapshot: snapshot, mappingKey: key,
-      existing: existing, branchOverride: branchOverride,
+      existing: existing, branchOverride: branchOverride, guard: guard,
     ),
   ),
 );
+}
 
 class MappingEditor extends StatefulWidget {
   const MappingEditor({
     super.key, required this.cubit, required this.snapshot,
-    required this.mappingKey, required this.branchOverride, this.existing,
+    required this.mappingKey, required this.branchOverride, required this.guard, this.existing,
   });
+  final AccountingEditorGuard guard;
   final AccountingCubit cubit;
   final AccountingSnapshot snapshot;
   final String mappingKey;
@@ -42,19 +48,37 @@ class _MappingEditorState extends State<MappingEditor> {
   late int? _branch = widget.existing?.branchId;
   late int? _account = widget.existing?.accountId;
 
+  bool get _dirty => _branch != widget.existing?.branchId || _account != widget.existing?.accountId;
+
+  void _syncGuard() => widget.guard.sync(context, _dirty);
+
+  @override
+  void dispose() {
+    widget.guard.unregister();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => EntityEditor(
     config: EntityEditorConfig(
       titleKey: widget.branchOverride ? AccountingKeys.addOverride : AccountingKeys.setGlobal,
       subtitleKey: mappingTitle(widget.mappingKey),
       isEditing: widget.existing != null,
-      isDirty: () => _branch != widget.existing?.branchId || _account != widget.existing?.accountId,
-      canSave: widget.cubit.canManage && _account != null && (!widget.branchOverride || _branch != null),
+      isDirty: () => _dirty,
+      canSave: widget.cubit.canManage,
       onSave: () async {
         if (_account == null || (widget.branchOverride && _branch == null)) {
           return const EntityEditorFailure(AccountingFailureKeys.invalidMapping);
         }
-        final result = await widget.cubit.upsert(AccountMapping(widget.mappingKey, _branch, _account!));
+        widget.guard.busy = true;
+        _syncGuard();
+        final result = await widget.cubit.upsert(
+          AccountMapping(widget.mappingKey, _branch, _account!),
+        ).whenComplete(() {
+          widget.guard.busy = false;
+          if (mounted) _syncGuard();
+        });
+        if (result.isRight()) widget.guard.unregister();
         return result.fold((failure) => EntityEditorFailure(failure.messageKey), EntityEditorSuccess.new);
       },
       builder: (context, scope) => FormSection(children: [
@@ -76,6 +100,7 @@ class _MappingEditorState extends State<MappingEditor> {
             enabled: !scope.busy && widget.existing == null && widget.cubit.canManage,
             onChanged: (ids) {
               setState(() => _branch = ids.firstOrNull);
+              _syncGuard();
               scope.changed();
               scope.clearFailure();
             },
@@ -95,7 +120,8 @@ class _MappingEditorState extends State<MappingEditor> {
           enabled: !scope.busy && widget.cubit.canManage,
           onChanged: (ids) {
             setState(() => _account = ids.firstOrNull);
-            scope.changed();
+            _syncGuard();
+              scope.changed();
             scope.clearFailure();
           },
         ),
