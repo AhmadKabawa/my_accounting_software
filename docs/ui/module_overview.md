@@ -1,5 +1,7 @@
 # Module overview contract
 
+[Template card](templates/module_overview.md).
+
 ## Purpose
 A module overview is the landing page for a sidebar module that has multiple child routes. It gives users a searchable, grouped directory of the module's existing destinations. It is not a dashboard: do not invent metrics, actions or destinations.
 
