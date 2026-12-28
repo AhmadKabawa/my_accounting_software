@@ -21,7 +21,7 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
-import '../data/pos_repository.dart';
+import '../domain/pos_shift_read_repository.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_list_query.dart';
 import '../domain/pos_read_records.dart';
@@ -38,7 +38,7 @@ class PosShiftExpensesPage extends StatelessWidget {
     required this.messages,
   });
   final int session;
-  final PosRepository repository;
+  final PosShiftReadRepository repository;
   final FlashMessages messages;
 
   @override
@@ -66,28 +66,7 @@ class PosShiftExpensesPage extends StatelessWidget {
                   createCubit: () => _ShiftExpensesCubit(
                     query: const PosListQuery(sort: PosListSort.date),
                     messages: messages,
-                    loadPage: (query) async {
-                      final json = await repository
-                          .rpc('pos_my_shift_expenses', {
-                            'p_session': session,
-                            'p_search': query.search,
-                            'p_sort': query.order,
-                            'p_limit': query.pageSize,
-                            'p_offset': query.offset,
-                          });
-                      final page = posReadPage(
-                        json,
-                        query,
-                        PosShiftExpenseRecord.fromJson,
-                      );
-                      return (
-                        page: page,
-                        counts: [
-                          page.totalCount,
-                          json['unreviewed_count'] as int,
-                        ],
-                      );
-                    },
+                    loadPage: (query) => repository.shiftExpenses(session, query),
                   ),
                   rowId: (row) => row.id,
                   itemLabel: (row) => row.reference ?? row.category,

@@ -10,6 +10,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 import 'package:accounting_software/app/core/presentation/widgets/app_image/app_image.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import '../domain/pos_keys.dart';
+import '../domain/pos_final_models.dart';
 import '../domain/pos_models.dart';
 import 'pos_catalog_preferences.dart';
 import 'pos_branch_stock.dart';
@@ -31,7 +32,7 @@ class PosCatalogProductTile extends StatefulWidget {
   });
 
   final PosController controller;
-  final PosJson item;
+  final PosCatalogProduct item;
   final PosCatalogView view;
   final bool favorite;
   final VoidCallback onFavorite, onAdded;
@@ -42,12 +43,12 @@ class PosCatalogProductTile extends StatefulWidget {
 
 class _ProductTileState extends State<PosCatalogProductTile> {
   PosController get c => widget.controller;
-  int get product => widget.item['product_id'] as int;
-  bool get multiple => widget.item['single_variant_id'] == null;
+  int get product => widget.item.productId;
+  bool get multiple => widget.item.singleVariantId == null;
   bool get branches => c.can('inventory.view_other_branches');
-  List<PosJson> rows = [];
+  List<PosProductVariant> rows = [];
   Map<int, String> swatches = {};
-  PosJson? active;
+  PosProductVariant? active;
   bool adding = false, failed = false;
   final elsewhere = <int, bool>{};
 
@@ -57,7 +58,7 @@ class _ProductTileState extends State<PosCatalogProductTile> {
     if (multiple) {
       _load();
     } else {
-      _checkBranch(widget.item['single_variant_id'] as int, widget.item);
+      _checkBranch(widget.item.singleVariantId!, widget.item.available);
     }
   }
 
@@ -70,11 +71,12 @@ class _ProductTileState extends State<PosCatalogProductTile> {
         return;
       }
       rows = result;
-      final match = widget.item['matched_variant_id'];
-      _select(rows.where((r) => r['variant_id'] == match).firstOrNull ??
+      final match = widget.item.matchedVariantId;
+      _select(rows.where((r) => r.variantId == match).firstOrNull ??
           PosTileChoices.initial(rows));
-      if (rows.any((r) => r['color'] != null && r['swatch_hex'] == null)) {
-        final colors = await posSwatches(c, product);
+      if (rows.any((r) => r.color != null && r.swatchHex == null)) {
+        final colors = await c.repo.catalogSwatchColors(product)
+            .onError((_, _) => const <int, String>{});
         if (mounted) setState(() => swatches = colors);
       }
     } catch (_) {
@@ -82,14 +84,14 @@ class _ProductTileState extends State<PosCatalogProductTile> {
     }
   }
 
-  void _select(PosJson row) {
+  void _select(PosProductVariant row) {
     setState(() => active = row);
-    _checkBranch(row['variant_id'] as int, row);
+    _checkBranch(row.variantId, row.available);
   }
 
-  Future<void> _checkBranch(int id, PosJson row) async {
+  Future<void> _checkBranch(int id, Decimal available) async {
     if (!branches || elsewhere.containsKey(id) ||
-        posDecimal(row['available']).sign > 0) return;
+        available.sign > 0) return;
     final branch = c.access.state.selectedBranchId;
     try {
       final stock = await c.repo.rows('branch_stock_lookup', {
@@ -111,11 +113,10 @@ class _ProductTileState extends State<PosCatalogProductTile> {
     if (adding || !c.editable) return;
     setState(() => adding = true);
     try {
-      final chosen = await choosePosCatalogVariant(context, c, {
-        ...widget.item,
-        if (!ambiguous && active != null)
-          'single_variant_id': active!['variant_id'],
-      });
+      final chosen = await choosePosCatalogVariant(
+        context, c, productId: product, title: widget.item.name,
+        preferredVariantId: ambiguous ? null : active?.variantId ?? widget.item.singleVariantId,
+      );
       if (mounted && chosen != null && await c.add(chosen) && mounted) {
         widget.onAdded();
       }
@@ -129,19 +130,19 @@ class _ProductTileState extends State<PosCatalogProductTile> {
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
-    final title = item['name'].toString();
-    final image = item['image'];
+    final title = item.name;
+    final image = item.image;
     final pending = multiple && active == null;
-    final price = active == null ? item['price_min'] : active!['price'];
-    final id = (active?['variant_id'] ?? item['single_variant_id']) as int?;
-    final stock = posDecimal((active ?? item)['available']);
+    final price = active == null ? item.priceMin : active!.price;
+    final id = active?.variantId ?? item.singleVariantId;
+    final stock = active?.available ?? item.available;
     final line = c.basket!.lines.where((l) => l.variant.id == id).firstOrNull;
     final qty = line?.quantity ?? Decimal.zero;
     final out = stock.sign <= 0;
     final remote = branches && elsewhere[id] == true;
     final enough = stock >= qty + Decimal.one;
     final ambiguous = active != null && rows.where(
-      (r) => r['color'] == active!['color'] && r['size'] == active!['size'],
+      (r) => r.color == active!.color && r.size == active!.size,
     ).length > 1;
     final enabled = !pending && !adding && c.editable &&
         (ambiguous || (price != null && enough));
@@ -180,7 +181,7 @@ class _ProductTileState extends State<PosCatalogProductTile> {
       ),
       media: ColoredBox(
         color: scheme.surfaceContainerLow,
-        child: image is String && image.isNotEmpty
+        child: image != null && image.isNotEmpty
             ? AppImage.network(image, semanticsLabel: title, fit: BoxFit.contain)
             : const Center(child: AppIcon(AppIcons.image, size: AppIconSize.lg)),
       ),
@@ -192,7 +193,7 @@ class _ProductTileState extends State<PosCatalogProductTile> {
       ),
       price: price == null
           ? const AppText(PosKeys.noPrice, type: AppTextType.bodySmall)
-          : posMoney(c, Money.fromRaw(price, c.basket!.currency)),
+          : posMoney(c, Money(price, c.basket!.currency)),
       status: Tooltip(
         message: status,
         child: AppText.raw(

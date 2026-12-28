@@ -9,6 +9,7 @@ import 'package:accounting_software/app/features/pos/presentation/pos_controller
 import 'package:accounting_software/app/features/pos/presentation/pos_payment.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_sale.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_widgets.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -94,8 +95,8 @@ void main() {
               find.byType(PosCatalogProductTile),
             )
             .first
-            .item['price_min'],
-        '12.50',
+            .item.priceMin,
+        Decimal.parse('12.50'),
       );
       await tester.tap(anchor);
       await tester.pumpAndSettle();
@@ -110,8 +111,8 @@ void main() {
               find.byType(PosCatalogProductTile),
             )
             .first
-            .item['price_min'],
-        '25.00',
+            .item.priceMin,
+        Decimal.parse('25.00'),
       );
       await c.newSale();
       await tester.pumpAndSettle();

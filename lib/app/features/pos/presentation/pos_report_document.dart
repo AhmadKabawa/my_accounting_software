@@ -3,7 +3,7 @@ import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 
 import '../domain/pos_keys.dart';
-import '../domain/pos_models.dart';
+import '../domain/pos_shift_read_repository.dart';
 import '../domain/pos_shift_history.dart';
 
 typedef PosReportLabel = String Function(PosKeys);
@@ -15,18 +15,17 @@ typedef PosReportDate = String Function(DateTime);
 ComposedDocument composePosXReport({
   required double widthMm,
   required PosShiftHistoryRecord session,
-  required PosJson balances,
+  required PosHistoryBalances balances,
   required PosReportLabel label,
   required PosReportDate date,
 }) {
   if (!session.isOpen ||
       session.closed != null ||
       !session.canViewBalances ||
-      balances['session_id'] != session.id) {
+      balances.sessionId != session.id) {
     throw StateError('X report requires an authorized open shift');
   }
-  final asOf = DateTime.parse(balances['as_of'] as String);
-  final lines = posRows(balances['lines']);
+  final lines = balances.lines;
   final title = 'X · ${label(PosKeys.shiftBalances)}';
   return _compose(
     widthMm: widthMm,
@@ -35,20 +34,20 @@ ComposedDocument composePosXReport({
     lines: [
       title,
       ..._identity(session, label, date),
-      '${label(PosKeys.shiftDate)}: ${date(asOf)}',
+      '${label(PosKeys.shiftDate)}: ${date(balances.asOf)}',
       if (lines.isEmpty) label(PosKeys.noResults),
       for (final row in lines) ...[
         '',
-        '${row['currency_code']} · ${_method(row['payment_method'], label)}',
-        '${label(PosKeys.account)}: ${row['account_id'] as int}',
-        for (final (key, field) in const [
-          (PosKeys.opening, 'opening'),
-          (PosKeys.receipts, 'receipts'),
-          (PosKeys.payouts, 'payouts'),
-          (PosKeys.change, 'change_given'),
-          (PosKeys.expected, 'expected'),
+        '${row.currencyCode} · ${_method(row.paymentMethod, label)}',
+        '${label(PosKeys.account)}: ${row.accountId}',
+        for (final (key, amount) in [
+          (PosKeys.opening, row.opening),
+          (PosKeys.receipts, row.receipts),
+          (PosKeys.payouts, row.payouts),
+          (PosKeys.change, row.changeGiven),
+          (PosKeys.expected, row.expected),
         ])
-          '${label(key)}: ${_liveAmount(row, field)}',
+          '${label(key)}: ${_liveAmount(row, amount)}',
       ],
     ],
   );
@@ -125,17 +124,15 @@ String _method(Object? method, PosReportLabel label) => label(switch (method) {
   _ => PosKeys.unknownMethod,
 });
 
-String _liveAmount(PosJson row, String field) {
+String _liveAmount(PosHistoryBalanceLine row, Money money) {
   // The live RPC returns exact decimal text, not decimal_places. Retain the
   // amount's scale and native currency rather than exchange/aggregate it.
-  final id = row['currency_id'] as int;
-  final money = Money.parse(row[field] as String, id);
   return _format(
     money,
     CurrencyDisplay(
-      currencyId: id,
+      currencyId: money.currencyId,
       decimalPlaces: money.amount.scale,
-      label: row['currency_code'] as String,
+      label: row.currencyCode,
     ),
   );
 }

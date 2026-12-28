@@ -12,43 +12,56 @@ enum PosCatalogSort {
 
 /// Decimal text is preserved at the API boundary, never rounded via double.
 final class PosCatalogProduct {
-  const PosCatalogProduct(this.json);
-  final PosJson json;
-  int get productId => json['product_id'] as int;
-  String get name => json['name'] as String;
-  int? get categoryId => json['category_id'] as int?;
-  String? get image => json['image'] as String?;
-  Decimal? get priceMin =>
-      json['price_min'] == null ? null : posDecimal(json['price_min']);
-  Decimal? get priceMax =>
-      json['price_max'] == null ? null : posDecimal(json['price_max']);
-  Decimal get available => posDecimal(json['available']);
-  int get variantCount => json['variant_count'] as int;
-  int? get singleVariantId => json['single_variant_id'] as int?;
-  int? get matchedVariantId => json['matched_variant_id'] as int?;
+  PosCatalogProduct(PosJson json)
+    : productId = json['product_id'] as int,
+      name = json['name'] as String,
+      categoryId = json['category_id'] as int?,
+      image = json['image'] as String?,
+      priceMin = _optionalDecimal(json['price_min']),
+      priceMax = _optionalDecimal(json['price_max']),
+      available = posDecimal(json['available']),
+      variantCount = json['variant_count'] as int,
+      singleVariantId = json['single_variant_id'] as int?,
+      matchedVariantId = json['matched_variant_id'] as int?;
+
+  final int productId, variantCount;
+  final String name;
+  final int? categoryId, singleVariantId, matchedVariantId;
+  final String? image;
+  final Decimal? priceMin, priceMax;
+  final Decimal available;
 }
 
 final class PosProductVariant {
-  const PosProductVariant(this.json);
-  final PosJson json;
-  int get variantId => json['variant_id'] as int;
-  String? get color => json['color'] as String?;
-  String? get size => json['size'] as String?;
-  String? get barcode => json['barcode'] as String?;
-  Decimal? get price =>
-      json['price'] == null ? null : posDecimal(json['price']);
-  Decimal get available => posDecimal(json['available']);
-  String? get image => json['image'] as String?;
+  PosProductVariant(PosJson json)
+    : variantId = json['variant_id'] as int,
+      color = json['color'] as String?,
+      size = json['size'] as String?,
+      barcode = json['barcode'] as String?,
+      price = _optionalDecimal(json['price']),
+      available = posDecimal(json['available']),
+      image = json['image'] as String?,
+      swatchHex = json['swatch_hex'] as String?;
+
+  final int variantId;
+  final String? color, size, barcode, image, swatchHex;
+  final Decimal? price;
+  final Decimal available;
 }
 
 final class PosCatalogCategory {
-  const PosCatalogCategory(this.json);
-  final PosJson json;
-  int get categoryId => json['category_id'] as int;
-  String get name => json['name'] as String;
-  int get productCount => json['product_count'] as int;
-  Decimal get sold30d => posDecimal(json['sold_30d']);
+  PosCatalogCategory(PosJson json)
+    : categoryId = json['category_id'] as int,
+      name = json['name'] as String,
+      productCount = json['product_count'] as int,
+      sold30d = posDecimal(json['sold_30d']);
+
+  final int categoryId, productCount;
+  final String name;
+  final Decimal sold30d;
 }
+
+Decimal? _optionalDecimal(Object? raw) => raw == null ? null : posDecimal(raw);
 
 final class PosShiftBalanceLine {
   const PosShiftBalanceLine(this.json);
