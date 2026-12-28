@@ -23,16 +23,6 @@ class DamagedRepository implements DamagedStockRepository {
   final IApiClient api;
   static const _stock = AppEndpoint('/rest/v1/v_stock_available');
 
-  List<AccessWarehouse> warehouses(InventoryScope scope, DamagedQuery query) =>
-      scope.warehouses
-          .where(
-            (w) =>
-                w.type == 'DAMAGED' &&
-                (query.branch == null || query.branch == w.branchId) &&
-                (query.warehouse == null || query.warehouse == w.id),
-          )
-          .toList();
-
   Map<String, dynamic> parameters(
     Iterable<AccessWarehouse> scope,
     DamagedQuery q, {
@@ -66,7 +56,7 @@ class DamagedRepository implements DamagedStockRepository {
     final token = cancelled == null ? null : CancelToken();
     if (cancelled != null) unawaited(cancelled.then((_) => token!.cancel()));
     if (!scope.canRead) throw const PermissionFailure();
-    final permitted = warehouses(scope, query);
+    final permitted = damagedWarehouses(scope, query);
     if (permitted.isEmpty)
       return PaginatedResult(
         items: const [],
@@ -112,7 +102,7 @@ class DamagedRepository implements DamagedStockRepository {
   @override
   Future<int?> count(DamagedQuery query, InventoryScope scope) async {
     if (!scope.canRead) throw const PermissionFailure();
-    final permitted = warehouses(scope, query);
+    final permitted = damagedWarehouses(scope, query);
     if (permitted.isEmpty) return 0;
     final result = _unwrap(
       await api.getPaginated<int>(
