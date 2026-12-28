@@ -71,6 +71,10 @@
 - CAT-10 CI 51209753351: replacing a config option must remove the original named argument; explicitly type generic CrudDataSection and row callbacks when feature-gated conditional callbacks defeat inference. Widget tests asserting localized interpolation must call useTranslations(locale) and pass locale to buildTestApp for each direction; otherwise a missing uniformValue translation masks the actual rendered amount.
 
 
+## إصلاحات مؤكدة من مهمة أساس التطوير
+
+- M-02: كان `pos_expense_remote.dart` يستورد `ExpenseKeys` من العرض لتعيين رسائل رفض الوردية. السبب: خلط قرار الأعمال بتوطين الواجهة. Domain يعرّف سبب Failure typed، وPresentation يربطه بمفتاح الترجمة؛ لا تغيّر عقد الخادم أو النصوص. اختبارات `pos_expense_remote_test.dart` و`expense_submission_test.dart` تحمي دلالة الخطأ، وحارس حدود الطبقات يمنع استيراد Data→Presentation.
+
 ## Screen standard regressions
 
 - Two field treatments, floating labels and external picker labels, misaligned form boxes. Adopt AppFieldShell and verify box tops and heights.

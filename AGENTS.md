@@ -51,8 +51,9 @@
 - [screen-spec](.agents/skills/screen-spec/SKILL.md) يضع مواصفة الشاشة عندما يتطلب النطاق دراسة تجربة المستخدم.
 - [screen-ux-review](.agents/skills/screen-ux-review/SKILL.md) يراجع سهولة الاستخدام والتسلسل والمشاكل وفق دليل واضح قبل/بعد التنفيذ.
 - [screen-layout-architect](.agents/skills/screen-layout-architect/SKILL.md) يخطط تقسيم الشاشة وعرضها وتجميع المكونات واستجابتها قبل كتابة الكود.
+- [screen-data-contract](.agents/skills/screen-data-contract/SKILL.md) يتحقق من عقد القراءة والاستعلام والصلاحيات والكتابة قبل بناء الشاشة.
 - [screen-builder](.agents/skills/screen-builder/SKILL.md) ينفّذ الشاشة وفق الـBrief والمواصفة عند انطباقها.
-- [ui-ux-pro-max](.agents/skills/ui-ux-pro-max/SKILL.md) يوفّر مراجع استشارية لخيارات Flutter وسهولة الاستخدام عند طلبها.
+- [ui-ux-pro-max](.agents/skills/ui-ux-pro-max/SKILL.md) يوفّر مراجع استشارية لخيارات Flutter وسهولة الاستخدام في Preflight.
 - [ui-review](.agents/skills/ui-review/SKILL.md) يراجع عرض الشاشة المنفّذة وتفاعلها.
 - [new-feature](.agents/skills/new-feature/SKILL.md) يوجّه تأسيس ميزة بطبقاتها واعتمادياتها واختباراتها.
 - [core-usage](.agents/skills/core-usage/SKILL.md) يحدّد قدرة Core القائمة ويتحقق من عقد استخدامها.
