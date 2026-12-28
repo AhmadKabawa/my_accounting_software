@@ -138,8 +138,11 @@ abstract final class FinanceRoutes {
     Money? returnAmount,
   }) async {
     if (returnId != null &&
-        (type != PaymentVoucherType.refund || supplierRoleId == null ||
-            returnAmount == null || !returnAmount.isPositive)) return;
+        (type != PaymentVoucherType.refund ||
+            supplierRoleId == null ||
+            returnAmount == null ||
+            !returnAmount.isPositive))
+      return;
     final access = context.read<AccessCubit?>();
     final allowed = paymentBranch(access, branch: branch);
     if (access == null || allowed == null || !context.mounted) return;
@@ -163,7 +166,8 @@ abstract final class FinanceRoutes {
         await editor.load();
         if (!context.mounted || !editor.canOperate(access)) return;
         if (editor.ready && !editor.editable) {
-          if (returnId == null) await context.push('/finance/payments/$draftId');
+          if (returnId == null)
+            await context.push('/finance/payments/$draftId');
           return;
         }
       }

@@ -19,31 +19,36 @@ class PurchasingOverviewScreen extends StatelessWidget {
     final state = context.watch<AccessCubit?>()?.state;
     final snapshot = state?.isReady == true ? state?.snapshot : null;
     return AppModuleOverviewTemplate(
-    titleKey: NavKeys.purchasing,
-    subtitle: const AppText(PurchasingInvoiceKeys.overviewSubtitle),
-    searchLabelKey: PurchasingInvoiceKeys.overviewSearch,
-    searchHintKey: PurchasingInvoiceKeys.overviewSearchHint,
-    noResultsKey: PurchasingInvoiceKeys.overviewNoResults,
-    sections: [
-      AppModuleOverviewSection(
-        titleKey: PurchasingInvoiceKeys.overviewGroup,
-        entries: [
-          if (state == null || PurchaseInvoiceAccess.can(snapshot, PurchaseInvoiceAccess.viewPermission))
-          AppModuleOverviewEntry(
-            icon: AppIcons.purchase,
-            titleKey: PurchasingInvoiceKeys.title,
-            descriptionKey: PurchasingInvoiceKeys.invoicesDescription,
-            onOpen: () => context.go(PurchaseInvoicesRoutes.list.path),
-          ),
-          if (ReturnsRoutes.canRead(snapshot))
-            AppModuleOverviewEntry(
-              icon: AppIcons.purchase, titleKey: ReturnKeys.title,
-              descriptionKey: ReturnKeys.description,
-              onOpen: () => context.go(ReturnsRoutes.list.path),
-            ),
-        ],
-      ),
-    ],
+      titleKey: NavKeys.purchasing,
+      subtitle: const AppText(PurchasingInvoiceKeys.overviewSubtitle),
+      searchLabelKey: PurchasingInvoiceKeys.overviewSearch,
+      searchHintKey: PurchasingInvoiceKeys.overviewSearchHint,
+      noResultsKey: PurchasingInvoiceKeys.overviewNoResults,
+      sections: [
+        AppModuleOverviewSection(
+          titleKey: PurchasingInvoiceKeys.overviewGroup,
+          entries: [
+            if (state == null ||
+                PurchaseInvoiceAccess.can(
+                  snapshot,
+                  PurchaseInvoiceAccess.viewPermission,
+                ))
+              AppModuleOverviewEntry(
+                icon: AppIcons.purchase,
+                titleKey: PurchasingInvoiceKeys.title,
+                descriptionKey: PurchasingInvoiceKeys.invoicesDescription,
+                onOpen: () => context.go(PurchaseInvoicesRoutes.list.path),
+              ),
+            if (ReturnsRoutes.canRead(snapshot))
+              AppModuleOverviewEntry(
+                icon: AppIcons.purchase,
+                titleKey: ReturnKeys.title,
+                descriptionKey: ReturnKeys.description,
+                onOpen: () => context.go(ReturnsRoutes.list.path),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

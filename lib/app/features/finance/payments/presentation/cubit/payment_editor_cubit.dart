@@ -155,10 +155,16 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
               v.branchId != branch ||
               supplier == null ||
               v.partyId != await refs.supplierParty(supplier!) ||
-              v.lines.any((l) => l.lineType != PaymentLineType.supplierRefund) ||
+              v.lines.any(
+                (l) => l.lineType != PaymentLineType.supplierRefund,
+              ) ||
               v.allocations.isEmpty ||
-              v.allocations.any((a) => a.documentId != returnId ||
-                  a.documentKind != PaymentAllocationDocumentKind.purchaseReturn))) {
+              v.allocations.any(
+                (a) =>
+                    a.documentId != returnId ||
+                    a.documentKind !=
+                        PaymentAllocationDocumentKind.purchaseReturn,
+              ))) {
         throw const PermissionFailure();
       }
       saved = v;
@@ -289,7 +295,9 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
             }),
     );
     if (targetedRefund) {
-      accounts = accounts.where((a) => a.currencyId == returnAmount?.currencyId).toList();
+      accounts = accounts
+          .where((a) => a.currencyId == returnAmount?.currencyId)
+          .toList();
     }
     if (party == null) return;
     balances = (await repo.getPartyBalances(
@@ -298,7 +306,11 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
     )).fold((f) => throw f, (v) => v);
     if (refund) {
       final returns = await refs.returns(
-        party!, branch, customerRefund, returnId: returnId, amount: returnAmount,
+        party!,
+        branch,
+        customerRefund,
+        returnId: returnId,
+        amount: returnAmount,
       );
       if (targetedRefund && editable && returns.length != 1) {
         throw const ValidationFailure(messageKey: KeyText.empty);
@@ -428,9 +440,11 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
       throw const ValidationFailure(messageKey: KeyText.fxRequired);
     final d = draft();
     if (targetedRefund &&
-        (d.lines.length != 1 || d.allocations.length != 1 ||
+        (d.lines.length != 1 ||
+            d.allocations.length != 1 ||
             d.allocations.single.documentId != returnId ||
-            d.allocations.single.documentKind != PaymentAllocationDocumentKind.purchaseReturn ||
+            d.allocations.single.documentKind !=
+                PaymentAllocationDocumentKind.purchaseReturn ||
             d.allocations.single.settledAmount != returnAmount ||
             d.lines.single.amount != returnAmount)) {
       throw const ValidationFailure(messageKey: KeyText.overAllocated);

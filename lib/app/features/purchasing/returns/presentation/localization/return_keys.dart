@@ -30,6 +30,7 @@ enum ReturnKeys implements AppKey {
   total('الإجمالي', 'Total'),
   value('القيمة', 'Value'),
   tax('الضريبة', 'Tax'),
+  discount('الخصم', 'Discount'),
   all('الكل', 'All'),
   draft('مسودة', 'Draft'),
   posted('مرحّل', 'Posted'),

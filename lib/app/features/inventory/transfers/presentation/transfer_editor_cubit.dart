@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:decimal/decimal.dart';
@@ -26,14 +27,24 @@ final class TransferWorking extends TransferEditorState {
 }
 
 class TransferEditorCubit extends Cubit<TransferEditorState> {
-  TransferEditorCubit(this.repository, this.access, this.catalog, this.draft)
-    : super(const TransferEditing(0));
+  TransferEditorCubit(
+    this.repository,
+    this.access,
+    this.catalog,
+    this.draft, {
+    this.sellableDestinationOnly = false,
+  }) : super(const TransferEditing(0));
   final TransferRepository repository;
   final AccessCubit access;
   final CountCatalog catalog;
   final TransferDraft draft;
+  final bool sellableDestinationOnly;
+  Iterable<AccessWarehouse> get destinations => scope.warehouses.where(
+    (w) => w.id != draft.from && (!sellableDestinationOnly || w.isSellable),
+  );
 
-  TransferScope get scope => TransferScope(access.state.isReady ? access.state.snapshot : null);
+  TransferScope get scope =>
+      TransferScope(access.state.isReady ? access.state.snapshot : null);
   bool get busy => state is TransferWorking;
   bool dirty = false, uncertain = false, loadingBalances = false;
   AppKey? failure, balanceFailure;
@@ -43,9 +54,18 @@ class TransferEditorCubit extends Cubit<TransferEditorState> {
   int _pending = 0;
   int _balanceRequest = 0;
   bool get scanning => _pending > 0;
-  bool get canEdit => scope.can(TransferScope.write) && draft.from != null && scope.operates(draft.from!);
-  bool get canSave => !busy && !scanning && !uncertain && canEdit &&
-      draft.valid && invalid.isEmpty && scope.sees(draft.to!);
+  bool get canEdit =>
+      scope.can(TransferScope.write) &&
+      draft.from != null &&
+      scope.operates(draft.from!);
+  bool get canSave =>
+      !busy &&
+      !scanning &&
+      !uncertain &&
+      canEdit &&
+      draft.valid &&
+      invalid.isEmpty &&
+      destinations.any((w) => w.id == draft.to);
 
   void _notify({bool? working, bool markDirty = false}) {
     if (isClosed) return;
@@ -65,13 +85,21 @@ class TransferEditorCubit extends Cubit<TransferEditorState> {
   }
 
   void destination(int? id) {
-    if (busy || scanning || (id != null && (!scope.sees(id) || id == draft.from))) return;
+    if (busy ||
+        scanning ||
+        (id != null && !destinations.any((w) => w.id == id)))
+      return;
     draft.to = id;
     _notify(markDirty: true);
   }
 
   Future<void> source(int? id) async {
-    if (busy || scanning || id == draft.from || (id != null && !scope.operates(id))) return;
+    if (sellableDestinationOnly ||
+        busy ||
+        scanning ||
+        id == draft.from ||
+        (id != null && !scope.operates(id)))
+      return;
     draft.from = id;
     if (draft.to == id) draft.to = null;
     balances = {};
@@ -90,8 +118,11 @@ class TransferEditorCubit extends Cubit<TransferEditorState> {
     balanceFailure = null;
     _notify();
     final result = await repository.balances(id, scope);
-    if (isClosed || request != _balanceRequest || draft.from != id ||
-        before != scope.snapshot) return;
+    if (isClosed ||
+        request != _balanceRequest ||
+        draft.from != id ||
+        before != scope.snapshot)
+      return;
     loadingBalances = false;
     result.fold((f) {
       balanceFailure = f.messageKey;
@@ -113,7 +144,11 @@ class TransferEditorCubit extends Cubit<TransferEditorState> {
   }
 
   void matrix(Map<int, Decimal> values) {
-    if (busy || scanning || !canEdit || values.values.any((q) => !validQuantity(q))) return;
+    if (busy ||
+        scanning ||
+        !canEdit ||
+        values.values.any((q) => !validQuantity(q)))
+      return;
     for (final entry in values.entries) {
       draft.setQuantity(entry.key, entry.value);
       invalid.remove(entry.key);
@@ -132,25 +167,28 @@ class TransferEditorCubit extends Cubit<TransferEditorState> {
     if (busy || !canEdit) return;
     ++_pending;
     _notify();
-    _scanTail = _scanTail.then((_) async {
-      final before = scope.snapshot;
-      final sender = draft.from;
-      final result = await repository.catalogSource.barcode(code);
-      if (isClosed || before != scope.snapshot || sender != draft.from) return;
-      result.fold((f) => failure = f.messageKey, (id) {
-        if (id == null || catalog.variants[id]?.active != true) {
-          failure = TransferKeys.unknownBarcode;
-        } else {
-          draft.scan(id);
-          invalid.remove(id);
-          failure = null;
-          dirty = true;
-        }
-      });
-    }).whenComplete(() {
-      --_pending;
-      _notify();
-    });
+    _scanTail = _scanTail
+        .then((_) async {
+          final before = scope.snapshot;
+          final sender = draft.from;
+          final result = await repository.catalogSource.barcode(code);
+          if (isClosed || before != scope.snapshot || sender != draft.from)
+            return;
+          result.fold((f) => failure = f.messageKey, (id) {
+            if (id == null || catalog.variants[id]?.active != true) {
+              failure = TransferKeys.unknownBarcode;
+            } else {
+              draft.scan(id);
+              invalid.remove(id);
+              failure = null;
+              dirty = true;
+            }
+          });
+        })
+        .whenComplete(() {
+          --_pending;
+          _notify();
+        });
   }
 
   Future<int?> save() async {
@@ -161,15 +199,19 @@ class TransferEditorCubit extends Cubit<TransferEditorState> {
     try {
       final result = await repository.save(draft, scope);
       if (isClosed || before != scope.snapshot) return null;
-      return result.fold((f) {
-        failure = f.messageKey;
-        uncertain = f is TransferUncertain ||
-            f.messageKey == TransferKeys.versionConflict;
-        return null;
-      }, (row) {
-        dirty = false;
-        return row['id'] as int;
-      });
+      return result.fold(
+        (f) {
+          failure = f.messageKey;
+          uncertain =
+              f is TransferUncertain ||
+              f.messageKey == TransferKeys.versionConflict;
+          return null;
+        },
+        (row) {
+          dirty = false;
+          return row['id'] as int;
+        },
+      );
     } finally {
       _notify(working: false);
     }

@@ -37,6 +37,25 @@ class CountDocumentPage extends StatelessWidget {
     this.variant,
     this.reason,
   });
+  factory CountDocumentPage.fromCreateRoute(
+    GoRouterState route, {
+    required CountRepository repository,
+    required AccessCubit access,
+    required FlashMessages messages,
+  }) {
+    final query = route.uri.queryParameters;
+    return CountDocumentPage(
+      repository: repository,
+      access: access,
+      messages: messages,
+      warehouse: int.tryParse(query['warehouse'] ?? ''),
+      variant: int.tryParse(query['variant'] ?? ''),
+      reason: CountReason.values
+          .where((r) => r.code == query['reason'])
+          .firstOrNull,
+    );
+  }
+
   final int? id, warehouse, variant;
   final CountReason? reason;
   final CountRepository repository;
@@ -57,7 +76,14 @@ class CountDocumentPage extends StatelessWidget {
           onRetry: access.retry,
         );
       return _DocumentBody(
-        key: ValueKey((id, warehouse, variant, reason, state.snapshot, state.selectedBranchId)),
+        key: ValueKey((
+          id,
+          warehouse,
+          variant,
+          reason,
+          state.snapshot,
+          state.selectedBranchId,
+        )),
         repository: repository,
         access: access,
         messages: messages,
@@ -117,8 +143,11 @@ class _DocumentBodyState extends State<_DocumentBody> {
             widget.warehouse,
           )
         : row.warehouse;
-    if (row == null && widget.variant != null && widget.warehouse != null &&
-        preferred != widget.warehouse) return const Left(PermissionFailure());
+    if (row == null &&
+        widget.variant != null &&
+        widget.warehouse != null &&
+        preferred != widget.warehouse)
+      return const Left(PermissionFailure());
     final catalog = await widget.repository.catalog();
     if (s.snapshot != _scope.snapshot) return const Left(PermissionFailure());
     return catalog.map(
@@ -183,7 +212,8 @@ class _DocumentBodyState extends State<_DocumentBody> {
               uuid: row?.uuid ?? CountDraft.newUuid(),
               warehouse: wh,
               date: row?.date ?? CountDates.today(),
-              reason: row?.reason ?? widget.reason ?? CountReason.countCorrection,
+              reason:
+                  row?.reason ?? widget.reason ?? CountReason.countCorrection,
               notes: row?.notes ?? '',
               id: row?.id,
               version: row?.version,

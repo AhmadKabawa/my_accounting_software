@@ -47,13 +47,17 @@ class PurchaseInvoiceDocumentActions extends StatelessWidget {
               ReturnKeys.invoiceAction,
               variant: AppButtonVariant.outlined,
               onPressed: state.isBusy || state.requiresReview || !canStart
-                  ? null : () async {
-                    await context.push(ReturnsRoutes.newPath(invoice: invoice.id));
-                    if (!editor.isClosed) await editor.load(invoice.id);
-                  },
+                  ? null
+                  : () async {
+                      await context.push(
+                        ReturnsRoutes.newPath(invoice: invoice.id),
+                      );
+                      if (!editor.isClosed) await editor.load(invoice.id);
+                    },
             ),
           if (canReturn && !canStart) const AppText(ReturnKeys.branchDenied),
-          if (financeActions) PurchaseInvoicePrintAction(id: invoice.id, enabled: !state.isBusy),
+          if (financeActions)
+            PurchaseInvoicePrintAction(id: invoice.id, enabled: !state.isBusy),
           if (financeActions && editor.canPay(invoice.branchId))
             if (editor.pendingPayment(invoice.id)) ...[
               AppButton(

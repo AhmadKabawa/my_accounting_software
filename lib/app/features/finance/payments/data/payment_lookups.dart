@@ -219,21 +219,23 @@ class PaymentLookups {
       for (final r in data)
         if (!targeted ||
             (r['id'] == returnId && r['currency_id'] == amount!.currencyId))
-        (
-          OpenPaymentDocument(
-            id: r['id'],
-            documentDate: DateTime.parse(r['return_date']),
-            currencyId: r['currency_id'],
-            remaining: targeted ? amount! : Money.fromRaw(r['subtotal'], r['currency_id']),
-            documentKind: customer
-                ? PaymentAllocationDocumentKind.salesReturn
-                : PaymentAllocationDocumentKind.purchaseReturn,
-            documentNumber: r['return_number'],
+          (
+            OpenPaymentDocument(
+              id: r['id'],
+              documentDate: DateTime.parse(r['return_date']),
+              currencyId: r['currency_id'],
+              remaining: targeted
+                  ? amount!
+                  : Money.fromRaw(r['subtotal'], r['currency_id']),
+              documentKind: customer
+                  ? PaymentAllocationDocumentKind.salesReturn
+                  : PaymentAllocationDocumentKind.purchaseReturn,
+              documentNumber: r['return_number'],
+            ),
+            r['currency_id'] == base
+                ? Decimal.one
+                : Decimal.parse('${r['original']['exchange_rate']}'),
           ),
-          r['currency_id'] == base
-              ? Decimal.one
-              : Decimal.parse('${r['original']['exchange_rate']}'),
-        ),
     ];
   }
 }

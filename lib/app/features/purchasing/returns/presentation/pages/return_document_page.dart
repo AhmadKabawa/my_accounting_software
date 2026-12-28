@@ -23,7 +23,7 @@ import '../return_editor_cubit.dart';
 import '../routing/returns_routes.dart';
 import '../widgets/return_editor_fields.dart';
 import '../widgets/return_values.dart';
-import 'return_detail.dart';
+import 'return_detail_page.dart';
 
 class ReturnDocumentPage extends StatelessWidget {
   const ReturnDocumentPage({
@@ -143,6 +143,8 @@ class _ReturnDocumentViewState extends State<ReturnDocumentView> {
       _confirming = false;
       if (!mounted || !leave) return;
       editor.discard();
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
     }
     if (context.canPop()) {
       context.pop();

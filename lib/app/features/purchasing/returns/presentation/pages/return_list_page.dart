@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
@@ -15,7 +16,7 @@ import '../localization/return_keys.dart';
 import '../return_list_config.dart';
 import '../return_list_cubit.dart';
 
-class ReturnListPage extends StatelessWidget {
+class ReturnListPage extends StatefulWidget {
   const ReturnListPage({
     super.key,
     required this.repository,
@@ -29,8 +30,29 @@ class ReturnListPage extends StatelessWidget {
   final ReturnQuery query;
 
   @override
+  State<ReturnListPage> createState() => _ReturnListPageState();
+}
+
+class _ReturnListPageState extends State<ReturnListPage> {
+  ReturnListCubit? _list;
+
+  @override
+  void didUpdateWidget(covariant ReturnListPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.query == widget.query) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final list = _list;
+      if (!mounted || list == null || list.isClosed) return;
+      final target = widget.query;
+      if (!mapEquals(list.state.query.parameters, target.parameters)) {
+        list.setQuery(target.change(pageSize: list.state.query.pageSize));
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
-    bloc: access,
+    bloc: widget.access,
     builder: (_, state) {
       final scope = ReturnAccess(state.isReady ? state.snapshot : null);
       if (!scope.can(ReturnAccess.read)) {
@@ -41,7 +63,9 @@ class ReturnListPage extends StatelessWidget {
               ? AppPageState.loading
               : AppPageState.error,
           errorKey: state.failure?.messageKey ?? ErrorKeys.permission,
-          onRetry: state.status == AccessStatus.failure ? access.retry : null,
+          onRetry: state.status == AccessStatus.failure
+              ? widget.access.retry
+              : null,
         );
       }
       return CrudListScreen<
@@ -50,9 +74,14 @@ class ReturnListPage extends StatelessWidget {
         ReturnListCubit,
         PagedMutationKind
       >(
-        key: ValueKey((state.snapshot, query)),
+        key: ValueKey(state.snapshot),
         config: returnListConfig(
-          () => ReturnListCubit(repository, access, messages, query),
+          () => _list = ReturnListCubit(
+            widget.repository,
+            widget.access,
+            widget.messages,
+            widget.query,
+          ),
           showAdd: scope.canWrite,
         ),
       );

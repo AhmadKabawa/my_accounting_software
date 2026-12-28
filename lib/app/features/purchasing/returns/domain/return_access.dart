@@ -24,8 +24,8 @@ class ReturnAccess {
       ? const []
       : [
           for (final w in snapshot!.warehouses)
-            if (w.branchId == branch ||
-                (w.branchId == null &&
+            if ((w.branchId == branch || w.branchId == null) &&
+                (w.branchId != null && w.type != 'CENTRAL' ||
                     can(const Permission('warehouse.central.access'))))
               w,
         ];

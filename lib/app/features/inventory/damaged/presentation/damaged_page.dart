@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
@@ -14,7 +15,7 @@ import 'damaged_cubit.dart';
 import 'damaged_keys.dart';
 import 'damaged_list_config.dart';
 
-class DamagedPage extends StatelessWidget {
+class DamagedPage extends StatefulWidget {
   const DamagedPage({
     super.key,
     required this.repository,
@@ -29,8 +30,29 @@ class DamagedPage extends StatelessWidget {
   final DamagedQuery query;
 
   @override
+  State<DamagedPage> createState() => _DamagedPageState();
+}
+
+class _DamagedPageState extends State<DamagedPage> {
+  DamagedCubit? _list;
+
+  @override
+  void didUpdateWidget(covariant DamagedPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.query == widget.query) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final list = _list;
+      if (!mounted || list == null || list.isClosed) return;
+      final target = widget.query;
+      if (!mapEquals(list.state.query.parameters, target.parameters)) {
+        list.setQuery(target.change(pageSize: list.state.query.pageSize));
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
-    bloc: access,
+    bloc: widget.access,
     builder: (context, state) {
       final scope = InventoryScope(state.isReady ? state.snapshot : null);
       if (!scope.canRead) {
@@ -41,7 +63,9 @@ class DamagedPage extends StatelessWidget {
               ? AppPageState.loading
               : AppPageState.error,
           errorKey: state.failure?.messageKey ?? ErrorKeys.permission,
-          onRetry: state.status == AccessStatus.failure ? access.retry : null,
+          onRetry: state.status == AccessStatus.failure
+              ? widget.access.retry
+              : null,
         );
       }
       return CrudListScreen<
@@ -50,9 +74,14 @@ class DamagedPage extends StatelessWidget {
         DamagedCubit,
         PagedMutationKind
       >(
-        key: ValueKey((state.snapshot, query)),
+        key: ValueKey(state.snapshot),
         config: damagedListConfig(
-          () => DamagedCubit(repository, access, messages, query),
+          () => _list = DamagedCubit(
+            widget.repository,
+            widget.access,
+            widget.messages,
+            widget.query,
+          ),
         ),
       );
     },

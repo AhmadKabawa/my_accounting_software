@@ -239,7 +239,7 @@ class ReturnRepository {
 
   ReturnInvoiceOption _option(ReturnRow row) => ReturnInvoiceOption(
     row['id'] as int,
-    row['invoice_number'] as String,
+    row['invoice_number'] as String? ?? '',
     ReturnRepository._supplier(row['supplier']),
     row['branch_id'] as int,
   );

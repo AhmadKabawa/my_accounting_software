@@ -9,7 +9,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_page_templ
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
@@ -18,6 +17,7 @@ import '../../domain/purchase_return.dart';
 import '../localization/return_keys.dart';
 import '../return_editor_cubit.dart';
 import 'return_invoice_picker.dart';
+import 'return_input.dart';
 import 'return_values.dart';
 
 class ReturnEditorFields extends StatelessWidget {
@@ -69,14 +69,14 @@ class ReturnEditorFields extends StatelessWidget {
                     ? ReturnKeys.refundImpact
                     : ReturnKeys.creditImpact,
               ),
-              _ReturnInput(
+              ReturnInput(
                 label: ReturnKeys.reason,
                 value: editor.draft.reason,
                 enabled: editable,
                 requiredField: true,
                 changed: (v) => editor.update(editor.draft.change(reason: v)),
               ),
-              _ReturnInput(
+              ReturnInput(
                 label: ReturnKeys.notes,
                 value: editor.draft.notes,
                 enabled: editable,
@@ -131,10 +131,30 @@ class _InvoiceReference extends StatelessWidget {
           AppDateText(value: invoice.date, dateOnly: true),
         ),
         ReturnField(ReturnKeys.currency, AppText.raw(invoice.currencyCode)),
+        if (invoice.discount != Decimal.zero)
+          ReturnField(
+            ReturnKeys.discount,
+            returnAmount(
+              Money(invoice.discount, invoice.currencyId),
+              invoice.currencyCode,
+              saved: true,
+            ),
+          ),
+
         const AppText(ReturnKeys.invoiceLines, type: AppTextType.titleSmall),
         if (invoice.lines.isEmpty) const AppText(ReturnKeys.noLines),
         for (final line in invoice.lines) ...[
           ValueOrDash(value: line.variant ?? line.product),
+          if (line.discount != Decimal.zero)
+            ReturnField(
+              ReturnKeys.discount,
+              returnAmount(
+                Money(line.discount, invoice.currencyId),
+                invoice.currencyCode,
+                saved: true,
+              ),
+            ),
+
           Wrap(
             spacing: context.ui.spacing.md,
             runSpacing: context.ui.spacing.sm,
@@ -207,7 +227,7 @@ class _ReturnLines extends StatelessWidget {
                 invoice.currencyCode,
               ),
             ),
-            _ReturnInput(
+            ReturnInput(
               key: ValueKey(line.id),
               label: ReturnKeys.quantity,
               value: editor.draft.quantities[line.id] ?? '',
@@ -220,52 +240,4 @@ class _ReturnLines extends StatelessWidget {
       ],
     ).build();
   }
-}
-
-class _ReturnInput extends StatefulWidget {
-  const _ReturnInput({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.enabled,
-    required this.changed,
-    this.numeric = false,
-    this.requiredField = false,
-  });
-  final ReturnKeys label;
-  final String value;
-  final bool enabled, numeric, requiredField;
-  final ValueChanged<String> changed;
-
-  @override
-  State<_ReturnInput> createState() => _ReturnInputState();
-}
-
-class _ReturnInputState extends State<_ReturnInput> {
-  late final _controller = TextEditingController(text: widget.value);
-
-  @override
-  void didUpdateWidget(covariant _ReturnInput oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (_controller.text != widget.value) _controller.text = widget.value;
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AppTextField(
-    controller: _controller,
-    labelKey: widget.label,
-    enabled: widget.enabled,
-    isRequired: widget.requiredField,
-    onChanged: widget.changed,
-    keyboardType: widget.numeric
-        ? const TextInputType.numberWithOptions(decimal: true)
-        : null,
-    textDirection: widget.numeric ? TextDirection.ltr : null,
-  );
 }
