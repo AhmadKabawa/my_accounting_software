@@ -11,8 +11,8 @@
 | 1B | خارج نطاق الوكيل — المالك | قياس سابق فقط؛ المالك سيشغّل dart format | لا / غير مطلوب من الوكيل | قرار المالك: تخطّ التنسيق والـformat gate؛ استمر في المشاكل الفعلية |
 | 2A | منفذ | ناجح كاملاً — [CI 52304503784](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52304503784) | نعم — [PR #337](https://github.com/AhmadKabawa/my_accounting_software/pull/337) | مهارة screen-data-contract، P1.5 UI UX Pro Max، مراجعة العقود وسجل الأخطاء؛ شجرة main مطابقة |
 | 3A | عقد المستند المركب وتجربة مرتجع الشراء | [CI 52333153547 ناجح كاملاً](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52333153547)؛ 28 اختباراً موجهاً محلياً | نعم — [PR #338](https://github.com/AhmadKabawa/my_accounting_software/pull/338) | سقف الفاتورة 2 مقابل مخزون فعلي 1 في اختبار الكيوبت؛ مصفوفة 16 حالة ومسار المرتجع |
-| 3B | بطاقات CRUD والقراءة والتفاصيل مرفوعة بستة ملفات | [CI 52335773814](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52335773814) جارٍ | لا — [PR #339](https://github.com/AhmadKabawa/my_accounting_software/pull/339) | الرأس `d6f7ef073a28b4dd773ff481e2ab1c62565fba80` والأساس دمج 3A؛ الفهرس في 3C |
-| 3C | بطاقات V1 جاهزة بفرع الفحص | نفس preflight 52304092102 ناجح | لا | الأنواع الستة المتبقية + فهرس العشرة |
+| 3B | بطاقات CRUD والقراءة والتفاصيل بستة ملفات | [CI 52335773814 ناجح كاملاً](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52335773814)؛ 9 فحوص وثائق محلياً | نعم — [PR #339](https://github.com/AhmadKabawa/my_accounting_software/pull/339) | الشجرة المدمجة تطابق الرأس المختبر |
+| 3C | البطاقات الست المتبقية وفهرس الأنواع العشرة | [CI 52338820334](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52338820334) جارٍ | لا — [PR #340](https://github.com/AhmadKabawa/my_accounting_software/pull/340) | الرأس `4b65321768dca02c6966cd7de9555f7b7801cb24` والأساس دمج 3B |
 | 4A | إصلاحات النطاق مرفوعة في [6d8d9972e](https://github.com/AhmadKabawa/my_accounting_software/commit/6d8d9972e) | Analyze واختبارات موجهة محلياً؛ CI الكامل بعد 3C | لا | الدليل والقيود والفترات والمخزون والمرتجعات والتالف وسجل الورديات؛ المسودة تبقى عند فشل تحقق مؤقت وتختفي عند سحب الصلاحية |
 | 4B | عقود POS typed reads جاهزة | [preflight 52305101438 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52305101438) | لا | history/expenses/detail/filters، 7 مفاتيح و9 occurrences متقاعدة؛ بقية POS-06 (catalog) مفتوحة |
 | 4C | عقود Domain وDI للمرتجعات والتالف جاهزة؛ إصلاح خطأ تحليل الفلتر | [preflight 52306285056 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52306285056) بعد [فشل 52305805842](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52305805842) | لا | 8 مفاتيح/occurrences متقاعدة في دفعتها؛ إلغاء طلب القائمة؛ timeout/reopen العابر للجلسات وM-05 باقيان |
@@ -39,7 +39,7 @@
 
 ## آخر نقطة استئناف
 
-- دُمجت 3A في `main@75be60347363bd1057e935624d2e26c14ad196f5` وزومن هذا الفرع. شجرة الدمج `f03e992eb39474102639851811898897533003f4` تطابق رأس الاختبار ومرجع دمج الـPR. افتُتح [PR #339](https://github.com/AhmadKabawa/my_accounting_software/pull/339) لمرحلة 3B. الخطوة التالية: تحقق من [CI الكامل للرأس](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52335773814) ثم ادمج عند النجاح وزامِن الفرع.
+- دُمجت 3B في `main@c30eab9411117dbffeff5cf155073dbd7ce18357` وزومن هذا الفرع. شجرة الدمج `7a7f2f456cff21ff4069621b6230ce31cc8cbe38` تطابق رأس الاختبار ومرجع دمج الـPR. افتُتح [PR #340](https://github.com/AhmadKabawa/my_accounting_software/pull/340) لمرحلة 3C. الخطوة التالية: تحقق من [CI الكامل للرأس](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52338820334)، ثم ادمج عند النجاح وزامِن الفرع.
 
 ### فروع العمل المرفوعة أثناء CI لمرحلة 3A
 
@@ -48,8 +48,8 @@
 | 3B | [411738aa4](https://github.com/AhmadKabawa/my_accounting_software/commit/411738aa4) | ستة ملفات؛ الفهرس مؤجل إلى 3C |
 | 3C | [f1fd002ec](https://github.com/AhmadKabawa/my_accounting_software/commit/f1fd002ec) | ست بطاقات وروابطها وفهرس الأنواع العشرة |
 | 4A | [6d8d9972e](https://github.com/AhmadKabawa/my_accounting_software/commit/6d8d9972e) | عُزلت طلبات النطاق في القوائم والتفاصيل، مع استمرار تجربة المسودة عبر فشل تحقق مؤقت. نجحت الفحوص المحلية المذكورة أعلاه |
-| 4B | [ad4d13f77](https://github.com/AhmadKabawa/my_accounting_software/commit/ad4d13f77) | عقود الورديات وحقنها في المسارات فوق 4A و3C المحضرتين؛ نقل كتالوج POS إلى projections typed قيد التحقق |
-| 4C | [328da252d](https://github.com/AhmadKabawa/my_accounting_software/commit/328da252d) | تركيب عقود المرتجع والتالف فوق 4A/4B المحضّرتين، مع الإبقاء على 3A. نجح 70 اختباراً محلياً شملت حراس الوثائق والطبقات والمرتجعات والتالف وقراءة الورديات. تقليص baseline إلى 119/132 في فرع الفحص؛ يعاد احتسابه بعد دمج 4B. تدقيق M-05 وtimeout/reopen مفتوحان |
+| 4B | [b9ee2b81a](https://github.com/AhmadKabawa/my_accounting_software/commit/b9ee2b81a) | عقود الورديات وحقنها في المسارات، ونقل كتالوج POS إلى projections typed. نجح 25 اختباراً محلياً مع حارس الطبقات؛ 126 مفتاحاً/139 occurrence |
+| 4C | [d0849cfb2](https://github.com/AhmadKabawa/my_accounting_software/commit/d0849cfb2) | تركيب عقود المرتجع والتالف فوق 4A/4B المحضرتين. استعمل فرق هذا الرأس عن `b9ee2b81a` كاملاً عند النقل؛ الرأس الوسيط `5dacc6068` مسودة دمج مصححة في الرأس الأخير. baseline مدمج تجريبياً 126/139 → 118/131؛ يعاد احتسابه بعد دمج 4B. تدقيق M-05 وtimeout/reopen مفتوحان |
 
 هذه رؤوس فحص بانتظار إعادة المقارنة مع main والـCI الكامل قبل دمج مراحلها. Flutter 3.38.1 وDart 3.10.0 متاحان الآن محلياً، وبدأ الفحص الموجّه لـ3A.
 
@@ -86,3 +86,4 @@
 | 2026-12-28 / 1A | حارس AST + markers وbaseline وno growth | `3ce98a1946fc1dfaea6dedca9debee498a4ee263` | [52302271258 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52302271258) | [#336](https://github.com/AhmadKabawa/my_accounting_software/pull/336) — `f9c1160213b0e40f021a267e2fb3aa67a790e9df`، شجرة main مطابقة | 2A؛ 1B مسؤولية المالك |
 | 2026-12-28 / 2A | مهارة عقد البيانات وUI UX Pro Max ودورة منع التكرار | `ed9406acde6e189e7bf7691e85a1a27e433a8a21` | [52304503784 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52304503784) — Analyze و5/full وgate | [#337](https://github.com/AhmadKabawa/my_accounting_software/pull/337) — `366b50e2a5d6a66528a1a7ef247501cced43d6e7`، شجرة main مطابقة | استئناف 3A؛ باقي الفروع في جدول التسليم |
 | 2026-12-28 / 3A | عقد المركب وظهور سقف الإرجاع بجوار الكمية | `c651a1911de1e5f856b2d99d9e56e34a6b589e86` | [52333153547 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52333153547) — Analyze/Chrome و5 أجزاء والبوابة | [#338](https://github.com/AhmadKabawa/my_accounting_software/pull/338) — `75be60347363bd1057e935624d2e26c14ad196f5`، الشجرة مطابقة | 3B؛ لم يُختبر جهاز حقيقي أو تكبير النص أو RLS حي |
+| 2026-12-28 / 3B | عقود CRUD والقراءة والتفاصيل | `d6f7ef073a28b4dd773ff481e2ab1c62565fba80` | [52335773814 ناجح](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52335773814) — Analyze/Chrome و5 أجزاء والبوابة | [#339](https://github.com/AhmadKabawa/my_accounting_software/pull/339) — `c30eab9411117dbffeff5cf155073dbd7ce18357`، الشجرة مطابقة | 3C |
