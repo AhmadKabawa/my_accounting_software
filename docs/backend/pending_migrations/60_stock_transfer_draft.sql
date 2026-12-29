@@ -1,5 +1,3 @@
--- INV-02 — pending owner review. Never execute against production from CI.
-begin;
 create or replace function public.save_stock_transfer_draft(
   p_transfer_id bigint, p_header jsonb, p_items jsonb
 ) returns jsonb
@@ -51,7 +49,7 @@ begin
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(v_uuid::text,0));
   if p_transfer_id is null then
     if v_version is not null or exists(select 1 from public.stock_transfers where uuid=v_uuid) then
-      perform erp.raise_err('ERP22','INVALID_STATE','TRANSFER_VERSION_CONFLICT');
+      perform erp.raise_err('ERP22','INVALID_STATE','TRANSFER_VERSION_CONFLICT','TRANSFER_VERSION_CONFLICT');
     end if;
     insert into public.stock_transfers(uuid,from_warehouse_id,to_warehouse_id,requested_at,notes)
       values(v_uuid,v_from,v_to,now(),v_notes)
@@ -66,7 +64,7 @@ begin
       perform erp.raise_err('ERP01','DOC_LOCKED','Transfer is locked');
     end if;
     if t.uuid is distinct from v_uuid or t.updated_at is distinct from v_version then
-      perform erp.raise_err('ERP22','INVALID_STATE','TRANSFER_VERSION_CONFLICT');
+      perform erp.raise_err('ERP22','INVALID_STATE','TRANSFER_VERSION_CONFLICT','TRANSFER_VERSION_CONFLICT');
     end if;
     update public.stock_transfers
       set from_warehouse_id=v_from,to_warehouse_id=v_to,notes=v_notes
@@ -87,4 +85,4 @@ begin
 end $function$;
 revoke all on function public.save_stock_transfer_draft(bigint,jsonb,jsonb) from public, anon;
 grant execute on function public.save_stock_transfer_draft(bigint,jsonb,jsonb) to authenticated;
-commit;
+notify pgrst, 'reload schema';

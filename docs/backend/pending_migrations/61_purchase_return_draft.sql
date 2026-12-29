@@ -1,6 +1,3 @@
--- PUR-04. Pending deployment. Do not run against a live database from CI.
-begin;
-
 alter table public.purchase_returns add column draft_request_id uuid;
 alter table public.purchase_returns add constraint purchase_returns_draft_request_key
   unique (draft_request_id);
@@ -42,6 +39,8 @@ before insert or update of purchase_return_id,payment_id,allocation_type
 on public.payment_allocations for each row
 execute function erp.guard_purchase_draft_refund();
 
+-- Costs are read through public.v_purchase_items_costs (costs.view + branch),
+-- because authenticated has no column SELECT on unit_cost/total_cost.
 create function public.save_purchase_return_draft(
   p_return_id bigint, p_header jsonb, p_items jsonb
 ) returns jsonb
@@ -50,7 +49,7 @@ as $function$
 declare
   v_return public.purchase_returns;
   v_invoice public.purchase_invoices;
-  v_line public.purchase_invoice_items;
+  v_line record;
   v_warehouse public.warehouses;
   v_request uuid := (p_header->>'request_id')::uuid;
   v_invoice_id bigint := (p_header->>'purchase_invoice_id')::bigint;
@@ -104,11 +103,12 @@ begin
       then
         perform erp.raise_err('ERP18','DOC_LINK_MISMATCH','Invalid refund link');
       end if;
-      select coalesce(sum(round(i.quantity * i.unit_cost,4)
+      select coalesce(sum(round(i.quantity * c.unit_cost,4)
         + round(coalesce(l.tax_amount,0) * i.quantity / l.quantity,4)),0)
         into v_total
         from public.purchase_return_items i
         join public.purchase_invoice_items l on l.id=i.purchase_invoice_item_id
+        join public.v_purchase_items_costs c on c.id=l.id
         where i.purchase_return_id=v_return.id;
       if v_total <= 0 or not exists (
         select 1 from public.payment_allocations a
@@ -178,7 +178,7 @@ begin
     perform erp.raise_err('ERP22','INVALID_STATE','Invalid return header or duplicate lines');
   end if;
   for v_item in select value from jsonb_array_elements(p_items) loop
-    select * into v_line from public.purchase_invoice_items
+    select id, quantity into v_line from public.purchase_invoice_items
       where id=(v_item->>'purchase_invoice_item_id')::bigint and purchase_invoice_id=v_invoice.id;
     v_quantity := (v_item->>'quantity')::numeric;
     if not found or v_item - 'purchase_invoice_item_id' - 'quantity' <> '{}'::jsonb
@@ -211,10 +211,10 @@ begin
   end if;
   insert into public.purchase_return_items(purchase_return_id,purchase_invoice_item_id,
     variant_id,quantity,unit_cost,total_cost)
-  select v_return.id,l.id,l.variant_id,(i->>'quantity')::numeric,l.unit_cost,
-    round((i->>'quantity')::numeric*l.unit_cost,4)
+  select v_return.id,c.id,c.variant_id,(i->>'quantity')::numeric,c.unit_cost,
+    round((i->>'quantity')::numeric*c.unit_cost,4)
   from jsonb_array_elements(p_items) i
-  join public.purchase_invoice_items l on l.id=(i->>'purchase_invoice_item_id')::bigint;
+  join public.v_purchase_items_costs c on c.id=(i->>'purchase_invoice_item_id')::bigint;
   return jsonb_build_object('id',v_return.id,'return_number',v_return.return_number,
     'updated_at',v_return.updated_at);
 exception
@@ -227,4 +227,4 @@ $function$;
 
 revoke all on function public.save_purchase_return_draft(bigint,jsonb,jsonb) from public, anon;
 grant execute on function public.save_purchase_return_draft(bigint,jsonb,jsonb) to authenticated;
-commit;
+notify pgrst, 'reload schema';
