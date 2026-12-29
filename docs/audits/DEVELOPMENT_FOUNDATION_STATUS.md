@@ -238,3 +238,16 @@
 
 - [#355](https://github.com/AhmadKabawa/my_accounting_software/pull/355) **مدمج** بعد نجاح [CI 52420682289](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52420682289) بالكامل (Analyze وChrome وخمسة shards والبوابة) على الرأس `1eb702bad9fe00a69d7fbfd5de36c43274e88464`. الأساس الفعلي عند الدمج `c5746855693707cd687ba7aa10bf06f71fbe7582` يحمل شجرة #354 المختبرة. خمسة مسارات فرق؛ merge ref قبل الدمج يطابق الرأس المختبر. main `cb4b721982cd5943305827635834b7bb64e58fd1`، الشجرة `599524f1d35fa574760df32481808e3e13998de8` مطابقة حرفياً. إصلاح فشل القراءة الجزئية وretry ومنع stale/scope في نظرة المخزون.
 - [#356](https://github.com/AhmadKabawa/my_accounting_software/pull/356) مسودة INV-02، رأس `3359192324d98cebc689851c3dd8f2ab9fa1fe35` يضم كامل رأس #355، نفس شجرة التحضير الناجح `99658508558e0202d59e36da54e32466bdf7fbd9` وثلاثة ملفات فوقه. [CI 52422534373](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52422534373) in_progress؛ يلزم CI المستقل قبل الدمج. INV-10 وFIN-03 فحص التحضير المتراكم ناجح، PAY-04 محفوظ.
+
+### دفعات CI المستقلة المتوازية بعد دمج INV-09
+
+| الدفعة | PR / رأس مستقل | فرقها عن الدفعة السابقة | CI |
+|---|---|---:|---|
+| INV-02 | [#356](https://github.com/AhmadKabawa/my_accounting_software/pull/356) `3359192324d98cebc689851c3dd8f2ab9fa1fe35` | 3 | [52422534373](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52422534373) in_progress |
+| INV-10 | [#357](https://github.com/AhmadKabawa/my_accounting_software/pull/357) `32cacf187cc5b1b2aca87526c53fe320da770b91` | 3 | [52422725483](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52422725483) in_progress |
+| FIN-03 | [#358](https://github.com/AhmadKabawa/my_accounting_software/pull/358) `f46742cda9e62a5f56c94614a840715b818f6cbe` | 9 | [52422777699](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52422777699) queued |
+| PAY-04 | [#359](https://github.com/AhmadKabawa/my_accounting_software/pull/359) `5f88507dcd7b2e5c7a97e3ca7b7be5e9fde82b5f` | 3 | [52422830606](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52422830606) queued |
+| INV-07 safeguards | [#360](https://github.com/AhmadKabawa/my_accounting_software/pull/360) `f8e30cbe52f2c392e42c5ac987986c56cdc38e50` | 2 | [52423112440](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52423112440) queued |
+
+- #360 يثبت خلل الحفظ متعدد الطلبات عند تغير AccessState أثناء upsert أو أثناء delete batch رغم بقاء صلاحية المستودع؛ يجمد سياق العملية، يتوقف بعد إقرار الدفعات السابقة، يبقي التعديلات غير المقر بها قيد المسودة في المحرر الحي، ولا يعرض نجاحاً كاملاً أو يعيد جلب بيانات نطاق جديد. اختباران لانتقال A→B وأيضاً A→B→A أثناء الحفظ. لا تغيير لعقد الكتابة، ولا ضمان لذرية الحفظ أو استرداد timeout-after-commit أو مسودة بعد إغلاق المحرر. يلزم CI مستقل وموافقة لعقد backend إن أريد إغلاق INV-07 بالكامل.
+- ترتيب الدمج: 356 ثم 357 ثم 358 ثم 359 ثم 360. الفحوص التراكمية السابقة ليست بديلاً عن CI لكل رأس. لا دمج قبل نجاح كامل والتحقق من أساس الدمج الفعلي وشجرة merge ref ومطابقتها للرأس المختبر ومن فرق الدفعة المستقل؛ أي تغير في المحتوى يتطلب مزامنة/فحصاً جديداً.
