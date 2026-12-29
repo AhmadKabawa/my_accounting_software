@@ -44,8 +44,8 @@ void main() {
   }
 
   for (final (path, breadcrumb) in [
-    (CurrenciesRoutes.currencies.path, currenciesListConfig.breadcrumb!),
-    (ExchangeRatesRoutes.exchangeRates.path, exchangeRatesListConfig.breadcrumb!),
+    (CurrenciesRoutes.currencies.path, currenciesListConfig.breadcrumb),
+    (ExchangeRatesRoutes.exchangeRates.path, exchangeRatesListConfig.breadcrumb),
   ]) {
     testWidgets('the breadcrumb on $path returns to finance', (tester) async {
       useTranslations(const Locale('en'));
