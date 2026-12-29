@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
@@ -57,7 +55,18 @@ class _PosHeldState extends State<PosHeld> {
     }
   }
 
+  bool _canResumeIn(int session) =>
+      mounted &&
+      !c.isClosed &&
+      c.session == session &&
+      c.access.state.isReady &&
+      c.shift?.cashierUserId == c.access.state.snapshot?.userId &&
+      c.allowed &&
+      c.editable;
+
   Future<void> _resume(PosHeldDraft row) async {
+    final session = c.session;
+    if (busy || session == null || !_canResumeIn(session)) return;
     if (c.basket!.lines.isNotEmpty) {
       c.notice = PosKeys.basketMustBeHeldOrCleared;
       c.changed();
@@ -65,14 +74,8 @@ class _PosHeldState extends State<PosHeld> {
     }
     setState(() => busy = true);
     try {
-      final draft = await c.repo.rpc('pos_read_draft', {
-        'p_session': c.session,
-        'p_uuid': row.uuid,
-      });
-      final warnings = await c.repo.rows('get_draft_price_warnings', {
-        'p_sale_id': draft['id'],
-      });
-      if (!mounted) return;
+      final warnings = await c.repo.heldDraftPriceWarnings(session, row.uuid);
+      if (!_canResumeIn(session)) return;
       bool refresh = false;
       if (warnings.isNotEmpty) {
         final choice = await showDialog<bool>(
@@ -82,27 +85,17 @@ class _PosHeldState extends State<PosHeld> {
             content: SingleChildScrollView(
               child: Column(
                 children: [
-                  for (final w in warnings) ...[
-                    AppText.raw(_warningName(w, draft)),
-                    const AppText(PosKeys.oldPrice),
-                    posMoney(
-                      c,
-                      Money.fromRaw(
-                        w['locked_price'],
-                        w['price_currency_id'] as int,
-                      ),
-                    ),
-                    const AppText(PosKeys.newPrice),
-                    if (w['current_price'] != null)
-                      posMoney(
-                        c,
-                        Money.fromRaw(
-                          w['current_price'],
-                          w['price_currency_id'] as int,
-                        ),
-                      )
+                  for (final warning in warnings) ...[
+                    if (warning.productName case final name?)
+                      AppText.raw(name)
                     else
-                      const AppText(PosKeys.noPrice),
+                      const AppText(PosKeys.unknownProduct),
+                    const AppText(PosKeys.oldPrice),
+                    posMoney(c, warning.lockedPrice),
+                    if (warning.currentPrice case final price?) ...[
+                      const AppText(PosKeys.newPrice),
+                      posMoney(c, price),
+                    ],
                   ],
                 ],
               ),
@@ -127,24 +120,14 @@ class _PosHeldState extends State<PosHeld> {
         if (choice == null) return;
         refresh = choice;
       }
+      if (!_canResumeIn(session)) return;
       await c.resumeHeld(row.uuid, refresh: refresh);
       if (mounted) Navigator.pop(context);
     } catch (e) {
-      c.report(e);
+      if (_canResumeIn(session)) c.report(e);
     } finally {
       if (mounted) setState(() => busy = false);
     }
-  }
-
-  String _warningName(PosJson warning, PosJson draft) {
-    final match = posRows(
-      draft['items'],
-    ).where((item) => item['variant_id'] == warning['variant_id']);
-    if (match.isEmpty) return PosKeys.unknownProduct.tr(context: context);
-    return (match.first['product_name'] ??
-            match.first['sku'] ??
-            PosKeys.unknownProduct.tr(context: context))
-        .toString();
   }
 
   List<PosHeldDraft> get visibleRows {

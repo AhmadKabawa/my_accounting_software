@@ -122,6 +122,41 @@ class PosRepository implements PosCollectionGateway, PosShiftReadRepository {
   Future<List<PosHeldDraft>> heldDrafts(int session) async =>
       (await rows('pos_held_drafts',{'p_session':session}))
         .map(PosHeldDraft.fromJson).toList();
+  Future<List<PosDraftPriceWarning>> heldDraftPriceWarnings(
+    int session,
+    String uuid,
+  ) async {
+    final draft = await rpc('pos_read_draft', {
+      'p_session': session,
+      'p_uuid': uuid,
+    });
+    final saleId = _decodeRead(() => draft['id'] as int);
+    final warnings = await rows('get_draft_price_warnings', {
+      'p_sale_id': saleId,
+    });
+    if (warnings.isEmpty) return const [];
+    return _decodeRead(() {
+      final namesByVariant = <Object?, String?>{};
+      for (final item in posRows(draft['items'])) {
+        namesByVariant.putIfAbsent(
+          item['variant_id'],
+          () => PosVariant(item).title,
+        );
+      }
+      return List<PosDraftPriceWarning>.unmodifiable(
+        warnings.map((warning) {
+          final currency = warning['price_currency_id'] as int;
+          final current = warning['current_price'];
+          return (
+            productName: namesByVariant[warning['variant_id']],
+            lockedPrice: Money.fromRaw(warning['locked_price'], currency),
+            currentPrice: current == null ? null : Money.fromRaw(current, currency),
+          );
+        }),
+      );
+    });
+  }
+
   Future<List<PosPaymentAccount>> paymentAccounts(int session) async =>
       (await rows('pos_payment_accounts',{'p_session':session}))
         .map(PosPaymentAccount.fromJson).toList();

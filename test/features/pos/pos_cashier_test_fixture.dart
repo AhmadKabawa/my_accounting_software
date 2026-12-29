@@ -133,6 +133,18 @@ class _Repo extends PosRepository {
               'cashier': 'Cashier',
             },
         ];
+      case 'get_draft_price_warnings':
+        if (args['p_sale_id'] != 702) {
+          throw StateError('Wrong draft ID for price warnings');
+        }
+        return [
+          {
+            'variant_id': 10,
+            'price_currency_id': 3,
+            'locked_price': '12.50',
+            'current_price': '13.50',
+          },
+        ];
       case 'pos_cash_currencies':
         return [
           {'account_id': 20, 'currency_id': 3},
@@ -168,6 +180,25 @@ class _Repo extends PosRepository {
   @override
   Future<PosJson> rpc(String name, PosJson args) async {
     switch (name) {
+      case 'pos_read_draft':
+        if (args['p_session'] != 7 || args['p_uuid'] != 'held-test-draft') {
+          throw StateError('Wrong held-draft scope');
+        }
+        return {
+          'id': 702,
+          'uuid': 'held-test-draft',
+          'price_list_id': 5,
+          'currency_id': 3,
+          'discount': '0',
+          'items': [
+            {
+              ..._variant(10).json,
+              'product_name': 'Held coffee',
+              'quantity': '1',
+              'discount': '0',
+            },
+          ],
+        };
       case 'get_product_context':
         return {
           'colors': [
