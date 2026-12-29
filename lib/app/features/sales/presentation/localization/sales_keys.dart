@@ -52,6 +52,7 @@ enum SalesKeys implements AppKey {
     en: 'Change the dates or filters to see other documents.',
   ),
   items(ar: 'البنود', en: 'Items'),
+  lineCount(ar: 'عدد البنود', en: 'Line count'),
   payments(ar: 'الدفعات', en: 'Payments'),
   information(ar: 'المعلومات', en: 'Information'),
   quantity(ar: 'الكمية', en: 'Quantity'),

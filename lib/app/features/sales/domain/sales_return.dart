@@ -9,6 +9,8 @@ import 'package:accounting_software/app/features/sales/domain/sales_history.dart
 
 typedef ReturnableLine = ({
   int id,
+  int? productId,
+  int? variantId,
   String product,
   String? sku,
   String? color,

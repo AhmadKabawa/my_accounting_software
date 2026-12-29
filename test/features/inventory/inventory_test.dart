@@ -26,6 +26,7 @@ import 'package:accounting_software/app/core/access/models/access_snapshot.dart'
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
@@ -116,6 +117,97 @@ class _ProductBalanceApi extends _Api {
       ),
     );
   }
+}
+
+class _ProductPagingApi extends _Api {
+  _ProductPagingApi({this.error});
+
+  final ApiException? error;
+  final requests = <Map<String, dynamic>>[];
+  int legacyCalls = 0;
+
+  @override
+  Future<ApiResult<T>> post<T>(
+    AppEndpoint path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    JsonFactory<T>? fromJson,
+    JsonListFactory<T>? fromJsonList,
+    CancelToken? cancelToken,
+    bool? requiresAuth = true,
+  }) async {
+    expect(path.path, '/rest/v1/rpc/get_inventory_product_balances');
+    final query = (data as Map<String, dynamic>)['p_query'] as Map<String, dynamic>;
+    requests.add(query);
+    if (error case final failure?) return ApiFailure(failure);
+    return ApiSuccess(fromJson!({
+      'count': 1,
+      'rows': [
+        if (query['mode'] == 'products')
+          {
+            'product_id': 1,
+            'product_name': 'Product on one row',
+            'variant_count': 2,
+            'quantities': [
+              {
+                'unit_id': 3,
+                'unit_name': 'Piece',
+                'quantity_available': '15.125',
+                'quantity_reserved': '3',
+              },
+              {
+                'unit_id': null,
+                'unit_name': null,
+                'quantity_available': '500',
+              },
+            ],
+          }
+        else
+          {
+            'product_id': 1,
+            'variant_id': 2,
+            'variant_name': 'Small variant',
+            'sku': 'CAT-10-CHILD',
+            'warehouse_id': 2,
+            'warehouse_name': 'Main warehouse',
+            'quantity_available': '7.125',
+            'quantity_reserved': '1',
+          },
+      ],
+    }));
+  }
+
+  @override
+  Future<ApiResult<PaginatedResult<T>>> getPaginated<T>(
+    AppEndpoint path, {
+    required JsonFactory<T> fromJson,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    bool? requiresAuth = true,
+    PaginatedParser? parser = PaginatedParserPresets.supabase,
+    int? page = 1,
+    int? limit = 20,
+  }) async {
+    if (path.path == '/rest/v1/v_stock_available') legacyCalls++;
+    return ApiSuccess(PaginatedResult(
+      items: const [],
+      totalCount: 0,
+      currentPage: page!,
+      totalPages: 1,
+    ));
+  }
+}
+
+class _ProductPagingRepository extends InventoryRepository {
+  const _ProductPagingRepository(super.api);
+
+  @override
+  Future<Either<Failure, StockLookups>> lookups(
+    InventoryScope scope, {
+    int? variant,
+  }) async => const Right(_lookups);
 }
 
 StockRow _balanceRow(int variant, String available, String reserved) => {
@@ -361,6 +453,112 @@ class _PartialRepository extends _Repository {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(loadProductLineRouteEvidenceFonts);
+  test('product RPC pages only permitted warehouses and preserves exact quantities', () async {
+    final api = _ProductPagingApi();
+    final repository = InventoryRepository(api);
+    const query = InventoryQuery(warehouse: 2, sort: StockSort.variantCount);
+    final scope = InventoryScope(_snapshot());
+    final page = (await repository.read(query, scope, _lookups))
+        .getOrElse(() => throw StateError('Expected product balances'));
+    expect(api.requests.single['warehouse_ids'], [2]);
+    expect(api.requests.single['sort'], 'variant_count');
+    expect(page.totalCount, 1);
+    expect(page.totalIsExact, isTrue);
+    final balance = page.items.single['product_balance'] as StockProductBalance;
+    expect(balance.partitions.single.available, Decimal.parse('15.125'));
+    expect(balance.hasUnknownUnits, isTrue);
+    final children = await repository.productVariants(query, scope, productId: 1, page: 2);
+    expect(children.isRight(), isTrue);
+    expect(api.requests.last['mode'], 'variants');
+    expect(api.requests.last['product_id'], 1);
+    expect(api.requests.last['warehouse_ids'], [2]);
+    expect(api.requests.last['offset'], 25);
+    expect(api.legacyCalls, 0);
+  });
+
+  test('only an absent product RPC calls the scoped legacy balances view', () async {
+    for (final (error, legacyCalls) in [
+      (ApiException.notFound(errorCode: 'PGRST202'), 1),
+      (ApiException.forbidden(), 0),
+    ]) {
+      final api = _ProductPagingApi(error: error);
+      final result = await InventoryRepository(api).read(
+        const InventoryQuery(),
+        InventoryScope(_snapshot()),
+        _lookups,
+      );
+      expect(result.isRight(), legacyCalls == 1);
+      expect(api.legacyCalls, legacyCalls);
+    }
+  });
+
+  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+    for (final direction in TextDirection.values) {
+      for (final dark in [false, true]) {
+        testWidgets('paged product balances disclose scoped variants at $width $direction dark=$dark', (
+          tester,
+        ) async {
+          final rtl = direction == TextDirection.rtl;
+          final locale = Locale(rtl ? 'ar' : 'en');
+          useTranslations(locale);
+          setScreenSize(tester, Size(width, 900));
+          final credentials = _Access();
+          when(credentials.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
+          final access = AccessCubit(getMyAccess: GetMyAccessUseCase(credentials));
+          await access.load();
+          final api = _ProductPagingApi();
+          sl.registerFactory<FlashMessages>(FlashMessages.new);
+          sl.registerSingleton<AppSettingsManager>(
+            AppSettingsManager(storage: MemoryStorage()),
+          );
+          sl.registerSingleton<ProductLineDocumentAdapter>(
+            const ProductLineDocumentAdapterImpl(),
+          );
+          final router = GoRouter(
+            initialLocation: InventoryRoutes.balances.path,
+            routes: [
+              GoRoute(
+                path: InventoryRoutes.balances.path,
+                builder: (_, _) => Scaffold(body: InventoryPage(
+                  repository: _ProductPagingRepository(api),
+                  flashMessages: FlashMessages(),
+                  access: access,
+                )),
+              ),
+            ],
+          );
+          addTearDown(() async {
+            router.dispose();
+            await access.close();
+            await sl.reset();
+          });
+          await tester.pumpWidget(buildTestApp(
+            router: router,
+            locale: locale,
+            direction: direction,
+            theme: dark ? AppTheme.dark() : AppTheme.light(),
+          ));
+          await tester.pumpAndSettle();
+          expect(find.text('Product on one row'), findsOneWidget);
+          expect(find.text('15.125'), findsOneWidget);
+          expect(find.text('500'), findsNothing);
+          expect(api.requests.map((request) => request['mode']), ['products']);
+          final disclosure = find.byTooltip(
+            rtl ? ProductTaskKeys.expandVariants.ar : ProductTaskKeys.expandVariants.en,
+          );
+          await tester.ensureVisible(disclosure);
+          await tester.tap(disclosure);
+          await tester.pumpAndSettle();
+          expect(find.text('Small variant · CAT-10-CHILD'), findsOneWidget);
+          expect(api.requests.last['mode'], 'variants');
+          expect(api.requests.last['product_id'], 1);
+          expect(api.requests.last['warehouse_ids'], [2,3]);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  }
+
   test('balance badge and cards share exact counts across tab and page changes', () async {
     final authorization = _Access();
     when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot()));

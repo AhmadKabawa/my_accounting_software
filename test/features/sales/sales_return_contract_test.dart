@@ -103,6 +103,8 @@ void main() {
             sku: source.sku,
             color: source.color,
             size: source.size,
+            productId: null,
+            variantId: null,
             sold: sold,
             returned: returned,
             remaining: sold - returned,

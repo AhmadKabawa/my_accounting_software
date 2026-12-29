@@ -11,6 +11,8 @@ typedef SalesJson = Map<String, dynamic>;
 List<SalesJson> salesRows(SalesJson json, String key) =>
     (json[key] as List<dynamic>).cast<SalesJson>();
 
+int? _optionalId(Object? value) => value is int && value > 0 ? value : null;
+
 Decimal _decimal(Object? value) => Decimal.parse(value.toString());
 
 RefundMethod? _method(Object? code) =>
@@ -68,6 +70,8 @@ SalesHistoryDocument salesDocument(SalesJson json) {
       for (final item in salesRows(json, 'items'))
         (
           id: item['id'] as int,
+          productId: _optionalId(item['product_id']),
+          variantId: _optionalId(item['variant_id']),
           product: item['product'] as String,
           sku: item['sku'] as String?,
           size: item['size'] as String?,
@@ -175,6 +179,8 @@ SalesReturnContext salesReturnContext(SalesJson json) {
       for (final item in salesRows(json, 'items'))
         (
           id: item['id'] as int,
+          productId: _optionalId(item['product_id']),
+          variantId: _optionalId(item['variant_id']),
           product: item['product'] as String,
           sku: item['sku'] as String?,
           size: item['size'] as String?,
