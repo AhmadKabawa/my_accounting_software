@@ -32,6 +32,9 @@ class SalesReturnSuccess extends StatelessWidget {
         const AppPageHeader(titleKey: SalesKeys.posted),
         AppText.raw(posted.number, type: AppTextType.docCode),
         saleAmount(invoice, value: posted.amount, prominent: true),
+        if (posted.customer case final customer?
+            when invoice.customerId == null)
+          AppText.raw(customer),
         AppButtonGroup(
           buttons: [
             AppButton(

@@ -59,9 +59,7 @@ Widget _inventoryCounts(_Slot slot) {
             ),
           );
         case final StockTab tab:
-          slot.cubit.setQuery(
-            query.change(tab: query.tab == tab ? StockTab.balances : tab),
-          );
+          _changeStockTab(slot, query.tab == tab ? StockTab.balances : tab);
       }
     },
   );

@@ -11,7 +11,9 @@ customer and `NO_CUSTOMER`. `create_and_post_sales_return` accepts the request,
 warehouse, refund mode and original sale-item IDs. The existing credit flow
 derives the customer from the authoritative original sale. The detail/context
 item projections in [migration 59](pending_migrations/59_sales_history_returns.sql)
-omit a stable parent product ID.
+omit a stable parent product ID. The additive
+[migration 94](pending_migrations/94_cat10_sales_product_identity.md) supplies
+these two identities when applied to a compatible v59 deployment.
 
 - Read context: original customer ID and label, whether an authorized operator
   may assign a return-only customer, allowed refund modes with denial reasons,
@@ -95,3 +97,27 @@ product counts and quantity partitions, with the exact warehouse, variant and
 transfer-item or disposition key maintained for every child action. Preserve
 current inventory and warehouse grants. A transfer or damaged action cannot
 be inferred from a product total.
+
+## Test deployment observed by the frontend follow-up
+
+The connected test schema exposes the item identity fields and the two
+`get_inventory_product_balances` modes. Catalog inspection verified the
+signatures and projections. Live data and production deployment require their
+own verification.
+
+- `get_sale_return_context` sends `customer_assignment` with version 1,
+  `allowed`, `denial_reason`, `can_search` and `can_quick_add`. Search uses
+  active customers and parties under their existing SELECT policies.
+  `quick_add_customer` returns the customer ID and whether it already existed.
+  Submit `customer_id` only for anonymous invoice credit. The v1 return RPC
+  applies the remaining paid ceiling to this credit and returns the resolved
+  customer. The selected ID and request UUID stay fixed on an uncertain retry.
+- `get_product_reorder_policy` accepts `product_id` and an optional
+  `warehouse_id` in `p_query`. Version 1 supplies unit compatibility,
+  warehouse write scopes/revisions and the selected default and variant sources.
+  `save_product_reorder_policy` accepts the expected revision for each
+  warehouse, a UUID, and a default change or variant override updates.
+  Apply-to-all takes default changes only and excludes damaged warehouses.
+  The service revalidates the target set and revisions inside its transaction.
+- Frontend activation requires the verified version and response-scoped
+  permissions. No SQL or merchant data was changed to verify these contracts.

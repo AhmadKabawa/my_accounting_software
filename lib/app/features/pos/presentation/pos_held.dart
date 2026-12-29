@@ -24,6 +24,7 @@ class _PosHeldState extends State<PosHeld> {
   PosController get c => widget.controller;
   List<PosHeldDraft> rows = [];
   bool busy = true;
+  bool choosingPrice = false;
   bool failed = false;
   bool newestFirst = true;
   final search = TextEditingController();
@@ -78,6 +79,7 @@ class _PosHeldState extends State<PosHeld> {
       if (!_canResumeIn(session)) return;
       bool refresh = false;
       if (warnings.isNotEmpty) {
+        setState(() => choosingPrice = true);
         final choice = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
@@ -118,7 +120,8 @@ class _PosHeldState extends State<PosHeld> {
             ],
           ),
         );
-        if (choice == null) return;
+        if (choice == null || !_canResumeIn(session)) return;
+        setState(() => choosingPrice = false);
         refresh = choice;
       }
       if (!_canResumeIn(session)) return;
@@ -127,7 +130,12 @@ class _PosHeldState extends State<PosHeld> {
     } catch (e) {
       if (_canResumeIn(session)) c.report(e);
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        setState(() {
+          busy = false;
+          choosingPrice = false;
+        });
+      }
     }
   }
 
@@ -173,9 +181,14 @@ class _PosHeldState extends State<PosHeld> {
             selectable: false,
           ),
           context.ui.spacing.gap(AppSpacing.sm),
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: context.ui.spacing.sm,
+            runSpacing: context.ui.spacing.sm,
             children: [
-              Expanded(
+              SizedBox(
+                width: AppComponentSize.searchFieldWidth.of(context),
                 child: AppTextField(
                   controller: search,
                   labelKey: PosKeys.search,
@@ -183,7 +196,6 @@ class _PosHeldState extends State<PosHeld> {
                   onChanged: (_) => setState(() {}),
                 ),
               ),
-              SizedBox(width: context.ui.spacing.sm),
               AppButton(
                 newestFirst ? PosKeys.newerFirst : PosKeys.olderFirst,
                 icon: AppIcons.sort,
@@ -193,7 +205,8 @@ class _PosHeldState extends State<PosHeld> {
             ],
           ),
           context.ui.spacing.gap(AppSpacing.sm),
-          if (busy) const Center(child: AppLoadingIndicator()),
+          if (busy && !choosingPrice)
+            const Center(child: AppLoadingIndicator()),
           if (failed)
             AppEmptyState(
               icon: AppIcons.error,

@@ -9,13 +9,17 @@ import 'package:accounting_software/app/features/sales/presentation/localization
 
 import 'sales_values.dart';
 
-/// History currently identifies the saved line only. Names and SKU are
-/// display values, so they cannot identify a common parent across lines.
 class SalesDocumentLine extends StatefulWidget {
-  const SalesDocumentLine({super.key, required this.row, required this.line});
+  const SalesDocumentLine({
+    super.key,
+    required this.row,
+    required this.line,
+    this.insideGroup = false,
+  });
 
   final SalesHistoryRow row;
   final SalesHistoryLine line;
+  final bool insideGroup;
 
   @override
   State<SalesDocumentLine> createState() => _SalesDocumentLineState();
@@ -28,8 +32,13 @@ class _SalesDocumentLineState extends State<SalesDocumentLine> {
   Widget build(BuildContext context) {
     final line = widget.line;
     final row = widget.row;
-    final identity = AppText.raw(line.product, type: AppTextType.titleMedium);
     final variant = [?line.sku, ?line.color, ?line.size].join(' · ');
+    final identity = AppText.raw(
+      widget.insideGroup
+          ? (variant.isEmpty ? line.id.toString() : variant)
+          : line.product,
+      type: AppTextType.titleMedium,
+    );
     final adapter = sl.isRegistered<ProductLineDocumentAdapter>()
         ? sl<ProductLineDocumentAdapter>()
         : null;
@@ -71,13 +80,13 @@ class _SalesDocumentLineState extends State<SalesDocumentLine> {
           adapter.invoiceLine(
             identity: identity,
             fields: fields,
-            expanded: _expanded,
-            onToggle: detail.isEmpty && variant.isEmpty
+            expanded: widget.insideGroup || _expanded,
+            onToggle: widget.insideGroup || (detail.isEmpty && variant.isEmpty)
                 ? null
                 : () => setState(() => _expanded = !_expanded),
           ),
-        if (adapter == null || _expanded) ...[
-          if (variant.isNotEmpty) AppText.raw(variant),
+        if (adapter == null || widget.insideGroup || _expanded) ...[
+          if (!widget.insideGroup && variant.isNotEmpty) AppText.raw(variant),
           if (detail.isNotEmpty) AppDetailFields(fields: detail),
         ],
       ],

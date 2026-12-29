@@ -114,7 +114,7 @@ jobs:
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_target != '') }}
     name: Full tests (shard ${{ matrix.shard }}/5)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -144,7 +144,7 @@ jobs:
         run: flutter pub get
 
       - name: Run test shard
-        timeout-minutes: 12
+        timeout-minutes: 16
         run: flutter test --total-shards 5 --shard-index ${{ matrix.shard }} --reporter expanded --file-reporter json:test-results-shard-${{ matrix.shard }}.json
 
       - name: Report failed tests

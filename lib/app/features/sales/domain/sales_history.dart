@@ -41,6 +41,8 @@ typedef SalesHistoryRow = ({
 
 typedef SalesHistoryLine = ({
   int id,
+  int? productId,
+  int? variantId,
   String product,
   String? sku,
   String? color,

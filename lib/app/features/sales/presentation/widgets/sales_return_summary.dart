@@ -10,6 +10,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/value
 import 'package:accounting_software/app/features/sales/domain/sales_history.dart';
 import 'package:accounting_software/app/features/sales/presentation/cubit/sales_return_cubit.dart';
 import 'package:accounting_software/app/features/sales/presentation/localization/sales_keys.dart';
+import 'sales_return_customer_picker.dart';
 import 'sales_values.dart';
 
 class SalesReturnSummary extends StatelessWidget {
@@ -42,6 +43,12 @@ class SalesReturnSummary extends StatelessWidget {
                 const AppText(SalesKeys.customer),
                 ValueOrDash(value: invoice.customer),
               ],
+            )
+          else if (cubit.canAssignCustomer)
+            SalesReturnCustomerPicker(
+              cubit: cubit,
+              selected: state.customer,
+              enabled: !state.locked,
             ),
           Wrap(
             spacing: context.ui.spacing.sm,
