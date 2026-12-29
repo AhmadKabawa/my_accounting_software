@@ -34,10 +34,11 @@ final class AccountingFailed extends AccountingState {
 }
 
 final class AccountingReady extends AccountingState {
-  const AccountingReady(this.snapshot);
+  const AccountingReady(this.snapshot, {this.retryingDisplay = false});
   final AccountingSnapshot snapshot;
+  final bool retryingDisplay;
   @override
-  List<Object?> get props => [snapshot];
+  List<Object?> get props => [snapshot, retryingDisplay];
 }
 
 class AccountingCubit extends Cubit<AccountingState> {
@@ -97,6 +98,27 @@ class AccountingCubit extends Cubit<AccountingState> {
       return;
     }
     emit(result.fold(AccountingFailed.new, AccountingReady.new));
+  }
+
+  Future<void> retryDisplay() async {
+    final current = state;
+    if (isClosed || current is! AccountingReady || current.retryingDisplay) return;
+    if (current.snapshot.balancesFailure == null && current.snapshot.currencyFailure == null) return;
+    final scope = _currentScope;
+    if (scope == null || scope != _loadedScope) {
+      await load();
+      return;
+    }
+    final version = _version;
+    emit(AccountingReady(current.snapshot, retryingDisplay: true));
+    final snapshot = await repository.retryDisplay(current.snapshot);
+    if (isClosed || version != _version) return;
+    if (_currentScope != scope) {
+      _loadedScope = null;
+      emit(const AccountingDenied());
+      return;
+    }
+    emit(AccountingReady(snapshot));
   }
 
   Future<Either<Failure, T>> _mutate<T>(
