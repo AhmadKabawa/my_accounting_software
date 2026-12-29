@@ -32,6 +32,8 @@ import 'package:accounting_software/app/features/inventory/presentation/inventor
 import 'package:accounting_software/app/features/inventory/domain/inventory_models.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
+import 'package:accounting_software/app/features/finance/banks/presentation/bank_access.dart';
+import 'package:accounting_software/app/features/finance/banks/presentation/routing/banks_routes.dart';
 import 'package:accounting_software/app/features/finance/cashboxes/presentation/cashbox_keys.dart';
 import 'package:accounting_software/app/features/finance/financial_accounts/presentation/financial_account_keys.dart';
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
@@ -352,7 +354,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
           group: NavKeys.groupCash,
           label: BankKeys.banks,
           icon: AppIcons.banks,
-          path: '/finance/banks',
+          path: BanksRoutes.banks.path,
         ),
         NavBarChild(
           group: NavKeys.groupCash,
@@ -435,6 +437,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
       '/finance/cashboxes': FinancePermissions.financialRead,
       '/parties/owners': OwnerAccess.read,
       '/finance/transfers': TransferAccess.read,
+      BanksRoutes.banks.path: BankAccess.readDirectory,
       '/finance/payments': const Permission('finance.payments'),
       '/finance/balances': BalanceScope.readPermission,
       FinanceRoutes.balanceAdjustments.path: AdjustmentAccess.read,
