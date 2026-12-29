@@ -290,29 +290,5 @@ Widget _data(_Data data) {
             },
     ),
   );
-  final productId = q.product;
-  final name = options.productName(productId);
-  if (q.history ||
-      q.tab != StockTab.balances ||
-      productId == null ||
-      q.variant != null ||
-      q.search.trim().isNotEmpty ||
-      name == null ||
-      data.cubit.scope.ids(q).isEmpty) {
-    return rows;
-  }
-  return _InventoryProductBalance(
-    key: ValueKey((
-      data.cubit,
-      data.cubit.scope,
-      data.cubit.balanceCountRevision,
-      productId,
-      q.warehouse,
-      q.damaged,
-    )),
-    name: name,
-    load: () =>
-        data.cubit.repository.productBalance(q, data.cubit.scope, options),
-    details: rows,
-  );
+  return _withProductBalance(data, rows);
 }

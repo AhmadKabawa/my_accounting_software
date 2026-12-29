@@ -1,5 +1,35 @@
 part of '../inventory_page.dart';
 
+Widget _withProductBalance(_Data data, Widget rows) {
+  final q = data.query;
+  final options = data.cubit.options;
+  final productId = q.product;
+  final productName = options.productName(productId);
+  if (q.history ||
+      q.tab != StockTab.balances ||
+      productId == null ||
+      q.variant != null ||
+      q.search.trim().isNotEmpty ||
+      productName == null ||
+      data.cubit.scope.ids(q).isEmpty) {
+    return rows;
+  }
+  return _InventoryProductBalance(
+    key: ValueKey((
+      data.cubit,
+      data.cubit.scope,
+      data.cubit.balanceCountRevision,
+      productId,
+      q.warehouse,
+      q.damaged,
+    )),
+    name: productName,
+    load: () =>
+        data.cubit.repository.productBalance(q, data.cubit.scope, options),
+    details: rows,
+  );
+}
+
 class _InventoryProductBalance extends StatefulWidget {
   const _InventoryProductBalance({
     super.key,
