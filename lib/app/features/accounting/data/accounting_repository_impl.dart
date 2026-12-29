@@ -65,6 +65,35 @@ class AccountingRepositoryImpl implements AccountingRepository {
   }
 
   @override
+  Future<AccountingSnapshot> retryDisplay(AccountingSnapshot snapshot) async {
+    if (snapshot.balancesFailure == null && snapshot.currencyFailure == null) {
+      return snapshot;
+    }
+    final balanceRequest = snapshot.balancesFailure == null
+        ? null : _read(remote.readBalances());
+    final currencyRequest = snapshot.currencyFailure == null
+        ? null : _read(remote.baseCurrency());
+    final balances = balanceRequest == null ? null : await balanceRequest;
+    final currency = currencyRequest == null ? null : await currencyRequest;
+    return AccountingSnapshot(
+      accounts: snapshot.accounts,
+      mappings: snapshot.mappings,
+      balances: balances == null ? snapshot.balances : balances.fold(
+        (_) => <int, AccountBalance>{},
+        (values) => {for (final row in values) row.accountId: row},
+      ),
+      baseCurrency: currency == null ? snapshot.baseCurrency : currency.getOrElse(() => null),
+      counts: snapshot.counts,
+      accountsFailure: snapshot.accountsFailure,
+      mappingsFailure: snapshot.mappingsFailure,
+      balancesFailure: balances == null
+          ? snapshot.balancesFailure : balances.fold((failure) => failure, (_) => null),
+      currencyFailure: currency == null
+          ? snapshot.currencyFailure : currency.fold((failure) => failure, (_) => null),
+    );
+  }
+
+  @override
   Future<Either<Failure, GlAccount>> save(AccountDraft draft, {GlAccount? original}) async =>
       (await _read(remote.save(draft, original))).flatMap((account) => account == null
           ? const Left(ValidationFailure(messageKey: AccountingFailureKeys.accountChanged))

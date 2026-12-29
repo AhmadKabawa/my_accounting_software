@@ -93,9 +93,10 @@ class AccountingScreen extends StatelessWidget {
                         AppButton(AccountingKeys.retry, onPressed: cubit.load),
                       ],
                     ),
-                    AccountingReady(:final snapshot) => mapping
+                    AccountingReady(:final snapshot, :final retryingDisplay) => mapping
                         ? MappingSection(snapshot: snapshot, cubit: cubit, query: query)
-                        : ChartSection(snapshot: snapshot, cubit: cubit, query: query),
+                        : ChartSection(snapshot: snapshot, cubit: cubit, query: query,
+                            retryingDisplay: retryingDisplay),
                   },
                 ),
               ],

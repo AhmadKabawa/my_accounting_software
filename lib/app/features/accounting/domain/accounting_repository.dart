@@ -5,6 +5,9 @@ import 'accounting_models.dart';
 abstract interface class AccountingRepository {
   Future<Either<Failure, AccountingSnapshot>> load();
 
+  /// Retry failed balance-display reads without replacing the rest of the snapshot.
+  Future<AccountingSnapshot> retryDisplay(AccountingSnapshot snapshot);
+
   Future<Either<Failure, GlAccount>> save(
     AccountDraft draft, {
     GlAccount? original,
