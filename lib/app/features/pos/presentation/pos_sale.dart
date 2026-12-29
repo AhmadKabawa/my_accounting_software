@@ -20,17 +20,20 @@ import 'package:accounting_software/app/core/presentation/widgets/app_inline_ban
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/pos_layout/pos_layout.dart';
 import '../domain/pos_keys.dart';
+import 'localization/pos_counter_keys.dart';
 import '../domain/pos_models.dart';
 import 'localization/pos_collection_keys.dart';
 import 'pos_basket_tabs.dart';
 import 'pos_cart.dart';
+import 'pos_print.dart';
+import 'pos_price_check.dart';
+import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'pos_catalog.dart';
 import 'pos_controller.dart';
 import 'pos_customer.dart';
 import 'pos_customer_balances.dart';
 import 'pos_held.dart';
 import 'pos_inline_discount.dart';
-import 'pos_discount.dart';
 import 'pos_variant_matrix.dart';
 import 'pos_payment.dart';
 import 'pos_widgets.dart';
@@ -47,6 +50,7 @@ class PosSale extends StatefulWidget {
     required this.controller,
     required this.scanService,
     required this.onExit,
+    this.printer,
     required this.onClose,
     this.checkExpense,
     this.onAddExpense,
@@ -54,6 +58,7 @@ class PosSale extends StatefulWidget {
   });
   final PosController controller;
   final ScanService scanService;
+  final PrintDocumentService? printer;
   final VoidCallback onExit, onClose;
   final Future<AppKey?> Function(int session)? checkExpense;
   final Future<void> Function(BuildContext context, int session)? onAddExpense;
@@ -65,16 +70,26 @@ class PosSale extends StatefulWidget {
 class _PosSaleState extends State<PosSale> {
   PosController get c => widget.controller;
   final searchFocus = FocusNode();
+  final cartScroll = ScrollController();
+  void _added() {
+    final lines = c.basket!.lines;
+    final index = lines.indexWhere((line) => line.variant.id == c.addedVariant);
+    if (index >= 0) _updateUi(() => selected = index);
+    if (index == lines.length - 1 && cartScroll.hasClients)
+      cartScroll.jumpTo(0);
+    _focus();
+  }
+
   int selected = 0;
   bool modal = false;
   Future<AppKey?>? _expenseCheck;
   int heldCount = 0;
   Timer? timer, flashTimer;
   bool scanFlash = false;
-  VoidCallback? _toggleDiscount;
   @override
   void initState() {
     super.initState();
+    selected = c.basket!.lines.length - 1;
     _focus();
     _heldCount();
     FocusManager.instance.addListener(_focusChanged);
@@ -88,6 +103,7 @@ class _PosSaleState extends State<PosSale> {
     FocusManager.instance.removeListener(_focusChanged);
     timer?.cancel();
     flashTimer?.cancel();
+    cartScroll.dispose();
     searchFocus.dispose();
     super.dispose();
   }
@@ -111,12 +127,24 @@ class _PosSaleState extends State<PosSale> {
       searchFocus.requestFocus();
     }
   });
+  Future<void> _checkPrice() => _dialog(() async {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => PosPriceCheck(controller: c, scanner: widget.scanService),
+    );
+  });
+
+  int _heldRevision = 0;
   Future<void> _heldCount() async {
+    final revision = ++_heldRevision;
     try {
       final rows = await c.repo.heldDrafts(c.session!);
-      if (mounted) setState(() => heldCount = rows.length);
+      if (mounted && revision == _heldRevision)
+        setState(
+          () => heldCount = rows.where((d) => !c.isOpenDraft(d.uuid)).length,
+        );
     } catch (e) {
-      c.report(e);
+      if (mounted && revision == _heldRevision) c.report(e);
     }
   }
 
