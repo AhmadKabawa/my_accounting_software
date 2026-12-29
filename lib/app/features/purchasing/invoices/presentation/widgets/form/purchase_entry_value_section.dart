@@ -8,7 +8,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_money/app_
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
-import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_field_row.dart';
 import '../../../domain/purchase_entry_plan.dart';
 import '../../../domain/purchase_invoice_reference_data.dart';
 import '../../localization/purchase_entry_keys.dart';
@@ -121,7 +120,9 @@ class _PurchaseEntryValueSectionState extends State<PurchaseEntryValueSection> {
               widget.onChanged();
             },
           ),
-        FormFieldRow(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: context.ui.spacing.smMd,
           children: [
             for (final group in groups.entries)
               widget.field == PurchaseEntryField.warehouse
