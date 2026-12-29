@@ -1,0 +1,12 @@
+# Backend contracts to integrate in Flutter
+
+Reviewed Flutter at main commit `8f477aa2` and backend contracts 93 and 94 on this branch. This is a source review. Runtime acceptance of the revised Flutter flows is pending.
+
+| Priority | Screen | Required change | Acceptance tests |
+| --- | --- | --- | --- |
+| 1 | Purchasing returns | Save the draft, then read the server quote via `purchase_return_quote`. Use its total and currency for refund. Remove the blanket discount block in `return_editor_cubit.dart` once this flow is wired. | Discounted invoice with tax and partial quantity, four-decimal refund match, stale quote and scope denial. |
+| 1 | Purchasing returns and supplier refund | Use `get_or_create_purchase_return_refund_draft` before opening cash refund. Resume the same payment after interruption. Use the scoped `purchase_return_stock_available` to determine whether the saved draft can post. Keep stock quantities as an optional display for actors with inventory access. | Retry before allocations, ERP18 conflict, ERP04 insufficient stock, ERP16 for insufficient permission. |
+| 2 | Product type editor | The current localized ERP28 entry describes missing required attributes only. Map `details=PRODUCT_TYPE_LOCKED` separately and keep `REQUIRED_ATTRIBUTES_MISSING` as a validation error. | Locked draft and published product, missing new-type properties, editable empty draft. |
+| Pending B-74 | Opening readiness and system settings | Keep the current UI gate until the server contract defines branch readiness and a stable `OPENING_NOT_READY` response. Verify enabled and disabled saves with the correct role. | Global and branch scopes, readiness change between screen read and save, and rejection without settings permission. |
+
+See [PUR-04](applied_migrations/2026-12-29/94_PUR04_CONTRACT.md) and [B-61](applied_migrations/2026-12-29/93_B61_CONTRACT.md) for field-level contracts and test evidence. Flutter changes belong in a separate integration change.
