@@ -47,7 +47,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/catalog/materials/presentation/pages/materials_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/option_sets/presentation/pages/option_sets_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/presentation/pages/catalog_hub_screen.dart | module-overview | `/catalog`; shared module overview template, search, grouped destinations and retained Catalog statistics; [Brief](../briefs/module-overview.md) |
-| lib/app/features/catalog/product_types/presentation/pages/product_type_details_screen.dart | detail | One scoped entity, dependent sections |
+| lib/app/features/catalog/product_types/presentation/pages/product_type_details_screen.dart | detail | One scoped entity and four searchable link tabs. [CAT-10 brief](../briefs/product-first-overhaul.md) |
 | lib/app/features/catalog/product_types/presentation/pages/product_types_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart | embedded | Local parent-scoped relationship table, not a route |
 | lib/app/features/catalog/products/details/pricing/presentation/dialogs/product_market_cost_impact_preview.dart | embedded | Read-only impact preview within the product cost dialog |

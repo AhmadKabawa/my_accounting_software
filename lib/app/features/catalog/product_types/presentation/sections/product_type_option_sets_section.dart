@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/features/catalog/option_sets/presentation/dialogs/option_set_editor_launcher.dart';
+import 'package:accounting_software/app/features/catalog/option_sets/presentation/localization/option_sets_keys.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
@@ -124,7 +126,7 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
                         : () => cubit.moveOptionSet(item, moveUp: true),
                   ),
                   AppIconButton(
-                    AppIcons.sortDescending,
+                    AppIcons.moveSortDown,
                     tooltipKey: ProductTypesKeys.moveOptionSetDown,
                     onPressed: busy || index == links.length - 1
                         ? null
@@ -148,6 +150,7 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
 
     final cards = ProductTypeLinkCards(
       rows: links,
+      searchText: (item) => '${item.name} ${item.code}',
       rowId: (item) => item.optionSetId,
       onBulkRemove: canManage && section.processingKeys.isEmpty
           ? (ids) => cubit.removeOptionSets(ids.cast<int>().toSet())
@@ -179,7 +182,7 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
                           : () => cubit.moveOptionSet(item, moveUp: true),
                     ),
                     AppIconButton(
-                      AppIcons.sortDescending,
+                      AppIcons.moveSortDown,
                       tooltipKey: ProductTypesKeys.moveOptionSetDown,
                       onPressed: busy || index == links.length - 1
                           ? null
@@ -204,8 +207,6 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
     );
 
     return ProductTypeLinkSection(
-      titleKey: ProductTypesKeys.optionSets,
-      countLabelKey: ProductTypesKeys.optionSetsCount,
       sectionState: section,
       optionState: optionState,
       canManage: canManage,
@@ -220,20 +221,32 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
         enabled: section.processingKeys.isEmpty,
         selectionMode: AppEntitySelectionMode.multi,
         onSelectedMany: cubit.addOptionSets,
-      ),
-      manageAction: AppButton(
-        ProductTypesKeys.manageOptionSets,
-        size: AppButtonSize.small,
-        variant: AppButtonVariant.secondary,
-        onPressed: () async {
-          await context.push<void>(OptionSetsRoutes.optionSets.path);
-          if (context.mounted) {
-            await cubit.loadOptions(
-              ProductTypeDetailsSection.optionSets,
-              force: true,
-            );
-          }
+        buttonTrigger: true,
+        detailLabel: OptionSetsKeys.selectionType,
+        formatDetail: (type) => switch (type) {
+          'single' => OptionSetsKeys.single.tr(context: context),
+          'multiple' => OptionSetsKeys.multiple.tr(context: context),
+          _ => type,
         },
+        quickAdd: productTypeLinkQuickAdd(
+          label: OptionSetsKeys.add.tr(context: context),
+          cubit: cubit,
+          section: ProductTypeDetailsSection.optionSets,
+          create: (pickerContext, name) =>
+              showOptionSetQuickCreate(pickerContext, initialName: name),
+        ),
+        manageAction: (
+          label: ProductTypesKeys.manageOptionSets,
+          onPressed: () async {
+            await context.push<void>(OptionSetsRoutes.optionSets.path);
+            if (context.mounted) {
+              await cubit.loadOptions(
+                ProductTypeDetailsSection.optionSets,
+                force: true,
+              );
+            }
+          },
+        ),
       ),
       rows: links,
       listBuilder: (_) => context.ui.grid.widget(

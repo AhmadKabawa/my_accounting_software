@@ -14,8 +14,15 @@ import 'package:accounting_software/app/features/catalog/option_sets/presentatio
 import 'package:accounting_software/app/features/catalog/option_sets/presentation/localization/option_sets_keys.dart';
 
 class OptionSetEditorDialog extends StatefulWidget {
-  const OptionSetEditorDialog({super.key, this.optionSet});
+  const OptionSetEditorDialog({
+    super.key,
+    this.optionSet,
+    this.initialName,
+    this.onSaved,
+  });
   final OptionSet? optionSet;
+  final String? initialName;
+  final ValueChanged<int>? onSaved;
 
   @override
   State<OptionSetEditorDialog> createState() => _OptionSetEditorDialogState();
@@ -40,7 +47,10 @@ class _OptionSetEditorDialogState extends State<OptionSetEditorDialog> {
     _initialActive = set?.isActive ?? true;
     _active = _initialActive;
     _fields = CrudEditorFields(
-      initialValues: {'name': set?.name ?? '', 'code': set?.code ?? ''},
+      initialValues: {
+        'name': set?.name ?? widget.initialName ?? '',
+        'code': set?.code ?? '',
+      },
     );
   }
 
@@ -89,6 +99,10 @@ class _OptionSetEditorDialogState extends State<OptionSetEditorDialog> {
           ),
         },
         onSave: _save,
+        onSuccess: (effect) {
+          if (effect case OptionSetSavedEffect(:final id))
+            widget.onSaved?.call(id);
+        },
         extraDirty:
             _selection != _initialSelection || _active != _initialActive,
         onReset: () => setState(() {

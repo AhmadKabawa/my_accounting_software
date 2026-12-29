@@ -96,8 +96,8 @@ class ProductTypeLinksRemoteDataSourceImpl
   Future<ApiResult<List<ProductTypeLinkOption>>> getOptionSetOptions() =>
       _getOptions(
         ProductTypeLinksEndpoints.optionSets,
-        'id,name,code,is_active',
-        _option,
+        'id,name,code,is_active,selection_type',
+        (json) => _option(json, detail: json['selection_type'] as String?),
       );
 
   @override
