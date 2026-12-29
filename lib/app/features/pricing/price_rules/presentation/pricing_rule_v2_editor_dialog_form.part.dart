@@ -51,8 +51,6 @@ extension _PricingRuleV2EditorDialogForm on _PricingRuleV2EditorDialogState {
       for (final entry in values.targets.entries) {
         _targets[entry.key] = {...entry.value};
       }
-      _validationKey = null;
-      _serverError = null;
     });
   }
 
@@ -64,32 +62,17 @@ extension _PricingRuleV2EditorDialogForm on _PricingRuleV2EditorDialogState {
     };
   }
 
-  void _fail(AppKey key, StateSetter update) {
-    update(() => _validationKey = key);
-    _revealError();
-  }
-
-  void _revealError() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final anchor = _errorAnchor.currentContext;
-      if (anchor != null) Scrollable.ensureVisible(anchor);
-    });
-  }
-
-  Future<void> _save(StateSetter update) async {
-    if (_saving || _readOnly) return;
+  Future<EntityEditorOutcome?> _save() async {
+    if (_readOnly) return null;
     final priority = int.tryParse(_priority.text.trim());
     if (!_system && _name.text.trim().isEmpty) {
-      _fail(PricingKeys.required, update);
-      return;
+      return const EntityEditorFailure(PricingKeys.required);
     }
     if (!_system && priority == null) {
-      _fail(PricingKeys.invalidPriority, update);
-      return;
+      return const EntityEditorFailure(PricingKeys.invalidPriority);
     }
     if (!_system && _from != null && _to != null && !_to!.isAfter(_from!)) {
-      _fail(PricingKeys.ruleDateValidation, update);
-      return;
+      return const EntityEditorFailure(PricingKeys.ruleDateValidation);
     }
     final lines = <PricingRuleLine>[];
     for (final entry in _lines.entries) {
@@ -99,8 +82,7 @@ extension _PricingRuleV2EditorDialogForm on _PricingRuleV2EditorDialogState {
       if (percentage == null ||
           percentage < 0 ||
           (draft.method == 'margin' && percentage >= 100)) {
-        _fail(PricingKeys.ruleLineValidation, update);
-        return;
+        return const EntityEditorFailure(PricingKeys.ruleLineValidation);
       }
       lines.add(
         PricingRuleLine(
@@ -156,24 +138,16 @@ extension _PricingRuleV2EditorDialogForm on _PricingRuleV2EditorDialogState {
       remainingTargets: targets.length,
     );
     if (targetBlock == PricingRuleTargetEditBlock.systemRule) {
-      _fail(PricingKeys.ruleSystemReadOnly, update);
-      return;
+      return const EntityEditorFailure(PricingKeys.ruleSystemReadOnly);
     }
     if (targetBlock == PricingRuleTargetEditBlock.lastTarget) {
-      _fail(PricingKeys.ruleLastTargetBlocked, update);
-      return;
+      return const EntityEditorFailure(PricingKeys.ruleLastTargetBlocked);
     }
     if (!_system &&
         _status == 'active' &&
         (targets.isEmpty || !lines.any((line) => line.isActive))) {
-      _fail(PricingKeys.ruleValidationActive, update);
-      return;
+      return const EntityEditorFailure(PricingKeys.ruleValidationActive);
     }
-    update(() {
-      _saving = true;
-      _serverError = null;
-      _validationKey = null;
-    });
     final previous = widget.rule;
     final draft = PricingRule(
       id: previous?.id,
@@ -190,27 +164,14 @@ extension _PricingRuleV2EditorDialogForm on _PricingRuleV2EditorDialogState {
       targets: _system ? previous!.targets : targets,
     );
     final result = await _formCubit.save(draft);
-    if (!mounted) return;
-    result.fold(
-      (failure) {
-        update(() {
-          _saving = false;
-          _serverError = failure is PricingRuleServerFailure
-              ? failure.serverMessage
-              : failure.messageKey.tr(context: context);
-        });
-        _revealError();
-      },
+    if (!mounted) return null;
+    return result.fold(
+      (failure) => EntityEditorFailure(failure.messageKey),
       (savedRule) {
         final savedId = savedRule.id;
-        if (savedId == null || savedId <= 0) {
-          update(() {
-            _saving = false;
-            _serverError = PricingKeys.ruleSaveMissingId.tr(context: context);
-          });
-          return;
-        }
-        Navigator.of(context).pop(savedId);
+        return savedId == null || savedId <= 0
+            ? const EntityEditorFailure(PricingKeys.ruleSaveMissingId)
+            : EntityEditorSuccess(savedId);
       },
     );
   }

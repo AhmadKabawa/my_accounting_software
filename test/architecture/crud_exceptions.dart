@@ -177,20 +177,6 @@ const editorExceptions = <CrudException>[
         'Migrate the owning feature editor or loading wrapper to shared lifecycle.',
   ),
   CrudException(
-    'lib/app/features/pricing/price_rules/presentation/price_rule_editor_loader.dart',
-    _debt,
-    'Existing initial load/error dialog wrapper; preserve load context, then delegate editor lifecycle.',
-    plannedFix:
-        'Migrate the owning feature editor or loading wrapper to shared lifecycle.',
-  ),
-  CrudException(
-    'lib/app/features/pricing/price_rules/presentation/pricing_rule_v2_editor_dialog.dart',
-    _debt,
-    'Existing independent editor; migrate lifecycle retaining fields, permission and domain save result.',
-    plannedFix:
-        'Migrate the owning feature editor or loading wrapper to shared lifecycle.',
-  ),
-  CrudException(
     'lib/app/features/print_templates/presentation/print_template_editor_dialog.dart',
     _debt,
     'Existing independent editor; migrate lifecycle retaining fields, permission and domain save result.',

@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
@@ -52,7 +48,11 @@ class _PricingRuleEditorLoaderState extends State<PricingRuleEditorLoader> {
     'product_types',
   ];
 
-  PricingRuleV2EditorDialog? _editor;
+  ({
+    PricingRule? rule,
+    List<PricingRulePriceList> lists,
+    Map<String, List<PricingLookupOption>> lookups,
+  })? _data;
   AppKey? _error;
 
   @override
@@ -119,17 +119,7 @@ class _PricingRuleEditorLoaderState extends State<PricingRuleEditorLoader> {
     setState(() {
       _error = error;
       if (error != null) return;
-      _editor = PricingRuleV2EditorDialog(
-        repository: repository,
-        embedded: widget.embedded,
-        rule: rule,
-        priceLists: lists,
-        lookups: lookups,
-        readOnly: widget.readOnly,
-        lockedProductId: widget.productId,
-        initialPriceListId: widget.priceListId,
-        initialPriority: widget.suggestedPriority,
-      );
+      _data = (rule: rule, lists: lists, lookups: lookups);
     });
   }
 
@@ -140,31 +130,36 @@ class _PricingRuleEditorLoaderState extends State<PricingRuleEditorLoader> {
 
   @override
   Widget build(BuildContext context) {
-    final editor = _editor;
-    if (editor != null) return editor;
+    if (_data case final data?) {
+      return PricingRuleV2EditorDialog(
+        repository: widget.repository,
+        embedded: widget.embedded,
+        rule: data.rule,
+        priceLists: data.lists,
+        lookups: data.lookups,
+        readOnly: widget.readOnly,
+        lockedProductId: widget.productId,
+        initialPriceListId: widget.priceListId,
+        initialPriority: widget.suggestedPriority,
+      );
+    }
     final isNew =
         (widget.item == null && widget.ruleId == null) || widget.duplicate;
-    return AppFormDialog(
-      embedded: widget.embedded,
-      titleKey: isNew ? PricingKeys.addRule : PricingKeys.editRule,
-      subtitleKey: PricingKeys.subtitle,
-      isEditing: !isNew,
-      saveEnabled: false,
-      onSave: () async {},
-      child: Padding(
-        padding: context.ui.padding.symmetric(vertical: AppSpacing.lg),
-        child: _error == null
-            ? const Center(child: AppLoadingIndicator())
-            : Column(
-                spacing: context.ui.spacing.md,
-                children: [
-                  InlineBanner(
-                    messageKey: _error!,
-                    variant: InlineBannerVariant.error,
-                  ),
-                  AppButton(CommonKeys.retry, onPressed: _retry),
-                ],
-              ),
+    return EntityEditor(
+      config: EntityEditorConfig(
+        presentation: widget.embedded
+            ? EntityEditorPresentation.page
+            : EntityEditorPresentation.dialog,
+        titleKey: isNew ? PricingKeys.addRule : PricingKeys.editRule,
+        subtitleKey: PricingKeys.subtitle,
+        isEditing: !isNew,
+        isDirty: () => false,
+        state: _error == null ? AppPageState.loading : AppPageState.error,
+        loadError: _error,
+        canSave: false,
+        onRetry: _retry,
+        onSave: () async => null,
+        builder: (_, _) => const SizedBox.shrink(),
       ),
     );
   }
