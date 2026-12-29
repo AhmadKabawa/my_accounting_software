@@ -12,6 +12,8 @@ import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
 import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/routing/reorder_routes.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/reorder_keys.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -42,6 +44,7 @@ import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/features/inventory/presentation/inventory_page.dart';
 import '../../helpers/localized_app.dart';
+import '../../helpers/product_line_evidence.dart';
 import '../../helpers/memory_storage.dart';
 import '../../helpers/screen_matrix.dart';
 
@@ -199,8 +202,9 @@ AccessSnapshot _snapshot({
     );
 
 class _Repository extends InventoryRepository {
-  _Repository({this.adjustmentWarehouse}) : super(_Api());
+  _Repository({this.adjustmentWarehouse, this.balance}) : super(_Api());
   final int? adjustmentWarehouse;
+  final ({String available, String reserved})? balance;
   int lookupCalls = 0;
   int? lookupVariant;
 
@@ -258,8 +262,8 @@ class _Repository extends InventoryRepository {
             'sku': 'LONG-SKU-000001',
             'product_name': options.products.first.name,
             'variant_name': options.variants.first.name,
-            'quantity_available': '123456789012.1234',
-            'quantity_reserved': '1234.1234',
+            'quantity_available': balance?.available ?? '123456789012.1234',
+            'quantity_reserved': balance?.reserved ?? '1234.1234',
             'min_quantity': '223456789012.1234',
           },
       ],
@@ -271,6 +275,9 @@ class _Repository extends InventoryRepository {
 }
 
 class _ProductBalanceRepository extends _Repository {
+  _ProductBalanceRepository() : super(balance: _balance);
+
+  static const _balance = (available: '42.125', reserved: '1');
   final requests = <InventoryQuery>[];
 
   @override
@@ -284,8 +291,8 @@ class _ProductBalanceRepository extends _Repository {
       StockProductBalance([
         (
           unit: (id: 1, name: 'Piece'),
-          available: Decimal.parse('42.125'),
-          reserved: Decimal.one,
+          available: Decimal.parse(_balance.available),
+          reserved: Decimal.parse(_balance.reserved),
         ),
       ], hasUnknownUnits: false),
     );
@@ -352,6 +359,8 @@ class _PartialRepository extends _Repository {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(loadProductLineRouteEvidenceFonts);
   test('balance badge and cards share exact counts across tab and page changes', () async {
     final authorization = _Access();
     when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
@@ -920,6 +929,11 @@ void main() {
         ) async {
           final rtl = direction == TextDirection.rtl;
           final locale = Locale(rtl ? 'ar' : 'en');
+          final evidence = productLineRouteEvidenceCase(
+            width,
+            rtl: rtl,
+            dark: dark,
+          );
           useTranslations(locale);
           final repo = _Access();
           when(repo.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
@@ -933,6 +947,7 @@ void main() {
           sl.registerSingleton<ProductLineDocumentAdapter>(
             const ProductLineDocumentAdapterImpl(),
           );
+          Uri? reorderLocation;
           final router = GoRouter(
             initialLocation: InventoryRoutes.balances.path,
             routes: [
@@ -946,6 +961,13 @@ void main() {
                   ),
                 ),
               ),
+              GoRoute(
+                path: ReorderRoutes.list.path,
+                builder: (_, state) {
+                  reorderLocation = state.uri;
+                  return const Scaffold();
+                },
+              ),
             ],
           );
           addTearDown(() async {
@@ -955,11 +977,15 @@ void main() {
           });
           setScreenSize(tester, Size(width, 900));
           await tester.pumpWidget(
-            buildTestApp(
-              router: router,
-              direction: direction,
-              locale: locale,
-              theme: dark ? AppTheme.dark() : AppTheme.light(),
+            RepaintBoundary(
+              key: productLineRouteEvidenceKey,
+              child: buildTestApp(
+                router: router,
+                direction: direction,
+                locale: locale,
+                debugShowCheckedModeBanner: evidence == null,
+                theme: dark ? AppTheme.dark() : AppTheme.light(),
+              ),
             ),
           );
           await tester.pumpAndSettle();
@@ -1023,6 +1049,11 @@ void main() {
           );
           final sku = find.text('SKU: LONG-SKU-000001');
           expect(sku, findsNothing);
+          if (evidence != null) {
+            await tester.ensureVisible(line);
+            await tester.pumpAndSettle();
+            await captureProductLineEvidence(tester, 'inventory-product-balance-$evidence');
+          }
           final expand = find.byTooltip(
             rtl
                 ? ProductTaskKeys.expandVariants.ar
@@ -1032,6 +1063,27 @@ void main() {
           await tester.tap(expand);
           await tester.pumpAndSettle();
           expect(sku, findsWidgets);
+          if (evidence != null) {
+            await tester.ensureVisible(sku.first);
+            await tester.pumpAndSettle();
+            await captureProductLineEvidence(
+              tester,
+              'inventory-product-variants-$evidence',
+            );
+          }
+          if (width == 1200 && !rtl && !dark) {
+            final actions = find.byTooltip(InventoryKeys.stockActions.en);
+            await tester.ensureVisible(actions);
+            await tester.tap(actions);
+            await tester.pumpAndSettle();
+            await tester.tap(find.text(ReorderKeys.editLevels.en));
+            await tester.pumpAndSettle();
+            expect(reorderLocation?.path, ReorderRoutes.list.path);
+            expect(
+              reorderLocation?.queryParameters['product'],
+              '${_lookups.products.first.id}',
+            );
+          }
           expect(tester.takeException(), isNull);
         });
       }

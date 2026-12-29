@@ -6,6 +6,7 @@ enum ReorderKeys implements AppKey {
   editLevels(ar:'تعديل الحدود',en:'Edit reorder levels'),
   warehouse(ar:'المستودع',en:'Warehouse'),
   warehouseLevelScope(ar:'الحد لهذا المستودع',en:'Level for this warehouse'),
+  productLevelScope(ar:'حدود المنتج المحدد',en:'Levels for the selected product'),
   search(ar:'المنتج أو SKU أو الباركود',en:'Product, SKU or barcode'),
   product(ar:'المنتج / اللون / المقاس',en:'Product / color / size'),
   sku(ar:'SKU',en:'SKU'),

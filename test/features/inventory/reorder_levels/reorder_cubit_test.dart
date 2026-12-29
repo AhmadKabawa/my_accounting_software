@@ -59,6 +59,28 @@ class _Repository extends ReorderRepository {
   }
 }
 void main(){
+  test('a product context pins stats and blocks a warehouse-wide copy', () async {
+    final api = _Access();
+    when(api.getMyAccess).thenAnswer((_) async => Right(fixtureScope().snapshot!));
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(api));
+    await access.load();
+    final repository = _Repository(), draft = ReorderDraft();
+    final cubit = ReorderCubit(repository, access, FlashMessages(), draft, 1, product: 40);
+    addTearDown(() async { await cubit.close(); draft.dispose(); await access.close(); });
+
+    await cubit.load();
+    expect(cubit.canWrite, isTrue);
+    expect(cubit.currentRows, isTrue);
+    expect(cubit.canCopyWarehouseLevels, isFalse);
+    expect((await cubit.copyPreview(2, replace: false)).isLeft(), isTrue);
+    await cubit.setWarehouse(4);
+    await cubit.stats(cubit.state.query);
+    expect(cubit.state.query.product, 40);
+    expect(repository.countQueries, hasLength(4));
+    expect(repository.countQueries.every((q) => q.product == 40 && q.warehouse == 4), isTrue);
+  });
+
+
   test('reorder counts share the same scoped snapshot across presentation changes', () async {
     final api = _Access();
     when(api.getMyAccess).thenAnswer((_) async => Right(fixtureScope().snapshot!));
