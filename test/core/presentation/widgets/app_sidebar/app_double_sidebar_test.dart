@@ -298,14 +298,14 @@ void main() {
   group('long lists', () {
     testWidgets('the panel scrolls to the page shown', (tester) async {
       final items = [for (final d in appDestinations) d.item];
-      // A reference page is shown under "Master data".
+      // A reference page is shown under the catalog overview.
       await _pump(
         tester,
         items: items,
         activeIndex: 4,
         activePath: '/catalog/age-groups',
       );
-      final row = find.text(NavKeys.masterData.en);
+      final row = find.text(CatalogHubKeys.title.en);
       expect(row, findsOneWidget);
       // Visible inside the 900px window, not hidden below the fold.
       expect(tester.getRect(row).bottom, lessThanOrEqualTo(900));

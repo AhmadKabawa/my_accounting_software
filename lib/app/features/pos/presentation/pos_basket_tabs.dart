@@ -4,6 +4,8 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import '../domain/pos_keys.dart';
+import 'localization/pos_counter_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'pos_controller.dart';
 import 'pos_widgets.dart';
 
@@ -34,35 +36,45 @@ class PosBasketTabs extends StatelessWidget {
     final cartLabel = PosKeys.cart.tr(context: context);
     final canSwitch = !controller.busy && controller.basket?.pending == null;
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < tabs.length; i++) ...[
-            if (i > 0) SizedBox(width: context.ui.spacing.xs),
-            _TabChip(
-              label: tabs[i].lines.isEmpty
-                  ? '$cartLabel ${i + 1}'
-                  : '$cartLabel ${i + 1} (${tabs[i].lines.length})',
-              selected: i == active,
-              showClose: tabs.length > 1,
-              enabled: canSwitch,
-              onSelect: () => onTabSwitched(i),
-              onClose: () =>
-                  _confirmClose(context, i, tabs[i].lines.isNotEmpty),
+    final gap = context.ui.spacing.xs;
+    return Row(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (var i = 0; i < tabs.length; i++) ...[
+                  _TabChip(
+                    key: ValueKey(tabs[i].uuid),
+                    label:
+                        '${tabs[i].customerName ?? '$cartLabel ${i + 1}'}${tabs[i].lines.isEmpty ? '' : ' (${tabs[i].lines.length})'}',
+                    selected: i == active,
+                    showClose: tabs.length > 1,
+                    enabled: canSwitch,
+                    onSelect: () => onTabSwitched(i),
+                    onClose: () => _confirmClose(
+                      context,
+                      i,
+                      tabs[i].lines.isNotEmpty || tabs[i].customerId != null,
+                    ),
+                  ),
+                  SizedBox(width: gap),
+                ],
+              ],
             ),
-          ],
-          SizedBox(width: context.ui.spacing.xs),
-          AppIconButton(
-            AppIcons.add,
-            tooltipKey: PosKeys.newSale,
-            onPressed: canSwitch ? onTabAdded : null,
-            size: AppButtonSize.small,
-            variant: AppButtonVariant.outlined,
           ),
-        ],
-      ),
+        ),
+        SizedBox(width: gap),
+        AppIconButton(
+          AppIcons.add,
+          key: const ValueKey('pos.addBasket'),
+          tooltipKey: PosKeys.newSale,
+          onPressed: canSwitch ? onTabAdded : null,
+          size: AppButtonSize.small,
+          variant: AppButtonVariant.outlined,
+        ),
+      ],
     );
   }
 
@@ -77,8 +89,9 @@ class PosBasketTabs extends StatelessWidget {
   }
 }
 
-class _TabChip extends StatelessWidget {
+class _TabChip extends StatefulWidget {
   const _TabChip({
+    super.key,
     required this.label,
     required this.selected,
     required this.showClose,
@@ -95,27 +108,84 @@ class _TabChip extends StatelessWidget {
   final VoidCallback onClose;
 
   @override
+  State<_TabChip> createState() => _TabChipState();
+}
+
+class _TabChipState extends State<_TabChip> {
+  void _reveal() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.selected)
+        Scrollable.ensureVisible(context, alignment: 0.5);
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.selected) _reveal();
+  }
+
+  @override
+  void didUpdateWidget(_TabChip old) {
+    super.didUpdateWidget(old);
+    if (widget.selected && !old.selected) _reveal();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        AppButton.raw(
-          label,
-          onPressed: enabled ? onSelect : null,
-          size: AppButtonSize.small,
-          variant: selected
-              ? AppButtonVariant.primary
-              : AppButtonVariant.outlined,
-        ),
-        if (showClose && selected)
-          AppIconButton(
-            AppIcons.close,
-            tooltipKey: PosKeys.delete,
-            onPressed: enabled ? onClose : null,
-            size: AppButtonSize.small,
-            variant: AppButtonVariant.text,
+    final colors = Theme.of(context).colorScheme;
+    final selected = widget.selected;
+    return Semantics(
+      selected: selected,
+      child: Material(
+        color: selected ? colors.primaryContainer : colors.surfaceContainerLow,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: selected ? colors.primary : colors.outlineVariant,
           ),
-      ],
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: widget.enabled ? widget.onSelect : null,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: AppComponentSize.posRow.of(context),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: context.ui.spacing.md,
+                    end: context.ui.spacing.sm,
+                  ),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: AppComponentSize.fieldSmallWidth.of(context),
+                    ),
+                    child: AppText.raw(
+                      widget.label,
+                      type: AppTextType.titleSmall,
+                      color: selected
+                          ? colors.onPrimaryContainer
+                          : colors.onSurface,
+                      maxLines: 1,
+                      useEllipsis: true,
+                    ),
+                  ),
+                ),
+                if (selected && widget.showClose)
+                  AppIconButton(
+                    AppIcons.close,
+                    tooltipKey: PosCounterKeys.closeTab,
+                    onPressed: widget.enabled ? widget.onClose : null,
+                    size: AppButtonSize.small,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

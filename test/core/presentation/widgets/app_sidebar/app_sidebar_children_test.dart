@@ -109,7 +109,7 @@ void main() {
     expect(find.text('Brands'), findsOneWidget);
   });
 
-  testWidgets('the products section lists products, master data and prices', (
+  testWidgets('the products section lists products, brands, catalog and prices', (
     tester,
   ) async {
     await _pump(
@@ -122,7 +122,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(NavKeys.groupPricing.en));
     await tester.pumpAndSettle();
-    expect(find.text(NavKeys.masterData.en), findsOneWidget);
+    expect(find.text(CatalogHubKeys.title.en), findsOneWidget);
+    expect(find.text(BrandsKeys.title.en), findsOneWidget);
     expect(find.text(PricingKeys.titleLists.en), findsOneWidget);
     expect(find.text(PricingKeys.titleRules.en), findsOneWidget);
     expect(find.text(SeasonsKeys.title.en), findsNothing);
@@ -259,13 +260,17 @@ void main() {
     expect(find.text('Brands'), findsNothing);
   });
 
-  test('master data owns the reference pages of the catalog', () {
+  test('catalog owns reference pages except its separate brands destination', () {
     final section = appDestinations[4].item;
     final masterData = section.children.singleWhere(
       (child) => child.path == '/catalog',
     );
     expect(AppSidebar.isChildActive(masterData, '/catalog'), isTrue);
-    expect(AppSidebar.isChildActive(masterData, '/catalog/brands/x'), isTrue);
+    expect(AppSidebar.isChildActive(masterData, '/catalog/brands/x'), isFalse);
+    final brands = section.children.singleWhere(
+      (child) => child.path == '/catalog/brands',
+    );
+    expect(AppSidebar.isChildActive(brands, '/catalog/brands/x'), isTrue);
     expect(AppSidebar.isChildActive(masterData, '/catalog/products'), isFalse);
     expect(masterData.alsoActiveFor, contains(CountriesRoutes.countries.path));
   });
@@ -276,7 +281,7 @@ void main() {
       NavKeys.groupProducts,
       NavKeys.groupPricing,
     ]);
-    expect(groups.map((group) => group.children.length), [2, 4]);
+    expect(groups.map((group) => group.children.length), [3, 4]);
   });
 
   test('children without a group stay in one heading-less group, in order', () {

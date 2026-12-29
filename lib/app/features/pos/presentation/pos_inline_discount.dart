@@ -1,137 +1,172 @@
-import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import '../domain/pos_keys.dart';
-import '../domain/pos_models.dart';
+import 'localization/pos_counter_keys.dart';
 import 'pos_controller.dart';
+import 'pos_discount.dart';
+import 'pos_widgets.dart';
 
-/// Direct inline invoice discount editor with a single % / amount toggle button.
 class PosInlineDiscount extends StatefulWidget {
-  const PosInlineDiscount({
-    super.key,
-    required this.controller,
-    required this.onApplied,
-  });
-
+  const PosInlineDiscount({super.key, required this.controller, this.index});
   final PosController controller;
-  final VoidCallback onApplied;
-
+  final int? index;
   @override
   State<PosInlineDiscount> createState() => _PosInlineDiscountState();
 }
 
 class _PosInlineDiscountState extends State<PosInlineDiscount> {
-  final _input = TextEditingController();
-  bool _percent = false;
-  bool _invalid = false;
-
   PosController get c => widget.controller;
-
-  @override
-  void initState() {
-    super.initState();
-    final current = c.basket?.discount ?? '0';
-    if (current != '0') _input.text = current;
-  }
+  int? get index => widget.index;
+  late final basket = c.basket!;
+  late final input = TextEditingController(
+    text: index == null
+        ? basket.discount
+        : basket.lines[index!].discount.toString(),
+  );
+  DiscountEntry mode = DiscountEntry.amount;
 
   @override
   void dispose() {
-    _input.dispose();
+    input.dispose();
     super.dispose();
   }
 
-  Future<void> _apply() async {
-    final text = _input.text.trim();
-    if (text.isEmpty) {
-      await c.discount(Decimal.zero);
-      widget.onApplied();
-      return;
-    }
-    try {
-      final n = posDecimal(posNumber(text));
-      final amount = MoneyRounding(
-        decimalPlaces: 4,
-      ).apply(_percent ? n * c.gross() * Decimal.parse('0.01') : n);
-      if (n.sign < 0 ||
-          amount > c.discountAllowance() ||
-          (_percent && n > Decimal.fromInt(100))) {
-        setState(() => _invalid = true);
-        return;
-      }
-      setState(() => _invalid = false);
-      await c.discount(amount);
-      widget.onApplied();
-    } catch (_) {
-      setState(() => _invalid = true);
-    }
+  void _confirm() {
+    if (!identical(c.basket, basket) || !c.editable) return;
+    final amount = c.proposedDiscount(input.text, mode, index);
+    if (amount != null) Navigator.pop(context, amount);
   }
 
   @override
   Widget build(BuildContext context) {
-    final currencyCode =
-        c.currencies[c.basket!.currency]?['code']?.toString() ?? '';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            AppButton.raw(
-              _percent ? '%' : (currencyCode.isEmpty ? '#' : currencyCode),
-              onPressed: c.editable
-                  ? () {
-                      setState(() {
-                        _percent = !_percent;
-                        _invalid = false;
-                        _input.clear();
-                      });
-                    }
-                  : null,
-              size: AppButtonSize.small,
-              variant: AppButtonVariant.outlined,
-            ),
-            SizedBox(width: context.ui.spacing.xs),
-            Expanded(
-              child: AppTextField(
-                controller: _input,
-                labelKey: _percent
-                    ? PosKeys.percentage
-                    : PosKeys.discountAmount,
-                enabled: c.editable,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+    final gap = context.ui.spacing.sm;
+    final amount = c.proposedDiscount(input.text, mode, index);
+    final labels = <DiscountEntry, AppKey>{
+      DiscountEntry.amount: PosKeys.discountAmount,
+      DiscountEntry.percent: PosKeys.percentage,
+      DiscountEntry.net: PosCounterKeys.net,
+    };
+    return AlertDialog(
+      insetPadding: context.ui.padding.all(AppSpacing.sm),
+      title: AppText(
+        index == null ? PosCounterKeys.invoice : PosKeys.lineDiscount,
+      ),
+      content: SizedBox(
+        width: AppComponentSize.detailsPanelWidth.of(context),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (index != null)
+                if (basket.lines[index!].variant.title case final String name)
+                  AppText.raw(name, type: AppTextType.titleSmall),
+              if (index != null)
+                PosSummaryRow(
+                  label: PosCounterKeys.price,
+                  value: posMoney(c, basket.lines[index!].variant.price!),
                 ),
-                textDirection: TextDirection.ltr,
-                onChanged: (_) {
-                  if (_invalid) setState(() => _invalid = false);
-                },
-                onSubmitted: _apply,
+              PosSummaryRow(
+                label: PosCounterKeys.subtotal,
+                value: posMoney(
+                  c,
+                  Money(c.discountBase(index), basket.currency),
+                ),
               ),
-            ),
-            SizedBox(width: context.ui.spacing.xs),
-            AppIconButton(
-              AppIcons.check,
-              tooltipKey: PosKeys.confirm,
-              onPressed: c.editable ? _apply : null,
-              size: AppButtonSize.small,
-              variant: AppButtonVariant.primary,
-            ),
-          ],
-        ),
-        if (_invalid) ...[
-          context.ui.spacing.gap(AppSpacing.xs),
-          AppText(
-            PosKeys.invalidAmount,
-            type: AppTextType.bodySmall,
-            color: Theme.of(context).colorScheme.error,
+              if (index == null &&
+                  mode == DiscountEntry.percent &&
+                  c.gross() != c.discountBase(null))
+                PosSummaryRow(
+                  label: PosCounterKeys.percentBase,
+                  value: posMoney(c, Money(c.gross(), basket.currency)),
+                ),
+              PosSummaryRow(
+                label: PosKeys.discountCap,
+                muted: true,
+                value: posMoney(
+                  c,
+                  Money(c.discountAllowance(index: index), basket.currency),
+                ),
+              ),
+              SizedBox(height: gap),
+              Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final entry in labels.entries)
+                    AppButton(
+                      entry.value,
+                      size: AppButtonSize.small,
+                      variant: entry.key == mode
+                          ? AppButtonVariant.secondary
+                          : AppButtonVariant.outlined,
+                      onPressed: () => setState(() {
+                        mode = entry.key;
+                        input.clear();
+                      }),
+                    ),
+                ],
+              ),
+              SizedBox(height: gap),
+              AppMoneyInput.amount(
+                controller: input,
+                amountLabel: labels[mode]!,
+                onAmountChanged: (_) => setState(() {}),
+                onSubmitted: _confirm,
+              ),
+              Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final n in [0, 5, 10, 15])
+                    AppButton.raw(
+                      '$n%',
+                      variant: AppButtonVariant.text,
+                      onPressed:
+                          c.proposedDiscount(
+                                '$n',
+                                DiscountEntry.percent,
+                                index,
+                              ) ==
+                              null
+                          ? null
+                          : () => setState(() {
+                              mode = DiscountEntry.percent;
+                              input.text = '$n';
+                            }),
+                    ),
+                ],
+              ),
+              if (amount == null && input.text.isNotEmpty)
+                AppText(
+                  PosKeys.invalidAmount,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+              if (amount != null)
+                PosSummaryRow(
+                  label: PosCounterKeys.net,
+                  value: posMoney(
+                    c,
+                    Money(c.discountBase(index) - amount, basket.currency),
+                    approx: true,
+                  ),
+                ),
+            ],
           ),
-        ],
+        ),
+      ),
+      actions: [
+        AppButton(
+          PosKeys.cancel,
+          onPressed: () => Navigator.pop(context),
+          variant: AppButtonVariant.outlined,
+        ),
+        AppButton(PosKeys.confirm, onPressed: amount == null ? null : _confirm),
       ],
     );
   }

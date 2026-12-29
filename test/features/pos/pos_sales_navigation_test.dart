@@ -11,6 +11,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
+import 'package:accounting_software/app/features/pos/presentation/localization/pos_counter_keys.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_sale.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_shift_expenses_page.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -126,10 +127,13 @@ void main() {
 
     Future<void> openAction(PosKeys action) async {
       await tester.tap(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is AppIconButton && widget.tooltipKey == PosKeys.more,
-        ),
+        action == PosKeys.shiftSales || action == PosKeys.salesReturn
+            ? find.text(PosCounterKeys.sales.en)
+            : find.byWidgetPredicate(
+                (w) =>
+                    w is AppIconButton &&
+                    w.tooltipKey == PosCounterKeys.shiftTools,
+              ),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text(action.en));
