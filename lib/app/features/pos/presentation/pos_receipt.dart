@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -9,27 +11,22 @@ import 'package:accounting_software/app/core/presentation/widgets/app_divider/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_formatter.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import '../domain/pos_keys.dart';
-import 'localization/pos_counter_keys.dart';
 import '../domain/pos_models.dart';
 import 'pos_controller.dart';
-import 'pos_print.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
+import 'pos_receipt_document.dart';
 import 'pos_widgets.dart';
-
-part 'pos_posted_sale.part.dart';
 
 class PosReceipt extends StatefulWidget {
   const PosReceipt({
     super.key,
     required this.controller,
     required this.printer,
-    this.failed = false,
   });
   final PosController controller;
   final PrintDocumentService printer;
-  final bool failed;
   @override
   State<PosReceipt> createState() => _PosReceiptState();
 }
@@ -39,36 +36,62 @@ class _PosReceiptState extends State<PosReceipt> {
   PosJson get receipt => c.basket!.receipt!;
   int get currency => receipt['currency_id'] as int;
   bool printing = false;
-  late bool printFailed = widget.failed;
-  int? paper;
-  @override
-  void initState() {
-    super.initState();
-    c.paperWidth().then((value) {
-      if (mounted) setState(() => paper = value);
-    });
-  }
-
-  Future<void> _print(int width, {bool gift = false}) async {
+  bool printFailed = false;
+  String amount(Object? value, int id) => AmountFormatter.format(
+    Money.fromRaw(value, id),
+    currency: posCurrency(c, id),
+  );
+  List<String> _lines(BuildContext context) => [
+    if (receipt['trade_name'] case final String name) name,
+    '${PosKeys.receipt.tr(context: context)} · ${receipt['invoice_number']}',
+    if (receipt['branch_name'] case final String branch)
+      '${PosKeys.branch.tr(context: context)}: $branch',
+    if (receipt['cashier_name'] case final String cashier)
+      '${PosKeys.cashier.tr(context: context)}: $cashier',
+    if (DateTime.tryParse(receipt['sale_date'].toString())
+        case final DateTime date)
+      AppDateFormatter.format(
+        date,
+        localizations: MaterialLocalizations.of(context),
+      ),
+    for (final item in posRows(receipt['items']))
+      '${item['product_name'] ?? item['sku'] ?? PosKeys.unknownProduct.tr(context: context)} · ${item['color_name'] ?? ''} ${item['size_name'] ?? ''} · ${item['quantity']} × ${amount(item['unit_price'], currency)} = ${amount(item['total_price'], currency)}',
+    '${PosKeys.tax.tr(context: context)}: ${amount(receipt['tax'], currency)}',
+    '${PosKeys.rounding.tr(context: context)}: ${amount(receipt['rounding_amount'], currency)}',
+    '${PosKeys.total.tr(context: context)}: ${amount(receipt['total_amount'], currency)}',
+    '${PosKeys.paid.tr(context: context)}: ${amount(receipt['paid'], currency)}',
+    '${PosKeys.remaining.tr(context: context)}: ${amount(receipt['remaining'], currency)}',
+    for (final tender in posRows(receipt['tenders'] ?? []))
+      '${posMethodKey(tender['method']).tr(context: context)}: ${amount(tender['amount'], tender['currency_id'] as int)} · ${PosKeys.equivalent.tr(context: context)}: ${amount(tender['settled'], currency)}',
+    if (receipt['change'] case final Map<String, dynamic> v)
+      '${PosKeys.change.tr(context: context)}: ${amount(v['amount'], v['currency_id'] as int)}',
+  ];
+  Future<void> _print(double width) async {
     if (printing) return;
+    final lines = _lines(context);
+    final title = PosKeys.receipt.tr(context: context);
     setState(() {
       printing = true;
       printFailed = false;
     });
     try {
-      final ok = await printPosSnapshot(
-        context,
-        c,
-        widget.printer,
-        receipt,
-        width: width,
-        gift: gift,
+      // Exactly one logical receipt. The shared renderer measures its
+      // contents, retaining the selected physical roll width.
+      final number = receipt['invoice_number'];
+      final document = composePosReceiptDocument(
+        widthMm: width,
+        title: title,
+        lines: lines,
+        invoiceNumber: number is String ? number : null,
       );
+      final result = await widget.printer.print(document);
       if (mounted)
-        setState(() {
-          printFailed = !ok;
-          if (ok) paper = width;
-        });
+        setState(
+          () => printFailed =
+              result is! Sent &&
+              result is! DialogOpened &&
+              result is! Cancelled,
+        );
     } catch (_) {
       if (mounted) setState(() => printFailed = true);
     } finally {
@@ -79,10 +102,7 @@ class _PosReceiptState extends State<PosReceipt> {
   @override
   Widget build(BuildContext context) => CallbackShortcuts(
     bindings: {
-      const SingleActivator(
-        LogicalKeyboardKey.enter,
-        includeRepeats: false,
-      ): () {
+      const SingleActivator(LogicalKeyboardKey.enter): () {
         if (!printing) c.newSale();
       },
     },
@@ -194,45 +214,22 @@ class _PosReceiptState extends State<PosReceipt> {
                       runSpacing: context.ui.spacing.sm,
                       children: [
                         AppButton(
-                          paper == 58 ? PosKeys.print58 : PosKeys.print80,
-                          icon: AppIcons.printer,
-                          onPressed: printing || paper == null
-                              ? null
-                              : () => _print(paper!),
+                          PosKeys.print80,
+                          icon: AppIcons.sale,
+                          onPressed: printing ? null : () => _print(80),
+                          variant: AppButtonVariant.outlined,
                         ),
-                        AppDropdownMenu(
-                          anchorBuilder: (context, toggle, open) => AppButton(
-                            PosKeys.more,
-                            icon: AppIcons.expand,
-                            variant: AppButtonVariant.outlined,
-                            onPressed: printing || paper == null
-                                ? null
-                                : toggle,
-                          ),
-                          children: [
-                            AppDropdownItem(
-                              label: paper == 58
-                                  ? PosKeys.print80
-                                  : PosKeys.print58,
-                              onPressed: () => _print(paper == 58 ? 80 : 58),
-                            ),
-                            AppDropdownItem(
-                              label: PosCounterKeys.gift,
-                              onPressed: () => _print(paper!, gift: true),
-                            ),
-                          ],
+                        AppButton(
+                          PosKeys.print58,
+                          icon: AppIcons.sale,
+                          onPressed: printing ? null : () => _print(58),
+                          variant: AppButtonVariant.outlined,
                         ),
                         AppButton(
                           PosKeys.copyReceipt,
                           icon: AppIcons.copy,
                           onPressed: () => Clipboard.setData(
-                            ClipboardData(
-                              text: posPrintLines(
-                                context,
-                                c,
-                                receipt,
-                              ).join('\n'),
-                            ),
+                            ClipboardData(text: _lines(context).join('\n')),
                           ),
                           variant: AppButtonVariant.outlined,
                         ),

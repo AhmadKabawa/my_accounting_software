@@ -23,7 +23,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/sales/presentation/pages/sales_history_page.dart | read-only | POS-08 posted invoice and return tabs; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#history) |
 | lib/app/features/sales/presentation/pages/sales_detail_page.dart | detail | POS-08 invoice and POS-06 return details; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#screen-design-briefs) |
 | lib/app/features/sales/presentation/pages/sales_return_page.dart | document | POS-06 atomic return editor and confirmation; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#new-return) |
-| lib/app/features/pos/presentation/pos_workspace_page.dart | document | POS cashier lifecycle, shift selection and blind count; C2 scoped [collection transaction dialog](../implementation/TRACK_C2_POS_COLLECTIONS_HANDOFF.md) is a child operation; [counter redesign](../design/specs/POS_COUNTER.md), [cashier brief](../briefs/pos-cashier.md), [shift selection](../briefs/pos-shift-selection-ux.md), [drawer count](../briefs/pos-drawer-financial-movements.md) |
+| lib/app/features/pos/presentation/pos_workspace_page.dart | document | POS cashier lifecycle, shift selection and blind count; C2 scoped [collection transaction dialog](../implementation/TRACK_C2_POS_COLLECTIONS_HANDOFF.md) is a child operation; [cashier brief](../briefs/pos-cashier.md), [shift selection](../briefs/pos-shift-selection-ux.md), [drawer count](../briefs/pos-drawer-financial-movements.md) |
 | lib/app/features/pos/presentation/pos_shift_expenses_page.dart | read-only | Own shift expenses and review status. [Brief](../briefs/pos-cashier-actions-shift-history.md) |
 | lib/app/features/pos/presentation/pos_shift_history_page.dart | read-only | Authorized shift history. [Brief](../briefs/pos-cashier-actions-shift-history.md) |
 | lib/app/features/pos/presentation/pos_shift_history_detail_page.dart | detail | Shift metadata and authorized drawer details. [Brief](../briefs/pos-cashier-actions-shift-history.md) |
@@ -104,7 +104,6 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/inventory/adjustments/presentation/count_document_page.dart | document | `/inventory/adjustments/new` and `/:id`; access and document lifecycle |
 | lib/app/features/inventory/adjustments/presentation/count_editor_page.dart | document | B7 composite editor of one stock count; shared controls and atomic snapshot |
 | lib/app/features/inventory/adjustments/presentation/count_detail_page.dart | detail | B7 posted/restricted document detail with related movements |
-| lib/app/features/inventory/presentation/inventory_overview_screen.dart | module-overview | `/inventory`; permission-aware grouped navigation to stock balances, transfers, damaged stock, counts and reorder levels |
 | lib/app/features/inventory/presentation/inventory_page.dart | read-only | `/inventory/balances` and `/inventory/variants/:variantId`; warehouse-scoped stock views and movements |
 | lib/app/features/org/employees/presentation/employees_page.dart | crud | `/org/employees`; employee role and party editor, deactivate only |
 | lib/app/features/org/presentation/org_screen.dart | crud | Branch index and setup offer in [ORG redesign](../design/specs/V2_ORG_REDESIGN.md) |
