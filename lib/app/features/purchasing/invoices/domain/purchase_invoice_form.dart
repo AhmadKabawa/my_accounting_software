@@ -5,7 +5,7 @@ import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 
 import 'approved_exchange_rate.dart';
-import 'purchase_entry_plan.dart';
+import 'purchase_entry_line.dart';
 import 'purchase_invoice.dart';
 import 'purchase_invoice_amounts.dart';
 import 'purchase_invoice_draft.dart';
@@ -170,6 +170,7 @@ class PurchaseInvoiceForm extends Equatable {
     required String productName,
     required Map<int, String> variantLabels,
     required List<PurchaseEntryLine> entries,
+    Set<int>? editableVariantIds,
   }) {
     final previous = {
       for (final line in lines)
@@ -196,7 +197,10 @@ class PurchaseInvoiceForm extends Equatable {
     final at = lines.indexWhere((line) => line.productId == productId);
     final others = [
       for (final line in lines)
-        if (line.productId != productId) line,
+        if (line.productId != productId ||
+            (editableVariantIds != null &&
+                !editableVariantIds.contains(line.variantId)))
+          line,
     ];
     others.insertAll(at < 0 ? others.length : at, added);
     return copyWith(lines: others);

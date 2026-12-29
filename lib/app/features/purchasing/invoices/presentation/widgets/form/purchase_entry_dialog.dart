@@ -1,25 +1,30 @@
-import '../../localization/purchasing_invoice_keys.dart';
-import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
-import '../purchase_barcode_input.dart';
 import 'package:flutter/material.dart';
 
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import '../../../domain/purchase_entry_plan.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
+import '../../../domain/purchase_entry_line.dart';
 import '../../../domain/purchase_invoice_form.dart';
 import '../../../domain/purchase_invoice_reference_data.dart';
 import '../../../domain/purchase_invoice_reference_repository.dart';
 import '../../localization/purchase_entry_keys.dart';
-import 'purchase_entry_value_section.dart';
+import '../../localization/purchasing_invoice_keys.dart';
+import '../../matrix/purchase_matrix_fields.dart';
+import '../../matrix/purchase_variant_matrix.dart';
+import '../purchase_barcode_input.dart';
 
-/// Returns the edited [PurchaseInvoiceForm] through the navigator.
+part 'purchase_entry_matrix_body.dart';
+
+/// Returns local variant line edits through the navigator.
 class PurchaseEntryDialog extends StatefulWidget {
   const PurchaseEntryDialog({
     super.key,
@@ -45,18 +50,28 @@ class PurchaseEntryDialog extends StatefulWidget {
 }
 
 class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
-  PurchaseEntryPlan? _plan;
+  final _quantity = TextEditingController();
+  final _cost = TextEditingController();
+  final _warehousesByVariant = <int, int>{};
+  List<PurchaseVariantOption> _variants = const [];
+  PurchaseVariantMatrix? _matrix;
+  int? _warehouse;
   bool _scanning = false;
-  AppKey? _error;
   bool _dirty = false;
+  bool _expanded = false;
+  bool _requested = false;
+  AppKey? _error;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_requested) return;
+    _requested = true;
     _load();
   }
 
   Future<void> _load() async {
+    final unspecified = CommonKeys.noValue.tr(context: context);
     final variants = <int, PurchaseVariantOption>{};
     var page = 1;
     while (true) {
@@ -66,47 +81,83 @@ class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
         productId: widget.productId,
       );
       if (!mounted) return;
-      final found = result.fold((failure) {
+      final response = result.fold((failure) {
         setState(() => _error = failure.messageKey);
         return null;
       }, (value) => value);
-      if (found == null) return;
-      for (final variant in found.items) {
-        variants[variant.id] = variant;
+      if (response == null) return;
+      for (final variant in response.items) {
+        if (variant.productId == widget.productId)
+          variants[variant.id] = variant;
       }
-      if (page++ >= found.totalPages || found.items.isEmpty) break;
+      if (page >= response.totalPages) break;
+      if (response.currentPage != page || response.items.isEmpty) {
+        setState(() => _error = PurchasingInvoiceKeys.matrixUnavailable);
+        return;
+      }
+      page++;
     }
     if (variants.isEmpty) {
       setState(() => _error = PurchaseEntryKeys.noVariants);
       return;
     }
-    final plan = PurchaseEntryPlan(
-      variants: variants.values.toList(),
-      costDecimals: widget.form.currency!.rounding.decimalPlaces,
-      defaultWarehouseId: widget.form.warehouseId,
-    );
-    plan.prefill(
-      [
-        for (final line in widget.form.lines)
-          if (line.productId == widget.productId &&
-              variants.containsKey(line.variantId))
-            PurchaseEntryLine(
-              variantId: line.variantId,
-              warehouseId: line.warehouseId,
+    final existing = [
+      for (final line in widget.form.lines)
+        if (line.productId == widget.productId &&
+            variants.containsKey(line.variantId))
+          line,
+    ];
+    final allowed = widget.warehouses.map((warehouse) => warehouse.id).toSet();
+    final previousWarehouse = existing.firstOrNull?.warehouseId;
+    _warehouse = allowed.contains(previousWarehouse)
+        ? previousWarehouse
+        : allowed.contains(widget.form.warehouseId)
+        ? widget.form.warehouseId
+        : allowed.length == 1
+        ? allowed.single
+        : null;
+    _warehousesByVariant.addEntries([
+      for (final line in existing)
+        if (allowed.contains(line.warehouseId) &&
+            line.warehouseId != _warehouse)
+          MapEntry(line.variantId, line.warehouseId),
+    ]);
+
+    try {
+      final currency = widget.form.currency!;
+      final matrix = PurchaseVariantMatrix(
+        variants: variants.values.toList(growable: false),
+        warehouseId: null,
+        currencyId: currency.id,
+        currencyDecimalPlaces: currency.rounding.decimalPlaces,
+        noColorLabel: unspecified,
+        noSizeLabel: unspecified,
+        entryValues: {
+          for (final line in existing)
+            line.variantId: (
               quantity: line.quantity,
-              unitCost: line.unitCost,
+              cost: line.needsCost ? null : line.unitCost,
             ),
-      ],
-      missingCostVariantIds: {
-        for (final line in widget.form.lines)
-          if (line.productId == widget.productId && line.needsCost)
-            line.variantId,
-      },
-    );
-    setState(() => _plan = plan);
+        },
+      );
+      _quantity.text = matrix.uniformValue(PurchaseVariantMatrix.quantityLayer);
+      _cost.text = matrix.uniformValue(PurchaseVariantMatrix.costLayer);
+      setState(() {
+        _variants = variants.values.toList(growable: false);
+        _matrix = matrix;
+      });
+    } on ArgumentError {
+      setState(() => _error = PurchasingInvoiceKeys.matrixUnavailable);
+    }
   }
 
-  void _changed() => setState(() => _dirty = true);
+  @override
+  void dispose() {
+    _matrix?.dispose();
+    _quantity.dispose();
+    _cost.dispose();
+    super.dispose();
+  }
 
   static String _label(PurchaseVariantOption variant) {
     final parts = [?variant.colorName, ?variant.sizeName];
@@ -115,141 +166,108 @@ class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
 
   Future<void> _apply() async {
     if (_scanning || !widget.canScan()) return;
-    final plan = _plan;
-    final entries = plan?.build();
-    if (plan == null || entries == null) return;
-    Navigator.of(context).pop(
-      widget.form.applyProduct(
-        productId: widget.productId,
-        productName: widget.productName,
-        variantLabels: {for (final v in plan.variants) v.id: _label(v)},
-        entries: entries,
-      ),
-    );
-  }
-
-  void _toggleColors(PurchaseEntryPlan plan, Set<int> colors) {
-    for (final variant in plan.variants) {
-      final color = variant.colorId;
-      if (color == null) continue;
-      final wasOn = plan.included.any((v) => v.colorId == color);
-      if (wasOn == colors.contains(color)) continue;
-      final ids = [
-        for (final v in plan.variants)
-          if (v.colorId == color) v.id,
-      ];
-      wasOn ? plan.excluded.addAll(ids) : plan.excluded.removeAll(ids);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || _scanning || !widget.canScan()) return;
+    final matrix = _matrix;
+    if (matrix == null) return;
+    try {
+      final lines = matrix.exportLines(
+        receivingWarehouses: {
+          for (final variant in _variants)
+            if ((_warehousesByVariant[variant.id] ?? _warehouse) case final id?)
+              variant.id: id,
+        },
+      );
+      if (lines.isEmpty) throw ArgumentError('A quantity is required');
+      Navigator.of(context).pop(
+        widget.form.applyProduct(
+          productId: widget.productId,
+          productName: widget.productName,
+          variantLabels: {for (final v in _variants) v.id: _label(v)},
+          editableVariantIds: {for (final v in _variants) v.id},
+          entries: [
+            for (final line in lines)
+              PurchaseEntryLine(
+                variantId: line.variantId,
+                warehouseId: line.warehouseId,
+                quantity: line.quantity,
+                unitCost: line.unitCost.amount,
+              ),
+          ],
+        ),
+      );
+    } on ArgumentError {
+      setState(() => _error = PurchasingInvoiceKeys.invalidDraftLines);
     }
-    _changed();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final plan = _plan;
-    return AppFormDialog(
-      titleKey: PurchaseEntryKeys.addProduct,
-      saveLabelKey: PurchaseEntryKeys.addToInvoice,
-      dirty: _dirty,
-      errorKey: _error,
-      saveEnabled: !_scanning && plan?.build() != null,
-      onSave: _apply,
-      child: plan == null
-          ? _error == null
-                ? const AppSkeleton.card()
-                : AppButton(
-                    CommonKeys.retry,
-                    onPressed: () {
-                      setState(() => _error = null);
-                      _load();
-                    },
-                  )
-          : _body(plan),
-    );
-  }
+  Widget build(BuildContext context) => StreamBuilder<AccessState>(
+    stream: widget.access.stream,
+    builder: (context, _) {
+      if (!widget.canScan()) {
+        return _dialog(
+          child: const AppText(PurchasingInvoiceKeys.detailPermissionDenied),
+        );
+      }
+      final matrix = _matrix;
+      if (matrix == null) {
+        return _dialog(
+          child: _error == null
+              ? const AppSkeleton.card()
+              : AppButton(
+                  CommonKeys.retry,
+                  onPressed: () {
+                    setState(() => _error = null);
+                    _load();
+                  },
+                ),
+        );
+      }
+      return ListenableBuilder(
+        listenable: matrix.controller,
+        builder: (context, _) => _dialog(
+          saveEnabled: !_scanning && widget.canScan(),
+          dirty: _dirty || matrix.controller.canUndo,
+          child: _entryMatrixBody(this, matrix),
+        ),
+      );
+    },
+  );
 
-  Widget _body(PurchaseEntryPlan plan) {
-    final colors = {
-      for (final v in plan.variants)
-        if (v.colorId != null && v.colorName != null) v.colorId!: v.colorName!,
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: context.ui.spacing.md,
-      children: [
-        AppText.raw(widget.productName, type: AppTextType.titleMedium),
-        PurchaseBarcodeInput(
-          access: widget.access,
-          references: widget.references,
-          canScan: widget.canScan,
-          onPendingChanged: (value) => setState(() => _scanning = value),
-          onVariant: (variant) {
-            if (!plan.included.any((item) => item.id == variant.id)) {
-              return PurchasingInvoiceKeys.scanOutsideMatrix;
-            }
-            if (!plan.incrementScannedVariant(variant.id)) {
-              return PurchasingInvoiceKeys.invalidQuantity;
-            }
-            _changed();
-            return null;
-          },
-        ),
-        AppText.raw(
-          PurchaseEntryKeys.variantsIncluded.tr(
-            context: context,
-            namedArgs: {
-              'count': '${plan.included.length}',
-              'total': '${plan.variants.length}',
-            },
-          ),
-        ),
-        const AppText(
-          PurchaseEntryKeys.variantsHint,
-          type: AppTextType.bodySmall,
-        ),
-        if (colors.length > 1)
-          AppChipSelect<int>(
-            options: [
-              for (final color in colors.entries)
-                AppChipOption(value: color.key, label: color.value),
-            ],
-            selected: {for (final v in plan.included) ?v.colorId},
-            onChanged: (selected) => _toggleColors(plan, selected),
-          ),
-        AppChipSelect<int>(
-          small: true,
-          searchable: plan.variants.length > 12,
-          options: [
-            for (final v in plan.variants)
-              AppChipOption(value: v.id, label: _label(v)),
-          ],
-          selected: {for (final v in plan.included) v.id},
-          onChanged: (selected) {
-            plan.excluded
-              ..clear()
-              ..addAll([
-                for (final v in plan.variants)
-                  if (!selected.contains(v.id)) v.id,
-              ]);
-            _changed();
-          },
-        ),
-        for (final field in PurchaseEntryField.values)
-          PurchaseEntryValueSection(
-            key: ValueKey(field),
-            plan: plan,
-            field: field,
-            warehouses: widget.warehouses,
-            currencyCode: widget.form.currency!.code,
-            onChanged: _changed,
-          ),
-        if (plan.incompleteCount > 0)
-          AppText.raw(
-            PurchaseEntryKeys.variantsMissing.tr(
-              context: context,
-              namedArgs: {'count': '${plan.incompleteCount}'},
-            ),
-          ),
-      ],
-    );
-  }
+  Widget _dialog({
+    required Widget child,
+    bool saveEnabled = false,
+    bool dirty = false,
+  }) => AppFormDialog(
+    titleKey: PurchaseEntryKeys.addProduct,
+    saveLabelKey: PurchaseEntryKeys.addToInvoice,
+    dirty: dirty,
+    errorKey: _error,
+    saveEnabled: saveEnabled,
+    onSave: _apply,
+    child: child,
+  );
+
+  void _toggleDetails() => setState(() => _expanded = !_expanded);
+
+  void _changeDefaultWarehouse(int? id) => setState(() {
+    _warehouse = id;
+    _warehousesByVariant.clear();
+    _dirty = true;
+  });
+
+  void _changeVariantWarehouse(int variantId, int? id) => setState(() {
+    if (id == null || id == _warehouse) {
+      _warehousesByVariant.remove(variantId);
+    } else {
+      _warehousesByVariant[variantId] = id;
+    }
+    _dirty = true;
+  });
+
+  void _setScanning(bool value) => setState(() => _scanning = value);
+
+  void _validate(AppKey? error) => setState(() => _error = error);
 }

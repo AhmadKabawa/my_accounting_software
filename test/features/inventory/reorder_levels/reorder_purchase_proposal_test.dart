@@ -1,5 +1,5 @@
 import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
-import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_entry_plan.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_entry_line.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_form.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_reference_data.dart';
 import 'package:decimal/decimal.dart';

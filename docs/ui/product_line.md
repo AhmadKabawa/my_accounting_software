@@ -29,7 +29,7 @@ See [ADR 0012](../architecture/ADR/0012-product-first-rollups.md) and [historica
 |---|---|---|---|
 | Product index | price, quantity | lazy variant identity and authorized price, quantity and cost | B9 closed rows and B-78 expansion |
 | Product details | price, quantity, accounting average | contextual task scoped to the returned variant IDs | page and sales-unit headers use [context overload 43](../backend/pending_migrations/43_product_details_rollup_context.sql); deployed on test; currency code included |
-| Purchase document | quantities, invoice unit cost, warehouse | matrix | grouped read and draft editing by product/warehouse, with all-variant or color-scoped cost fill |
+| Purchase document | quantities, invoice unit cost, warehouse | matrix | grouped read and one shared matrix for adding or editing, with uniform quantity/cost and optional color scope |
 | Cost list | accounting average and last purchase, separately by currency | lazy variant cost rows | product paging through [RPC 44](../backend/pending_migrations/44_product_cost_page.sql); deployed on test; unavailable state retained for failure |
 | Product pricing | resolved price for the selected list | grouped price with variant and rule details | opens the current pricing editor with the group's exact variant IDs |
 | Stock count | quantity by unit | matrix | B7 via ProductLineDocumentAdapter.stockCountLine |

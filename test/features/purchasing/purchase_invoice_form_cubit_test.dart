@@ -1,6 +1,6 @@
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
-import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_entry_plan.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_entry_line.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_draft.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_supplier_defaults.dart';

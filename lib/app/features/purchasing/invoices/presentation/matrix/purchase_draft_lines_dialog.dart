@@ -12,7 +12,6 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import '../../domain/purchase_draft_line_scope.dart';
 import '../../domain/purchase_invoice.dart';
@@ -21,7 +20,7 @@ import '../../domain/purchase_invoice_reference_repository.dart';
 import '../cubit/purchase_invoice_editor_cubit.dart';
 import '../cubit/purchase_invoice_editor_state.dart';
 import '../localization/purchasing_invoice_keys.dart';
-import 'purchase_draft_quick_fill.dart';
+import 'purchase_matrix_fields.dart';
 import 'purchase_variant_matrix.dart';
 
 part 'purchase_draft_matrix_body.dart';
@@ -131,12 +130,8 @@ class _PurchaseDraftLinesDialogState extends State<PurchaseDraftLinesDialog> {
           editableVariantIds: editable,
         ),
       );
-      final controller = matrix.controller;
-      _quantity.text = _uniform(
-        controller,
-        PurchaseVariantMatrix.quantityLayer,
-      );
-      _cost.text = _uniform(controller, PurchaseVariantMatrix.costLayer);
+      _quantity.text = matrix.uniformValue(PurchaseVariantMatrix.quantityLayer);
+      _cost.text = matrix.uniformValue(PurchaseVariantMatrix.costLayer);
       setState(() {
         _editableVariantIds = editable;
         _preservedLines = invoice.items
@@ -151,14 +146,6 @@ class _PurchaseDraftLinesDialogState extends State<PurchaseDraftLinesDialog> {
     } on ArgumentError {
       setState(() => _error = PurchasingInvoiceKeys.matrixUnavailable);
     }
-  }
-
-  String _uniform(MatrixController controller, String layer) {
-    final values = {
-      for (final key in controller.activeKeys)
-        controller.valueOf(layer, key).text,
-    };
-    return values.length == 1 ? values.single : '';
   }
 
   bool get _editableInvoice {
