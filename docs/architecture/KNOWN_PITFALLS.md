@@ -80,8 +80,3 @@
 - Two field treatments, floating labels and external picker labels, misaligned form boxes. Adopt AppFieldShell and verify box tops and heights.
 - Optional display currency led to raw money strings and live conversion of historical postings. Use AppBatchedMoneyText.resolved with the saved snapshot.
 - Empty sort handlers artificially satisfied CrudSortConfig. Bind two real sort keys to the query and verify their server order. See the [screen standard](../ui/screen_standard.md).
-
-## انتقالات الكاشير واستعادة الدفع
-
-- كان تبديل الوردية أو السلة ينشر جزءاً من الحالة قبل اكتمال قراءة السياسة أو الزبون. جهّز الحالة الجديدة واحفظها قبل عرضها، وتحقق من هوية الموظف والفرع والسلة عند عودة الطلب. يغطي `pos_counter_test.dart` فشل القراءة وتداخل تبديل التبويبات.
-- قد يصل رد الدفع بعد انقطاع الشبكة. احفظ الطلب قبل إرساله، وأظهر حالة عدم الحسم حتى بعد اختفاء التنبيه العابر. ابدأ الاستعادة بفحص حالة المعرّف نفسه. يختبر `pos_counter_flow_test.dart` منع التأكيد عند تغير عرض الدفع، ويختبر `pos_counter_test.dart` استعادة إيصال دون إرسال ثانٍ.
