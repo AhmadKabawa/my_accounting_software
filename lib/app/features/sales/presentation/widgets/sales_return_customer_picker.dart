@@ -35,6 +35,7 @@ class _SalesReturnCustomerPickerState extends State<SalesReturnCustomerPicker> {
   int _page = 0;
   bool _hasMore = false;
   bool _loading = false;
+  bool _replacingResults = false;
   AppKey? _failure;
   AppKey? _createFailure;
 
@@ -53,8 +54,8 @@ class _SalesReturnCustomerPickerState extends State<SalesReturnCustomerPicker> {
     final revision = ++_revision;
     setState(() {
       _loading = true;
+      _replacingResults = !append;
       _failure = null;
-      if (!append) _options.clear();
     });
     final result = await widget.cubit.repository.returnCustomers(
       search: _search,
@@ -63,8 +64,9 @@ class _SalesReturnCustomerPickerState extends State<SalesReturnCustomerPicker> {
     if (!mounted || revision != _revision) return;
     setState(() {
       _loading = false;
+      _replacingResults = false;
+      if (!append) _options.clear();
       result.fold((failure) => _failure = failure.messageKey, (result) {
-        if (!append) _options.clear();
         _options.addEntries(result.items.map((row) => MapEntry(row.id, row)));
         _page = result.currentPage;
         _hasMore = result.hasNextPage;
@@ -96,6 +98,7 @@ class _SalesReturnCustomerPickerState extends State<SalesReturnCustomerPicker> {
     final result = await widget.cubit.repository.quickAddReturnCustomer(
       name: draft.name,
       phone: salesWesternDigits(draft.phone),
+      canRead: _assignment.canSearch,
     );
     if (!mounted || !_canQuickAdd) return null;
     return result.fold(
@@ -122,7 +125,12 @@ class _SalesReturnCustomerPickerState extends State<SalesReturnCustomerPicker> {
   @override
   Widget build(BuildContext context) {
     final selected = widget.selected;
-    final options = {..._options, if (selected != null) selected.id: selected};
+    // Closing the picker resets its server search before committing the chosen
+    // ID. Keep the displayed results cached until that reset returns.
+    final options = {
+      if (!_replacingResults) ..._options,
+      if (selected != null) selected.id: selected,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.ui.spacing.xs,
@@ -144,8 +152,8 @@ class _SalesReturnCustomerPickerState extends State<SalesReturnCustomerPicker> {
             onRetry: _assignment.canSearch ? _load : null,
             hasMore: _hasMore,
             onLoadMore: () => _load(append: true),
-            onSearchChanged: _assignment.canSearch
-                ? (value) {
+            onQueryChanged: _assignment.canSearch
+                ? (value, _, _, _) {
                     _search = value;
                     _load();
                   }

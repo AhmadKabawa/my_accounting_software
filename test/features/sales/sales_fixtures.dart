@@ -236,6 +236,7 @@ class TestSalesRepository implements SalesRepository {
   Future<Either<Failure, ReturnCustomer>> quickAddReturnCustomer({
     required String name,
     required String phone,
+    required bool canRead,
   }) async => Right((id: 56, label: name, phone: phone));
 
   @override

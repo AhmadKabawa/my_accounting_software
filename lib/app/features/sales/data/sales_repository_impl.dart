@@ -135,6 +135,12 @@ final class SalesRepositoryImpl implements SalesRepository {
   Future<Either<Failure, PaginatedResult<ReturnCustomer>>> returnCustomers({
     required String search,
     required int page,
+  }) => _returnCustomerPage(search: search, page: page);
+
+  Future<Either<Failure, PaginatedResult<ReturnCustomer>>> _returnCustomerPage({
+    String search = '',
+    int page = 1,
+    int? id,
   }) async {
     final term = PostgrestValue.escapeLike(search.trim());
     return (await _client.getPaginated<ReturnCustomer>(
@@ -144,6 +150,7 @@ final class SalesRepositoryImpl implements SalesRepository {
         'is_active': 'eq.true',
         'party.is_active': 'eq.true',
         'order': 'party(name).asc,id.asc',
+        if (id != null) 'id': 'eq.$id',
         if (term.isNotEmpty)
           'party.or': '(name.ilike."*$term*",phone.ilike."*$term*")',
       },
@@ -156,7 +163,7 @@ final class SalesRepositoryImpl implements SalesRepository {
         );
       },
       page: page,
-      limit: 25,
+      limit: id == null ? 25 : 1,
     )).toEither();
   }
 
@@ -164,15 +171,28 @@ final class SalesRepositoryImpl implements SalesRepository {
   Future<Either<Failure, ReturnCustomer>> quickAddReturnCustomer({
     required String name,
     required String phone,
-  }) => _rpc(
-    'quick_add_customer',
-    {'p_name': name, 'p_phone': phone},
-    (json) => (
-      id: json['customer_id'] as int,
-      label: json['existing'] == true ? phone : name,
-      phone: phone,
-    ),
-  );
+    required bool canRead,
+  }) async {
+    final created = await _rpc<ReturnCustomer>(
+      'quick_add_customer',
+      {'p_name': name, 'p_phone': phone},
+      (json) => (
+        id: json['customer_id'] as int,
+        label: json['existing'] == true ? phone : name,
+        phone: phone,
+      ),
+    );
+    if (!canRead) return created;
+    return created.fold((error) async => Left(error), (customer) async {
+      final active = await _returnCustomerPage(id: customer.id);
+      return active.flatMap((page) {
+        final match = page.items
+            .where((row) => row.id == customer.id)
+            .firstOrNull;
+        return match == null ? const Left(NotFoundFailure()) : Right(match);
+      });
+    });
+  }
 
   PaginatedResult<T> _page<T>(
     SalesJson json,

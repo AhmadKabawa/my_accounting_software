@@ -32,5 +32,6 @@ abstract interface class SalesRepository {
   Future<Either<Failure, ReturnCustomer>> quickAddReturnCustomer({
     required String name,
     required String phone,
+    required bool canRead,
   });
 }
