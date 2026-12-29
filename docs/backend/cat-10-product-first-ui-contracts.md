@@ -83,3 +83,12 @@ variant inheritance or an atomic authorized warehouse-set operation.
   operating warehouse access for every write. Read-only warehouse access must
   never allow writes through apply-to-all. The UI can enable a new product
   work-panel operation only after this contract is delivered and verified.
+
+### Related variant-paged inventory views
+
+Low stock, in-transit and damaged stock also expose paged variant or movement
+rows. If given a product-first index, return stable product IDs, authoritative
+product counts and quantity partitions, with the exact warehouse, variant and
+transfer-item or disposition key maintained for every child action. Preserve
+current inventory and warehouse grants. A transfer or damaged action cannot
+be inferred from a product total.
