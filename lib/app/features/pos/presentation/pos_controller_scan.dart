@@ -4,17 +4,9 @@ extension PosScanOperations on PosController {
   /// Return the identity of the line actually changed by this scan. A
   /// rejected/unknown scan returns null, and the FIFO queue stays unchanged.
   Future<int?> scan(String raw) async {
-    final before = basket;
-    final shiftId = session;
-    bool valid() =>
-        editable &&
-        shiftId == session &&
-        before?.uuid == basket?.uuid &&
-        before?.listId == basket?.listId &&
-        before?.currency == basket?.currency;
     int? changedVariant;
     await scans.add(() async {
-      if (!valid()) return;
+      if (!editable) return;
       try {
         for (final code in posBarcodeCandidates(raw)) {
           final cached = _barcodeCache[code];
@@ -33,7 +25,6 @@ extension PosScanOperations on PosController {
               available: false,
               invoiceCurrency: basket!.currency,
             );
-            if (!valid()) return;
             if (matches.length != 1) continue;
             variant = matches.single;
             _barcodeCache[code] = (variant, DateTime.now());
@@ -72,7 +63,6 @@ extension PosScanOperations on PosController {
     } else {
       lines[index] = lines[index].change(quantity: qty);
     }
-    addedVariant = variant.id;
     notice = null;
     await _update(basket!.change(lines: lines));
     return true;
