@@ -55,7 +55,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('معطف'), findsNWidgets(3));
       expect(find.text('VARIANT-12 · أسود · M'), findsNothing);
-      final parent = find.byKey(const ValueKey(('product', 10)));
+      final parent = find.byKey(
+        const ValueKey<(String, int?)>(('product', 10)),
+      );
       final expand = find.descendant(
         of: parent,
         matching: find.byTooltip(ProductTaskKeys.expandVariants.en),
