@@ -129,13 +129,13 @@ class _InventoryProductBalanceState extends State<_InventoryProductBalance> {
       ],
     );
   }
-
-  Widget _quantity(AppKey label, Decimal quantity) => Column(
-    crossAxisAlignment: CrossAxisAlignment.end,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      AppText(label, type: AppTextType.bodySmall),
-      AppText.raw('$quantity'),
-    ],
-  );
 }
+
+Widget _quantity(AppKey label, Decimal quantity) => Column(
+  crossAxisAlignment: CrossAxisAlignment.end,
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    AppText(label, type: AppTextType.bodySmall),
+    AppText.raw('$quantity'),
+  ],
+);

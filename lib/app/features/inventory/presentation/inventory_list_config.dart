@@ -16,10 +16,11 @@ inventoryConfig(
       : InventoryKeys.searchHistory,
   addLabelKey: InventoryKeys.title,
   createCubit: create,
-  rowId: (r) =>
-      r['id'] ??
-      r['transfer_item_id'] ??
-      '${r['variant_id']}:${r['warehouse_id']}',
+  rowId: (r) => r['product_balance'] is StockProductBalance
+      ? ('product', r['product_id'] as int)
+      : r['id'] ??
+            r['transfer_item_id'] ??
+            '${r['variant_id']}:${r['warehouse_id']}',
   itemLabel: (r) =>
       (r['product_name'] ??
               options.productName(
@@ -36,12 +37,23 @@ inventoryConfig(
   ),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   sort: CrudSortConfig(
-    options: [
+    optionsForState: (q, cubit) => [
       if (variant == null)
         const FilterBarSortOption(key: 'product', label: InventoryKeys.product)
       else
         const FilterBarSortOption(key: 'date', label: InventoryKeys.date),
-      const FilterBarSortOption(key: 'quantity', label: InventoryKeys.quantity),
+      if (q.tab == StockTab.balances &&
+          cubit.state.result?.items.firstOrNull?['product_balance']
+              is StockProductBalance)
+        const FilterBarSortOption(
+          key: 'variantCount',
+          label: InventoryKeys.variantCount,
+        )
+      else
+        const FilterBarSortOption(
+          key: 'quantity',
+          label: InventoryKeys.quantity,
+        ),
     ],
     maxSorts: 1,
     current: (q) => [
@@ -87,9 +99,7 @@ inventoryConfig(
             ),
             const AppTab.selector(label: InventoryKeys.transit),
           ],
-          onChanged: (i) => slot.cubit.setQuery(
-            slot.state.query.change(tab: StockTab.values[i]),
-          ),
+          onChanged: (i) => _changeStockTab(slot, StockTab.values[i]),
         )
       : null,
   headerExtras: (slot) => [
@@ -215,4 +225,17 @@ List<FilterBarFilter> _chips(_Slot s, StockLookups options) {
         onRemove: () => s.cubit.setQuery(q.change(damaged: false)),
       ),
   ];
+}
+
+void _changeStockTab(_Slot slot, StockTab tab) {
+  final query = slot.state.query;
+  if (tab == query.tab) return;
+  slot.cubit.setQuery(
+    query.change(
+      tab: tab,
+      clearSort:
+          query.sort == StockSort.variantCount ||
+          tab == StockTab.balances && query.sort == StockSort.quantity,
+    ),
+  );
 }
