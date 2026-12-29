@@ -13,6 +13,12 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 - [ ] If shared behavior changes, add/update appropriate tests in that implementation task and state what verification was actually run.
 
 ## Log
+
+- 2026-12-29 — `FormPageTemplate.layoutBuilder` composes document surfaces with the existing form actions and route guard. `PosLayout.settlementDetails` adds an optional scrollable end pane with a fixed footer. [Composite document recipe](../ui/recipes/composite_document.md).
+
+- 2026-12-29 — `AppEntityPicker` and its Core façade accept an optional add-button trigger and a localized manage action. Manage closes the same panel before calling the owning feature. `AppIcons.moveSortDown` pairs with `moveSortUp`. [Picker contract](../../lib/app/core/presentation/widgets/app_entity_picker/README.md).
+
+- 2026-12-29 — `ProductLineDocumentAdapter.invoiceLine` accepts scoped, preformatted document fields and a disclosure action. [Product-line contract](../ui/product_line.md).
 - 2026-12-28 — [AppIcons.moneyTransfers](../../lib/app/core/presentation/widgets/app_icon/app_icons.dart) adds a distinct sync_alt icon for the finance transfer navigation entry (stock transfers own swap_horiz; exchange rates own currency_exchange). [Unique sidebar icon test](../../test/shell/destinations_test.dart); [navigation](../product/SIDEBAR_NAVIGATION.md).
 - 2026-12-28 — `PrintDocumentService.exportPdf` encodes shared PNG pages independently of the printer. `encodeXlsxReport` writes typed decimal and text cells with sheet direction. `saveExportFile` supports native save and browser download. [Report contract](../architecture/core_usage/printing_picker_documents.md).
 - 2026-12-28 — [ScreenEngine](../../lib/app/core/presentation/design_system/responsive/engine/screen_engine.dart) exposes an opt-in document split breakpoint for [purchase returns](../briefs/purchase_return_document.md). [Composite document layout](../ui/recipes/composite_document.md).

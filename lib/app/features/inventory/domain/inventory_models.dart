@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
@@ -38,7 +39,10 @@ class InventoryScope extends Equatable {
     canRead,
     canSeeCosts,
     can(const Permission('catalog.view')),
-    {for (final warehouse in warehouses) (warehouse.id, warehouse.branchId, warehouse.type)},
+    {
+      for (final warehouse in warehouses)
+        (warehouse.id, warehouse.branchId, warehouse.type),
+    },
   ];
 }
 
@@ -162,10 +166,12 @@ class StockVariant {
     this.sku, {
     this.color,
     this.size,
+    this.stockUnit,
   });
   final int id, product;
   final String name, sku;
   final String? color, size;
+  final StockUnit? stockUnit;
   String get displayName {
     final attributes = [
       if (color != null) color!,
@@ -189,3 +195,17 @@ class StockLookups {
 
 /// Source of a stock movement produced by posting a count adjustment.
 typedef StockAdjustmentReference = ({int? id, int warehouseId});
+
+typedef StockUnit = ({int id, String name});
+
+typedef StockBalancePartition = ({
+  StockUnit unit,
+  Decimal available,
+  Decimal reserved,
+});
+
+class StockProductBalance {
+  const StockProductBalance(this.partitions, {required this.hasUnknownUnits});
+  final List<StockBalancePartition> partitions;
+  final bool hasUnknownUnits;
+}

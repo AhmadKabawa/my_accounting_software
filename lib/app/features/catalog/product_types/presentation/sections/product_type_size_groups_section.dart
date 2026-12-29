@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_size_group_add_controls.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_cubit.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
@@ -12,8 +10,6 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_cards.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_size_groups_table.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_size_group_card.dart';
-import 'package:accounting_software/app/features/catalog/size_systems/presentation/routing/size_systems_routes.dart';
-import 'package:accounting_software/app/features/catalog/product_types/presentation/dialogs/product_type_size_system_picker.dart';
 
 class ProductTypeSizeGroupsSection extends StatelessWidget {
   const ProductTypeSizeGroupsSection({
@@ -54,6 +50,8 @@ class ProductTypeSizeGroupsSection extends StatelessWidget {
     );
     final cards = ProductTypeLinkCards(
       rows: links,
+      searchText: (item) =>
+          '${item.sizeGroupName} ${item.sizeGroupCode} ${item.sizeSystemName ?? ''} ${item.genderName ?? ''}',
       rowId: (item) => item.id,
       onBulkRemove: canManage
           ? (ids) => cubit.removeSizeGroups(ids.cast<int>())
@@ -68,48 +66,7 @@ class ProductTypeSizeGroupsSection extends StatelessWidget {
             confirmProductTypeSizeGroupRemoval(context, item, cubit),
       ),
     );
-    final manage = Wrap(
-      spacing: context.ui.spacing.xs,
-      children: [
-        AppButton(
-          ProductTypesKeys.addSizeGroupFromSystem,
-          size: AppButtonSize.small,
-          variant: AppButtonVariant.secondary,
-          onPressed: () async {
-            final system = await pickProductTypeSizeSystem(context);
-            if (!context.mounted || system == null) return;
-            await context.push<void>(
-              SizeSystemsRoutes.groups(system.id),
-              extra: SizeRouteContext(systemName: system.name),
-            );
-            if (context.mounted) {
-              await cubit.loadOptions(
-                ProductTypeDetailsSection.sizeGroups,
-                force: true,
-              );
-            }
-          },
-        ),
-        AppButton(
-          ProductTypesKeys.manageSizeSystems,
-          size: AppButtonSize.small,
-          variant: AppButtonVariant.outlined,
-          onPressed: () async {
-            await context.push<void>(SizeSystemsRoutes.sizeSystems.path);
-            if (context.mounted) {
-              await cubit.loadOptions(
-                ProductTypeDetailsSection.sizeGroups,
-                force: true,
-              );
-            }
-          },
-        ),
-      ],
-    );
-
     return ProductTypeLinkSection(
-      titleKey: ProductTypesKeys.sizeGroups,
-      countLabelKey: ProductTypesKeys.sizeGroupsCount,
       sectionState: section,
       optionState: optionState,
       canManage: canManage,
@@ -123,7 +80,6 @@ class ProductTypeSizeGroupsSection extends StatelessWidget {
         cubit: cubit,
         options: options,
       ),
-      manageAction: manage,
       rows: links,
       listBuilder: (_) => context.ui.grid.widget(
         mobile: (_) => cards,

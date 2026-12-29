@@ -13,6 +13,43 @@ import '../../../helpers/localized_app.dart';
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
+  testWidgets('button trigger opens the picker and manage discards selection', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(390, 844));
+    var manages = 0;
+    List<int>? committed;
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            label: 'Relationship',
+            triggerLabelKey: CommonKeys.confirm,
+            manageAction: (
+              label: CommonKeys.updatedAt,
+              onPressed: () {
+                manages++;
+              },
+            ),
+            options: const [AppEntityOption(value: 1, label: 'Alpha')],
+            selectionMode: AppEntitySelectionMode.multi,
+            onChanged: (values) => committed = values,
+          ),
+        ),
+      ),
+    );
+    expect(find.byTooltip(CommonKeys.updatedAt.en), findsNothing);
+    await tester.tap(find.text(CommonKeys.confirm.en));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alpha'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(CommonKeys.updatedAt.en));
+    await tester.pumpAndSettle();
+    expect(manages, 1);
+    expect(committed, isNull);
+    expect(find.byTooltip(CommonKeys.updatedAt.en), findsNothing);
+  });
+
   testWidgets('multi picker select all adds every loaded option', (
     tester,
   ) async {

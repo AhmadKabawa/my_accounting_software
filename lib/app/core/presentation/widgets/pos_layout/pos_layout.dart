@@ -13,6 +13,7 @@ class PosLayout extends StatelessWidget {
     this.cartHeader,
     this.catalog,
     this.mobileCatalogAction,
+    this.settlementDetails,
   });
 
   static const double wideBreakpoint = 900;
@@ -24,6 +25,11 @@ class PosLayout extends StatelessWidget {
   final Widget? cartHeader;
   final Widget? catalog;
   final Widget? mobileCatalogAction;
+
+  /// On a wide document, mounts scrollable settlement details beside the cart
+  /// while keeping [summary] fixed below them. The caller supplies these
+  /// details in the main scroll instead when the document pane is compact.
+  final Widget? settlementDetails;
 
   /// Uses the available window width, including landscape cashier terminals.
   static bool compact(BuildContext context) =>
@@ -46,6 +52,37 @@ class PosLayout extends StatelessWidget {
             Expanded(
               child: LayoutBuilder(
                 builder: (context, _) {
+                  if (settlementDetails case final details?) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (cartHeader != null) cartHeader!,
+                              Expanded(child: cart),
+                            ],
+                          ),
+                        ),
+                        context.ui.spacing.gap(
+                          AppSpacing.sm,
+                          axis: Axis.horizontal,
+                        ),
+                        const VerticalDivider(),
+                        SizedBox(
+                          width: AppComponentSize.posBasketWidth.of(context),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(child: details),
+                              summary,
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  }
                   final isCompact = compact(context);
                   if (catalog == null || isCompact) {
                     return Column(

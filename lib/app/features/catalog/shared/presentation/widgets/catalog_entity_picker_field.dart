@@ -46,6 +46,8 @@ class CatalogEntityPickerField<T> extends StatelessWidget {
     this.unknownItemLabel,
     this.inactiveItemLabelKey,
     this.singleLine = false,
+    this.triggerLabelKey,
+    this.manageAction,
   });
 
   final List<AppEntityOption<T>> options;
@@ -79,6 +81,8 @@ class CatalogEntityPickerField<T> extends StatelessWidget {
 
   /// Multi selection shows a one-line summary instead of wrapping chips.
   final bool singleLine;
+  final AppKey? triggerLabelKey;
+  final ({AppKey label, VoidCallback onPressed})? manageAction;
 
   @override
   Widget build(BuildContext context) => CoreEntityPickerField<T>.fromSource(
@@ -113,6 +117,8 @@ class CatalogEntityPickerField<T> extends StatelessWidget {
     showSelectAll: showSelectAll,
     maxSelected: maxSelected,
     singleLine: singleLine,
+    triggerLabelKey: triggerLabelKey,
+    manageAction: manageAction,
   );
 }
 

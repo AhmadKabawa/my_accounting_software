@@ -238,7 +238,7 @@ Widget _data(_Data data) {
       ],
     ],
   ];
-  return AppMoneyDisplayBatch(
+  final rows = AppMoneyDisplayBatch(
     kind: AppMoneyBatchKind.book,
     amounts: [
       if (data.cubit.scope.canSeeCosts)
@@ -290,4 +290,5 @@ Widget _data(_Data data) {
             },
     ),
   );
+  return _withProductBalance(data, rows);
 }

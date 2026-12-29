@@ -19,7 +19,8 @@ import '../domain/return_draft.dart';
 import '../domain/return_query.dart';
 import '../domain/purchase_return_repository.dart';
 
-export '../domain/purchase_return_repository.dart' show ReturnSaveUnavailable, ReturnRefundConflict;
+export '../domain/purchase_return_repository.dart'
+    show ReturnSaveUnavailable, ReturnRefundConflict;
 
 typedef ReturnRow = Map<String, dynamic>;
 
@@ -334,21 +335,28 @@ class ReturnRepository implements PurchaseReturnRepository {
     final rows = await _all('purchase_return_items', {
       'select':
           'id,purchase_invoice_item_id,variant_id,quantity:quantity::text,'
-          'variant:product_variants(variant_name,sku)${costs ? ',unit_cost:unit_cost::text' : ''}',
+          'variant:product_variants(variant_name,sku,product_id,product:products(name))'
+          '${costs ? ',unit_cost:unit_cost::text,total_cost:total_cost::text' : ''}',
       'purchase_return_id': 'eq.${record.id}',
       'order': 'id.asc',
     });
-    return [
-      for (final r in rows)
-        ReturnLine(
-          r['purchase_invoice_item_id'] as int,
-          r['variant_id'] as int,
-          (r['variant'] as Map?)?['variant_name'] as String? ??
-              (r['variant'] as Map?)?['sku'] as String?,
-          ReturnRepository._decimal(r['quantity']),
-          costs ? Money.fromRaw(r['unit_cost'], record.currencyId) : null,
-        ),
-    ];
+    return rows
+        .map((row) {
+          final variant = row['variant'] as Map?;
+          return ReturnLine(
+            row['purchase_invoice_item_id'] as int,
+            row['variant_id'] as int,
+            variant?['variant_name'] as String? ?? variant?['sku'] as String?,
+            ReturnRepository._decimal(row['quantity']),
+            costs ? Money.fromRaw(row['unit_cost'], record.currencyId) : null,
+            productId: variant?['product_id'] as int?,
+            product: (variant?['product'] as Map?)?['name'] as String?,
+            lineValue: costs && row['total_cost'] != null
+                ? Money.fromRaw(row['total_cost'], record.currencyId)
+                : null,
+          );
+        })
+        .toList(growable: false);
   }
 
   @override
