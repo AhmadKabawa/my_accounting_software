@@ -33,6 +33,18 @@ enum InventoryKeys implements AppKey {
   inDirection(ar: 'وارد', en: 'In'),
   outDirection(ar: 'صادر', en: 'Out'),
   cost(ar: 'تكلفة الوحدة', en: 'Unit cost'),
+  historySummaryUnavailable(
+    ar: 'تعذّر تحميل ملخص المتوفر. الحركات المعروضة مستقلة عن الملخص.',
+    en: 'Available stock summary could not be loaded. Movement rows remain available.',
+  ),
+  historyCostsUnavailable(
+    ar: 'تعذّر تحميل تكلفة الوحدة. القيم غير المتاحة لا تعني صفراً.',
+    en: 'Unit costs could not be loaded. Unavailable values are not zero.',
+  ),
+  historyDetailsUnavailable(
+    ar: 'تعذّر تحميل ملخص المتوفر وتكلفة الوحدة. الحركات المعروضة ما زالت متاحة.',
+    en: 'Available stock summary and unit costs could not be loaded. Movement rows remain available.',
+  ),
   noRows(ar: 'لا توجد أرصدة', en: 'No stock balances'),
   noMoves(ar: 'لا توجد حركات في الفترة', en: 'No movements in this period'),
   noTransit(ar: 'لا توجد تحويلات بالطريق', en: 'No transfers in transit'),
