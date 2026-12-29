@@ -6,7 +6,7 @@ import 'package:accounting_software/app/features/finance/payments/presentation/p
 import 'package:accounting_software/app/features/finance/payments/presentation/pages/payment_editor_screen.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/cubit/payment_vouchers_list_cubit.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_vouchers_repository.dart';
-import 'package:accounting_software/app/features/finance/payments/data/payment_lookups.dart';
+import 'package:accounting_software/app/features/finance/payments/domain/payment_lookups.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';

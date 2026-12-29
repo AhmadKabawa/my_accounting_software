@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/inventory/transfers/domain/transfer_failures.dart';
 import 'package:flutter/material.dart';
 import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -96,9 +97,9 @@ class _OperationEditorState extends State<_OperationEditor> {
       isDirty: () => _dirty,
       footerSummary: StickySummaryBar(
         hasMismatch: !_valid,
-        mismatchLabel: _uncertain ? TransferKeys.unknownOutcome
+        mismatchLabel: _uncertain ? TransferFailureKeys.unknownOutcome
           : receiving && _receipt.hasDamage && !widget.damagedAvailable
-          ? TransferKeys.noDamaged : TransferKeys.invalidQuantity,
+          ? TransferFailureKeys.noDamaged : TransferFailureKeys.invalidQuantity,
         items: [
           StickySummaryItem(
             label: receiving ? TransferKeys.shipped : TransferKeys.requested,
@@ -141,9 +142,9 @@ class _OperationEditorState extends State<_OperationEditor> {
         ],
       ),
       onSave: () async {
-        if (!_valid) return const EntityEditorFailure(TransferKeys.invalidQuantity);
+        if (!_valid) return const EntityEditorFailure(TransferFailureKeys.invalidQuantity);
         final result = await widget.submit(receiving ? null : _shipment, receiving ? _receipt : null);
-        if (result case EntityEditorFailure(messageKey: TransferKeys.unknownOutcome)) {
+        if (result case EntityEditorFailure(messageKey: TransferFailureKeys.unknownOutcome)) {
           if (mounted) setState(() => _uncertain = true);
         }
         return result;

@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/inventory/transfers/domain/transfer_failures.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:decimal/decimal.dart';
@@ -76,7 +77,7 @@ class _TransferDetailPageState extends State<TransferDetailPage> {
           context, lines: widget.lines, catalog: widget.catalog,
           receiving: receiving, damagedAvailable: damaged?.fold((_) => false, (r) => r) ?? false,
           submit: (shipment, receipt) async {
-            if (before != scope.snapshot) return const EntityEditorFailure(TransferKeys.warehouseDenied);
+            if (before != scope.snapshot) return const EntityEditorFailure(TransferFailureKeys.warehouseDenied);
             final res = await widget.repository.transition(
               row, scope, action, widget.lines, shipment: shipment, receipt: receipt,
             );
@@ -159,15 +160,15 @@ class _TransferDetailPageState extends State<TransferDetailPage> {
           if (_failure case final failure?) AppText(failure),
           if (primary != null && scope.canAction(primary.$1))
             if (_block(primary.$1) case final block?)
-              AppText(TransferKeys.forBlock(block)),
+              AppText(TransferFailureKeys.forBlock(block)),
           if (scope.can(TransferScope.write) && !scope.operates(row.from) &&
               (row.status == TransferStatus.draft || row.status == TransferStatus.approved))
-            const AppText(TransferKeys.warehouseDenied),
+            const AppText(TransferFailureKeys.warehouseDenied),
           if (scope.can(TransferScope.write) &&
               row.status != TransferStatus.draft && row.status != TransferStatus.approved)
-            const AppText(TransferKeys.invalidState),
+            const AppText(TransferFailureKeys.invalidState),
           if (_uncertain) ...[
-            const AppText(TransferKeys.unknownOutcome),
+            const AppText(TransferFailureKeys.unknownOutcome),
             AppButton(TransferKeys.refresh, onPressed: _busy ? null : widget.onChanged),
           ],
           if (_loading) const AppSkeleton.line(),
@@ -195,7 +196,7 @@ class _TransferDetailPageState extends State<TransferDetailPage> {
           ]),
         ]),
         AppPageSection(children: [
-          if (widget.lines.isEmpty) const AppText(TransferKeys.noItems),
+          if (widget.lines.isEmpty) const AppText(TransferFailureKeys.noItems),
           for (final l in widget.lines)
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,

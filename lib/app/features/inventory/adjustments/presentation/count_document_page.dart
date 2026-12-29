@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/inventory/adjustments/domain/count_failures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -252,7 +253,7 @@ class _DocumentBodyState extends State<_DocumentBody> {
                   (_) => ErrorKeys.notFound,
                 );
               if (record.version != _editor!.draft.version)
-                return CountKeys.versionConflict;
+                return CountFailureKeys.versionConflict;
               final deleted = await widget.repository.deleteDraft(
                 record,
                 _scope,

@@ -4,6 +4,8 @@ import 'package:accounting_software/app/core/presentation/navigation/product_pri
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/product_price_rule_editor_impl.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/pricing/shared/data/pricing_remote_data_source.dart';
+import '../price_alerts/data/price_alerts_repository_impl.dart';
+import '../price_alerts/domain/price_alerts_repository.dart';
 import 'package:accounting_software/app/features/pricing/shared/data/pricing_repository_impl.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_list_form_cubit.dart';
@@ -11,6 +13,9 @@ import 'package:accounting_software/app/features/pricing/price_lists/presentatio
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_list_cubit.dart';
 
 void initPricingDI() {
+  sl.registerLazySingleton<PriceAlertsRepository>(
+    () => PriceAlertsRepositoryImpl(sl<IApiClient>()),
+  );
   sl.registerLazySingleton<ProductPriceRuleEditor>(
     ProductPriceRuleEditorImpl.new,
   );
