@@ -3,6 +3,10 @@ import 'package:accounting_software/app/features/purchasing/invoices/domain/purc
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/form/purchase_basket_product_line.dart';
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchase_entry_keys.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/form/purchase_basket_product_line.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -45,6 +49,7 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 
 import '../../core/platform/scan/fake_scan_service.dart';
 import '../../helpers/localized_app.dart';
+import '../../helpers/product_line_evidence.dart';
 
 class _LayoutAccess implements AccessRepository {
   @override
@@ -307,6 +312,8 @@ PurchaseInvoice _source(int id) {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(loadProductLineRouteEvidenceFonts);
   late PurchaseInvoiceFormStash stash;
 
   setUp(() => stash = PurchaseInvoiceFormStash());
@@ -355,16 +362,25 @@ void main() {
           });
 
           final locale = Locale(rtl ? 'ar' : 'en');
+          final evidence = productLineRouteEvidenceCase(
+            width,
+            rtl: rtl,
+            dark: dark,
+          );
           useTranslations(locale);
           setScreenSize(tester, Size(width, 900));
           await tester.pumpWidget(
             BlocProvider.value(
               value: access,
-              child: buildTestApp(
-                router: router,
-                locale: locale,
-                direction: rtl ? TextDirection.rtl : TextDirection.ltr,
-                theme: dark ? AppTheme.dark() : AppTheme.light(),
+              child: RepaintBoundary(
+                key: productLineRouteEvidenceKey,
+                child: buildTestApp(
+                  router: router,
+                  locale: locale,
+                  direction: rtl ? TextDirection.rtl : TextDirection.ltr,
+                  debugShowCheckedModeBanner: evidence == null,
+                  theme: dark ? AppTheme.dark() : AppTheme.light(),
+                ),
               ),
             ),
           );
@@ -377,6 +393,12 @@ void main() {
             width >= PosLayout.wideBreakpoint,
           );
           expect(find.byType(PurchaseProductPicker), findsOneWidget);
+          if (evidence != null) {
+            await captureProductLineEvidence(
+              tester,
+              'purchase-cashier-$evidence',
+            );
+          }
           final invoiceFields = find.byType(PurchaseFormHeader);
           if (invoiceFields.evaluate().isEmpty) {
             await tester.scrollUntilVisible(
@@ -407,6 +429,41 @@ void main() {
             await tester.pumpAndSettle();
             expect(find.byType(PurchaseEntryDialog), findsOneWidget);
             expect(find.text('Scanned product'), findsOneWidget);
+            if (evidence != null) {
+              await captureProductLineEvidence(
+                tester,
+                'purchase-scanned-entry-$evidence',
+              );
+            }
+            final cost = find.byWidgetPredicate(
+              (widget) =>
+                  widget is AppTextField &&
+                  widget.labelKey == PurchasingInvoiceKeys.fillCost,
+            );
+            await tester.ensureVisible(cost);
+            await tester.enterText(cost, '4.50');
+            final apply = find.byTooltip(PurchasingInvoiceKeys.fillCost.en);
+            await tester.ensureVisible(apply);
+            await tester.tap(apply);
+            await tester.pumpAndSettle();
+            final add = find.text(PurchaseEntryKeys.addToInvoice.en);
+            await tester.ensureVisible(add);
+            await tester.tap(add);
+            await tester.pumpAndSettle();
+            final basket = find.byType(PurchaseBasketProductLine);
+            expect(basket, findsOneWidget);
+            final line = tester
+                .widget<PurchaseBasketProductLine>(basket)
+                .lines
+                .single;
+            expect(line.variantId, 80);
+            expect(line.unitCost, Decimal.parse('4.50'));
+            if (evidence != null) {
+              await captureProductLineEvidence(
+                tester,
+                'purchase-cashier-populated-$evidence',
+              );
+            }
           }
           expect(tester.takeException(), isNull);
         });

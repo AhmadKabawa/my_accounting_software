@@ -1,6 +1,4 @@
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_keys.dart';
-import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -30,11 +28,11 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../helpers/localized_app.dart';
+import '../../../../helpers/product_line_evidence.dart';
 
 class _Pricing extends Fake implements ProductPricingRepository {
   @override
@@ -88,25 +86,8 @@ final _rollups = [
 
 const _captureKey = ValueKey('product-line-evidence');
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  // Real raster of fixture widgets; no golden baseline or live business data.
-  if (Platform.environment['CI'] != 'true') return;
-  final boundary = tester.renderObject<RenderRepaintBoundary>(
-    find.byKey(_captureKey),
-  );
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 1);
-    try {
-      final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      final directory = Directory('product-line-evidence')..createSync(recursive: true);
-      await File('${directory.path}/$name.png').writeAsBytes(
-        data!.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-      );
-    } finally {
-      image.dispose();
-    }
-  });
-}
+Future<void> _capture(WidgetTester tester, String name) =>
+    captureProductLineEvidence(tester, name, repaintBoundary: _captureKey);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
