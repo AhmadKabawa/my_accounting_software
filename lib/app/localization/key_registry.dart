@@ -122,6 +122,7 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/localization/descriptive_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/localization/images_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/publish/domain/product_publish_failure_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/product_print_keys.dart';
@@ -299,6 +300,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...ProductAttributesKeys.values,
   ...ProductImagesKeys.values,
   ...ProductPublishKeys.values,
+  ...ProductPublishFailureKeys.values,
   ...ProductPricingKeys.values,
   ...ProductPrintKeys.values,
   // [track-a:begin]

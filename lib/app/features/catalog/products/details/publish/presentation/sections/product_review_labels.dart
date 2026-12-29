@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge_style.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_review_snapshot.dart';
+import 'package:accounting_software/app/features/catalog/products/details/publish/domain/product_publish_failure_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
 
 class ProductReviewStatusPresentation {
@@ -37,7 +38,7 @@ abstract final class ProductReviewLabels {
     'draft' => ProductPublishKeys.statusMeaningDraft,
     'published' => ProductPublishKeys.statusMeaningPublished,
     'archived' => ProductPublishKeys.statusMeaningArchived,
-    _ => ProductPublishKeys.readinessNotLoaded,
+    _ => ProductPublishFailureKeys.readinessNotLoaded,
   };
 
   static AppKey stepTitle(String code) => switch (code) {
