@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
+import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -77,6 +78,26 @@ class _PurchaseBasketProductLineState extends State<PurchaseBasketProductLine> {
         : const AppText(PurchaseEntryKeys.variesByVariant);
     void toggle() => setState(() => _expanded = !_expanded);
 
+    final hasProductScope =
+        first.productId > 0 &&
+        lines.every(
+          (line) => line.productId == first.productId && line.variantId > 0,
+        );
+    final launcher = hasProductScope && sl.isRegistered<ProductTaskLauncher>()
+        ? sl<ProductTaskLauncher>()
+        : null;
+
+    VoidCallback? openTask(ProductTaskLauncher target, String module) =>
+        widget.enabled
+        ? () => target.open(
+            context,
+            moduleId: module,
+            productId: first.productId,
+            scope: {for (final line in lines) line.variantId},
+            readOnly: true,
+          )
+        : null;
+
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -114,7 +135,20 @@ class _PurchaseBasketProductLineState extends State<PurchaseBasketProductLine> {
             ),
           Wrap(
             spacing: context.ui.spacing.sm,
+            runSpacing: context.ui.spacing.xs,
             children: [
+              if (launcher != null && launcher.canOpen('status'))
+                AppIconButton(
+                  AppIcons.products,
+                  tooltipKey: PurchasingInvoiceKeys.productContext,
+                  onPressed: openTask(launcher, 'status'),
+                ),
+              if (launcher != null && launcher.canOpenCost)
+                AppIconButton(
+                  AppIcons.costs,
+                  tooltipKey: PurchasingInvoiceKeys.productCost,
+                  onPressed: openTask(launcher, 'cost'),
+                ),
               if (widget.onEdit != null)
                 AppIconButton(
                   AppIcons.edit,
