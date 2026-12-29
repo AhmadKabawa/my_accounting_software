@@ -133,50 +133,8 @@ enum PurchaseEntryKeys implements AppKey {
   ),
   brand(ar: 'الماركة', en: 'Brand'),
   productType(ar: 'نوع المنتج', en: 'Product type'),
-  variantsIncluded(
-    ar: 'المتغيرات المشمولة: {count} من {total}',
-    en: 'Included variants: {count} of {total}',
-  ),
-  variantsHint(
-    ar: 'ألغِ تحديد المتغير الذي لا تريد إضافة أي بيانات له.',
-    en: 'Unselect a variant to add no data for it.',
-  ),
-  variantsMissing(
-    ar: 'متغيرات تنقصها بيانات صحيحة: {count}',
-    en: 'Variants missing valid values: {count}',
-  ),
-  quantityBy(
-    ar: 'الكمية على مستوى',
-    en: 'Quantity set per',
-  ),
-  costBy(
-    ar: 'التكلفة على مستوى',
-    en: 'Cost set per',
-  ),
-  warehouseBy(
-    ar: 'المستودع على مستوى',
-    en: 'Warehouse set per',
-  ),
-  levelProduct(
-    ar: 'المنتج',
-    en: 'Product',
-  ),
-  levelColor(
-    ar: 'اللون',
-    en: 'Color',
-  ),
-  levelSize(
-    ar: 'المقاس',
-    en: 'Size',
-  ),
-  levelVariant(
-    ar: 'المتغير',
-    en: 'Variant',
-  ),
-  allVariants(
-    ar: 'كل المتغيرات',
-    en: 'All variants',
-  ),
+  variantDetails(ar: 'تفصيل', en: 'Details'),
+  variesByVariant(ar: 'تختلف حسب المتغير', en: 'Varies by variant'),
   addToInvoice(
     ar: 'إضافة إلى الفاتورة',
     en: 'Add to invoice',

@@ -27,7 +27,7 @@ class PurchaseBarcodeInput extends StatefulWidget {
   final AccessCubit access;
   final PurchaseInvoiceReferenceRepository references;
   final bool Function() canScan;
-  final AppKey? Function(PurchaseVariantOption) onVariant;
+  final FutureOr<AppKey?> Function(PurchaseVariantOption) onVariant;
   final ValueChanged<bool> onPendingChanged;
 
   @override
@@ -80,13 +80,13 @@ class _PurchaseBarcodeInputState extends State<PurchaseBarcodeInput> {
     try {
       final result = await widget.references.variantForBarcode(barcode);
       if (!isCurrent()) return;
-      final message = result.fold(
+      final message = await result.fold<FutureOr<AppKey?>>(
         (failure) => failure is NotFoundFailure
             ? PurchasingInvoiceKeys.scanUnknown
             : failure.messageKey,
         widget.onVariant,
       );
-      setState(() => _error = message);
+      if (isCurrent()) setState(() => _error = message);
     } on Failure catch (failure) {
       if (isCurrent()) setState(() => _error = failure.messageKey);
     } on Exception {

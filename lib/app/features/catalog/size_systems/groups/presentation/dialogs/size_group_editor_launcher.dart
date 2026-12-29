@@ -14,6 +14,7 @@ Future<bool?> showSizeGroupEditor(
   required int sizeSystemId,
   required List<GenderOption> genders,
   SizeGroup? group,
+  String? initialName,
   ValueChanged<SizeGroup>? onCreated,
 }) => showAppFormDialog<bool>(
   context,
@@ -23,6 +24,7 @@ Future<bool?> showSizeGroupEditor(
       sizeSystemId: sizeSystemId,
       genders: genders,
       group: group,
+      initialName: initialName,
       onCreated: onCreated,
     ),
   ),

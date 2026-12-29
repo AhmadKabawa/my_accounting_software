@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
@@ -135,7 +134,7 @@ class ProductTypeAttributesSection extends StatelessWidget {
                         : () => cubit.moveAttribute(item, moveUp: true),
                   ),
                   AppIconButton(
-                    AppIcons.sortDescending,
+                    AppIcons.moveSortDown,
                     tooltipKey: ProductTypesKeys.moveAttributeDown,
                     onPressed: busy || index == links.length - 1
                         ? null
@@ -159,6 +158,8 @@ class ProductTypeAttributesSection extends StatelessWidget {
 
     final cards = ProductTypeLinkCards(
       rows: links,
+      searchText: (item) =>
+          '${item.name} ${item.code} ${attributeDataTypeLabel(context, item.dataType)}',
       rowId: (item) => item.attributeId,
       onBulkRemove: canManage && section.processingKeys.isEmpty
           ? (ids) => cubit.removeAttributes(ids.cast<int>().toSet())
@@ -188,8 +189,6 @@ class ProductTypeAttributesSection extends StatelessWidget {
     );
 
     return ProductTypeLinkSection(
-      titleKey: ProductTypesKeys.attributes,
-      countLabelKey: ProductTypesKeys.attributesCount,
       sectionState: section,
       optionState: optionState,
       canManage: canManage,
@@ -203,20 +202,18 @@ class ProductTypeAttributesSection extends StatelessWidget {
         cubit: cubit,
         enabled: section.processingKeys.isEmpty,
         onSelectedMany: cubit.addAttributes,
-      ),
-      manageAction: AppButton(
-        ProductTypesKeys.manageAttributes,
-        size: AppButtonSize.small,
-        variant: AppButtonVariant.secondary,
-        onPressed: () async {
-          await context.push<void>(AttributesRoutes.attributes.path);
-          if (context.mounted) {
-            await cubit.loadOptions(
-              ProductTypeDetailsSection.attributes,
-              force: true,
-            );
-          }
-        },
+        manageAction: (
+          label: ProductTypesKeys.manageAttributes,
+          onPressed: () async {
+            await context.push<void>(AttributesRoutes.attributes.path);
+            if (context.mounted) {
+              await cubit.loadOptions(
+                ProductTypeDetailsSection.attributes,
+                force: true,
+              );
+            }
+          },
+        ),
       ),
       rows: links,
       listBuilder: (_) => context.ui.grid.widget(

@@ -27,6 +27,10 @@ class PurchaseInvoiceReferenceRepositoryImpl
   )).toEither();
 
   @override
+  Future<Either<Failure, PurchaseProductOption>> product(int id) async =>
+      (await _remote.product(id)).toEither();
+
+  @override
   Future<Either<Failure, PaginatedResult<PurchaseProductOption>>> products({
     required String search,
     required int page,

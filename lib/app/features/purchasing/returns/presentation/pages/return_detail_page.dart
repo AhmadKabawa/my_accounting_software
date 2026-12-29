@@ -5,7 +5,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_page_templ
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
 import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
-import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/routing/purchase_invoices_routes.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +13,7 @@ import '../../domain/purchase_return.dart';
 import '../../domain/return_access.dart';
 import '../routing/returns_routes.dart';
 import '../widgets/return_values.dart';
+import '../widgets/return_posted_lines.dart';
 
 class ReturnDetail extends StatelessWidget {
   const ReturnDetail({
@@ -115,27 +115,17 @@ class ReturnDetail extends StatelessWidget {
         AppPageSection(
           titleKey: ReturnKeys.lines,
           children: [
-            if (lines.isEmpty) const AppText(ReturnKeys.noLines),
-            for (final line in lines) ...[
-              ValueOrDash(value: line.label),
-              ReturnField(
-                ReturnKeys.quantity,
-                AppText.raw(line.quantity.toString()),
+            if (lines.isEmpty)
+              const AppText(ReturnKeys.noLines)
+            else
+              ReturnPostedLines(
+                record: record,
+                lines: lines,
+                showCosts: costs,
+                allowMovement:
+                    record.status == ReturnStatus.posted &&
+                    access.can(const Permission('inventory.view')),
               ),
-              if (costs && line.cost != null)
-                ReturnField(
-                  ReturnKeys.unitCost,
-                  returnAmount(line.cost, record.currencyCode, saved: true),
-                ),
-              if (record.status == ReturnStatus.posted &&
-                  access.can(const Permission('inventory.view')))
-                AppButton(
-                  ReturnKeys.movement,
-                  variant: AppButtonVariant.outlined,
-                  onPressed: () =>
-                      context.push(InventoryRoutes.historyPath(line.variantId)),
-                ),
-            ],
           ],
         ),
       ],

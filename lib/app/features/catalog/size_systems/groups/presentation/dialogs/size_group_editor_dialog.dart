@@ -15,12 +15,14 @@ class SizeGroupEditorDialog extends StatefulWidget {
     required this.sizeSystemId,
     required this.genders,
     this.group,
+    this.initialName,
     this.onCreated,
   });
 
   final int sizeSystemId;
   final List<GenderOption> genders;
   final SizeGroup? group;
+  final String? initialName;
   final ValueChanged<SizeGroup>? onCreated;
 
   @override
@@ -51,7 +53,7 @@ class _SizeGroupEditorDialogState extends State<SizeGroupEditorDialog> {
     _genderId = _initialGenderId;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': group?.name ?? '',
+        'name': group?.name ?? widget.initialName ?? '',
         'code': group?.code ?? '',
         'description': group?.description ?? '',
       },

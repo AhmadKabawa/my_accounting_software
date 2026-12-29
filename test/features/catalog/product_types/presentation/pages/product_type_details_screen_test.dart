@@ -10,6 +10,7 @@ import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type.dart';
@@ -379,6 +380,60 @@ void main() {
       }
     }
   }
+
+  testWidgets('mobile toolbar searches linked rows and opens the add picker', (
+    tester,
+  ) async {
+    _register(
+      sizeGroupOptions: const [
+        ProductTypeLinkOption(
+          id: 11,
+          name: 'Junior sizes',
+          code: 'JUNIOR',
+          isActive: true,
+        ),
+      ],
+      sizeGroupLinks: const [
+        ProductTypeSizeGroupLink(
+          id: 1,
+          sizeGroupId: 10,
+          sizeGroupName: 'Adult sizes',
+          sizeGroupCode: 'ADULT',
+          sizeSystemName: 'EU',
+          genderId: null,
+          genderName: null,
+          isDefault: false,
+          sortOrder: 1,
+        ),
+      ],
+    );
+    await pumpScreenMatrix(
+      tester,
+      width: 360,
+      direction: TextDirection.ltr,
+      dark: false,
+      home: _home(canManage: true),
+    );
+    final search = find.byWidgetPredicate(
+      (widget) =>
+          widget is AppTextField &&
+          widget.labelKey == ProductTypesKeys.searchLinks,
+    );
+    expect(search, findsOneWidget);
+    expect(find.text('Adult sizes'), findsOneWidget);
+    await tester.enterText(search, 'missing');
+    await tester.pumpAndSettle();
+    expect(find.text('Adult sizes'), findsNothing);
+    expect(find.text(ProductTypesKeys.noMatchingLinks.en), findsOneWidget);
+    await tester.tap(find.text(ProductTypesKeys.addLink.en));
+    await tester.pumpAndSettle();
+    expect(find.text('Junior sizes'), findsOneWidget);
+    expect(
+      find.byTooltip(ProductTypesKeys.manageSizeSystems.en),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('failed details can be retried from the inline error state', (
     tester,

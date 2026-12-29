@@ -44,6 +44,7 @@ Widget buildTestApp({
   TextDirection direction = TextDirection.rtl,
   double textScale = 1,
   Locale? locale,
+  bool debugShowCheckedModeBanner = true,
 }) {
   Widget builder(BuildContext context, Widget? child) => Directionality(
     textDirection: direction,
@@ -67,6 +68,7 @@ Widget buildTestApp({
   if (router != null) {
     return MaterialApp.router(
       routerConfig: router,
+      debugShowCheckedModeBanner: debugShowCheckedModeBanner,
       theme: appTheme,
       locale: locale,
       supportedLocales: supportedLocales,
@@ -75,6 +77,7 @@ Widget buildTestApp({
     );
   }
   return MaterialApp(
+    debugShowCheckedModeBanner: debugShowCheckedModeBanner,
     theme: appTheme,
     locale: locale,
     supportedLocales: supportedLocales,
