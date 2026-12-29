@@ -14,7 +14,7 @@
 | 60 transfer draft | 20261228201432 | ناجح: stale details + edit + duplicate | غير متحقق | JWT حقيقي |
 | 61 return draft | 20261228201631 | ناجح: replay, edit, duplicate, stale, source cost; persisted cost checked after reset role | غير متحقق | PUR-04 ليس مغلقاً |
 | 73 org POS | 20261228203929 | ناجح | غير متحقق | JWT حقيقي |
-| 90 D1 reports | 20261228203832 | smoke ACL/denial ناجح؛ اختبار الأرقام الكامل فشل قبل بدء assertions: 42704 d1.test.read_user غير معرّف | غير متحقق | seed مطابق لـ 90_d1_reports_tests.md ثم تنفيذ جميع assertions |
+| 90 D1 reports | 20261228203832 | نجحت assertions الأصلية بعد إعداد fixture تاريخي اصطناعي؛ الاختبار الأول 42704 (settings مفقودة) | غير متحقق | لم نختبر posting RPCs أو الحالات الإضافية في tests.md |
 | 91 employee atomic | 20261228204101 | ناجح: ACL، security definer، p_request replay/conflict، رفض فرع غير صالح ودون هوية | غير متحقق | التزامن وصلاحيات مستخدم حقيقي محدود وrollback لم يختبرا |
 | 92 sorting | 20261228204319 | ناجح: ACL، مفاتيح مسموحة ومرفوضة، cursor validation، عدم الهوية | غير متحقق | تحقق ترتيب صفحات فعلية وrollback وأدوار متعددة |
 
@@ -35,7 +35,7 @@
 | `get_product_cost_page_sorted(text,bigint,integer,integer,boolean,text)` | `a7fcd1d2de8064da6af1168868e58818` | false | false | true |
 | `get_cost_adjustment_batches_sorted(bigint,timestamp with time zone,timestamp with time zone,integer,text,boolean,bigint,timestamp with time zone,bigint)` | `6c10e93f301d5d214734a522a527de62` | true | false | true |
 
-تم حفظ نصوص 55b و56b و60 و61 و91 و92 المستخرجة من ledger. لم تُنفّذ ملفات rollback 91/92 ولم يجر اختبار MD5 إعادة الإنشاء؛ لا CREATE OR REPLACE على قاعدة الاختبار في هذه الدفعة.
+تم حفظ نصوص 55b و56b و60 و61 و91 و92 المستخرجة من ledger. لم تُنفّذ ملفات rollback 91/92 ولم يجر اختبار MD5 إعادة الإنشاء؛ لا CREATE OR REPLACE على قاعدة الاختبار في هذه الدفعة. انقطع اختبار rollback المشترك لـ91/92 قبل استلام نتيجة؛ تحققت بعده من بقاء الدوال الأربعة والجدول (كلها true). لا أدعي نجاح dry-run.
 
 ## أثر على Flutter (لا تعديلات)
 - `test/features/inventory/adjustments/count_repository_test.dart`: لا تفترض ERP22 لخلاف النسخة قبل توحيد العقد؛ تحقق details وJSON variant_ids.
@@ -45,7 +45,11 @@
 - اختبارات HR: p_request replay/conflict؛ اختبارات الفرز: whitelist والاتجاه والصفحات.
 
 ## المتبقي قبل B-61
-90: تجهيز fixture معزول دقيق ثنائي الفروع والعملات وفق الملف الأصلي، ثم اختبار الأرقام والأدوار. لم يجر إعداد البيانات في هذه الدفعة. 54: توحيد عقد SQLSTATE عند تغيير الخادم بعد تحقق baseline، وعدم وصف P0001 بأنه ERP22. 91/92: تحقق rollback دون فقد بيانات، أدوار حقيقية وpaging. لا يبدأ 93 أو PUR-04 أو B-37 أو B-74 أو ACC أو B-64 أو الطلبات الصغيرة قبل إغلاق البند 0. لا تغيير حالات هذه البنود.
+90: نجحت assertions الأصلية بعد تجهيز fixture معزول ثنائي الفروع والعملات. إعداد التاريخ الاصطناعي بواسطة administrator داخل المعاملة فقط مع تعطيل triggers مؤقتاً وإعادتها قبل assertions بدور authenticated؛ لا يُعد ذلك اختبار posting RPCs. لم تُطبّق هجرة جديدة. 54: توحيد عقد SQLSTATE عند تغيير الخادم بعد تحقق baseline، وعدم وصف P0001 بأنه ERP22. 91/92: تحقق rollback دون فقد بيانات، أدوار حقيقية وpaging. لا يبدأ 93 أو PUR-04 أو B-37 أو B-74 أو ACC أو B-64 أو الطلبات الصغيرة قبل إغلاق البند 0. لا تغيير حالات هذه البنود.
 
 ## أسئلة المالك المفتوحة
 لم تبدأ البنود التي تتطلب قرارات؛ تظل أسئلتها الأصلية في المهمة مفتوحة. هل تريد توحيد 54 إلى ERP22 مع details ثابتة (تغيير عقد الخادم، وليس مجرد تعديل test) قبل إغلاق البند 0؟
+
+## متابعة CI
+- main #15938: success.
+- PR #363 Flutter CI #15940: shard 2 failed solely because `docs/backend/BACKEND_REQUESTS.md` grew from 796 to 798 lines. Fixed by integrating the verification link/status into the existing introduction; no test/baseline change. Await next CI.
