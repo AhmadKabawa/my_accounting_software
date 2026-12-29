@@ -386,7 +386,12 @@ void main() {
   ) async {
     _register(
       sizeGroupOptions: const [
-        ProductTypeLinkOption(id: 11, name: 'Junior sizes', code: 'JUNIOR'),
+        ProductTypeLinkOption(
+          id: 11,
+          name: 'Junior sizes',
+          code: 'JUNIOR',
+          isActive: true,
+        ),
       ],
       sizeGroupLinks: const [
         ProductTypeSizeGroupLink(

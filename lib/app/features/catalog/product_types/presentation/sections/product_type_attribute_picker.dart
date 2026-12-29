@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/dialogs/attribute_editor_launcher.dart';
@@ -40,7 +41,7 @@ class ProductTypeAttributePicker extends StatelessWidget {
             .toList()
           ..sort();
 
-    return AppEntityPicker<int>(
+    return CatalogEntityPickerField<int>(
       options: [
         for (final item in options)
           AppEntityOption<int>(

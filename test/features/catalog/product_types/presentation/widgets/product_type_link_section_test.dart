@@ -22,8 +22,6 @@ void main() {
     direction: TextDirection.ltr,
     home: Scaffold(
       body: ProductTypeLinkSection(
-        titleKey: ProductTypesKeys.attributes,
-        countLabelKey: ProductTypesKeys.attributesCount,
         rows: hasLinks ? const ['linked'] : const <String>[],
         listBuilder: (_) => const AppText.raw('linked rows'),
         sectionState: section,
@@ -36,7 +34,6 @@ void main() {
         noLinksTitleKey: ProductTypesKeys.noAttributes,
         noLinksDescriptionKey: ProductTypesKeys.noAttributesDescription,
         picker: const AppText.raw('picker slot'),
-        manageAction: const AppText.raw('manage slot'),
       ),
     ),
   );
@@ -131,9 +128,7 @@ void main() {
     expect(find.text(ProductTypesKeys.noAttributesDefined.en), findsNothing);
   });
 
-  testWidgets('reader-only mode hides picker and manage controls', (
-    tester,
-  ) async {
+  testWidgets('reader-only mode hides the add picker', (tester) async {
     await tester.pumpWidget(
       host(
         canManage: false,
@@ -142,6 +137,5 @@ void main() {
       ),
     );
     expect(find.text('picker slot'), findsNothing);
-    expect(find.text('manage slot'), findsNothing);
   });
 }
