@@ -99,11 +99,6 @@ enum PricingKeys implements AppKey {
     en: 'The rule was saved without a valid ID. Reload the rules list to verify it before continuing.',
   ),
   rulesExperimental(ar: 'تجريبي', en: 'Experimental'),
-  duplicate(ar: 'هذا الرمز مستخدم بالفعل', en: 'This code is already in use'),
-  reference(
-    ar: 'تعذر حفظ الارتباط؛ تحقق من القيمة المختارة',
-    en: 'The selected reference could not be saved',
-  ),
   readOnly(
     ar: 'العرض فقط؛ لا تملك صلاحية إدارة التسعير',
     en: 'Read only; you do not have pricing management permission',
@@ -258,7 +253,6 @@ enum PricingKeys implements AppKey {
   cancel(ar: 'إلغاء', en: 'Cancel'),
   retry(ar: 'إعادة المحاولة', en: 'Retry'),
   subtitle(ar: 'بيانات التسعير', en: 'Pricing details'),
-  required(ar: 'هذا الحقل مطلوب', en: 'This field is required'),
   invalidPriority(ar: 'أدخل عدداً صحيحاً', en: 'Enter a whole number'),
   percentageInvalid(
     ar: 'النسبة غير صالحة لهذه الطريقة',
@@ -311,10 +305,6 @@ enum PricingKeys implements AppKey {
   permissionRequired(
     ar: 'لا تملك صلاحية عرض قواعد التسعير',
     en: 'You do not have permission to view pricing rules',
-  ),
-  conflictWarning(
-    ar: 'توجد قاعدة فعّالة أخرى بنفس النطاق والقائمة والأولوية',
-    en: 'Another active rule has the same scope, list and priority',
   ),
   noScopeTarget(
     ar: 'اختر قيمة للنطاق المحدد',
