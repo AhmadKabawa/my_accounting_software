@@ -18,7 +18,10 @@ import 'package:accounting_software/app/features/parties/presentation/party_look
 
 PartyAccess partiesAccess() {
   final access = sl<AccessCubit>();
-  return PartyAccess(ready: () => access.state.isReady, can: access.can);
+  return PartyAccess(
+    ready: () => access.state.isReady, can: access.can,
+    scopeKey: () => access.state,
+  );
 }
 
 void initPartiesDI() {
