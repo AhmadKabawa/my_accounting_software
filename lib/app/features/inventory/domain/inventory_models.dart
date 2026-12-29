@@ -48,7 +48,7 @@ class InventoryScope extends Equatable {
 
 enum StockTab { balances, low, transit }
 
-enum StockSort { product, quantity, date }
+enum StockSort { product, quantity, date, variantCount }
 
 enum StockDirection {
   incoming('IN'),

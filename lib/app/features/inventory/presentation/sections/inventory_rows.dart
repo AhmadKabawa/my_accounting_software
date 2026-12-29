@@ -20,6 +20,9 @@ Widget _type(Object? value) => AppText(switch (value) {
   _ => CommonKeys.noValue,
 });
 Widget _data(_Data data) {
+  if (data.rows.firstOrNull?['product_balance'] is StockProductBalance) {
+    return _InventoryProductRows(data: data);
+  }
   final q = data.query;
   final transit = q.tab == StockTab.transit;
   final low = q.tab == StockTab.low;

@@ -19,6 +19,7 @@ enum InventoryKeys implements AppKey {
   transit(ar: 'بالطريق', en: 'In transit'),
   product(ar: 'المنتج', en: 'Product'),
   variant(ar: 'المتغير', en: 'Variant'),
+  variantCount(ar: 'عدد المتغيرات', en: 'Variant count'),
   sku(ar: 'SKU', en: 'SKU'),
   warehouse(ar: 'المستودع', en: 'Warehouse'),
   damaged(ar: 'التالف', en: 'Damaged warehouse'),

@@ -26,17 +26,21 @@ class SalesReturnLineCard extends StatefulWidget {
     required this.line,
     required this.cubit,
     required this.state,
+    this.insideGroup = false,
   });
   final ReturnableLine line;
   final SalesReturnCubit cubit;
   final SalesReturnState state;
+  final bool insideGroup;
 
   @override
   State<SalesReturnLineCard> createState() => _SalesReturnLineCardState();
 }
 
 class _SalesReturnLineCardState extends State<SalesReturnLineCard> {
-  final _reason = TextEditingController();
+  late final _reason = TextEditingController(
+    text: widget.state.items[widget.line.id]?.reason,
+  );
   bool _expanded = false;
 
   @override
@@ -67,13 +71,19 @@ class _SalesReturnLineCardState extends State<SalesReturnLineCard> {
     final adapter = sl.isRegistered<ProductLineDocumentAdapter>()
         ? sl<ProductLineDocumentAdapter>()
         : null;
-    final identity = AppText.raw(line.product, type: AppTextType.titleMedium);
+    final variant = [?line.sku, ?line.color, ?line.size].join(' · ');
+    final identity = AppText.raw(
+      widget.insideGroup
+          ? (variant.isEmpty ? line.id.toString() : variant)
+          : line.product,
+      type: AppTextType.titleMedium,
+    );
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: context.ui.spacing.sm,
         children: [
-          if (adapter == null)
+          if (adapter == null || widget.insideGroup)
             identity
           else
             adapter.invoiceLine(
@@ -98,8 +108,8 @@ class _SalesReturnLineCardState extends State<SalesReturnLineCard> {
               expanded: _expanded,
               onToggle: () => setState(() => _expanded = !_expanded),
             ),
-          if (adapter == null || _expanded) ...[
-            AppText.raw([?line.sku, ?line.color, ?line.size].join(' · ')),
+          if (adapter == null || widget.insideGroup || _expanded) ...[
+            if (!widget.insideGroup && variant.isNotEmpty) AppText.raw(variant),
             AppDetailFields(
               fields: [
                 AppDetailField(

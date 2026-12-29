@@ -15,6 +15,7 @@ import 'package:accounting_software/app/features/inventory/adjustments/domain/co
 import 'package:accounting_software/app/features/inventory/transfers/presentation/transfer_keys.dart';
 import 'package:accounting_software/app/features/inventory/transfers/domain/transfer_failures.dart';
 import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/reorder_keys.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/product_reorder_keys.dart';
 import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustment_keys.dart';
 import 'package:accounting_software/app/features/finance/statements/presentation/statement_keys.dart';
 import 'package:accounting_software/app/features/inventory/presentation/inventory_keys.dart';
@@ -238,6 +239,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...DamagedKeys.values,
   ...ReturnKeys.values,
   ...ReorderKeys.values,
+  ...ProductReorderKeys.values,
   ...RevaluationKeys.values,
   ...PayrollKeys.values,
   ...CurrenciesKeys.values,

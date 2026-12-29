@@ -9,6 +9,13 @@ import 'package:accounting_software/app/features/catalog/shared/presentation/lin
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_keys.dart';
 
 import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/domain/product_reorder_repository.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/work_panel/work_panel_shell.dart';
+import 'package:accounting_software/app/core/localization/keys/work_panel_keys.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/data/product_reorder_policy_repository.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/product_reorder_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
 import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
@@ -26,6 +33,7 @@ import 'package:accounting_software/app/core/access/models/access_snapshot.dart'
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
@@ -47,6 +55,7 @@ import '../../helpers/localized_app.dart';
 import '../../helpers/product_line_evidence.dart';
 import '../../helpers/memory_storage.dart';
 import '../../helpers/screen_matrix.dart';
+import 'reorder_levels/product_reorder_fixtures.dart';
 
 class _Access extends Mock implements AccessRepository {}
 
@@ -118,6 +127,97 @@ class _ProductBalanceApi extends _Api {
   }
 }
 
+class _ProductPagingApi extends _Api {
+  _ProductPagingApi({this.error});
+
+  final ApiException? error;
+  final requests = <Map<String, dynamic>>[];
+  int legacyCalls = 0;
+
+  @override
+  Future<ApiResult<T>> post<T>(
+    AppEndpoint path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    JsonFactory<T>? fromJson,
+    JsonListFactory<T>? fromJsonList,
+    CancelToken? cancelToken,
+    bool? requiresAuth = true,
+  }) async {
+    expect(path.path, '/rest/v1/rpc/get_inventory_product_balances');
+    final query = (data as Map<String, dynamic>)['p_query'] as Map<String, dynamic>;
+    requests.add(query);
+    if (error case final failure?) return ApiFailure(failure);
+    return ApiSuccess(fromJson!({
+      'count': 1,
+      'rows': [
+        if (query['mode'] == 'products')
+          {
+            'product_id': 1,
+            'product_name': 'Product on one row',
+            'variant_count': 2,
+            'quantities': [
+              {
+                'unit_id': 3,
+                'unit_name': 'Piece',
+                'quantity_available': '15.125',
+                'quantity_reserved': '3',
+              },
+              {
+                'unit_id': null,
+                'unit_name': null,
+                'quantity_available': '500',
+              },
+            ],
+          }
+        else
+          {
+            'product_id': 1,
+            'variant_id': 2,
+            'variant_name': 'Small variant',
+            'sku': 'CAT-10-CHILD',
+            'warehouse_id': 2,
+            'warehouse_name': 'Main warehouse',
+            'quantity_available': '7.125',
+            'quantity_reserved': '1',
+          },
+      ],
+    }));
+  }
+
+  @override
+  Future<ApiResult<PaginatedResult<T>>> getPaginated<T>(
+    AppEndpoint path, {
+    required JsonFactory<T> fromJson,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    bool? requiresAuth = true,
+    PaginatedParser? parser = PaginatedParserPresets.supabase,
+    int? page = 1,
+    int? limit = 20,
+  }) async {
+    if (path.path == '/rest/v1/v_stock_available') legacyCalls++;
+    return ApiSuccess(PaginatedResult(
+      items: const [],
+      totalCount: 0,
+      currentPage: page!,
+      totalPages: 1,
+    ));
+  }
+}
+
+class _ProductPagingRepository extends InventoryRepository {
+  const _ProductPagingRepository(super.api);
+
+  @override
+  Future<Either<Failure, StockLookups>> lookups(
+    InventoryScope scope, {
+    int? variant,
+  }) async => const Right(_lookups);
+}
+
 StockRow _balanceRow(int variant, String available, String reserved) => {
   'product_id': 1,
   'variant_id': variant,
@@ -142,6 +242,7 @@ AccessSnapshot _snapshot({
   bool central = false,
   bool read = true,
   bool unrelatedGrant = false,
+  bool reorderManage = false,
 }) =>
     AccessSnapshot(
       userId: 'u',
@@ -151,17 +252,18 @@ AccessSnapshot _snapshot({
       roles: const [],
       permissions: {
         if (read) const Permission('inventory.view'),
+        if (reorderManage) const Permission('catalog.manage'),
         if (unrelatedGrant) const Permission('sales.view'),
         if (cost) const Permission('costs.view'),
         if (central) const Permission('warehouse.central.access'),
       },
-      branches: const [
+      branches: [
         AccessBranch(
           id: 1,
           code: 'A',
           name: 'Branch',
           canView: true,
-          canOperate: false,
+          canOperate: reorderManage,
         ),
       ],
       warehouses: const [
@@ -358,9 +460,201 @@ class _PartialRepository extends _Repository {
   }
 }
 
+Finder _reorderButton(Object key) =>
+    find.byWidgetPredicate((widget) => widget is AppButton && widget.labelKey == key);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(loadProductLineRouteEvidenceFonts);
+  test('product RPC pages only permitted warehouses and preserves exact quantities', () async {
+    final api = _ProductPagingApi();
+    final repository = InventoryRepository(api);
+    const query = InventoryQuery(warehouse: 2, sort: StockSort.variantCount);
+    final scope = InventoryScope(_snapshot());
+    final page = (await repository.read(query, scope, _lookups))
+        .getOrElse(() => throw StateError('Expected product balances'));
+    expect(api.requests.single['warehouse_ids'], [2]);
+    expect(api.requests.single['sort'], 'variant_count');
+    expect(page.totalCount, 1);
+    expect(page.totalIsExact, isTrue);
+    final balance = page.items.single['product_balance'] as StockProductBalance;
+    expect(balance.partitions.single.available, Decimal.parse('15.125'));
+    expect(balance.hasUnknownUnits, isTrue);
+    final children = await repository.productVariants(query, scope, productId: 1, page: 2);
+    expect(children.isRight(), isTrue);
+    expect(api.requests.last['mode'], 'variants');
+    expect(api.requests.last['product_id'], 1);
+    expect(api.requests.last['warehouse_ids'], [2]);
+    expect(api.requests.last['offset'], 25);
+    expect(api.legacyCalls, 0);
+  });
+
+  test('only an absent product RPC calls the scoped legacy balances view', () async {
+    for (final (error, legacyCalls) in [
+      (ApiException.notFound(errorCode: 'PGRST202'), 1),
+      (ApiException.forbidden(), 0),
+    ]) {
+      final api = _ProductPagingApi(error: error);
+      final result = await InventoryRepository(api).read(
+        const InventoryQuery(),
+        InventoryScope(_snapshot()),
+        _lookups,
+      );
+      expect(result.isRight(), legacyCalls == 1);
+      expect(api.legacyCalls, legacyCalls);
+    }
+  });
+
+  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+    for (final direction in TextDirection.values) {
+      for (final dark in [false, true]) {
+        testWidgets('paged product balances disclose scoped variants at $width $direction dark=$dark', (
+          tester,
+        ) async {
+          final rtl = direction == TextDirection.rtl;
+          final applyToAll = width == 1200 && !rtl && !dark;
+          final evidence = productLineRouteEvidenceCase(width, rtl: rtl, dark: dark);
+          final locale = Locale(rtl ? 'ar' : 'en');
+          useTranslations(locale);
+          setScreenSize(tester, Size(width, 900));
+          final credentials = _Access();
+          when(credentials.getMyAccess).thenAnswer((_) async => Right(_snapshot(reorderManage: true, central: applyToAll)));
+          final access = AccessCubit(getMyAccess: GetMyAccessUseCase(credentials));
+          await access.load();
+          final api = _ProductPagingApi();
+          final policyApi = ProductReorderTestApi();
+          sl.registerSingleton<ProductReorderRepository>(ProductReorderPolicyRepository(policyApi));
+          sl.registerFactory<FlashMessages>(FlashMessages.new);
+          sl.registerSingleton<AppSettingsManager>(
+            AppSettingsManager(storage: MemoryStorage()),
+          );
+          sl.registerSingleton<ProductLineDocumentAdapter>(
+            const ProductLineDocumentAdapterImpl(),
+          );
+          final router = GoRouter(
+            initialLocation: InventoryRoutes.balances.path,
+            routes: [
+              GoRoute(
+                path: InventoryRoutes.balances.path,
+                builder: (_, _) => Scaffold(body: InventoryPage(
+                  repository: _ProductPagingRepository(api),
+                  flashMessages: FlashMessages(),
+                  access: access,
+                )),
+              ),
+            ],
+          );
+          addTearDown(() async {
+            router.dispose();
+            await access.close();
+            await sl.reset();
+          });
+          await tester.pumpWidget(RepaintBoundary(
+            key: productLineRouteEvidenceKey,
+            child: buildTestApp(
+              router: router,
+              locale: locale,
+              direction: direction,
+              debugShowCheckedModeBanner: evidence == null,
+              theme: dark ? AppTheme.dark() : AppTheme.light(),
+            ),
+          ));
+          await tester.pumpAndSettle();
+          expect(find.text('Product on one row'), findsOneWidget);
+          expect(find.text('15.125'), findsOneWidget);
+          expect(find.text('500'), findsNothing);
+          expect(api.requests.map((request) => request['mode']), ['products']);
+          final disclosure = find.byTooltip(
+            rtl ? ProductTaskKeys.expandVariants.ar : ProductTaskKeys.expandVariants.en,
+          );
+          await tester.ensureVisible(disclosure);
+          await tester.tap(disclosure);
+          await tester.pumpAndSettle();
+          expect(find.text('Small variant · CAT-10-CHILD'), findsOneWidget);
+          expect(api.requests.last['mode'], 'variants');
+          expect(api.requests.last['product_id'], 1);
+          expect(api.requests.last['warehouse_ids'], [2, 3, if (applyToAll) 8]);
+          final openPolicy = _reorderButton(ProductReorderKeys.action);
+          await tester.ensureVisible(openPolicy);
+          await tester.tap(openPolicy);
+          await tester.pumpAndSettle();
+          expect(find.byType(WorkPanelShell), findsOneWidget);
+          expect(policyApi.reads.single, {'product_id': 1});
+          expect(policyApi.writes, isEmpty);
+
+          final warehouseField = find.byWidgetPredicate(
+            (widget) => widget is CoreEntityPickerField<int> &&
+                widget.label == (rtl
+                    ? ReorderKeys.warehouseLevelScope.ar
+                    : ReorderKeys.warehouseLevelScope.en),
+          );
+          final chooser = find.descendant(of: warehouseField, matching: find.byType(InkWell)).first;
+          await tester.tap(chooser);
+          await tester.pumpAndSettle();
+          final option = find.widgetWithText(ListTile, 'Main distribution warehouse');
+          await tester.ensureVisible(option);
+          await tester.tap(option);
+          await tester.pumpAndSettle();
+          expect(policyApi.reads.last['warehouse_id'], 2);
+          final edit = _reorderButton(ProductReorderKeys.editDefault);
+          await tester.ensureVisible(edit);
+          await tester.tap(edit);
+          await tester.pumpAndSettle();
+          final minimum = find.byWidgetPredicate((widget) =>
+            widget is AppTextField && widget.labelKey == ReorderKeys.minimum,
+          );
+          await tester.ensureVisible(minimum);
+          await tester.enterText(minimum, rtl ? '٤٫٢٥' : '4.25');
+          await tester.pumpAndSettle();
+          await tester.testTextInput.receiveAction(TextInputAction.done);
+          await tester.pumpAndSettle();
+          if (evidence != null) {
+            await captureProductLineEvidence(tester, 'inventory-reorder-policy-$evidence');
+          }
+          if (applyToAll) {
+            final toggle = find.descendant(
+              of: find.byType(WorkPanelShell), matching: find.byType(Switch),
+            );
+            await tester.ensureVisible(toggle);
+            await tester.tap(toggle);
+            await tester.pumpAndSettle();
+            await tester.tap(_reorderButton(CommonKeys.save));
+            await tester.pumpAndSettle();
+            expect(policyApi.writes, isEmpty);
+            final confirmation = find.byType(ConfirmDialogContent);
+            expect(tester.widget<ConfirmDialogContent>(confirmation).severity,
+                   ConfirmDialogSeverity.critical);
+            expect(find.descendant(
+              of: confirmation,
+              matching: find.textContaining('Main distribution warehouse · Central distribution warehouse'),
+            ), findsOneWidget);
+            final confirm = find.descendant(
+              of: confirmation, matching: _reorderButton(CommonKeys.save),
+            );
+            await tester.ensureVisible(confirm);
+            await tester.tap(confirm);
+            await tester.pumpAndSettle();
+            expect(policyApi.writes.single['default'], containsPair('min_quantity', '4.25'));
+            expect(policyApi.writes.single['warehouses'], [
+              {'warehouse_id': 2, 'expected_revision': 4},
+              {'warehouse_id': 8, 'expected_revision': 9},
+            ]);
+          } else {
+            await tester.tap(_reorderButton(CommonKeys.cancel));
+            await tester.pumpAndSettle();
+            expect(_reorderButton(WorkPanelKeys.keepEditing), findsOneWidget);
+            await tester.tap(_reorderButton(WorkPanelKeys.discard));
+            await tester.pumpAndSettle();
+            expect(find.byType(WorkPanelShell), findsNothing);
+            expect(policyApi.writes, isEmpty);
+          }
+
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  }
+
   test('balance badge and cards share exact counts across tab and page changes', () async {
     final authorization = _Access();
     when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
@@ -940,6 +1234,14 @@ void main() {
           final access = AccessCubit(getMyAccess: GetMyAccessUseCase(repo));
           await access.load();
           final repository = _ProductBalanceRepository();
+          final policyApi = width == 1200 && !rtl && !dark
+              ? (ProductReorderTestApi()..version = 2)
+              : null;
+          if (policyApi != null) {
+            sl.registerSingleton<ProductReorderRepository>(
+              ProductReorderPolicyRepository(policyApi),
+            );
+          }
           sl.registerFactory<FlashMessages>(FlashMessages.new);
           sl.registerSingleton<AppSettingsManager>(
             AppSettingsManager(storage: MemoryStorage()),
@@ -1071,11 +1373,54 @@ void main() {
               'inventory-product-variants-$evidence',
             );
           }
-          if (width == 1200 && !rtl && !dark) {
+          if (policyApi != null) {
             final actions = find.byTooltip(InventoryKeys.stockActions.en);
-            await tester.ensureVisible(actions);
-            await tester.tap(actions);
-            await tester.pumpAndSettle();
+            final policyAction = find.text(ProductReorderKeys.action.en);
+            final policySheet = find.byType(WorkPanelShell);
+            final selectedProduct = _lookups.products.first;
+
+            Future<void> openActions() async {
+              await tester.ensureVisible(actions);
+              await tester.tap(actions);
+              await tester.pumpAndSettle();
+            }
+
+            for (final missingEndpoint in [
+              ApiException.notFound(errorCode: 'PGRST202'),
+              null,
+            ]) {
+              policyApi.loadFailure = missingEndpoint;
+              await openActions();
+              expect(policyAction, findsOneWidget);
+              await tester.tap(policyAction);
+              await tester.pumpAndSettle();
+
+              expect(policySheet, findsOneWidget);
+              expect(
+                find.descendant(
+                  of: policySheet,
+                  matching: find.text(selectedProduct.name),
+                ),
+                findsOneWidget,
+              );
+              expect(
+                find.text(ProductReorderKeys.unavailable.en),
+                findsOneWidget,
+              );
+              expect(
+                tester.widget<WorkPanelShell>(policySheet).onExecute,
+                isNull,
+              );
+              expect(policyApi.reads.last, {'product_id': selectedProduct.id});
+              expect(policyApi.writes, isEmpty);
+
+              await tester.tap(_reorderButton(WorkPanelKeys.close));
+              await tester.pumpAndSettle();
+              expect(policySheet, findsNothing);
+            }
+
+            expect(policyApi.reads, hasLength(2));
+            await openActions();
             await tester.tap(find.text(ReorderKeys.editLevels.en));
             await tester.pumpAndSettle();
             expect(reorderLocation?.path, ReorderRoutes.list.path);
