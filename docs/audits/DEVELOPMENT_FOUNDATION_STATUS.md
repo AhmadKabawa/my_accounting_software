@@ -20,7 +20,7 @@
 | 5B | دفعة retry إغلاق الوردية وأهداف التسعير ودورة المحرر وهوية سجل المتغير منفذة | [CI 52411788852 ناجح كاملاً](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52411788852) | نعم للدفعة فقط — [#350](https://github.com/AhmadKabawa/my_accounting_software/pull/350) `6f72452b` | الرأس المختبر `a0efe27232bfe73f854eacb6903fd334a0ca6043`؛ الشجرة مطابقة. POS-02 وPP-09 وبقية بحث المخزون مفتوحة |
 | 5C | صلاحية البنك والتنقل متكاملة مع دمج المالك | [CI 52414030355](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52414030355) ناجح كاملاً | نعم — [#351](https://github.com/AhmadKabawa/my_accounting_software/pull/351) | تحقق تطابق الشجرة؛ قبول JWT الفعلي ضمن 7 |
 | 6A | دفعة العقود (69 ملفاً) مدمجة؛ FIN-03 تحضير إضافي | [CI 52416897082](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52416897082) ناجح كاملاً؛ فحص تحضير FIN-03 ناجح | نعم للدفعة — [#353](https://github.com/AhmadKabawa/my_accounting_software/pull/353) | baseline 94 مفتاحاً/105 occurrence؛ بقية العقود وتدقيقها لم تكتمل |
-| 6B | ACC-06 وINV-09 مدمجتان؛ INV-02 وINV-10 وPAY-04 قيد التحقق | [CI 52419635414](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52419635414) و[52420682289](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52420682289) ناجحان | نعم للدفعتين — [#354](https://github.com/AhmadKabawa/my_accounting_software/pull/354) و[#355](https://github.com/AhmadKabawa/my_accounting_software/pull/355) | [#356](https://github.com/AhmadKabawa/my_accounting_software/pull/356) مسودة؛ قياس الأداء والـUX باقٍ |
+| 6B | ACC-06 وINV-09 مدمجتان؛ INV-02 وINV-10 وPAY-04 مدمجة | [CI 52419635414](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52419635414) و[52420682289](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52420682289) ناجحان | نعم للدفعتين — [#354](https://github.com/AhmadKabawa/my_accounting_software/pull/354) و[#355](https://github.com/AhmadKabawa/my_accounting_software/pull/355) | [#356](https://github.com/AhmadKabawa/my_accounting_software/pull/356)، [#357](https://github.com/AhmadKabawa/my_accounting_software/pull/357)، [#359](https://github.com/AhmadKabawa/my_accounting_software/pull/359) مدمجة وCI ناجح؛ قياس الأداء والـUX باقٍ |
 | 7 | لم يبدأ | — | لا | قبول شامل وإقفال |
 
 ## سجل البنود والتقدم
@@ -48,13 +48,13 @@
 
 | PR | الدفعة | رأس CI الجديد | CI | دمج main |
 |---|---|---|---|---|
-| [#356](https://github.com/AhmadKabawa/my_accounting_software/pull/356) | INV-02 | `d9c97de1ba8b956ac69e6309799d8623f3249cba` | [52432933038](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52432933038) — in_progress | لا |
-| [#357](https://github.com/AhmadKabawa/my_accounting_software/pull/357) | INV-10 | `c78ce83182872891f718b5197092b24b4cec1738` | [52432987033](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52432987033) — in_progress | لا |
-| [#358](https://github.com/AhmadKabawa/my_accounting_software/pull/358) | FIN-03 | `bc49fb1637a1bab12f7a1e16e8dae230e6b4daa7` | [52433011584](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52433011584) — queued | لا |
-| [#359](https://github.com/AhmadKabawa/my_accounting_software/pull/359) | PAY-04 | `2e4f0fe1d67c12db78cd1f70902f7116f30e23c9` | [52433039841](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52433039841) — queued | لا |
-| [#360](https://github.com/AhmadKabawa/my_accounting_software/pull/360) | INV-07 | `b45b4da4b3a95ee25e226cc0f3820002a8e40eaf` | [52433060883](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52433060883) — queued | لا |
-| [#361](https://github.com/AhmadKabawa/my_accounting_software/pull/361) | ACC-08 | `849dce1d5eedb27b8a7a56a8cd2bbdd109009ecf` | [52433137096](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52433137096) — queued | لا |
-| [#362](https://github.com/AhmadKabawa/my_accounting_software/pull/362) | Attributes | `45a0f1aa1e9468a95f362b3772dfed01f3758dd9` | [52433166770](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52433166770) — queued | لا |
+| [#356](https://github.com/AhmadKabawa/my_accounting_software/pull/356) | INV-02 | `d9c97de1ba8b956ac69e6309799d8623f3249cba` | [52432933038](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52432933038) — ناجح كاملاً | نعم — `b236b5c6` |
+| [#357](https://github.com/AhmadKabawa/my_accounting_software/pull/357) | INV-10 | `c78ce83182872891f718b5197092b24b4cec1738` | [52432987033](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52432987033) — ناجح كاملاً | نعم — `e24a752b` |
+| [#358](https://github.com/AhmadKabawa/my_accounting_software/pull/358) | FIN-03 | `bc49fb1637a1bab12f7a1e16e8dae230e6b4daa7` | [52433011584](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52433011584) — ناجح كاملاً | نعم — `61a4d5c1` |
+| [#359](https://github.com/AhmadKabawa/my_accounting_software/pull/359) | PAY-04 | `2e4f0fe1d67c12db78cd1f70902f7116f30e23c9` | [52433039841](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52433039841) — ناجح كاملاً | نعم — `d8ad4adc` |
+| [#360](https://github.com/AhmadKabawa/my_accounting_software/pull/360) | INV-07 | `b45b4da4b3a95ee25e226cc0f3820002a8e40eaf` | [52433060883](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52433060883) — ناجح كاملاً | نعم — `82b96141` |
+| [#361](https://github.com/AhmadKabawa/my_accounting_software/pull/361) | ACC-08 | `849dce1d5eedb27b8a7a56a8cd2bbdd109009ecf` | [52433137096](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52433137096) — ناجح كاملاً | نعم — `af4b66b3` |
+| [#362](https://github.com/AhmadKabawa/my_accounting_software/pull/362) | Attributes | `45a0f1aa1e9468a95f362b3772dfed01f3758dd9` | [52433166770](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52433166770) — ناجح كاملاً | نعم — `fb6e544a` |
 
 ## ترتيب الدمج بعد إذن المالك
 
@@ -71,7 +71,7 @@
 | 5A | INV-03/04/07 وW-01 وACC-08 وHR-01/02/03 وPAY-02/03 وPOS-09؛ INV-07 وACC-08 guard جزئي فقط؛ ذرية الموظف موجودة في مرشح مزامنة backend | REST/JWT/RLS وصلاحيات المستودعات وحدود التسوية؛ تغيير عقود الكتابة يحتاج موافقة |
 | 5B | POS-02، PP-09، INV-01/05 | بحث خادمي قبل pagination، عقد المفضلة ورمز الطرف وlookup |
 | 5C | تدقيق أدوار JWT الفعلية | القبول في 7 |
-| 6A | FIN-03 وAttributes في PR، جرد بقية baseline للطبقات FIN-03/04 وPO-INV-05/06 وORG-05 وPP-03/04/05 وCAT-03/PP-06/08 | مراجعة كل مخالفة دون استثناءات |
+| 6A | FIN-03 وAttributes مدمجان (#358 و#362)؛ جرد بقية baseline للطبقات FIN-03/04 وPO-INV-05/06 وORG-05 وPP-03/04/05 وCAT-03/PP-06/08 | مراجعة كل مخالفة دون استثناءات |
 | 6B | بعد INV-02/10 وPAY-04، بقية W/POS/ACC/INV/HR/PAY/PP/FIN-UX/CAT | قياس الطلبات وbytes/time، responsive/RTL/dark على بيانات معتمدة |
 | 7 | قبول كامل المنتج والسعر والشراء والمخزون والبيع والمرتجع والمصروف والقيد والوردية | طباعة فعلية، JWT/RLS وبيئة اختبار معتمدة |
 
@@ -83,4 +83,9 @@
 - [الجزء الأول: نقاط الاستئناف والدفعات حتى 5B](DEVELOPMENT_FOUNDATION_HISTORY_01.md).
 - [الجزء الثاني: دمج 5B–INV-09 والتحضير حتى تغير main](DEVELOPMENT_FOUNDATION_HISTORY_02.md).
 
-الخطوة التالية: تحقق من CI للرؤوس السبعة وأصلح أي فشل مثبت، ثم انتظر إذن الدمج.
+## نقطة استئناف مؤكدة — 2026-12-29
+
+- تحقق من GitHub: #356–362 جميعها مدمجة (الأدلة في الجدول أعلاه)، وCI لكل رأس ناجح. `main@fb6e544ae8c29bf95fb4c257872bcbb98e5ec2cf` [CI 52488138107](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52488138107) ناجح.
+- INV-07 وACC-08 حارسا نطاق فقط، لا إغلاق شامل. FIN-03 lookup وAttributes إصلاح معماري جزئي. لا تعتبر الدفعات إغلاقاً للخطة.
+- #363 مسودة مستقلة للتحقق الخلفي، و#364 مسودة تطوير المالك؛ لا تدمج أو تغيرهما. المزامنة القديمة ليست صالحة للدمج دون حل دلالي وموافقة عقود الكتابة.
+- الخطوة التالية: استكمال جرد التدقيق والبدء بالبنود المستقلة على أحدث main، ثم التحقق والدمج فقط بعد CI كامل؛ لا تعديل قاعدة حية أو تنسيق أو تعطيل اختبارات.
