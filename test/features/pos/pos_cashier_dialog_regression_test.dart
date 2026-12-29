@@ -57,8 +57,10 @@ void main() {
             final locale = Locale(direction == TextDirection.rtl ? 'ar' : 'en');
             useTranslations(locale);
             setScreenSize(tester, Size(width, 800));
+            final priceMissing = brightness == Brightness.dark;
             final controller = cashierController(
               hasHeldDraft: true,
+              heldCurrentPriceMissing: priceMissing,
               lineCount: 0,
             );
             await tester.pumpWidget(
@@ -77,6 +79,14 @@ void main() {
             await tester.pumpAndSettle();
 
             expect(find.text('Held coffee'), findsOneWidget);
+            final newPrice = direction == TextDirection.rtl
+                ? PosKeys.newPrice.ar
+                : PosKeys.newPrice.en;
+            final noPrice = direction == TextDirection.rtl
+                ? PosKeys.noPrice.ar
+                : PosKeys.noPrice.en;
+            expect(find.text(newPrice), findsOneWidget);
+            expect(find.text(noPrice), priceMissing ? findsOneWidget : findsNothing);
             expect(_button(PosKeys.refreshPrices), findsOneWidget);
             expect(tester.takeException(), isNull);
           },

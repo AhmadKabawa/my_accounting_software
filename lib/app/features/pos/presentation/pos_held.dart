@@ -92,10 +92,11 @@ class _PosHeldState extends State<PosHeld> {
                       const AppText(PosKeys.unknownProduct),
                     const AppText(PosKeys.oldPrice),
                     posMoney(c, warning.lockedPrice),
-                    if (warning.currentPrice case final price?) ...[
-                      const AppText(PosKeys.newPrice),
-                      posMoney(c, price),
-                    ],
+                    const AppText(PosKeys.newPrice),
+                    if (warning.currentPrice case final price?)
+                      posMoney(c, price)
+                    else
+                      const AppText(PosKeys.noPrice),
                   ],
                 ],
               ),

@@ -40,10 +40,12 @@ class _Repo extends PosRepository {
     required this.catalogHasUnavailable,
     required this.options,
     required this.hasHeldDraft,
+    required this.heldCurrentPriceMissing,
   }) : super(_Api());
   final bool catalogHasUnavailable;
   final bool options;
   final bool hasHeldDraft;
+  final bool heldCurrentPriceMissing;
   int optionLoads = 0;
   @override
   Future<List<PosJson>> rows(String name, PosJson args) async {
@@ -142,7 +144,7 @@ class _Repo extends PosRepository {
             'variant_id': 10,
             'price_currency_id': 3,
             'locked_price': '12.50',
-            'current_price': '13.50',
+            'current_price': heldCurrentPriceMissing ? null : '13.50',
           },
         ];
       case 'pos_cash_currencies':
@@ -302,6 +304,7 @@ PosController cashierController({
   bool salesAccess = false,
   bool expenseAccess = false,
   bool hasHeldDraft = false,
+  bool heldCurrentPriceMissing = false,
 }) {
   final access = _Access();
   final snapshot = AccessSnapshot(
@@ -372,6 +375,7 @@ PosController cashierController({
           catalogHasUnavailable: catalogHasUnavailable,
           options: options,
           hasHeldDraft: hasHeldDraft,
+          heldCurrentPriceMissing: heldCurrentPriceMissing,
         ),
     access: access,
     storage: _Storage(),
