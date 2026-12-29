@@ -6,11 +6,13 @@ class _ProductBalanceVariants extends StatefulWidget {
     required this.query,
     required this.cubit,
     required this.productId,
+    this.policyAction,
   });
 
   final InventoryQuery query;
   final InventoryCubit cubit;
   final int productId;
+  final VoidCallback? policyAction;
 
   @override
   State<_ProductBalanceVariants> createState() =>
@@ -35,7 +37,24 @@ class _ProductBalanceVariantsState extends State<_ProductBalanceVariants> {
   });
 
   @override
-  Widget build(BuildContext context) => FutureBuilder(
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: context.ui.spacing.sm,
+    children: [
+      if (widget.policyAction != null)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: AppButton(
+            ProductReorderKeys.action,
+            variant: AppButtonVariant.outlined,
+            onPressed: widget.policyAction,
+          ),
+        ),
+      _variants(),
+    ],
+  );
+
+  Widget _variants() => FutureBuilder(
     future: _request,
     builder: (context, snapshot) {
       if (snapshot.connectionState != ConnectionState.done) {

@@ -101,6 +101,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/inventory/transfers/presentation/transfer_detail_page.dart | detail | [B6 detail and operations](../briefs/inventory-transfers-detail-b6.md) |
 | lib/app/features/inventory/adjustments/presentation/count_list_page.dart | crud | `/inventory/adjustments`; [B7 brief](../briefs/inventory-adjustments-b7.md) |
 | lib/app/features/inventory/reorder_levels/presentation/reorder_page.dart | crud | `/inventory/reorder-levels`; [B9 brief](../briefs/inventory-reorder-levels-b9.md) |
+| lib/app/features/inventory/reorder_levels/presentation/product_reorder_policy_screen.dart | settings | Inventory product disclosure or scoped actions menu. [CAT-10 brief](../briefs/cat10-return-customer-and-reorder.md) |
 | lib/app/features/inventory/adjustments/presentation/count_document_page.dart | document | `/inventory/adjustments/new` and `/:id`; access and document lifecycle |
 | lib/app/features/inventory/adjustments/presentation/count_editor_page.dart | document | B7 composite editor of one stock count; shared controls and atomic snapshot |
 | lib/app/features/inventory/adjustments/presentation/count_detail_page.dart | detail | B7 posted/restricted document detail with related movements |

@@ -103,7 +103,7 @@ class _InventoryProductRowsState extends State<_InventoryProductRows> {
       ),
       expansion: DataRowExpansion(
         expandedIds: Set.unmodifiable(_expanded),
-        builder: (_, row) => _ProductBalanceVariants(
+        builder: (context, row) => _ProductBalanceVariants(
           key: ValueKey((
             row['product_id'],
             data.query,
@@ -112,6 +112,15 @@ class _InventoryProductRowsState extends State<_InventoryProductRows> {
           query: data.query,
           cubit: data.cubit,
           productId: row['product_id'] as int,
+          policyAction: _showsProductPolicy(data.cubit)
+              ? () => _openProductPolicy(
+                  context,
+                  data.cubit,
+                  data.query,
+                  row['product_id'] as int,
+                  row['product_name'] as String,
+                )
+              : null,
         ),
       ),
     );
