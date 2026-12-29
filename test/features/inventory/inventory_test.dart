@@ -1234,6 +1234,14 @@ void main() {
           final access = AccessCubit(getMyAccess: GetMyAccessUseCase(repo));
           await access.load();
           final repository = _ProductBalanceRepository();
+          final policyApi = width == 1200 && !rtl && !dark
+              ? (ProductReorderTestApi()..version = 2)
+              : null;
+          if (policyApi != null) {
+            sl.registerSingleton<ProductReorderRepository>(
+              ProductReorderPolicyRepository(policyApi),
+            );
+          }
           sl.registerFactory<FlashMessages>(FlashMessages.new);
           sl.registerSingleton<AppSettingsManager>(
             AppSettingsManager(storage: MemoryStorage()),
@@ -1365,11 +1373,54 @@ void main() {
               'inventory-product-variants-$evidence',
             );
           }
-          if (width == 1200 && !rtl && !dark) {
+          if (policyApi != null) {
             final actions = find.byTooltip(InventoryKeys.stockActions.en);
-            await tester.ensureVisible(actions);
-            await tester.tap(actions);
-            await tester.pumpAndSettle();
+            final policyAction = find.text(ProductReorderKeys.action.en);
+            final policySheet = find.byType(WorkPanelShell);
+            final selectedProduct = _lookups.products.first;
+
+            Future<void> openActions() async {
+              await tester.ensureVisible(actions);
+              await tester.tap(actions);
+              await tester.pumpAndSettle();
+            }
+
+            for (final missingEndpoint in [
+              ApiException.notFound(errorCode: 'PGRST202'),
+              null,
+            ]) {
+              policyApi.loadFailure = missingEndpoint;
+              await openActions();
+              expect(policyAction, findsOneWidget);
+              await tester.tap(policyAction);
+              await tester.pumpAndSettle();
+
+              expect(policySheet, findsOneWidget);
+              expect(
+                find.descendant(
+                  of: policySheet,
+                  matching: find.text(selectedProduct.name),
+                ),
+                findsOneWidget,
+              );
+              expect(
+                find.text(ProductReorderKeys.unavailable.en),
+                findsOneWidget,
+              );
+              expect(
+                tester.widget<WorkPanelShell>(policySheet).onExecute,
+                isNull,
+              );
+              expect(policyApi.reads.last, {'product_id': selectedProduct.id});
+              expect(policyApi.writes, isEmpty);
+
+              await tester.tap(_reorderButton(WorkPanelKeys.close));
+              await tester.pumpAndSettle();
+              expect(policySheet, findsNothing);
+            }
+
+            expect(policyApi.reads, hasLength(2));
+            await openActions();
             await tester.tap(find.text(ReorderKeys.editLevels.en));
             await tester.pumpAndSettle();
             expect(reorderLocation?.path, ReorderRoutes.list.path);
