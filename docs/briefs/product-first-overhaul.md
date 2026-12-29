@@ -74,3 +74,21 @@ entry points. Search/variant filters bypass the product detail; loading, retry,
 empty and access loss retain their own state. Product paging for the entire
 index still needs the backend contract. Test the scope and incomplete result,
 incompatible units and the existing responsive list behavior.
+
+## Follow-up — open reorder levels for the selected stock product
+
+The inventory stock action can lend the selected product and warehouse to the
+existing B9 CRUD route. B9 already exposes `v_reorder_levels.product_id` and
+`warehouse_id`; apply both before paging and to every statistic. The scoped
+route holds the product when changing warehouse, clearing ordinary filters or
+paging. Read and operation grants remain with the existing ReorderScope and RLS.
+A product label identifies the scope, along with existing loading, error,
+no-results and retry states. Open the unscoped route from navigation as before.
+
+Reuse the Core CRUD engine, warehouse picker, summary cards, search, sorts and
+stable variant IDs. Existing supported per-variant edits and purchase proposal
+selection are bounded to that product. Cross-warehouse copy is available from
+the unscoped route because its preview contract covers every stored variant.
+The product default, inherited policy and apply-to-all remain backend requests.
+Test both the inventory action path and list/count filters, including filter
+clear and warehouse navigation, with an isolated repository.
