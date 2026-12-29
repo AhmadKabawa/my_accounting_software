@@ -5,8 +5,6 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchase_entry_keys.dart';
-import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
-import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/form/purchase_basket_product_line.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
