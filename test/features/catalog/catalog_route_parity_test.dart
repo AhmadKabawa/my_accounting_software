@@ -32,7 +32,7 @@ void main() {
       ),
     );
 
-    // Products and brands have their own entries; the catalog owns the remaining hub pages.
+    // Products have their own entry; master data owns all reference pages.
     final children = appDestinations
         .singleWhere((d) => d.item.label == NavKeys.productsPricing)
         .item
@@ -42,9 +42,10 @@ void main() {
     );
     final sidebarPaths = {
       children.singleWhere((child) => child.path == ProductsRoutes.products.path).path,
-      children.singleWhere((child) => child.path == BrandsRoutes.brands.path).path,
       ...masterData.alsoActiveFor,
     };
+    expect(masterData.alsoActiveFor, contains(BrandsRoutes.brands.path));
+    expect(children.any((child) => child.path == BrandsRoutes.brands.path), isFalse);
     expect(hubPaths, unorderedEquals(sidebarPaths));
 
     final catalogOwnedFeaturePaths = CatalogRoutes.all

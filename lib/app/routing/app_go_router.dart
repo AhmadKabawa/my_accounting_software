@@ -389,6 +389,9 @@ class AppRouter {
                   contextWarehouse: int.tryParse(
                     state.uri.queryParameters['warehouse'] ?? '',
                   ),
+                  contextProduct: int.tryParse(
+                    state.uri.queryParameters['product'] ?? '',
+                  ),
                 ),
               ),
               GoRoute(

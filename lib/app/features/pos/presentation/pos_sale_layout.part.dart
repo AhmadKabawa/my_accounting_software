@@ -51,6 +51,7 @@ extension _PosSaleLayout on _PosSaleState {
         catalog: basket.pending == null
             ? PosCatalog(
                 key: ValueKey((
+                  c.session,
                   c.shift!.terminalId,
                   basket.listId,
                   basket.currency,

@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/access/domain/get_my_access_usecase
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/features/accounting/domain/accounting_failure_keys.dart';
 import 'package:accounting_software/app/features/accounting/domain/accounting_models.dart';
 import 'package:accounting_software/app/features/accounting/domain/accounting_repository.dart';
 import 'package:accounting_software/app/features/accounting/presentation/accounting_cubit.dart';
@@ -65,6 +66,15 @@ class DeferredLedger extends TestLedger {
     final pending = Completer<Either<Failure, AccountingSnapshot>>();
     requests.add(pending);
     return pending.future;
+  }
+}
+
+class DeferredMutationLedger extends DeferredLedger {
+  int deleteCalls = 0;
+  @override
+  Future<Either<Failure, Unit>> deleteOverride(AccountMapping mapping) async {
+    deleteCalls++;
+    return const Left(ServerFailure());
   }
 }
 
@@ -254,6 +264,36 @@ void main() {
     await first;
     expect(cubit.state, isA<AccountingReady>());
   });
+
+  for (final returnToOriginalBranch in [false, true]) {
+    test('branch change during write validation is refused (A-B-A=$returnToOriginalBranch)', () async {
+      final source = TestAccess({const Permission('accounting.manage')}, branches: const [
+        AccessBranch(id: 10, code: 'A', name: 'A', canView: true, canOperate: true),
+        AccessBranch(id: 20, code: 'B', name: 'B', canView: true, canOperate: true),
+      ]);
+      final access = AccessCubit(getMyAccess: GetMyAccessUseCase(source));
+      await access.load(preferredBranchId: 10);
+      final repo = DeferredMutationLedger();
+      final cubit = AccountingCubit(repo, access);
+      addTearDown(cubit.close);
+      addTearDown(access.close);
+      const mapping = AccountMapping('AR_CUSTOMERS', 10, 2);
+      final write = cubit.deleteOverride(mapping);
+      expect(repo.requests, hasLength(1));
+      await access.selectBranch(20);
+      if (returnToOriginalBranch) await access.selectBranch(10);
+      expect(cubit.canManage, isTrue);
+      expect(cubit.canOperateBranch(10), isTrue);
+      repo.requests.single.complete(Right(AccountingSnapshot(
+        accounts: [account(1), account(2, parent: 1, postable: true)],
+        mappings: const [mapping], balances: const {}, baseCurrency: null,
+      )));
+      final result = await write;
+      expect(result.fold((failure) => failure.messageKey, (_) => null), AccountingFailureKeys.forbidden);
+      expect(repo.deleteCalls, 0);
+      expect(repo.requests, hasLength(1));
+    });
+  }
 
   test('concurrent mutations and reader mutations are refused', () async {
     final access = await accessFor(const Permission('accounting.manage'));

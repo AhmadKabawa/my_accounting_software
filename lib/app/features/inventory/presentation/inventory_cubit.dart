@@ -9,6 +9,22 @@ import 'package:accounting_software/app/core/presentation/widgets/app_message/fl
 import 'package:accounting_software/app/features/inventory/data/inventory_repository.dart';
 import 'package:accounting_software/app/features/inventory/domain/inventory_models.dart';
 
+typedef _BalanceCountKey = ({
+  InventoryScope scope,
+  int? branch,
+  String search,
+  int? warehouse,
+  int? product,
+  int? variant,
+  bool damaged,
+});
+
+typedef _BalanceCountSnapshot = ({
+  _BalanceCountKey key,
+  Future<int?> low,
+  Future<int?> transit,
+});
+
 class InventoryCubit
     extends PagedListCubit<StockRow, InventoryQuery, PagedMutationKind> {
   InventoryCubit(
@@ -29,7 +45,77 @@ class InventoryCubit
   final StockLookups options;
   InventoryScope get scope =>
       InventoryScope(access.state.isReady ? access.state.snapshot : null);
-  int? lowCount;
+  _BalanceCountSnapshot? _balanceCountSnapshot;
+  int? _lowCount;
+  int _balanceCountRevision = 0;
+  int get balanceCountRevision => _balanceCountRevision;
+  int? get lowCount =>
+      access.state.isReady &&
+          _balanceCountSnapshot?.key ==
+              _balanceCountKey(state.query, scope, access.state.selectedBranchId)
+      ? _lowCount
+      : null;
+
+  _BalanceCountKey _balanceCountKey(
+    InventoryQuery query,
+    InventoryScope current,
+    int? branch,
+  ) => (
+    scope: current,
+    branch: branch,
+    search: query.search,
+    warehouse: query.warehouse,
+    product: query.product,
+    variant: query.variant,
+    damaged: query.damaged,
+  );
+
+  void _invalidateBalanceCounts() {
+    _balanceCountSnapshot = null;
+    _lowCount = null;
+    _balanceCountRevision++;
+  }
+
+  Future<int?> _exactCount(
+    Future<Either<Failure, PaginatedResult<StockRow>>> page,
+  ) async => (await page).fold(
+    (_) => null,
+    (result) => result.totalIsExact ? result.totalCount : null,
+  );
+
+  _BalanceCountSnapshot _balanceCounts(
+    InventoryQuery query,
+    InventoryScope current,
+    int? branch, {
+    Future<Either<Failure, PaginatedResult<StockRow>>>? selectedPage,
+  }) {
+    final key = _balanceCountKey(query, current, branch);
+    final existing = _balanceCountSnapshot;
+    if (existing != null && existing.key == key) return existing;
+    final seed = query.change(pageSize: 1, clearSort: true);
+    Future<int?> count(StockTab tab) => _exactCount(
+      selectedPage != null && query.tab == tab
+          ? selectedPage
+          : repository.read(seed.change(tab: tab), current, options),
+    );
+    _lowCount = null;
+    return _balanceCountSnapshot = (
+      key: key,
+      low: count(StockTab.low),
+      transit: count(StockTab.transit),
+    );
+  }
+
+  bool _countsCurrent(_BalanceCountSnapshot snapshot) =>
+      !isClosed &&
+      access.state.isReady &&
+      _balanceCountSnapshot == snapshot &&
+      snapshot.key == _balanceCountKey(
+        state.query,
+        scope,
+        access.state.selectedBranchId,
+      );
+
   int _historyRequest = 0;
   ({
     InventoryQuery query,
@@ -65,7 +151,11 @@ class InventoryCubit
         access.state.isReady &&
         access.state.selectedBranchId == selectedBranch &&
         scope == current;
-    final result = await repository.read(query, current, options);
+    final page = repository.read(query, current, options);
+    final balanceCounts = query.history || !current.canRead || !access.state.isReady
+        ? null
+        : _balanceCounts(query, current, selectedBranch, selectedPage: page);
+    final result = await page;
     if (!allowed()) return const Left(PermissionFailure());
     if (result.isLeft()) return result;
     if (query.history) {
@@ -107,19 +197,10 @@ class InventoryCubit
         );
       }
       return historyRows;
-    } else {
-      final low = query.tab == StockTab.low
-          ? result
-          : await repository.read(
-              query.change(tab: StockTab.low, pageSize: 1),
-              current,
-              options,
-            );
+    } else if (balanceCounts != null) {
+      final low = await balanceCounts.low;
       if (!allowed()) return const Left(PermissionFailure());
-      lowCount = low.fold(
-        (_) => null,
-        (p) => p.totalIsExact ? p.totalCount : null,
-      );
+      if (_countsCurrent(balanceCounts)) _lowCount = low;
     }
     return result;
   }
@@ -131,7 +212,11 @@ class InventoryCubit
       _historyDetails = null;
     }
     if (query.withPage(1) != state.query.withPage(1)) {
-      lowCount = null;
+      if (!query.history &&
+          _balanceCountKey(query, scope, access.state.selectedBranchId) !=
+              _balanceCountKey(state.query, scope, access.state.selectedBranchId)) {
+        _invalidateBalanceCounts();
+      }
       emit(state.copyWith(query: query, clearResult: true, clearFailure: true));
     } else {
       super.applyQuery(query);
@@ -143,8 +228,15 @@ class InventoryCubit
     if (value != state.query.search) {
       _historyRequest++;
       _historyDetails = null;
+      if (!state.query.history) _invalidateBalanceCounts();
     }
     super.searchChanged(value);
+  }
+
+  @override
+  Future<void> refresh() {
+    if (!state.query.history) _invalidateBalanceCounts();
+    return super.refresh();
   }
 
   Future<void> setQuery(InventoryQuery query) => applyQueryAndLoad(query);
@@ -160,21 +252,23 @@ class InventoryCubit
   Future<List<int?>> counts(InventoryQuery query) async {
     final current = scope;
     final selectedBranch = access.state.selectedBranchId;
+    if (!query.history) {
+      if (!access.state.isReady ||
+          !current.canRead ||
+          _balanceCountKey(query, current, selectedBranch) !=
+              _balanceCountKey(state.query, current, selectedBranch)) {
+        return List<int?>.filled(2, null);
+      }
+      final snapshot = _balanceCounts(query, current, selectedBranch);
+      final totals = await Future.wait([snapshot.low, snapshot.transit]);
+      return _countsCurrent(snapshot) ? totals : List<int?>.filled(2, null);
+    }
     final seed = query.change(pageSize: 1, clearSort: true);
     final totals = await Future.wait([
-      for (final filter
-          in query.history
-              ? StockDirection.values
-              : [StockTab.low, StockTab.transit])
+      for (final direction in StockDirection.values)
         repository
             .read(
-              switch (filter) {
-                final StockDirection direction => seed.change(
-                  direction: direction,
-                ),
-                final StockTab tab => seed.change(tab: tab),
-                _ => seed,
-              },
+              seed.change(direction: direction),
               current,
               options,
             )

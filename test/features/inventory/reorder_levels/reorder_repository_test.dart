@@ -67,6 +67,19 @@ void main(){
     expect(params['min_quantity'],'is.null');expect(params['order'],'shortage.desc,variant_id.asc');
     expect(params['select'],isNot(contains('cost')));
   });
+  test('product context scopes reorder rows and counts before pagination', () {
+    const query = ReorderQuery(warehouse: 1, product: 40, search: 'blue');
+    expect(ReorderRepository.parameters(query)['product_id'], 'eq.40');
+    final fromAnotherWarehouse = query.cleared().change(warehouse: 2).withPage(3);
+    final counts = ReorderRepository.parameters(fromAnotherWarehouse, countOnly: true);
+    expect(counts['warehouse_id'], 'eq.2');
+    expect(counts['product_id'], 'eq.40');
+    expect(counts['select'], 'variant_id');
+    expect(counts.containsKey('or'), isFalse);
+    expect(ReorderRepository.parameters(const ReorderQuery(warehouse: 1))
+        .containsKey('product_id'), isFalse);
+  });
+
   test('copy source includes all pages and unauthorized warehouse never queried',()async{
     final api=_Api();final repo=ReorderRepository(api);
     final result=await repo.stored(2,fixtureScope());

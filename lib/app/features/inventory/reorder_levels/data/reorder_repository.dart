@@ -46,6 +46,7 @@ class ReorderRepository {
     final order=switch(q.sort){ReorderSort.product=>'product_name',ReorderSort.available=>'quantity_available',ReorderSort.shortage=>'shortage'};
     return {
       'select':countOnly?'variant_id':fields,'warehouse_id':'eq.${q.warehouse}',
+      if(q.product!=null)'product_id':'eq.${q.product}',
       if(term.isNotEmpty) 'or':'(product_name.ilike."*$term*",sku.ilike."*$term*",barcode_search.ilike."*$term*")',
       if(q.category!=null)'category_ids':'cs.{${q.category}}',
       if(q.color!=null)'color_ids':'cs.{${q.color}}',

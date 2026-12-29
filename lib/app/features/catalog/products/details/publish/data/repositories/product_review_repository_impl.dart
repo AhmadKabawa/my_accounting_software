@@ -8,7 +8,7 @@ import 'package:accounting_software/app/features/catalog/products/details/publis
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_review_snapshot.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/repositories/product_review_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/services/review_evaluator.dart';
-import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/publish/domain/product_publish_failure_keys.dart';
 
 typedef _Rows = List<Map<String, dynamic>>;
 
@@ -175,8 +175,8 @@ class ProductReviewRepositoryImpl implements ProductReviewRepository {
             ? null
             : ValidationFailure(
                 messageKey: snapshot.hasUnknownBlockingItems
-                    ? ProductPublishKeys.readinessNotLoaded
-                    : ProductPublishKeys.publishBlocked,
+                    ? ProductPublishFailureKeys.readinessNotLoaded
+                    : ProductPublishFailureKeys.publishBlocked,
               ),
       );
       if (blocked != null) return Left(blocked);
@@ -211,14 +211,14 @@ class ProductReviewRepositoryImpl implements ProductReviewRepository {
             currentRows.isNotEmpty &&
             currentRows.first['status']?.toString() != expectedStatus) {
           return Left(
-            UnexpectedFailure(messageKey: ProductPublishKeys.staleStatus),
+            UnexpectedFailure(messageKey: ProductPublishFailureKeys.staleStatus),
           );
         }
         // A zero-row UPDATE is ambiguous when the caller's write permission
         // was revoked during the session. Never report a false stale-status error.
         return Left(
           UnexpectedFailure(
-            messageKey: ProductPublishKeys.statusChangeNotConfirmed,
+            messageKey: ProductPublishFailureKeys.statusChangeNotConfirmed,
           ),
         );
       }

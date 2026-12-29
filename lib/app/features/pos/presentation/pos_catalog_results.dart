@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_product_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
@@ -62,6 +64,8 @@ class PosCatalogResults extends StatelessWidget {
         );
       }
     }
+    // Fresh requests clear hasMore immediately; pagination keeps it true.
+    final replacing = busy && !hasMore;
     final hasFooter = hasMore || failed;
     Widget item(BuildContext context, int index) {
       if (index == rows.length) {
@@ -87,6 +91,7 @@ class PosCatalogResults extends StatelessWidget {
         )),
         controller: controller,
         item: row,
+        interactive: !replacing,
         view: prefs.view,
         favorite: prefs.favorites.contains(row.productId),
         onFavorite: () => onFavorite(row.productId),
@@ -96,7 +101,7 @@ class PosCatalogResults extends StatelessWidget {
 
     final count = rows.length + (hasFooter ? 1 : 0);
     final gap = context.ui.spacing.sm;
-    return LayoutBuilder(
+    final grid = LayoutBuilder(
       builder: (context, bounds) {
         final font = Theme.of(context).textTheme.bodyMedium!.fontSize!;
         final scale = MediaQuery.textScalerOf(context).scale(font) / font;
@@ -122,6 +127,36 @@ class PosCatalogResults extends StatelessWidget {
           itemBuilder: item,
         );
       },
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ExcludeFocus(
+          excluding: replacing,
+          child: ExcludeSemantics(
+            excluding: replacing,
+            child: AbsorbPointer(absorbing: replacing, child: grid),
+          ),
+        ),
+        if (replacing)
+          Align(
+            alignment: Alignment.topCenter,
+            child: AppCard(
+              padding: AppSpacing.sm,
+              child: Semantics(
+                liveRegion: true,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const AppLoadingIndicator(),
+                    context.ui.spacing.gap(AppSpacing.xs),
+                    const Flexible(child: AppText(PosKeys.loading)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

@@ -2,7 +2,6 @@ import 'package:accounting_software/app/core/localization/keys/common_keys.dart'
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_collapsible/app_collapsible.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
@@ -20,6 +19,7 @@ import '../return_editor_cubit.dart';
 import 'return_invoice_picker.dart';
 import 'return_input.dart';
 import 'return_values.dart';
+import 'return_product_lines.dart';
 
 class ReturnEditorFields extends StatelessWidget {
   const ReturnEditorFields(this.editor, {required this.split, super.key});
@@ -85,7 +85,7 @@ class ReturnEditorFields extends StatelessWidget {
               ),
             ],
           ).build(),
-          _ReturnLines(editor, original, editable: editable),
+          ReturnProductLines(editor, original, editable: editable),
         ],
       ],
     );
@@ -190,66 +190,5 @@ class _InvoiceReference extends StatelessWidget {
               children: [title, content],
             ),
     );
-  }
-}
-
-class _ReturnLines extends StatelessWidget {
-  const _ReturnLines(this.editor, this.invoice, {required this.editable});
-  final ReturnEditorCubit editor;
-  final ReturnInvoice invoice;
-  final bool editable;
-
-  @override
-  Widget build(BuildContext context) {
-    final groups = <int, List<ReturnInvoiceLine>>{};
-    for (final line in invoice.lines) {
-      if (editor.variant != null && line.variantId != editor.variant) continue;
-      (groups[line.productId] ??= []).add(line);
-    }
-    return AppPageSection(
-      titleKey: ReturnKeys.lines,
-      children: [
-        if (groups.isEmpty) const AppText(ReturnKeys.noLines),
-        AppButton(
-          ReturnKeys.allAvailable,
-          variant: AppButtonVariant.outlined,
-          onPressed: editable && editor.balances != null
-              ? editor.fillAvailable
-              : null,
-        ),
-        for (final group in groups.values) ...[
-          ValueOrDash(value: group.first.product),
-          for (final line in group) ...[
-            ValueOrDash(value: line.variant),
-            Wrap(
-              spacing: context.ui.spacing.md,
-              runSpacing: context.ui.spacing.sm,
-              children: [
-                ReturnField(
-                  ReturnKeys.available,
-                  AppText.raw(line.available.toString()),
-                  key: ValueKey(('returnable', line.id)),
-                ),
-                ReturnField(
-                  ReturnKeys.unitCost,
-                  returnAmount(
-                    Money(line.cost, invoice.currencyId),
-                    invoice.currencyCode,
-                  ),
-                ),
-              ],
-            ),
-            ReturnInput(
-              key: ValueKey(line.id),
-              label: ReturnKeys.quantity,
-              value: editor.draft.quantities[line.id] ?? '',
-              enabled: editable && line.available > Decimal.zero,
-              numeric: true,
-              changed: (value) => editor.quantity(line.id, value),
-            ),
-          ],
-        ],
-      ],
-    ).build();
   }
 }

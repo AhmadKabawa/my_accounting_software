@@ -1,9 +1,19 @@
 import 'dart:async';
 
+import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
+import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_document_adapter_impl.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_keys.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
 import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/routing/reorder_routes.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/reorder_keys.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -15,8 +25,10 @@ import 'package:accounting_software/app/core/access/domain/get_my_access_usecase
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
@@ -32,6 +44,7 @@ import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/features/inventory/presentation/inventory_page.dart';
 import '../../helpers/localized_app.dart';
+import '../../helpers/product_line_evidence.dart';
 import '../../helpers/memory_storage.dart';
 import '../../helpers/screen_matrix.dart';
 
@@ -66,6 +79,52 @@ class _VariantApi extends _Api {
     ]));
   }
 }
+
+class _ProductBalanceApi extends _Api {
+  _ProductBalanceApi(this.rows, {this.exact = true});
+
+  final List<StockRow> rows;
+  final bool exact;
+  int calls = 0;
+
+  @override
+  Future<ApiResult<PaginatedResult<T>>> getPaginated<T>(
+    AppEndpoint path, {
+    required JsonFactory<T> fromJson,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    bool? requiresAuth = true,
+    PaginatedParser? parser = PaginatedParserPresets.supabase,
+    int? page = 1,
+    int? limit = 20,
+  }) async {
+    calls++;
+    expect(path.path, '/rest/v1/v_stock_available');
+    expect(queryParameters?['product_id'], 'eq.1');
+    expect(queryParameters?['warehouse_id'], 'in.(2)');
+    expect(requiresAuth, isTrue);
+    expect(page, 1);
+    expect(limit, 500);
+    return ApiSuccess(
+      PaginatedResult(
+        items: rows.map(fromJson).toList(),
+        totalCount: rows.length,
+        currentPage: 1,
+        totalPages: 1,
+        totalIsExact: exact,
+      ),
+    );
+  }
+}
+
+StockRow _balanceRow(int variant, String available, String reserved) => {
+  'product_id': 1,
+  'variant_id': variant,
+  'warehouse_id': 2,
+  'quantity_available': available,
+  'quantity_reserved': reserved,
+};
 
 const _lookups = StockLookups(
   [StockProduct(1, 'Extremely long product name in the inventory catalogue')],
@@ -143,8 +202,9 @@ AccessSnapshot _snapshot({
     );
 
 class _Repository extends InventoryRepository {
-  _Repository({this.adjustmentWarehouse}) : super(_Api());
+  _Repository({this.adjustmentWarehouse, this.balance}) : super(_Api());
   final int? adjustmentWarehouse;
+  final ({String available, String reserved})? balance;
   int lookupCalls = 0;
   int? lookupVariant;
 
@@ -202,8 +262,8 @@ class _Repository extends InventoryRepository {
             'sku': 'LONG-SKU-000001',
             'product_name': options.products.first.name,
             'variant_name': options.variants.first.name,
-            'quantity_available': '123456789012.1234',
-            'quantity_reserved': '1234.1234',
+            'quantity_available': balance?.available ?? '123456789012.1234',
+            'quantity_reserved': balance?.reserved ?? '1234.1234',
             'min_quantity': '223456789012.1234',
           },
       ],
@@ -212,6 +272,61 @@ class _Repository extends InventoryRepository {
       totalPages: 1,
     ),
   );
+}
+
+class _ProductBalanceRepository extends _Repository {
+  _ProductBalanceRepository() : super(balance: _balance);
+
+  static const _balance = (available: '42.125', reserved: '1');
+  final requests = <InventoryQuery>[];
+
+  @override
+  Future<Either<Failure, StockProductBalance>> productBalance(
+    InventoryQuery query,
+    InventoryScope scope,
+    StockLookups lookups,
+  ) async {
+    requests.add(query);
+    return Right(
+      StockProductBalance([
+        (
+          unit: (id: 1, name: 'Piece'),
+          available: Decimal.parse(_balance.available),
+          reserved: Decimal.parse(_balance.reserved),
+        ),
+      ], hasUnknownUnits: false),
+    );
+  }
+}
+
+class _CountingRepository extends _Repository {
+  final reads = <InventoryQuery>[];
+  bool failLow = false;
+  bool inexactTransit = false;
+  Completer<Either<Failure, PaginatedResult<StockRow>>>? pendingLow;
+
+  @override
+  Future<Either<Failure, PaginatedResult<StockRow>>> read(
+    InventoryQuery q,
+    InventoryScope scope,
+    StockLookups options,
+  ) async {
+    reads.add(q);
+    if (q.tab == StockTab.low) {
+      if (pendingLow case final pending?) return pending.future;
+      if (failLow) return const Left(NetworkFailure());
+    }
+    if (q.tab == StockTab.transit && inexactTransit) {
+      return Right(PaginatedResult(
+        items: const [],
+        totalCount: 1,
+        currentPage: q.page,
+        totalPages: 1,
+        totalIsExact: false,
+      ));
+    }
+    return super.read(q, scope, options);
+  }
 }
 
 class _PartialRepository extends _Repository {
@@ -244,6 +359,130 @@ class _PartialRepository extends _Repository {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(loadProductLineRouteEvidenceFonts);
+  test('balance badge and cards share exact counts across tab and page changes', () async {
+    final authorization = _Access();
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(authorization));
+    await access.load();
+    addTearDown(access.close);
+    final repository = _CountingRepository();
+    final cubit = InventoryCubit(repository, access, _lookups, FlashMessages());
+    addTearDown(cubit.close);
+
+    await cubit.load();
+    expect(await cubit.counts(cubit.state.query), [1, 1]);
+    expect(cubit.lowCount, 1);
+    expect(repository.reads.length, 3);
+    await cubit.setPage(2);
+    await cubit.setSort('quantity', false);
+    await cubit.setQuery(cubit.state.query.change(tab: StockTab.low));
+    expect(await cubit.counts(cubit.state.query), [1, 1]);
+    expect(cubit.lowCount, 1);
+    expect(repository.reads.length, 6);
+
+    // Refresh reuses the selected low-stock page count and reads transit once.
+    await cubit.refresh();
+    expect(await cubit.counts(cubit.state.query), [1, 1]);
+    expect(repository.reads.length, 8);
+    expect(repository.reads.where((q) => q.tab == StockTab.low).length, 3);
+
+    await cubit.setQuery(cubit.state.query.change(warehouse: 2));
+    expect(await cubit.counts(cubit.state.query), [1, 1]);
+    expect(repository.reads.length, 10);
+    expect(repository.reads.skip(8).every((q) => q.warehouse == 2), isTrue);
+  });
+
+  test('balance metrics keep failed or inexact counts unknown and recover on refresh', () async {
+    final authorization = _Access();
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(authorization));
+    await access.load();
+    addTearDown(access.close);
+    final repository = _CountingRepository()
+      ..failLow = true
+      ..inexactTransit = true;
+    final cubit = InventoryCubit(repository, access, _lookups, FlashMessages());
+    addTearDown(cubit.close);
+
+    await cubit.load();
+    expect(cubit.state.result!.items, isNotEmpty);
+    expect(await cubit.counts(cubit.state.query), [null, null]);
+    expect(cubit.lowCount, isNull);
+    expect(repository.reads.length, 3);
+    repository.failLow = false;
+    repository.inexactTransit = false;
+    await cubit.refresh();
+    expect(await cubit.counts(cubit.state.query), [1, 1]);
+    expect(cubit.lowCount, 1);
+    expect(repository.reads.length, 6);
+  });
+
+  test('late balance metrics cannot overwrite a newer warehouse filter', () async {
+    final authorization = _Access();
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(authorization));
+    await access.load();
+    addTearDown(access.close);
+    final repository = _CountingRepository();
+    final pending = Completer<Either<Failure, PaginatedResult<StockRow>>>();
+    repository.pendingLow = pending;
+    final cubit = InventoryCubit(repository, access, _lookups, FlashMessages());
+    addTearDown(cubit.close);
+
+    final oldLoad = cubit.load();
+    final oldMetrics = cubit.counts(cubit.state.query);
+    final sameMetrics = cubit.counts(cubit.state.query);
+    expect(repository.reads.length, 3);
+
+    repository.pendingLow = null;
+    await cubit.setQuery(cubit.state.query.change(warehouse: 2));
+    expect(await cubit.counts(cubit.state.query), [1, 1]);
+    expect(cubit.lowCount, 1);
+    expect(repository.reads.length, 6);
+
+    pending.complete(const Right(PaginatedResult(
+      items: <StockRow>[],
+      totalCount: 99,
+      currentPage: 1,
+      totalPages: 1,
+    )));
+    await oldLoad;
+    expect(await oldMetrics, [null, null]);
+    expect(await sameMetrics, [null, null]);
+    expect(cubit.lowCount, 1);
+    expect(cubit.state.query.warehouse, 2);
+  });
+
+  test('late balance metrics cannot expose counts after access is revoked', () async {
+    final authorization = _Access();
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(authorization));
+    await access.load();
+    addTearDown(access.close);
+    final repository = _CountingRepository();
+    final pending = Completer<Either<Failure, PaginatedResult<StockRow>>>();
+    repository.pendingLow = pending;
+    final cubit = InventoryCubit(repository, access, _lookups, FlashMessages());
+    addTearDown(cubit.close);
+
+    final load = cubit.load();
+    final metrics = cubit.counts(cubit.state.query);
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot(read: false)));
+    await access.load();
+    pending.complete(const Right(PaginatedResult(
+      items: <StockRow>[],
+      totalCount: 99,
+      currentPage: 1,
+      totalPages: 1,
+    )));
+    await load;
+    expect(await metrics, [null, null]);
+    expect(cubit.lowCount, isNull);
+    expect(cubit.state.failure, isA<PermissionFailure>());
+  });
+
   test('history keeps movements and independently recovers supplementary reads', () async {
     final authorization = _Access();
     when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot(cost: true)));
@@ -400,6 +639,68 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  test(
+    'selected product balances sum compatible units in the requested warehouse',
+    () async {
+      const lookups = StockLookups([], [
+        StockVariant(1, 1, 'Small', '1', stockUnit: (id: 1, name: 'Piece')),
+        StockVariant(2, 1, 'Large', '2', stockUnit: (id: 1, name: 'Piece')),
+        StockVariant(3, 1, 'Box', '3', stockUnit: (id: 2, name: 'Box')),
+        StockVariant(4, 1, 'Other', '4'),
+      ]);
+      final api = _ProductBalanceApi([
+        _balanceRow(1, '9007199254740992.1', '0.75'),
+        _balanceRow(2, '0.2', '0.5'),
+        _balanceRow(3, '2', '0'),
+        _balanceRow(4, '7', '1'),
+      ]);
+      final result = await InventoryRepository(api).productBalance(
+        const InventoryQuery(product: 1, warehouse: 2, page: 3),
+        InventoryScope(_snapshot()),
+        lookups,
+      );
+      final balance = result.getOrElse(
+        () => throw StateError('balance failed'),
+      );
+      expect(api.calls, 1);
+      expect(balance.hasUnknownUnits, isTrue);
+      expect(balance.partitions.map((entry) => entry.unit.name), [
+        'Piece',
+        'Box',
+      ]);
+      expect(balance.partitions.map((entry) => entry.available.toString()), [
+        '9007199254740992.3',
+        '2',
+      ]);
+      expect(balance.partitions.first.reserved.toString(), '1.25');
+    },
+  );
+
+  test(
+    'selected product balances reject unverified counts, duplicates and denied scope',
+    () async {
+      const query = InventoryQuery(product: 1, warehouse: 2);
+      final row = _balanceRow(2, '2', '0');
+      final inexact = _ProductBalanceApi([row], exact: false);
+      final duplicate = _ProductBalanceApi([row, row]);
+      for (final api in [inexact, duplicate]) {
+        final result = await InventoryRepository(
+          api,
+        ).productBalance(query, InventoryScope(_snapshot()), _lookups);
+        expect(result.isLeft(), isTrue);
+      }
+      final blocked = _ProductBalanceApi([row]);
+      final result = await InventoryRepository(
+        blocked,
+      ).productBalance(query, InventoryScope(_snapshot(read: false)), _lookups);
+      expect(
+        result.fold((failure) => failure, (_) => null),
+        isA<PermissionFailure>(),
+      );
+      expect(blocked.calls, 0);
+    },
+  );
 
   test('history reads the selected variant identity in one scoped request', () async {
     final api = _VariantApi();
@@ -618,6 +919,175 @@ void main() {
         }
       },
     );
+  }
+
+  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+    for (final direction in TextDirection.values) {
+      for (final dark in [false, true]) {
+        testWidgets('inventory product rollup $width $direction dark=$dark', (
+          tester,
+        ) async {
+          final rtl = direction == TextDirection.rtl;
+          final locale = Locale(rtl ? 'ar' : 'en');
+          final evidence = productLineRouteEvidenceCase(
+            width,
+            rtl: rtl,
+            dark: dark,
+          );
+          useTranslations(locale);
+          final repo = _Access();
+          when(repo.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
+          final access = AccessCubit(getMyAccess: GetMyAccessUseCase(repo));
+          await access.load();
+          final repository = _ProductBalanceRepository();
+          sl.registerFactory<FlashMessages>(FlashMessages.new);
+          sl.registerSingleton<AppSettingsManager>(
+            AppSettingsManager(storage: MemoryStorage()),
+          );
+          sl.registerSingleton<ProductLineDocumentAdapter>(
+            const ProductLineDocumentAdapterImpl(),
+          );
+          Uri? reorderLocation;
+          final router = GoRouter(
+            initialLocation: InventoryRoutes.balances.path,
+            routes: [
+              GoRoute(
+                path: InventoryRoutes.balances.path,
+                builder: (_, _) => Scaffold(
+                  body: InventoryPage(
+                    repository: repository,
+                    flashMessages: FlashMessages(),
+                    access: access,
+                  ),
+                ),
+              ),
+              GoRoute(
+                path: ReorderRoutes.list.path,
+                builder: (_, state) {
+                  reorderLocation = state.uri;
+                  return const Scaffold();
+                },
+              ),
+            ],
+          );
+          addTearDown(() async {
+            router.dispose();
+            await access.close();
+            await sl.reset();
+          });
+          setScreenSize(tester, Size(width, 900));
+          await tester.pumpWidget(
+            RepaintBoundary(
+              key: productLineRouteEvidenceKey,
+              child: buildTestApp(
+                router: router,
+                direction: direction,
+                locale: locale,
+                debugShowCheckedModeBanner: evidence == null,
+                theme: dark ? AppTheme.dark() : AppTheme.light(),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          final filters = find.byWidgetPredicate(
+            (widget) =>
+                widget is AppButton && widget.labelKey == CatalogUiKeys.filters,
+          );
+          await tester.ensureVisible(filters);
+          await tester.tap(filters);
+          await tester.pumpAndSettle();
+          final product = find.byWidgetPredicate(
+            (widget) =>
+                widget is CoreEntityPickerField<int> &&
+                widget.label ==
+                    (rtl ? InventoryKeys.product.ar : InventoryKeys.product.en),
+          );
+          final trigger = find
+              .descendant(of: product, matching: find.byType(InkWell))
+              .first;
+          await tester.ensureVisible(trigger);
+          await tester.tap(trigger);
+          await tester.pumpAndSettle();
+          final panel = find.byKey(
+            const ValueKey<String>('app-entity-picker-panel'),
+          );
+          final option = find.descendant(
+            of: panel,
+            matching: find.widgetWithText(ListTile, _lookups.products.first.name),
+          );
+          expect(option, findsOneWidget);
+          await tester.ensureVisible(option);
+          await tester.tap(option);
+          await tester.pumpAndSettle();
+          final sheet = find.byType(BottomSheet);
+          if (sheet.evaluate().isNotEmpty) {
+            final apply = find.descendant(
+              of: sheet,
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is AppButton &&
+                    widget.labelKey == CatalogUiKeys.apply,
+              ),
+            );
+            await tester.ensureVisible(apply);
+            await tester.tap(apply);
+          } else {
+            await tester.ensureVisible(filters);
+            await tester.tap(filters);
+          }
+          await tester.pumpAndSettle();
+          expect(
+            repository.requests.single.product,
+            _lookups.products.first.id,
+          );
+          final line = find.byType(ProductLine);
+          expect(line, findsOneWidget);
+          expect(
+            find.descendant(of: line, matching: find.text('42.125')),
+            findsOneWidget,
+          );
+          final sku = find.text('SKU: LONG-SKU-000001');
+          expect(sku, findsNothing);
+          if (evidence != null) {
+            await tester.ensureVisible(line);
+            await tester.pumpAndSettle();
+            await captureProductLineEvidence(tester, 'inventory-product-balance-$evidence');
+          }
+          final expand = find.byTooltip(
+            rtl
+                ? ProductTaskKeys.expandVariants.ar
+                : ProductTaskKeys.expandVariants.en,
+          );
+          await tester.ensureVisible(expand);
+          await tester.tap(expand);
+          await tester.pumpAndSettle();
+          expect(sku, findsWidgets);
+          if (evidence != null) {
+            await tester.ensureVisible(sku.first);
+            await tester.pumpAndSettle();
+            await captureProductLineEvidence(
+              tester,
+              'inventory-product-variants-$evidence',
+            );
+          }
+          if (width == 1200 && !rtl && !dark) {
+            final actions = find.byTooltip(InventoryKeys.stockActions.en);
+            await tester.ensureVisible(actions);
+            await tester.tap(actions);
+            await tester.pumpAndSettle();
+            await tester.tap(find.text(ReorderKeys.editLevels.en));
+            await tester.pumpAndSettle();
+            expect(reorderLocation?.path, ReorderRoutes.list.path);
+            expect(
+              reorderLocation?.queryParameters['product'],
+              '${_lookups.products.first.id}',
+            );
+          }
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
   }
 
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {

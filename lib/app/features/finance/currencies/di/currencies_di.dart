@@ -1,6 +1,8 @@
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/features/finance/currencies/data/repositories/currency_country_lookup_impl.dart';
+import 'package:accounting_software/app/features/finance/currencies/domain/repositories/currency_country_lookup.dart';
 import 'package:accounting_software/app/features/finance/currencies/data/datasources/currencies_remote_data_source.dart';
 import 'package:accounting_software/app/features/finance/currencies/data/datasources/currencies_remote_data_source_impl.dart';
 import 'package:accounting_software/app/features/finance/currencies/data/repositories/currencies_repository_impl.dart';
@@ -39,7 +41,10 @@ void initCurrenciesDI() {
       flashMessages: sl(),
     ),
   );
-  sl.registerFactory(() => CountryPickerCubit(sl<IApiClient>()));
+  sl.registerLazySingleton<CurrencyCountryLookup>(
+    () => CurrencyCountryLookupImpl(sl<IApiClient>()),
+  );
+  sl.registerFactory(() => CountryPickerCubit(sl<CurrencyCountryLookup>()));
   sl.registerFactory(() => CurrencyOptionsCubit(
     sl<GetCurrenciesUseCase>(),
     sl<AccessCubit>(),

@@ -24,6 +24,7 @@ class FormPageTemplate extends StatefulWidget {
     this.saving = false,
     this.footerSummary,
     this.contentWidth = AppComponentSize.formContentWidth,
+    this.layoutBuilder,
   });
 
   final AppKey titleKey;
@@ -40,9 +41,20 @@ class FormPageTemplate extends StatefulWidget {
   final AppKey cancelLabelKey;
   final AppIconData? cancelIcon;
   final bool saving;
+
   /// Optional fixed content immediately before the action bar.
   final Widget? footerSummary;
   final AppComponentSize contentWidth;
+
+  /// Optional document layout. The template still owns navigation guards
+  /// and builds the same header, state content, summary and actions.
+  final Widget Function(
+    BuildContext context,
+    Widget header,
+    Widget body,
+    Widget footer,
+  )?
+  layoutBuilder;
 
   @override
   State<FormPageTemplate> createState() => _FormPageTemplateState();
@@ -136,57 +148,73 @@ class _FormPageTemplateState extends State<FormPageTemplate> {
           navigator.pop();
         }
       },
-      child: Padding(
-        // Use the AppPageBody horizontal gutter; AppPageHeader owns its
-        // vertical padding, and the bounded body retains its single scroll.
-        padding: context.ui.padding.directional(
-          start: AppSpacing.md,
-          end: AppSpacing.md,
-          bottom: AppSpacing.md,
-        ),
-        child: Align(
-          alignment: AlignmentDirectional.topCenter,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: widget.contentWidth.of(context),
-            ),
-            child: Column(
+      child:
+          widget.layoutBuilder?.call(
+            context,
+            AppPageHeader(titleKey: widget.titleKey),
+            _stateBody(),
+            Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppPageHeader(titleKey: widget.titleKey),
-                widget.state == AppPageState.error
-                    ? InlineBanner(
-                        messageKey: widget.errorKey ?? TemplateKeys.defaultError,
-                        variant: InlineBannerVariant.error,
-                      )
-                    : const SizedBox.shrink(),
-                Expanded(child: _scrollableBody()),
-                if (widget.footerSummary case final summary?)
-                  Padding(
-                    padding: context.ui.padding.only(top: AppSpacing.sm),
-                    child: summary,
-                  ),
-                if (widget.onSave != null || widget.onCancel != null)
-                  Padding(
-                    padding: context.ui.padding.only(top: AppSpacing.sm),
-                    child: FormActionBar(
-                      onSave: widget.onSave,
-                      onCancel: widget.onCancel,
-                      saveEnabled: widget.saveEnabled &&
-                          widget.state == AppPageState.content,
-                      saveLabelKey: widget.saveLabelKey,
-                      cancelLabelKey: widget.cancelLabelKey,
-                      cancelIcon: widget.cancelIcon,
-                      saving: widget.saving,
-                    ),
-                  ),
-              ],
+              mainAxisSize: MainAxisSize.min,
+              children: _footer(),
+            ),
+          ) ??
+          Padding(
+            // Use the AppPageBody horizontal gutter; AppPageHeader owns its
+            // vertical padding, and the bounded body retains its single scroll.
+            padding: context.ui.padding.directional(
+              start: AppSpacing.md,
+              end: AppSpacing.md,
+              bottom: AppSpacing.md,
+            ),
+            child: Align(
+              alignment: AlignmentDirectional.topCenter,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: widget.contentWidth.of(context),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppPageHeader(titleKey: widget.titleKey),
+                    widget.state == AppPageState.error
+                        ? InlineBanner(
+                            messageKey:
+                                widget.errorKey ?? TemplateKeys.defaultError,
+                            variant: InlineBannerVariant.error,
+                          )
+                        : const SizedBox.shrink(),
+                    Expanded(child: _scrollableBody()),
+                    ..._footer(),
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
-      ),
     );
   }
+
+  List<Widget> _footer() => [
+    if (widget.footerSummary case final summary?)
+      Padding(
+        padding: context.ui.padding.only(top: AppSpacing.sm),
+        child: summary,
+      ),
+    if (widget.onSave != null || widget.onCancel != null)
+      Padding(
+        padding: context.ui.padding.only(top: AppSpacing.sm),
+        child: FormActionBar(
+          onSave: widget.onSave,
+          onCancel: widget.onCancel,
+          saveEnabled:
+              widget.saveEnabled && widget.state == AppPageState.content,
+          saveLabelKey: widget.saveLabelKey,
+          cancelLabelKey: widget.cancelLabelKey,
+          cancelIcon: widget.cancelIcon,
+          saving: widget.saving,
+        ),
+      ),
+  ];
 
   Widget _emptyState() => AppEmptyState(
     icon: AppIcons.info,
