@@ -63,4 +63,6 @@
 
 ## PUR-04 — migration 94 applied, SQL verified
 - Test-only ledger version `20261229040319`. Guarded baseline, full 8-scenario integration before/after apply, rollback dry-run explicitly restored 4 original bodies and removed the new quote/map, 14 live/file normalized hashes and ACLs match. [Contract and Flutter handoff](applied_migrations/2026-12-29/94_PUR04_CONTRACT.md).
-- HTTP/JWT, two-session concurrency and legacy incomplete-voucher identity remain pending; no claim of complete PUR-04. No production or Flutter change.
+- HTTP/JWT 53/53 pass; concurrent posting overlapping 2.549s: one 200, other 400/ERP22/PUR04_RETURN_QUANTITY_EXCEEDED; exact refund allocation and duplicate rejection confirmed. Cleanup all targeted fixtures verified. Legacy pre-94 orphan identity remains owner decision; Flutter handoff pending. No production change.
+
+- CI #15944 and push #15943 for B-61: success. CI #15946 for first 94 commit: Analyze passed; full shards in progress when checked. No Flutter code changed.
