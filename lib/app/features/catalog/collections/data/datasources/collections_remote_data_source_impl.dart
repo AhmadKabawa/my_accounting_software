@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:accounting_software/app/core/foundation/date/date_only.dart';
+import 'package:accounting_software/app/core/foundation/date/syria_time.dart';
 import 'package:accounting_software/app/core/foundation/image/image_upload.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
@@ -9,7 +10,6 @@ import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import 'package:accounting_software/app/core/network/storage/storage_image_uploader.dart';
 import 'package:accounting_software/app/core/network/storage/storage_target.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_formatter.dart';
 import 'package:accounting_software/app/features/catalog/collections/data/collections_endpoint.dart';
 import 'package:accounting_software/app/features/catalog/collections/data/datasources/collections_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/collections/data/models/collection_model.dart';
@@ -25,7 +25,7 @@ class CollectionsRemoteDataSourceImpl implements CollectionsRemoteDataSource {
     CollectionListQuery query,
   ) {
     final term = PostgrestValue.escapeFilter(query.search.trim());
-    final localNow = AppDateFormatter.toSyria(DateTime.now());
+    final localNow = SyriaTime.toWallClock(DateTime.now());
     final today = DateOnly.toApiString(
       DateTime(localNow.year, localNow.month, localNow.day),
     );

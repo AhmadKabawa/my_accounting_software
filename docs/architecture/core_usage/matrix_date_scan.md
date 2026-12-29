@@ -4,6 +4,7 @@
 
 ## Date-only values and picker (2026-11-28)
 - For a date without a time, use `DateOnly` to serialize/parse `yyyy-MM-dd` without UTC offsets.
+- For a timestamp instant, use `SyriaTime.toWallClock` from `foundation/date/syria_time.dart` for the fixed Syria UTC+03:00 wall-clock fields in a UTC container (not a UTC instant). Combine with `DateOnly.toApiString` for local calendar-day filters. `AppDateFormatter.toSyria` and `syriaOffset` remain compatible presentation APIs. Do not shift a date-only value again.
 - For UI selection, use `AppDatePickerField`; do not call `showDatePicker` directly from feature code.
 - For optional start/end values, use `AppValidator.validateDateRange(start: ..., end: ...)` and the approved blocking rule when the end precedes the start.
 
