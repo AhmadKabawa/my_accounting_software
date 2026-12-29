@@ -102,7 +102,7 @@ Widget _stats(ReorderSlot s){
       })),
     if(q.warehouse==null)const InlineBanner(messageKey:ReorderKeys.noWarehouse),
     ListQueryStats<ReorderStatus>(
-      requestKey:(c,q.change(clearStatus:true,page:1)),refreshing:s.state.isRefreshing,
+      requestKey:(c,c.statsRequestKey),refreshing:s.state.isRefreshing,
       selected:q.status,onSelected:(status)=>c.setQuery(c.state.query.change(status:status,clearStatus:q.status==status)),
       items:const [
         StatItem(labelKey:ReorderKeys.configured,value:null,icon:AppIcons.checklist,filter:ReorderStatus.configured,tone:AppBadgeTone.info),

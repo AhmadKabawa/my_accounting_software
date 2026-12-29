@@ -28,6 +28,43 @@ class ReorderCubit extends PagedListCubit<ReorderLevel,ReorderQuery,PagedMutatio
   bool get currentRows=>!state.isRefreshing&&state.failure==null&&
       (state.result?.items.every((r)=>r.warehouseId==warehouse)??false);
   CancelToken? _token;
+  int _statsEpoch = 0;
+  ({Object key, Future<List<int?>> value})? _statsCache;
+
+  ReorderQuery _statsQuery(ReorderQuery q) => q.change(
+    clearStatus: true, page: 1, pageSize: 1,
+    sort: ReorderSort.product, ascending: true,
+  );
+
+  Object _statsKey(ReorderQuery q) => (
+    scope.snapshot, access.state.selectedBranchId, _statsQuery(q), _statsEpoch,
+  );
+
+  Object get statsRequestKey => _statsKey(state.query);
+
+  void _invalidateStats() {
+    _statsEpoch++;
+    _statsCache = null;
+  }
+
+  @override
+  void applyQuery(ReorderQuery query) {
+    if (_statsQuery(query) != _statsQuery(state.query)) _invalidateStats();
+    super.applyQuery(query);
+  }
+
+  @override
+  void searchChanged(String value) {
+    if (value != state.query.search) _invalidateStats();
+    super.searchChanged(value);
+  }
+
+  @override
+  Future<void> refresh() {
+    _invalidateStats();
+    return super.refresh();
+  }
+
   final _optionCache=<String,Future<Either<Failure,List<ReorderOption>>>>{};
   final _labels=<String,Map<int,String>>{};
   String optionLabel(String table,int id)=>_labels[table]?[id]??id.toString();
@@ -46,18 +83,38 @@ class ReorderCubit extends PagedListCubit<ReorderLevel,ReorderQuery,PagedMutatio
   Future<void> setQuery(ReorderQuery q)=>applyQueryAndLoad(q);
   Future<void> setWarehouse(int id) async {
     if(draft.busy||draft.dirty||!scope.reads(id)||id==warehouse)return;
+    _invalidateStats();
     selection.clear();
     emit(state.copyWith(query:state.query.change(warehouse:id),clearResult:true,clearFailure:true));
     await repository.remember(scope,access.state.selectedBranchId,id);
     if(!isClosed)await load();
   }
-  Future<List<int?>> stats(ReorderQuery q) async {
-    final before=scope;
-    final counts=await Future.wait([
-      for(final status in [ReorderStatus.configured,ReorderStatus.low,ReorderStatus.exhausted,ReorderStatus.missing])
-        repository.count(q.change(status:status),before),
+  Future<List<int?>> stats(ReorderQuery q) {
+    final before = scope;
+    final warehouse = q.warehouse;
+    final key = _statsKey(q);
+    if (isClosed || !access.state.isReady || warehouse == null ||
+        !before.reads(warehouse) || key != statsRequestKey) {
+      return Future.value(List<int?>.filled(4, null));
+    }
+    final existing = _statsCache;
+    if (existing != null && existing.key == key) return existing.value;
+    final value = _readStats(_statsQuery(q), before, key);
+    _statsCache = (key: key, value: value);
+    return value;
+  }
+
+  Future<List<int?>> _readStats(
+    ReorderQuery q, ReorderScope before, Object key,
+  ) async {
+    final counts = await Future.wait([
+      for (final status in [ReorderStatus.configured, ReorderStatus.low,
+        ReorderStatus.exhausted, ReorderStatus.missing])
+        repository.count(q.change(status: status), before),
     ]);
-    return before.snapshot==scope.snapshot?counts:List.filled(4,null);
+    return !isClosed && access.state.isReady &&
+        key == statsRequestKey && _statsCache?.key == key
+        ? counts : List<int?>.filled(4, null);
   }
   void edit(ReorderLevel row,{String? minimum,String? reorder}){
     if(canWrite&&row.warehouseId==warehouse&&currentRows)draft.change(row,minimum:minimum,reorder:reorder);
@@ -104,7 +161,10 @@ class ReorderCubit extends PagedListCubit<ReorderLevel,ReorderQuery,PagedMutatio
       }else{
         messages.post(ReorderKeys.saved,MessageType.success);
       }
-      if(saved>0&&!isClosed)await reloadAfterMutation(PagedMutationKind.updated);
+      if(saved>0&&!isClosed){
+        _invalidateStats();
+        await reloadAfterMutation(PagedMutationKind.updated);
+      }
     }finally{if(!isClosed)draft.setBusy(false);}
   }
   @override
