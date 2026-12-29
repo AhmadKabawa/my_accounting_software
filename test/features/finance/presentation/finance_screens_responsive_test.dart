@@ -18,7 +18,7 @@ import 'package:accounting_software/app/core/access/domain/get_my_access_usecase
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/features/finance/currencies/domain/repositories/currency_country_lookup.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/features/finance/currencies/domain/usecase/get_currencies_use_case.dart';
@@ -60,13 +60,15 @@ class _NoopAccessRepository implements AccessRepository {
   );
 }
 
-class _NoopApiClient implements IApiClient {
+class _EmptyCountryLookup implements CurrencyCountryLookup {
   @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  Future<Either<Failure, List<CountryOption>>> search(String query) async => const Right([]);
+  @override
+  Future<Either<Failure, CountryOption?>> byId(int id) async => const Right(null);
 }
 
 class _StaticCountryPickerCubit extends CountryPickerCubit {
-  _StaticCountryPickerCubit() : super(_NoopApiClient());
+  _StaticCountryPickerCubit() : super(_EmptyCountryLookup());
   @override
   Future<void> search(String query) async {}
 }
