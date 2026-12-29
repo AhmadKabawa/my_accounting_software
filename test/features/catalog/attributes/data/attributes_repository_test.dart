@@ -7,7 +7,7 @@ import 'package:accounting_software/app/features/catalog/attributes/data/reposit
 import 'package:accounting_software/app/features/catalog/attributes/domain/entity/attribute_draft.dart';
 import 'package:accounting_software/app/features/catalog/attributes/domain/entity/catalog_attribute.dart';
 import 'package:accounting_software/app/features/catalog/attributes/domain/entity/attribute_list_query.dart';
-import 'package:accounting_software/app/features/catalog/attributes/presentation/localization/attributes_keys.dart';
+import 'package:accounting_software/app/features/catalog/attributes/domain/attribute_failure_keys.dart';
 import '../../support/fake_catalog_api_client.dart';
 
 void main() {
@@ -165,7 +165,7 @@ void main() {
       );
       expect(
         result.fold((f) => f.messageKey, (_) => null),
-        AttributesKeys.duplicateCode,
+        AttributeFailureKeys.duplicateCode,
       );
 
       api.nextPostFailure = ApiException.erp(errorCode: 'ERP27');
@@ -179,7 +179,7 @@ void main() {
       );
       expect(
         result.fold((f) => f.messageKey, (_) => null),
-        AttributesKeys.erp27,
+        AttributeFailureKeys.erp27,
       );
     },
   );
@@ -214,9 +214,28 @@ void main() {
     },
   );
 
+  test('constraint and ERP28 keep their existing translated domain codes', () async {
+    const draft = AttributeDraft(
+      name: 'Material',
+      code: 'MATERIAL',
+      dataType: AttributeDataType.text,
+      isFilterable: true,
+    );
+    api.nextPostFailure = ApiException.conflict(errorCode: '23514');
+    final constraint = await repository.createAttribute(draft);
+    expect(constraint.fold((f) => f.messageKey, (_) => null), AttributeFailureKeys.constraintViolation);
+    api.nextPostFailure = ApiException.erp(errorCode: 'ERP28');
+    final erp = await repository.createAttribute(draft);
+    expect(erp.fold((f) => f.messageKey, (_) => null), AttributeFailureKeys.erp28);
+    expect(AttributeFailureKeys.values.map((key) => key.key), [
+      'attributes.constraintViolation', 'attributes.erp27', 'attributes.erp28',
+      'attributes.duplicateCode', 'attributes.inUse',
+    ]);
+  });
+
   test('23503 delete race returns the in-use translation', () async {
     api.nextDeleteFailure = ApiException.conflict(errorCode: '23503');
     final result = await repository.deleteAttribute(7);
-    expect(result.fold((f) => f.messageKey, (_) => null), AttributesKeys.inUse);
+    expect(result.fold((f) => f.messageKey, (_) => null), AttributeFailureKeys.inUse);
   });
 }

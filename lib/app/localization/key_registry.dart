@@ -92,6 +92,7 @@ import 'package:accounting_software/app/features/catalog/size_systems/shared/dom
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/localization/size_systems_keys.dart';
 import 'package:accounting_software/app/features/catalog/option_sets/presentation/localization/option_sets_keys.dart';
 import 'package:accounting_software/app/features/catalog/option_sets/domain/failures/option_set_failure_keys.dart';
+import 'package:accounting_software/app/features/catalog/attributes/domain/attribute_failure_keys.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/failures/category_failure_keys.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/localization/categories_keys.dart';
@@ -199,6 +200,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...OptionSetsKeys.values,
   ...OptionSetFailureKeys.values,
   ...AttributesKeys.values,
+  ...AttributeFailureKeys.values,
   ...CategoriesKeys.values,
   ...CategoryFailureKeys.values,
   ...ColorsKeys.values,
