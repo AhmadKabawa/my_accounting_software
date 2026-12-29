@@ -3,6 +3,13 @@ import 'package:accounting_software/app/core/foundation/money/money.dart';
 
 import 'pos_models.dart';
 
+/// Read projection for a cashier inspecting prices on an existing draft.
+typedef PosDraftPriceWarning = ({
+  String? productName,
+  Money lockedPrice,
+  Money? currentPrice,
+});
+
 enum PosCatalogSort {
   name('NAME'),
   bestSelling('BEST_SELLING');

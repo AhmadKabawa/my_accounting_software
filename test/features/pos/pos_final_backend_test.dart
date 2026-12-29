@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _Api implements IApiClient {
   Object? response;
+  final responses = <String, Object>{};
+  final requests = <(String, Map<String, dynamic>, bool)>[];
   String? failureCode;
   ApiException? failure;
   Map<String, dynamic>? args;
@@ -31,14 +33,16 @@ class _Api implements IApiClient {
     args = Map<String, dynamic>.from(data as Map);
     endpoint = path.toStringPath();
     authenticated = requiresAuth;
+    requests.add((path.toStringPath(), args!, requiresAuth));
     if (failure != null) return ApiFailure<T>(failure!);
     if (failureCode != null) {
       return ApiFailure<T>(ApiException.notFound(errorCode: failureCode));
     }
+    final body = responses[path.toStringPath()] ?? response;
     return ApiSuccess<T>(
       fromJsonList != null
-          ? fromJsonList(response as List<dynamic>)
-          : fromJson!(response as Map<String, dynamic>),
+          ? fromJsonList(body as List<dynamic>)
+          : fromJson!(body as Map<String, dynamic>),
     );
   }
 
@@ -47,6 +51,89 @@ class _Api implements IApiClient {
 }
 
 void main() {
+  test('held warnings keep both authenticated RPCs and precise prices', () async {
+    const read = '/rest/v1/rpc/pos_read_draft';
+    const prices = '/rest/v1/rpc/get_draft_price_warnings';
+    final api = _Api();
+    api.responses.addAll({
+      read: {
+        'id': 42,
+        'items': [
+          {'variant_id': 9, 'product_name': 'First label', 'sku': 'FIRST'},
+          {'variant_id': 9, 'product_name': 'Second label'},
+          {'variant_id': 14, 'sku': 'SKU-14'},
+        ],
+      },
+      prices: [
+        {
+          'variant_id': 9,
+          'price_currency_id': 3,
+          'locked_price': '1234567890123456.12345',
+          'current_price': '1234567890123456.12346',
+        },
+        {
+          'variant_id': 14,
+          'price_currency_id': 4,
+          'locked_price': '2.5',
+          'current_price': null,
+        },
+        {
+          'variant_id': 27,
+          'price_currency_id': 4,
+          'locked_price': '0',
+          'current_price': '2',
+        },
+      ],
+    });
+
+    final warnings = await PosRepository(api).heldDraftPriceWarnings(8, 'draft');
+    expect(api.requests.map((request) => request.$1), [read, prices]);
+    expect(api.requests.first.$2, {'p_session': 8, 'p_uuid': 'draft'});
+    expect(api.requests.last.$2, {'p_sale_id': 42});
+    expect(api.requests.every((request) => request.$3), isTrue);
+    expect(warnings.map((w) => w.productName), ['First label', 'SKU-14', null]);
+    expect(warnings.first.lockedPrice.amount,
+        Decimal.parse('1234567890123456.12345'));
+    expect(warnings.first.currentPrice!.amount,
+        Decimal.parse('1234567890123456.12346'));
+    expect(warnings.first.lockedPrice.currencyId, 3);
+    expect(warnings[1].lockedPrice.currencyId, 4);
+    expect(warnings[1].currentPrice, isNull);
+  });
+
+  test('held warnings stop before a second RPC on draft denial', () async {
+    final api = _Api()..failure = ApiException.erp(errorCode: 'ERP16');
+    await expectLater(
+      PosRepository(api).heldDraftPriceWarnings(8, 'draft'),
+      throwsA(isA<PermissionFailure>()),
+    );
+    expect(api.requests.map((request) => request.$1), [
+      '/rest/v1/rpc/pos_read_draft',
+    ]);
+  });
+
+  test('malformed held warning money stays a read failure', () async {
+    final api = _Api();
+    api.responses.addAll({
+      '/rest/v1/rpc/pos_read_draft': {
+        'id': 42,
+        'items': [],
+      },
+      '/rest/v1/rpc/get_draft_price_warnings': [
+        {
+          'variant_id': 9,
+          'price_currency_id': 3,
+          'locked_price': 'bad amount',
+          'current_price': null,
+        },
+      ],
+    });
+    await expectLater(
+      PosRepository(api).heldDraftPriceWarnings(8, 'draft'),
+      throwsA(isA<ServerFailure>()),
+    );
+  });
+
   test('catalog sends exact contract and parses decimal text and nullable price', () async {
     final api = _Api()..response = [
       {

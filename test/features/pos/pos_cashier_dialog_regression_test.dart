@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -7,6 +8,7 @@ import 'package:accounting_software/app/features/pos/domain/pos_models.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_catalog.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_close.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_customer.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_held.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_payment.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_reconciliations.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_widgets.dart';
@@ -45,6 +47,53 @@ void _expectAlive(TextEditingController editing) {
 void main() {
   setUpAll(() => registerFallbackValue(const Permission('test')));
   setUp(() => useTranslations(const Locale('en')));
+
+  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+    for (final direction in TextDirection.values) {
+      for (final brightness in Brightness.values) {
+        testWidgets(
+          'held price warning fits $width $direction $brightness',
+          (tester) async {
+            final locale = Locale(direction == TextDirection.rtl ? 'ar' : 'en');
+            useTranslations(locale);
+            setScreenSize(tester, Size(width, 800));
+            final priceMissing = brightness == Brightness.dark;
+            final controller = cashierController(
+              hasHeldDraft: true,
+              heldCurrentPriceMissing: priceMissing,
+              lineCount: 0,
+            );
+            await tester.pumpWidget(
+              buildTestApp(
+                locale: locale,
+                direction: direction,
+                theme: brightness == Brightness.dark
+                    ? AppTheme.dark()
+                    : AppTheme.light(),
+                home: Scaffold(body: PosHeld(controller: controller)),
+              ),
+            );
+            await tester.pumpAndSettle();
+            await tester.ensureVisible(_button(PosKeys.resume));
+            await tester.tap(_button(PosKeys.resume));
+            await tester.pumpAndSettle();
+
+            expect(find.text('Held coffee'), findsOneWidget);
+            final newPrice = direction == TextDirection.rtl
+                ? PosKeys.newPrice.ar
+                : PosKeys.newPrice.en;
+            final noPrice = direction == TextDirection.rtl
+                ? PosKeys.noPrice.ar
+                : PosKeys.noPrice.en;
+            expect(find.text(newPrice), findsOneWidget);
+            expect(find.text(noPrice), priceMissing ? findsOneWidget : findsNothing);
+            expect(_button(PosKeys.refreshPrices), findsOneWidget);
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+    }
+  }
 
   testWidgets(
     'catalog has independent categories and no color or size filters',

@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
@@ -26,6 +24,7 @@ class _PosHeldState extends State<PosHeld> {
   PosController get c => widget.controller;
   List<PosHeldDraft> rows = [];
   bool busy = true;
+  bool choosingPrice = false;
   bool failed = false;
   bool newestFirst = true;
   final search = TextEditingController();
@@ -57,7 +56,18 @@ class _PosHeldState extends State<PosHeld> {
     }
   }
 
+  bool _canResumeIn(int session) =>
+      mounted &&
+      !c.isClosed &&
+      c.session == session &&
+      c.access.state.isReady &&
+      c.shift?.cashierUserId == c.access.state.snapshot?.userId &&
+      c.allowed &&
+      c.editable;
+
   Future<void> _resume(PosHeldDraft row) async {
+    final session = c.session;
+    if (busy || session == null || !_canResumeIn(session)) return;
     if (c.basket!.lines.isNotEmpty) {
       c.notice = PosKeys.basketMustBeHeldOrCleared;
       c.changed();
@@ -65,16 +75,11 @@ class _PosHeldState extends State<PosHeld> {
     }
     setState(() => busy = true);
     try {
-      final draft = await c.repo.rpc('pos_read_draft', {
-        'p_session': c.session,
-        'p_uuid': row.uuid,
-      });
-      final warnings = await c.repo.rows('get_draft_price_warnings', {
-        'p_sale_id': draft['id'],
-      });
-      if (!mounted) return;
+      final warnings = await c.repo.heldDraftPriceWarnings(session, row.uuid);
+      if (!_canResumeIn(session)) return;
       bool refresh = false;
       if (warnings.isNotEmpty) {
+        setState(() => choosingPrice = true);
         final choice = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
@@ -82,25 +87,16 @@ class _PosHeldState extends State<PosHeld> {
             content: SingleChildScrollView(
               child: Column(
                 children: [
-                  for (final w in warnings) ...[
-                    AppText.raw(_warningName(w, draft)),
+                  for (final warning in warnings) ...[
+                    if (warning.productName case final name?)
+                      AppText.raw(name)
+                    else
+                      const AppText(PosKeys.unknownProduct),
                     const AppText(PosKeys.oldPrice),
-                    posMoney(
-                      c,
-                      Money.fromRaw(
-                        w['locked_price'],
-                        w['price_currency_id'] as int,
-                      ),
-                    ),
+                    posMoney(c, warning.lockedPrice),
                     const AppText(PosKeys.newPrice),
-                    if (w['current_price'] != null)
-                      posMoney(
-                        c,
-                        Money.fromRaw(
-                          w['current_price'],
-                          w['price_currency_id'] as int,
-                        ),
-                      )
+                    if (warning.currentPrice case final price?)
+                      posMoney(c, price)
                     else
                       const AppText(PosKeys.noPrice),
                   ],
@@ -124,27 +120,23 @@ class _PosHeldState extends State<PosHeld> {
             ],
           ),
         );
-        if (choice == null) return;
+        if (choice == null || !_canResumeIn(session)) return;
+        setState(() => choosingPrice = false);
         refresh = choice;
       }
+      if (!_canResumeIn(session)) return;
       await c.resumeHeld(row.uuid, refresh: refresh);
       if (mounted) Navigator.pop(context);
     } catch (e) {
-      c.report(e);
+      if (_canResumeIn(session)) c.report(e);
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        setState(() {
+          busy = false;
+          choosingPrice = false;
+        });
+      }
     }
-  }
-
-  String _warningName(PosJson warning, PosJson draft) {
-    final match = posRows(
-      draft['items'],
-    ).where((item) => item['variant_id'] == warning['variant_id']);
-    if (match.isEmpty) return PosKeys.unknownProduct.tr(context: context);
-    return (match.first['product_name'] ??
-            match.first['sku'] ??
-            PosKeys.unknownProduct.tr(context: context))
-        .toString();
   }
 
   List<PosHeldDraft> get visibleRows {
@@ -189,9 +181,14 @@ class _PosHeldState extends State<PosHeld> {
             selectable: false,
           ),
           context.ui.spacing.gap(AppSpacing.sm),
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: context.ui.spacing.sm,
+            runSpacing: context.ui.spacing.sm,
             children: [
-              Expanded(
+              SizedBox(
+                width: AppComponentSize.searchFieldWidth.of(context),
                 child: AppTextField(
                   controller: search,
                   labelKey: PosKeys.search,
@@ -199,7 +196,6 @@ class _PosHeldState extends State<PosHeld> {
                   onChanged: (_) => setState(() {}),
                 ),
               ),
-              SizedBox(width: context.ui.spacing.sm),
               AppButton(
                 newestFirst ? PosKeys.newerFirst : PosKeys.olderFirst,
                 icon: AppIcons.sort,
@@ -209,7 +205,8 @@ class _PosHeldState extends State<PosHeld> {
             ],
           ),
           context.ui.spacing.gap(AppSpacing.sm),
-          if (busy) const Center(child: AppLoadingIndicator()),
+          if (busy && !choosingPrice)
+            const Center(child: AppLoadingIndicator()),
           if (failed)
             AppEmptyState(
               icon: AppIcons.error,
