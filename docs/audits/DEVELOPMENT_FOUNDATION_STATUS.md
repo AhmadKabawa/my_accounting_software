@@ -1,6 +1,6 @@
 # سجل حالة مهمة إصلاح أساس التطوير
 
-**فرع المهمة:** `fix/development-foundation-audit` · [الخطة المتتالية](DEVELOPMENT_FOUNDATION_PLAN.md) · [ملف المالك](AUDIT_CONSOLIDATED_PLAN_2026-12-28.md).
+**فرع المهمة:** `fix/development-foundation-audit` · [الخطة المتتالية](DEVELOPMENT_FOUNDATION_PLAN.md) · [ملف المالك](AUDIT_CONSOLIDATED_PLAN_2026-12-28.md) · [جرد الملاحظات الموحد](DEVELOPMENT_FOUNDATION_FINDINGS.md).
 
 ابدأ من السطر غير المكتمل الأعلى في الخطة. لكل مرحلة سجل: التطبيق، التحقق، الدمج، commit/CI/PR، العائق أو الخطوة التالية. حدّث السجل على الفرع عند كل نتيجة؛ لا تضع «مدمج» إلا بعد التحقق من main. سجل الحالة ليست قواعد تنفيذ أو baseline.
 
@@ -19,7 +19,7 @@
 | 5A | دفعة POS-01/04/10 وPAY-01 وACC-03/04 منفذة؛ بقية البنود مفتوحة | [CI 52392968445](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52392968445) ناجح كاملاً للرأس المحدد | نعم للدفعة — [#348](https://github.com/AhmadKabawa/my_accounting_software/pull/348) `fed5111e` | الرأس `584bb5520eebd800c3fbde38766f4d776c5388ad` فوق 4C. صُححت صياغة معاملات الربط في [325965637](https://github.com/AhmadKabawa/my_accounting_software/commit/325965637)؛ بقية البنود والموافقات أدناه |
 | 5B | دفعة retry إغلاق الوردية وأهداف التسعير ودورة المحرر وهوية سجل المتغير منفذة | [CI 52411788852 ناجح كاملاً](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52411788852) | نعم للدفعة فقط — [#350](https://github.com/AhmadKabawa/my_accounting_software/pull/350) `6f72452b` | الرأس المختبر `a0efe27232bfe73f854eacb6903fd334a0ca6043`؛ الشجرة مطابقة. POS-02 وPP-09 وبقية بحث المخزون مفتوحة |
 | 5C | صلاحية البنك والتنقل متكاملة مع دمج المالك | [CI 52414030355](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52414030355) ناجح كاملاً | نعم — [#351](https://github.com/AhmadKabawa/my_accounting_software/pull/351) | تحقق تطابق الشجرة؛ قبول JWT الفعلي ضمن 7 |
-| 6A | دفعة العقود (69 ملفاً) مدمجة؛ FIN-03 تحضير إضافي | [CI 52416897082](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52416897082) ناجح كاملاً؛ فحص تحضير FIN-03 ناجح | نعم للدفعة — [#353](https://github.com/AhmadKabawa/my_accounting_software/pull/353) | baseline 94 مفتاحاً/105 occurrence؛ بقية العقود وتدقيقها لم تكتمل |
+| 6A | دفعة العقود (69 ملفاً) وFIN-03 lookup وAttributes مدمجة؛ Product Publish قيد CI | [CI 52416897082](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52416897082) ناجح كاملاً؛ فحص تحضير FIN-03 ناجح | نعم للدفعة — [#353](https://github.com/AhmadKabawa/my_accounting_software/pull/353) | baseline 94 مفتاحاً/105 occurrence؛ بقية العقود وتدقيقها لم تكتمل |
 | 6B | ACC-06 وINV-09 مدمجتان؛ INV-02 وINV-10 وPAY-04 مدمجة | [CI 52419635414](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52419635414) و[52420682289](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52420682289) ناجحان | نعم للدفعتين — [#354](https://github.com/AhmadKabawa/my_accounting_software/pull/354) و[#355](https://github.com/AhmadKabawa/my_accounting_software/pull/355) | [#356](https://github.com/AhmadKabawa/my_accounting_software/pull/356)، [#357](https://github.com/AhmadKabawa/my_accounting_software/pull/357)، [#359](https://github.com/AhmadKabawa/my_accounting_software/pull/359) مدمجة وCI ناجح؛ قياس الأداء والـUX باقٍ |
 | 7 | لم يبدأ | — | لا | قبول شامل وإقفال |
 
@@ -88,4 +88,6 @@
 - تحقق من GitHub: #356–362 جميعها مدمجة (الأدلة في الجدول أعلاه)، وCI لكل رأس ناجح. `main@fb6e544ae8c29bf95fb4c257872bcbb98e5ec2cf` [CI 52488138107](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52488138107) ناجح.
 - INV-07 وACC-08 حارسا نطاق فقط، لا إغلاق شامل. FIN-03 lookup وAttributes إصلاح معماري جزئي. لا تعتبر الدفعات إغلاقاً للخطة.
 - #363 مسودة مستقلة للتحقق الخلفي، و#364 مسودة تطوير المالك؛ لا تدمج أو تغيرهما. المزامنة القديمة ليست صالحة للدمج دون حل دلالي وموافقة عقود الكتابة.
-- الخطوة التالية: استكمال جرد التدقيق والبدء بالبنود المستقلة على أحدث main، ثم التحقق والدمج فقط بعد CI كامل؛ لا تعديل قاعدة حية أو تنسيق أو تعطيل اختبارات.
+- الجرد الموحد محفوظ في [DEVELOPMENT_FOUNDATION_FINDINGS.md](DEVELOPMENT_FOUNDATION_FINDINGS.md)، مع فصل معرفات PP/PO-INV وتغطية التقارير وأجزائها. لا يدعي قبول كل شاشة.
+- 6A: [PR #365](https://github.com/AhmadKabawa/my_accounting_software/pull/365) على أحدث main، رأس `8ccaa8465830b799ccba7e4fab91b66b2ebf7dfa`، فصل 4 مفاتيح أخطاء Product Publish إلى Domain مع نفس IDs والنصوص وFailure والعقد؛ baseline 92→91 مفتاحاً، اختبار انحدار جديد (منع الكتابة عند عدم الجاهزية، stale/ambiguous، registry). رفع ومراجعة diff؛ CI لم يثبت بعد، **غير مدمج**. لا تنسيق أو تعديل قاعدة حية أو عقد كتابة.
+- الخطوة التالية: تحقق من CI #365 للرأس المحدد وادمج فقط بعد تحقق البوابات والشجرة وأحدث main، ثم تابع البنود المستقلة؛ N-05 وكتابات المال والمخزون المحجوبة موثقة.
