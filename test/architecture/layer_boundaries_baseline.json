@@ -1,5 +1,4 @@
 {
-  "data-layer | lib/app/features/catalog/collections/data/datasources/collections_remote_data_source_impl.dart | lib/app/core/presentation/widgets/app_date_text/app_date_formatter.dart": 1,
   "presentation-api-client | lib/app/features/finance/presentation/routing/finance_go_routes.dart | IApiClient": 8,
   "presentation-api-client | lib/app/features/finance/presentation/routing/finance_routes.dart | IApiClient": 2,
   "presentation-data | lib/app/features/finance/balance_adjustments/presentation/adjustment_detail_page.dart | lib/app/features/finance/balance_adjustments/data/adjustment_lookups.dart": 1,
@@ -78,10 +77,8 @@
   "presentation-data | lib/app/features/inventory/transfers/presentation/transfer_list_cubit.dart | lib/app/features/inventory/transfers/data/transfer_repository.dart": 1,
   "presentation-data | lib/app/features/inventory/transfers/presentation/transfer_list_page.dart | lib/app/features/inventory/transfers/data/transfer_repository.dart": 1,
   "presentation-data | lib/app/features/pos/presentation/pos_controller.dart | lib/app/features/pos/data/pos_repository.dart": 1,
-  "presentation-rpc-member | lib/app/features/pos/presentation/pos_controller.dart | rpc": 1,
   "presentation-rpc-member | lib/app/features/pos/presentation/pos_controller_basket.part.dart | rpc": 3,
   "presentation-rpc-member | lib/app/features/pos/presentation/pos_controller_refresh.dart | rpc": 2,
-  "presentation-rpc-member | lib/app/features/pos/presentation/pos_held.dart | rpc": 1,
   "presentation-rpc-member | lib/app/features/pos/presentation/pos_quick_customer.dart | rpc": 1,
   "presentation-rpc-member | lib/app/features/pos/presentation/pos_reconciliations.dart | rpc": 1
 }
