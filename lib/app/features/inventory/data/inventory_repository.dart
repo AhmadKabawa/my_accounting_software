@@ -189,8 +189,12 @@ class InventoryRepository {
     }
   }
 
-  Future<Either<Failure, StockLookups>> lookups(InventoryScope scope) async {
+  Future<Either<Failure, StockLookups>> lookups(
+    InventoryScope scope, {
+    int? variant,
+  }) async {
     if (!scope.canRead) return const Left(PermissionFailure());
+    if (variant != null) return _variantLookup(variant);
     final products = await _all('products', {
       'select': 'id,name',
       'order': 'id.asc',
@@ -248,6 +252,32 @@ class InventoryRepository {
         );
       },
     );
+  }
+
+  Future<Either<Failure, StockLookups>> _variantLookup(int variant) async {
+    final result = await api.get<StockLookups>(
+      const AppEndpoint('/rest/v1/product_variants'),
+      queryParameters: {
+        'id': 'eq.$variant',
+        'select': 'id,product_id,variant_name,sku,product:products(name),'
+            'color:product_colors(name),size:sizes(name)',
+        'limit': '1',
+      },
+      fromJsonList: (rows) {
+        if (rows.isEmpty) return const StockLookups([], []);
+        final row = rows.single as Map;
+        final product = row['product_id'] as int;
+        String? nameOf(String field) => (row[field] as Map?)?['name'] as String?;
+        return StockLookups(
+          [if (nameOf('product') case final name?) StockProduct(product, name)],
+          [StockVariant(
+            row['id'] as int, product, row['variant_name'] as String? ?? '',
+            row['sku'] as String, color: nameOf('color'), size: nameOf('size'),
+          )],
+        );
+      },
+    );
+    return result.toEither();
   }
 
   Future<Either<Failure, Map<int, StockUnitCost>>> costs(
