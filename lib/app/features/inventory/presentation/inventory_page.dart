@@ -29,6 +29,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_inline_ban
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_pagination_bar.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/list_query_stats.dart';
@@ -56,6 +58,8 @@ part 'sections/inventory_rows.dart';
 part 'sections/inventory_counts.dart';
 part 'sections/inventory_actions.dart';
 part 'sections/inventory_product_balance.dart';
+part 'sections/inventory_product_rows.dart';
+part 'sections/inventory_product_variants.dart';
 
 class InventoryPage extends StatefulWidget {
   const InventoryPage({

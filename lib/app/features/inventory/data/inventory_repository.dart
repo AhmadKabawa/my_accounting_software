@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
@@ -10,6 +11,8 @@ import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/features/inventory/domain/inventory_models.dart';
+
+part 'inventory_product_balances_remote.dart';
 
 typedef StockRow = Map<String, dynamic>;
 typedef StockUnitCost = ({Money money, CurrencyDisplay currency});
@@ -112,7 +115,7 @@ class InventoryRepository {
             : transit
             ? 'quantity_in_transit'
             : 'quantity_available',
-      StockSort.product =>
+      StockSort.product || StockSort.variantCount =>
         q.history
             ? 'variant_id'
             : transit
@@ -154,6 +157,15 @@ class InventoryRepository {
         ),
       );
     }
+    if (!q.history && q.tab == StockTab.balances && q.sort != StockSort.quantity) {
+      final products = await _fetchProductBalances(api, q, ids);
+      switch (products) {
+        case ApiFailure(exception: ApiException(errorCode: 'PGRST202')):
+          break;
+        default:
+          return products.toEither();
+      }
+    }
     final page = await api.getPaginated<StockRow>(
       AppEndpoint('/rest/v1/${endpoint(q)}'),
       fromJson: q.history ? movementRow : (j) => j,
@@ -163,6 +175,21 @@ class InventoryRepository {
       limit: q.pageSize,
     );
     return page.toEither();
+  }
+
+  Future<Either<Failure, PaginatedResult<StockRow>>> productVariants(
+    InventoryQuery query,
+    InventoryScope scope, {
+    required int productId,
+    required int page,
+  }) async {
+    if (!scope.canRead) return const Left(PermissionFailure());
+    return (await _fetchProductBalances(
+      api,
+      query.withPage(page),
+      scope.ids(query),
+      productId: productId,
+    )).toEither();
   }
 
   Future<Either<Failure, List<StockRow>>> _all(
