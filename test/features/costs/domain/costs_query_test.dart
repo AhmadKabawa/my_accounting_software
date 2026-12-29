@@ -36,9 +36,6 @@ void main() {
   });
 
   test('allows only the specified sort fields', () {
-    expect(
-      () => CostsQuery(sort: 'product_name'),
-      throwsAssertionError,
-    );
+    expect(() => CostsQuery(sort: 'unsupported'), throwsAssertionError);
   });
 }

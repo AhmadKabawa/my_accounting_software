@@ -1,53 +1,47 @@
-import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
-import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:dio/dio.dart';
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/org/employees/data/employees_repository.dart';
 import 'package:accounting_software/app/features/org/employees/domain/employee.dart';
+import 'package:accounting_software/app/features/org/employees/domain/employee_keys.dart';
 
-class _Api extends Mock implements IApiClient {}
-
-class _Repo extends EmployeesRepository {
-  _Repo() : super(_Api());
-  int creates = 0, deletes = 0, writes = 0;
-  bool uncertain = false, failWrite = true;
-  List<Employee> existing = const [];
+class _Api extends Fake implements IApiClient {
+  final requests = <Map<String, dynamic>>[];
+  final created = <String, Map<String, dynamic>>{};
+  bool loseReply = true;
+  ApiException? error;
   @override
-  Future<Either<Failure, EmployeeParty>> createParty(
-    EmployeeDraft draft,
-  ) async {
-    creates++;
-    return const Right(
-      EmployeeParty(
-        id: 7,
-        name: 'New employee',
-        updatedAt: '2026-12-25T00:00:00Z',
-      ),
-    );
-  }
-
-  @override
-  Future<Either<Failure, Employee>> writeEmployee(
-    EmployeeDraft draft,
-    int partyId, {
-    Employee? original,
+  Future<ApiResult<T>> post<T>(
+    AppEndpoint path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    JsonFactory<T>? fromJson,
+    JsonListFactory<T>? fromJsonList,
+    CancelToken? cancelToken,
+    bool requiresAuth = true,
   }) async {
-    writes++;
-    expect(partyId, 7);
-    return failWrite
-        ? const Left(ServerFailure())
-        : const Right(Employee(id: 8, partyId: 7, active: true));
-  }
-
-  @override
-  Future<Either<Failure, List<Employee>>> byParty(int partyId) async =>
-      uncertain ? const Left(NetworkFailure()) : Right(existing);
-  @override
-  Future<Either<Failure, Unit>> deleteNewParty(EmployeeParty created) async {
-    deletes++;
-    return const Right(unit);
+    expect(path.toStringPath(), '/rest/v1/rpc/create_employee_atomic');
+    final payload = Map<String, dynamic>.from(data as Map);
+    requests.add(payload);
+    if (error != null) return ApiFailure(error!);
+    final id = payload['p_request'] as String;
+    final replayed = created.containsKey(id);
+    final row = created.putIfAbsent(
+      id,
+      () => {
+        'employee_id': 8 + created.length,
+        'party_id': payload['p_party_id'] ?? 7,
+      },
+    );
+    if (loseReply) {
+      loseReply = false;
+      return ApiFailure(ApiException.timeout());
+    }
+    return ApiSuccess(fromJson!({...row, 'replayed': replayed}));
   }
 }
 
@@ -74,76 +68,84 @@ void main() {
     },
   );
 
-  const draft = EmployeeDraft(name: 'New employee', branch: 4, active: true);
+  const request = '9d980741-1db3-4cab-9caa-563669e32111';
+  const draft = EmployeeDraft(
+    name: 'New employee',
+    branch: 4,
+    active: true,
+    requestId: request,
+  );
   test(
-    'compensates a known failed employee insert, only for newly created party',
+    'atomic create replay sends identical UUID and payload after lost response',
     () async {
-      final repo = _Repo();
-      when(
-        () => repo.api.get<List<dynamic>>(
-          EmployeesRepository.parties,
-          queryParameters: {'select': 'id', 'id': 'eq.7'},
-          fromJsonList: any(named: 'fromJsonList'),
-        ),
-      ).thenAnswer((_) async => const ApiSuccess([]));
-      final result = await repo.save(draft, authorized: () => true);
-      expect(result.succeeded, isFalse);
-      expect(result.retainedPartyId, isNull);
-      expect(repo.deletes, 1);
+      final api = _Api();
+      final repo = EmployeesRepository(api);
+      final first = await repo.save(draft, authorized: () => true);
+      expect(first.succeeded, isFalse);
+      final second = await repo.save(draft, authorized: () => true);
+      expect(second.succeeded, isTrue);
+      expect(second.employee!.id, 8);
+      expect(second.employee!.partyId, 7);
+      expect(api.requests, hasLength(2));
+      expect(api.requests.first, api.requests.last);
+      expect(api.requests.first, {
+        'p_request': request,
+        'p_branch': 4,
+        'p_party_id': null,
+        'p_name': 'New employee',
+        'p_phone': null,
+        'p_employee_code': null,
+        'p_job_title': null,
+        'p_hire_date': null,
+        'p_active': true,
+      });
+      expect(api.created, hasLength(1));
     },
   );
-  test('uncertain partial failure retains party identity for retry', () async {
-    final repo = _Repo()..uncertain = true;
-    final result = await repo.save(draft, authorized: () => true);
-    expect(result.retainedPartyId, 7);
-    expect(repo.deletes, 0);
-    repo.failWrite = false;
-    final retry = await repo.save(
-      const EmployeeDraft(
-        name: 'New employee',
-        branch: 4,
-        active: true,
-        linkPartyId: 7,
-      ),
-      authorized: () => true,
-    );
-    expect(retry.succeeded, isTrue);
-    expect(repo.creates, 1);
-  });
   test(
-    'a completed retained-party write is reconciled instead of reinserting',
+    'existing person sends only the party identity and errors use server details',
     () async {
-      final repo = _Repo()
-        ..existing = const [
-          Employee(id: 8, partyId: 7, active: true, branch: 4),
-        ];
+      final api = _Api()..loseReply = false;
+      final repo = EmployeesRepository(api);
       final result = await repo.save(
         const EmployeeDraft(
-          name: 'New employee',
+          name: 'Existing',
+          phone: '123',
           branch: 4,
           active: true,
-          linkPartyId: 7,
+          linkPartyId: 22,
+          requestId: request,
         ),
         authorized: () => true,
       );
-      expect(result.succeeded, isTrue);
-      expect(repo.deletes, 0);
-      expect(repo.creates, 0);
+      expect(result.employee!.partyId, 22);
+      expect(api.requests.single['p_name'], isNull);
+      expect(api.requests.single['p_phone'], isNull);
+      expect(api.requests.single['p_party_id'], 22);
+      api.error = ApiException.erp(
+        errorCode: 'ERP22',
+        details: 'EMPLOYEE_REQUEST_CONFLICT',
+      );
+      expect(
+        (await repo.save(draft, authorized: () => true)).failure!.messageKey,
+        EmployeeKeys.requestConflict,
+      );
     },
   );
-  test('existing linked party is never compensated', () async {
-    final repo = _Repo();
-    final result = await repo.save(
-      const EmployeeDraft(
-        name: 'Existing employee',
-        branch: 4,
-        active: true,
-        linkPartyId: 7,
-      ),
-      authorized: () => true,
+  test('denied scope and absent UUID do not send a request', () async {
+    final api = _Api();
+    final repo = EmployeesRepository(api);
+    expect(
+      (await repo.save(draft, authorized: () => false)).succeeded,
+      isFalse,
     );
-    expect(result.succeeded, isFalse);
-    expect(repo.creates, 0);
-    expect(repo.deletes, 0);
+    expect(
+      (await repo.save(
+        const EmployeeDraft(name: 'Other', branch: 4, active: true),
+        authorized: () => true,
+      )).succeeded,
+      isFalse,
+    );
+    expect(api.requests, isEmpty);
   });
 }

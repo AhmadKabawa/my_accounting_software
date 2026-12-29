@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
+import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
@@ -9,7 +10,6 @@ import 'package:accounting_software/app/features/inventory/adjustments/domain/st
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'count_domain_test.dart' show fixtureScope;
 
 class _Api extends Fake implements IApiClient {
@@ -60,6 +60,7 @@ void main() {
       final api = _Api()
         ..error = ApiException.badRequest(
           serverMessage: 'STOCK_CHANGED',
+          errorCode: 'P0001',
           details: '{"variant_ids":[3,7]}',
         );
       final repository = CountRepository(api);
@@ -74,6 +75,31 @@ void main() {
       expect(api.requests.single.$2, {'p_adjustment_id': 81});
     },
   );
+  test('version conflict uses ERP22 message and stable detail', () async {
+    final api = _Api()
+      ..error = ApiException.badRequest(
+        errorCode: 'P0001',
+        serverMessage: 'ERP22',
+        details: 'STOCK_ADJUSTMENT_VERSION_CONFLICT',
+      );
+    final result = await CountRepository(api).post(81, 1, fixtureScope());
+    expect(
+      result.fold((failure) => failure.messageKey, (_) => null),
+      CountKeys.versionConflict,
+    );
+  });
+  test('missing cost ERP22 includes item and variant detail', () async {
+    final api = _Api()
+      ..error = ApiException.erp(
+        errorCode: 'ERP22',
+        details: 'item_id=42;variant_id=7',
+      );
+    final result = await CountRepository(api).post(81, 1, fixtureScope());
+    expect(
+      result.fold((failure) => failure, (_) => null),
+      const CountMissingCost(7),
+    );
+  });
   test('posted stats exclude reversals and filters precede stable sort', () {
     final p = CountRepository.parameters(
       CountQuery(

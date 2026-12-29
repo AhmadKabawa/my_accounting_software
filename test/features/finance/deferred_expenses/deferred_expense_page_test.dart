@@ -60,6 +60,9 @@ class _Expenses extends DeferredExpenseRemote {
     return ApiSuccess(
       DeferredExpenseBatch.fromJson({
         'business_date': '2026-12-25',
+        'exact_count': 1,
+        'open_count': 1,
+        'settled_count': 0,
         'categories': [
           {'id': 5, 'name': 'Utilities'},
         ],

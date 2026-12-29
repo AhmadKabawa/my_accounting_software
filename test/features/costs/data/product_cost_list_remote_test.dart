@@ -10,6 +10,7 @@ import 'package:accounting_software/app/features/costs/domain/costs_query.dart';
 
 class _Api extends Fake implements IApiClient {
   int calls = 0;
+  String expectedSort = 'updatedAt';
 
   @override
   Future<ApiResult<T>> post<T>(
@@ -23,7 +24,7 @@ class _Api extends Fake implements IApiClient {
     bool requiresAuth = true,
   }) async {
     calls++;
-    expect(path.toStringPath(), '/rest/v1/rpc/get_product_cost_page');
+    expect(path.toStringPath(), '/rest/v1/rpc/get_product_cost_page_sorted');
     expect(requiresAuth, isTrue);
     expect(data, {
       'p_search': 'Model',
@@ -31,6 +32,7 @@ class _Api extends Fake implements IApiClient {
       'p_offset': 25,
       'p_limit': 25,
       'p_ascending': false,
+      'p_sort': expectedSort,
     });
     return ApiSuccess(
       fromJson!({
@@ -60,6 +62,26 @@ class _Api extends Fake implements IApiClient {
 }
 
 void main() {
+  test('product name sort is requested before offset pagination', () async {
+    final api = _Api()..expectedSort = 'productName';
+    final remote = ProductCostListRemote(api);
+    expect(
+      (await remote.page(
+        const CostsQuery(
+          page: 2,
+          search: ' Model ',
+          currencyId: 3,
+          sort: 'product_name',
+        ),
+      )).isRight(),
+      isTrue,
+    );
+    expect(
+      (await remote.page(const CostsQuery(sort: 'average_cost'))).isLeft(),
+      isTrue,
+    );
+    expect(api.calls, 1);
+  });
   test(
     'pages complete products without requesting their variant details',
     () async {

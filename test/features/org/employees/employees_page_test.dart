@@ -163,7 +163,7 @@ void main() {
       }
     }
   }
-  testWidgets('missing parties.manage hides add with a visible reason', (
+  testWidgets('missing parties.manage permits linking an existing person', (
     tester,
   ) async {
     useTranslations(const Locale('en'));
@@ -189,7 +189,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text(EmployeeKeys.add.en), findsNothing);
-    expect(find.text(EmployeeKeys.missingPermissions.en), findsOneWidget);
+    expect(find.text(EmployeeKeys.add.en), findsOneWidget);
+    expect(find.text(EmployeeKeys.missingPermissions.en), findsNothing);
   });
 }

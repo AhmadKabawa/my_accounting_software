@@ -141,30 +141,38 @@ void main() {
         ).thenAnswer((invocation) async {
           final currency = invocation.positionalArguments[1] as int;
           final period = invocation.positionalArguments[2] as StatementPeriod;
-          return Right(
-            StatementTotals.calculate(
-              currencyId: currency,
-              period: period,
-              entries: [
-                if (exerciseExport && currency == 3)
-                  for (var index = 2; index <= 33; index++)
-                    LedgerEntry(
-                      id: index,
-                      date: period.start.add(Duration(minutes: index)),
-                      type: index == 33 ? 'PAYMENT' : 'SALE',
-                      debit: Money.parse('$index.125', currency),
-                      credit: Money.zero(currency),
-                      documentNumber: index == 33 ? 'EXCLUDED' : 'EUR-00$index',
-                    ),
+          final entries = [
+            if (exerciseExport && currency == 3)
+              for (var index = 2; index <= 33; index++)
                 LedgerEntry(
-                  id: 1,
-                  date: period.start,
-                  type: 'SALE',
-                  debit: Money.parse('25', currency),
+                  id: index,
+                  date: period.start.add(Duration(minutes: index)),
+                  type: index == 33 ? 'PAYMENT' : 'SALE',
+                  debit: Money.parse('$index.125', currency),
                   credit: Money.zero(currency),
-                  documentNumber: 'S-1',
+                  documentNumber: index == 33 ? 'EXCLUDED' : 'EUR-00$index',
                 ),
-              ],
+            LedgerEntry(
+              id: 1,
+              date: period.start,
+              type: 'SALE',
+              debit: Money.parse('25', currency),
+              credit: Money.zero(currency),
+              documentNumber: 'S-1',
+            ),
+          ]..sort(StatementTotals.chronological);
+          var running = Money.zero(currency);
+          final movements = [
+            for (final entry in entries)
+              StatementMovement(entry, running += entry.delta),
+          ];
+          return Right(
+            StatementTotals(
+              opening: Money.zero(currency),
+              debit: running,
+              credit: Money.zero(currency),
+              closing: running,
+              movements: movements,
             ),
           );
         });

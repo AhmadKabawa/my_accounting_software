@@ -48,64 +48,63 @@ AccessSnapshot _snapshot({
   bool central = false,
   bool read = true,
   bool unrelatedGrant = false,
-}) =>
-    AccessSnapshot(
-      userId: 'u',
-      username: 'test',
-      email: null,
-      isSuperAdmin: false,
-      roles: const [],
-      permissions: {
-        if (read) const Permission('inventory.view'),
-        if (unrelatedGrant) const Permission('sales.view'),
-        if (cost) const Permission('costs.view'),
-        if (central) const Permission('warehouse.central.access'),
-      },
-      branches: const [
-        AccessBranch(
-          id: 1,
-          code: 'A',
-          name: 'Branch',
-          canView: true,
-          canOperate: false,
-        ),
-      ],
-      warehouses: const [
-        AccessWarehouse(
-          id: 2,
-          code: 'W',
-          name: 'Very long warehouse name',
-          type: 'GENERAL',
-          branchId: 1,
-          isSellable: true,
-        ),
-        AccessWarehouse(
-          id: 3,
-          code: 'D',
-          name: 'Damaged',
-          type: 'DAMAGED',
-          branchId: 1,
-          isSellable: false,
-        ),
-        AccessWarehouse(
-          id: 8,
-          code: 'C',
-          name: 'Central',
-          type: 'CENTRAL',
-          branchId: null,
-          isSellable: true,
-        ),
-        AccessWarehouse(
-          id: 9,
-          code: 'N',
-          name: 'Other branch',
-          type: 'GENERAL',
-          branchId: 7,
-          isSellable: true,
-        ),
-      ],
-      posTerminals: const [],
-    );
+}) => AccessSnapshot(
+  userId: 'u',
+  username: 'test',
+  email: null,
+  isSuperAdmin: false,
+  roles: const [],
+  permissions: {
+    if (read) const Permission('inventory.view'),
+    if (unrelatedGrant) const Permission('sales.view'),
+    if (cost) const Permission('costs.view'),
+    if (central) const Permission('warehouse.central.access'),
+  },
+  branches: const [
+    AccessBranch(
+      id: 1,
+      code: 'A',
+      name: 'Branch',
+      canView: true,
+      canOperate: false,
+    ),
+  ],
+  warehouses: const [
+    AccessWarehouse(
+      id: 2,
+      code: 'W',
+      name: 'Very long warehouse name',
+      type: 'GENERAL',
+      branchId: 1,
+      isSellable: true,
+    ),
+    AccessWarehouse(
+      id: 3,
+      code: 'D',
+      name: 'Damaged',
+      type: 'DAMAGED',
+      branchId: 1,
+      isSellable: false,
+    ),
+    AccessWarehouse(
+      id: 8,
+      code: 'C',
+      name: 'Central',
+      type: 'CENTRAL',
+      branchId: null,
+      isSellable: true,
+    ),
+    AccessWarehouse(
+      id: 9,
+      code: 'N',
+      name: 'Other branch',
+      type: 'GENERAL',
+      branchId: 7,
+      isSellable: true,
+    ),
+  ],
+  posTerminals: const [],
+);
 
 class _Repository extends InventoryRepository {
   _Repository({this.adjustmentWarehouse}) : super(_Api());
@@ -117,6 +116,7 @@ class _Repository extends InventoryRepository {
     lookupCalls++;
     return const Right(_lookups);
   }
+
   @override
   Future<Either<Failure, String>> summary(
     int variant,
@@ -259,9 +259,20 @@ void main() {
         InventoryRepository.endpoint(const InventoryQuery(tab: StockTab.low)),
         'v_low_stock',
       );
+      // 56b introduces a different view; the low-stock projection stays intact.
+      final low = InventoryRepository.parameters(
+        const InventoryQuery(tab: StockTab.low),
+        [2, 3],
+        _lookups,
+      );
+      expect(low['select'], InventoryRepository.balanceColumns);
+      expect(low['warehouse_id'], 'in.(2,3)');
+      expect(low['select'], isNot(contains('below_min')));
     },
   );
-  testWidgets('inventory keeps its list through equivalent access refreshes', (tester) async {
+  testWidgets('inventory keeps its list through equivalent access refreshes', (
+    tester,
+  ) async {
     useTranslations(const Locale('en'));
     final authorization = _Access();
     when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
@@ -281,11 +292,13 @@ void main() {
       width: 900,
       direction: TextDirection.ltr,
       dark: false,
-      home: Scaffold(body: InventoryPage(
-        repository: repository,
-        flashMessages: FlashMessages(),
-        access: access,
-      )),
+      home: Scaffold(
+        body: InventoryPage(
+          repository: repository,
+          flashMessages: FlashMessages(),
+          access: access,
+        ),
+      ),
     );
     final list = find.byWidgetPredicate((widget) => widget is CrudListScreen);
     final original = tester.element(list);
@@ -302,13 +315,17 @@ void main() {
     expect(repository.lookupCalls, 1);
     expect(tester.element(list), same(original));
 
-    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot(central: true)));
+    when(
+      authorization.getMyAccess,
+    ).thenAnswer((_) async => Right(_snapshot(central: true)));
     await access.load();
     await tester.pumpAndSettle();
     expect(repository.lookupCalls, 2);
     expect(tester.element(list), isNot(same(original)));
 
-    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot(read: false)));
+    when(
+      authorization.getMyAccess,
+    ).thenAnswer((_) async => Right(_snapshot(read: false)));
     await access.load();
     await tester.pumpAndSettle();
     expect(list, findsNothing);

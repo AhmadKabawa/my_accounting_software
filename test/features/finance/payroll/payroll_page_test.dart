@@ -48,6 +48,17 @@ class _Payroll extends PayrollRemote {
     return ApiSuccess(
       PayrollData.fromJson({
         'month': '2026-12-01',
+        'employee_count': 1,
+        'accrual_count': 1,
+        'outstanding_count': 1,
+        'currency_totals': [
+          {
+            'currency_id': 1,
+            'accrued': '30',
+            'paid': paid ? '10' : '0',
+            'outstanding': paid ? '20' : '30',
+          },
+        ],
         'business_date': '2026-12-25',
         'currencies': [
           {
@@ -79,6 +90,7 @@ class _Payroll extends PayrollRemote {
               'amount': '30',
               'currency_id': 1,
               'remaining': paid ? '20' : '30',
+              'paid': paid ? '10' : '0',
             },
           },
         ],

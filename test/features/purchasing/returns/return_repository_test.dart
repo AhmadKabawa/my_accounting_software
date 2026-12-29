@@ -1,4 +1,6 @@
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/features/purchasing/returns/domain/return_keys.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
@@ -23,6 +25,8 @@ class _Api extends ReturnApiFake {
   Object? payload;
   bool exact = true;
   bool missingSave = false;
+  ApiException? rpcError;
+  bool returnLine = false;
 
   @override
   Future<ApiResult<PaginatedResult<T>>> getPaginated<T>(
@@ -40,10 +44,20 @@ class _Api extends ReturnApiFake {
     params = queryParameters;
     return ApiSuccess(
       PaginatedResult(
-        items: const [],
+        items: returnLine
+            ? [
+                fromJson({
+                  'id': 1,
+                  'purchase_invoice_item_id': 10,
+                  'variant_id': 20,
+                  'quantity': '1',
+                  'variant': {'sku': 'S'},
+                }),
+              ]
+            : const [],
         totalCount: 73,
         currentPage: page ?? 1,
-        totalPages: 73,
+        totalPages: returnLine ? 1 : 73,
         totalIsExact: exact,
       ),
     );
@@ -62,13 +76,85 @@ class _Api extends ReturnApiFake {
   }) async {
     endpoint = path.toStringPath();
     payload = data;
-    if (missingSave)
+    if (rpcError != null) return ApiFailure(rpcError!);
+    if (missingSave) {
       return ApiFailure(ApiException.notFound(errorCode: 'PGRST202'));
+    }
     return ApiSuccess(fromJson!({'id': 7}));
   }
 }
 
 void main() {
+  test(
+    'save maps deployed version, locked item and document-link errors',
+    () async {
+      final api = _Api();
+      final repository = ReturnRepository(api);
+      final draft = ReturnDraft(
+        date: DateTime.utc(2026, 12, 22),
+        requestId: ReturnDraft.newRequestId(),
+        warehouse: 2,
+        reason: 'Damage',
+        quantities: const {10: '1'},
+      );
+      for (final (code, message, key) in [
+        (
+          'ERP22',
+          'PURCHASE_RETURN_VERSION_CONFLICT',
+          ReturnKeys.changedElsewhere,
+        ),
+        ('ERP03', 'Return is locked', ReturnKeys.itemsLocked),
+        ('ERP18', 'Invalid refund link', ReturnKeys.linkMismatch),
+      ]) {
+        api.rpcError = ApiException.erp(
+          errorCode: code,
+          serverMessage: message,
+        );
+        await expectLater(
+          repository.save(
+            draft,
+            originalInvoice(),
+            ReturnAccess(returnSnapshot()),
+          ),
+          throwsA(
+            isA<ValidationFailure>().having(
+              (failure) => failure.messageKey,
+              'messageKey',
+              key,
+            ),
+          ),
+        );
+      }
+    },
+  );
+  test(
+    'return detail never selects revoked cost columns, including without costs.view',
+    () async {
+      final api = _Api()..returnLine = true;
+      final repository = ReturnRepository(api);
+      final fixture = ReturnRepositoryFake()
+        ..savedDraft = ReturnDraft(
+          date: DateTime.utc(2026, 12, 22),
+          requestId: ReturnDraft.newRequestId(),
+          warehouse: 2,
+          reason: 'Damage',
+          quantities: const {10: '1'},
+        );
+      final record = await fixture.detail(7, ReturnAccess(returnSnapshot()));
+      for (final permissions in [
+        returnPermissions,
+        returnPermissions.where((p) => p != ReturnAccess.costs).toSet(),
+      ]) {
+        final rows = await repository.lines(
+          record,
+          ReturnAccess(returnSnapshot(permissions: permissions)),
+        );
+        expect(api.endpoint, '/rest/v1/purchase_return_items');
+        expect(api.params!['select'], isNot(contains('unit_cost')));
+        expect(rows.single.cost, isNull);
+      }
+    },
+  );
   test('return counts match filters and use exact server count', () async {
     final api = _Api();
     final repository = ReturnRepository(api);

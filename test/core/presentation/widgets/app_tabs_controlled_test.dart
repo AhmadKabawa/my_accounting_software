@@ -28,6 +28,31 @@ void main() {
     );
   }
 
+  testWidgets('raw data selectors display currency codes verbatim', (
+    tester,
+  ) async {
+    final changes = <int>[];
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: AppTabs(
+            selectedIndex: 0,
+            tabs: const [
+              AppTab.rawSelector(label: 'USD'),
+              AppTab.rawSelector(label: 'EUR'),
+            ],
+            onChanged: changes.add,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('USD'), findsOneWidget);
+    await tester.tap(find.text('EUR'));
+    await tester.pumpAndSettle();
+    expect(changes, [1]);
+  });
+
   testWidgets('initial selectedIndex is honored without onChanged', (
     tester,
   ) async {
