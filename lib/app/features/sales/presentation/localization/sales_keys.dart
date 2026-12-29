@@ -30,6 +30,18 @@ enum SalesKeys implements AppKey {
   dateFrom(ar: 'من تاريخ', en: 'From date'),
   dateTo(ar: 'إلى تاريخ', en: 'Through date'),
   customer(ar: 'الزبون', en: 'Customer'),
+  chooseReturnCustomer(
+    ar: 'اختر زبون الرد للرصيد',
+    en: 'Choose a customer for credit',
+  ),
+  returnCustomer(ar: 'زبون الرد للرصيد', en: 'Credit refund customer'),
+  customerAssignmentDenied(
+    ar: 'تعيين زبون لهذا المرتجع يحتاج إلى صلاحية.',
+    en: 'Permission is required to assign a customer to this return.',
+  ),
+  quickAddCustomer(ar: 'إضافة زبون', en: 'Add customer'),
+  customerName(ar: 'اسم الزبون', en: 'Customer name'),
+  customerPhone(ar: 'رقم الهاتف', en: 'Phone number'),
   cashier(ar: 'الكاشير', en: 'Cashier'),
   branch(ar: 'الفرع', en: 'Branch'),
   shift(ar: 'الوردية', en: 'Shift'),

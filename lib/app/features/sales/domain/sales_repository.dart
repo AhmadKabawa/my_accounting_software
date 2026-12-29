@@ -25,4 +25,12 @@ abstract interface class SalesRepository {
   });
   Future<Either<Failure, SalesReturnContext>> returnContext(int saleId);
   Future<Either<Failure, PostedSalesReturn>> submit(SalesReturnRequest request);
+  Future<Either<Failure, PaginatedResult<ReturnCustomer>>> returnCustomers({
+    required String search,
+    required int page,
+  });
+  Future<Either<Failure, ReturnCustomer>> quickAddReturnCustomer({
+    required String name,
+    required String phone,
+  });
 }

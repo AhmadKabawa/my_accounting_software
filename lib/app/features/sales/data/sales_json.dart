@@ -172,6 +172,16 @@ SalesReturnContext salesReturnContext(SalesJson json) {
       roundingMethod: json['rounding_method'] as String,
     ),
     hasDamagedWarehouse: json['has_damaged_warehouse'] as bool,
+    customerAssignment: switch (json['customer_assignment']) {
+      {
+        'version': 1,
+        'allowed': final bool allowed,
+        'can_search': final bool canSearch,
+        'can_quick_add': final bool canQuickAdd,
+      } =>
+        (allowed: allowed, canSearch: canSearch, canQuickAdd: canQuickAdd),
+      _ => null,
+    },
     blockedReasons: (json['blocked_reasons'] as List<dynamic>)
         .cast<String>()
         .toSet(),
@@ -202,6 +212,8 @@ SalesJson salesReturnPayload(SalesReturnRequest request) => {
   'warehouse_id': request.warehouseId,
   'refund_method': request.method.code,
   if (request.sessionId != null) 'session_id': request.sessionId,
+  if (request.method == RefundMethod.credit && request.customerId != null)
+    'customer_id': request.customerId,
   'items': [
     for (final item in request.selections)
       {

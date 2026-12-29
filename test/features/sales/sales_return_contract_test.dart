@@ -6,6 +6,7 @@ import 'package:accounting_software/app/features/sales/data/sales_json.dart';
 import 'package:accounting_software/app/features/sales/domain/sales_history.dart';
 import 'package:accounting_software/app/features/sales/domain/sales_return.dart';
 import 'package:accounting_software/app/features/sales/presentation/cubit/sales_return_cubit.dart';
+import 'package:accounting_software/app/features/sales/presentation/localization/sales_keys.dart';
 
 import 'sales_fixtures.dart';
 
@@ -61,6 +62,96 @@ void main() {
     },
   );
 
+  test(
+    'anonymous credit preserves the selected customer across an uncertain retry',
+    () async {
+      final repository = TestSalesRepository()..failFirst = true;
+      final cubit = SalesReturnCubit(
+        repository,
+        salesReturnFixture(
+          returnFixture.lines,
+          original: salesInvoiceFixture(customerId: null, customer: null),
+          assignment: (allowed: true, canSearch: true, canQuickAdd: false),
+        ),
+      );
+      addTearDown(cubit.close);
+      expect(
+        cubit.blocked(RefundMethod.credit),
+        SalesKeys.chooseReturnCustomer,
+      );
+      const chosen = (id: 55, label: 'Customer option', phone: '0999000000');
+      cubit.selectCustomer(chosen);
+      cubit.scan('01234');
+      cubit.details(cubit.state.items[5]!, reason: 'Fit');
+      cubit.choose(RefundMethod.credit);
+      await cubit.post();
+      expect(cubit.state.customer, chosen);
+      expect(cubit.state.retryRequired, isTrue);
+      cubit.selectCustomer(null);
+      await cubit.post();
+      expect(repository.submitted, hasLength(2));
+      expect(repository.submitted.last, same(repository.submitted.first));
+      expect(salesReturnPayload(repository.submitted.last)['customer_id'], 55);
+      expect(
+        salesReturnPayload(repository.submitted.last),
+        isNot(contains('session_id')),
+      );
+      expect(cubit.context.invoice.customerId, isNull);
+    },
+  );
+
+  test('anonymous cash and named credit omit the optional customer', () async {
+    for (final (named, method) in [
+      (true, RefundMethod.credit),
+      (false, RefundMethod.cash),
+    ]) {
+      final repository = TestSalesRepository();
+      final cubit = SalesReturnCubit(
+        repository,
+        salesReturnFixture(
+          returnFixture.lines,
+          original: named
+              ? invoice
+              : salesInvoiceFixture(customerId: null, customer: null),
+          assignment: (allowed: true, canSearch: true, canQuickAdd: true),
+        ),
+      );
+      addTearDown(cubit.close);
+      cubit.selectCustomer((id: 55, label: 'Test customer', phone: null));
+      expect(cubit.state.customer?.id, named ? null : 55);
+      cubit.scan('01234');
+      cubit.details(cubit.state.items[5]!, reason: 'Fit');
+      cubit.choose(method);
+      await cubit.post();
+      expect(
+        salesReturnPayload(repository.submitted.single),
+        isNot(contains('customer_id')),
+      );
+    }
+  });
+
+  test('missing and denied assignment capability block anonymous credit', () {
+    for (final assignment in [
+      null,
+      (allowed: false, canSearch: true, canQuickAdd: true),
+    ]) {
+      final cubit = SalesReturnCubit(
+        TestSalesRepository(),
+        salesReturnFixture(
+          returnFixture.lines,
+          original: salesInvoiceFixture(customerId: null, customer: null),
+          assignment: assignment,
+        ),
+      );
+      addTearDown(cubit.close);
+      expect(cubit.canAssignCustomer, isFalse);
+      cubit.selectCustomer((id: 55, label: 'Test customer', phone: null));
+      cubit.choose(RefundMethod.credit);
+      expect(cubit.state.customer, isNull);
+      expect(cubit.state.method, isNull);
+    }
+  });
+
   test('split returns catch up to the exact original invoice total', () {
     final source = returnFixture.lines.single;
     final original = returnFixture.invoice;
@@ -96,6 +187,7 @@ void main() {
         rounding: MoneyRounding(decimalPlaces: 2),
         hasDamagedWarehouse: true,
         blockedReasons: <String>{},
+        customerAssignment: null,
         lines: [
           (
             id: source.id,

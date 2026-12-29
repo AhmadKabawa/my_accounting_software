@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
+import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import 'package:accounting_software/app/features/sales/data/sales_json.dart';
 import 'package:accounting_software/app/features/sales/domain/sales_history.dart';
 import 'package:accounting_software/app/features/sales/domain/sales_query.dart';
@@ -126,6 +127,50 @@ final class SalesRepositoryImpl implements SalesRepository {
       number: json['return_number'] as String,
       amount: Money.fromRaw(json['total_refund'], request.currencyId),
       paymentId: json['payment_id'] as int?,
+      customer: json['customer'] as String?,
+    ),
+  );
+
+  @override
+  Future<Either<Failure, PaginatedResult<ReturnCustomer>>> returnCustomers({
+    required String search,
+    required int page,
+  }) async {
+    final term = PostgrestValue.escapeLike(search.trim());
+    return (await _client.getPaginated<ReturnCustomer>(
+      const AppEndpoint('/rest/v1/customers'),
+      queryParameters: {
+        'select': 'id,party:parties!inner(name,phone)',
+        'is_active': 'eq.true',
+        'party.is_active': 'eq.true',
+        'order': 'party(name).asc,id.asc',
+        if (term.isNotEmpty)
+          'party.or': '(name.ilike."*$term*",phone.ilike."*$term*")',
+      },
+      fromJson: (row) {
+        final party = row['party'] as SalesJson;
+        return (
+          id: row['id'] as int,
+          label: party['name'] as String,
+          phone: party['phone'] as String?,
+        );
+      },
+      page: page,
+      limit: 25,
+    )).toEither();
+  }
+
+  @override
+  Future<Either<Failure, ReturnCustomer>> quickAddReturnCustomer({
+    required String name,
+    required String phone,
+  }) => _rpc(
+    'quick_add_customer',
+    {'p_name': name, 'p_phone': phone},
+    (json) => (
+      id: json['customer_id'] as int,
+      label: json['existing'] == true ? phone : name,
+      phone: phone,
     ),
   );
 

@@ -15,6 +15,7 @@ final class SalesReturnState extends Equatable {
   const SalesReturnState({
     this.items = const {},
     this.method,
+    this.customer,
     this.submitting = false,
     this.retryRequired = false,
     this.error,
@@ -23,18 +24,22 @@ final class SalesReturnState extends Equatable {
 
   final Map<int, ReturnSelection> items;
   final RefundMethod? method;
+  final ReturnCustomer? customer;
   final bool submitting;
   final bool retryRequired;
   final AppKey? error;
   final PostedSalesReturn? posted;
 
-  bool get dirty => posted == null && (items.isNotEmpty || method != null);
+  bool get dirty =>
+      posted == null &&
+      (items.isNotEmpty || method != null || customer != null);
   bool get locked => submitting || retryRequired || posted != null;
 
   @override
   List<Object?> get props => [
     items,
     method,
+    customer,
     submitting,
     retryRequired,
     error,
@@ -55,9 +60,25 @@ final class SalesReturnCubit extends Cubit<SalesReturnState> {
   bool get hasRemaining =>
       context.lines.any((line) => line.remaining > Decimal.zero);
 
+  bool get canAssignCustomer =>
+      context.invoice.customerId == null &&
+      switch (context.customerAssignment) {
+        (allowed: true, :final canSearch, :final canQuickAdd) =>
+          canSearch || canQuickAdd,
+        _ => false,
+      };
+
   AppKey? blocked(RefundMethod method) => switch (method) {
     RefundMethod.credit when context.invoice.customerId == null =>
-      SalesKeys.noCustomer,
+      !canAssignCustomer
+          ? (context.customerAssignment == null
+                ? SalesKeys.noCustomer
+                : SalesKeys.customerAssignmentDenied)
+          : state.customer == null
+          ? SalesKeys.chooseReturnCustomer
+          : estimate > context.cashLimit
+          ? SalesKeys.overCashLimit
+          : null,
     RefundMethod.cash when context.sessionId == null => SalesKeys.noShift,
     RefundMethod.cash
         when estimate.isPositive &&
@@ -92,8 +113,25 @@ final class SalesReturnCubit extends Cubit<SalesReturnState> {
 
   void choose(RefundMethod method) {
     if (!state.locked && blocked(method) == null) {
-      emit(SalesReturnState(items: state.items, method: method));
+      emit(
+        SalesReturnState(
+          items: state.items,
+          method: method,
+          customer: state.customer,
+        ),
+      );
     }
+  }
+
+  void selectCustomer(ReturnCustomer? customer) {
+    if (state.locked || !canAssignCustomer) return;
+    emit(
+      SalesReturnState(
+        items: state.items,
+        method: state.method,
+        customer: customer,
+      ),
+    );
   }
 
   ReturnSelection _selection(ReturnableLine line, Decimal quantity) {
@@ -117,7 +155,11 @@ final class SalesReturnCubit extends Cubit<SalesReturnState> {
       items[line.id] = _selection(line, quantity);
     }
     emit(
-      SalesReturnState(items: Map.unmodifiable(items), method: state.method),
+      SalesReturnState(
+        items: Map.unmodifiable(items),
+        method: state.method,
+        customer: state.customer,
+      ),
     );
   }
 
@@ -142,6 +184,7 @@ final class SalesReturnCubit extends Cubit<SalesReturnState> {
           ),
         }),
         method: state.method,
+        customer: state.customer,
       ),
     );
   }
@@ -156,6 +199,7 @@ final class SalesReturnCubit extends Cubit<SalesReturnState> {
               line.id: _selection(line, line.remaining),
         }),
         method: state.method,
+        customer: state.customer,
       ),
     );
   }
@@ -174,6 +218,7 @@ final class SalesReturnCubit extends Cubit<SalesReturnState> {
       SalesReturnState(
         items: state.items,
         method: state.method,
+        customer: state.customer,
         error: SalesKeys.barcodeUnavailable,
       ),
     );
@@ -194,11 +239,20 @@ final class SalesReturnCubit extends Cubit<SalesReturnState> {
       method: state.method!,
       sessionId: state.method == RefundMethod.cash ? context.sessionId : null,
       currencyId: context.invoice.currency.currencyId,
+      customerId: canAssignCustomer && state.method == RefundMethod.credit
+          ? state.customer?.id
+          : null,
       selections: state.items.values,
     );
     final items = state.items;
+    final customer = state.customer;
     emit(
-      SalesReturnState(items: items, method: request.method, submitting: true),
+      SalesReturnState(
+        items: items,
+        method: request.method,
+        customer: customer,
+        submitting: true,
+      ),
     );
     final result = await repository.submit(request);
     if (isClosed) return;
@@ -213,6 +267,7 @@ final class SalesReturnCubit extends Cubit<SalesReturnState> {
           SalesReturnState(
             items: items,
             method: request.method,
+            customer: customer,
             retryRequired: uncertain,
             error: uncertain ? SalesKeys.pendingRetry : _error(failure),
           ),

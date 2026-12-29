@@ -14,15 +14,20 @@ import 'package:accounting_software/app/features/sales/domain/sales_return.dart'
 Money dollars(String value) => Money.parse(value, 1);
 
 final fixtureDate = DateTime.utc(2026, 12, 26, 10);
-final SalesHistoryRow invoice = (
+final invoice = salesInvoiceFixture();
+
+SalesHistoryRow salesInvoiceFixture({
+  int? customerId = 3,
+  String? customer = 'زينة',
+}) => (
   id: 11,
   saleId: 11,
   branchId: 2,
-  customerId: 3,
+  customerId: customerId,
   sessionId: 4,
   number: 'INV-1234',
   invoiceNumber: 'INV-1234',
-  customer: 'زينة',
+  customer: customer,
   cashier: 'Ahmad',
   branch: 'Damascus',
   date: fixtureDate,
@@ -140,8 +145,12 @@ ReturnableLine returnLineFixture(
   barcodes: [barcode],
 );
 
-SalesReturnContext salesReturnFixture(List<ReturnableLine> lines) => (
-  invoice: invoice,
+SalesReturnContext salesReturnFixture(
+  List<ReturnableLine> lines, {
+  SalesHistoryRow? original,
+  ReturnCustomerAssignment? assignment,
+}) => (
+  invoice: original ?? invoice,
   warehouseId: 8,
   sessionId: 4,
   paid: dollars('24'),
@@ -150,6 +159,7 @@ SalesReturnContext salesReturnFixture(List<ReturnableLine> lines) => (
   rounding: MoneyRounding(decimalPlaces: 2),
   hasDamagedWarehouse: true,
   blockedReasons: {},
+  customerAssignment: assignment,
   lines: lines,
 );
 
@@ -210,6 +220,25 @@ class TestSalesRepository implements SalesRepository {
       Right(context);
 
   @override
+  Future<Either<Failure, PaginatedResult<ReturnCustomer>>> returnCustomers({
+    required String search,
+    required int page,
+  }) async => Right(
+    PaginatedResult(
+      items: const [(id: 55, label: 'Customer option', phone: '0999000000')],
+      totalCount: 1,
+      currentPage: page,
+      totalPages: 1,
+    ),
+  );
+
+  @override
+  Future<Either<Failure, ReturnCustomer>> quickAddReturnCustomer({
+    required String name,
+    required String phone,
+  }) async => Right((id: 56, label: name, phone: phone));
+
+  @override
   Future<Either<Failure, PostedSalesReturn>> submit(
     SalesReturnRequest request,
   ) async {
@@ -220,6 +249,7 @@ class TestSalesRepository implements SalesRepository {
       number: 'RET-18',
       amount: dollars('12'),
       paymentId: 9,
+      customer: null,
     ));
   }
 }
