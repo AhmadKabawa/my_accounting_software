@@ -12,7 +12,7 @@ See [ADR 0012](../architecture/ADR/0012-product-first-rollups.md) and [historica
 - `ProductTaskLauncher.open`: composition-root port, not a feature-to-feature import. Null scope means all; empty is rejected. All actions share one compact identity, one close/submit footer and an anchored action menu. Cost/price tabs remain as shortcuts and switching confirms discarding dirty changes; the history tab is limited to currently supported and authorized cost activity. History-only mode never mounts the write panel. The preview is registered as an action and lazily mounts the same ProductVariantMatrix with the existing context; no eager measurement requests or extra per-variant reads.
 - Price preview reads B-78 for the explicit list and exact target IDs. The entered amount and nominal same-currency difference are not a prediction of server rounding; a request for effective preview and price activity is recorded in BACKEND_REQUESTS. Any input change invalidates the preview.
 
-- `ProductLineDocumentAdapter`: Core interface for authorized invoice quantity and purchase unit cost; catalog implements the purchase profile, distinct from accounting costs.
+- `ProductLineDocumentAdapter`: Core interface for authorized document lines with labeled quantity, unit price and total. Callers supply preformatted values in the document currency and own scope, calculation and persistence. Catalog provides identity layout and variant disclosure.
 
 ## Adding a surface
 

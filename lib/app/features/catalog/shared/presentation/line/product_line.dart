@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import '../../domain/product_rollup_repository.dart';
 import '../tasks/product_task_keys.dart';
@@ -22,6 +23,7 @@ class ProductLine extends StatelessWidget {
     this.onToggle,
     this.showAllMeasures = false,
     this.actionForMeasure,
+    this.detailsActionKey,
     this.showDetailsKey = ProductTaskKeys.expandVariants,
     this.hideDetailsKey = ProductTaskKeys.collapseVariants,
   });
@@ -33,6 +35,7 @@ class ProductLine extends StatelessWidget {
   final VoidCallback? onToggle;
   final bool showAllMeasures;
   final VoidCallback? Function(ProductRollup measure)? actionForMeasure;
+  final AppKey? detailsActionKey;
   final AppKey showDetailsKey;
   final AppKey hideDetailsKey;
 
@@ -70,7 +73,15 @@ class ProductLine extends StatelessWidget {
                   actionForMeasure: actionForMeasure,
                 ),
               ),
-              if (onToggle != null)
+              if (detailsActionKey case final label? when onToggle != null)
+                AppButton(
+                  expanded ? hideDetailsKey : label,
+                  icon: expanded ? AppIcons.collapse : AppIcons.expand,
+                  size: AppButtonSize.small,
+                  variant: AppButtonVariant.text,
+                  onPressed: onToggle,
+                )
+              else if (onToggle != null)
                 AppIconButton(
                   expanded ? AppIcons.collapse : AppIcons.expand,
                   tooltipKey: expanded ? hideDetailsKey : showDetailsKey,
