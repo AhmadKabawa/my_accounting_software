@@ -268,3 +268,7 @@
 | 7 | مصفوفة المنتج/السعر/الشراء/المخزون/البيع/المرتجع/المصروف/القيد/الوردية، قبول الطباعة والصلاحية | جهاز طباعة فعلي واختبارات بيئة clone/JWT؛ لا ادعاء قبول لم يحدث |
 
 1B تنسيق لدى المالك كما سبق؛ لا عمل على dart format ضمن المهمة.
+
+### 6A — تحضير إضافي لطبقات الخصائص
+
+- [audit-stage/development-foundation-attributes-failure-preflight](https://github.com/AhmadKabawa/my_accounting_software/tree/audit-stage/development-foundation-attributes-failure-preflight)، الرأس `f6469c306b4a40d8c1209d32fe19b4053d1a5ddb`، سبعة ملفات فوق ACC-08. نقل مفاتيح constraintViolation/ERP27/ERP28/duplicateCode/inUse فقط إلى Domain مع نفس النصوص والمفاتيح العربية/الإنجليزية وcompatibility aliases، تحديث registry ومستهلك الحذف وData واختبارات 23514/ERP28. إزالة إدخال baseline واحد تحديدا من 93/104 إلى 92/103 نصياً في المرشح، لا تغيير رسالة/عقد backend ولا استثناء. لا CI مستقل بعد؛ بعد نجاح/دمج #360 ثم ACC-08 افصل هذه الدفعة في PR مستقل. baseline الفعلي المدمج ما زال 94/105 إلى أن تُدمج الدفعات الموثقة.
