@@ -12,6 +12,8 @@ import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
 import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/routing/reorder_routes.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/reorder_keys.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -933,6 +935,7 @@ void main() {
           sl.registerSingleton<ProductLineDocumentAdapter>(
             const ProductLineDocumentAdapterImpl(),
           );
+          Uri? reorderLocation;
           final router = GoRouter(
             initialLocation: InventoryRoutes.balances.path,
             routes: [
@@ -945,6 +948,13 @@ void main() {
                     access: access,
                   ),
                 ),
+              ),
+              GoRoute(
+                path: ReorderRoutes.list.path,
+                builder: (_, state) {
+                  reorderLocation = state.uri;
+                  return const Scaffold();
+                },
               ),
             ],
           );
@@ -1032,6 +1042,19 @@ void main() {
           await tester.tap(expand);
           await tester.pumpAndSettle();
           expect(sku, findsWidgets);
+          if (width == 1200 && !rtl && !dark) {
+            final actions = find.byTooltip(InventoryKeys.stockActions.en);
+            await tester.ensureVisible(actions);
+            await tester.tap(actions);
+            await tester.pumpAndSettle();
+            await tester.tap(find.text(ReorderKeys.editLevels.en));
+            await tester.pumpAndSettle();
+            expect(reorderLocation?.path, ReorderRoutes.list.path);
+            expect(
+              reorderLocation?.queryParameters['product'],
+              '${_lookups.products.first.id}',
+            );
+          }
           expect(tester.takeException(), isNull);
         });
       }

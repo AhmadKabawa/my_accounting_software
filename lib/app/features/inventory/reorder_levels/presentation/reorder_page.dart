@@ -25,29 +25,30 @@ import 'reorder_list_config.dart';
 
 class ReorderPage extends StatelessWidget{
   const ReorderPage({super.key,required this.repository,required this.access,required this.messages,
-    required this.launcher,this.contextWarehouse});
+    required this.launcher,this.contextWarehouse,this.contextProduct});
   final ReorderRepository repository;
   final AccessCubit access;
   final FlashMessages messages;
   final PurchaseProposalLauncher launcher;
-  final int? contextWarehouse;
+  final int? contextWarehouse,contextProduct;
   @override
   Widget build(BuildContext context)=>BlocBuilder<AccessCubit,AccessState>(bloc:access,builder:(_,state){
     final scope=ReorderScope(state.isReady?state.snapshot:null);
     if(!scope.can(ReorderScope.read))return DetailPageTemplate(titleKey:ReorderKeys.title,sections:const [],
       state:state.isReady?AppPageState.error:AppPageState.loading,errorKey:ErrorKeys.permission,onRetry:access.retry);
-    return BlocProvider.value(value:access,child:_ReadyPage(key:ValueKey((state.snapshot,state.selectedBranchId,contextWarehouse)),
-      repository:repository,access:access,messages:messages,launcher:launcher,contextWarehouse:contextWarehouse));
+    return BlocProvider.value(value:access,child:_ReadyPage(key:ValueKey((state.snapshot,state.selectedBranchId,contextWarehouse,contextProduct)),
+      repository:repository,access:access,messages:messages,launcher:launcher,
+      contextWarehouse:contextWarehouse,contextProduct:contextProduct));
   });
 }
 class _ReadyPage extends StatefulWidget {
   const _ReadyPage({super.key,required this.repository,required this.access,required this.messages,
-    required this.launcher,this.contextWarehouse});
+    required this.launcher,this.contextWarehouse,this.contextProduct});
   final ReorderRepository repository;
   final AccessCubit access;
   final FlashMessages messages;
   final PurchaseProposalLauncher launcher;
-  final int? contextWarehouse;
+  final int? contextWarehouse,contextProduct;
   @override
   State<_ReadyPage> createState()=>_ReadyPageState();
 }
@@ -103,7 +104,8 @@ class _ReadyPageState extends State<_ReadyPage>{
   Widget build(BuildContext context)=>FutureBuilder<int?>(future:_warehouse,builder:(context,snapshot){
     if(snapshot.connectionState==ConnectionState.waiting)return const DetailPageTemplate(
       titleKey:ReorderKeys.title,sections:[],state:AppPageState.loading);
-    final cubit=_cubit??=ReorderCubit(widget.repository,widget.access,widget.messages,draft,snapshot.data);
+    final cubit=_cubit??=ReorderCubit(widget.repository,widget.access,widget.messages,draft,snapshot.data,
+      product:widget.contextProduct);
     final editDevice=reorderEditingDevice(context);
     return Column(children:[
       Expanded(child:CrudListScreen<ReorderLevel,ReorderQuery,ReorderCubit,PagedMutationKind>(

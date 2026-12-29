@@ -15,8 +15,8 @@ import 'reorder_draft.dart';
 import 'reorder_keys.dart';
 
 class ReorderCubit extends PagedListCubit<ReorderLevel,ReorderQuery,PagedMutationKind> {
-  ReorderCubit(this.repository,this.access,this.messages,this.draft,int? warehouse):
-    super(initialQuery:ReorderQuery(warehouse:warehouse),flashMessages:messages);
+  ReorderCubit(this.repository,this.access,this.messages,this.draft,int? warehouse,{int? product}):
+    super(initialQuery:ReorderQuery(warehouse:warehouse,product:product),flashMessages:messages);
   final ReorderRepository repository;
   final AccessCubit access;
   final FlashMessages messages;
@@ -25,8 +25,12 @@ class ReorderCubit extends PagedListCubit<ReorderLevel,ReorderQuery,PagedMutatio
   int? get warehouse=>state.query.warehouse;
   bool get canWrite=>warehouse!=null&&scope.writes(warehouse!);
   bool get canPurchase=>warehouse!=null&&scope.operates(warehouse!)&&scope.can(ReorderScope.purchase);
+  bool get canCopyWarehouseLevels => canWrite && state.query.product == null;
+  bool _inCurrentScope(ReorderLevel row) =>
+      row.warehouseId == warehouse &&
+      (state.query.product == null || row.productId == state.query.product);
   bool get currentRows=>!state.isRefreshing&&state.failure==null&&
-      (state.result?.items.every((r)=>r.warehouseId==warehouse)??false);
+      (state.result?.items.every(_inCurrentScope)??false);
   CancelToken? _token;
   int _statsEpoch = 0;
   ({Object key, Future<List<int?>> value})? _statsCache;
@@ -117,7 +121,7 @@ class ReorderCubit extends PagedListCubit<ReorderLevel,ReorderQuery,PagedMutatio
         ? counts : List<int?>.filled(4, null);
   }
   void edit(ReorderLevel row,{String? minimum,String? reorder}){
-    if(canWrite&&row.warehouseId==warehouse&&currentRows)draft.change(row,minimum:minimum,reorder:reorder);
+    if(canWrite&&_inCurrentScope(row)&&currentRows)draft.change(row,minimum:minimum,reorder:reorder);
   }
   void bulk(List<ReorderLevel> rows,String min,String order){
     if(!canWrite||!currentRows||draft.busy)return;
@@ -126,7 +130,7 @@ class ReorderCubit extends PagedListCubit<ReorderLevel,ReorderQuery,PagedMutatio
   Future<Either<Failure,LevelCopy>> copyPreview(int source,{required bool replace}) async {
     final target=warehouse;
     final before=scope;
-    if(target==null||source==target||!canWrite||!before.reads(source)||draft.dirty)return const Left(PermissionFailure());
+    if(target==null||source==target||!canCopyWarehouseLevels||!before.reads(source)||draft.dirty)return const Left(PermissionFailure());
     final results=await Future.wait([repository.stored(source,before),repository.stored(target,before)]);
     if(isClosed||target!=warehouse||before.snapshot!=scope.snapshot||draft.dirty)return const Left(PermissionFailure());
     return results.first.flatMap((s)=>results.last.map((t)=>LevelCopy.preview(s,t,replace:replace)));
