@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_form.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/form/purchase_basket_product_line.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -85,6 +89,56 @@ class _LayoutReferences extends _References {
     String code,
   ) async =>
       const Right(PurchaseVariantOption(id: 80, productId: 81, sku: '080'));
+}
+
+class _DraftTaskLauncher implements ProductTaskLauncher {
+  _DraftTaskLauncher({required this.canOpenCost});
+
+  @override
+  final bool canOpenCost;
+  final requests =
+      <({String module, int product, Set<int>? scope, bool readOnly})>[];
+
+  @override
+  bool canOpen(String moduleId) =>
+      moduleId == 'status' || (moduleId == 'cost' && canOpenCost);
+
+  @override
+  Future<void> openCost(
+    BuildContext context, {
+    required int productId,
+    required int variantId,
+  }) =>
+      open(context, moduleId: 'cost', productId: productId, scope: {variantId});
+
+  @override
+  Future<void> open(
+    BuildContext context, {
+    required String moduleId,
+    required int productId,
+    Set<int>? scope,
+    bool historyOnly = false,
+    bool readOnly = false,
+  }) async {
+    requests.add((
+      module: moduleId,
+      product: productId,
+      scope: scope,
+      readOnly: readOnly,
+    ));
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Preview panel'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Close panel'),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _Invoices extends Fake implements PurchaseInvoicesRepository {
@@ -358,6 +412,113 @@ void main() {
         });
       }
     }
+  }
+
+  for (final (width, canReadCost) in [(360.0, false), (1200.0, true)]) {
+    testWidgets('cashier draft opens read-only product panels at $width', (
+      tester,
+    ) async {
+      const locale = Locale('en');
+      useTranslations(locale);
+      setScreenSize(tester, Size(width, 900));
+      final launcher = _DraftTaskLauncher(canOpenCost: canReadCost);
+      final references = _LayoutReferences();
+      final currency = (await references.baseCurrency()).getOrElse(
+        () => throw StateError('missing test currency'),
+      );
+      final snapshot = _access();
+      final access = AccessCubit(
+        getMyAccess: GetMyAccessUseCase(_LayoutAccess()),
+      );
+      await access.load();
+      final restoredLines = [
+        for (final id in [80, 81, 82])
+          PurchaseFormLine(
+            productId: id == 82 ? 0 : 10,
+            productName: id == 82 ? 'Unresolved item' : 'Draft product',
+            variantLabel: 'Variant $id',
+            variantId: id,
+            warehouseId: 2,
+            quantity: Decimal.one,
+            unitCost: Decimal.one,
+          ),
+      ];
+      final stash = PurchaseInvoiceFormStash()
+        ..keep(
+          snapshot.userId,
+          PurchaseInvoiceFormReady(
+            baseCurrency: currency,
+            dirty: true,
+            form: PurchaseInvoiceForm(
+              branchId: 1,
+              invoiceDate: DateTime(2026),
+              warehouseId: 2,
+              currency: currency,
+              exchangeRate: '1',
+              lines: restoredLines,
+            ),
+          ),
+        );
+      sl.registerSingleton<PurchaseInvoiceReferenceRepository>(references);
+      sl.registerSingleton<ProductTaskLauncher>(launcher);
+      sl.registerFactory<PurchaseInvoiceFormCubit>(
+        () => PurchaseInvoiceFormCubit(
+          invoices: _Invoices(),
+          references: references,
+          stash: stash,
+          readAccess: () => access.state.snapshot,
+        ),
+      );
+      final router = GoRouter(
+        initialLocation: PurchaseInvoicesRoutes.create.path,
+        routes: buildPurchaseInvoicesGoRoutes(),
+      );
+      addTearDown(() async {
+        router.dispose();
+        await access.close();
+        await sl.reset();
+      });
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: access,
+          child: buildTestApp(
+            router: router,
+            locale: locale,
+            direction: TextDirection.ltr,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final status = find.byTooltip(PurchasingInvoiceKeys.productContext.en);
+      final cost = find.byTooltip(PurchasingInvoiceKeys.productCost.en);
+      expect(status, findsOneWidget);
+      expect(cost, canReadCost ? findsOneWidget : findsNothing);
+      expect(launcher.requests, isEmpty);
+      for (final action in [status, if (canReadCost) cost]) {
+        await tester.ensureVisible(action);
+        await tester.tap(action);
+        await tester.pumpAndSettle();
+        expect(find.text('Preview panel'), findsOneWidget);
+        await tester.tap(find.text('Close panel'));
+        await tester.pumpAndSettle();
+      }
+      expect(launcher.requests.map((request) => request.module), [
+        'status',
+        if (canReadCost) 'cost',
+      ]);
+      for (final request in launcher.requests) {
+        expect(request.product, 10);
+        expect(request.scope, {80, 81});
+        expect(request.readOnly, isTrue);
+      }
+      final basketLines = tester
+          .widgetList<PurchaseBasketProductLine>(
+            find.byType(PurchaseBasketProductLine),
+          )
+          .expand((group) => group.lines);
+      expect(basketLines, unorderedEquals(restoredLines));
+      expect(tester.takeException(), isNull);
+    });
   }
 
   test('a new invoice starts in the base currency at rate one', () async {

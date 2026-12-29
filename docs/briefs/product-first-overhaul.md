@@ -74,3 +74,18 @@ entry points. Search/variant filters bypass the product detail; loading, retry,
 empty and access loss retain their own state. Product paging for the entire
 index still needs the backend contract. Test the scope and incomplete result,
 incompatible units and the existing responsive list behavior.
+
+## Follow-up — product panels from the purchase cashier draft
+
+The existing purchase composite document preserves its form state, line editor,
+variant matrix, monetary validation and save controls. The CAT-10 stage 13 draft
+line gains the same product context and accounting cost entry points as invoice
+detail. Open the existing Core ProductTaskLauncher overlay in read-only mode for
+the positive product ID and the distinct positive variant IDs of this basket
+group. Product status requires the existing catalog module access, and cost uses
+its separate permission. Omit the actions for an unresolved group or an
+unavailable module, and disable them while the draft is busy. Keep catalog
+loading/error/empty states inside the authorized work panel. This introduces no
+new data request until an operator opens a panel and no new mutation.
+Test the cashier route with a restored in-memory draft, permitted and denied
+modules, exact variant scope and the same lines after both panel actions.
