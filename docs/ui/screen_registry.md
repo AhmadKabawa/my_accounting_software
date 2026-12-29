@@ -4,6 +4,10 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 
 | File | Type | Purpose / scope |
 |---|---|---|
+| lib/app/features/admin/presentation/admin_list_page.dart | crud | ADM-01 users and ADM-03 roles; permission-scoped lists and exact server counts; [Brief](../briefs/admin-ui.md) |
+| lib/app/features/admin/presentation/admin_user_detail_page.dart | detail | ADM-01 account identity, grants and guarded operations; [Brief](../briefs/admin-ui.md) |
+| lib/app/features/admin/presentation/admin_provision_page.dart | wizard | ADM-02 account provisioning; [Brief](../briefs/admin-ui.md) |
+| lib/app/features/admin/presentation/admin_role_page.dart | settings | ADM-03 one role and its permission groups; [Brief](../briefs/admin-ui.md) |
 | lib/app/features/parties/owners/presentation/owner_payment_screen.dart | transaction | O4 owner withdrawal/contribution. [Brief](../briefs/owners-transaction-o4.md) |
 | lib/app/features/parties/owners/presentation/owner_reversal_screen.dart | transaction | O4 reversal reason dialog. [Brief](../briefs/owners-transaction-o4.md) |
 | lib/app/features/finance/transfers/presentation/transfer_list_page.dart | crud | T1 money transfer list via CRUD engine. [Brief](../briefs/transfers-list-t1.md) |

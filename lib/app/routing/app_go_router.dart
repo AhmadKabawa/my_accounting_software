@@ -1,3 +1,8 @@
+import 'package:accounting_software/app/features/admin/presentation/routing/admin_routes.dart';
+import 'package:accounting_software/app/features/admin/domain/admin_models.dart';
+import 'package:accounting_software/app/features/admin/presentation/admin_account_link.dart';
+import 'package:accounting_software/app/features/admin/domain/admin_repository.dart';
+import 'package:accounting_software/app/features/admin/presentation/routing/admin_go_routes.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/reports/data/reports_repository_impl.dart';
 import 'package:accounting_software/app/features/reports/presentation/reports_cubit.dart';
@@ -243,7 +248,16 @@ class AppRouter {
           ),
           StatefulShellBranch(
             initialLocation: '/parties',
-            routes: buildPartiesGoRoutes(accessCubit: accessCubit),
+            routes: buildPartiesGoRoutes(
+              accessCubit: accessCubit,
+              ownerAccountLink: (id) => !accessCubit.can(AdminRoutes.permission)
+                  ? null
+                  : AdminAccountLink(
+                      access: accessCubit,
+                      partyId: id,
+                      source: AdminPartySource.owner,
+                    ),
+            ),
           ),
           StatefulShellBranch(
             initialLocation: '/purchasing',
@@ -272,7 +286,10 @@ class AppRouter {
                   access: accessCubit,
                   createCubit: (scope, branch) => ReportsCubit(
                     ReportsRepositoryImpl(sl<IApiClient>()),
-                    accessCubit, scope, branch, sl<FlashMessages>(),
+                    accessCubit,
+                    scope,
+                    branch,
+                    sl<FlashMessages>(),
                   ),
                 ),
               ),
@@ -290,6 +307,11 @@ class AppRouter {
             initialLocation: '/settings',
             routes: [
               ...buildSystemSettingsGoRoutes(accessCubit: accessCubit),
+              ...buildAdminGoRoutes(
+                access: accessCubit,
+                repository: () => sl<AdminRepository>(),
+                flash: () => sl<FlashMessages>(),
+              ),
               GoRoute(
                 path: PrintRoutes.settings.path,
                 name: PrintRoutes.settings.name,
@@ -506,7 +528,8 @@ class AppRouter {
                         sl<ExpensesRepository>().api,
                       ).context(session);
                       return result.fold(
-                        (failure) => localizeExpenseShiftFailure(failure).messageKey,
+                        (failure) =>
+                            localizeExpenseShiftFailure(failure).messageKey,
                         (_) => null,
                       );
                     },
