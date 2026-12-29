@@ -143,12 +143,15 @@ extension PosControllerBasketExtension on PosController {
     if (basket?.pending != null || !can('sales.create')) return;
     final branch = shift!.branchId;
     final lists = await repo.lists(branch, shift!.terminalId, customer: id);
+    final customer = id == null
+        ? null
+        : await repo.customerContext(session!, id, basket!.currency);
+    if (!inScope || lists.isEmpty) throw StateError('Invalid customer scope');
     priceLists
       ..clear()
       ..addAll(lists);
-    customerContext = id == null
-        ? null
-        : await repo.customerContext(session!, id, basket!.currency);
+    customerContext = customer;
+    _barcodeCache.clear();
     await _update(
       basket!.change(
         customerId: id,
@@ -206,7 +209,11 @@ extension PosControllerBasketExtension on PosController {
   });
   Future<void> resumeHeld(String uuid, {bool refresh = false}) =>
       perform(() async {
-        if (basket?.pending != null || basket!.lines.isNotEmpty) return;
+        if (!inScope || basket?.pending != null || basket?.receipt != null)
+          return;
+        _saveActiveTab();
+        final tabs = List<PosBasket>.of(basketTabs);
+        if (tabs.any((t) => t.uuid == uuid)) return;
         var result = await repo.rpc('pos_read_draft', {
           'p_session': session,
           'p_uuid': uuid,
@@ -218,8 +225,17 @@ extension PosControllerBasketExtension on PosController {
           });
           result = response['draft'] as PosJson;
         }
-        await _update(PosBasket.fromDraft(result));
-        _barcodeCache.clear();
+        final restored = PosBasket.fromDraft(result);
+        if (restored.uuid != uuid) throw StateError('Draft mismatch');
+        if (basket!.lines.isEmpty &&
+            basket!.customerId == null &&
+            basket!.updatedAt == null) {
+          tabs[activeBasketTab] = restored;
+          await _transition(tabs, activeBasketTab);
+        } else {
+          tabs.add(restored);
+          await _transition(tabs, tabs.length - 1);
+        }
       });
   Future<void> clear() => perform(() async {
     if (basket?.pending != null) return;
@@ -227,14 +243,26 @@ extension PosControllerBasketExtension on PosController {
     await this.newSale();
   });
   Future<void> newSale() async {
+    if (basket?.pending != null || !inScope) return;
     final previous = basket!;
+    if (previous.customerId != null && _walkInLists.isNotEmpty) {
+      priceLists
+        ..clear()
+        ..addAll(_walkInLists);
+    }
+    final defaultList =
+        priceLists.where((p) => p['is_default'] == true).firstOrNull ??
+        priceLists.firstOrNull;
+    final keep = priceLists.any((p) => p['price_list_id'] == previous.listId);
     removed = null;
     customerContext = null;
     _barcodeCache.clear();
     await _update(
       PosBasket(
         uuid: posUuid(),
-        listId: previous.listId,
+        listId: keep
+            ? previous.listId
+            : (defaultList?['price_list_id'] as int? ?? previous.listId),
         currency: previous.currency,
       ),
     );

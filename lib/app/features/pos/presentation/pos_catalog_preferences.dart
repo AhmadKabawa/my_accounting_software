@@ -9,8 +9,8 @@ enum PosCatalogView { images, compact, list }
 final class PosCatalogPreferences {
   PosCatalogPreferences(this.controller);
   final PosController controller;
-  PosCatalogView view = PosCatalogView.images;
-  bool bestSelling = false;
+  PosCatalogView view = PosCatalogView.compact;
+  bool bestSelling = false, expanded = false;
   final favorites = <int>{};
   final pins = <int>[];
   StorageKey get _key =>
@@ -24,6 +24,7 @@ final class PosCatalogPreferences {
       (v) => v.name == json['view'],
       orElse: () => PosCatalogView.images,
     );
+    expanded = json['expanded'] == true;
     bestSelling = json['best_selling'] == true;
     favorites.addAll((json['favorites'] as List).cast<int>());
     pins.addAll((json['pins'] as List).cast<int>());
@@ -33,6 +34,7 @@ final class PosCatalogPreferences {
   Future<void> save() {
     final payload = jsonEncode({
       'view': view.name,
+      'expanded': expanded,
       'best_selling': bestSelling,
       'favorites': favorites.toList(),
       'pins': pins,
