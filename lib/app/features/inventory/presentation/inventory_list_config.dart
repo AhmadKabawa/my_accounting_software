@@ -102,6 +102,23 @@ inventoryConfig(
         AppText.raw(
           '${InventoryKeys.available.tr(context: slot.context)}: ${slot.cubit.summary}',
         ),
+      if (slot.cubit.summaryUnavailable || slot.cubit.costsUnavailable) ...[
+        InlineBanner(
+          messageKey: slot.cubit.summaryUnavailable
+              ? slot.cubit.costsUnavailable
+                  ? InventoryKeys.historyDetailsUnavailable
+                  : InventoryKeys.historySummaryUnavailable
+              : InventoryKeys.historyCostsUnavailable,
+          variant: InlineBannerVariant.warning,
+        ),
+        AppButton(
+          CommonKeys.retry,
+          variant: AppButtonVariant.outlined,
+          onPressed: slot.state.isInitialLoading || slot.state.isRefreshing
+              ? null
+              : slot.cubit.refresh,
+        ),
+      ],
     ] else ...[
       const AppText(InventoryKeys.scoped),
       if (slot.state.query.tab == StockTab.low &&

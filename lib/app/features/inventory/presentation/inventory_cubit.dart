@@ -30,11 +30,34 @@ class InventoryCubit
   InventoryScope get scope =>
       InventoryScope(access.state.isReady ? access.state.snapshot : null);
   int? lowCount;
-  String? summary;
+  int _historyRequest = 0;
+  ({
+    InventoryQuery query,
+    InventoryScope scope,
+    int? branch,
+    String? summary,
+    bool summaryUnavailable,
+    bool costsUnavailable,
+  })? _historyDetails;
+
+  bool get _detailsCurrent {
+    final details = _historyDetails;
+    return details != null &&
+        access.state.isReady &&
+        details.query == state.query &&
+        details.scope == scope &&
+        details.branch == access.state.selectedBranchId;
+  }
+  String? get summary => _detailsCurrent ? _historyDetails?.summary : null;
+  bool get summaryUnavailable => _detailsCurrent &&
+      (_historyDetails?.summaryUnavailable ?? false);
+  bool get costsUnavailable => scope.canSeeCosts && _detailsCurrent &&
+      (_historyDetails?.costsUnavailable ?? false);
   @override
   Future<Either<Failure, PaginatedResult<StockRow>>> fetch(
     InventoryQuery query,
   ) async {
+    final request = ++_historyRequest;
     final current = scope;
     final selectedBranch = access.state.selectedBranchId;
     bool allowed() =>
@@ -48,9 +71,9 @@ class InventoryCubit
     if (query.history) {
       final record = await repository.summary(query.variant!, current);
       if (!allowed()) return const Left(PermissionFailure());
-      if (record.isLeft())
-        return record.map((_) => throw StateError('unreachable'));
-      summary = record.getOrElse(() => '');
+      if (request != _historyRequest || state.query != query) return result;
+      var historyRows = result;
+      var costsFailed = false;
       if (current.canSeeCosts) {
         final costs = await repository.costs(
           current,
@@ -58,18 +81,32 @@ class InventoryCubit
           allowed,
         );
         if (!allowed()) return const Left(PermissionFailure());
-        if (costs.isLeft())
-          return costs.map((_) => throw StateError('unreachable'));
-        final values = costs.getOrElse(() => {});
-        return result.map(
-          (p) => p.copyWith(
-            items: [
-              for (final row in p.items)
-                {...row, 'display_cost': values[row['id']]},
-            ],
-          ),
+        costsFailed = costs.isLeft();
+        if (!costsFailed) {
+          final values = costs.getOrElse(() => {});
+          historyRows = result.map(
+            (p) => p.copyWith(
+              items: [
+                for (final row in p.items)
+                  {...row, 'display_cost': values[row['id']]},
+              ],
+            ),
+          );
+        }
+      }
+      // Details belong only to the same completed list read. A late
+      // supplementary response must not overwrite the current query.
+      if (request == _historyRequest && state.query == query) {
+        _historyDetails = (
+          query: query,
+          scope: current,
+          branch: selectedBranch,
+          summary: record.fold<String?>((_) => null, (value) => value),
+          summaryUnavailable: record.isLeft(),
+          costsUnavailable: costsFailed,
         );
       }
+      return historyRows;
     } else {
       final low = query.tab == StockTab.low
           ? result
@@ -89,12 +126,25 @@ class InventoryCubit
 
   @override
   void applyQuery(InventoryQuery query) {
+    if (query != state.query) {
+      _historyRequest++;
+      _historyDetails = null;
+    }
     if (query.withPage(1) != state.query.withPage(1)) {
       lowCount = null;
       emit(state.copyWith(query: query, clearResult: true, clearFailure: true));
     } else {
       super.applyQuery(query);
     }
+  }
+
+  @override
+  void searchChanged(String value) {
+    if (value != state.query.search) {
+      _historyRequest++;
+      _historyDetails = null;
+    }
+    super.searchChanged(value);
   }
 
   Future<void> setQuery(InventoryQuery query) => applyQueryAndLoad(query);
