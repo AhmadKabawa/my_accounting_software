@@ -23,6 +23,14 @@ enum InventoryKeys implements AppKey {
   warehouse(ar: 'المستودع', en: 'Warehouse'),
   damaged(ar: 'التالف', en: 'Damaged warehouse'),
   available(ar: 'المتوفر', en: 'Available'),
+  productBalanceUnavailable(
+    ar: 'تعذّر التحقق من إجمالي رصيد المنتج.',
+    en: 'The complete product balance is unavailable.',
+  ),
+  productBalanceUnknownUnits(
+    ar: 'الأرصدة التي بلا وحدة معروفة تظهر في التفصيل فقط.',
+    en: 'Balances without a known unit appear in the details only.',
+  ),
   reserved(ar: 'المحجوز', en: 'Reserved'),
   minimum(ar: 'الحد الأدنى', en: 'Minimum'),
   shortage(ar: 'النقص', en: 'Shortage'),

@@ -60,3 +60,17 @@ labels, keyboard order, text scaling, disclosure semantics and focus return.
   evidence as available. Record the exact SHA and CI results.
 
 [Backend contract requests](../backend/cat-10-product-first-ui-contracts.md) cover blocked sales credit, product identities and inventory policy.
+
+### Inventory balance detail for an explicitly selected product
+
+The balance index retains server row counts, scope, sorting and paging. With
+one product selected and no variant or text search, the page opens a read-only
+ProductLine using one bounded read of that product in the same authorized
+warehouse scope. Exact count, a complete result and distinct variant/warehouse
+identities are required before totaling. Group with verified variant unit IDs,
+use current catalog labels, and show an unavailable state for unknown units
+or incomplete reads. The existing rows disclose the warehouse and movement
+entry points. Search/variant filters bypass the product detail; loading, retry,
+empty and access loss retain their own state. Product paging for the entire
+index still needs the backend contract. Test the scope and incomplete result,
+incompatible units and the existing responsive list behavior.

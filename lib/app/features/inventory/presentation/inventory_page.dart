@@ -9,6 +9,11 @@ import '../reorder_levels/domain/reorder_level.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_collapsible/app_collapsible.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -50,6 +55,7 @@ part 'inventory_list_config.dart';
 part 'sections/inventory_rows.dart';
 part 'sections/inventory_counts.dart';
 part 'sections/inventory_actions.dart';
+part 'sections/inventory_product_balance.dart';
 
 class InventoryPage extends StatefulWidget {
   const InventoryPage({

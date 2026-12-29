@@ -17,6 +17,7 @@ import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
@@ -66,6 +67,50 @@ class _VariantApi extends _Api {
     ]));
   }
 }
+
+class _ProductBalanceApi extends _Api {
+  _ProductBalanceApi(this.rows, {this.exact = true});
+
+  final List<StockRow> rows;
+  final bool exact;
+  int calls = 0;
+
+  @override
+  Future<ApiResult<PaginatedResult<T>>> getPaginated<T>(
+    AppEndpoint path, {
+    required JsonFactory<T> fromJson,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    bool requiresAuth = true,
+    PaginatedParser parser = PaginatedParserPresets.supabase,
+    int page = 1,
+    int limit = 20,
+  }) async {
+    calls++;
+    expect(path.path, '/rest/v1/v_stock_available');
+    expect(queryParameters?['product_id'], 'eq.1');
+    expect(queryParameters?['warehouse_id'], 'in.(2)');
+    expect(requiresAuth, isTrue);
+    expect(page, 1);
+    expect(limit, 500);
+    return ApiSuccess(PaginatedResult(
+      items: rows.map(fromJson).toList(),
+      totalCount: rows.length,
+      currentPage: 1,
+      totalPages: 1,
+      totalIsExact: exact,
+    ));
+  }
+}
+
+StockRow _balanceRow(int variant, String available, String reserved) => {
+  'product_id': 1,
+  'variant_id': variant,
+  'warehouse_id': 2,
+  'quantity_available': available,
+  'quantity_reserved': reserved,
+};
 
 const _lookups = StockLookups(
   [StockProduct(1, 'Extremely long product name in the inventory catalogue')],
@@ -552,6 +597,58 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  test('selected product balances sum compatible units in the requested warehouse', () async {
+    const lookups = StockLookups([], [
+      StockVariant(1, 1, 'Small', '1', stockUnit: (id: 1, name: 'Piece')),
+      StockVariant(2, 1, 'Large', '2', stockUnit: (id: 1, name: 'Piece')),
+      StockVariant(3, 1, 'Box', '3', stockUnit: (id: 2, name: 'Box')),
+      StockVariant(4, 1, 'Other', '4'),
+    ]);
+    final api = _ProductBalanceApi([
+      _balanceRow(1, '9007199254740992.1', '0.75'),
+      _balanceRow(2, '0.2', '0.5'),
+      _balanceRow(3, '2', '0'),
+      _balanceRow(4, '7', '1'),
+    ]);
+    final result = await InventoryRepository(api).productBalance(
+      const InventoryQuery(product: 1, warehouse: 2, page: 3),
+      InventoryScope(_snapshot()),
+      lookups,
+    );
+    final balance = result.getOrElse(() => throw StateError('balance failed'));
+    expect(api.calls, 1);
+    expect(balance.hasUnknownUnits, isTrue);
+    expect(balance.partitions.map((entry) => entry.unit.name), ['Piece', 'Box']);
+    expect(balance.partitions.map((entry) => entry.available.toString()), [
+      '9007199254740992.3',
+      '2',
+    ]);
+    expect(balance.partitions.first.reserved.toString(), '1.25');
+  });
+
+  test('selected product balances reject unverified counts, duplicates and denied scope', () async {
+    const query = InventoryQuery(product: 1, warehouse: 2);
+    final row = _balanceRow(2, '2', '0');
+    final inexact = _ProductBalanceApi([row], exact: false);
+    final duplicate = _ProductBalanceApi([row, row]);
+    for (final api in [inexact, duplicate]) {
+      final result = await InventoryRepository(api).productBalance(
+        query,
+        InventoryScope(_snapshot()),
+        _lookups,
+      );
+      expect(result.isLeft(), isTrue);
+    }
+    final blocked = _ProductBalanceApi([row]);
+    final result = await InventoryRepository(blocked).productBalance(
+      query,
+      InventoryScope(_snapshot(read: false)),
+      _lookups,
+    );
+    expect(result.fold((failure) => failure, (_) => null), isA<PermissionFailure>());
+    expect(blocked.calls, 0);
+  });
 
   test('history reads the selected variant identity in one scoped request', () async {
     final api = _VariantApi();

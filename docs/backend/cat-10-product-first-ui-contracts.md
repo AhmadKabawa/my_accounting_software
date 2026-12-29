@@ -44,6 +44,9 @@ omit a stable parent product ID.
 Current read source: `v_stock_available` pages variant/warehouse rows. The
 existing branch-scoped CAT-10 rollup does not supply a warehouse-scoped,
 product-paged ledger balance. A product may span several variant pages.
+The UI can verify a bounded complete read for one explicitly selected product
+and show available/reserved quantities by known variant unit within that scope.
+This does not supply server product pagination or totals across filtered results.
 
 - Input: authorized warehouse or allowed warehouse set, search, existing
   product/category/status filters where supported, sort with stable product-ID
