@@ -7,7 +7,7 @@
 | M-01/02/04 | تقسيم التقارير؛ اعتماد Data→Presentation؛ CI الأساس | دفعة #335؛ تحقق السجل |
 | M-03 | هجرات 61/72/74/75 | محجوب: إثبات بيئة معتمدة؛ لا نشر حي |
 | M-05 | فجوة القيود والفترات والمرتجعات والتالف والورديات | 4A–4C جزئية؛ قبول التشغيل مفتوح |
-| R-01/D-01/FIN-04 | حارس حدود الطبقات وخط الأساس | #336، #353، #358، #362، #365، [#372](https://github.com/AhmadKabawa/my_accounting_software/pull/372) مدمج؛ 89 مفتاحاً / 100 occurrences (2 Data→Presentation، صفر Domain→Presentation، 10 Presentation API client، 78 Presentation→Data، 10 RPC member). [#374](https://github.com/AhmadKabawa/my_accounting_software/pull/374) -3 onboarding، CI 52596573990 جارٍ بعد مزامنة الرأس `1f59be9a`؛ غير مدمج، المرشح 86/97. استمر بتقليص الدين |
+| R-01/D-01/FIN-04 | حارس حدود الطبقات وخط الأساس | #336، #353، #358، #362، #365، #372، [#374](https://github.com/AhmadKabawa/my_accounting_software/pull/374) مدمجة؛ 86 مفتاحاً / 97 occurrence (1 Data→Presentation، صفر Domain→Presentation، 10 Presentation API client، 76 Presentation→Data، 10 RPC member). [#376](https://github.com/AhmadKabawa/my_accounting_software/pull/376) -1 collections date helper، زُومن مع main@f0517095، رأس `775f9f5c`، CI 52599409480 جارٍ غير مدمج؛ المرشح 85/96. استمر بتقليص الدين |
 | R-02/03/05/06/09; S-01…06; D-02…06 | عقود البيانات والمهارات والتوثيق وحلقة التعلم والسجل | #337، #338–340؛ تطبيق واقعي لكل شاشة لم يكتمل |
 | R-04/N-03/04/W-04/ACC-01/INV-11 | إعادة التحميل وتبديل النطاق والمسودة | #341؛ تحقق تشغيل JWT والتحول الفاشل لاحقاً |
 | R-07/W-06 | التنسيق | المالك فقط؛ لا تنسيق أو gate |
