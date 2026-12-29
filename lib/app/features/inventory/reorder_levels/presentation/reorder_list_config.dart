@@ -85,7 +85,7 @@ Widget _stats(ReorderSlot s){
   final q=s.state.query;
   return Column(crossAxisAlignment:CrossAxisAlignment.stretch,spacing:s.context.ui.spacing.md,children:[
     ListenableBuilder(listenable:c.draft,builder:(context,_)=>CoreEntityPickerField<int>(
-      label:ReorderKeys.warehouse.tr(context:context),isRequired:true,clearable:false,
+      label:ReorderKeys.warehouseLevelScope.tr(context:context),isRequired:true,clearable:false,
       enabled:!c.draft.busy,
       selected:q.warehouse==null?[]:[q.warehouse!],
       options:[for(final w in c.scope.warehouses)AppEntityOption(value:w.id,label:w.name,code:w.code)],
