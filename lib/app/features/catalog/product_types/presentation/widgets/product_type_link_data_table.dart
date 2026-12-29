@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'product_type_link_section.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -47,11 +48,22 @@ class _ProductTypeLinkDataTableState<T>
   String? _sortKey;
   bool _ascending = true;
   int _page = 0;
+  String? _toolbarQuery;
 
   @override
   void initState() {
     super.initState();
     _searchController = TextEditingController();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final query = ProductTypeLinkSearch.queryOf(context);
+    if (_toolbarQuery != query) {
+      _toolbarQuery = query;
+      _page = 0;
+    }
   }
 
   @override
@@ -68,8 +80,7 @@ class _ProductTypeLinkDataTableState<T>
     super.dispose();
   }
 
-  List<T> get _filteredRows {
-    final query = _searchController.text.trim().toLowerCase();
+  List<T> _filteredRows(String query) {
     final result = widget.rows.where((row) {
       return query.isEmpty ||
           widget.searchText(row).toLowerCase().contains(query);
@@ -103,7 +114,8 @@ class _ProductTypeLinkDataTableState<T>
 
   @override
   Widget build(BuildContext context) {
-    final filtered = _filteredRows;
+    final query = _toolbarQuery ?? _searchController.text.trim().toLowerCase();
+    final filtered = _filteredRows(query);
     final pageCount = (filtered.length / widget.pageSize)
         .ceil()
         .clamp(1, 1 << 30)
@@ -114,23 +126,24 @@ class _ProductTypeLinkDataTableState<T>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppTextField(
-          controller: _searchController,
-          labelKey: ProductTypesKeys.searchLinks,
-          prefixIcon: AppIcons.search,
-          suffix: _searchController.text.isEmpty
-              ? null
-              : AppIconButton(
-                  AppIcons.close,
-                  tooltipKey: ProductTypesKeys.clearSearch,
-                  onPressed: () => setState(() {
-                    _searchController.clear();
-                    _page = 0;
-                  }),
-                ),
-          textInputAction: TextInputAction.search,
-          onChanged: (_) => setState(() => _page = 0),
-        ),
+        if (_toolbarQuery == null)
+          AppTextField(
+            controller: _searchController,
+            labelKey: ProductTypesKeys.searchLinks,
+            prefixIcon: AppIcons.search,
+            suffix: _searchController.text.isEmpty
+                ? null
+                : AppIconButton(
+                    AppIcons.close,
+                    tooltipKey: ProductTypesKeys.clearSearch,
+                    onPressed: () => setState(() {
+                      _searchController.clear();
+                      _page = 0;
+                    }),
+                  ),
+            textInputAction: TextInputAction.search,
+            onChanged: (_) => setState(() => _page = 0),
+          ),
         if (widget.onBulkRemove != null && _selectedIds.isNotEmpty) ...[
           context.ui.spacing.gap(AppSpacing.sm),
           Row(
@@ -154,7 +167,7 @@ class _ProductTypeLinkDataTableState<T>
           ),
         ],
         context.ui.spacing.gap(AppSpacing.sm),
-        if (_searchController.text.trim().isNotEmpty && filtered.isEmpty)
+        if (query.isNotEmpty && filtered.isEmpty)
           const AppEmptyState(
             icon: AppIcons.search,
             titleKey: ProductTypesKeys.noMatchingLinks,

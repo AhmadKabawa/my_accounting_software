@@ -1,4 +1,8 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
@@ -8,6 +12,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import '../../domain/purchase_invoice.dart';
 import '../localization/purchasing_invoice_keys.dart';
+import 'purchase_invoice_values.dart';
 
 class PurchaseInvoiceGroupedLines extends StatefulWidget {
   const PurchaseInvoiceGroupedLines({
@@ -31,6 +36,44 @@ class PurchaseInvoiceGroupedLines extends StatefulWidget {
 class _PurchaseInvoiceGroupedLinesState
     extends State<PurchaseInvoiceGroupedLines> {
   final _expanded = <int>{};
+
+  List<({AppKey label, Widget value})> _fields(
+    List<PurchaseInvoiceItem> items,
+  ) {
+    final invoice = widget.invoice;
+    final quantity = items.fold(
+      Decimal.zero,
+      (sum, item) => sum + item.quantity,
+    );
+    final costs = items.map((item) => item.unitCost).toSet();
+    final totals = items
+        .map((item) => item.totalCost)
+        .whereType<Money>()
+        .toList();
+    final unitCost = costs.length == 1 ? costs.single : null;
+    final total =
+        totals.length == items.length &&
+            totals.every((amount) => amount.currencyId == invoice.currencyId)
+        ? Money.sum(invoice.currencyId, totals)
+        : null;
+    return [
+      (label: PurchasingInvoiceKeys.quantity, value: AppText.raw('$quantity')),
+      if (widget.showCosts) ...[
+        (
+          label: PurchasingInvoiceKeys.unitCost,
+          value: unitCost == null
+              ? const AppText(CommonKeys.noValue)
+              : PurchaseAmountText(unitCost, invoice.currency),
+        ),
+        (
+          label: PurchasingInvoiceKeys.total,
+          value: total == null
+              ? const AppText(CommonKeys.noValue)
+              : PurchaseAmountText(total, invoice.currency),
+        ),
+      ],
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,8 +114,7 @@ class _PurchaseInvoiceGroupedLinesState
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: context.ui.spacing.md,
                   children: [
-                    adapter.purchaseLine(
-                      productId: entry.key,
+                    adapter.invoiceLine(
                       identity: AppText.raw(
                         entry.value
                                 .map((item) => item.productName)
@@ -81,17 +123,11 @@ class _PurchaseInvoiceGroupedLinesState
                             '#${entry.key}',
                         type: AppTextType.titleSmall,
                       ),
-                      lines: [
-                        for (final item in entry.value)
-                          (
-                            quantity: item.quantity,
-                            unitCost: widget.showCosts ? item.unitCost : null,
-                          ),
-                      ],
-                      showCosts: widget.showCosts,
+                      fields: _fields(entry.value),
                       expanded: _expanded.contains(entry.key),
                       onToggle: () => setState(() {
-                        if (!_expanded.remove(entry.key)) _expanded.add(entry.key);
+                        if (!_expanded.remove(entry.key))
+                          _expanded.add(entry.key);
                       }),
                     ),
                     if (launcher != null)

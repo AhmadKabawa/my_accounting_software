@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +22,7 @@ import '../data/count_repository.dart';
 import '../data/count_movement_costs.dart';
 import '../domain/count_catalog.dart';
 import '../domain/stock_adjustment.dart';
+import 'count_movement_groups.dart';
 import 'count_keys.dart';
 import 'count_lines.dart';
 import 'count_summary_bar.dart';
@@ -222,39 +224,48 @@ class _CountDetailPageState extends State<CountDetailPage> {
                               InventoryRoutes.adjustmentPath(link['id'] as int),
                             ),
                           ),
-                        for (final movement in m.rows) ...[
-                          AppButton.raw(
-                            widget
-                                    .catalog
-                                    .variants[movement['variant_id']]
-                                    ?.label ??
-                                movement['variant_id'].toString(),
-                            variant: AppButtonVariant.text,
-                            onPressed: () => context.push(
-                              InventoryRoutes.historyPath(
-                                movement['variant_id'] as int,
+                        CountMovementGroups(
+                          catalog: widget.catalog,
+                          rows: m.rows,
+                          details: (context, movement) => Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: context.ui.spacing.sm,
+                            children: [
+                              AppButton.raw(
+                                widget
+                                        .catalog
+                                        .variants[movement['variant_id']]
+                                        ?.label ??
+                                    movement['variant_id'].toString(),
+                                variant: AppButtonVariant.text,
+                                onPressed: () => context.push(
+                                  InventoryRoutes.historyPath(
+                                    movement['variant_id'] as int,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                          AppText(
-                            movement['direction'] == 'IN'
-                                ? CountKeys.gain
-                                : CountKeys.shortage,
-                          ),
-                          AppText.raw(movement['quantity'].toString()),
-                          if (scope.canCosts)
-                            if (m.costs[movement['id']] case final cost?) ...[
-                              const AppText(CountKeys.unitCost),
-                              AppBatchedMoneyText.resolved(
-                                money: cost.unitCost,
-                                currency: cost.currency,
+                              AppText(
+                                movement['direction'] == 'IN'
+                                    ? CountKeys.gain
+                                    : CountKeys.shortage,
                               ),
-                              AppBatchedMoneyText.resolved(
-                                money: cost.value,
-                                currency: cost.currency,
-                              ),
+                              AppText.raw(movement['quantity'].toString()),
+                              if (scope.canCosts)
+                                if (m.costs[movement['id']]
+                                    case final cost?) ...[
+                                  const AppText(CountKeys.unitCost),
+                                  AppBatchedMoneyText.resolved(
+                                    money: cost.unitCost,
+                                    currency: cost.currency,
+                                  ),
+                                  AppBatchedMoneyText.resolved(
+                                    money: cost.value,
+                                    currency: cost.currency,
+                                  ),
+                                ],
                             ],
-                        ],
+                          ),
+                        ),
                       ],
                     ),
                   ),

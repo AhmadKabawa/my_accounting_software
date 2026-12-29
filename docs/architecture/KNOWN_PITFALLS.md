@@ -77,6 +77,11 @@
 
 ## Screen standard regressions
 
+- Purchase entry passed an arbitrary number of full-width variant/color/size
+  inputs to `FormFieldRow`, whose contract is up to four controls. Use an
+  unbounded vertical collection for these groups. The purchase-entry dialog
+  regression exercises the fifth variant at all supported widths.
+
 - Two field treatments, floating labels and external picker labels, misaligned form boxes. Adopt AppFieldShell and verify box tops and heights.
 - Optional display currency led to raw money strings and live conversion of historical postings. Use AppBatchedMoneyText.resolved with the saved snapshot.
 - Empty sort handlers artificially satisfied CrudSortConfig. Bind two real sort keys to the query and verify their server order. See the [screen standard](../ui/screen_standard.md).

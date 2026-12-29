@@ -21,8 +21,8 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/accounting/presentation/ledger/ledger_list_page.dart | crud | ACC-02 read-only journal and ACC-03 fiscal periods via CrudListScreen; [journal](../briefs/ACC-02-journal.md), [periods](../briefs/ACC-03-periods.md) |
 | lib/app/features/accounting/presentation/ledger/journal_detail_page.dart | detail | ACC-02 /accounting/journal/:id; [detail](../briefs/ACC-02-journal-detail.md) |
 | lib/app/features/sales/presentation/pages/sales_history_page.dart | read-only | POS-08 posted invoice and return tabs; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#history) |
-| lib/app/features/sales/presentation/pages/sales_detail_page.dart | detail | POS-08 invoice and POS-06 return details; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#screen-design-briefs) |
-| lib/app/features/sales/presentation/pages/sales_return_page.dart | document | POS-06 atomic return editor and confirmation; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#new-return) |
+| lib/app/features/sales/presentation/pages/sales_detail_page.dart | detail | POS-08 invoice and POS-06 return details. [CAT-10 brief](../briefs/product-first-overhaul.md) |
+| lib/app/features/sales/presentation/pages/sales_return_page.dart | document | POS-06 atomic return editor and confirmation. [CAT-10 brief](../briefs/product-first-overhaul.md) |
 | lib/app/features/pos/presentation/pos_workspace_page.dart | document | POS cashier lifecycle, shift selection and blind count; C2 scoped [collection transaction dialog](../implementation/TRACK_C2_POS_COLLECTIONS_HANDOFF.md) is a child operation; [cashier brief](../briefs/pos-cashier.md), [shift selection](../briefs/pos-shift-selection-ux.md), [drawer count](../briefs/pos-drawer-financial-movements.md) |
 | lib/app/features/pos/presentation/pos_shift_expenses_page.dart | read-only | Own shift expenses and review status. [Brief](../briefs/pos-cashier-actions-shift-history.md) |
 | lib/app/features/pos/presentation/pos_shift_history_page.dart | read-only | Authorized shift history. [Brief](../briefs/pos-cashier-actions-shift-history.md) |
@@ -47,7 +47,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/catalog/materials/presentation/pages/materials_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/option_sets/presentation/pages/option_sets_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/presentation/pages/catalog_hub_screen.dart | module-overview | `/catalog`; shared module overview template, search, grouped destinations and retained Catalog statistics; [Brief](../briefs/module-overview.md) |
-| lib/app/features/catalog/product_types/presentation/pages/product_type_details_screen.dart | detail | One scoped entity, dependent sections |
+| lib/app/features/catalog/product_types/presentation/pages/product_type_details_screen.dart | detail | One scoped entity and four searchable link tabs. [CAT-10 brief](../briefs/product-first-overhaul.md) |
 | lib/app/features/catalog/product_types/presentation/pages/product_types_screen.dart | crud | Conventional registered engine list |
 | lib/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart | embedded | Local parent-scoped relationship table, not a route |
 | lib/app/features/catalog/products/details/pricing/presentation/dialogs/product_market_cost_impact_preview.dart | embedded | Read-only impact preview within the product cost dialog |
@@ -120,7 +120,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/print_templates/presentation/print_template_editor_screen.dart | utility | Full-page visual designer with renderer preview and guarded template save; see PRINT_P4_2_EDITOR.md |
 | lib/app/features/profile/presentation/pages/profile_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_details_screen.dart | document | Invoice header, dedicated lines section, totals and guarded document operations |
-| lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_form_screen.dart | detail | New or draft purchase invoice: header, product-level line entry, one atomic save |
+| lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_form_screen.dart | document | Purchase capture in the cashier layout and one atomic draft save. [CAT-10 brief](../briefs/product-first-overhaul.md) |
 | lib/app/features/purchasing/invoices/presentation/pages/purchase_invoices_screen.dart | read-only | Conventional registered engine list |
 | lib/app/features/splash/presentation/pages/splash_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/system_settings/presentation/pages/system_settings_screen.dart | settings | Policy/settings scoped page |

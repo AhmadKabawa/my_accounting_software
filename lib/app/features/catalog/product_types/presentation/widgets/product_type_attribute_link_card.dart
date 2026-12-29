@@ -68,7 +68,7 @@ class ProductTypeAttributeLinkCard extends StatelessWidget {
                 onPressed: busy || !canMoveUp ? null : onMoveUp,
               ),
               AppIconButton(
-                AppIcons.sortDescending,
+                AppIcons.moveSortDown,
                 tooltipKey: ProductTypesKeys.moveAttributeDown,
                 onPressed: busy || !canMoveDown ? null : onMoveDown,
               ),

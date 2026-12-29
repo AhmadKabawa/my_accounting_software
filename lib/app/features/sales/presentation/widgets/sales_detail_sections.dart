@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -9,6 +8,7 @@ import 'package:accounting_software/app/features/sales/domain/sales_history.dart
 import 'package:accounting_software/app/features/sales/presentation/localization/sales_keys.dart';
 import 'package:accounting_software/app/features/sales/presentation/routing/sales_routes.dart';
 import 'sales_values.dart';
+import 'sales_document_line.dart';
 
 List<AppPageSection> salesDetailSections(
   BuildContext context,
@@ -21,56 +21,7 @@ List<AppPageSection> salesDetailSections(
       titleKey: SalesKeys.items,
       children: [
         for (final line in document.lines)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: context.ui.spacing.sm,
-            children: [
-              AppText.raw(line.product, type: AppTextType.titleMedium),
-              AppText.raw([?line.sku, ?line.color, ?line.size].join(' · ')),
-              AppDetailFields(
-                fields: [
-                  AppDetailField(
-                    SalesKeys.quantity,
-                    saleNumber(line.quantity.toString()),
-                  ),
-                  if (line.returned case final quantity?)
-                    AppDetailField(
-                      SalesKeys.returned,
-                      saleNumber(quantity.toString()),
-                    ),
-                  AppDetailField(
-                    SalesKeys.unitPrice,
-                    saleAmount(row, value: line.price),
-                  ),
-                  if (line.discount case final discount?)
-                    AppDetailField(
-                      SalesKeys.discount,
-                      saleAmount(row, value: discount),
-                    ),
-                  AppDetailField(
-                    SalesKeys.net,
-                    saleAmount(row, value: line.net),
-                  ),
-                  if (line.condition case final condition?)
-                    AppDetailField(
-                      SalesKeys.condition,
-                      AppText(conditionLabel(condition)),
-                    ),
-                  if (line.reason case final reason?)
-                    AppDetailField(SalesKeys.reason, AppText.raw(reason)),
-                  if (line.restock case final restock?)
-                    AppDetailField(
-                      SalesKeys.restock,
-                      AppText(
-                        restock
-                            ? SalesKeys.returnedToStock
-                            : SalesKeys.noStockMovement,
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
+          SalesDocumentLine(key: ValueKey(line.id), row: row, line: line),
       ],
     ),
     AppPageSection(

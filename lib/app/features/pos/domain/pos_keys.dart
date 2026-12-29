@@ -120,6 +120,7 @@ enum PosKeys implements AppKey {
     'Scan a barcode to add the first item',
   ),
   quantity('الكمية', 'Quantity'),
+  unitPrice('سعر الوحدة', 'Unit price'),
   discount('الخصم · F6', 'Discount · F6'),
   lineDiscount('خصم السطر', 'Line discount'),
   estimated(
