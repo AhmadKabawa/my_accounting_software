@@ -1,7 +1,7 @@
 import 'package:accounting_software/app/core/presentation/state_management/base_cubit.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/features/on_boarding/presentation/cubit/on_boarding_effect.dart';
-import 'package:accounting_software/app/features/on_boarding/data/model/on_boarding_model.dart';
+import 'package:accounting_software/app/features/on_boarding/presentation/model/on_boarding_model.dart';
 import 'package:accounting_software/app/features/on_boarding/presentation/cubit/on_boarding_state.dart';
 
 class OnBoardingCubit extends BaseCubit<OnBoardingState, OnBoardingEffect> {
