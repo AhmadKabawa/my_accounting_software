@@ -134,6 +134,12 @@ class ReorderCubit extends PagedListCubit<ReorderLevel,ReorderQuery,PagedMutatio
   Future<void> save() async {
     final target=warehouse;
     if(target==null||!canWrite||draft.busy||!draft.dirty||!draft.valid)return;
+    final writeAccess=access.state;
+    final writeScope=scope;
+    // An access refresh or branch switch invalidates this pending operation,
+    // even when the final snapshot grants the same warehouse permission.
+    bool sameWriteScope()=>!isClosed&&identical(access.state,writeAccess)&&
+      target==warehouse&&canWrite;
     final edits=draft.edits;
     final upserts=edits.where((e)=>!e.deletes).toList();
     final deletes=edits.where((e)=>e.deletes).map((e)=>e.variantId).toList();
@@ -141,29 +147,33 @@ class ReorderCubit extends PagedListCubit<ReorderLevel,ReorderQuery,PagedMutatio
     var saved=0;
     Failure? failure;
     try{
-      final r=await repository.upsert(target,upserts,scope);
+      final r=sameWriteScope()
+        ?await repository.upsert(target,upserts,writeScope)
+        :const Left<Failure,Unit>(PermissionFailure());
       if(isClosed)return;
       r.fold((f)=>failure=f,(_){saved+=upserts.length;draft.removeSaved(upserts.map((e)=>e.variantId));});
+      if(failure==null&&!sameWriteScope())failure=const PermissionFailure();
       // Separate HTTP mutations: keep the failed part pending; never say all
       // succeeded. Delete bounded batches to avoid URL length limits.
       if(failure==null){
         for(var start=0;start<deletes.length;start+=100){
           final batch=deletes.skip(start).take(100).toList();
-          final d=await repository.delete(target,batch,scope);
+          final d=await repository.delete(target,batch,writeScope);
           if(isClosed)return;
           d.fold((f)=>failure=f,(_){saved+=batch.length;draft.removeSaved(batch);});
+          if(failure==null&&!sameWriteScope())failure=const PermissionFailure();
           if(failure!=null)break;
         }
       }
       if(failure!=null){
-        if(saved>0)messages.post(ReorderKeys.partial,MessageType.error);
+        if(saved>0&&draft.dirty)messages.post(ReorderKeys.partial,MessageType.error);
         messages.post(failure!.messageKey,MessageType.error);
       }else{
         messages.post(ReorderKeys.saved,MessageType.success);
       }
       if(saved>0&&!isClosed){
         _invalidateStats();
-        await reloadAfterMutation(PagedMutationKind.updated);
+        if(sameWriteScope())await reloadAfterMutation(PagedMutationKind.updated);
       }
     }finally{if(!isClosed)draft.setBusy(false);}
   }
