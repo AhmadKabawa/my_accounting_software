@@ -134,6 +134,7 @@ enum PurchaseEntryKeys implements AppKey {
   brand(ar: 'الماركة', en: 'Brand'),
   productType(ar: 'نوع المنتج', en: 'Product type'),
   variantDetails(ar: 'تفصيل', en: 'Details'),
+  variesByVariant(ar: 'تختلف حسب المتغير', en: 'Varies by variant'),
   addToInvoice(
     ar: 'إضافة إلى الفاتورة',
     en: 'Add to invoice',

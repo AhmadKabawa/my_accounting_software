@@ -35,6 +35,7 @@ class PurchaseEntryDialog extends StatefulWidget {
     required this.warehouses,
     required this.access,
     required this.canScan,
+    this.initialVariantId,
   });
 
   final PurchaseInvoiceForm form;
@@ -44,6 +45,7 @@ class PurchaseEntryDialog extends StatefulWidget {
   final List<AccessWarehouse> warehouses;
   final AccessCubit access;
   final bool Function() canScan;
+  final int? initialVariantId;
 
   @override
   State<PurchaseEntryDialog> createState() => _PurchaseEntryDialogState();
@@ -140,6 +142,14 @@ class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
             ),
         },
       );
+      if (widget.initialVariantId case final id?) {
+        _expanded = true;
+        if (!variants.containsKey(id)) {
+          _error = PurchasingInvoiceKeys.scanOutsideMatrix;
+        } else if (!matrix.incrementScannedVariant(id)) {
+          _error = PurchasingInvoiceKeys.invalidQuantity;
+        }
+      }
       _quantity.text = matrix.uniformValue(PurchaseVariantMatrix.quantityLayer);
       _cost.text = matrix.uniformValue(PurchaseVariantMatrix.costLayer);
       setState(() {

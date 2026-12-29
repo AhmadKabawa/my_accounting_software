@@ -46,6 +46,22 @@ class PurchaseFormLine extends Equatable {
   final int? taxRateId;
   final String? notes;
 
+  Money? previewTotal(int currencyId) {
+    if (needsCost) return null;
+    try {
+      return PurchaseInvoiceAmounts.calculateLine(
+        PurchaseInvoiceLineInput(
+          quantity: quantity,
+          unitCost: Money(unitCost, currencyId),
+          discount: Money(discount, currencyId),
+          tax: Money(tax, currencyId),
+        ),
+      ).total;
+    } on ArgumentError {
+      return null;
+    }
+  }
+
   PurchaseFormLine inWarehouse(int target) => PurchaseFormLine(
     id: id,
     productId: productId,

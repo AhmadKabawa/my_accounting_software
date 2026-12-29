@@ -14,6 +14,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_inline_ban
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
+import 'package:accounting_software/app/core/presentation/widgets/pos_layout/pos_layout.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import '../../domain/purchase_invoice_reference_repository.dart';
 import '../cubit/purchase_invoice_form_cubit.dart';
@@ -23,6 +24,7 @@ import '../localization/purchasing_invoice_keys.dart';
 import '../routing/purchase_invoices_routes.dart';
 import '../widgets/form/purchase_form_header.dart';
 import '../widgets/form/purchase_form_lines.dart';
+import '../widgets/form/purchase_form_totals.dart';
 
 /// New invoice ([id] null) or edit of a saved draft. Posting happens on the
 /// details screen, after the draft was saved.
@@ -66,6 +68,7 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
       child: BlocBuilder<PurchaseInvoiceFormCubit, PurchaseInvoiceFormState>(
         builder: (context, state) {
           final cubit = context.read<PurchaseInvoiceFormCubit>();
+          final references = sl<PurchaseInvoiceReferenceRepository>();
           return switch (state) {
             PurchaseInvoiceFormLoading() => const AppPageBody(
               child: AppSkeleton.card(),
@@ -86,39 +89,31 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
               dirty: state.dirty,
               onSave: () => _save(context, cubit),
               onCancel: () => _leave(context, state),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: context.ui.spacing.md,
-                children: [
-                  if (state.messageKey case final messageKey?)
-                    InlineBanner(
-                      messageKey: messageKey,
-                      variant: InlineBannerVariant.error,
-                    ),
-                  PurchaseFormHeader(
-                    state: state,
-                    cubit: cubit,
-                    references: sl<PurchaseInvoiceReferenceRepository>(),
-                    access: snapshot,
-                  ),
-                  PurchaseFormLines(
-                    state: state,
-                    cubit: cubit,
-                    references: sl<PurchaseInvoiceReferenceRepository>(),
-                    access: snapshot,
-                    onCreateProduct: id == null
-                        ? () => _create(
-                            context,
-                            cubit,
-                            '${ProductsRoutes.newProduct.path}?quick=1',
-                          )
-                        : null,
-                  ),
-                  if (!state.canSave && !state.saving && !state.blocked)
-                    const InlineBanner(
-                      messageKey: PurchaseEntryKeys.incompleteForm,
-                    ),
-                ],
+              footerSummary: purchaseFormTotals(state),
+              layoutBuilder: (context, header, lines, footer) => _cashier(
+                header: header,
+                lines: lines,
+                footer: footer,
+                invoiceFields: PurchaseFormHeader(
+                  state: state,
+                  cubit: cubit,
+                  references: references,
+                  access: snapshot,
+                ),
+                state: state,
+              ),
+              child: PurchaseFormLines(
+                state: state,
+                cubit: cubit,
+                references: references,
+                access: snapshot,
+                onCreateProduct: id == null
+                    ? () => _create(
+                        context,
+                        cubit,
+                        '${ProductsRoutes.newProduct.path}?quick=1',
+                      )
+                    : null,
               ),
             ),
           };
@@ -126,6 +121,37 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
       ),
     );
   }
+
+  Widget _cashier({
+    required Widget header,
+    required Widget lines,
+    required Widget footer,
+    required Widget invoiceFields,
+    required PurchaseInvoiceFormReady state,
+  }) => LayoutBuilder(
+    builder: (context, constraints) {
+      final wide = constraints.maxWidth >= PosLayout.wideBreakpoint;
+      final scroll = ListView(
+        children: [
+          if (state.messageKey case final message?)
+            InlineBanner(
+              messageKey: message,
+              variant: InlineBannerVariant.error,
+            ),
+          if (!wide) ...[invoiceFields, context.ui.spacing.gap(AppSpacing.md)],
+          lines,
+          if (!state.canSave && !state.saving && !state.blocked)
+            const InlineBanner(messageKey: PurchaseEntryKeys.incompleteForm),
+        ],
+      );
+      return PosLayout(
+        header: header,
+        cart: scroll,
+        summary: footer,
+        settlementDetails: wide ? ListView(children: [invoiceFields]) : null,
+      );
+    },
+  );
 
   Future<void> _save(
     BuildContext context,

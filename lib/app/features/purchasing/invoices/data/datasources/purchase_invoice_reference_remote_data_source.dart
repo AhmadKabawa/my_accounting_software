@@ -33,6 +33,14 @@ class PurchaseInvoiceReferenceRemoteDataSource {
     },
   );
 
+  static const _productColumns = 'id,name,model_code,brand_id,product_type_id';
+
+  Future<ApiResult<PurchaseProductOption>> product(int id) => _single(
+    PurchaseInvoiceReferenceEndpoints.products,
+    PurchaseInvoiceReferenceModels.product,
+    {'select': _productColumns, 'id': 'eq.$id'},
+  );
+
   Future<ApiResult<PaginatedResult<PurchaseProductOption>>> products({
     required String search,
     required int page,
@@ -43,7 +51,7 @@ class PurchaseInvoiceReferenceRemoteDataSource {
     PurchaseInvoiceReferenceModels.product,
     page,
     {
-      'select': 'id,name,model_code,brand_id,product_type_id',
+      'select': _productColumns,
       'order': 'name.asc,id.asc',
       if (brandIds.isNotEmpty) 'brand_id': 'in.(${brandIds.join(',')})',
       if (typeIds.isNotEmpty) 'product_type_id': 'in.(${typeIds.join(',')})',

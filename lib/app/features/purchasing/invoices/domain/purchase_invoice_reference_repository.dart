@@ -12,6 +12,8 @@ abstract interface class PurchaseInvoiceReferenceRepository {
     bool includeInactive = false,
   });
 
+  Future<Either<Failure, PurchaseProductOption>> product(int id);
+
   Future<Either<Failure, PaginatedResult<PurchaseProductOption>>> products({
     required String search,
     required int page,
