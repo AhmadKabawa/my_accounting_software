@@ -16,6 +16,7 @@ import 'package:accounting_software/app/features/catalog/countries/presentation/
 import 'package:accounting_software/app/features/catalog/seasons/presentation/localization/seasons_keys.dart';
 import 'package:accounting_software/app/features/catalog/collections/presentation/localization/collections_keys.dart';
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
 import 'package:accounting_software/app/shell/destinations.dart';
 
 class _PhoneSidebarTestKey implements AppKey {
@@ -109,7 +110,7 @@ void main() {
     expect(find.text('Brands'), findsOneWidget);
   });
 
-  testWidgets('the products section lists products, brands, catalog and prices', (
+  testWidgets('the products section lists products, master data and prices', (
     tester,
   ) async {
     await _pump(
@@ -122,8 +123,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(NavKeys.groupPricing.en));
     await tester.pumpAndSettle();
-    expect(find.text(CatalogHubKeys.title.en), findsOneWidget);
-    expect(find.text(BrandsKeys.title.en), findsOneWidget);
+    expect(find.text(ProductsKeys.title.en), findsOneWidget);
+    expect(find.text(NavKeys.masterData.en), findsOneWidget);
+    expect(find.text(BrandsKeys.title.en), findsNothing);
     expect(find.text(PricingKeys.titleLists.en), findsOneWidget);
     expect(find.text(PricingKeys.titleRules.en), findsOneWidget);
     expect(find.text(SeasonsKeys.title.en), findsNothing);
@@ -260,18 +262,17 @@ void main() {
     expect(find.text('Brands'), findsNothing);
   });
 
-  test('catalog owns reference pages except its separate brands destination', () {
+  test('master data owns reference pages including brands, but not products', () {
     final section = appDestinations[4].item;
     final masterData = section.children.singleWhere(
       (child) => child.path == '/catalog',
     );
     expect(AppSidebar.isChildActive(masterData, '/catalog'), isTrue);
-    expect(AppSidebar.isChildActive(masterData, '/catalog/brands/x'), isFalse);
-    final brands = section.children.singleWhere(
-      (child) => child.path == '/catalog/brands',
-    );
-    expect(AppSidebar.isChildActive(brands, '/catalog/brands/x'), isTrue);
+    expect(AppSidebar.isChildActive(masterData, '/catalog/brands'), isTrue);
+    expect(AppSidebar.isChildActive(masterData, '/catalog/brands/x'), isTrue);
+    expect(section.children.any((child) => child.path == '/catalog/brands'), isFalse);
     expect(AppSidebar.isChildActive(masterData, '/catalog/products'), isFalse);
+    expect(AppSidebar.isChildActive(masterData, '/catalog/products/x'), isFalse);
     expect(masterData.alsoActiveFor, contains(CountriesRoutes.countries.path));
   });
 
@@ -281,7 +282,17 @@ void main() {
       NavKeys.groupProducts,
       NavKeys.groupPricing,
     ]);
-    expect(groups.map((group) => group.children.length), [3, 4]);
+    expect(groups.map((group) => group.children.length), [2, 4]);
+    expect(groups.first.children.map((child) => child.path), [
+      '/catalog/products',
+      '/catalog',
+    ]);
+    expect(groups.last.children.map((child) => child.path), [
+      '/pricing/price-lists',
+      '/pricing/price-rules',
+      '/pricing/costs',
+      '/pricing/alerts',
+    ]);
   });
 
   test('children without a group stay in one heading-less group, in order', () {
