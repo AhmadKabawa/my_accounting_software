@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
 import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -15,8 +16,10 @@ import 'package:accounting_software/app/core/access/models/access_snapshot.dart'
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
@@ -31,6 +34,34 @@ import '../../helpers/screen_matrix.dart';
 class _Access extends Mock implements AccessRepository {}
 
 class _Api extends Mock implements IApiClient {}
+
+class _VariantApi extends _Api {
+  int calls = 0;
+
+  @override
+  Future<ApiResult<T>> get<T>(
+    AppEndpoint path, {
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    JsonFactory<T>? fromJson,
+    JsonListFactory<T>? fromJsonList,
+    CancelToken? cancelToken,
+    bool? requiresAuth,
+  }) async {
+    calls++;
+    expect(path.path, '/rest/v1/product_variants');
+    expect(queryParameters?['id'], 'eq.2');
+    expect(queryParameters?['limit'], '1');
+    return ApiSuccess(fromJsonList!([
+      {
+        'id': 2, 'product_id': 1, 'sku': 'SKU-2', 'variant_name': '',
+        'product': {'name': 'Shirt'},
+        'color': {'name': 'Blue'},
+        'size': {'name': 'Large'},
+      },
+    ]));
+  }
+}
 
 const _lookups = StockLookups(
   [StockProduct(1, 'Extremely long product name in the inventory catalogue')],
@@ -111,10 +142,15 @@ class _Repository extends InventoryRepository {
   _Repository({this.adjustmentWarehouse}) : super(_Api());
   final int? adjustmentWarehouse;
   int lookupCalls = 0;
+  int? lookupVariant;
 
   @override
-  Future<Either<Failure, StockLookups>> lookups(InventoryScope scope) async {
+  Future<Either<Failure, StockLookups>> lookups(
+    InventoryScope scope, {
+    int? variant,
+  }) async {
     lookupCalls++;
+    lookupVariant = variant;
     return const Right(_lookups);
   }
   @override
@@ -175,6 +211,21 @@ class _Repository extends InventoryRepository {
 }
 
 void main() {
+  test('history reads the selected variant identity in one scoped request', () async {
+    final api = _VariantApi();
+    final repository = InventoryRepository(api);
+    final denied = await repository.lookups(InventoryScope(_snapshot(read: false)), variant: 2);
+    expect(denied.isLeft(), isTrue);
+    expect(api.calls, 0);
+
+    final result = await repository.lookups(InventoryScope(_snapshot()), variant: 2);
+    final options = result.getOrElse(() => throw StateError('lookup failed'));
+    expect(api.calls, 1);
+    expect(options.products.single.name, 'Shirt');
+    expect(options.variants.single.sku, 'SKU-2');
+    expect(options.variants.single.displayName, 'Blue / Large');
+  });
+
   test(
     'inventory search and sorting preserve warehouse scope before paging',
     () {
@@ -396,6 +447,7 @@ void main() {
             await access.close();
             await sl.reset();
           });
+          final repository = _Repository();
           await pumpScreenMatrix(
             tester,
             width: width,
@@ -403,7 +455,7 @@ void main() {
             dark: false,
             home: Scaffold(
               body: InventoryPage(
-                repository: _Repository(),
+                repository: repository,
                 flashMessages: FlashMessages(),
                 access: access,
                 variant: variant,
@@ -414,6 +466,8 @@ void main() {
             find.byWidgetPredicate((w) => w is CrudListScreen),
             findsOneWidget,
           );
+          expect(repository.lookupCalls, 1);
+          expect(repository.lookupVariant, variant);
           if (variant == null) {
             void expectIdentity() {
               expect(find.text(_lookups.products.first.name), findsWidgets);

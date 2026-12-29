@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/presentation/config/catalog_hub_areas.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
+import 'package:accounting_software/app/features/catalog/brands/presentation/routing/brands_routes.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/features/catalog/countries/presentation/routing/countries_routes.dart';
 import 'package:accounting_software/app/shell/destinations.dart';
@@ -31,7 +32,7 @@ void main() {
       ),
     );
 
-    // Products has its own entry; "Master data" owns every other hub page.
+    // Products and brands have their own entries; the catalog owns the remaining hub pages.
     final children = appDestinations
         .singleWhere((d) => d.item.label == NavKeys.productsPricing)
         .item
@@ -40,7 +41,8 @@ void main() {
       (child) => child.path == CatalogRoutes.hub.path,
     );
     final sidebarPaths = {
-      ProductsRoutes.products.path,
+      children.singleWhere((child) => child.path == ProductsRoutes.products.path).path,
+      children.singleWhere((child) => child.path == BrandsRoutes.brands.path).path,
       ...masterData.alsoActiveFor,
     };
     expect(hubPaths, unorderedEquals(sidebarPaths));

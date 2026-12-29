@@ -16,7 +16,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_view/
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
-import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
+import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate_list_query.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/exchange_rates_list_cubit.dart';
@@ -118,8 +119,8 @@ get exchangeRatesListConfig => CrudListConfig(
   breadcrumb: (context) => AppBreadcrumb(
     items: [
       AppBreadcrumbItem(
-        label: FinanceKeys.title,
-        onTap: () => context.go('/finance/currencies'),
+        label: NavKeys.finance,
+        onTap: () => context.go(FinanceRoutes.overview.path),
       ),
       const AppBreadcrumbItem(label: ExchangeRatesKeys.title),
     ],

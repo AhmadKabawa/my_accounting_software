@@ -8,12 +8,12 @@ class BankAccess {
 
   bool get ready => access.state.isReady;
 
-  bool get manageBanks => ready && access.canAny([
+  static final _manageBanks = Permission.anyOf([
     Permissions.finance.manage,
     Permissions.masterData.manage,
   ]);
 
-  bool get readAccounts => ready && access.canAny([
+  static final _readAccounts = Permission.anyOf([
     Permissions.finance.view,
     Permissions.finance.manage,
     Permissions.finance.payments,
@@ -23,6 +23,12 @@ class BankAccess {
     Permissions.reconcile.cash,
     Permissions.sales.post,
   ]);
+
+  static final readDirectory = Permission.anyOf([_readAccounts, _manageBanks]);
+
+  bool get manageBanks => can(_manageBanks);
+  bool get readAccounts => can(_readAccounts);
+  bool get canListBanks => can(readDirectory);
 
   bool get manageAccounts => ready && access.can(Permissions.finance.manage);
 
