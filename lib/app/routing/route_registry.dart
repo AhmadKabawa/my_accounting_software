@@ -116,7 +116,6 @@ List<RouteItem> buildRouteRegistry({
   ...FinancialAccountsRoutes.all,
   ...FinanceMasterRoutes.all,
   BalancesRoutes.balances,
-  InventoryRoutes.overview,
   ...PurchaseInvoicesRoutes.all,
   ReturnsRoutes.list,
   InventoryRoutes.damaged,
