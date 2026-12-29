@@ -10,6 +10,7 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_editor/cr
 import 'package:accounting_software/app/features/pricing/price_lists/domain/price_list.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_list_form_cubit.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
+import 'package:accounting_software/app/features/pricing/shared/domain/pricing_failure_keys.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/pricing_form_layout.dart';
 
@@ -70,7 +71,7 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
     final currency = _currencyId;
     if (currency == null) {
       setState(
-        () => _errors['currency'] = PricingKeys.required.tr(context: context),
+        () => _errors['currency'] = PricingFailureKeys.required.tr(context: context),
       );
       return;
     }
