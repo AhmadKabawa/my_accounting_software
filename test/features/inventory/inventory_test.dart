@@ -1,5 +1,13 @@
 import 'dart:async';
 
+import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
+import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_document_adapter_impl.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_keys.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
@@ -94,13 +102,15 @@ class _ProductBalanceApi extends _Api {
     expect(requiresAuth, isTrue);
     expect(page, 1);
     expect(limit, 500);
-    return ApiSuccess(PaginatedResult(
-      items: rows.map(fromJson).toList(),
-      totalCount: rows.length,
-      currentPage: 1,
-      totalPages: 1,
-      totalIsExact: exact,
-    ));
+    return ApiSuccess(
+      PaginatedResult(
+        items: rows.map(fromJson).toList(),
+        totalCount: rows.length,
+        currentPage: 1,
+        totalPages: 1,
+        totalIsExact: exact,
+      ),
+    );
   }
 }
 
@@ -257,6 +267,28 @@ class _Repository extends InventoryRepository {
       totalPages: 1,
     ),
   );
+}
+
+class _ProductBalanceRepository extends _Repository {
+  final requests = <InventoryQuery>[];
+
+  @override
+  Future<Either<Failure, StockProductBalance>> productBalance(
+    InventoryQuery query,
+    InventoryScope scope,
+    StockLookups lookups,
+  ) async {
+    requests.add(query);
+    return Right(
+      StockProductBalance([
+        (
+          unit: (id: 1, name: 'Piece'),
+          available: Decimal.parse('42.125'),
+          reserved: Decimal.one,
+        ),
+      ], hasUnknownUnits: false),
+    );
+  }
 }
 
 class _CountingRepository extends _Repository {
@@ -598,57 +630,67 @@ void main() {
     });
   }
 
-  test('selected product balances sum compatible units in the requested warehouse', () async {
-    const lookups = StockLookups([], [
-      StockVariant(1, 1, 'Small', '1', stockUnit: (id: 1, name: 'Piece')),
-      StockVariant(2, 1, 'Large', '2', stockUnit: (id: 1, name: 'Piece')),
-      StockVariant(3, 1, 'Box', '3', stockUnit: (id: 2, name: 'Box')),
-      StockVariant(4, 1, 'Other', '4'),
-    ]);
-    final api = _ProductBalanceApi([
-      _balanceRow(1, '9007199254740992.1', '0.75'),
-      _balanceRow(2, '0.2', '0.5'),
-      _balanceRow(3, '2', '0'),
-      _balanceRow(4, '7', '1'),
-    ]);
-    final result = await InventoryRepository(api).productBalance(
-      const InventoryQuery(product: 1, warehouse: 2, page: 3),
-      InventoryScope(_snapshot()),
-      lookups,
-    );
-    final balance = result.getOrElse(() => throw StateError('balance failed'));
-    expect(api.calls, 1);
-    expect(balance.hasUnknownUnits, isTrue);
-    expect(balance.partitions.map((entry) => entry.unit.name), ['Piece', 'Box']);
-    expect(balance.partitions.map((entry) => entry.available.toString()), [
-      '9007199254740992.3',
-      '2',
-    ]);
-    expect(balance.partitions.first.reserved.toString(), '1.25');
-  });
-
-  test('selected product balances reject unverified counts, duplicates and denied scope', () async {
-    const query = InventoryQuery(product: 1, warehouse: 2);
-    final row = _balanceRow(2, '2', '0');
-    final inexact = _ProductBalanceApi([row], exact: false);
-    final duplicate = _ProductBalanceApi([row, row]);
-    for (final api in [inexact, duplicate]) {
+  test(
+    'selected product balances sum compatible units in the requested warehouse',
+    () async {
+      const lookups = StockLookups([], [
+        StockVariant(1, 1, 'Small', '1', stockUnit: (id: 1, name: 'Piece')),
+        StockVariant(2, 1, 'Large', '2', stockUnit: (id: 1, name: 'Piece')),
+        StockVariant(3, 1, 'Box', '3', stockUnit: (id: 2, name: 'Box')),
+        StockVariant(4, 1, 'Other', '4'),
+      ]);
+      final api = _ProductBalanceApi([
+        _balanceRow(1, '9007199254740992.1', '0.75'),
+        _balanceRow(2, '0.2', '0.5'),
+        _balanceRow(3, '2', '0'),
+        _balanceRow(4, '7', '1'),
+      ]);
       final result = await InventoryRepository(api).productBalance(
-        query,
+        const InventoryQuery(product: 1, warehouse: 2, page: 3),
         InventoryScope(_snapshot()),
-        _lookups,
+        lookups,
       );
-      expect(result.isLeft(), isTrue);
-    }
-    final blocked = _ProductBalanceApi([row]);
-    final result = await InventoryRepository(blocked).productBalance(
-      query,
-      InventoryScope(_snapshot(read: false)),
-      _lookups,
-    );
-    expect(result.fold((failure) => failure, (_) => null), isA<PermissionFailure>());
-    expect(blocked.calls, 0);
-  });
+      final balance = result.getOrElse(
+        () => throw StateError('balance failed'),
+      );
+      expect(api.calls, 1);
+      expect(balance.hasUnknownUnits, isTrue);
+      expect(balance.partitions.map((entry) => entry.unit.name), [
+        'Piece',
+        'Box',
+      ]);
+      expect(balance.partitions.map((entry) => entry.available.toString()), [
+        '9007199254740992.3',
+        '2',
+      ]);
+      expect(balance.partitions.first.reserved.toString(), '1.25');
+    },
+  );
+
+  test(
+    'selected product balances reject unverified counts, duplicates and denied scope',
+    () async {
+      const query = InventoryQuery(product: 1, warehouse: 2);
+      final row = _balanceRow(2, '2', '0');
+      final inexact = _ProductBalanceApi([row], exact: false);
+      final duplicate = _ProductBalanceApi([row, row]);
+      for (final api in [inexact, duplicate]) {
+        final result = await InventoryRepository(
+          api,
+        ).productBalance(query, InventoryScope(_snapshot()), _lookups);
+        expect(result.isLeft(), isTrue);
+      }
+      final blocked = _ProductBalanceApi([row]);
+      final result = await InventoryRepository(
+        blocked,
+      ).productBalance(query, InventoryScope(_snapshot(read: false)), _lookups);
+      expect(
+        result.fold((failure) => failure, (_) => null),
+        isA<PermissionFailure>(),
+      );
+      expect(blocked.calls, 0);
+    },
+  );
 
   test('history reads the selected variant identity in one scoped request', () async {
     final api = _VariantApi();
@@ -867,6 +909,111 @@ void main() {
         }
       },
     );
+  }
+
+  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+    for (final direction in TextDirection.values) {
+      for (final dark in [false, true]) {
+        testWidgets('inventory product rollup $width $direction dark=$dark', (
+          tester,
+        ) async {
+          final rtl = direction == TextDirection.rtl;
+          useTranslations(Locale(rtl ? 'ar' : 'en'));
+          final repo = _Access();
+          when(repo.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
+          final access = AccessCubit(getMyAccess: GetMyAccessUseCase(repo));
+          await access.load();
+          final repository = _ProductBalanceRepository();
+          sl.registerFactory<FlashMessages>(FlashMessages.new);
+          sl.registerSingleton<AppSettingsManager>(
+            AppSettingsManager(storage: MemoryStorage()),
+          );
+          sl.registerSingleton<ProductLineDocumentAdapter>(
+            const ProductLineDocumentAdapterImpl(),
+          );
+          addTearDown(() async {
+            await access.close();
+            await sl.reset();
+          });
+          await pumpScreenMatrix(
+            tester,
+            width: width,
+            direction: direction,
+            dark: dark,
+            home: Scaffold(
+              body: InventoryPage(
+                repository: repository,
+                flashMessages: FlashMessages(),
+                access: access,
+              ),
+            ),
+          );
+          final filters = find.byWidgetPredicate(
+            (widget) =>
+                widget is AppButton && widget.labelKey == CatalogUiKeys.filters,
+          );
+          await tester.ensureVisible(filters);
+          await tester.tap(filters);
+          await tester.pumpAndSettle();
+          final product = find.byWidgetPredicate(
+            (widget) =>
+                widget is CoreEntityPickerField<int> &&
+                widget.label ==
+                    (rtl ? InventoryKeys.product.ar : InventoryKeys.product.en),
+          );
+          final trigger = find
+              .descendant(of: product, matching: find.byType(InkWell))
+              .first;
+          await tester.ensureVisible(trigger);
+          await tester.tap(trigger);
+          await tester.pumpAndSettle();
+          final choice = find
+              .text(_lookups.products.first.name)
+              .hitTestable()
+              .last;
+          await tester.tap(choice);
+          await tester.pumpAndSettle();
+          final sheet = find.byType(BottomSheet);
+          if (sheet.evaluate().isNotEmpty) {
+            final apply = find.descendant(
+              of: sheet,
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is AppButton &&
+                    widget.labelKey == CatalogUiKeys.apply,
+              ),
+            );
+            await tester.ensureVisible(apply);
+            await tester.tap(apply);
+          } else {
+            await tester.tap(filters);
+          }
+          await tester.pumpAndSettle();
+          expect(
+            repository.requests.single.product,
+            _lookups.products.first.id,
+          );
+          final line = find.byType(ProductLine);
+          expect(line, findsOneWidget);
+          expect(
+            find.descendant(of: line, matching: find.text('42.125')),
+            findsOneWidget,
+          );
+          final sku = find.text('SKU: LONG-SKU-000001');
+          expect(sku, findsNothing);
+          final expand = find.byTooltip(
+            rtl
+                ? ProductTaskKeys.expandVariants.ar
+                : ProductTaskKeys.expandVariants.en,
+          );
+          await tester.ensureVisible(expand);
+          await tester.tap(expand);
+          await tester.pumpAndSettle();
+          expect(sku, findsWidgets);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
   }
 
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
