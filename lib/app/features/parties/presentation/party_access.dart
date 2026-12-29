@@ -3,9 +3,11 @@ import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/features/parties/domain/party_models.dart';
 
 class PartyAccess {
-  const PartyAccess({required this.ready, required this.can});
+  const PartyAccess({required this.ready, required this.can, this.scopeKey});
   final bool Function() ready;
   final bool Function(Permission) can;
+  /// Immutable authenticated scope; absent keys must never permit count reuse.
+  final Object? Function()? scopeKey;
 
   static final readPermission = Permissions.parties.view;
   bool get partiesRead => ready() && can(readPermission);
