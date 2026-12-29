@@ -90,10 +90,10 @@ class _ProductBalanceApi extends _Api {
     Map<String, dynamic>? queryParameters,
     Options? options,
     CancelToken? cancelToken,
-    bool requiresAuth = true,
-    PaginatedParser parser = PaginatedParserPresets.supabase,
-    int page = 1,
-    int limit = 20,
+    bool? requiresAuth = true,
+    PaginatedParser? parser = PaginatedParserPresets.supabase,
+    int? page = 1,
+    int? limit = 20,
   }) async {
     calls++;
     expect(path.path, '/rest/v1/v_stock_available');
