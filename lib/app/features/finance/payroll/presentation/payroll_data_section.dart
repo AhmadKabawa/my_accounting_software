@@ -85,7 +85,8 @@ Widget _data(
       ),
       onRowTap: (row) async {
         final context = data.context;
-        if (payroll == null || context == null) return;
+        if (payroll == null || context == null || !cubit.canUseRows ||
+            !identical(cubit.data, payroll)) return;
         final path = Uri(
           path: FinanceRoutes.payroll.path,
           queryParameters: {
@@ -102,7 +103,7 @@ Widget _data(
         remote: cubit.remote,
         branch: cubit.branch,
         employee: row,
-        data: payroll,
+        data: cubit.canUseRows ? payroll : null,
         reload: cubit.refresh,
       ),
     ),

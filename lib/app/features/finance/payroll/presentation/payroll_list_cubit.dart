@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/foundation/types/paginated_result.d
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
+import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/features/finance/payroll/data/payroll_remote.dart';
 import 'package:accounting_software/app/features/finance/payroll/domain/payroll.dart';
@@ -24,17 +25,52 @@ class PayrollListCubit
 
   final PayrollRemote remote;
   final int branch;
-  PayrollData? data;
+  int _request = 0;
+  ({
+    PayrollQuery query,
+    PaginatedResult<PayrollEmployee> page,
+    PayrollData payload,
+  })? _snapshot;
+
+  /// Only metadata belonging to the page currently displayed is usable.
+  PayrollData? get data {
+    final snapshot = _snapshot;
+    return snapshot != null && snapshot.query == state.query &&
+        identical(snapshot.page, state.result) ? snapshot.payload : null;
+  }
+
+  bool get canUseRows =>
+      state.status == PagedListStatus.ready && state.failure == null && data != null;
+
+  @override
+  void applyQuery(PayrollQuery query) {
+    if (query != state.query) _request++;
+    if (query.month != state.query.month) {
+      // Old-month rows and monetary metadata must not remain under a new month.
+      selection.clear();
+      emit(state.copyWith(query: query, clearResult: true, clearFailure: true));
+      return;
+    }
+    super.applyQuery(query);
+  }
+
+  @override
+  void searchChanged(String value) {
+    // Core invalidates the active page immediately, before its debounced load.
+    _request++;
+    super.searchChanged(value);
+  }
+
 
   @override
   Future<Either<Failure, PaginatedResult<PayrollEmployee>>> fetch(
     PayrollQuery query,
   ) async {
+    final request = ++_request;
     final result = await remote.page(branch, query);
     return result.toEither().map((payload) {
-      if (!isClosed && state.query == query) data = payload;
       final count = payload.employeeCount;
-      return count == null
+      final page = count == null
           ? query.pageSnapshot(payload)
           : PaginatedResult(
               items: payload.employees,
@@ -42,6 +78,10 @@ class PayrollListCubit
               currentPage: query.page,
               totalPages: (count + query.pageSize - 1) ~/ query.pageSize,
             );
+      if (!isClosed && request == _request && state.query == query) {
+        _snapshot = (query: query, page: page, payload: payload);
+      }
+      return page;
     });
   }
 
