@@ -123,49 +123,7 @@ inventoryConfig(
       const AppText(InventoryKeys.scoped),
     ],
   ],
-  extraToolbarActions: variant == null
-      ? (slot) {
-          final snapshot = slot.cubit.scope.snapshot;
-          final count = CountScope(snapshot);
-          final reorder = ReorderScope(snapshot);
-          final warehouse = slot.state.query.warehouse;
-          final actions = [
-            if (count.writable.isNotEmpty &&
-                (warehouse == null || count.operates(warehouse)))
-              AppMenuEntry(
-                label: CountKeys.add,
-                icon: AppIcons.add,
-                onSelected: () => slot.context.push(
-                  InventoryRoutes.newAdjustmentPath(warehouse),
-                ),
-              ),
-            if (count.canRead)
-              AppMenuEntry(
-                label: CountKeys.title,
-                icon: AppIcons.checklist,
-                onSelected: () =>
-                    slot.context.push(InventoryRoutes.adjustments.path),
-              ),
-            if (reorder.can(ReorderScope.read) &&
-                (warehouse == null || reorder.reads(warehouse)))
-              AppMenuEntry(
-                label: ReorderKeys.editLevels,
-                icon: AppIcons.settings,
-                onSelected: () =>
-                    slot.context.push(ReorderRoutes.path(warehouse)),
-              ),
-          ];
-          return [
-            if (actions.isNotEmpty)
-              AppMenu(
-                entries: actions,
-                tooltipKey: InventoryKeys.stockActions,
-                labelKey: InventoryKeys.stockActions,
-                icon: AppIcons.menu,
-              ),
-          ];
-        }
-      : null,
+  extraToolbarActions: variant == null ? _inventoryActions : null,
   filterControls: (slot) => _filters(slot, options, variant),
   activeFilters: (slot) => _chips(slot, options),
   onPageSizeChanged: (cubit, size) =>

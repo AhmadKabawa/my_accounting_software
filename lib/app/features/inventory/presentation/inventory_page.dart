@@ -49,6 +49,7 @@ import 'package:accounting_software/app/features/inventory/presentation/routing/
 part 'inventory_list_config.dart';
 part 'sections/inventory_rows.dart';
 part 'sections/inventory_counts.dart';
+part 'sections/inventory_actions.dart';
 
 class InventoryPage extends StatefulWidget {
   const InventoryPage({
