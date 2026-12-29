@@ -49,7 +49,7 @@ CrudListConfig<ReorderLevel,ReorderQuery,ReorderCubit,PagedMutationKind> reorder
   filterControls:(s)=>reorderFilters(s.cubit,s.state.query),
   activeFilters:(s)=>reorderChips(s.context,s.cubit,s.state.query),
   extraToolbarActions:(s)=>[
-    if(editDevice&&s.cubit.canWrite)
+    if(editDevice&&s.cubit.canCopyWarehouseLevels)
       ListenableBuilder(listenable:s.cubit.draft,builder:(context,_)=>AppButton(ReorderKeys.copy,
         icon:AppIcons.copy,variant:AppButtonVariant.outlined,
         onPressed:s.cubit.draft.dirty||s.cubit.draft.busy||s.cubit.scope.warehouses.length<2?null:()=>copyLevels(context,s.cubit))),
@@ -84,6 +84,7 @@ Widget _stats(ReorderSlot s){
   final c=s.cubit;
   final q=s.state.query;
   return Column(crossAxisAlignment:CrossAxisAlignment.stretch,spacing:s.context.ui.spacing.md,children:[
+    if(q.product!=null)const AppText(ReorderKeys.productLevelScope),
     ListenableBuilder(listenable:c.draft,builder:(context,_)=>CoreEntityPickerField<int>(
       label:ReorderKeys.warehouseLevelScope.tr(context:context),isRequired:true,clearable:false,
       enabled:!c.draft.busy,

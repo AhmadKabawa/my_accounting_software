@@ -25,7 +25,9 @@ List<Widget> _inventoryActions(_Slot slot) {
       AppMenuEntry(
         label: ReorderKeys.editLevels,
         icon: AppIcons.settings,
-        onSelected: () => slot.context.push(ReorderRoutes.path(warehouse)),
+        onSelected: () => slot.context.push(
+          ReorderRoutes.path(warehouse, product: slot.state.query.product),
+        ),
       ),
   ];
   return [
