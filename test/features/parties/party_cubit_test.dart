@@ -189,6 +189,12 @@ class _AccessRepository implements AccessRepository {
       ));
 }
 
+Future<void> _settleSummary(PartyListCubit cubit) async {
+  if (cubit.stats.state.loading) {
+    await cubit.stats.stream.firstWhere((state) => !state.loading);
+  }
+}
+
 void main() {
   late _FakeRepository repository;
   late bool ready;
@@ -260,6 +266,118 @@ void main() {
     repository.exact = false;
     await stats.load(const PartyQuery());
     expect(stats.state.counts.values.every((value) => value == null), isTrue);
+    await stats.close();
+  });
+
+  test('status selection reuses exact summary in the same scope; refresh and mutation reload', () async {
+    final scopedAccess = PartyAccess(
+      ready: () => ready, can: grants.contains, scopeKey: () => 'scope',
+    );
+    grants.add(Permissions.parties.manage);
+    final cubit = PartyListCubit(repository, scopedAccess, PartyKind.customer, FlashMessages());
+    await cubit.load();
+    await _settleSummary(cubit);
+    expect(repository.queries, hasLength(4));
+
+    for (final active in [true, false, null]) {
+      repository.queries.clear();
+      await cubit.setQuery(cubit.state.query.copyWith(
+        page: 1, active: active, clearActive: active == null,
+      ));
+      await _settleSummary(cubit);
+      expect(repository.queries, hasLength(1));
+      expect(repository.queries.single.active, active);
+      expect(cubit.stats.state.counts, {'all': 10, 'active': 8, 'inactive': 2});
+      expect(cubit.stats.state.loading, isFalse);
+    }
+
+    repository.queries.clear();
+    await cubit.refresh();
+    await _settleSummary(cubit);
+    expect(repository.queries, hasLength(4));
+
+    repository.queries.clear();
+    await cubit.setQuery(cubit.state.query.copyWith(search: 'new'));
+    await _settleSummary(cubit);
+    expect(repository.queries, hasLength(4));
+    expect(repository.queries.every((query) => query.search == 'new'), isTrue);
+
+    repository.queries.clear();
+    await cubit.setActive(cubit.state.result!.items.single, false);
+    await _settleSummary(cubit);
+    expect(repository.writes, 1);
+    expect(repository.queries, hasLength(4));
+    await cubit.close();
+  });
+
+  test('inexact counts, changed scope and denied access cannot reuse summaries', () async {
+    var scope = 'first';
+    final scopedAccess = PartyAccess(
+      ready: () => ready, can: grants.contains, scopeKey: () => scope,
+    );
+    final cubit = PartyListCubit(repository, scopedAccess, PartyKind.supplier, FlashMessages());
+    await cubit.load();
+    await _settleSummary(cubit);
+    scope = 'second';
+    repository.queries.clear();
+    await cubit.setQuery(cubit.state.query.copyWith(active: true));
+    await _settleSummary(cubit);
+    expect(repository.queries, hasLength(4));
+
+    repository.exact = false;
+    await cubit.refresh();
+    await _settleSummary(cubit);
+    expect(cubit.stats.state.counts.values.every((value) => value == null), isTrue);
+    repository.queries.clear();
+    await cubit.setQuery(cubit.state.query.copyWith(active: false));
+    await _settleSummary(cubit);
+    expect(repository.queries, hasLength(4));
+
+    ready = false;
+    repository.queries.clear();
+    await cubit.setQuery(cubit.state.query.copyWith(clearActive: true));
+    expect(repository.queries, isEmpty);
+    expect(cubit.stats.state.counts, isEmpty);
+    expect(cubit.state.failure, isA<PermissionFailure>());
+    await cubit.close();
+  });
+
+  test('a pending summary is not reused and an older reply cannot overwrite it', () async {
+    final scopedAccess = PartyAccess(
+      ready: () => ready, can: grants.contains, scopeKey: () => 'scope',
+    );
+    final cubit = PartyListCubit(repository, scopedAccess, PartyKind.customer, FlashMessages());
+    final pending = Completer<Either<Failure, PaginatedResult<PartyRole>>>();
+    repository.pending = pending;
+    final older = cubit.stats.load(const PartyQuery());
+    expect(cubit.stats.state.loading, isTrue);
+
+    repository.queries.clear();
+    await cubit.setQuery(const PartyQuery(active: true));
+    await _settleSummary(cubit);
+    expect(repository.queries, hasLength(4));
+    expect(cubit.stats.state.counts, {'all': 10, 'active': 8, 'inactive': 2});
+    pending.complete(Right(_page([_row(PartyKind.customer)])));
+    await older;
+    expect(cubit.stats.state.counts, {'all': 10, 'active': 8, 'inactive': 2});
+    await cubit.close();
+  });
+
+  test('count replies from an obsolete authenticated scope are discarded', () async {
+    var scope = 'first';
+    final scopedAccess = PartyAccess(
+      ready: () => ready, can: grants.contains, scopeKey: () => scope,
+    );
+    final stats = PartyStatsCubit(repository, scopedAccess, PartyKind.customer);
+    final pending = Completer<Either<Failure, PaginatedResult<PartyRole>>>();
+    repository.pending = pending;
+    final load = stats.load(const PartyQuery());
+    scope = 'second';
+    pending.complete(Right(_page([_row(PartyKind.customer)])));
+    await load;
+    expect(stats.state.counts, isEmpty);
+    expect(stats.state.loading, isFalse);
+    expect(stats.canReuse(const PartyQuery()), isFalse);
     await stats.close();
   });
 
