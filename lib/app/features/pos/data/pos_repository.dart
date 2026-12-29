@@ -206,8 +206,13 @@ class PosRepository implements PosCollectionGateway, PosShiftReadRepository {
     });
   }
 
-  Future<PosShiftBalances> shiftBalances(int session) async =>
-      PosShiftBalances(await rpc('pos_shift_balances', {'p_session': session}));
+  Future<PosShiftBalances> shiftBalances(int session) async {
+    final json = await rpc('pos_shift_balances', {'p_session': session});
+    if (json['session_id'] != session) {
+      throw StateError('Invalid shift balances projection');
+    }
+    return _decodeRead(() => PosShiftBalances(json));
+  }
 
   Future<PosCustomerContext> typedCustomerContext(
     int session,
