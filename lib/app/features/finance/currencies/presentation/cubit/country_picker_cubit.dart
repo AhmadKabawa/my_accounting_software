@@ -1,19 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import 'package:accounting_software/app/core/foundation/types/api_result.dart';
-import 'package:accounting_software/app/core/network/api_end_points.dart';
-import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
-
-class CountryOption extends Equatable {
-  const CountryOption(this.id, this.name, this.code, this.isActive);
-  final int id;
-  final String name, code;
-  final bool isActive;
-  @override
-  List<Object?> get props => [id, name, code, isActive];
-}
+import 'package:accounting_software/app/features/finance/currencies/domain/repositories/currency_country_lookup.dart';
 
 class CountryPickerState extends Equatable {
   const CountryPickerState({
@@ -39,71 +26,38 @@ class CountryPickerState extends Equatable {
 }
 
 class CountryPickerCubit extends Cubit<CountryPickerState> {
-  CountryPickerCubit(this._api) : super(const CountryPickerState());
-  final IApiClient _api;
+  CountryPickerCubit(this._lookup) : super(const CountryPickerState());
+  final CurrencyCountryLookup _lookup;
   int _version = 0;
-  static const _endpoint = AppEndpoint('/rest/v1/countries');
+
   Future<void> search(String query) async {
+    if (isClosed) return;
     final version = ++_version;
     emit(state.copyWith(loading: true, clearError: true));
-    final term = PostgrestValue.escapeLike(query.trim());
-    final result = await _api.get<List<CountryOption>>(
-      _endpoint,
-      queryParameters: {
-        'select': 'id,name,code,is_active',
-        'order': 'name.asc,id.asc',
-        'limit': '250',
-        if (term.isNotEmpty)
-          'or': '(name.ilike."*$term*",code.ilike."*$term*")',
-      },
-      fromJsonList: _parse,
-    );
+    final result = await _lookup.search(query);
     if (isClosed || version != _version) return;
-    result.when(
-      success: (items) => emit(
-        state.copyWith(options: items, loading: false, clearError: true),
+    result.fold(
+      (failure) => emit(
+        state.copyWith(loading: false, error: failure.messageKey.key),
       ),
-      failure: (e) => emit(
-        state.copyWith(
-          loading: false,
-          error: ExceptionMapper.map(e).messageKey.key,
-        ),
+      (items) => emit(
+        state.copyWith(options: items, loading: false, clearError: true),
       ),
     );
   }
 
   Future<CountryOption?> loadById(int id) async {
-    final r = await _api.get<List<CountryOption>>(
-      _endpoint,
-      queryParameters: {
-        'select': 'id,name,code,is_active',
-        'id': 'eq.$id',
-        'limit': '1',
-      },
-      fromJsonList: _parse,
-    );
-    return r.when(
-      success: (items) {
-        if (items.isEmpty) return null;
-        final item = items.first;
-        emit(
-          state.copyWith(
-            options: [item, ...state.options.where((e) => e.id != id)],
-          ),
-        );
-        return item;
-      },
-      failure: (_) => null,
-    );
+    if (isClosed) return null;
+    final result = await _lookup.byId(id);
+    if (isClosed) return null;
+    return result.fold((_) => null, (item) {
+      if (item == null) return null;
+      emit(
+        state.copyWith(
+          options: [item, ...state.options.where((e) => e.id != id)],
+        ),
+      );
+      return item;
+    });
   }
-
-  List<CountryOption> _parse(List<dynamic> rows) => rows.map((raw) {
-    final r = raw as Map<String, dynamic>;
-    return CountryOption(
-      int.parse(r['id'].toString()),
-      r['name'] as String,
-      r['code'] as String,
-      r['is_active'] as bool? ?? true,
-    );
-  }).toList();
 }
