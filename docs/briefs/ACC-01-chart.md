@@ -23,6 +23,6 @@ Read: accounting.view/manage or finance.view/manage. Account id bigint; parent n
 
 RLS may hide movement. Absence of visible movement is not proof of global absence; backend guard request. No client-side move into a cycle, no postable parent, no postable account with children.
 
-State: initial/loading, authorized empty, filtered empty, failed/retry, forbidden; busy and dirty owned by shared editor. Single page scroll. Confirm status mutation. Keep user input on failed save.
+State: initial/loading, authorized empty, filtered empty, failed/retry, forbidden; balance/currency read failures have one scoped retry in the ready chart, retaining hierarchy, expansion, filters and unavailable values while pending. Account/mapping failures still require full reload; fresh write validation is unchanged. Busy and dirty are owned by the shared editor. Single page scroll. Confirm status mutation. Keep user input on failed save.
 
 Verification: CI only (Flutter 3.38.1); tree and parent/deactivation rules, repository contract, Cubit concurrency, routes/permissions, 360/600/900/1200 direction/theme. REST/JWT/RLS and real devices not tested.

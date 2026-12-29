@@ -24,7 +24,9 @@ class ChartSection extends StatefulWidget {
     required this.snapshot,
     required this.cubit,
     required this.query,
+    required this.retryingDisplay,
   });
+  final bool retryingDisplay;
   final AccountingSnapshot snapshot;
   final AccountingCubit cubit;
   final Map<String, String> query;
@@ -110,12 +112,21 @@ class _ChartSectionState extends State<ChartSection> {
         for (final failure in [
           snapshot.accountsFailure,
           snapshot.mappingsFailure,
-          snapshot.balancesFailure,
-          snapshot.currencyFailure,
         ].whereType<Failure>()) ...[
           InlineBanner(messageKey: failure.messageKey, variant: InlineBannerVariant.error),
           AppButton(AccountingKeys.retry, onPressed: widget.cubit.load),
         ],
+        for (final failure in [
+          snapshot.balancesFailure,
+          snapshot.currencyFailure,
+        ].whereType<Failure>())
+          InlineBanner(messageKey: failure.messageKey, variant: InlineBannerVariant.error),
+        if (snapshot.balancesFailure != null || snapshot.currencyFailure != null)
+          AppButton(
+            AccountingKeys.retryDisplay,
+            onPressed: widget.cubit.retryDisplay,
+            isLoading: widget.retryingDisplay,
+          ),
         AppTextField(
           controller: _search,
           labelKey: AccountingKeys.search,
