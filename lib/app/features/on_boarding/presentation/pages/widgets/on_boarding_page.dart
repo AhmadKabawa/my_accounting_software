@@ -1,7 +1,7 @@
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/features/on_boarding/data/model/on_boarding_model.dart';
+import 'package:accounting_software/app/features/on_boarding/presentation/model/on_boarding_model.dart';
 
 class OnBoardingPage extends StatelessWidget {
   const OnBoardingPage({super.key, required this.onBoardingModel});

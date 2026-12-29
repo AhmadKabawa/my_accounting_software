@@ -3,7 +3,7 @@
 // import 'package:flutter_bloc/flutter_bloc.dart';
 // import 'package:accounting_software/app/core/localization/translations/app_strings.dart';
 // import 'package:accounting_software/app/features/on_boarding/presentation/cubit/on_boarding_cubit.dart';
-// import 'package:accounting_software/app/features/on_boarding/data/model/on_boarding_model.dart';
+// import 'package:accounting_software/app/features/on_boarding/presentation/model/on_boarding_model.dart';
 
 // class OnBoardingSkipButton extends StatelessWidget {
 //   final PageController pageController;
