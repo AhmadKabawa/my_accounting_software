@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
+import 'package:accounting_software/app/features/pos/domain/pos_models.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_cart.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_catalog.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
@@ -53,6 +54,73 @@ Finder _button(PosKeys key) => find.byWidgetPredicate(
 void main() {
   setUpAll(() => registerFallbackValue(const Permission('test')));
   setUp(() => useTranslations(const Locale('en')));
+
+  testWidgets('cashier can reject then resume at the held draft price', (
+    tester,
+  ) async {
+    final controller = cashierController(hasHeldDraft: true, lineCount: 0);
+    final original = controller.basket;
+    await _sale(tester, controller);
+    await tester.tap(_button(PosKeys.held));
+    await tester.pumpAndSettle();
+    expect(find.text('DRAFT-702'), findsOneWidget);
+    await tester.tap(_button(PosKeys.resume));
+    await tester.pumpAndSettle();
+    expect(find.text(PosKeys.priceChanged.en), findsOneWidget);
+    expect(find.text('Held coffee'), findsOneWidget);
+    expect(find.text(PosKeys.oldPrice.en), findsOneWidget);
+    expect(find.text(PosKeys.newPrice.en), findsOneWidget);
+
+    final warning = find.ancestor(
+      of: find.text(PosKeys.priceChanged.en),
+      matching: find.byType(AlertDialog),
+    );
+    await tester.tap(
+      find.descendant(of: warning, matching: _button(PosKeys.cancel)),
+    );
+    await tester.pumpAndSettle();
+    expect(controller.basket, same(original));
+    await tester.tap(_button(PosKeys.resume));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: warning, matching: _button(PosKeys.resume)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(controller.basket!.uuid, 'held-test-draft');
+    expect(controller.basket!.lines.single.variant.price!.amount,
+        Decimal.parse('12.50'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a warning cannot resume a draft into a different shift', (
+    tester,
+  ) async {
+    final controller = cashierController(hasHeldDraft: true, lineCount: 0);
+    final original = controller.basket;
+    await _sale(tester, controller);
+    await tester.tap(_button(PosKeys.held));
+    await tester.pumpAndSettle();
+    await tester.tap(_button(PosKeys.resume));
+    await tester.pumpAndSettle();
+
+    controller
+      ..shift = PosShiftSession({...controller.shift!.json, 'id': 8})
+      ..changed();
+    await tester.pumpAndSettle();
+    final warning = find.ancestor(
+      of: find.text(PosKeys.priceChanged.en),
+      matching: find.byType(AlertDialog),
+    );
+    await tester.tap(
+      find.descendant(of: warning, matching: _button(PosKeys.resume)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(controller.basket, same(original));
+    expect(controller.notice, isNull);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('shift selection separates terminals and opening balances', (
     tester,

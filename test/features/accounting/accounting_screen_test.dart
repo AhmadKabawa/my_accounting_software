@@ -43,6 +43,10 @@ class TestLedger implements AccountingRepository {
         ));
 
   @override
+  Future<AccountingSnapshot> retryDisplay(AccountingSnapshot snapshot) =>
+      throw UnimplementedError();
+
+  @override
   Future<Either<Failure, GlAccount>> save(AccountDraft draft, {GlAccount? original}) =>
       throw UnimplementedError();
 

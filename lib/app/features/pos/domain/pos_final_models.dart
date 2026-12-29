@@ -1,6 +1,14 @@
 import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
 
 import 'pos_models.dart';
+
+/// Read projection for a cashier inspecting prices on an existing draft.
+typedef PosDraftPriceWarning = ({
+  String? productName,
+  Money lockedPrice,
+  Money? currentPrice,
+});
 
 enum PosCatalogSort {
   name('NAME'),
@@ -64,26 +72,39 @@ final class PosCatalogCategory {
 Decimal? _optionalDecimal(Object? raw) => raw == null ? null : posDecimal(raw);
 
 final class PosShiftBalanceLine {
-  const PosShiftBalanceLine(this.json);
-  final PosJson json;
-  int get currencyId => json['currency_id'] as int;
-  String get currencyCode => json['currency_code'] as String;
-  String get paymentMethod => json['payment_method'] as String;
-  int get accountId => json['account_id'] as int;
-  Decimal get opening => posDecimal(json['opening']);
-  Decimal get receipts => posDecimal(json['receipts']);
-  Decimal get payouts => posDecimal(json['payouts']);
-  Decimal get changeGiven => posDecimal(json['change_given']);
-  Decimal get expected => posDecimal(json['expected']);
+  PosShiftBalanceLine(PosJson json)
+    : currencyId = json['currency_id'] as int,
+      currencyCode = json['currency_code'].toString(),
+      paymentMethod = json['payment_method'] is String
+          ? json['payment_method'] as String
+          : null,
+      accountId = json['account_id'] as int,
+      opening = _balanceAmount(json, 'opening'),
+      receipts = _balanceAmount(json, 'receipts'),
+      payouts = _balanceAmount(json, 'payouts'),
+      changeGiven = _balanceAmount(json, 'change_given'),
+      expected = _balanceAmount(json, 'expected');
+
+  final int currencyId, accountId;
+  final String currencyCode;
+  final String? paymentMethod;
+  final Decimal opening, receipts, payouts, changeGiven, expected;
+
+  static Decimal _balanceAmount(PosJson json, String field) =>
+      Money.fromRaw(json[field], json['currency_id'] as int).amount;
 }
 
 final class PosShiftBalances {
-  const PosShiftBalances(this.json);
-  final PosJson json;
-  int get sessionId => json['session_id'] as int;
-  DateTime get asOf => DateTime.parse(json['as_of'] as String);
-  List<PosShiftBalanceLine> get lines =>
-      posRows(json['lines']).map(PosShiftBalanceLine.new).toList();
+  PosShiftBalances(PosJson json)
+    : sessionId = json['session_id'] as int,
+      asOf = DateTime.tryParse(json['as_of'].toString()),
+      lines = List.unmodifiable(
+        posRows(json['lines'] ?? []).map(PosShiftBalanceLine.new),
+      );
+
+  final int sessionId;
+  final DateTime? asOf;
+  final List<PosShiftBalanceLine> lines;
 }
 
 final class PosCustomerCurrencyBalance {

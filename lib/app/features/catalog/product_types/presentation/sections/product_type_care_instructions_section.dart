@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/features/catalog/care_instructions/domain/entity/care_instruction.dart';
+import 'package:accounting_software/app/features/catalog/care_instructions/presentation/dialogs/care_instruction_editor_launcher.dart';
+import 'package:accounting_software/app/features/catalog/care_instructions/presentation/localization/care_instructions_keys.dart';
+import 'package:accounting_software/app/features/catalog/care_instructions/presentation/routing/care_instructions_routes.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
@@ -20,7 +25,6 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_cards.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_section.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_care_instruction_card.dart';
-import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_care_instructions_manage_button.dart';
 
 class ProductTypeCareInstructionsSection extends StatelessWidget {
   const ProductTypeCareInstructionsSection({
@@ -34,6 +38,10 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ProductTypeDetailsCubit>();
+    String detailLabel(String value) => switch (CareType.tryParse(value)) {
+      final type? => careTypeLabel(type).tr(context: context),
+      null => value,
+    };
     final links = [...state.careInstructions]
       ..sort((a, b) {
         final order = a.sortOrder.compareTo(b.sortOrder);
@@ -144,7 +152,7 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
                         : () => cubit.moveCareInstruction(item, moveUp: true),
                   ),
                   AppIconButton(
-                    AppIcons.sortDescending,
+                    AppIcons.moveSortDown,
                     tooltipKey: ProductTypesKeys.moveCareInstructionDown,
                     onPressed: busy || index == links.length - 1
                         ? null
@@ -168,6 +176,8 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
 
     final cards = ProductTypeLinkCards(
       rows: links,
+      searchText: (item) =>
+          '${item.careInstruction.name} ${item.careInstruction.code} ${careTypeLabel(item.careInstruction.careType).tr(context: context)}',
       rowId: (item) => item.careInstruction.id,
       onBulkRemove: canManage && section.processingKeys.isEmpty
           ? (ids) => cubit.removeCareInstructions(ids.cast<int>().toSet())
@@ -194,8 +204,6 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
     );
 
     return ProductTypeLinkSection(
-      titleKey: ProductTypesKeys.careInstructions,
-      countLabelKey: ProductTypesKeys.careInstructionsCount,
       sectionState: section,
       optionState: optionState,
       canManage: canManage,
@@ -211,8 +219,32 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
         enabled: section.processingKeys.isEmpty,
         selectionMode: AppEntitySelectionMode.multi,
         onSelectedMany: cubit.addCareInstructions,
+        buttonTrigger: true,
+        detailLabel: ProductTypesKeys.careType,
+        formatDetail: detailLabel,
+        quickAdd: productTypeLinkQuickAdd(
+          label: CareInstructionsKeys.addTitle.tr(context: context),
+          cubit: cubit,
+          section: ProductTypeDetailsSection.careInstructions,
+          create: (pickerContext, name) =>
+              showCareInstructionEditor(pickerContext, initialName: name),
+          formatDetail: detailLabel,
+        ),
+        manageAction: (
+          label: ProductTypesKeys.manageCareInstructions,
+          onPressed: () async {
+            await context.push<void>(
+              CareInstructionsRoutes.careInstructions.path,
+            );
+            if (context.mounted) {
+              await cubit.loadOptions(
+                ProductTypeDetailsSection.careInstructions,
+                force: true,
+              );
+            }
+          },
+        ),
       ),
-      manageAction: ProductTypeCareInstructionsManageButton(cubit: cubit),
       rows: links,
       listBuilder: (_) => context.ui.grid.widget(
         mobile: (_) => cards,

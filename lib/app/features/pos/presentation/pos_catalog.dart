@@ -85,12 +85,13 @@ class _PosCatalogState extends State<PosCatalog> {
   }
 
   Future<void> _load({bool more = false}) async {
+    if (more && (busy || !hasMore)) return;
+    if (!more) debounce?.cancel();
     final revision = ++_revision;
     setState(() {
       busy = true;
       failed = false;
       if (!more) {
-        products = [];
         _offset = 0;
         hasMore = false;
       }
@@ -110,13 +111,16 @@ class _PosCatalogState extends State<PosCatalog> {
       if (!mounted || revision != _revision) return;
       setState(() {
         _offset += rows.length;
-        products = [...products, ...rows];
+        products = more ? [...products, ...rows] : rows;
         hasMore = rows.length == _pageSize;
       });
     } catch (e) {
       if (mounted && revision == _revision) {
         c.report(e);
-        setState(() => failed = true);
+        setState(() {
+          failed = true;
+          if (!more) products = [];
+        });
       }
     } finally {
       if (mounted && revision == _revision) setState(() => busy = false);
@@ -128,7 +132,6 @@ class _PosCatalogState extends State<PosCatalog> {
     debounce?.cancel();
     _revision++;
     setState(() {
-      products = [];
       hasMore = false;
       busy = true;
       failed = false;
@@ -162,9 +165,9 @@ class _PosCatalogState extends State<PosCatalog> {
       added = await submitPosCatalogQuery(context, c, value);
     });
     if (mounted) {
-      if (added) {
-        widget.onAdded();
-      } else if (search.text == value) {
+      if (added) widget.onAdded();
+      if (search.text == value &&
+          (!added || widget.scanService == null && busy)) {
         await _load();
       }
     }

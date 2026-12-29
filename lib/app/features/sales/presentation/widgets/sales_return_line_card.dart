@@ -1,6 +1,8 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
 
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -24,22 +26,32 @@ class SalesReturnLineCard extends StatefulWidget {
     required this.line,
     required this.cubit,
     required this.state,
+    this.insideGroup = false,
   });
   final ReturnableLine line;
   final SalesReturnCubit cubit;
   final SalesReturnState state;
+  final bool insideGroup;
 
   @override
   State<SalesReturnLineCard> createState() => _SalesReturnLineCardState();
 }
 
 class _SalesReturnLineCardState extends State<SalesReturnLineCard> {
-  final _reason = TextEditingController();
+  late final _reason = TextEditingController(
+    text: widget.state.items[widget.line.id]?.reason,
+  );
+  bool _expanded = false;
 
   @override
   void didUpdateWidget(covariant SalesReturnLineCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.state.items[widget.line.id] == null) _reason.clear();
+    final selected = widget.state.items[widget.line.id];
+    if (selected == null) {
+      _reason.clear();
+    } else if (oldWidget.state.items[widget.line.id] == null) {
+      _expanded = true;
+    }
   }
 
   @override
@@ -56,92 +68,131 @@ class _SalesReturnLineCardState extends State<SalesReturnLineCard> {
     final selected = state.items[line.id];
     final enabled = !state.locked && line.remaining > Decimal.zero;
     final quantity = selected?.quantity ?? Decimal.zero;
+    final adapter = sl.isRegistered<ProductLineDocumentAdapter>()
+        ? sl<ProductLineDocumentAdapter>()
+        : null;
+    final variant = [?line.sku, ?line.color, ?line.size].join(' · ');
+    final identity = AppText.raw(
+      widget.insideGroup
+          ? (variant.isEmpty ? line.id.toString() : variant)
+          : line.product,
+      type: AppTextType.titleMedium,
+    );
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: context.ui.spacing.sm,
         children: [
-          AppText.raw(line.product, type: AppTextType.titleMedium),
-          AppText.raw([?line.sku, ?line.color, ?line.size].join(' · ')),
-          AppDetailFields(
-            fields: [
-              AppDetailField(SalesKeys.sold, saleNumber(line.sold.toString())),
-              AppDetailField(
-                SalesKeys.returned,
-                saleNumber(line.returned.toString()),
-              ),
-              AppDetailField(
-                SalesKeys.remaining,
-                saleNumber(line.remaining.toString()),
-              ),
-              AppDetailField(
-                SalesKeys.unitPrice,
-                saleAmount(cubit.context.invoice, value: line.refundPrice),
-              ),
-            ],
-          ),
-          Wrap(
-            spacing: context.ui.spacing.sm,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              AppSwitch(
-                value: selected != null,
-                labelKey: SalesKeys.selectItem,
-                onChanged: enabled
-                    ? (value) => cubit.quantity(
-                        line,
-                        value ? Decimal.one : Decimal.zero,
-                      )
-                    : null,
-              ),
-              AppIconButton(
-                AppIcons.remove,
-                tooltipKey: SalesKeys.decrease,
-                onPressed: enabled && quantity > Decimal.zero
-                    ? () => cubit.quantity(line, quantity - Decimal.one)
-                    : null,
-              ),
-              AppText.raw(quantity.toString(), type: AppTextType.docCode),
-              AppIconButton(
-                AppIcons.add,
-                tooltipKey: SalesKeys.increase,
-                onPressed: enabled && quantity < line.remaining
-                    ? () => cubit.quantity(line, quantity + Decimal.one)
-                    : null,
-              ),
-            ],
-          ),
-          if (selected != null) ...[
-            const AppText(SalesKeys.condition),
-            AppChipSelect<ReturnCondition>(
-              enabled: enabled,
-              multiple: false,
-              selected: {selected.condition},
-              options: [
-                for (final condition in ReturnCondition.values)
-                  AppChipOption(
-                    value: condition,
-                    label: conditionLabel(condition).tr(context: context),
+          if (adapter == null || widget.insideGroup)
+            identity
+          else
+            adapter.invoiceLine(
+              identity: identity,
+              fields: [
+                (
+                  label: SalesKeys.quantity,
+                  value: saleNumber(quantity.toString()),
+                ),
+                (
+                  label: SalesKeys.unitPrice,
+                  value: saleAmount(
+                    cubit.context.invoice,
+                    value: line.refundPrice,
                   ),
+                ),
+                (
+                  label: SalesKeys.remaining,
+                  value: saleNumber(line.remaining.toString()),
+                ),
               ],
-              onChanged: (values) =>
-                  cubit.details(selected, condition: values.firstOrNull),
+              expanded: _expanded,
+              onToggle: () => setState(() => _expanded = !_expanded),
             ),
-            AppTextField(
-              controller: _reason,
-              labelKey: SalesKeys.reason,
-              enabled: enabled,
-              isRequired: true,
-              inputFormatters: [LengthLimitingTextInputFormatter(250)],
-              onChanged: (value) => cubit.details(selected, reason: value),
+          if (adapter == null || widget.insideGroup || _expanded) ...[
+            if (!widget.insideGroup && variant.isNotEmpty) AppText.raw(variant),
+            AppDetailFields(
+              fields: [
+                AppDetailField(
+                  SalesKeys.sold,
+                  saleNumber(line.sold.toString()),
+                ),
+                AppDetailField(
+                  SalesKeys.returned,
+                  saleNumber(line.returned.toString()),
+                ),
+                AppDetailField(
+                  SalesKeys.remaining,
+                  saleNumber(line.remaining.toString()),
+                ),
+                AppDetailField(
+                  SalesKeys.unitPrice,
+                  saleAmount(cubit.context.invoice, value: line.refundPrice),
+                ),
+              ],
             ),
-            AppSwitch(
-              value: selected.restock,
-              labelKey: SalesKeys.restock,
-              onChanged: enabled
-                  ? (value) => cubit.details(selected, restock: value)
-                  : null,
+            Wrap(
+              spacing: context.ui.spacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                AppSwitch(
+                  value: selected != null,
+                  labelKey: SalesKeys.selectItem,
+                  onChanged: enabled
+                      ? (value) => cubit.quantity(
+                          line,
+                          value ? Decimal.one : Decimal.zero,
+                        )
+                      : null,
+                ),
+                AppIconButton(
+                  AppIcons.remove,
+                  tooltipKey: SalesKeys.decrease,
+                  onPressed: enabled && quantity > Decimal.zero
+                      ? () => cubit.quantity(line, quantity - Decimal.one)
+                      : null,
+                ),
+                AppText.raw(quantity.toString(), type: AppTextType.docCode),
+                AppIconButton(
+                  AppIcons.add,
+                  tooltipKey: SalesKeys.increase,
+                  onPressed: enabled && quantity < line.remaining
+                      ? () => cubit.quantity(line, quantity + Decimal.one)
+                      : null,
+                ),
+              ],
             ),
+            if (selected != null) ...[
+              const AppText(SalesKeys.condition),
+              AppChipSelect<ReturnCondition>(
+                enabled: enabled,
+                multiple: false,
+                selected: {selected.condition},
+                options: [
+                  for (final condition in ReturnCondition.values)
+                    AppChipOption(
+                      value: condition,
+                      label: conditionLabel(condition).tr(context: context),
+                    ),
+                ],
+                onChanged: (values) =>
+                    cubit.details(selected, condition: values.firstOrNull),
+              ),
+              AppTextField(
+                controller: _reason,
+                labelKey: SalesKeys.reason,
+                enabled: enabled,
+                isRequired: true,
+                inputFormatters: [LengthLimitingTextInputFormatter(250)],
+                onChanged: (value) => cubit.details(selected, reason: value),
+              ),
+              AppSwitch(
+                value: selected.restock,
+                labelKey: SalesKeys.restock,
+                onChanged: enabled
+                    ? (value) => cubit.details(selected, restock: value)
+                    : null,
+              ),
+            ],
           ],
         ],
       ),

@@ -57,6 +57,8 @@ class CoreEntityPickerField<T> extends StatelessWidget
     this.optionContentBuilder,
     this.fieldWidth,
     this.singleLine = false,
+    this.triggerLabelKey,
+    this.manageAction,
   });
 
   /// Use the canonical source rather than distributing its query and policy
@@ -81,6 +83,8 @@ class CoreEntityPickerField<T> extends StatelessWidget
     AppEntityOptionContentBuilder<T>? optionContentBuilder,
     AppFieldWidth? fieldWidth,
     bool singleLine = false,
+    AppKey? triggerLabelKey,
+    ({AppKey label, VoidCallback onPressed})? manageAction,
   }) => CoreEntityPickerField<T>(
     key: key,
     options: source.canRead ? source.options : <AppEntityOption<T>>[],
@@ -115,6 +119,8 @@ class CoreEntityPickerField<T> extends StatelessWidget
     optionContentBuilder: source.canRead ? optionContentBuilder : null,
     fieldWidth: fieldWidth,
     singleLine: singleLine,
+    triggerLabelKey: triggerLabelKey,
+    manageAction: source.canRead ? manageAction : null,
   );
 
   final List<AppEntityOption<T>> options;
@@ -147,6 +153,8 @@ class CoreEntityPickerField<T> extends StatelessWidget
   final String? unknownItemLabel;
   final AppKey? inactiveItemLabelKey;
   final bool singleLine;
+  final AppKey? triggerLabelKey;
+  final ({AppKey label, VoidCallback onPressed})? manageAction;
   final AppEntityOptionContentBuilder<T>? optionContentBuilder;
 
   @override
@@ -207,6 +215,8 @@ class CoreEntityPickerField<T> extends StatelessWidget
       unknownItemLabel: source.unknownItemLabel,
       inactiveItemLabelKey: source.inactiveItemLabelKey,
       singleLine: singleLine,
+      triggerLabelKey: triggerLabelKey,
+      manageAction: manageAction,
     );
     return FormFieldConstraint.apply(fieldWidth, field);
   }

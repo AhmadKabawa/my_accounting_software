@@ -46,6 +46,7 @@ enum AccountingKeys implements AppKey {
   empty("لا حسابات", "No accounts"),
   noResults("لا نتائج مطابقة", "No matching results"),
   retry("إعادة المحاولة", "Retry"),
+  retryDisplay("إعادة تحميل بيانات الأرصدة", "Retry balance data"),
   sort("ترتيب", "Sort"),
   global("عام", "Global"),
   branch("الفرع", "Branch"),

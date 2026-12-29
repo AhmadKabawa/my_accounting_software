@@ -33,19 +33,25 @@ class PartyListCubit
   final PartyAccess access;
   final PartyKind kind;
   late final stats = PartyStatsCubit(repository, access, kind);
+  PartyQuery? _queryReusingStats;
 
   @override
   Future<Either<Failure, PaginatedResult<PartyListRow>>> fetch(
     PartyQuery query,
   ) async {
+    final mayReuseStats = _queryReusingStats == query;
+    _queryReusingStats = null;
     if (!access.read(kind)) {
+      stats.invalidate();
       return const Left(PermissionFailure());
     }
     if (query.balanceFilter != PartyBalanceFilter.all) {
       return _fetchByBalance(query);
     }
     final request = repository.roles(kind, query);
-    unawaited(stats.load(query));
+    if (!mayReuseStats || !stats.canReuse(query)) {
+      unawaited(stats.load(query));
+    }
     final response = await request;
     return response.fold<Future<Either<Failure, PaginatedResult<PartyListRow>>>>(
       (failure) async => Left(failure), (rows) async {
@@ -93,7 +99,10 @@ class PartyListCubit
   Future<Either<Failure, PaginatedResult<PartyListRow>>> _fetchByBalance(
     PartyQuery query,
   ) async {
-    if (!access.balancesRead) return const Left(PermissionFailure());
+    if (!access.balancesRead) {
+      stats.invalidate();
+      return const Left(PermissionFailure());
+    }
     final version = stats.beginFilteredLoad();
     final selected = <PartyListRow>[];
     final seen = <int>{};
@@ -179,7 +188,16 @@ class PartyListCubit
     kind: PagedMutationKind.statusChanged, successMessage: PartyKeys.statusUpdated,
   );
 
-  Future<void> setQuery(PartyQuery query) => applyQueryAndLoad(query);
+  Future<void> setQuery(PartyQuery query) {
+    final current = state.query;
+    // Status selection only changes the rows, not their independent counts.
+    // Opt in for this one load; explicit refresh and mutations still reload.
+    final sameDataset = query.balanceFilter == PartyBalanceFilter.all &&
+        query.copyWith(page: current.page, clearActive: true) ==
+            current.copyWith(clearActive: true);
+    _queryReusingStats = sameDataset ? query : null;
+    return applyQueryAndLoad(query);
+  }
 
   @override
   Future<void> close() async {

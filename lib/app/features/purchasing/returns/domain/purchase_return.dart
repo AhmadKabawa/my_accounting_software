@@ -113,12 +113,13 @@ class ReturnPreview {
 
   factory ReturnPreview.calculate(
     ReturnInvoice invoice,
-    Map<int, Decimal> quantities,
-  ) {
+    Map<int, Decimal> quantities, {
+    Iterable<ReturnInvoiceLine>? scopedLines,
+  }) {
     var pieces = Decimal.zero;
     var value = Decimal.zero;
     var tax = Decimal.zero;
-    for (final line in invoice.lines) {
+    for (final line in scopedLines ?? invoice.lines) {
       final quantity = quantities[line.id];
       if (quantity == null || quantity <= Decimal.zero) continue;
       pieces += quantity;
@@ -149,12 +150,16 @@ class ReturnLine {
     this.variantId,
     this.label,
     this.quantity,
-    this.cost,
-  );
+    this.cost, {
+    this.productId,
+    this.product,
+    this.lineValue,
+  });
   final int invoiceItem, variantId;
-  final String? label;
+  final int? productId;
+  final String? label, product;
   final Decimal quantity;
-  final Money? cost;
+  final Money? cost, lineValue;
 }
 
 class ReturnRefund {

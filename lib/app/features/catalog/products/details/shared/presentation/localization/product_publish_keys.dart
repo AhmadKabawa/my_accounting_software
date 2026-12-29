@@ -52,22 +52,6 @@ enum ProductPublishKeys implements AppKey {
     ar: 'نواقص تمنع النشر',
     en: 'Required items prevent publishing',
   ),
-  readinessNotLoaded(
-    ar: 'تعذر التحقق من جميع المتطلبات الإلزامية. أعد تحميل المراجعة قبل النشر.',
-    en: 'Required readiness checks are incomplete. Reload the review before publishing.',
-  ),
-  publishBlocked(
-    ar: 'أكمل جميع المتطلبات الإلزامية قبل نشر المنتج.',
-    en: 'Complete all required items before publishing the product.',
-  ),
-  staleStatus(
-    ar: 'تغيرت حالة المنتج في مكان آخر. أعد تحميل المراجعة.',
-    en: 'The product status changed elsewhere. Reload the review.',
-  ),
-  statusChangeNotConfirmed(
-    ar: 'لم يتم تأكيد تغيير الحالة. تحقق من صلاحيتك وأعد تحميل المنتج.',
-    en: 'The status change was not confirmed. Check your permission and reload the product.',
-  ),
   reviewLoadFailed(
     ar: 'تعذر تحميل مراجعة المنتج.',
     en: 'Could not load product review.',

@@ -9,6 +9,8 @@ import 'package:accounting_software/app/features/sales/domain/sales_history.dart
 
 typedef ReturnableLine = ({
   int id,
+  int? productId,
+  int? variantId,
   String product,
   String? sku,
   String? color,
@@ -21,6 +23,14 @@ typedef ReturnableLine = ({
   List<String> barcodes,
 });
 
+typedef ReturnCustomer = ({int id, String label, String? phone});
+
+typedef ReturnCustomerAssignment = ({
+  bool allowed,
+  bool canSearch,
+  bool canQuickAdd,
+});
+
 typedef SalesReturnContext = ({
   SalesHistoryRow invoice,
   int? warehouseId,
@@ -31,6 +41,7 @@ typedef SalesReturnContext = ({
   MoneyRounding rounding,
   bool hasDamagedWarehouse,
   Set<String> blockedReasons,
+  ReturnCustomerAssignment? customerAssignment,
   List<ReturnableLine> lines,
 });
 
@@ -47,6 +58,7 @@ typedef PostedSalesReturn = ({
   String number,
   Money amount,
   int? paymentId,
+  String? customer,
 });
 
 final class SalesReturnRequest {
@@ -57,6 +69,7 @@ final class SalesReturnRequest {
     required this.method,
     required this.sessionId,
     required this.currencyId,
+    this.customerId,
     required Iterable<ReturnSelection> selections,
   }) : selections = List.unmodifiable(selections);
 
@@ -66,6 +79,7 @@ final class SalesReturnRequest {
   final RefundMethod method;
   final int? sessionId;
   final int currencyId;
+  final int? customerId;
   final List<ReturnSelection> selections;
 
   static String newId() {

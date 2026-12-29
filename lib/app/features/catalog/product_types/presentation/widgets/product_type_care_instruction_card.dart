@@ -74,7 +74,7 @@ class ProductTypeCareInstructionCard extends StatelessWidget {
                 onPressed: processing || !canMoveUp ? null : onMoveUp,
               ),
               AppIconButton(
-                AppIcons.sortDescending,
+                AppIcons.moveSortDown,
                 tooltipKey: ProductTypesKeys.moveCareInstructionDown,
                 onPressed: processing || !canMoveDown ? null : onMoveDown,
               ),

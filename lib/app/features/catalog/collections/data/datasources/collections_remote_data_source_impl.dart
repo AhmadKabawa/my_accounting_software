@@ -9,7 +9,6 @@ import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import 'package:accounting_software/app/core/network/storage/storage_image_uploader.dart';
 import 'package:accounting_software/app/core/network/storage/storage_target.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_formatter.dart';
 import 'package:accounting_software/app/features/catalog/collections/data/collections_endpoint.dart';
 import 'package:accounting_software/app/features/catalog/collections/data/datasources/collections_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/collections/data/models/collection_model.dart';
@@ -17,18 +16,23 @@ import 'package:accounting_software/app/features/catalog/collections/domain/enti
 import 'package:accounting_software/app/features/catalog/collections/domain/entity/collection_list_query.dart';
 
 class CollectionsRemoteDataSourceImpl implements CollectionsRemoteDataSource {
-  const CollectionsRemoteDataSourceImpl(this._api, this._storage);
+  const CollectionsRemoteDataSourceImpl(
+    this._api,
+    this._storage, {
+    DateTime Function() now = DateTime.now,
+  }) : _now = now;
+
+  static const _scheduleUtcOffset = Duration(hours: 3);
+
   final IApiClient _api;
   final StorageImageUploader _storage;
+  final DateTime Function() _now;
   @override
   Future<ApiResult<PaginatedResult<CollectionModel>>> getCollections(
     CollectionListQuery query,
   ) {
     final term = PostgrestValue.escapeFilter(query.search.trim());
-    final localNow = AppDateFormatter.toSyria(DateTime.now());
-    final today = DateOnly.toApiString(
-      DateTime(localNow.year, localNow.month, localNow.day),
-    );
+    final today = DateOnly.toApiString(_now().toUtc().add(_scheduleUtcOffset));
     return _api.getPaginated<CollectionModel>(
       CollectionsEndpoint.collection,
       fromJson: CollectionModel.fromJson,

@@ -21,6 +21,7 @@ import '../domain/stock_transfer.dart';
 import 'transfer_keys.dart';
 import 'transfer_list_page.dart';
 import 'transfer_operation.dart';
+import 'transfer_product_lines.dart';
 
 class TransferDetailPage extends StatefulWidget {
   const TransferDetailPage({super.key, required this.repository, required this.access, required this.row, required this.catalog, required this.lines, required this.onChanged});
@@ -195,24 +196,49 @@ class _TransferDetailPageState extends State<TransferDetailPage> {
             AppDetailField(TransferKeys.received, stamp(row.receivedAt, row.receiver)),
           ]),
         ]),
-        AppPageSection(children: [
-          if (widget.lines.isEmpty) const AppText(TransferFailureKeys.noItems),
-          for (final l in widget.lines)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: context.ui.spacing.sm,
-              children: [
-                transferValue(widget.catalog.variants[l.variantId]?.label),
-                AppDetailFields(fields: [
-                  AppDetailField(TransferKeys.requested, transferValue(l.requested)),
-                  AppDetailField(TransferKeys.shipped, transferValue(l.shipped)),
-                  AppDetailField(TransferKeys.receivedQuantity, transferValue(l.received)),
-                  AppDetailField(TransferKeys.damaged, transferValue(l.damaged)),
-                  AppDetailField(TransferKeys.missing, transferValue(l.missing)),
-                ]),
-              ],
+        AppPageSection(
+          children: [
+            TransferProductLines<TransferLine>(
+              lines: widget.lines,
+              catalog: widget.catalog,
+              recordId: (line) => line.id,
+              variantId: (line) => line.variantId,
+              quantity: (line) => line.requested,
+              quantityLabel: TransferKeys.requested,
+              buildLine: (context, line) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: context.ui.spacing.sm,
+                children: [
+                  transferValue(widget.catalog.variants[line.variantId]?.label),
+                  AppDetailFields(
+                    fields: [
+                      AppDetailField(
+                        TransferKeys.requested,
+                        transferValue(line.requested),
+                      ),
+                      AppDetailField(
+                        TransferKeys.shipped,
+                        transferValue(line.shipped),
+                      ),
+                      AppDetailField(
+                        TransferKeys.receivedQuantity,
+                        transferValue(line.received),
+                      ),
+                      AppDetailField(
+                        TransferKeys.damaged,
+                        transferValue(line.damaged),
+                      ),
+                      AppDetailField(
+                        TransferKeys.missing,
+                        transferValue(line.missing),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-        ]),
+          ],
+        ),
         if (scope.canCosts)
           const AppPageSection(children: [
             AppText(TransferKeys.unitCost),

@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_document_adapter_impl.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_keys.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:dartz/dartz.dart' show Either, Right;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -77,44 +81,98 @@ void main() {
     expect(find.text('INV-1234'), findsWidgets);
   });
 
-  for (final (width, rtl) in [(360.0, true), (1200.0, false)]) {
-    testWidgets('scanning selects an item at width $width, RTL $rtl', (
-      tester,
-    ) async {
-      final locale = Locale(rtl ? 'ar' : 'en');
-      useTranslations(locale);
-      setScreenSize(tester, Size(width, 900));
-      sl.registerSingleton<SalesRepository>(TestSalesRepository());
-      sl.registerSingleton<ScanService>(ScanServiceFactory.create());
-      addTearDown(() async {
-        await sl.unregister<ScanService>();
-        await sl.unregister<SalesRepository>();
-      });
-      await tester.pumpWidget(
-        buildTestApp(
-          locale: locale,
-          direction: rtl ? TextDirection.rtl : TextDirection.ltr,
-          home: const Scaffold(body: SalesReturnPage(id: 11)),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final scan = find.descendant(
-        of: find.byWidgetPredicate(
-          (w) => w is AppTextField && w.labelKey == SalesKeys.barcode,
-        ),
-        matching: find.byType(EditableText),
-      );
-      await tester.enterText(scan, '01234');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      expect(
-        find.byWidgetPredicate(
-          (w) => w is AppTextField && w.labelKey == SalesKeys.reason,
-        ),
-        findsOneWidget,
-      );
-    });
+  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+    for (final rtl in [false, true]) {
+      for (final dark in [false, true]) {
+        testWidgets(
+          'scan reveals a variant and retains its reason at $width rtl=$rtl dark=$dark',
+          (tester) async {
+            final locale = Locale(rtl ? 'ar' : 'en');
+            useTranslations(locale);
+            setScreenSize(tester, Size(width, 900));
+            sl.registerSingleton<SalesRepository>(
+              TestSalesRepository(
+                context: salesReturnFixture([
+                  returnLineFixture(
+                    5,
+                    'SKU-1234',
+                    '01234',
+                    productId: 10,
+                    variantId: 11,
+                  ),
+                  returnLineFixture(
+                    6,
+                    'SKU-5678',
+                    '05678',
+                    productId: 10,
+                    variantId: 12,
+                  ),
+                ]),
+              ),
+            );
+            sl.registerSingleton<ScanService>(ScanServiceFactory.create());
+            sl.registerSingleton<ProductLineDocumentAdapter>(
+              const ProductLineDocumentAdapterImpl(),
+            );
+            addTearDown(() async {
+              await sl.unregister<ScanService>();
+              await sl.unregister<ProductLineDocumentAdapter>();
+              await sl.unregister<SalesRepository>();
+            });
+            await tester.pumpWidget(
+              buildTestApp(
+                locale: locale,
+                theme: dark ? AppTheme.dark() : AppTheme.light(),
+                direction: rtl ? TextDirection.rtl : TextDirection.ltr,
+                home: const Scaffold(body: SalesReturnPage(id: 11)),
+              ),
+            );
+            await tester.pumpAndSettle();
+            final scan = find.descendant(
+              of: find.byWidgetPredicate(
+                (w) => w is AppTextField && w.labelKey == SalesKeys.barcode,
+              ),
+              matching: find.byType(EditableText),
+            );
+            final reason = find.byWidgetPredicate(
+              (w) => w is AppTextField && w.labelKey == SalesKeys.reason,
+            );
+            expect(reason, findsNothing);
+
+            Future<void> scanVariant() async {
+              await tester.ensureVisible(scan);
+              await tester.enterText(scan, '05678');
+              await tester.testTextInput.receiveAction(TextInputAction.done);
+              await tester.pumpAndSettle();
+            }
+
+            await scanVariant();
+            expect(reason, findsOneWidget);
+            final input = find.descendant(
+              of: reason,
+              matching: find.byType(EditableText),
+            );
+            await tester.ensureVisible(input);
+            await tester.enterText(input, 'Customer changed size');
+            final collapse = find.byTooltip(
+              rtl
+                  ? ProductTaskKeys.collapseVariants.ar
+                  : ProductTaskKeys.collapseVariants.en,
+            );
+            await tester.ensureVisible(collapse);
+            await tester.tap(collapse);
+            await tester.pumpAndSettle();
+            expect(reason, findsNothing);
+            await scanVariant();
+            expect(
+              tester.widget<EditableText>(input).controller.text,
+              'Customer changed size',
+            );
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+    }
   }
 }
 
