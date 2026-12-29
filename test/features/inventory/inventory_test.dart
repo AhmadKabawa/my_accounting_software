@@ -332,6 +332,42 @@ void main() {
     expect(repository.reads.length, 6);
   });
 
+  test('late balance metrics cannot overwrite a newer warehouse filter', () async {
+    final authorization = _Access();
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(authorization));
+    await access.load();
+    addTearDown(access.close);
+    final repository = _CountingRepository();
+    final pending = Completer<Either<Failure, PaginatedResult<StockRow>>>();
+    repository.pendingLow = pending;
+    final cubit = InventoryCubit(repository, access, _lookups, FlashMessages());
+    addTearDown(cubit.close);
+
+    final oldLoad = cubit.load();
+    final oldMetrics = cubit.counts(cubit.state.query);
+    final sameMetrics = cubit.counts(cubit.state.query);
+    expect(repository.reads.length, 3);
+
+    repository.pendingLow = null;
+    await cubit.setQuery(cubit.state.query.change(warehouse: 2));
+    expect(await cubit.counts(cubit.state.query), [1, 1]);
+    expect(cubit.lowCount, 1);
+    expect(repository.reads.length, 6);
+
+    pending.complete(const Right(PaginatedResult(
+      items: <StockRow>[],
+      totalCount: 99,
+      currentPage: 1,
+      totalPages: 1,
+    )));
+    await oldLoad;
+    expect(await oldMetrics, [null, null]);
+    expect(await sameMetrics, [null, null]);
+    expect(cubit.lowCount, 1);
+    expect(cubit.state.query.warehouse, 2);
+  });
+
   test('late balance metrics cannot expose counts after access is revoked', () async {
     final authorization = _Access();
     when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
