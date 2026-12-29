@@ -29,12 +29,13 @@ class PosCatalogProductTile extends StatefulWidget {
     required this.favorite,
     required this.onFavorite,
     required this.onAdded,
+    this.interactive = true,
   });
 
   final PosController controller;
   final PosCatalogProduct item;
   final PosCatalogView view;
-  final bool favorite;
+  final bool favorite, interactive;
   final VoidCallback onFavorite, onAdded;
 
   @override
@@ -50,6 +51,7 @@ class _ProductTileState extends State<PosCatalogProductTile> {
   Map<int, String> swatches = {};
   PosProductVariant? active;
   bool adding = false, failed = false;
+  int _interactionRevision = 0;
   final elsewhere = <int, bool>{};
 
   @override
@@ -60,6 +62,12 @@ class _ProductTileState extends State<PosCatalogProductTile> {
     } else {
       _checkBranch(widget.item.singleVariantId!, widget.item.available);
     }
+  }
+
+  @override
+  void didUpdateWidget(covariant PosCatalogProductTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.interactive && !widget.interactive) _interactionRevision++;
   }
 
   Future<void> _load() async {
@@ -110,14 +118,16 @@ class _ProductTileState extends State<PosCatalogProductTile> {
   }
 
   Future<void> _resolve({bool ambiguous = false}) async {
-    if (adding || !c.editable) return;
+    if (adding || !c.editable || !widget.interactive) return;
+    final revision = _interactionRevision;
     setState(() => adding = true);
     try {
       final chosen = await choosePosCatalogVariant(
         context, c, productId: product, title: widget.item.name,
         preferredVariantId: ambiguous ? null : active?.variantId ?? widget.item.singleVariantId,
       );
-      if (mounted && chosen != null && await c.add(chosen) && mounted) {
+      if (mounted && widget.interactive && revision == _interactionRevision &&
+          chosen != null && await c.add(chosen) && mounted) {
         widget.onAdded();
       }
     } catch (e) {
@@ -144,7 +154,7 @@ class _ProductTileState extends State<PosCatalogProductTile> {
     final ambiguous = active != null && rows.where(
       (r) => r.color == active!.color && r.size == active!.size,
     ).length > 1;
-    final enabled = !pending && !adding && c.editable &&
+    final enabled = widget.interactive && !pending && !adding && c.editable &&
         (ambiguous || (price != null && enough));
     final scheme = Theme.of(context).colorScheme;
     void add() => _resolve(ambiguous: ambiguous);
@@ -188,7 +198,7 @@ class _ProductTileState extends State<PosCatalogProductTile> {
       accessory: AppIconButton(
         widget.favorite ? AppIcons.star : AppIcons.starOutline,
         tooltipKey: PosKeys.favorites,
-        onPressed: widget.onFavorite,
+        onPressed: widget.interactive ? widget.onFavorite : null,
         size: AppButtonSize.small,
       ),
       price: price == null
@@ -207,7 +217,7 @@ class _ProductTileState extends State<PosCatalogProductTile> {
       options: pending
           ? Center(
               child: failed
-                  ? AppButton(PosKeys.retry, onPressed: () {
+                  ? AppButton(PosKeys.retry, onPressed: !widget.interactive ? null : () {
                       setState(() => failed = false);
                       _load();
                     })
@@ -215,7 +225,7 @@ class _ProductTileState extends State<PosCatalogProductTile> {
             )
           : multiple
           ? AbsorbPointer(
-              absorbing: adding,
+              absorbing: adding || !widget.interactive,
               child: PosTileChoices(
                 rows: rows,
                 active: active!,
@@ -235,14 +245,14 @@ class _ProductTileState extends State<PosCatalogProductTile> {
               isLoading: adding,
               expand: true,
               variant: out ? AppButtonVariant.outlined : AppButtonVariant.primary,
-              onPressed: enabled ? add : out && branches && id != null ? lookup : null,
+              onPressed: enabled ? add : widget.interactive && out && branches && id != null ? lookup : null,
             ),
           ),
           if (!out && branches && id != null)
             AppIconButton(
               AppIcons.warehouses,
               tooltipKey: PosKeys.otherBranches,
-              onPressed: lookup,
+              onPressed: widget.interactive ? lookup : null,
               size: AppButtonSize.small,
             ),
         ],
