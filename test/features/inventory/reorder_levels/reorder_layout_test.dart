@@ -66,12 +66,10 @@ void main(){
               home:Scaffold(body:ReorderPage(repository:_Repository(),access:access,
                 messages:FlashMessages(),launcher:(_,_)async{},contextWarehouse:1)));
             expect(find.byWidgetPredicate((w)=>w is CrudListScreen),findsOneWidget);
-            expect(
-              find.text(direction == TextDirection.rtl
-                  ? ReorderKeys.warehouseLevelScope.ar
-                  : ReorderKeys.warehouseLevelScope.en),
-              findsOneWidget,
-            );
+            final warehouseLabel = direction == TextDirection.rtl
+                ? ReorderKeys.warehouseLevelScope.ar
+                : ReorderKeys.warehouseLevelScope.en;
+            expect(find.text('$warehouseLabel *'), findsOneWidget);
             final inputs=tester.widgetList<AppTextField>(find.byType(AppTextField))
               .where((f)=>f.labelKey==ReorderKeys.minimum||f.labelKey==ReorderKeys.reorder).toList();
             final copyAction=find.byWidgetPredicate((w)=>w is AppButton&&w.labelKey==ReorderKeys.copy);

@@ -23,6 +23,7 @@ import 'package:accounting_software/app/core/access/domain/get_my_access_usecase
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
@@ -918,7 +919,8 @@ void main() {
           tester,
         ) async {
           final rtl = direction == TextDirection.rtl;
-          useTranslations(Locale(rtl ? 'ar' : 'en'));
+          final locale = Locale(rtl ? 'ar' : 'en');
+          useTranslations(locale);
           final repo = _Access();
           when(repo.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
           final access = AccessCubit(getMyAccess: GetMyAccessUseCase(repo));
@@ -931,23 +933,37 @@ void main() {
           sl.registerSingleton<ProductLineDocumentAdapter>(
             const ProductLineDocumentAdapterImpl(),
           );
+          final router = GoRouter(
+            initialLocation: InventoryRoutes.balances.path,
+            routes: [
+              GoRoute(
+                path: InventoryRoutes.balances.path,
+                builder: (_, _) => Scaffold(
+                  body: InventoryPage(
+                    repository: repository,
+                    flashMessages: FlashMessages(),
+                    access: access,
+                  ),
+                ),
+              ),
+            ],
+          );
           addTearDown(() async {
+            router.dispose();
             await access.close();
             await sl.reset();
           });
-          await pumpScreenMatrix(
-            tester,
-            width: width,
-            direction: direction,
-            dark: dark,
-            home: Scaffold(
-              body: InventoryPage(
-                repository: repository,
-                flashMessages: FlashMessages(),
-                access: access,
-              ),
+          setScreenSize(tester, Size(width, 900));
+          await tester.pumpWidget(
+            buildTestApp(
+              router: router,
+              direction: direction,
+              locale: locale,
+              theme: dark ? AppTheme.dark() : AppTheme.light(),
             ),
           );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
           final filters = find.byWidgetPredicate(
             (widget) =>
                 widget is AppButton && widget.labelKey == CatalogUiKeys.filters,
@@ -967,11 +983,16 @@ void main() {
           await tester.ensureVisible(trigger);
           await tester.tap(trigger);
           await tester.pumpAndSettle();
-          final choice = find
-              .text(_lookups.products.first.name)
-              .hitTestable()
-              .last;
-          await tester.tap(choice);
+          final panel = find.byKey(
+            const ValueKey<String>('app-entity-picker-panel'),
+          );
+          final option = find.descendant(
+            of: panel,
+            matching: find.widgetWithText(ListTile, _lookups.products.first.name),
+          );
+          expect(option, findsOneWidget);
+          await tester.ensureVisible(option);
+          await tester.tap(option);
           await tester.pumpAndSettle();
           final sheet = find.byType(BottomSheet);
           if (sheet.evaluate().isNotEmpty) {
@@ -986,6 +1007,7 @@ void main() {
             await tester.ensureVisible(apply);
             await tester.tap(apply);
           } else {
+            await tester.ensureVisible(filters);
             await tester.tap(filters);
           }
           await tester.pumpAndSettle();
