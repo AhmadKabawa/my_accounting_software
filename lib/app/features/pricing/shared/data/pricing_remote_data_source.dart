@@ -150,6 +150,8 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
         if (search.isNotEmpty) 'p_search': search,
         'p_limit': q.pageSize,
         'p_offset': (q.page - 1) * q.pageSize,
+        'p_sort': q.sort?.name,
+        'p_ascending': q.ascending,
       },
       fromJsonList: (rows) => rows
           .map((row) => PricingRuleRow(row as Map<String, dynamic>))
@@ -250,12 +252,14 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
     final result = await _api.post<List<PricingRuleSummary>>(
       PricingEndpoints.listPricingRules,
       data: {
-        if (status != null) 'p_status': status,
-        if (priceListId != null) 'p_price_list_id': priceListId,
+        'p_status': ?status,
+        'p_price_list_id': ?priceListId,
         if (search != null && search.trim().isNotEmpty)
           'p_search': search.trim(),
         'p_limit': limit,
         'p_offset': offset,
+        'p_sort': null,
+        'p_ascending': true,
       },
       fromJsonList: (rows) => rows
           .whereType<Map<String, dynamic>>()

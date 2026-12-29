@@ -3,7 +3,7 @@ import 'package:accounting_software/app/core/network/api_end_points.dart';
 abstract final class PricingEndpoints {
   static const priceLists = AppEndpoint('/rest/v1/price_lists');
   static const listPricingRules = AppEndpoint(
-    '/rest/v1/rpc/list_pricing_rules',
+    '/rest/v1/rpc/list_pricing_rules_sorted',
   );
   static const savePricingRule = AppEndpoint('/rest/v1/rpc/save_pricing_rule');
   static const getPricingRuleDetail = AppEndpoint(

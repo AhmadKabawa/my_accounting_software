@@ -7,7 +7,10 @@ abstract final class EmployeeAccess {
   static const partyManage = Permission('parties.manage');
   static const partyRead = Permission('parties.view');
   static bool canManage(AccessCubit access) =>
-      access.canAll([read, hrManage, partyManage, partyRead]);
+      access.canAll([read, hrManage, partyRead]);
+  static bool canCreateParty(AccessCubit access) =>
+      canManage(access) && access.can(partyManage);
+  static bool canEdit(AccessCubit access) => canCreateParty(access);
   static int? defaultBranch(AccessCubit access) {
     final selected = access.state.selectedBranchId;
     if (selected != null && canOperate(access, selected)) return selected;

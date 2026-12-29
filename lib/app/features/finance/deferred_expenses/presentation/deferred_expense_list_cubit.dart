@@ -37,35 +37,10 @@ class DeferredExpenseListCubit
   ) async {
     try {
       final page = await remote.page(branch, query);
-      if (!isClosed && state.query == query) batch = page.batch;
       final count = page.batch.exactCount;
-      if (count != null)
-        return Right(query.paginate(page.rows, serverCount: count));
-      final term = query.search.trim().toLowerCase();
-      final rows =
-          page.rows.where((row) {
-            final open = row.remaining.isPositive;
-            return (query.filter == null ||
-                    open == (query.filter == DeferredExpenseFilter.open)) &&
-                (row.id.toString() == term ||
-                    row.name.toLowerCase().contains(term) ||
-                    (row.category?.toLowerCase().contains(term) ?? false));
-          }).toList()..sort((a, b) {
-            final primary = switch (query.sort) {
-              DeferredExpenseSort.date => a.date.compareTo(b.date),
-              DeferredExpenseSort.document => a.id.compareTo(b.id),
-              DeferredExpenseSort.status =>
-                (a.remaining.isPositive ? 0 : 1).compareTo(
-                  b.remaining.isPositive ? 0 : 1,
-                ),
-            };
-            return primary == 0
-                ? b.id.compareTo(a.id)
-                : query.ascending
-                ? primary
-                : -primary;
-          });
-      return Right(query.paginate(rows));
+      if (count == null) return const Left(UnexpectedFailure());
+      if (!isClosed && state.query == query) batch = page.batch;
+      return Right(query.paginate(page.rows, serverCount: count));
     } on AppException catch (error) {
       return Left(ExceptionMapper.map(error));
     } on StateError {

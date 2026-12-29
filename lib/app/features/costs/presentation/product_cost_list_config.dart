@@ -52,14 +52,17 @@ productCostListConfig = CrudListConfig(
   sort: CrudSortConfig(
     options: const [
       FilterBarSortOption(key: 'updated_at', label: CostsKeys.updatedAt),
+      FilterBarSortOption(key: 'product_name', label: CostsKeys.product),
     ],
     maxSorts: 1,
     current: (query) => [FilterBarSort(query.sort, query.ascending)],
     tableKey: (query) => query.sort,
     tableAscending: (query) => query.ascending,
-    apply: (cubit, sorts) =>
-        cubit.setAscending(sorts.firstOrNull?.ascending ?? false),
-    applyTable: (cubit, sort) => cubit.setAscending(sort.ascending),
+    apply: (cubit, sorts) => cubit.setSort(
+      sorts.firstOrNull?.key,
+      sorts.firstOrNull?.ascending ?? false,
+    ),
+    applyTable: (cubit, sort) => cubit.setSort(sort.key, sort.ascending),
   ),
   providersWrapper: (child) => BlocProvider(
     create: (_) => sl<CostsFormCubit>()..loadCurrencies(),

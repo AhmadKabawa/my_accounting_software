@@ -15,7 +15,7 @@ import 'costs_endpoints.dart';
 class ProductCostListRemote implements ProductCostListRepository {
   const ProductCostListRemote(this._api);
 
-  static const _page = AppEndpoint('/rest/v1/rpc/get_product_cost_page');
+  static const _page = AppEndpoint('/rest/v1/rpc/get_product_cost_page_sorted');
   static const maxPageSize = 50;
   static const _variantLimit = 500;
   final IApiClient _api;
@@ -24,6 +24,12 @@ class ProductCostListRemote implements ProductCostListRepository {
   Future<Either<Failure, PaginatedResult<ProductCostRow>>> page(
     CostsQuery query,
   ) async {
+    final sort = switch (query.sort) {
+      'updated_at' => 'updatedAt',
+      'product_name' => 'productName',
+      _ => null,
+    };
+    if (sort == null) return const Left(ValidationFailure());
     final size = query.pageSize.clamp(1, maxPageSize);
     final result = await _api.post<PaginatedResult<ProductCostRow>>(
       _page,
@@ -34,6 +40,7 @@ class ProductCostListRemote implements ProductCostListRepository {
         'p_offset': (query.page - 1) * size,
         'p_limit': size,
         'p_ascending': query.ascending,
+        'p_sort': sort,
       },
       fromJson: (json) {
         final total = json['total_count'] as int;

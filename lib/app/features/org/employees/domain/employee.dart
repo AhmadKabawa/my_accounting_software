@@ -46,11 +46,13 @@ class EmployeeDraft {
     this.job,
     this.hireDate,
     this.linkPartyId,
+    this.requestId,
   });
   final String name;
   final String? phone, code, job;
   final int branch;
   final int? linkPartyId;
+  final String? requestId;
   final DateTime? hireDate;
   final bool active;
   Map<String, Object?> get personFields => {
@@ -71,8 +73,7 @@ class EmployeeSaveResult {
   final Employee? employee;
   final Failure? failure;
 
-  /// A newly created party whose cleanup could not safely be confirmed.
-  /// Retain the identity so retries never create another party.
+  /// An edit whose party restoration could not be confirmed.
   final int? retainedPartyId;
   bool get succeeded => employee != null && failure == null;
 }

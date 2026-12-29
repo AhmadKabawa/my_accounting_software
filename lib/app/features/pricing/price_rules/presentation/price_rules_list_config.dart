@@ -39,12 +39,21 @@ get priceRulesListConfig => CrudListConfig(
   rowId: (row) => row.id,
   itemLabel: (row) => row.name,
   sort: CrudSortConfig<PriceRuleQuery, PriceRuleListCubit>(
-    options: const [],
-    current: (_) => const [],
-    tableKey: (_) => 'updated_at',
-    tableAscending: (_) => false,
-    apply: (query, sort) {},
-    applyTable: (query, sort) {},
+    options: const [
+      FilterBarSortOption(key: 'priority', label: PricingKeys.priority),
+      FilterBarSortOption(key: 'name', label: PricingKeys.entityName),
+    ],
+    maxSorts: 1,
+    current: (q) => [
+      if (q.sort != null) FilterBarSort(q.sort!.name, q.ascending),
+    ],
+    tableKey: (q) => q.sort?.name,
+    tableAscending: (q) => q.ascending,
+    apply: (cubit, sorts) => cubit.setSort(
+      sorts.firstOrNull?.key,
+      sorts.firstOrNull?.ascending ?? true,
+    ),
+    applyTable: (cubit, sort) => cubit.setSort(sort.key, sort.ascending),
   ),
   statsBuilder: (slot) {
     final q = slot.state.query;

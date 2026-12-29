@@ -31,17 +31,18 @@ class PayrollListCubit
     PayrollQuery query,
   ) async {
     final result = await remote.page(branch, query);
-    return result.toEither().map((payload) {
-      if (!isClosed && state.query == query) data = payload;
+    return result.toEither().flatMap((payload) {
       final count = payload.employeeCount;
-      return count == null
-          ? query.pageSnapshot(payload)
-          : PaginatedResult(
-              items: payload.employees,
-              totalCount: count,
-              currentPage: query.page,
-              totalPages: (count + query.pageSize - 1) ~/ query.pageSize,
-            );
+      if (count == null) return const Left(UnexpectedFailure());
+      if (!isClosed && state.query == query) data = payload;
+      return Right(
+        PaginatedResult(
+          items: payload.employees,
+          totalCount: count,
+          currentPage: query.page,
+          totalPages: (count + query.pageSize - 1) ~/ query.pageSize,
+        ),
+      );
     });
   }
 

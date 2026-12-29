@@ -29,38 +29,11 @@ class RevaluationListCubit
     RevaluationQuery query,
   ) async {
     final result = await remote.page(branch, query);
-    return result.toEither().map((payload) {
+    return result.toEither().flatMap((payload) {
+      final count = payload.exactCount;
+      if (count == null) return const Left(UnexpectedFailure());
       if (!isClosed && state.query == query) data = payload;
-      if (payload.exactCount case final count?) {
-        return query.paginate(payload.periods, serverCount: count);
-      }
-      final term = query.search.trim().toLowerCase();
-      final rows =
-          payload.periods
-              .where(
-                (row) =>
-                    (query.filter == null || query.filter == row.status) &&
-                    (row.label.toLowerCase().contains(term) ||
-                        row.id.toString() == term),
-              )
-              .toList()
-            ..sort((a, b) {
-              final primary = switch (query.sort) {
-                RevaluationSort.end => a.end.compareTo(b.end),
-                RevaluationSort.name => a.label.toLowerCase().compareTo(
-                  b.label.toLowerCase(),
-                ),
-                RevaluationSort.status => (a.status?.index ?? -1).compareTo(
-                  b.status?.index ?? -1,
-                ),
-              };
-              return primary == 0
-                  ? b.id.compareTo(a.id)
-                  : query.ascending
-                  ? primary
-                  : -primary;
-            });
-      return query.paginate(rows);
+      return Right(query.paginate(payload.periods, serverCount: count));
     });
   }
 

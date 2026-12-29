@@ -7,22 +7,35 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 
 class AppTab {
   const AppTab({
-    required this.label,
+    required AppKey this.label,
     required this.child,
     this.count,
     this.dirty = false,
     this.statusLabel,
-  }) : labelOnly = false;
+  }) : labelOnly = false,
+       rawLabel = null;
 
   /// A query selector has no separate tab content to mount.
-  const AppTab.selector({required this.label})
-    : child = const SizedBox.shrink(),
+  const AppTab.selector({required AppKey this.label})
+    : rawLabel = null,
+      child = const SizedBox.shrink(),
       count = null,
       dirty = false,
       statusLabel = null,
       labelOnly = true;
 
-  final AppKey label;
+  /// Data values (e.g. ISO currency codes) are not localization keys.
+  const AppTab.rawSelector({required String label})
+    : label = null,
+      rawLabel = label,
+      child = const SizedBox.shrink(),
+      count = null,
+      dirty = false,
+      statusLabel = null,
+      labelOnly = true;
+
+  final AppKey? label;
+  final String? rawLabel;
   final Widget child;
   final bool labelOnly;
   final int? count;
@@ -158,7 +171,10 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    AppText(tab.label, type: AppTextType.bodyMedium),
+                    if (tab.rawLabel case final label?)
+                      AppText.raw(label, type: AppTextType.bodyMedium)
+                    else
+                      AppText(tab.label!, type: AppTextType.bodyMedium),
                     if (tab.dirty) ...[
                       SizedBox(width: context.ui.spacing.xs),
                       const _AppTabDirtyDot(),

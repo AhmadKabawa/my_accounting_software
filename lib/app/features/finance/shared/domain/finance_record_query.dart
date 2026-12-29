@@ -58,12 +58,10 @@ class FinanceRecordQuery<S extends Enum, F extends Enum> extends Equatable
     'p_limit': pageSize,
   };
 
-  PaginatedResult<T> paginate<T>(List<T> rows, {int? serverCount}) {
-    final count = serverCount ?? rows.length;
+  PaginatedResult<T> paginate<T>(List<T> rows, {required int serverCount}) {
+    final count = serverCount;
     return PaginatedResult(
-      items: serverCount != null
-          ? rows
-          : rows.skip((page - 1) * pageSize).take(pageSize).toList(),
+      items: rows,
       totalCount: count,
       currentPage: page,
       totalPages: (count + pageSize - 1) ~/ pageSize,

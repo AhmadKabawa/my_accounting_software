@@ -1,5 +1,4 @@
 import 'package:accounting_software/app/core/foundation/date/date_only.dart';
-import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import '../domain/deferred_expense_query.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
@@ -27,28 +26,10 @@ class DeferredExpenseRemote {
       data: {'p_branch': branch, ...query.parameters},
       fromJson: DeferredExpenseBatch.fromJson,
     );
-    if (result case ApiSuccess(:final data))
-      return (batch: data, rows: data.documents);
-    final error = (result as ApiFailure<DeferredExpenseBatch>).exception;
-    if (error is! ApiException || error.statusCode != 404) throw error;
-
-    final first = (await read(
-      branch,
-    )).when(success: (batch) => batch, failure: (error) => throw error);
-    final rows = <DeferredExpense>[...first.documents];
-    var batch = first;
-    while (batch.hasNext) {
-      final before = rows.last.id;
-      batch = (await read(
-        branch,
-        before: before,
-      )).when(success: (value) => value, failure: (error) => throw error);
-      if (batch.documents.any((row) => row.id >= before)) {
-        throw StateError('Invalid deferred expense cursor');
-      }
-      rows.addAll(batch.documents);
-    }
-    return (batch: first, rows: rows);
+    return result.when(
+      success: (data) => (batch: data, rows: data.documents),
+      failure: (error) => throw error,
+    );
   }
 
   Future<ApiResult<int>> post({

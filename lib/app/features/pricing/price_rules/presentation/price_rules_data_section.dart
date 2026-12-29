@@ -23,12 +23,14 @@ Widget buildPriceRulesDataSection(
   columns: [
     DataTableColumn(
       labelKey: PricingKeys.priority,
+      sortKey: 'priority',
       numeric: true,
       priority: DataTableColumnPriority.primary,
       cellBuilder: (_, row) => AppText.raw(row.priority.toString()),
     ),
     DataTableColumn(
       labelKey: PricingKeys.entityName,
+      sortKey: 'name',
       priority: DataTableColumnPriority.primary,
       cellBuilder: (context, row) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,

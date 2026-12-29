@@ -1,4 +1,9 @@
+import 'dart:math';
+
 import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
+import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
+import '../domain/employee_keys.dart';
 import 'package:dio/dio.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
@@ -9,7 +14,18 @@ import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import 'package:accounting_software/app/features/org/employees/domain/employee.dart';
 
 class EmployeesRepository {
-  const EmployeesRepository(this.api);
+  const EmployeesRepository(this.api, {this.newRequest});
+  final String Function()? newRequest;
+  String newCreationRequest() {
+    if (newRequest != null) return newRequest!();
+    final random = Random.secure();
+    final bytes = List.generate(16, (_) => random.nextInt(256));
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
+  }
+
   final IApiClient api;
   static const employees = AppEndpoint('/rest/v1/employees');
   static const parties = AppEndpoint('/rest/v1/parties');
@@ -112,16 +128,6 @@ class EmployeesRepository {
   T _single<T>(List<dynamic> rows, T Function(Map<String, dynamic>) read) =>
       read(Map<String, dynamic>.from(rows.single as Map));
 
-  Future<Either<Failure, EmployeeParty>> createParty(
-    EmployeeDraft draft,
-  ) async => (await api.post<EmployeeParty>(
-    parties,
-    data: {...draft.personFields, 'party_type': 'PERSON', 'is_active': true},
-    queryParameters: {'select': partyFields},
-    options: _returnRow,
-    fromJsonList: (rows) => _single(rows, party),
-  )).toEither();
-
   Future<Either<Failure, EmployeeParty>> updateParty(
     EmployeeParty original,
     Map<String, Object?> fields,
@@ -140,129 +146,78 @@ class EmployeesRepository {
   Future<Either<Failure, Employee>> writeEmployee(
     EmployeeDraft draft,
     int partyId, {
-    Employee? original,
-  }) async {
-    final result = original == null
-        ? await api.post<Employee>(
-            employees,
-            data: {...draft.workFields, 'party_id': partyId},
-            queryParameters: {'select': fields},
-            options: _returnRow,
-            fromJsonList: (rows) => _single(rows, decode),
-          )
-        : await api.patch<Employee>(
-            employees,
-            data: draft.workFields,
-            queryParameters: {
-              'id': 'eq.${original.id}',
-              'select': fields,
-              if (original.updatedAt != null)
-                'updated_at': 'eq.${original.updatedAt}',
-            },
-            options: _returnRow,
-            fromJsonList: (rows) => _single(rows, decode),
-          );
-    return result.toEither();
-  }
+    required Employee original,
+  }) async => (await api.patch<Employee>(
+    employees,
+    data: draft.workFields,
+    queryParameters: {
+      'id': 'eq.${original.id}',
+      'select': fields,
+      if (original.updatedAt != null) 'updated_at': 'eq.${original.updatedAt}',
+    },
+    options: _returnRow,
+    fromJsonList: (rows) => _single(rows, decode),
+  )).toEither();
 
-  Future<Either<Failure, List<Employee>>> byParty(int partyId) async =>
-      (await api.get<List<Employee>>(
-        employees,
-        queryParameters: {'select': fields, 'party_id': 'eq.$partyId'},
-        fromJsonList: (rows) => rows
-            .map((r) => decode(Map<String, dynamic>.from(r as Map)))
-            .toList(),
-      )).toEither();
-
-  Future<Either<Failure, Unit>> deleteNewParty(EmployeeParty created) async =>
-      (await api.delete(
-        parties,
-        queryParameters: {
-          'id': 'eq.${created.id}',
-          if (created.updatedAt != null)
-            'updated_at': 'eq.${created.updatedAt}',
-        },
-      )).toEither();
-
-  /// save_party_role supports CUSTOMER/SUPPLIER only. For new employees, only a
-  /// party created by this request may be compensated. An uncertain lookup or
-  /// cleanup returns its identity instead of blindly reinserting another party.
+  /// Creation is one transaction with caller-scoped idempotency. No direct party
+  /// or employee insert, compensation, or replay with a new request ID.
   Future<EmployeeSaveResult> save(
     EmployeeDraft draft, {
     Employee? original,
     required bool Function() authorized,
   }) async {
-    if (!authorized())
+    if (!authorized()) {
       return const EmployeeSaveResult(failure: PermissionFailure());
-    if (original != null) return _edit(draft, original, authorized);
-    EmployeeParty? created;
-    var id = draft.linkPartyId;
-    if (id == null) {
-      final person = await createParty(draft);
-      final error = person.fold((f) => f, (_) => null);
-      if (error != null) return EmployeeSaveResult(failure: error);
-      created = person.fold((_) => null, (p) => p)!;
-      id = created.id;
     }
-    if (!authorized())
-      return EmployeeSaveResult(
-        failure: const PermissionFailure(),
-        retainedPartyId: id,
-      );
-    final written = await writeEmployee(draft, id);
-    final employee = written.fold((_) => null, (row) => row);
-    if (employee != null) return EmployeeSaveResult(employee: employee);
-    final failure = written.fold((f) => f, (_) => const UnexpectedFailure());
-    if (!authorized())
-      return EmployeeSaveResult(
-        failure: const PermissionFailure(),
-        retainedPartyId: id,
-      );
-    final partyCreated = created;
-    final check = await byParty(id);
-    return check.fold(
-      (_) async => EmployeeSaveResult(failure: failure, retainedPartyId: id),
-      (rows) async {
-        if (!authorized())
-          return EmployeeSaveResult(
-            failure: const PermissionFailure(),
-            retainedPartyId: id,
-          );
-        if (rows.length == 1 &&
-            (partyCreated != null || _matchesWork(rows.single, draft))) {
-          return EmployeeSaveResult(employee: rows.single);
+    if (original != null) return _edit(draft, original, authorized);
+    if (draft.requestId == null ||
+        (draft.linkPartyId == null && draft.name.trim().isEmpty)) {
+      return const EmployeeSaveResult(failure: ValidationFailure());
+    }
+    final result = await api.post<Employee>(
+      const AppEndpoint('/rest/v1/rpc/create_employee_atomic'),
+      data: {
+        'p_request': draft.requestId,
+        'p_branch': draft.branch,
+        'p_party_id': draft.linkPartyId,
+        'p_name': draft.linkPartyId == null ? draft.name.trim() : null,
+        'p_phone': draft.linkPartyId == null ? draft.phone?.trim() : null,
+        'p_employee_code': draft.code?.trim(),
+        'p_job_title': draft.job?.trim(),
+        'p_hire_date': draft.workFields['hire_date'],
+        'p_active': draft.active,
+      },
+      fromJson: (row) => Employee(
+        id: row['employee_id'] as int,
+        partyId: row['party_id'] as int,
+        active: draft.active,
+        branch: draft.branch,
+      ),
+    );
+    return result.when(
+      success: (employee) => EmployeeSaveResult(employee: employee),
+      failure: (error) {
+        if (error is ApiException) {
+          final key = switch (error.details) {
+            'EMPLOYEE_BRANCH' => EmployeeKeys.noBranch,
+            'EMPLOYEE_INVALID' => EmployeeKeys.invalidRequest,
+            'EMPLOYEE_REQUEST_CONFLICT' => EmployeeKeys.requestConflict,
+            'EMPLOYEE_PARTY_INELIGIBLE' => EmployeeKeys.partyIneligible,
+            'EMPLOYEE_DUPLICATE' => EmployeeKeys.duplicate,
+            _ => null,
+          };
+          if (key != null) {
+            return EmployeeSaveResult(
+              failure: error.errorCode == 'ERP16'
+                  ? PermissionFailure(messageKey: key)
+                  : ValidationFailure(messageKey: key),
+            );
+          }
         }
-        if (partyCreated == null || rows.isNotEmpty || !authorized()) {
-          return EmployeeSaveResult(failure: failure, retainedPartyId: id);
-        }
-        final cleanup = await deleteNewParty(partyCreated);
-        // DELETE can return success for zero rows after an optimistic conflict.
-        // Confirm absence before allowing another create.
-        final found = await api.get<List<dynamic>>(
-          parties,
-          queryParameters: {'select': 'id', 'id': 'eq.$id'},
-          fromJsonList: (rows) => rows,
-        );
-        final absent = found is ApiSuccess<List<dynamic>> && found.data.isEmpty;
-        return EmployeeSaveResult(
-          failure: failure,
-          retainedPartyId: cleanup.isRight() && absent ? null : id,
-        );
+        return EmployeeSaveResult(failure: ExceptionMapper.map(error));
       },
     );
   }
-
-  bool _matchesWork(Employee row, EmployeeDraft draft) =>
-      row.branch == draft.branch &&
-      row.code == draft.code?.trim() &&
-      row.job == draft.job?.trim() &&
-      row.active == draft.active &&
-      (row.hireDate == null && draft.hireDate == null ||
-          row.hireDate != null &&
-              draft.hireDate != null &&
-              row.hireDate!.year == draft.hireDate!.year &&
-              row.hireDate!.month == draft.hireDate!.month &&
-              row.hireDate!.day == draft.hireDate!.day);
 
   Future<EmployeeSaveResult> _edit(
     EmployeeDraft draft,
@@ -270,8 +225,9 @@ class EmployeesRepository {
     bool Function() authorized,
   ) async {
     final person = original.party;
-    if (person == null)
+    if (person == null) {
       return const EmployeeSaveResult(failure: PermissionFailure());
+    }
     EmployeeParty? changed;
     if (person.name != draft.name.trim() ||
         person.phone != draft.phone?.trim()) {
@@ -280,23 +236,26 @@ class EmployeesRepository {
       if (error != null) return EmployeeSaveResult(failure: error);
       changed = result.fold((_) => null, (p) => p);
     }
-    if (!authorized())
+    if (!authorized()) {
       return const EmployeeSaveResult(failure: PermissionFailure());
+    }
     final result = await writeEmployee(
       draft,
       original.partyId,
       original: original,
     );
     final error = result.fold((f) => f, (_) => null);
-    if (error == null)
+    if (error == null) {
       return EmployeeSaveResult(employee: result.fold((_) => null, (e) => e));
+    }
     if (changed != null && authorized()) {
       final restored = await updateParty(changed, {
         'name': person.name,
         'phone': person.phone,
       });
-      if (restored.isLeft())
+      if (restored.isLeft()) {
         return EmployeeSaveResult(failure: error, retainedPartyId: person.id);
+      }
     }
     return EmployeeSaveResult(failure: error);
   }

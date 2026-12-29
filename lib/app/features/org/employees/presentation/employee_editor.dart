@@ -4,7 +4,6 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
@@ -29,7 +28,10 @@ Future<bool> showEmployeeEditor(
   AccessCubit access, [
   Employee? employee,
 ]) async {
-  if (!EmployeeAccess.canManage(access)) return false;
+  if (!EmployeeAccess.canManage(access) ||
+      (employee != null && !EmployeeAccess.canEdit(access))) {
+    return false;
+  }
   return await showAppFormDialog<bool>(
         context,
         (_) => EmployeeEditor(
@@ -71,9 +73,15 @@ class _EmployeeEditorState extends State<EmployeeEditor> {
   late bool _active = widget.original?.active ?? true;
   bool _dirty = false;
   int? _linkedParty, _retainedParty;
+  late final _requestId = widget.repository.newCreationRequest();
+  bool get _mayCreateParty => EmployeeAccess.canCreateParty(widget.access);
+  bool get _canSave =>
+      _validBranch &&
+      (widget.original != null
+          ? EmployeeAccess.canEdit(widget.access)
+          : _linkedParty != null || _mayCreateParty);
   late Future<Either<Failure, List<EmployeeParty>>> _parties = widget.repository
       .availableParties();
-
   @override
   void dispose() {
     _name.dispose();
@@ -88,10 +96,10 @@ class _EmployeeEditorState extends State<EmployeeEditor> {
   String? _optional(TextEditingController c) =>
       c.text.trim().isEmpty ? null : c.text.trim();
   void _changed() => setState(() => _dirty = true);
-
   Future<EntityEditorOutcome> _save() async {
-    if (!_validBranch || _name.text.trim().isEmpty)
+    if (!_canSave || _name.text.trim().isEmpty) {
       return const EntityEditorFailure(EmployeeKeys.required);
+    }
     final draft = EmployeeDraft(
       name: _name.text,
       phone: _optional(_phone),
@@ -100,14 +108,15 @@ class _EmployeeEditorState extends State<EmployeeEditor> {
       branch: _branch!,
       active: _active,
       hireDate: _date,
-      linkPartyId: _retainedParty ?? _linkedParty,
+      linkPartyId: _linkedParty,
+      requestId: widget.original == null ? _requestId : null,
     );
     final result = await widget.repository.save(
       draft,
       original: widget.original,
       authorized: () =>
           mounted &&
-          _validBranch &&
+          _canSave &&
           (widget.original?.branch == null ||
               EmployeeAccess.canOperate(
                 widget.access,
@@ -123,53 +132,15 @@ class _EmployeeEditorState extends State<EmployeeEditor> {
     );
   }
 
-  Widget _personPicker(bool enabled) =>
-      FutureBuilder<Either<Failure, List<EmployeeParty>>>(
-        future: _parties,
-        builder: (context, snapshot) {
-          final result = snapshot.data;
-          if (result == null) return const AppText(EmployeeKeys.existing);
-          return result.fold(
-            (failure) => FormSection(
-              children: [
-                AppText(failure.messageKey),
-                AppButton(
-                  CommonKeys.retry,
-                  variant: AppButtonVariant.outlined,
-                  onPressed: enabled
-                      ? () => setState(
-                          () => _parties = widget.repository.availableParties(),
-                        )
-                      : null,
-                ),
-              ],
-            ),
-            (parties) => CoreEntityPickerField<int>(
-              label: EmployeeKeys.existing.tr(context: context),
-              fieldWidth: AppFieldWidth.medium,
-              enabled: enabled,
-              selected: _linkedParty == null ? const [] : [_linkedParty!],
-              options: [
-                for (final p in parties)
-                  AppEntityOption(
-                    value: p.id,
-                    label: p.name,
-                    subtitle: p.phone,
-                  ),
-              ],
-              onChanged: (ids) => setState(() {
-                _linkedParty = ids.firstOrNull;
-                final person = parties
-                    .where((p) => p.id == _linkedParty)
-                    .firstOrNull;
-                _name.text = person?.name ?? '';
-                _phone.text = person?.phone ?? '';
-                _dirty = true;
-              }),
-            ),
-          );
-        },
-      );
+  void _refreshParties() =>
+      setState(() => _parties = widget.repository.availableParties());
+  void _selectParty(int? id, List<EmployeeParty> parties) => setState(() {
+    _linkedParty = id;
+    final person = parties.where((p) => p.id == id).firstOrNull;
+    _name.text = person?.name ?? '';
+    _phone.text = person?.phone ?? '';
+    _dirty = true;
+  });
 
   @override
   Widget build(BuildContext context) => EntityEditor(
@@ -177,13 +148,13 @@ class _EmployeeEditorState extends State<EmployeeEditor> {
       titleKey: widget.original == null ? EmployeeKeys.add : EmployeeKeys.edit,
       isEditing: widget.original != null,
       isDirty: () => _dirty,
-      canSave: _validBranch,
+      canSave: _canSave,
       onSave: _save,
       builder: (context, scope) {
-        final enabled =
-            !scope.busy ||
-            !_validBranch && EmployeeAccess.canManage(widget.access);
-        final linked = _linkedParty != null || _retainedParty != null;
+        final enabled = !scope.busy;
+        final linked =
+            _linkedParty != null ||
+            (widget.original == null && !_mayCreateParty);
         final branches =
             widget.access.state.snapshot?.branches.where(
               (b) => b.canView && b.canOperate,
@@ -194,13 +165,16 @@ class _EmployeeEditorState extends State<EmployeeEditor> {
           spacing: context.ui.spacing.mdLg,
           children: [
             if (!_validBranch) const AppText(EmployeeKeys.noBranch),
+            if (widget.original == null &&
+                !_mayCreateParty &&
+                _linkedParty == null)
+              const AppText(EmployeeKeys.linkRequired),
             if (_retainedParty != null)
               const AppText(EmployeeKeys.retainedParty),
             FormSection(
               title: EmployeeKeys.person,
               children: [
-                if (widget.original == null && _retainedParty == null)
-                  _personPicker(enabled),
+                if (widget.original == null) _personPicker(enabled),
                 FormFieldRow(
                   children: [
                     _text(

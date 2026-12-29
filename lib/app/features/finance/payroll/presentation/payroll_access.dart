@@ -15,6 +15,5 @@ abstract final class PayrollAccess {
         Permission('hr.view'),
         Permission('hr.manage'),
         Permission('parties.view'),
-        Permission('parties.manage'),
       ]);
 }

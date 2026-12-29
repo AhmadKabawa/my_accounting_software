@@ -71,6 +71,11 @@ class ProductCostListCubit
     ),
   );
 
-  Future<void> setAscending(bool value) =>
-      applyQueryAndLoad(state.query.copyWith(page: 1, ascending: value));
+  Future<void> setSort(String? key, bool ascending) => applyQueryAndLoad(
+    state.query.copyWith(
+      page: 1,
+      sort: key == 'product_name' ? key : 'updated_at',
+      ascending: ascending,
+    ),
+  );
 }

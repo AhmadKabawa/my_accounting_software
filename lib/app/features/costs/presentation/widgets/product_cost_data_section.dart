@@ -51,10 +51,12 @@ class _ProductCostDataSectionState extends State<ProductCostDataSection> {
       onToggle: () => setState(() {
         if (!_expanded.remove(row.id)) _expanded.add(row.id);
       }),
-      onOpenCost: launcher == null || !launcher.canOpenCost ||
-          !AppConfig.workPanelCostBatch ||
-          !sl.isRegistered<AccessCubit>() ||
-          !sl<AccessCubit>().can(const Permission('costs.manage'))
+      onOpenCost:
+          launcher == null ||
+              !launcher.canOpenCost ||
+              !AppConfig.workPanelCostBatch ||
+              !sl.isRegistered<AccessCubit>() ||
+              !sl<AccessCubit>().can(const Permission('costs.manage'))
           ? null
           : (ids) async {
               await launcher.open(
@@ -76,6 +78,7 @@ class _ProductCostDataSectionState extends State<ProductCostDataSection> {
     final columns = [
       DataTableColumn<ProductCostRow>(
         labelKey: CostsKeys.product,
+        sortKey: 'product_name',
         priority: DataTableColumnPriority.primary,
         flex: 2,
         cellBuilder: _line,

@@ -15,6 +15,7 @@ import '../domain/purchase_return.dart';
 import '../domain/return_access.dart';
 import '../domain/return_draft.dart';
 import '../domain/return_query.dart';
+import '../domain/return_keys.dart';
 
 typedef ReturnRow = Map<String, dynamic>;
 
@@ -44,8 +45,9 @@ class ReturnRepository {
   static String? _supplier(Object? value) {
     if (value case {
       'company_name': final String name,
-    } when name.trim().isNotEmpty)
+    } when name.trim().isNotEmpty) {
       return name;
+    }
     if (value is! Map) return null;
     return (value['party'] as Map?)?['name'] as String?;
   }
@@ -107,13 +109,14 @@ class ReturnRepository {
     CancelToken? token,
   }) async {
     if (!access.can(ReturnAccess.read)) throw const PermissionFailure();
-    if (access.branches.isEmpty)
+    if (access.branches.isEmpty) {
       return PaginatedResult(
         items: const [],
         totalCount: 0,
         currentPage: q.page,
         totalPages: 1,
       );
+    }
     return _unwrap(
       await api.getPaginated<PurchaseReturn>(
         _endpoint(_table),
@@ -144,8 +147,9 @@ class ReturnRepository {
   }
 
   Future<PurchaseReturn> detail(int id, ReturnAccess access) async {
-    if (!access.can(ReturnAccess.read) || access.branches.isEmpty)
+    if (!access.can(ReturnAccess.read) || access.branches.isEmpty) {
       throw const PermissionFailure();
+    }
     final rows = await _rows(_table, {
       ...parameters(const ReturnQuery(), access),
       'id': 'eq.$id',
@@ -182,8 +186,9 @@ class ReturnRepository {
       rows.addAll(result.items);
       if (result.items.isEmpty ||
           (!result.hasNextPage &&
-              (result.totalIsExact || result.items.length < limit)))
+              (result.totalIsExact || result.items.length < limit))) {
         return rows;
+      }
     }
   }
 
@@ -245,8 +250,9 @@ class ReturnRepository {
   );
 
   Future<ReturnInvoice> invoice(int id, ReturnAccess access) async {
-    if (!access.can(ReturnAccess.invoiceRead) || !access.canWrite)
+    if (!access.can(ReturnAccess.invoiceRead) || !access.canWrite) {
       throw const PermissionFailure();
+    }
     final ids = access.branches
         .where((b) => access.operates(b.id))
         .map((b) => b.id);
@@ -265,7 +271,7 @@ class ReturnRepository {
     final results = await Future.wait([
       _all('purchase_invoice_items', {
         'select':
-            'id,variant_id,quantity:quantity::text,unit_cost:unit_cost::text,'
+            'id,variant_id,quantity:quantity::text,'
             'discount:discount::text,tax:tax_amount::text,variant:product_variants(sku,variant_name,product_id,product:products(name))',
         'purchase_invoice_id': 'eq.$id',
         'order': 'id.asc',
@@ -278,7 +284,18 @@ class ReturnRepository {
         'header.status': 'eq.POSTED',
         'order': 'id.asc',
       }),
+      _all('v_purchase_items_costs', {
+        'select': 'id,unit_cost:unit_cost::text',
+        'purchase_invoice_id': 'eq.$id',
+        'order': 'id.asc',
+      }),
     ]);
+    final costs = {
+      for (final row in results[2]) row['id'] as int: row['unit_cost'],
+    };
+    if (results[0].any((row) => costs[row['id']] == null)) {
+      throw const PermissionFailure();
+    }
     final returned = <int, Decimal>{};
     for (final line in results[1]) {
       final item = line['purchase_invoice_item_id'] as int;
@@ -295,7 +312,10 @@ class ReturnRepository {
       discount: ReturnRepository._decimal(row['discount']),
       lines: [
         for (final line in results[0])
-          _invoiceLine(line, returned[line['id']] ?? Decimal.zero),
+          _invoiceLine({
+            ...line,
+            'unit_cost': costs[line['id']],
+          }, returned[line['id']] ?? Decimal.zero),
       ],
     );
   }
@@ -325,11 +345,13 @@ class ReturnRepository {
         !access.branches.any((b) => b.id == record.branch)) {
       throw const PermissionFailure();
     }
-    final costs = access.can(ReturnAccess.costs);
+    // The authenticated role has no SELECT on return item cost columns even
+    // for costs.view users, and there is no costed return-items view. Do not
+    // substitute a current/source invoice cost for a saved historical value.
     final rows = await _all('purchase_return_items', {
       'select':
           'id,purchase_invoice_item_id,variant_id,quantity:quantity::text,'
-          'variant:product_variants(variant_name,sku)${costs ? ',unit_cost:unit_cost::text' : ''}',
+          'variant:product_variants(variant_name,sku)',
       'purchase_return_id': 'eq.${record.id}',
       'order': 'id.asc',
     });
@@ -341,7 +363,7 @@ class ReturnRepository {
           (r['variant'] as Map?)?['variant_name'] as String? ??
               (r['variant'] as Map?)?['sku'] as String?,
           ReturnRepository._decimal(r['quantity']),
-          costs ? Money.fromRaw(r['unit_cost'], record.currencyId) : null,
+          null,
         ),
     ];
   }
@@ -495,16 +517,34 @@ class ReturnRepository {
     return result.when(
       success: (data) => data,
       failure: (error) {
-        if (error is ApiException && error.errorCode == 'PGRST202')
-          throw const ReturnSaveUnavailable();
+        if (error is ApiException) {
+          if (error.errorCode == 'PGRST202') {
+            throw const ReturnSaveUnavailable();
+          }
+          if (error.errorCode == 'ERP22' &&
+              error.message == 'PURCHASE_RETURN_VERSION_CONFLICT') {
+            throw const ValidationFailure(
+              messageKey: ReturnKeys.changedElsewhere,
+            );
+          }
+          if (error.errorCode == 'ERP03') {
+            throw const ValidationFailure(messageKey: ReturnKeys.itemsLocked);
+          }
+          if (error.errorCode == 'ERP18') {
+            throw const ValidationFailure(messageKey: ReturnKeys.linkMismatch);
+          }
+        }
         throw ExceptionMapper.map(error);
       },
     );
   }
 
   Future<void> post(PurchaseReturn record, ReturnAccess access) async {
-    if (!access.warehouses(record.branch).any((w) => w.id == record.warehouse))
+    if (!access
+        .warehouses(record.branch)
+        .any((w) => w.id == record.warehouse)) {
       throw const PermissionFailure();
+    }
     ReturnRepository._unwrap(
       await api.post<dynamic>(
         ReturnRepository._endpoint('rpc/post_purchase_return'),

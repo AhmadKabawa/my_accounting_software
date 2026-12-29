@@ -58,6 +58,17 @@ class PriceRuleListCubit
   PriceRuleMutatedEffect buildMutationEffect(PagedMutationKind kind) =>
       PriceRuleMutatedEffect.fromPaged(kind);
 
+  Future<void> setSort(String? key, bool ascending) => applyQueryAndLoad(
+    state.query.copyWith(
+      sort: PriceRuleSort.values
+          .where((value) => value.name == key)
+          .firstOrNull,
+      clearSort: key == null,
+      ascending: ascending,
+      page: 1,
+    ),
+  );
+
   Future<List<int?>> countByStatus(PriceRuleQuery query) => Future.wait([
     for (final status in [
       PriceRuleStatusFilter.draft,

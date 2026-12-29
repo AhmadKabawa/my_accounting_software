@@ -111,7 +111,7 @@ class StatementMovement extends Equatable {
 }
 
 /// A-76: debit minus credit, positive = owed to us, negative = owed to party.
-/// Calculated from all RLS-visible entries through the period end, not from
+/// Returned by party_statement for all RLS-visible entries through the period end, not from
 /// open documents, advances or the visible page.
 class StatementTotals extends Equatable {
   const StatementTotals({
@@ -128,40 +128,6 @@ class StatementTotals extends Equatable {
   static int chronological(LedgerEntry a, LedgerEntry b) {
     final date = a.date.compareTo(b.date);
     return date == 0 ? a.id.compareTo(b.id) : date;
-  }
-
-  factory StatementTotals.calculate({
-    required int currencyId,
-    required StatementPeriod period,
-    required Iterable<LedgerEntry> entries,
-  }) {
-    final ordered = entries.toList()..sort(chronological);
-    var opening = Money.zero(currencyId);
-    var running = opening;
-    var debit = opening;
-    var credit = opening;
-    final movements = <StatementMovement>[];
-    final seen = <int>{};
-    for (final entry in ordered) {
-      if (!seen.add(entry.id)) throw ArgumentError('Duplicate ledger entry');
-      if (!entry.date.isBefore(period.until)) continue;
-      // Money rejects mismatched currencies rather than mixing totals.
-      running += entry.delta;
-      if (entry.date.isBefore(period.start)) {
-        opening = running;
-        continue;
-      }
-      debit += entry.debit;
-      credit += entry.credit;
-      movements.add(StatementMovement(entry, running));
-    }
-    return StatementTotals(
-      opening: opening,
-      debit: debit,
-      credit: credit,
-      closing: running,
-      movements: List.unmodifiable(movements),
-    );
   }
 
   bool showRunning({

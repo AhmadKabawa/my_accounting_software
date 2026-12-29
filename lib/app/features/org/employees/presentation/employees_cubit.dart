@@ -22,6 +22,7 @@ class EmployeesCubit
           false);
   bool canEdit(Employee row) =>
       canAdd &&
+      EmployeeAccess.canEdit(access) &&
       row.party != null &&
       (row.branch == null || EmployeeAccess.canOperate(access, row.branch!));
 
@@ -30,8 +31,9 @@ class EmployeesCubit
     EmployeeQuery query,
   ) async {
     final snapshot = access.state.snapshot;
-    if (!access.can(EmployeeAccess.read) || snapshot == null)
+    if (!access.can(EmployeeAccess.read) || snapshot == null) {
       return const Left(PermissionFailure());
+    }
     final result = await repository.list(
       query,
       snapshot.viewableBranches.map((b) => b.id).toList(),

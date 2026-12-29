@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 
+enum PriceRuleSort { priority, name }
+
 enum PriceRuleStatusFilter { all, draft, active, disabled }
 
 class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
@@ -9,6 +11,8 @@ class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
     this.priceListId,
     this.priceListName,
     this.status = PriceRuleStatusFilter.all,
+    this.sort,
+    this.ascending = true,
     this.page = 1,
     this.pageSize = 25,
   });
@@ -18,6 +22,8 @@ class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
   final int? priceListId;
   final String? priceListName;
   final PriceRuleStatusFilter status;
+  final PriceRuleSort? sort;
+  final bool ascending;
   @override
   final int page;
   @override
@@ -36,7 +42,8 @@ class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
   PriceRuleQuery withPage(int value) => copyWith(page: value);
 
   @override
-  PriceRuleQuery cleared() => PriceRuleQuery(pageSize: pageSize);
+  PriceRuleQuery cleared() =>
+      PriceRuleQuery(pageSize: pageSize, sort: sort, ascending: ascending);
 
   PriceRuleQuery copyWith({
     String? search,
@@ -44,6 +51,9 @@ class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
     String? priceListName,
     bool clearPriceList = false,
     PriceRuleStatusFilter? status,
+    PriceRuleSort? sort,
+    bool clearSort = false,
+    bool? ascending,
     int? page,
     int? pageSize,
   }) => PriceRuleQuery(
@@ -51,6 +61,8 @@ class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
     priceListId: clearPriceList ? null : priceListId ?? this.priceListId,
     priceListName: clearPriceList ? null : priceListName ?? this.priceListName,
     status: status ?? this.status,
+    sort: clearSort ? null : sort ?? this.sort,
+    ascending: ascending ?? this.ascending,
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
   );
@@ -61,6 +73,8 @@ class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
     priceListId,
     priceListName,
     status,
+    sort,
+    ascending,
     page,
     pageSize,
   ];

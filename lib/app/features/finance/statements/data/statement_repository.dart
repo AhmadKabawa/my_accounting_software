@@ -92,29 +92,30 @@ class StatementRepository {
         );
       });
 
-  static Map<String, dynamic> ledgerParameters(
-    int partyId,
-    int currencyId,
-    StatementPeriod period,
-  ) => {
-    'select':
-        'id,entry_date,entry_type,currency_id,debit:debit::text,'
-        'credit:credit::text,source_type,source_id',
-    'party_id': 'eq.$partyId',
-    'currency_id': 'eq.$currencyId',
-    'entry_date': 'lt.${period.until.toUtc().toIso8601String()}',
-  };
-
-  static LedgerEntry decodeEntry(Map<String, dynamic> row) {
-    final currencyId = row['currency_id'] as int;
-    return LedgerEntry(
-      id: row['id'] as int,
-      date: DateTime.parse(row['entry_date'] as String).toLocal(),
-      type: row['entry_type'] as String,
-      debit: Money.fromRaw(row['debit'], currencyId),
-      credit: Money.fromRaw(row['credit'], currencyId),
-      sourceType: row['source_type'] as String?,
-      sourceId: row['source_id'] as int?,
+  static StatementTotals decodeStatement(Map<String, dynamic> row) {
+    final currency = row['currency_id'] as int;
+    Money amount(String key) => Money.fromRaw(row[key], currency);
+    return StatementTotals(
+      opening: amount('opening'),
+      debit: amount('total_debit'),
+      credit: amount('total_credit'),
+      closing: amount('closing'),
+      movements: List.unmodifiable([
+        for (final movement
+            in (row['movements'] as List).cast<Map<String, dynamic>>())
+          StatementMovement(
+            LedgerEntry(
+              id: movement['id'] as int,
+              date: DateTime.parse(movement['entry_date'] as String).toLocal(),
+              type: movement['entry_type'] as String,
+              debit: Money.fromRaw(movement['debit'], currency),
+              credit: Money.fromRaw(movement['credit'], currency),
+              sourceType: movement['source_type'] as String?,
+              sourceId: movement['source_id'] as int?,
+            ),
+            Money.fromRaw(movement['running'], currency),
+          ),
+      ]),
     );
   }
 
@@ -124,30 +125,45 @@ class StatementRepository {
     StatementPeriod period, {
     CancelToken? cancelToken,
   }) async {
-    final result = await readFinanceKeyset(
-      api,
-      const AppEndpoint('/rest/v1/party_ledger_entries'),
-      parameters: ledgerParameters(partyId, currencyId, period),
-      decode: decodeEntry,
-      id: (row) => row.id,
+    final result = await api.post<StatementTotals>(
+      const AppEndpoint('/rest/v1/rpc/party_statement'),
+      data: {
+        'p_party_id': partyId,
+        'p_currency_id': currencyId,
+        'p_from': period.start.toUtc().toIso8601String(),
+        'p_until': period.until.toUtc().toIso8601String(),
+      },
+      fromJson: decodeStatement,
       cancelToken: cancelToken,
     );
-    final failure = result.fold((failure) => failure, (_) => null);
-    if (failure != null) return Left(failure);
-    final rows = result.fold((_) => <LedgerEntry>[], (rows) => rows);
-    final numbers = await _documentNumbers(
-      rows.where((row) => !row.date.isBefore(period.start)),
-      cancelToken,
-    );
-    return numbers.map(
-      (values) => StatementTotals.calculate(
-        currencyId: currencyId,
-        period: period,
-        entries: rows.map(
-          (row) => row.withDocument(values[(row.sourceType, row.sourceId)]),
+    return result.toEither().fold((failure) async => Left(failure), (
+      totals,
+    ) async {
+      if (totals.opening.currencyId != currencyId) {
+        return const Left(UnexpectedFailure());
+      }
+      final numbers = await _documentNumbers(
+        totals.movements.map((row) => row.entry),
+        cancelToken,
+      );
+      return numbers.map(
+        (values) => StatementTotals(
+          opening: totals.opening,
+          debit: totals.debit,
+          credit: totals.credit,
+          closing: totals.closing,
+          movements: List.unmodifiable([
+            for (final row in totals.movements)
+              StatementMovement(
+                row.entry.withDocument(
+                  values[(row.entry.sourceType, row.entry.sourceId)],
+                ),
+                row.running,
+              ),
+          ]),
         ),
-      ),
-    );
+      );
+    });
   }
 
   static const sources = <String, (String, String)>{

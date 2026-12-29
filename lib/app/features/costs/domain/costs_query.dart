@@ -14,6 +14,7 @@ class CostsQuery extends Equatable implements PagedQuery<CostsQuery> {
        assert(pageSize > 0),
        assert(
          sort == 'updated_at' ||
+             sort == 'product_name' ||
              sort == 'average_cost' ||
              sort == 'last_purchase_cost',
        );
@@ -29,8 +30,7 @@ class CostsQuery extends Equatable implements PagedQuery<CostsQuery> {
   final int? currencyId;
 
   @override
-  bool get hasActiveFilters =>
-      search.trim().isNotEmpty || currencyId != null;
+  bool get hasActiveFilters => search.trim().isNotEmpty || currencyId != null;
 
   @override
   CostsQuery withSearch(String value) => copyWith(search: value, page: 1);
@@ -39,11 +39,8 @@ class CostsQuery extends Equatable implements PagedQuery<CostsQuery> {
   CostsQuery withPage(int value) => copyWith(page: value);
 
   @override
-  CostsQuery cleared() => CostsQuery(
-    pageSize: pageSize,
-    sort: sort,
-    ascending: ascending,
-  );
+  CostsQuery cleared() =>
+      CostsQuery(pageSize: pageSize, sort: sort, ascending: ascending);
 
   CostsQuery copyWith({
     int? page,

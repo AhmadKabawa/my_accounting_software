@@ -95,8 +95,7 @@ statementListConfig(
       (c) => c.id == slot.state.query.currencyId,
     ),
     tabs: [
-      for (final c in slot.cubit.currencies)
-        AppTab.selector(label: _CurrencyLabel(c.code)),
+      for (final c in slot.cubit.currencies) AppTab.rawSelector(label: c.code),
     ],
     onChanged: (index) => slot.cubit.setQuery(
       slot.state.query.copyWith(
@@ -191,15 +190,4 @@ List<Widget> _filters(_Slot slot) {
       ),
     ),
   ];
-}
-
-class _CurrencyLabel implements AppKey {
-  const _CurrencyLabel(this.value);
-  final String value;
-  @override
-  String get key => value;
-  @override
-  String get ar => value;
-  @override
-  String get en => value;
 }
