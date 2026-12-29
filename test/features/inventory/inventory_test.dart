@@ -42,6 +42,7 @@ import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/features/inventory/presentation/inventory_page.dart';
 import '../../helpers/localized_app.dart';
+import '../../helpers/product_line_evidence.dart';
 import '../../helpers/memory_storage.dart';
 import '../../helpers/screen_matrix.dart';
 
@@ -352,6 +353,8 @@ class _PartialRepository extends _Repository {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(loadProductLineRouteEvidenceFonts);
   test('balance badge and cards share exact counts across tab and page changes', () async {
     final authorization = _Access();
     when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
@@ -920,6 +923,11 @@ void main() {
         ) async {
           final rtl = direction == TextDirection.rtl;
           final locale = Locale(rtl ? 'ar' : 'en');
+          final evidence = productLineRouteEvidenceCase(
+            width,
+            rtl: rtl,
+            dark: dark,
+          );
           useTranslations(locale);
           final repo = _Access();
           when(repo.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
@@ -955,11 +963,14 @@ void main() {
           });
           setScreenSize(tester, Size(width, 900));
           await tester.pumpWidget(
-            buildTestApp(
-              router: router,
-              direction: direction,
-              locale: locale,
-              theme: dark ? AppTheme.dark() : AppTheme.light(),
+            RepaintBoundary(
+              key: productLineRouteEvidenceKey,
+              child: buildTestApp(
+                router: router,
+                direction: direction,
+                locale: locale,
+                theme: dark ? AppTheme.dark() : AppTheme.light(),
+              ),
             ),
           );
           await tester.pumpAndSettle();
@@ -1023,6 +1034,11 @@ void main() {
           );
           final sku = find.text('SKU: LONG-SKU-000001');
           expect(sku, findsNothing);
+          if (evidence != null) {
+            await tester.ensureVisible(line);
+            await tester.pumpAndSettle();
+            await captureProductLineEvidence(tester, 'inventory-product-balance-$evidence');
+          }
           final expand = find.byTooltip(
             rtl
                 ? ProductTaskKeys.expandVariants.ar
@@ -1032,6 +1048,11 @@ void main() {
           await tester.tap(expand);
           await tester.pumpAndSettle();
           expect(sku, findsWidgets);
+          if (evidence != null) {
+            await tester.ensureVisible(sku.first);
+            await tester.pumpAndSettle();
+            await captureProductLineEvidence(tester, 'inventory-product-variants-$evidence');
+          }
           expect(tester.takeException(), isNull);
         });
       }

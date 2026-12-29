@@ -41,6 +41,7 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 
 import '../../core/platform/scan/fake_scan_service.dart';
 import '../../helpers/localized_app.dart';
+import '../../helpers/product_line_evidence.dart';
 
 class _LayoutAccess implements AccessRepository {
   @override
@@ -253,6 +254,8 @@ PurchaseInvoice _source(int id) {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(loadProductLineRouteEvidenceFonts);
   late PurchaseInvoiceFormStash stash;
 
   setUp(() => stash = PurchaseInvoiceFormStash());
@@ -301,16 +304,24 @@ void main() {
           });
 
           final locale = Locale(rtl ? 'ar' : 'en');
+          final evidence = productLineRouteEvidenceCase(
+            width,
+            rtl: rtl,
+            dark: dark,
+          );
           useTranslations(locale);
           setScreenSize(tester, Size(width, 900));
           await tester.pumpWidget(
             BlocProvider.value(
               value: access,
-              child: buildTestApp(
-                router: router,
-                locale: locale,
-                direction: rtl ? TextDirection.rtl : TextDirection.ltr,
-                theme: dark ? AppTheme.dark() : AppTheme.light(),
+              child: RepaintBoundary(
+                key: productLineRouteEvidenceKey,
+                child: buildTestApp(
+                  router: router,
+                  locale: locale,
+                  direction: rtl ? TextDirection.rtl : TextDirection.ltr,
+                  theme: dark ? AppTheme.dark() : AppTheme.light(),
+                ),
               ),
             ),
           );
@@ -323,6 +334,12 @@ void main() {
             width >= PosLayout.wideBreakpoint,
           );
           expect(find.byType(PurchaseProductPicker), findsOneWidget);
+          if (evidence != null) {
+            await captureProductLineEvidence(
+              tester,
+              'purchase-cashier-$evidence',
+            );
+          }
           final invoiceFields = find.byType(PurchaseFormHeader);
           if (invoiceFields.evaluate().isEmpty) {
             await tester.scrollUntilVisible(
@@ -353,6 +370,12 @@ void main() {
             await tester.pumpAndSettle();
             expect(find.byType(PurchaseEntryDialog), findsOneWidget);
             expect(find.text('Scanned product'), findsOneWidget);
+            if (evidence != null) {
+              await captureProductLineEvidence(
+                tester,
+                'purchase-scanned-entry-$evidence',
+              );
+            }
           }
           expect(tester.takeException(), isNull);
         });
