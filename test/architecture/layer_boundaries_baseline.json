@@ -78,7 +78,6 @@
   "presentation-data | lib/app/features/inventory/transfers/presentation/transfer_list_cubit.dart | lib/app/features/inventory/transfers/data/transfer_repository.dart": 1,
   "presentation-data | lib/app/features/inventory/transfers/presentation/transfer_list_page.dart | lib/app/features/inventory/transfers/data/transfer_repository.dart": 1,
   "presentation-data | lib/app/features/pos/presentation/pos_controller.dart | lib/app/features/pos/data/pos_repository.dart": 1,
-  "presentation-rpc-member | lib/app/features/pos/presentation/pos_controller.dart | rpc": 1,
   "presentation-rpc-member | lib/app/features/pos/presentation/pos_controller_basket.part.dart | rpc": 3,
   "presentation-rpc-member | lib/app/features/pos/presentation/pos_controller_refresh.dart | rpc": 2,
   "presentation-rpc-member | lib/app/features/pos/presentation/pos_held.dart | rpc": 1,

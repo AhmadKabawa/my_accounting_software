@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
@@ -96,6 +97,12 @@ class PosRepository implements PosCollectionGateway, PosShiftReadRepository {
   Future<PosShiftOpenResult> openShift(int terminal, List<PosJson> opening, String uuid) async =>
       PosShiftOpenResult.fromJson(await rpc('pos_open_shift',
         {'p_terminal':terminal,'p_uuid':uuid,'p_opening':opening}));
+  Future<Decimal?> saleDiscountCapPercent(int session) async {
+    final policy = await rpc('pos_sale_policy', {'p_session': session});
+    final cap = policy['discount_cap_percent'];
+    return cap == null ? null : posDecimal(cap);
+  }
+
   Future<PosShiftSummary> shiftSummary(int session) async =>
       PosShiftSummary.fromJson(await rpc('pos_shift_summary',{'p_session':session}));
   Future<List<PosCashCurrency>> cashCurrencies(int session) async =>
