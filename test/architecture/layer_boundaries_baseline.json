@@ -83,6 +83,5 @@
   "presentation-rpc-member | lib/app/features/pos/presentation/pos_controller_refresh.dart | rpc": 2,
   "presentation-rpc-member | lib/app/features/pos/presentation/pos_held.dart | rpc": 1,
   "presentation-rpc-member | lib/app/features/pos/presentation/pos_quick_customer.dart | rpc": 1,
-  "presentation-rpc-member | lib/app/features/pos/presentation/pos_reconciliations.dart | rpc": 1,
-  "presentation-rpc-member | lib/app/features/pos/presentation/pos_shift_balances.dart | rpc": 1
+  "presentation-rpc-member | lib/app/features/pos/presentation/pos_reconciliations.dart | rpc": 1
 }
