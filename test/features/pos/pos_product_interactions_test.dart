@@ -70,9 +70,7 @@ void main() {
     expect(find.text(PosKeys.otherBranches.en), findsNothing);
     final buttons = tester.widgetList<AppButton>(find.byType(AppButton));
     expect(
-      buttons.where(
-        (b) => b.labelKey == PosKeys.addItem && b.onPressed == null,
-      ),
+      buttons.where((b) => b.labelKey == PosKeys.addItem && b.onPressed == null),
       hasLength(2),
     );
     final target = find.textContaining('SKU-4');
@@ -149,7 +147,6 @@ void main() {
                 PosCatalogProductTile(
                   controller: c,
                   view: view,
-                  expanded: true,
                   item: PosCatalogProduct({
                     'product_id': 10,
                     'name': 'قميص قطني طويل الأكمام',

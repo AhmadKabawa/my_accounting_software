@@ -19,23 +19,21 @@ extension _PosPaymentPreview on _PosPaymentState {
                     Money.fromRaw(line.amount, line.currencyId),
                   ),
                 ),
-                if (line.currencyId != currency) ...[
-                  AppText.raw(
-                    '${PosKeys.exchangeRate.tr(context: context)}: 1 ${posCurrencyName(c, line.currencyId)} = ${line.settlementRate} ${posCurrencyName(c, currency)}',
-                    type: AppTextType.bodySmall,
-                    color: muted,
-                  ),
-                  if (DateTime.tryParse(
-                        (line.sourceRateAt ?? line.targetRateAt).toString(),
-                      )
-                      case final DateTime rateDate)
-                    AppDateText(value: rateDate),
-                  PosSummaryRow(
-                    label: PosKeys.equivalent,
-                    muted: true,
-                    value: posMoney(c, Money.fromRaw(line.settled, currency)),
-                  ),
-                ],
+                AppText.raw(
+                  '${PosKeys.exchangeRate.tr(context: context)}: 1 ${posCurrencyName(c, line.currencyId)} = ${line.settlementRate} ${posCurrencyName(c, currency)}',
+                  type: AppTextType.bodySmall,
+                  color: muted,
+                ),
+                if (DateTime.tryParse(
+                      (line.sourceRateAt ?? line.targetRateAt).toString(),
+                    )
+                    case final DateTime rateDate)
+                  AppDateText(value: rateDate),
+                PosSummaryRow(
+                  label: PosKeys.equivalent,
+                  muted: true,
+                  value: posMoney(c, Money.fromRaw(line.settled, currency)),
+                ),
                 context.ui.spacing.gap(AppSpacing.xs),
                 const AppDivider(),
                 context.ui.spacing.gap(AppSpacing.xs),
@@ -45,16 +43,15 @@ extension _PosPaymentPreview on _PosPaymentState {
                 value: posMoney(c, Money(posDecimal(plan!.paid), currency)),
               ),
               context.ui.spacing.gap(AppSpacing.xs),
-              if (remaining.sign == 0)
-                AppText(
-                  PosCounterKeys.settled,
-                  type: AppTextType.titleSmall,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+              PosSummaryRow(
+                label: PosKeys.remaining,
+                labelType: AppTextType.titleMedium,
+                value: posMoney(c, Money(remaining, currency), large: true),
+              ),
               if (plan!.change case final PosPaymentChange v) ...[
                 context.ui.spacing.gap(AppSpacing.xs),
                 PosSummaryRow(
-                  label: PosCounterKeys.changeDue,
+                  label: PosKeys.change,
                   labelType: AppTextType.titleMedium,
                   value: posMoney(
                     c,
