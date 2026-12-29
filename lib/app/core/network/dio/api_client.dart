@@ -11,6 +11,7 @@ import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/core/foundation/utils/logger.dart';
 import 'dio_service.dart';
+import 'sensitive_request.dart';
 
 typedef JsonFactory<T> = T Function(Map<String, dynamic>);
 
@@ -62,6 +63,7 @@ class ApiClient implements IApiClient {
     ),
     fromJson,
     fromJsonList,
+    options?.extra?[sensitiveRequestKey] == true,
   );
 
   // ── PUT ───────────────────────────────────────────────────────────────────
@@ -224,20 +226,36 @@ class ApiClient implements IApiClient {
     Future<Response> Function() request,
     JsonFactory<T>? fromJson, [
     JsonListFactory<T>? fromJsonList,
-  ]) => _guard(
-    () async => _handleResponse(await request(), fromJson, fromJsonList),
-  );
+    bool sensitive = false,
+  ]) => _guard(() async {
+    final response = await request();
+    if (sensitive && !_isSuccess(response.statusCode)) {
+      return ApiFailure(_sensitiveFailure(response));
+    }
+    if (sensitive) {
+      final data = response.data;
+      return data is T ? ApiSuccess(data) : ApiFailure(ApiException.unknown());
+    }
+    return _handleResponse(response, fromJson, fromJsonList);
+  }, sensitive: sensitive);
 
   /// Every request goes through here so nothing escapes as an exception:
   /// Dio errors are mapped, and any other failure becomes an [ApiException].
-  Future<ApiResult<T>> _guard<T>(Future<ApiResult<T>> Function() body) async {
+  Future<ApiResult<T>> _guard<T>(
+    Future<ApiResult<T>> Function() body, {
+    bool sensitive = false,
+  }) async {
     try {
       return await body();
     } on DioException catch (e) {
       // Cancel ليس خطأ — هو قرار واعٍ من الـ ViewModel
       if (CancelToken.isCancel(e)) return ApiFailure(ApiException.cancelled());
-      return ApiFailure(_mapException(e));
+      if (sensitive && e.type == DioExceptionType.badResponse) {
+        return ApiFailure(_sensitiveFailure(e.response));
+      }
+      return ApiFailure(_mapException(e, includeMessage: !sensitive));
     } catch (e, st) {
+      if (sensitive) return ApiFailure(ApiException.unknown());
       // Programming errors (null checks, bad casts) are turned into a failure
       // so the app does not crash, but they must stay visible while
       // developing: log the full exception and stack trace (debug only).
@@ -249,6 +267,17 @@ class ApiClient implements IApiClient {
       );
       return ApiFailure(ApiException.unknown(serverMessage: e.toString()));
     }
+  }
+
+  ApiException _sensitiveFailure(Response<dynamic>? response) {
+    final body = response?.data;
+    final code = body is Map ? body['error'] : null;
+    return ApiException.badRequest(
+      statusCode: response?.statusCode,
+      errorCode: code is String && RegExp(r'^[A-Z_]{2,48}$').hasMatch(code)
+          ? code
+          : null,
+    );
   }
 
   ApiResult<T> _handleResponse<T>(
@@ -341,7 +370,7 @@ class ApiClient implements IApiClient {
   bool _isSuccess(int? statusCode) =>
       statusCode != null && statusCode >= 200 && statusCode < 300;
 
-  ApiException _mapException(DioException e) {
+  ApiException _mapException(DioException e, {bool includeMessage = true}) {
     return switch (e.type) {
       // The link can be up without reaching the internet (captive portal,
       // router with no uplink), so connectivity_plus alone says "online".
@@ -353,12 +382,16 @@ class ApiClient implements IApiClient {
       DioExceptionType.receiveTimeout => ApiException.timeout(),
       DioExceptionType.cancel => ApiException.cancelled(),
       DioExceptionType.badResponse => _mapStatusCode(e),
-      _ => ApiException.unknown(serverMessage: e.message),
+      _ => ApiException.unknown(
+        serverMessage: includeMessage ? e.message : null,
+      ),
     };
   }
 
   ApiException _mapStatusCode(DioException e) {
     final databaseError = _extractDatabaseError(e.response?.data);
+    if (databaseError?.code == '40001')
+      return ApiException.conflict(errorCode: databaseError!.code);
     if (databaseError != null && ErpErrorKeys.isErpCode(databaseError.code)) {
       return ApiException.erp(
         errorCode: databaseError.code,

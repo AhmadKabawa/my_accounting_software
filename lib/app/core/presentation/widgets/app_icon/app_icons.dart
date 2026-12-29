@@ -177,6 +177,9 @@ abstract final class AppIcons {
   static const branches = AppIconData.material(Icons.store_outlined);
   static const posTerminals = AppIconData.material(Icons.devices_outlined);
   static const employees = AppIconData.material(Icons.badge_outlined);
+  static const userAccounts = AppIconData.material(
+    Icons.manage_accounts_outlined,
+  );
   static const systemSettings = AppIconData.material(
     Icons.display_settings_outlined,
   );
