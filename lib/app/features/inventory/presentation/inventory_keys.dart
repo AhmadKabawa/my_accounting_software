@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum InventoryKeys implements AppKey {
+  stockActions(ar: 'إجراءات المخزون', en: 'Inventory actions'),
   searchStock(
     ar: 'ابحث بالمنتج أو الرمز أو التحويل',
     en: 'Search stock, SKU or transfer',

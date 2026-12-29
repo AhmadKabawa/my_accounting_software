@@ -58,3 +58,5 @@ labels, keyboard order, text scaling, disclosure semantics and focus return.
   360/600/900/1200 in RTL and LTR, light and dark, with isolated fixtures. Check
   error/retry, persistence identities, long content, access loss and visual
   evidence as available. Record the exact SHA and CI results.
+
+[Backend contract requests](../backend/cat-10-product-first-ui-contracts.md) cover blocked sales credit, product identities and inventory policy.
