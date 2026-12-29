@@ -1,0 +1,15 @@
+# B-61 — Product type lock / migration 93
+**الحالة:** مطبّق على الاختبار + مختبَر SQL وREST/JWT لحالات القبول المطلوبة. نسخة Supabase: `20261229034714`، الاسم `93_b61_product_type_lock`. لا نشر إنتاج.
+- قبل التطبيق: `pg_get_functiondef` وتعريف snapshot في rollback؛ baseline MD5 `c49063df766f179c66be87163fc20309`. تجربتان كاملتان داخل ROLLBACK أعادتا `helper_absent=true,baseline_restored=true`. إعادة تشغيل الاختبارات بعد التطبيق PASS، معاملاتها ROLLBACK.
+- القفل في BEFORE UPDATE من طرف الخادم: عند تغيير product_type_id ووجود variant أو product_attribute_values أو product_option_values، رفض SQLSTATE ERP28، details=PRODUCT_TYPE_LOCKED. لا يقتصر القفل على الحالة المنشورة. عند السماح بتغيير النوع لمنتج منشور يفحص متطلبات **NEW.product_type_id** حتى في سياق نظامي. نقص المتطلبات ERP28، details=REQUIRED_ATTRIBUTES_MISSING. إنشاء المنشور مباشرة يبقى ERP29.
+- الدالة العامة السابقة `product_missing_required(bigint)` بقيت بلا تغيير؛ المساعد `erp.product_missing_required_for_type(bigint,bigint)` داخلي، INVOKER، غير متاح لـanon أو authenticated؛ حارس المنتج definer محفوظ بنفس ACL. verified hashes: guard dd3e6ec80c7c32a6c361eb75a1028128؛ helper 28e2245ed63a6acc804268e34cfba5f8. الحارس `product_attribute_value_guard` unchanged 898a6b12b4bb02826e7799366534d469؛ RPC العام unchanged 76cc2e0714dd3b5988df918815a545ff. جميع hash_matches=true. notify pgrst ضمن الترحيل.
+- نطاق الاختبار: SQL MANAGER حقيقي (غير superadmin) + 38 HTTP calls باستخدام JWT موقّع من Auth، 38 مطابقاً. أضيف اختبار option value lock. انظر [مصفوفة JWT](../../JWT_MATRIX_2026-12-29.md). اختبار جلسات متزامنة لتغيير النوع أثناء إدراج child ليس ضمن تغطية هذه الدفعة؛ القفل يفحص الصفوف المرئية للمعاملة عند التنفيذ، فلا يُدّعى ضمان عزل متزامن لم يختبر.
+- لم يُغيّر حارس قيم الخصائص: أثبت SQL وHTTP أن تعديل/حذف قيمة إلزامية على منشور ما زال مسموحاً، وproduct_missing_required يكشف النقص.
+
+## قرار المالك
+هل تريد رفض حذف أو تعديل قيمة خاصية إلزامية لمنتج منشور إذا جعلته ناقصاً، أم إبقاء السلوك الحالي والسماح بالتعديل مع كشف النقص؟ بانتظار القرار، لم يطبق حارس V8 إضافي.
+
+## أثر على Flutter (لم يُعدل)
+- منطق محرر النوع في `lib/app/features/catalog/products/details/attributes/presentation/services/product_attribute_type_change_counter.dart` و`lib/app/features/catalog/products/data/datasources/product_definition_remote_data_source_impl.dart` يجب أن يتعامل مع ERP28 + details=PRODUCT_TYPE_LOCKED بترجمة ثابتة، ويمنع إظهار خطأ النشر كأنه مجرد نقص خصائص عند القفل.
+- `test/features/catalog/products/details/attributes/product_attribute_type_change_counter_test.dart` و`test/features/catalog/products/data/datasources/product_definition_remote_data_source_impl_test.dart`: مسودة خالية يسمح تغييرها؛ منتج بمتغير/قيمة يرفض؛ منشور ينتقل لنوع بلا نواقص فقط؛ لا fallback لتجاوز الخادم. لا تضف قيد حذف إلزامي يوحي بوجود حارس لم يعتمد.
+- `lib/app/core/localization/keys/erp_error_keys.dart` و`test/core/error/erp_error_test.dart`: mapping ERP28 تميّز details=REQUIRED_ATTRIBUTES_MISSING عن PRODUCT_TYPE_LOCKED. لا تعديل على Flutter في مهمة الباك إند.

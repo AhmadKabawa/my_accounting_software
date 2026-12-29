@@ -1,6 +1,6 @@
 # Test-only verification 2026-12-29 (partial)
 
-See [verification matrix](../../MIGRATION_VERIFICATION_2026-12-29.md). No new migrations applied. SQL sources are historical ledger exports, not instructions to reapply. No REST/JWT claims. Original pending paths remain for compatibility and because item 0 is not closed.
+See [verification matrix](../../MIGRATION_VERIFICATION_2026-12-29.md). B-61 migration 93 applied to test only (20261229034714); historical ledger exports are not new applications. SQL sources are historical ledger exports, not instructions to reapply. REST/JWT only verified for B-61, see [JWT matrix](../../JWT_MATRIX_2026-12-29.md). Original pending paths remain for compatibility and because item 0 is not closed.
 
 | Archive | State |
 |---|---|
@@ -8,3 +8,5 @@ See [verification matrix](../../MIGRATION_VERIFICATION_2026-12-29.md). No new mi
 | 91, 92 | historical SQL + test + proposed unexecuted rollback |
 | 53, 54, 55, 56, 73 | test evidence only |
 | 90 | ACL smoke + original numeric/role assertions succeeded with synthetic historical fixtures; posting RPCs not tested |
+
+| 93 B-61 | migration applied; SQL rollback dry-run and post-apply tests; 38/38 HTTP; rollback file + cleanup evidence |

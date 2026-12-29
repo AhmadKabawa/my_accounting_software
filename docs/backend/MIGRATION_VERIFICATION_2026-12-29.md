@@ -1,6 +1,6 @@
 # التحقق المرحلي — 2026-12-29
 
-**البند 0 غير مغلق.** الهدف الوحيد: `mgtkjmkaydqrugvhplci` (test vaude store with claude). نقطة البداية `main@fb6e544ae8c29bf95fb4c257872bcbb98e5ec2cf`: [Flutter CI #15937](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52437754479) نجح (Analyze، Chrome، خمسة أجزاء، CI gate؛ targeted skipped by design). لم يُشغّل SQL من CI؛ جميع الاستدعاءات المباشرة لمشروع الاختبار؛ لم يُطبّق ترحيل جديد، ولم يُمس الإنتاج أو Flutter. نتائج النجاح أعادت sentinel بعد ROLLBACK؛ لا دليل REST/JWT في هذه الدفعة.
+**البند 0 غير مغلق.** الهدف الوحيد: `mgtkjmkaydqrugvhplci` (test vaude store with claude). نقطة البداية `main@fb6e544ae8c29bf95fb4c257872bcbb98e5ec2cf`: [Flutter CI #15937](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52437754479) نجح (Analyze، Chrome، خمسة أجزاء، CI gate؛ targeted skipped by design). لم يُشغّل SQL من CI؛ جميع الاستدعاءات المباشرة لمشروع الاختبار؛ دفعة البند 0 لم تطبق ترحيلاً جديداً؛ طبق 93 لاحقاً على الاختبار فقط. لم يُمس الإنتاج أو Flutter. نتائج النجاح أعادت sentinel بعد ROLLBACK؛ لا دليل REST/JWT في البند 0؛ B-61 تحقق عبر HTTP في الدفعة اللاحقة.
 
 | البند | نسخة سجل Supabase | SQL | REST/JWT | النقص |
 |---|---|---|---|---|
@@ -45,11 +45,18 @@
 - اختبارات HR: p_request replay/conflict؛ اختبارات الفرز: whitelist والاتجاه والصفحات.
 
 ## المتبقي قبل B-61
-90: نجحت assertions الأصلية بعد تجهيز fixture معزول ثنائي الفروع والعملات. إعداد التاريخ الاصطناعي بواسطة administrator داخل المعاملة فقط مع تعطيل triggers مؤقتاً وإعادتها قبل assertions بدور authenticated؛ لا يُعد ذلك اختبار posting RPCs. لم تُطبّق هجرة جديدة. 54: توحيد عقد SQLSTATE عند تغيير الخادم بعد تحقق baseline، وعدم وصف P0001 بأنه ERP22. 91/92: تحقق rollback دون فقد بيانات، أدوار حقيقية وpaging. لا يبدأ 93 أو PUR-04 أو B-37 أو B-74 أو ACC أو B-64 أو الطلبات الصغيرة قبل إغلاق البند 0. لا تغيير حالات هذه البنود.
+90: نجحت assertions الأصلية بعد تجهيز fixture معزول ثنائي الفروع والعملات. إعداد التاريخ الاصطناعي بواسطة administrator داخل المعاملة فقط مع تعطيل triggers مؤقتاً وإعادتها قبل assertions بدور authenticated؛ لا يُعد ذلك اختبار posting RPCs. لم تُطبّق هجرة جديدة. 54: توحيد عقد SQLSTATE عند تغيير الخادم بعد تحقق baseline، وعدم وصف P0001 بأنه ERP22. 91/92: تحقق rollback دون فقد بيانات، أدوار حقيقية وpaging. نتائج البند 0 موثقة، والبنود التي لا تغطيها الاختبارات تبقى مفتوحة؛ انتقل العمل إلى 93 وفق ترتيب المهمة بعد الاختبار والتوثيق. PUR-04 وبقية البنود لم تبدأ بعد.
 
 ## أسئلة المالك المفتوحة
-لم تبدأ البنود التي تتطلب قرارات؛ تظل أسئلتها الأصلية في المهمة مفتوحة. هل تريد توحيد 54 إلى ERP22 مع details ثابتة (تغيير عقد الخادم، وليس مجرد تعديل test) قبل إغلاق البند 0؟
+أسئلة البنود المؤجلة في المهمة الأصلية لا تزال مفتوحة. هل تريد توحيد 54 إلى ERP22 مع details ثابتة (تغيير عقد الخادم، وليس مجرد تعديل test) قبل إغلاق البند 0؟
 
 ## متابعة CI
 - main #15938: success.
 - PR #363 Flutter CI #15940: shard 2 failed solely because `docs/backend/BACKEND_REQUESTS.md` grew from 796 to 798 lines. Fixed by integrating the verification link/status into the existing introduction; no test/baseline change. Await next CI.
+
+## B-61 — 93 applied and verified
+| البند | الترحيل | SQL | REST/JWT | المتبقي |
+|---|---|---|---|---|
+| B-61 | `20261229034714` | PASS preflight + post-apply | 38/38 PASS | سؤال V8 مستقل؛ لم نختبر التزامن في جلستين |
+
+[عقد 93 وقرار المالك](applied_migrations/2026-12-29/93_B61_CONTRACT.md)؛ [JWT matrix](JWT_MATRIX_2026-12-29.md). ACL/hash verified, reload schema sent, test fixtures removed. CI #15942 shard 2 passed after the docs-size correction; remaining shards were in progress when this report was authored.
