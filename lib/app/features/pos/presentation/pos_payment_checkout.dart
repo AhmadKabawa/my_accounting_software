@@ -2,10 +2,7 @@ part of 'pos_payment.dart';
 
 extension _PosPaymentCheckout on _PosPaymentState {
   Future<void> _complete() async {
-    if (locked || plan == null || !c.canPay || (exact && !_exactReady)) return;
-    if (widget.draft['uuid'] != null && widget.draft['uuid'] != c.basket!.uuid)
-      return;
-    debounce?.cancel();
+    if (busy || plan == null || !c.online) return;
     final remaining = posDecimal(plan!.remaining);
     if (remaining < Decimal.zero) {
       c.notice = PosKeys.invalidAmount;
@@ -46,12 +43,6 @@ extension _PosPaymentCheckout on _PosPaymentState {
       'p_accept_credit': remaining > Decimal.zero,
     };
     _updateUi(() => busy = true);
-    c.printIntent = (
-      uuid: c.basket!.uuid,
-      enabled: printing,
-      width: width,
-      gift: gift,
-    );
     await c.submit(request);
     if (!mounted) return;
     if (c.basket!.receipt != null || c.basket!.pending != null) {
@@ -59,7 +50,6 @@ extension _PosPaymentCheckout on _PosPaymentState {
       return;
     }
 
-    exact = false;
     final failureKey = c.notice;
     if (failureKey == ErpErrorKeys.priceMismatch ||
         failureKey == ErpErrorKeys.invalidState) {

@@ -16,15 +16,13 @@ import 'pos_widgets.dart';
 
 part 'pos_variant_picker.part.dart';
 
-Future<List<PosProductVariant>> loadPosOptions(
-  PosController c,
-  int productId,
-) => c.repo.productVariants(
-  c.shift!.terminalId,
-  c.basket!.listId,
-  c.basket!.currency,
-  productId,
-);
+Future<List<PosProductVariant>> loadPosOptions(PosController c, int productId) =>
+    c.repo.productVariants(
+      c.shift!.terminalId,
+      c.basket!.listId,
+      c.basket!.currency,
+      productId,
+    );
 
 Future<PosVariant?> choosePosCatalogVariant(
   BuildContext context,
@@ -36,9 +34,7 @@ Future<PosVariant?> choosePosCatalogVariant(
 }) async {
   final basket = c.basket!;
   final session = c.session;
-  bool valid() =>
-      !c.isClosed &&
-      c.session == session &&
+  bool valid() => !c.isClosed && c.session == session &&
       c.basket?.uuid == basket.uuid &&
       c.basket?.listId == basket.listId &&
       c.basket?.currency == basket.currency;
@@ -91,7 +87,6 @@ Future<bool> submitPosCatalogQuery(
   String value,
 ) async {
   try {
-    final before = c.basket!;
     final results = await c.repo.catalogProducts(
       c.shift!.terminalId,
       c.basket!.listId,
@@ -99,22 +94,14 @@ Future<bool> submitPosCatalogQuery(
       query: ScanInputNormalizer.normalize(value),
       onlyAvailable: false,
     );
-    if (!context.mounted ||
-        !c.editable ||
-        c.basket?.uuid != before.uuid ||
-        c.basket?.listId != before.listId ||
-        c.basket?.currency != before.currency)
-      return false;
+    if (!context.mounted) return false;
     final matches = results
         .where((row) => row.matchedVariantId != null)
         .toList();
     if (matches.length != 1) return false;
     final match = matches.single;
     final variant = await choosePosCatalogVariant(
-      context,
-      c,
-      productId: match.productId,
-      title: match.name,
+      context, c, productId: match.productId, title: match.name,
       preferredVariantId: match.matchedVariantId,
     );
     return variant != null && await c.add(variant);

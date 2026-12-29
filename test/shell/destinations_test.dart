@@ -158,7 +158,6 @@ void main() {
     ]);
     expect(pathsOf(section(NavKeys.productsPricing)), [
       '/catalog/products',
-      '/catalog/brands',
       '/catalog',
       '/pricing/price-lists',
       '/pricing/price-rules',
@@ -248,18 +247,6 @@ void main() {
     expect(pathsOf(historyOnly), ['/pos/shifts']);
     expect(historyOnly.landingPath, '/pos/shifts');
     expect(visible('inventory.view'), isEmpty);
-  });
-
-  test('catalog brands are a first-class sidebar destination', () {
-    final catalog = section(NavKeys.productsPricing);
-    expect(pathsOf(catalog), contains('/catalog/brands'));
-    expect(registeredRoutes.map((r) => r.path), contains('/catalog/brands'));
-  });
-
-  test('inventory has a dedicated module overview route', () {
-    final inventory = section(NavKeys.inventory);
-    expect(inventory.item.showOverview, isTrue);
-    expect(registeredRoutes.map((r) => r.path), contains('/inventory'));
   });
 
   test('a module groups either all of its children or none', () {

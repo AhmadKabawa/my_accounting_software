@@ -1,7 +1,6 @@
 import 'package:accounting_software/app/core/routing/route_item.dart';
 
 abstract final class InventoryRoutes {
-  static const overview = RouteItem('/inventory', 'inventory.overview');
   static const balances = RouteItem(
     '/inventory/balances',
     'inventory.balances',
