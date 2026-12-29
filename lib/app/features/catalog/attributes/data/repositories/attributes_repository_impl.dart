@@ -15,7 +15,7 @@ import 'package:accounting_software/app/features/catalog/attributes/domain/entit
 import 'package:accounting_software/app/features/catalog/attributes/domain/entity/attribute_stats.dart';
 import 'package:accounting_software/app/features/catalog/attributes/domain/entity/catalog_attribute.dart';
 import 'package:accounting_software/app/features/catalog/attributes/domain/repositories/attributes_repository.dart';
-import 'package:accounting_software/app/features/catalog/attributes/presentation/localization/attributes_keys.dart';
+import 'package:accounting_software/app/features/catalog/attributes/domain/attribute_failure_keys.dart';
 
 class AttributesRepositoryImpl
     with RepositoryExecutor
@@ -49,26 +49,26 @@ class AttributesRepositoryImpl
     if (exception is ApiException) {
       if (exception.errorCode == '23514') {
         return const ValidationFailure(
-          messageKey: AttributesKeys.constraintViolation,
+          messageKey: AttributeFailureKeys.constraintViolation,
           statusCode: 422,
         );
       }
       if (exception.errorCode == 'ERP27') {
         return ValidationFailure(
-          messageKey: AttributesKeys.erp27,
+          messageKey: AttributeFailureKeys.erp27,
           statusCode: exception.statusCode,
         );
       }
       if (exception.errorCode == 'ERP28') {
         return ValidationFailure(
-          messageKey: AttributesKeys.erp28,
+          messageKey: AttributeFailureKeys.erp28,
           statusCode: exception.statusCode,
         );
       }
       if (exception.errorCode == '23505' ||
           (exception.statusCode == 409 && exception.errorCode == null)) {
         return const ValidationFailure(
-          messageKey: AttributesKeys.duplicateCode,
+          messageKey: AttributeFailureKeys.duplicateCode,
           statusCode: 409,
         );
       }
@@ -79,7 +79,7 @@ class AttributesRepositoryImpl
   Failure _mapDeleteFailure(AppException exception) {
     if (exception is ApiException && exception.errorCode == '23503') {
       return const ValidationFailure(
-        messageKey: AttributesKeys.inUse,
+        messageKey: AttributeFailureKeys.inUse,
         statusCode: 409,
       );
     }

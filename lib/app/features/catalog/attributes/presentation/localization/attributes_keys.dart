@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/features/catalog/attributes/domain/attribute_failure_keys.dart';
 
 enum AttributesKeys implements AppKey {
   title(ar: 'الخصائص', en: 'Attributes'),
@@ -81,29 +82,9 @@ enum AttributesKeys implements AppKey {
   optionSetName(ar: 'مجموعة الخيارات', en: 'Option set'),
   filterableOn(ar: 'قابلة للتصفية', en: 'Filterable'),
   notFilterable(ar: 'غير قابلة للتصفية', en: 'Not filterable'),
-  constraintViolation(
-    ar: 'نوع الخاصية أو الارتباط غير صالح',
-    en: 'Attribute type or relationship is invalid',
-  ),
-  erp27(
-    ar: 'الخاصية موقوفة ولا تقبل قيماً جديدة',
-    en: 'Inactive attribute cannot accept new values',
-  ),
-  erp28(
-    ar: 'تعذر تنفيذ العملية بسبب قاعدة أعمال',
-    en: 'Operation rejected by a business rule',
-  ),
-  duplicateCode(
-    ar: 'رمز الخاصية مستخدم مسبقاً',
-    en: 'Attribute code already exists',
-  ),
   invalidRelation(
     ar: 'مجموعة الخيارات غير متوافقة مع نوع الخاصية',
     en: 'Option set does not match attribute type',
-  ),
-  inUse(
-    ar: 'الخاصية مستخدمة ولا يمكن تغيير نوعها أو حذفها',
-    en: 'Attribute is in use and cannot be changed or deleted',
   ),
   nameTooLong(
     ar: 'يجب ألا يتجاوز الاسم 150 حرفاً',
@@ -136,6 +117,13 @@ enum AttributesKeys implements AppKey {
     ar: 'سيتم حذف الخصائص المحددة غير المستخدمة فقط.',
     en: 'Only selected attributes that are not in use can be deleted.',
   );
+
+  // Compatibility names for callers of the former presentation failure keys.
+  static const constraintViolation = AttributeFailureKeys.constraintViolation;
+  static const erp27 = AttributeFailureKeys.erp27;
+  static const erp28 = AttributeFailureKeys.erp28;
+  static const duplicateCode = AttributeFailureKeys.duplicateCode;
+  static const inUse = AttributeFailureKeys.inUse;
 
   const AttributesKeys({required this.ar, required this.en});
   @override
