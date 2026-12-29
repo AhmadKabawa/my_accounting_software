@@ -21,8 +21,8 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/accounting/presentation/ledger/ledger_list_page.dart | crud | ACC-02 read-only journal and ACC-03 fiscal periods via CrudListScreen; [journal](../briefs/ACC-02-journal.md), [periods](../briefs/ACC-03-periods.md) |
 | lib/app/features/accounting/presentation/ledger/journal_detail_page.dart | detail | ACC-02 /accounting/journal/:id; [detail](../briefs/ACC-02-journal-detail.md) |
 | lib/app/features/sales/presentation/pages/sales_history_page.dart | read-only | POS-08 posted invoice and return tabs; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#history) |
-| lib/app/features/sales/presentation/pages/sales_detail_page.dart | detail | POS-08 invoice and POS-06 return details; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#screen-design-briefs) |
-| lib/app/features/sales/presentation/pages/sales_return_page.dart | document | POS-06 atomic return editor and confirmation; [Brief](../design/specs/SALES_HISTORY_RETURNS.md#new-return) |
+| lib/app/features/sales/presentation/pages/sales_detail_page.dart | detail | POS-08 invoice and POS-06 return details. [CAT-10 brief](../briefs/product-first-overhaul.md) |
+| lib/app/features/sales/presentation/pages/sales_return_page.dart | document | POS-06 atomic return editor and confirmation. [CAT-10 brief](../briefs/product-first-overhaul.md) |
 | lib/app/features/pos/presentation/pos_workspace_page.dart | document | POS cashier lifecycle, shift selection and blind count; C2 scoped [collection transaction dialog](../implementation/TRACK_C2_POS_COLLECTIONS_HANDOFF.md) is a child operation; [cashier brief](../briefs/pos-cashier.md), [shift selection](../briefs/pos-shift-selection-ux.md), [drawer count](../briefs/pos-drawer-financial-movements.md) |
 | lib/app/features/pos/presentation/pos_shift_expenses_page.dart | read-only | Own shift expenses and review status. [Brief](../briefs/pos-cashier-actions-shift-history.md) |
 | lib/app/features/pos/presentation/pos_shift_history_page.dart | read-only | Authorized shift history. [Brief](../briefs/pos-cashier-actions-shift-history.md) |
