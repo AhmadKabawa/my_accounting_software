@@ -135,7 +135,7 @@ class _ProductPagingApi extends _Api {
     JsonFactory<T>? fromJson,
     JsonListFactory<T>? fromJsonList,
     CancelToken? cancelToken,
-    bool requiresAuth = true,
+    bool? requiresAuth = true,
   }) async {
     expect(path.path, '/rest/v1/rpc/get_inventory_product_balances');
     final query = (data as Map<String, dynamic>)['p_query'] as Map<String, dynamic>;
