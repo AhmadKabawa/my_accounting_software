@@ -45,8 +45,6 @@ import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
-import 'package:accounting_software/app/features/catalog/brands/presentation/localization/brands_keys.dart';
-import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
 import 'package:accounting_software/app/features/finance/presentation/finance_permissions.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
@@ -237,17 +235,12 @@ final appDestinations = List<AppDestination>.unmodifiable([
         ),
         NavBarChild(
           group: NavKeys.groupProducts,
-          label: BrandsKeys.title,
-          icon: AppIcons.brands,
-          path: '/catalog/brands',
-        ),
-        NavBarChild(
-          group: NavKeys.groupProducts,
-          label: CatalogHubKeys.title,
+          label: NavKeys.masterData,
           icon: AppIcons.masterData,
           path: '/catalog',
           exact: true,
           alsoActiveFor: [
+            '/catalog/brands',
             '/catalog/categories',
             '/catalog/product-types',
             '/catalog/units',
