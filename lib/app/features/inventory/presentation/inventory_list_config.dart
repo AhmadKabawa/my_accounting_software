@@ -121,9 +121,9 @@ inventoryConfig(
       ],
     ] else ...[
       const AppText(InventoryKeys.scoped),
+      ..._inventoryActions(slot),
     ],
   ],
-  extraToolbarActions: variant == null ? _inventoryActions : null,
   filterControls: (slot) => _filters(slot, options, variant),
   activeFilters: (slot) => _chips(slot, options),
   onPageSizeChanged: (cubit, size) =>

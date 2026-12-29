@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_link_option.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/entity/gender_option.dart';
@@ -30,33 +31,38 @@ class ProductTypeSizeGroupAddControls extends StatelessWidget {
   Future<void> _add(BuildContext context, int id) async {
     int? genderId;
     var isDefault = false;
-    final confirmed = await showAppFormDialog<bool>(
+    final confirmed = await showTransactionDialog<bool>(
       context,
-      (dialogContext) => StatefulBuilder(
-        builder: (context, setState) => AppFormDialog(
-          titleKey: ProductTypesKeys.nextAddSettings,
-          saveLabelKey: ProductTypesKeys.addSizeGroup,
-          onSave: () async => Navigator.of(dialogContext).pop(true),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: context.ui.spacing.sm,
-            children: [
-              if (state.genderOptions.isNotEmpty)
-                ProductTypeLinkOptionPicker(
-                  options: state.genderOptions,
-                  label: ProductTypesKeys.gender,
-                  selected: [?genderId],
-                  clearable: true,
-                  enabled: true,
-                  onSelectionChanged: (ids) =>
-                      setState(() => genderId = ids.firstOrNull),
+      (_) => StatefulBuilder(
+        builder: (context, setState) => EntityEditor(
+          config: EntityEditorConfig(
+            titleKey: ProductTypesKeys.nextAddSettings,
+            saveLabelKey: ProductTypesKeys.addSizeGroup,
+            isDirty: () => genderId != null || isDefault,
+            onSave: () async => const EntityEditorSuccess(true),
+            builder: (context, scope) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: context.ui.spacing.sm,
+              children: [
+                if (state.genderOptions.isNotEmpty)
+                  ProductTypeLinkOptionPicker(
+                    options: state.genderOptions,
+                    label: ProductTypesKeys.gender,
+                    selected: [?genderId],
+                    clearable: true,
+                    enabled: !scope.busy,
+                    onSelectionChanged: (ids) =>
+                        setState(() => genderId = ids.firstOrNull),
+                  ),
+                AppSwitch(
+                  value: isDefault,
+                  labelKey: ProductTypesKeys.isDefault,
+                  onChanged: scope.busy
+                      ? null
+                      : (value) => setState(() => isDefault = value),
                 ),
-              AppSwitch(
-                value: isDefault,
-                labelKey: ProductTypesKeys.isDefault,
-                onChanged: (value) => setState(() => isDefault = value),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
