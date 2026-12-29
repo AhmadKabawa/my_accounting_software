@@ -12,6 +12,7 @@ import 'package:accounting_software/app/features/inventory/reorder_levels/domain
 import 'package:accounting_software/app/features/inventory/reorder_levels/domain/reorder_query.dart';
 import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/reorder_cubit.dart';
 import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/reorder_draft.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/reorder_keys.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +25,9 @@ class _Repository extends ReorderRepository {
   _Repository():super(_Api());
   bool failDelete=true;
   bool failCount = false;
+  Completer<Either<Failure,Unit>>? pendingUpsert;
+  Completer<Either<Failure,Unit>>? pendingDelete;
+  final deleteRequests = <List<int>>[];
   Completer<int?>? pendingConfigured;
   final countQueries = <ReorderQuery>[];
   @override
@@ -41,12 +45,17 @@ class _Repository extends ReorderRepository {
     Right(PaginatedResult(items:[row(id:q.page,warehouse:q.warehouse!)],totalCount:50,currentPage:q.page,totalPages:2));
   @override
   Future<Either<Failure,Unit>> upsert(int warehouse,List<LevelEdit> edits,ReorderScope scope)async{
-    upserted.addAll(edits.map((e)=>e.variantId));return const Right(unit);
+    final result=await (pendingUpsert?.future??Future.value(const Right<Failure,Unit>(unit)));
+    if(result.isRight())upserted.addAll(edits.map((e)=>e.variantId));
+    return result;
   }
   @override
   Future<Either<Failure,Unit>> delete(int warehouse,List<int> ids,ReorderScope scope)async{
+    deleteRequests.add(List.of(ids));
     if(failDelete)return const Left(PermissionFailure());
-    deleted.addAll(ids);return const Right(unit);
+    final result=await (pendingDelete?.future??Future.value(const Right<Failure,Unit>(unit)));
+    if(result.isRight())deleted.addAll(ids);
+    return result;
   }
 }
 void main(){
@@ -137,6 +146,68 @@ void main(){
     expect(await denied, [null, null, null, null]);
     expect(await cubit.stats(cubit.state.query), [null, null, null, null]);
     expect(repository.countQueries.length, 12);
+  });
+
+  test('branch switch during upsert stops remaining deletes even when write is allowed', () async {
+    final api = _Access();
+    when(api.getMyAccess).thenAnswer((_) async => Right(fixtureScope().snapshot!));
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(api));
+    await access.load(preferredBranchId: 10);
+    final repository = _Repository()..failDelete = false;
+    final draft = ReorderDraft(), messages = FlashMessages();
+    final cubit = ReorderCubit(repository, access, messages, draft, 1);
+    addTearDown(() async { await cubit.close(); draft.dispose(); await access.close(); });
+    await cubit.load();
+    cubit.edit(row(), minimum: '0');
+    cubit.edit(row(id: 2), minimum: '', reorder: '');
+    final pending = Completer<Either<Failure,Unit>>();
+    repository.pendingUpsert = pending;
+    final saving = cubit.save();
+    expect(draft.busy, isTrue);
+    await access.selectBranch(20);
+    expect(cubit.canWrite, isTrue);
+    pending.complete(const Right(unit));
+    await saving;
+    expect(repository.upserted, [1]);
+    expect(repository.deleteRequests, isEmpty);
+    expect(draft.edits.single.variantId, 2);
+    expect(draft.busy, isFalse);
+    final keys = <Object>[];
+    final cancel = messages.listen((message) => keys.add(message.key));
+    cancel();
+    expect(keys, contains(ReorderKeys.partial));
+    expect(keys, isNot(contains(ReorderKeys.saved)));
+  });
+
+  test('A-B-A access change during a delete batch stops the next batch', () async {
+    final api = _Access();
+    when(api.getMyAccess).thenAnswer((_) async => Right(fixtureScope().snapshot!));
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(api));
+    await access.load(preferredBranchId: 10);
+    final repository = _Repository()..failDelete = false;
+    final draft = ReorderDraft(), messages = FlashMessages();
+    final cubit = ReorderCubit(repository, access, messages, draft, 1);
+    addTearDown(() async { await cubit.close(); draft.dispose(); await access.close(); });
+    await cubit.load();
+    draft.stage(List.generate(101, (i) => LevelEdit.fromRow(row(id: i + 1))..minText = ''..reorderText = ''));
+    final pending = Completer<Either<Failure,Unit>>();
+    repository.pendingDelete = pending;
+    final saving = cubit.save();
+    await Future<void>.delayed(Duration.zero);
+    expect(repository.deleteRequests.single.length, 100);
+    await access.selectBranch(20);
+    await access.selectBranch(10);
+    expect(cubit.canWrite, isTrue);
+    pending.complete(const Right(unit));
+    await saving;
+    expect(repository.deleteRequests.length, 1);
+    expect(repository.deleted.length, 100);
+    expect(draft.edits.single.variantId, 101);
+    final keys = <Object>[];
+    final cancel = messages.listen((message) => keys.add(message.key));
+    cancel();
+    expect(keys, contains(ReorderKeys.partial));
+    expect(keys, isNot(contains(ReorderKeys.saved)));
   });
 
   test('paging/filtering preserve draft; partial save retains only deletion and retry',()async{
