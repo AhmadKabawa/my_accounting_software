@@ -7,7 +7,7 @@
 | M-01/02/04 | تقسيم التقارير؛ اعتماد Data→Presentation؛ CI الأساس | دفعة #335؛ تحقق السجل |
 | M-03 | هجرات 61/72/74/75 | محجوب: إثبات بيئة معتمدة؛ لا نشر حي |
 | M-05 | فجوة القيود والفترات والمرتجعات والتالف والورديات | 4A–4C جزئية؛ قبول التشغيل مفتوح |
-| R-01/D-01/FIN-04 | حارس حدود الطبقات وخط الأساس | #336، #353، #358، #362، #365؛ 91 مفتاحاً / 102 occurrences بعد Product Publish (2 Data→Presentation، 2 Domain→Presentation، 10 Presentation API client، 78 Presentation→Data، 10 RPC member)؛ [#372](https://github.com/AhmadKabawa/my_accounting_software/pull/372) -2 domain و[#374](https://github.com/AhmadKabawa/my_accounting_software/pull/374) -3 onboarding مرشحان مستقلان، CI على الرأسين الجديدين pending، لم يُدمجا؛ استمر بتقليص الدين |
+| R-01/D-01/FIN-04 | حارس حدود الطبقات وخط الأساس | #336، #353، #358، #362، #365، [#372](https://github.com/AhmadKabawa/my_accounting_software/pull/372) مدمج؛ 89 مفتاحاً / 100 occurrences (2 Data→Presentation، صفر Domain→Presentation، 10 Presentation API client، 78 Presentation→Data، 10 RPC member). [#374](https://github.com/AhmadKabawa/my_accounting_software/pull/374) -3 onboarding، CI 52596573990 جارٍ بعد مزامنة الرأس `1f59be9a`؛ غير مدمج، المرشح 86/97. استمر بتقليص الدين |
 | R-02/03/05/06/09; S-01…06; D-02…06 | عقود البيانات والمهارات والتوثيق وحلقة التعلم والسجل | #337، #338–340؛ تطبيق واقعي لكل شاشة لم يكتمل |
 | R-04/N-03/04/W-04/ACC-01/INV-11 | إعادة التحميل وتبديل النطاق والمسودة | #341؛ تحقق تشغيل JWT والتحول الفاشل لاحقاً |
 | R-07/W-06 | التنسيق | المالك فقط؛ لا تنسيق أو gate |
@@ -43,7 +43,7 @@
 | PAY-04 | ازدواج list/detail | #359 |
 | PAY-05/06 | الفرع والشهر والصلاحيات وأثر الرواتب | مفتوح؛ عقد الأثر المالي يحتاج بيئة |
 | PP-01/02 | دورة حياة محرر قاعدة التسعير والأهداف | #350؛ تحقق قبول العرض |
-| PP-03/04/05 | RPC من العرض واعتمادات غير صحيحة | #353/#362 جزئياً؛ [#372](https://github.com/AhmadKabawa/my_accounting_software/pull/372) فصل مفتاحَي تجاوز Domain→Presentation بالتسعير؛ 4 مفاتيح ترجمة ثابتة، 3 اختبارات، Analyze/Chrome ناجحان في CI 52587780825؛ بعد #369 زُومن مع main@44ae8cef، رأس `7fce1f38`، CI 52589830691 جارٍ، غير مدمج؛ بقية RPC/طبقات العرض مفتوحة |
+| PP-03/04/05 | RPC من العرض واعتمادات غير صحيحة | #353/#362 جزئياً؛ [#372](https://github.com/AhmadKabawa/my_accounting_software/pull/372) مدمج في main@cb26b3cb بعد CI 52589830691 الناجح على `7fce1f38`؛ 4 مفاتيح ترجمة ثابتة، 3 اختبارات، حذف آخر تجاوزين Domain→Presentation؛ بقية RPC/طبقات العرض مفتوحة |
 | PP-06/08/CAT-03 | منتقي العملات ومحررات السعر/التكلفة/الألوان والتحميل | مفتوح: دورة Core وفق Brief |
 | PP-07 | فرز قواعد الأسعار | مُعاد إثباته على main@36a18e8f: `PriceRuleQuery` بلا sort، `price_rules_list_config.dart` خيارات وتطبيق فارغان؛ `list_pricing_rule_details` في migration 25 وعقد remote يدعمان limit/offset ومرشحات فقط وترتيب ثابت. يحتاج عقد فرز المجموعة الكاملة قبل الترقيم، لا فرز الصفحة أو SQL حي |
 | PP-09 | اقتراح رمز العميل/المورد | مفتوح: عقد رمز ثابت وتزامن |

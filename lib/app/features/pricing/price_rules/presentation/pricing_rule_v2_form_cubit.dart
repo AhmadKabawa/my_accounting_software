@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
+import 'package:accounting_software/app/features/pricing/shared/domain/pricing_failure_keys.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 
 class PricingRuleV2FormState extends Equatable {
@@ -39,7 +40,7 @@ class PricingRuleV2FormCubit extends Cubit<PricingRuleV2FormState> {
 
   Failure? _validate(PricingRule rule) {
     if (!rule.isSystem && rule.name.trim().isEmpty) {
-      return const ValidationFailure(messageKey: PricingKeys.required);
+      return const ValidationFailure(messageKey: PricingFailureKeys.required);
     }
     if (!rule.isSystem &&
         rule.validFrom != null &&
