@@ -7,23 +7,17 @@ import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
-import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
-import 'package:accounting_software/app/core/error/exceptions/app_exception.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
-import 'package:accounting_software/app/core/foundation/types/api_result.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
-import 'package:accounting_software/app/features/pricing/shared/domain/pricing_rule_failures.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 import 'package:accounting_software/app/features/pricing/price_alerts/domain/product_price_alerts.dart';
 
+import '../domain/price_alerts_repository.dart';
 import 'widgets/price_alert_labels.dart';
 import 'widgets/price_alerts_list.dart';
 
@@ -59,7 +53,7 @@ class _PriceAlertsContent extends StatefulWidget {
 
 class _PriceAlertsContentState extends State<_PriceAlertsContent> {
   static const _pageSize = 20;
-  final IApiClient _api = sl<IApiClient>();
+  final PriceAlertsRepository _alerts = sl<PriceAlertsRepository>();
   final PricingRepository _pricing = sl<PricingRepository>();
   final _search = TextEditingController();
   List<PricingRulePriceList> _lists = const [];
@@ -121,44 +115,22 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
         _page = null;
       }
     });
-    final result = await _api.post<Map<String, dynamic>>(
-      AppEndpoint('/rest/v1/rpc/get_price_alerts_by_product'),
-      data: {
-        'p_price_list_id': listId,
-        'p_alert_type': _type,
-        'p_search': _query,
-        'p_offset': _products.length,
-        'p_limit': _pageSize,
-      },
-      fromJson: (json) => json,
+    final result = await _alerts.readPage(
+      priceListId: listId,
+      type: _type,
+      search: _query,
+      offset: _products.length,
+      limit: _pageSize,
     );
     if (!mounted || request != _request) return;
     setState(() {
       _loading = false;
-      switch (result) {
-        case ApiSuccess(:final data):
-          final page = PriceAlertsPage.fromJson(data);
-          _page = page;
-          final known = {for (final p in _products) p.productId};
-          _products.addAll(
-            page.items.where((p) => !known.contains(p.productId)),
-          );
-        case ApiFailure(:final exception):
-          _failure = _mapFailure(exception);
-      }
+      result.fold((failure) => _failure = failure, (page) {
+        _page = page;
+        final known = {for (final p in _products) p.productId};
+        _products.addAll(page.items.where((p) => !known.contains(p.productId)));
+      });
     });
-  }
-
-  Failure _mapFailure(AppException exception) {
-    if (exception is ApiException && exception.errorCode == 'ERP16') {
-      return const PermissionFailure(
-        messageKey: PricingKeys.rulePermissionDenied,
-      );
-    }
-    if (exception is ApiException && exception.errorCode == 'ERP22') {
-      return PricingRuleServerFailure(exception.message);
-    }
-    return ExceptionMapper.map(exception);
   }
 
   Future<void> _fixPrice(ProductPriceAlerts product) async {

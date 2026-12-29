@@ -11,19 +11,31 @@ import 'package:accounting_software/app/core/storage/storage_key.dart';
 import 'package:accounting_software/app/core/storage/storage_service.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_voucher.dart';
 
-class PaymentLookups {
-  PaymentLookups(this.api, {this.preferences});
+import '../domain/payment_lookups.dart';
+
+class PaymentLookupsImpl implements PaymentLookups {
+  PaymentLookupsImpl(this.api, {this.preferences});
   final StorageService? preferences;
   final IApiClient api;
-  final parties = <int, String>{},
-      accounts = <int, String>{},
-      codes = <int, String>{},
-      reasons = <int, String>{};
+  @override
+  final parties = <int, String>{};
+  @override
+  final accounts = <int, String>{};
+  @override
+  final codes = <int, String>{};
+  @override
+  final reasons = <int, String>{};
+  @override
   final supplierParties = <int>{};
+  @override
   final customerParties = <int>{};
+  @override
   final rounding = <int, MoneyRounding>{};
+  @override
   final reasonTypes = <int, String?>{};
+  @override
   final policy = <String, String>{};
+  @override
   late int base;
   Future<List<Map<String, dynamic>>> rows(
     String table,
@@ -41,6 +53,7 @@ class PaymentLookups {
     );
   }
 
+  @override
   Future<int> supplierParty(int id) async =>
       (await rows('suppliers', 'party_id', {'id': 'eq.$id'})).single['party_id']
           as int;
@@ -51,6 +64,7 @@ class PaymentLookups {
     String field,
   ) => StorageKey('finance.payment.$user.$branch.${type.name}.$field');
 
+  @override
   Future<(int?, int?)> lastChoices(
     String? user,
     int branch,
@@ -67,6 +81,7 @@ class PaymentLookups {
     }
   }
 
+  @override
   Future<void> rememberChoices(
     String? user,
     int branch,
@@ -93,6 +108,7 @@ class PaymentLookups {
     }
   }
 
+  @override
   Future<void> load({bool filters = false}) async {
     parties.clear();
     supplierParties.clear();
@@ -158,6 +174,7 @@ class PaymentLookups {
     }
   }
 
+  @override
   Future<Map<int, List<Money>>> balancesForBranch(int branch) async {
     final all = <int, List<Money>>{};
     for (var page = 1; ; page++) {
@@ -192,6 +209,7 @@ class PaymentLookups {
     }
   }
 
+  @override
   Future<List<(OpenPaymentDocument, Decimal)>> returns(
     int party,
     int branch,

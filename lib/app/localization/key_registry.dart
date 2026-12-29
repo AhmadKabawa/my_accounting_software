@@ -11,7 +11,9 @@ import 'package:accounting_software/app/features/sales/presentation/localization
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/pos/presentation/localization/pos_collection_keys.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
+import 'package:accounting_software/app/features/inventory/adjustments/domain/count_failures.dart';
 import 'package:accounting_software/app/features/inventory/transfers/presentation/transfer_keys.dart';
+import 'package:accounting_software/app/features/inventory/transfers/domain/transfer_failures.dart';
 import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/reorder_keys.dart';
 import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustment_keys.dart';
 import 'package:accounting_software/app/features/finance/statements/presentation/statement_keys.dart';
@@ -65,6 +67,7 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
+import 'package:accounting_software/app/features/pricing/shared/domain/pricing_rule_failures.dart';
 import 'package:accounting_software/app/features/costs/presentation/localization/costs_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/domain/failures/currency_failure_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/failures/exchange_rate_failure_keys.dart';
@@ -225,7 +228,9 @@ final List<AppKey> allKeys = <AppKey>[
   ...EmployeeKeys.values,
   ...InventoryKeys.values,
   ...CountKeys.values,
+  ...CountFailureKeys.values,
   ...TransferKeys.values,
+  ...TransferFailureKeys.values,
   ...DamagedKeys.values,
   ...ReturnKeys.values,
   ...ReorderKeys.values,
@@ -237,6 +242,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...PaymentVoucherKeys.values,
   ...ExchangeRatesKeys.values,
   ...PricingKeys.values,
+  ...PricingRuleFailureKeys.values,
   ...CostsKeys.values,
   ...SystemSettingsKeys.values,
   ...SystemSettingsFailureKeys.values,

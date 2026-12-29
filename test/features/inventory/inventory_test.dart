@@ -26,6 +26,10 @@ import 'package:accounting_software/app/core/storage/shared_preferences/app_sett
 import 'package:accounting_software/app/features/inventory/data/inventory_repository.dart';
 import 'package:accounting_software/app/features/inventory/domain/inventory_models.dart';
 import 'package:accounting_software/app/features/inventory/presentation/inventory_keys.dart';
+import 'package:accounting_software/app/features/inventory/presentation/inventory_cubit.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/features/inventory/presentation/inventory_page.dart';
 import '../../helpers/localized_app.dart';
 import '../../helpers/memory_storage.dart';
@@ -210,7 +214,193 @@ class _Repository extends InventoryRepository {
   );
 }
 
+class _PartialRepository extends _Repository {
+  bool failSummary = true;
+  bool failCosts = true;
+  bool provideCost = true;
+  int costCalls = 0;
+  Completer<Either<Failure, Map<int, StockUnitCost>>>? pendingCosts;
+  final costStarted = Completer<void>();
+  static final StockUnitCost unitCost = (
+    money: Money.fromRaw('12.50', 1),
+    currency: const CurrencyDisplay(currencyId: 1, label: 'USD', decimalPlaces: 2),
+  );
+
+  @override
+  Future<Either<Failure, String>> summary(int variant, InventoryScope scope) async =>
+      failSummary ? const Left(NetworkFailure()) : const Right('123456789012.1234');
+
+  @override
+  Future<Either<Failure, Map<int, StockUnitCost>>> costs(
+    InventoryScope scope,
+    List<StockRow> rows,
+    bool Function() current,
+  ) async {
+    costCalls++;
+    if (!costStarted.isCompleted) costStarted.complete();
+    if (pendingCosts case final pending?) return pending.future;
+    return failCosts ? const Left(NetworkFailure()) : Right(provideCost ? {5: unitCost} : {});
+  }
+}
+
 void main() {
+  test('history keeps movements and independently recovers supplementary reads', () async {
+    final authorization = _Access();
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot(cost: true)));
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(authorization));
+    await access.load();
+    addTearDown(access.close);
+    final repository = _PartialRepository();
+    final cubit = InventoryCubit(repository, access, _lookups, FlashMessages(), variant: 2);
+    addTearDown(cubit.close);
+
+    await cubit.load();
+    expect(cubit.state.failure, isNull);
+    expect(cubit.state.result!.items.single['id'], 5);
+    expect(cubit.state.result!.items.single['display_cost'], isNull);
+    expect(cubit.summary, isNull);
+    expect(cubit.summaryUnavailable, isTrue);
+    expect(cubit.costsUnavailable, isTrue);
+    expect(repository.costCalls, 1);
+
+    repository.failCosts = false;
+    await cubit.refresh();
+    expect(cubit.summaryUnavailable, isTrue);
+    expect(cubit.costsUnavailable, isFalse);
+    expect(cubit.state.result!.items.single['display_cost'], _PartialRepository.unitCost);
+
+    repository.failSummary = false;
+    repository.failCosts = true;
+    await cubit.refresh();
+    expect(cubit.state.result!.items.single['id'], 5);
+    expect(cubit.state.result!.items.single['display_cost'], isNull);
+    expect(cubit.summary, '123456789012.1234');
+    expect(cubit.summaryUnavailable, isFalse);
+    expect(cubit.costsUnavailable, isTrue);
+
+    repository.failCosts = false;
+    await cubit.refresh();
+    expect(cubit.summaryUnavailable, isFalse);
+    expect(cubit.costsUnavailable, isFalse);
+  });
+
+  test('history never requests restricted costs or exposes a cost failure', () async {
+    final authorization = _Access();
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(authorization));
+    await access.load();
+    addTearDown(access.close);
+    final repository = _PartialRepository();
+    final cubit = InventoryCubit(repository, access, _lookups, FlashMessages(), variant: 2);
+    addTearDown(cubit.close);
+
+    await cubit.load();
+    expect(cubit.state.result!.items.single['id'], 5);
+    expect(cubit.summaryUnavailable, isTrue);
+    expect(cubit.costsUnavailable, isFalse);
+    expect(repository.costCalls, 0);
+  });
+
+  test('late supplementary failure cannot replace the current query details', () async {
+    final authorization = _Access();
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot(cost: true)));
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(authorization));
+    await access.load();
+    addTearDown(access.close);
+    final repository = _PartialRepository();
+    final pending = Completer<Either<Failure, Map<int, StockUnitCost>>>();
+    repository.pendingCosts = pending;
+    final cubit = InventoryCubit(repository, access, _lookups, FlashMessages(), variant: 2);
+    addTearDown(cubit.close);
+
+    final first = cubit.load();
+    await repository.costStarted.future;
+    repository.pendingCosts = null;
+    repository.failSummary = false;
+    repository.failCosts = false;
+    await cubit.setQuery(cubit.state.query.change(direction: StockDirection.incoming));
+    pending.complete(const Left(NetworkFailure()));
+    await first;
+    expect(cubit.summary, '123456789012.1234');
+    expect(cubit.summaryUnavailable, isFalse);
+    expect(cubit.costsUnavailable, isFalse);
+    expect(cubit.state.result!.items.single['id'], 5);
+  });
+
+  test('history discards an in-flight cost response after scope is revoked', () async {
+    final authorization = _Access();
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot(cost: true)));
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(authorization));
+    await access.load();
+    addTearDown(access.close);
+    final repository = _PartialRepository();
+    final pending = Completer<Either<Failure, Map<int, StockUnitCost>>>();
+    repository.pendingCosts = pending;
+    final cubit = InventoryCubit(repository, access, _lookups, FlashMessages(), variant: 2);
+    addTearDown(cubit.close);
+
+    final first = cubit.load();
+    await repository.costStarted.future;
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot(read: false)));
+    await access.load();
+    pending.complete(Right({5: _PartialRepository.unitCost}));
+    await first;
+    expect(cubit.state.result, isNull);
+    expect(cubit.state.failure, isA<PermissionFailure>());
+    expect(cubit.summary, isNull);
+    expect(cubit.costsUnavailable, isFalse);
+  });
+
+  for (final (width, direction, dark) in [
+    (360.0, TextDirection.rtl, true),
+    (1200.0, TextDirection.ltr, false),
+  ]) {
+    testWidgets('history partial failure and retry $width $direction', (tester) async {
+      final arabic = direction == TextDirection.rtl;
+      useTranslations(Locale(arabic ? 'ar' : 'en'));
+      final authorization = _Access();
+      when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot(cost: true)));
+      final access = AccessCubit(getMyAccess: GetMyAccessUseCase(authorization));
+      await access.load();
+      sl.registerFactory<FlashMessages>(FlashMessages.new);
+      sl.registerSingleton<AppSettingsManager>(
+        AppSettingsManager(storage: MemoryStorage()),
+      );
+      addTearDown(() async {
+        await access.close();
+        await sl.reset();
+      });
+      final repository = _PartialRepository()..provideCost = false;
+      await pumpScreenMatrix(
+        tester,
+        width: width,
+        direction: direction,
+        dark: dark,
+        home: Scaffold(body: InventoryPage(
+          repository: repository,
+          flashMessages: FlashMessages(),
+          access: access,
+          variant: 2,
+        )),
+      );
+      final warning = find.text(arabic
+          ? InventoryKeys.historyDetailsUnavailable.ar
+          : InventoryKeys.historyDetailsUnavailable.en);
+      expect(warning, findsOneWidget);
+      expect(find.text(arabic ? InventoryKeys.purchaseIn.ar : InventoryKeys.purchaseIn.en), findsWidgets);
+      final retry = find.widgetWithText(AppButton, arabic ? CommonKeys.retry.ar : CommonKeys.retry.en);
+      expect(retry, findsOneWidget);
+      repository.failSummary = false;
+      repository.failCosts = false;
+      await tester.ensureVisible(retry);
+      await tester.tap(retry);
+      await tester.pumpAndSettle();
+      expect(warning, findsNothing);
+      expect(find.text(arabic ? InventoryKeys.purchaseIn.ar : InventoryKeys.purchaseIn.en), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   test('history reads the selected variant identity in one scoped request', () async {
     final api = _VariantApi();
     final repository = InventoryRepository(api);

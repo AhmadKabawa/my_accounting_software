@@ -6,7 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_message/fl
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
 import 'package:accounting_software/app/features/org/employees/domain/employee_access.dart';
-import 'package:accounting_software/app/features/org/employees/data/employees_repository.dart';
+import 'package:accounting_software/app/features/org/employees/domain/employees_repository.dart';
 import 'package:accounting_software/app/features/org/employees/presentation/employee_keys.dart';
 import 'package:accounting_software/app/features/org/employees/presentation/employees_cubit.dart';
 import 'package:accounting_software/app/features/org/employees/presentation/employees_list_config.dart';

@@ -82,10 +82,6 @@ enum PricingKeys implements AppKey {
     ar: 'لا يمكن إزالة الهدف الأخير من القاعدة.',
     en: 'The last target cannot be removed from a rule.',
   ),
-  rulePermissionDenied(
-    ar: 'لا تملك صلاحية إدارة قواعد التسعير',
-    en: 'You do not have permission to manage pricing rules',
-  ),
   ruleServerError(
     ar: 'تعذر تنفيذ عملية قاعدة التسعير',
     en: 'The pricing rule operation could not be completed',

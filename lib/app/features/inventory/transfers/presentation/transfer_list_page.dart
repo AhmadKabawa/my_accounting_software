@@ -24,6 +24,7 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import '../../presentation/routing/inventory_routes.dart';
 import '../data/transfer_repository.dart';
 import '../domain/stock_transfer.dart';
+import '../domain/transfer_failures.dart';
 import '../domain/transfer_query.dart';
 import 'transfer_filters.dart';
 import 'transfer_keys.dart';

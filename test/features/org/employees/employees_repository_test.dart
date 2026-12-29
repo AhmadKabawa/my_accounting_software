@@ -4,12 +4,12 @@ import 'package:mocktail/mocktail.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import 'package:accounting_software/app/features/org/employees/data/employees_repository.dart';
+import 'package:accounting_software/app/features/org/employees/data/employees_repository_impl.dart';
 import 'package:accounting_software/app/features/org/employees/domain/employee.dart';
 
 class _Api extends Mock implements IApiClient {}
 
-class _Repo extends EmployeesRepository {
+class _Repo extends EmployeesRepositoryImpl {
   _Repo() : super(_Api());
   int creates = 0, deletes = 0, writes = 0;
   bool uncertain = false, failWrite = true;
@@ -61,7 +61,7 @@ void main() {
         sort: EmployeeSort.name,
         ascending: false,
       ).withSearch('Staff');
-      final params = EmployeesRepository.listParameters(query, [2, 4]);
+      final params = EmployeesRepositoryImpl.listParameters(query, [2, 4]);
       expect(query.page, 1);
       expect(params['order'], 'party(name).desc.nullslast,id.asc');
       expect(params['party_search.name'], 'ilike."*Staff*"');
@@ -81,7 +81,7 @@ void main() {
       final repo = _Repo();
       when(
         () => repo.api.get<List<dynamic>>(
-          EmployeesRepository.parties,
+          EmployeesRepositoryImpl.parties,
           queryParameters: {'select': 'id', 'id': 'eq.7'},
           fromJsonList: any(named: 'fromJsonList'),
         ),

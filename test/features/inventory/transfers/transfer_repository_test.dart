@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/inventory/transfers/domain/transfer_failures.dart';
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
@@ -6,7 +7,6 @@ import 'package:accounting_software/app/features/inventory/adjustments/data/coun
 import 'package:accounting_software/app/features/inventory/transfers/data/transfer_repository.dart';
 import 'package:accounting_software/app/features/inventory/transfers/domain/stock_transfer.dart';
 import 'package:accounting_software/app/features/inventory/transfers/domain/transfer_draft.dart';
-import 'package:accounting_software/app/features/inventory/transfers/presentation/transfer_keys.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,7 +59,7 @@ void main() {
     final repo = TransferRepository(api, CountRepository(api));
     final draft = TransferDraft(uuid: 'uuid', from: 1, to: 2)..scan(1);
     final result = await repo.save(draft, fixtureScope());
-    expect(result.fold((f) => f.messageKey, (_) => null), TransferKeys.saveUnavailable);
+    expect(result.fold((f) => f.messageKey, (_) => null), TransferFailureKeys.saveUnavailable);
     expect(api.requests.single.$1, '/rest/v1/rpc/save_stock_transfer_draft');
   });
 
@@ -107,9 +107,9 @@ void main() {
     expect((await repo.costs(8, fixtureScope())).isLeft(), isTrue);
     expect(api.requests, isEmpty);
     for (final entry in {
-      'ERP01': TransferKeys.locked, 'ERP02': TransferKeys.invalidState,
-      'ERP04': TransferKeys.insufficient, 'ERP16': TransferKeys.warehouseDenied,
-      'ERP22': TransferKeys.invalidData,
+      'ERP01': TransferFailureKeys.locked, 'ERP02': TransferFailureKeys.invalidState,
+      'ERP04': TransferFailureKeys.insufficient, 'ERP16': TransferFailureKeys.warehouseDenied,
+      'ERP22': TransferFailureKeys.invalidData,
     }.entries) {
       expect(TransferRepository.mapError(ApiException.erp(errorCode: entry.key)).messageKey, entry.value);
     }
