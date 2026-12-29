@@ -138,8 +138,8 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
               messageKey: message,
               variant: InlineBannerVariant.error,
             ),
-          if (!wide) ...[invoiceFields, context.ui.spacing.gap(AppSpacing.md)],
           lines,
+          if (!wide) ...[context.ui.spacing.gap(AppSpacing.md), invoiceFields],
           if (!state.canSave && !state.saving && !state.blocked)
             const InlineBanner(messageKey: PurchaseEntryKeys.incompleteForm),
         ],

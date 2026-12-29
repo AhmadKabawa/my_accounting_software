@@ -322,8 +322,25 @@ void main() {
             frame.settlementDetails != null,
             width >= PosLayout.wideBreakpoint,
           );
-          expect(find.byType(PurchaseFormHeader), findsOneWidget);
           expect(find.byType(PurchaseProductPicker), findsOneWidget);
+          final invoiceFields = find.byType(PurchaseFormHeader);
+          if (invoiceFields.evaluate().isEmpty) {
+            await tester.scrollUntilVisible(
+              invoiceFields,
+              200,
+              scrollable: find
+                  .descendant(
+                    of: find.byWidget(frame.cart),
+                    matching: find.byWidgetPredicate(
+                      (widget) =>
+                          widget is Scrollable &&
+                          widget.axisDirection == AxisDirection.down,
+                    ),
+                  )
+                  .first,
+            );
+          }
+          expect(invoiceFields, findsOneWidget);
 
           if (width == 1200 && !rtl && !dark) {
             final scanner = find.descendant(
