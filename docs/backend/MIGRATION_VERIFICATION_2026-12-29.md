@@ -45,7 +45,7 @@
 - اختبارات HR: p_request replay/conflict؛ اختبارات الفرز: whitelist والاتجاه والصفحات.
 
 ## المتبقي قبل B-61
-90: نجحت assertions الأصلية بعد تجهيز fixture معزول ثنائي الفروع والعملات. إعداد التاريخ الاصطناعي بواسطة administrator داخل المعاملة فقط مع تعطيل triggers مؤقتاً وإعادتها قبل assertions بدور authenticated؛ لا يُعد ذلك اختبار posting RPCs. لم تُطبّق هجرة جديدة. 54: توحيد عقد SQLSTATE عند تغيير الخادم بعد تحقق baseline، وعدم وصف P0001 بأنه ERP22. 91/92: تحقق rollback دون فقد بيانات، أدوار حقيقية وpaging. نتائج البند 0 موثقة، والبنود التي لا تغطيها الاختبارات تبقى مفتوحة؛ انتقل العمل إلى 93 وفق ترتيب المهمة بعد الاختبار والتوثيق. PUR-04 وبقية البنود لم تبدأ بعد.
+90: نجحت assertions الأصلية بعد تجهيز fixture معزول ثنائي الفروع والعملات. إعداد التاريخ الاصطناعي بواسطة administrator داخل المعاملة فقط مع تعطيل triggers مؤقتاً وإعادتها قبل assertions بدور authenticated؛ لا يُعد ذلك اختبار posting RPCs. لم تُطبّق هجرة جديدة. 54: توحيد عقد SQLSTATE عند تغيير الخادم بعد تحقق baseline، وعدم وصف P0001 بأنه ERP22. 91/92: تحقق rollback دون فقد بيانات، أدوار حقيقية وpaging. نتائج البند 0 موثقة، والبنود التي لا تغطيها الاختبارات تبقى مفتوحة؛ انتقل العمل إلى 93 وفق ترتيب المهمة بعد الاختبار والتوثيق. كان PUR-04 وبقية البنود لم تبدأ عند إعداد تقرير البند 0؛ انظر تحديث 94 أدناه.
 
 ## أسئلة المالك المفتوحة
 أسئلة البنود المؤجلة في المهمة الأصلية لا تزال مفتوحة. هل تريد توحيد 54 إلى ERP22 مع details ثابتة (تغيير عقد الخادم، وليس مجرد تعديل test) قبل إغلاق البند 0؟
@@ -60,3 +60,7 @@
 | B-61 | `20261229034714` | PASS preflight + post-apply | 38/38 PASS | سؤال V8 مستقل؛ لم نختبر التزامن في جلستين |
 
 [عقد 93 وقرار المالك](applied_migrations/2026-12-29/93_B61_CONTRACT.md)؛ [JWT matrix](JWT_MATRIX_2026-12-29.md). ACL/hash verified, reload schema sent, test fixtures removed. CI #15942 shard 2 passed after the docs-size correction; remaining shards were in progress when this report was authored.
+
+## PUR-04 — migration 94 applied, SQL verified
+- Test-only ledger version `20261229040319`. Guarded baseline, full 8-scenario integration before/after apply, rollback dry-run explicitly restored 4 original bodies and removed the new quote/map, 14 live/file normalized hashes and ACLs match. [Contract and Flutter handoff](applied_migrations/2026-12-29/94_PUR04_CONTRACT.md).
+- HTTP/JWT, two-session concurrency and legacy incomplete-voucher identity remain pending; no claim of complete PUR-04. No production or Flutter change.
