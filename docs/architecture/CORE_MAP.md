@@ -364,7 +364,7 @@
 
 
 ## Date-only picker integration (2026-11-28)
-- `foundation/date/date_only.dart`: Date-only parsing/formatting helpers for PostgreSQL `date` values. `foundation/date/syria_time.dart`: `SyriaTime.offset` / `toWallClock` for the existing fixed UTC+03:00 wall-clock conversion, shared by collections filters and `AppDateFormatter`.
+- `foundation/date/date_only.dart`: Date-only parsing/formatting helpers for PostgreSQL `date` values.
 - `presentation/widgets/app_date_picker_field/`: shared `AppDatePickerField` component; feature screens should reuse it instead of invoking `showDatePicker` directly.
 
 

@@ -14,8 +14,6 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
-- 2026-12-29 — [SyriaTime](../../lib/app/core/foundation/date/syria_time.dart) owns the existing fixed UTC+03:00 conversion for the [collections remote filter](../../lib/app/features/catalog/collections/data/datasources/collections_remote_data_source_impl.dart) and compatible [AppDateFormatter](../../lib/app/core/presentation/widgets/app_date_text/app_date_formatter.dart) facade; no date/query policy change. [Foundation regression tests](../../test/core/foundation/date/syria_time_test.dart), [facade tests](../../test/core/presentation/widgets/app_date_text/app_date_formatter_test.dart) added (not run locally; CI pending at submission). [Core map](../architecture/CORE_MAP.md), [date usage](../architecture/core_usage/matrix_date_scan.md).
-
 - 2026-12-29 — `FormPageTemplate.layoutBuilder` composes document surfaces with the existing form actions and route guard. `PosLayout.settlementDetails` adds an optional scrollable end pane with a fixed footer. [Composite document recipe](../ui/recipes/composite_document.md).
 
 - 2026-12-29 — `AppEntityPicker` and its Core façade accept an optional add-button trigger and a localized manage action. Manage closes the same panel before calling the owning feature. `AppIcons.moveSortDown` pairs with `moveSortUp`. [Picker contract](../../lib/app/core/presentation/widgets/app_entity_picker/README.md).

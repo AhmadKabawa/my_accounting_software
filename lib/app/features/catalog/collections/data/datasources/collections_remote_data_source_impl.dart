@@ -1,7 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:accounting_software/app/core/foundation/date/date_only.dart';
-import 'package:accounting_software/app/core/foundation/date/syria_time.dart';
 import 'package:accounting_software/app/core/foundation/image/image_upload.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
@@ -17,18 +16,23 @@ import 'package:accounting_software/app/features/catalog/collections/domain/enti
 import 'package:accounting_software/app/features/catalog/collections/domain/entity/collection_list_query.dart';
 
 class CollectionsRemoteDataSourceImpl implements CollectionsRemoteDataSource {
-  const CollectionsRemoteDataSourceImpl(this._api, this._storage);
+  const CollectionsRemoteDataSourceImpl(
+    this._api,
+    this._storage, {
+    DateTime Function() now = DateTime.now,
+  }) : _now = now;
+
+  static const _scheduleUtcOffset = Duration(hours: 3);
+
   final IApiClient _api;
   final StorageImageUploader _storage;
+  final DateTime Function() _now;
   @override
   Future<ApiResult<PaginatedResult<CollectionModel>>> getCollections(
     CollectionListQuery query,
   ) {
     final term = PostgrestValue.escapeFilter(query.search.trim());
-    final localNow = SyriaTime.toWallClock(DateTime.now());
-    final today = DateOnly.toApiString(
-      DateTime(localNow.year, localNow.month, localNow.day),
-    );
+    final today = DateOnly.toApiString(_now().toUtc().add(_scheduleUtcOffset));
     return _api.getPaginated<CollectionModel>(
       CollectionsEndpoint.collection,
       fromJson: CollectionModel.fromJson,
