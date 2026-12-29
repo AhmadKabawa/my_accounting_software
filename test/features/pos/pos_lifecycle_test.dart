@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -7,6 +8,8 @@ import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/network_info/network_info.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/storage/storage_key.dart';
 import 'package:accounting_software/app/core/storage/storage_service.dart';
 import 'package:accounting_software/app/features/pos/data/pos_repository.dart';
@@ -14,6 +17,9 @@ import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_models.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
 
+import 'package:accounting_software/app/features/pos/presentation/pos_shift_open.dart';
+
+import '../../helpers/localized_app.dart';
 import 'pos_cashier_test_fixture.dart' show cashierController;
 
 class _Access extends Mock implements AccessCubit {}
@@ -77,6 +83,9 @@ class _Repo extends PosRepository {
     String user, {
     bool manager = false,
   }) async => [if (opened) PosShiftSession(shift)];
+  @override
+  Future<List<PosCashCurrency>> openingCurrencies(int terminal) async => [];
+
   @override
   Future<List<PosJson>> currencies() async => [
     {
@@ -207,6 +216,56 @@ class _LostCheckoutStatusRepo extends _Repo {
 }
 
 void main() {
+  setUpAll(() => registerFallbackValue(const Permission('test')));
+
+  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+    for (final direction in TextDirection.values) {
+      for (final brightness in Brightness.values) {
+        testWidgets(
+          'Resume applies the shift discount cap at $width $direction $brightness',
+          (tester) async {
+            final locale = Locale(direction == TextDirection.rtl ? 'ar' : 'en');
+            useTranslations(locale);
+            setScreenSize(tester, Size(width, 800));
+            final repository = _Repo();
+            final session = PosShiftSession({..._Repo.shift, 'id': 9});
+            final controller = cashierController(repository: repository)
+              ..sessions = [session]
+              ..shift = null
+              ..basket = null;
+            await tester.pumpWidget(
+              buildTestApp(
+                locale: locale,
+                direction: direction,
+                theme: brightness == Brightness.dark
+                    ? AppTheme.dark()
+                    : AppTheme.light(),
+                home: Scaffold(
+                  body: PosShiftOpen(
+                    controller: controller,
+                    onClose: (_) {},
+                  ),
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+            final resume = find.byWidgetPredicate(
+              (widget) => widget is AppButton && widget.labelKey == PosKeys.resume,
+            );
+            expect(resume, findsOneWidget);
+            await tester.tap(resume);
+            await tester.pumpAndSettle();
+
+            expect(controller.session, 9);
+            expect(controller.capPercent, posDecimal('10'));
+            expect(controller.notice, isNull);
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+    }
+  }
+
   test('checkout keeps the unresolved state when status fails and recovers the same receipt', () async {
     final repository = _LostCheckoutStatusRepo();
     final controller = cashierController(repository: repository);
@@ -235,6 +294,7 @@ void main() {
   test('a failed shift transition keeps the prior cashier context intact', () async {
     final repository = _TransitionRepo()..policy = Completer<PosJson>();
     final controller = cashierController(repository: repository);
+    controller.capPercent = posDecimal('4.75');
     final priorShift = controller.shift;
     final priorBasket = controller.basket;
     final priorLists = List.of(controller.priceLists);
@@ -249,10 +309,12 @@ void main() {
     expect(controller.shift, same(priorShift));
     expect(controller.basket, same(priorBasket));
     expect(controller.priceLists, priorLists);
+    expect(controller.capPercent, posDecimal('4.75'));
 
     repository.policy = null;
     await controller.select(newShift);
     expect(controller.session, 9);
+    expect(controller.capPercent, posDecimal('10'));
     expect(controller.basket!.uuid, isNot(priorBasket!.uuid));
     expect(controller.basket!.lines, isEmpty);
   });
@@ -355,6 +417,7 @@ void main() {
         {'currency_id': 3, 'amount': '0'},
       ], posUuid());
       expect(c.session, 7);
+      expect(c.capPercent, posDecimal('10'));
       await Future.wait([c.scan('ABC'), c.scan('ABC')]);
       expect(c.basket!.lines.single.quantity.toString(), '2');
       expect(repo.lookups, 1);

@@ -110,6 +110,29 @@ void main() {
     );
   });
 
+  test('sale discount cap projects the authenticated session policy', () async {
+    final api = _Api()..response = {
+      'discount_cap_percent': '12.34567890123456789',
+      'exceptional': true,
+    };
+    final repo = PosRepository(api);
+    expect(await repo.saleDiscountCapPercent(8),
+        Decimal.parse('12.34567890123456789'));
+    expect(api.endpoint, '/rest/v1/rpc/pos_sale_policy');
+    expect(api.args, {'p_session': 8});
+    expect(api.authenticated, isTrue);
+
+    api.response = {'discount_cap_percent': null};
+    expect(await repo.saleDiscountCapPercent(8), isNull);
+    api.response = {'discount_cap_percent': 'invalid'};
+    await expectLater(repo.saleDiscountCapPercent(8),
+        throwsA(isA<FormatException>()));
+
+    api.failure = ApiException.erp(errorCode: 'ERP16');
+    await expectLater(repo.saleDiscountCapPercent(8),
+        throwsA(isA<PermissionFailure>()));
+  });
+
   test('shift balances keep currency, method, account and server expected value', () async {
     final api = _Api()..response = {
       'session_id': 8, 'as_of': '2026-12-27T12:00:00Z',
