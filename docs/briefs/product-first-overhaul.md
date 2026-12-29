@@ -74,3 +74,14 @@ entry points. Search/variant filters bypass the product detail; loading, retry,
 empty and access loss retain their own state. Product paging for the entire
 index still needs the backend contract. Test the scope and incomplete result,
 incompatible units and the existing responsive list behavior.
+
+## Follow-up — visual route evidence
+
+Capture the existing purchase cashier and selected inventory product widget
+routes on Linux CI with isolated fixtures and the application fonts. Keep
+the full width, direction and theme assertions, and save representative PNGs
+for 360 RTL dark, 600 LTR light, 900 RTL light and 1200 LTR light. Include the
+scanned purchase entry dialog and inventory variant disclosure where exercised.
+Publish through the existing product-line evidence artifacts. Record the CI
+head, capture state and limitations. A widget raster does not validate live
+warehouse data, an authenticated deployment or a physical scanner.
