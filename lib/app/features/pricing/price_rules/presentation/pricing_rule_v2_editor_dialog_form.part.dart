@@ -66,7 +66,7 @@ extension _PricingRuleV2EditorDialogForm on _PricingRuleV2EditorDialogState {
     if (_readOnly) return null;
     final priority = int.tryParse(_priority.text.trim());
     if (!_system && _name.text.trim().isEmpty) {
-      return const EntityEditorFailure(PricingKeys.required);
+      return const EntityEditorFailure(PricingFailureKeys.required);
     }
     if (!_system && priority == null) {
       return const EntityEditorFailure(PricingKeys.invalidPriority);
