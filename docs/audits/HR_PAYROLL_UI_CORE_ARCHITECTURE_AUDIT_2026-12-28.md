@@ -9,12 +9,12 @@ Employees list/editor، ربط person موجود أو إنشاء جديد، تع
 ## سجل النتائج
 | ID | Priority | Finding |
 |---|---|---|
-| HR-01 | P1 | إنشاء الموظف والشخص غير ذري |
+| HR-01 | P1 | إنشاء ذري عبر 91؛ REST/JWT غير متحقق |
 | HR-02 | P1 | تعديل الشخص والعمل غير ذري |
 | HR-03 | P1 | هوية retry غير محفوظة خارج محرر الموظف |
 | HR-04 | P2 | جلب جميع الأشخاص المؤهلين للربط |
 | HR-05 | P2 | نطاق الموظفين بلا فرع يحتاج قراراً |
-| PAY-01 | P1 | fallback صامت من RPC المرقّم إلى كامل الشهر |
+| PAY-01 | P1 | حذف fallback إلى كامل الشهر؛ REST/JWT غير متحقق |
 | PAY-02 | P1 | مفتاح الحركة المالية محلي لعمر الحوار |
 | PAY-03 | P1 | التحقق من حدود الدفع والتسوية يحتاج عقد backend |
 | PAY-04 | P2 | تكرار منطق الحالة والطلبات في list/detail |
@@ -24,8 +24,8 @@ Employees list/editor، ربط person موجود أو إنشاء جديد، تع
 ## الأدلة والمقترحات ومعايير القبول
 
 ### HR-01 — إنشاء ذري
-EmployeesRepository.save ينشئ parties ثم employees، وعند فشل الثاني يستعلم byParty ويعوض بحذف الشخص الجديد فقط إذا أمكن التأكد. employee_atomic_create_request.md يقر بأن RPC ذري pending. هذا دين تقني موثق، وليس اكتشافاً جديداً.
-المقترح: RPC authenticated بمعاملة واحدة ومفتاح idempotency scoped، والتحقق من أهلية الشخص والفرع والصلاحيات.
+تحديث المزامنة: 91 مطبق ومختبر SQL؛ EmployeesRepository.save يستدعي create_employee_atomic مرة واحدة بمعرف طلب ثابت داخل المحرر. لا إنشاء طرف متسلسل ولا تعويض حذف. REST/JWT غير متحقق.
+التنفيذ: RPC authenticated بمعاملة واحدة ومفتاح idempotency scoped، والتحقق من أهلية الشخص والفرع والصلاحيات؛ التحقق عبر REST/JWT ما زال مطلوباً.
 القبول: فشل insert لا يترك person يتيم؛ retry يعيد نفس IDs؛ رفض cross-branch؛ لا حذف لشخص سابق.
 
 ### HR-02 — تعديل ذري
@@ -34,7 +34,7 @@ _edit يحدث party ثم employee، ويعيد party عند فشل الثاني
 القبول: سحب صلاحية أو تعارض أو فشل الطلب الثاني لا يترك تعديل جزئي غير معلن؛ اختبار timeout بعد commit.
 
 ### HR-03 — استعادة المحاولة
-EmployeeEditor يحتفظ _retainedParty داخل State ويستخدمه في draft.linkPartyId. عند فشل createParty قبل وصول ID لا توجد في المسار المقروء هوية طلب يمكن الاستعلام بها. إغلاق المحرر يفقد المتغير المحلي؛ خطر duplicate عند رد مفقود.
+EmployeeEditor يحتفظ UUID للمحاولة داخل State ويعيد إرساله؛ إعادة فتح محرر جديد لا تستعيد UUID السابق حتى الآن. تعديل الموظف لا يزال مساراً منفصلاً.
 المقترح: اعتماد idempotency من HR-01 مع استعادة العملية عبر request ID آمن، وعدم تخزين بيانات شخصية غير لازمة.
 القبول: انقطاع بعد إنشاء person ثم إعادة فتح المحرر لا ينشئ نسخة أخرى؛ عرض حالة pending/confirmed بوضوح.
 
@@ -49,9 +49,9 @@ EmployeesRepository.listParameters يسمح branch_id.is.null مع الفروع 
 القبول: أدوار A/B وموظف بلا فرع، نقل صريح ومصرح، اختبار RLS والخصوصية.
 
 ### PAY-01 — fallback
-PayrollRemote.page يستدعي get_payroll_month_page ثم read/get_payroll عند أي ApiException statusCode 404. PayrollListCubit يستخدم query.pageSnapshot إذا employeeCount null. PayrollEditorCubit يستخدم page مع employee عند التفاصيل. fallback لا يرسل search/status/employee/page إلى read؛ القائمة قد تعوض محلياً، لكن الأداء والعقد مختلفان.
-المقترح: capability/version صريح، تمييز RPC غير موجود عن 404 آخر، توثيق نشر العقد قبل إزالة fallback.
-القبول: مقارنة النتائج بين المسارين لكل فلتر وترقيم وتفاصيل موظف؛ قياس payload؛ لا fallback صامت لخطأ غير متعلق بالتوافق.
+PayrollRemote.page يستدعي get_payroll_month_page فقط. PayrollListCubit يستخدم employee_count من الخادم، ولا يحسب صفحة محلياً. القراءة الأصلية مستقلة عن fallback.
+النتيجة: 55/55b مطبقتان ومختبرتان SQL؛ الفشل يظهر دون fallback.
+القبول: مقارنة نتائج RPC بالنتائج المتوقعة لكل فلتر وترقيم وتفاصيل موظف؛ قياس payload؛ رفض خطأ RPC دون مسار بديل.
 
 ### PAY-02 — idempotency
 PayrollActionForm يولد UUID عشوائي ويحفظ _request و_lastPayload محلياً، ويعيد استخدامه عند نفس payload. PayrollRemote.move يرسل p_request. عند إغلاق الحوار أو إعادة تشغيل التطبيق لا تظهر آلية استعادة في الملفات المقروءة؛ خطر تكرار حركة بعد timeout غير محسوم.
@@ -79,7 +79,7 @@ PayrollRemote يرسل save_employee_salary وpost_salary_accrual وpost_payroll
 القبول: reconciliation بين الراتب المستحق والمدفوع والمتبقي والسلف وGL، واختبارات صلاحيات وأثر محاسبي على clone؛ لا تنفيذ إنتاجي ضمن التدقيق.
 
 ## نقاط القوة
-EmployeesCubit يستخدم PagedListCubit وsnapshot check؛ فرز server-side مع tie-break؛ updated_at للحماية التفاؤلية؛ تعويض محدود وتحقق من غياب الشخص قبل retry. Payroll يستخدم CrudListScreen وDetailPageTemplate وEntityEditor وCoreEntityPickerField وMoney وDateOnly؛ حماية busy وrevision وrequest UUID. المحافظة عليها عند الإصلاح.
+EmployeesCubit يستخدم PagedListCubit وsnapshot check؛ فرز server-side مع tie-break؛ updated_at للحماية التفاؤلية؛ إنشاء ذري ومفتاح طلب ثابت خلال المحرر. Payroll يستخدم CrudListScreen وDetailPageTemplate وEntityEditor وCoreEntityPickerField وMoney وDateOnly؛ حماية busy وrevision وrequest UUID. المحافظة عليها عند الإصلاح.
 
 ## خطة التنفيذ
 HR-01/02/03 وPAY-02/03: سلامة العمليات المالية والهوية؛ PAY-01: عقد النشر والترقيم؛ HR-04/05: lookup والنطاق؛ PAY-04/05/06: الحالة والتكامل والاختبارات. الأولويات مقترحة.
@@ -88,7 +88,7 @@ HR-01/02/03 وPAY-02/03: سلامة العمليات المالية والهوي
 - [Employees repository](../../lib/app/features/org/employees/data/employees_repository.dart)
 - [Employees cubit](../../lib/app/features/org/employees/presentation/employees_cubit.dart)
 - [Employee editor](../../lib/app/features/org/employees/presentation/employee_editor.dart)
-- [Atomic create request](../backend/pending_migrations/employee_atomic_create_request.md)
+- [Atomic create request](../backend/applied_migrations/2026-12-28/reports/employee_atomic_create_request.md)
 - [Payroll remote](../../lib/app/features/finance/payroll/data/payroll_remote.dart)
 - [Payroll page](../../lib/app/features/finance/payroll/presentation/payroll_page.dart)
 - [Payroll list cubit](../../lib/app/features/finance/payroll/presentation/payroll_list_cubit.dart)

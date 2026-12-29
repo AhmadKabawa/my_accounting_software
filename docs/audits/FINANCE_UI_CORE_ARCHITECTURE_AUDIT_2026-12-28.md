@@ -7,3 +7,6 @@
 - [الجزء 1 — التدقيق الشامل لوحدة المالية — UI/Core وClean Architecture](FINANCE_UI_CORE_ARCHITECTURE_AUDIT_2026-12-28.part-1.md) (131 سطراً).
 - [الجزء 2 — قواعد ووثائق واختبارات](FINANCE_UI_CORE_ARCHITECTURE_AUDIT_2026-12-28.part-2.md) (141 سطراً).
 - [الجزء 3 — FIN-UX-01 — الحسابات المالية تعرض مجموعتي إحصاءات](FINANCE_UI_CORE_ARCHITECTURE_AUDIT_2026-12-28.part-3.md) (105 سطراً).
+
+
+**تحديث مزامنة الباك إند 2026-12-28:** 53/55/55b/56 مطبقة ومختبرة SQL؛ REST/JWT غير متحقق. كشف الحساب يقرأ opening/debit/credit/running/closing من الخادم؛ أزيلت fallback للرواتب والمصروف المؤجل وإعادة التقييم، وبقيت قراءات التفاصيل المستقلة. ملخصات مالية غير مشمولة في الدفعة و62 تبقى مفتوحة. [دليل التطبيق والتحقق](../backend/MIGRATION_VERIFICATION_2026-12-28.md).

@@ -50,7 +50,7 @@ confirmation, prerequisite and permission failures, direct resume, missing
 variants, unavailable setup, invalid amounts, save and uncertain-save recovery.
 Run the end-to-end finance check on an environment with the backend contract.
 
-[Migration 46](../backend/pending_migrations/46_resumable_product_quick_setup.sql)
+[Migration 46](../backend/reference_migrations/46_resumable_product_quick_setup.sql)
 checks the exact saved variant set and commits both finance operations and
 the receipt together. It rejects existing costs, prices or stock in this
 initialization path. The current cost and price operators remain the source

@@ -280,7 +280,7 @@ The retired `cost_basis` column had a default of `last_purchase`, which made the
 ## Applied migration export and PRICE-3 review
 
 The exact SQL statement text for PR01–PR10 was exported from `supabase_migrations.schema_migrations.statements` (the database's stored migration statements), not reconstructed from current schema. The PR01–PR10 files are under `docs/backend/pricing_migrations/`:
-`pr01_rules_schema`, `pr02_rules_data_migration`, `pr03_pick_rule_engine`, `pr04_rule_rpcs`, `pr05_discounts_tag_priority`, `pr06_variant_price_source`, `pr06b_fix_resolve_price_core_unassigned_record`, `pr07b_price_lists_merge`, `pr08_price_alerts`, `pr09_drop_pricing_baseline`, `pr09_fk_indexes`, `pr10b_legacy_columns_guard`, `pr10a_fix_forced_rule_order`, and `pr10b_fix_legacy_cost_basis_default`. The rollback-only test script is kept separately at `docs/backend/pending_migrations/pr10a_multi_target_tests.sql`; it is not registered as a schema migration.
+`pr01_rules_schema`, `pr02_rules_data_migration`, `pr03_pick_rule_engine`, `pr04_rule_rpcs`, `pr05_discounts_tag_priority`, `pr06_variant_price_source`, `pr06b_fix_resolve_price_core_unassigned_record`, `pr07b_price_lists_merge`, `pr08_price_alerts`, `pr09_drop_pricing_baseline`, `pr09_fk_indexes`, `pr10b_legacy_columns_guard`, `pr10a_fix_forced_rule_order`, and `pr10b_fix_legacy_cost_basis_default`. The rollback-only test script is kept separately at `docs/backend/reference_migrations/pr10a_multi_target_tests.sql`; it is not registered as a schema migration.
 
 ### Review of pending files 13 and 14 (read only; neither was applied)
 
@@ -366,7 +366,7 @@ Requires `pricing.manage` or `costs.view`. Returns:
 
 ### PR11 acceptance tests and review notes
 
-The rollback-only suite is `docs/backend/pending_migrations/pr11_tests.sql`. It covers:
+The rollback-only suite is `docs/backend/reference_migrations/pr11_tests.sql`. It covers:
 
 - SELECT remains available while direct INSERT/UPDATE/DELETE/TRUNCATE on all three rule tables fail with SQLSTATE `42501`.
 - Supported pricing RPC mutations continue to work after the table lockdown.

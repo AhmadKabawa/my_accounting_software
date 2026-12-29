@@ -10,7 +10,7 @@ completed functionality.
 
 **Status:** Prepared in the repository; not applied to any target database.
 
-**Artifact:** `docs/backend/pending_migrations/09_pricing_default_price_list.sql`
+**Artifact:** `docs/backend/reference_migrations/09_pricing_default_price_list.sql`
 (and its companion SQL test file).
 
 **Remaining work:** A database operator must review and apply the migration to
@@ -84,7 +84,7 @@ to them requires a separate backend contract change and corresponding tests.
 
 **Status:** Implemented and applied to the project test environment on 2026-12-12, as confirmed by the project owner. This is not deferred work for PRICE-1.
 
-**Artifact:** `docs/backend/pending_migrations/11_pricing_tab_rule_price.sql` and its rollback-only checks. The repository retains the migration artifact for traceability; its historical filename/location does not mean the database change is still pending.
+**Artifact:** `docs/backend/reference_migrations/11_pricing_tab_rule_price.sql` and its rollback-only checks. The repository retains the migration artifact for traceability; its historical filename/location does not mean the database change is still pending.
 
 **Available RPCs:** `get_product_rule_pricing(bigint,bigint)` and `get_product_applicable_rules(bigint,bigint)`. Migration 11 also replaces the read implementation of `get_product_pricing(bigint,bigint)`; it does not replace the manual-price write RPCs.
 

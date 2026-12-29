@@ -2,7 +2,7 @@
 2026-12-26 · base 6661866e5. No schema writes performed on the connected Supabase project.
 
 ## Evidence and contracts
-Read-only catalog inspection of the live target verified the columns, constraints, RLS policy predicates, trigger functions, and full `erp.post_payment_core` body. The migration is deliberately pending in `pending_migrations/57_pos_cashier.sql`; neither it nor its tests have been executed.
+Read-only catalog inspection of the live target verified the columns, constraints, RLS policy predicates, trigger functions, and full `erp.post_payment_core` body. The migration is deliberately pending in `reference_migrations/57_pos_cashier.sql`; neither it nor its tests have been executed.
 
 | RPC | Parameters and behavior |
 |---|---|

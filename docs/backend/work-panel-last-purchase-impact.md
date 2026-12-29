@@ -18,7 +18,7 @@ Project identified: **test vaude store with claude** (`mgtkjmkaydqrugvhplci`). N
 
 ## NOT_VERIFIED / next checks
 
-The [rollback-only B2 regression](pending_migrations/41_last_purchase_pricing_regression_tests.sql)
+The [rollback-only B2 regression](reference_migrations/41_last_purchase_pricing_regression_tests.sql)
 covers a resolved last-purchase rule and a fixed-price alert against a
 last-purchase rule after a manual average-cost change. It has not been run
 and requires both fixture types on the isolated test database.

@@ -24,4 +24,4 @@ overload is pending deployment to the test project.
 All builds use module permissions for visibility. Operational verification
 and deployment of the pending backend contracts are separate from visibility.
 
-See [Product line contract](../../ui/product_line.md), [CAT-10 decisions](../../design/specs/CAT-10_product_line_rollup.md), [B9](../../backend/pending_migrations/39_product_line_rollups.sql).
+See [Product line contract](../../ui/product_line.md), [CAT-10 decisions](../../design/specs/CAT-10_product_line_rollup.md), [B9](../../backend/reference_migrations/39_product_line_rollups.sql).

@@ -1,0 +1,2 @@
+# CAT-09 B9 — 56b additive
+Applied on test; SQL tested, REST/JWT unverified. [Migration](../migrations/56b_reorder_levels_additive.sql) adds v_reorder_levels with inventory.view + warehouse scope, security_invoker, active warehouses and zero for missing balances. `below_min` is inclusive. Original v_low_stock remains unchanged; it does not gain missing balance rows. [Historical 56](../../../reference_migrations/56_reorder_levels.sql) was not applied. Write contract for variant_reorder_levels unchanged; catalog.manage write RLS warehouse-scope hardening remains open.

@@ -1,6 +1,6 @@
 # Server sorting for cost and pricing lists
 
-Status: Open. The client still uses each RPC's supported ordering.
+Applied on test via [92](../migrations/92_list_server_sorting.sql); SQL tested, REST/JWT unverified. Product: updatedAt/productName; pricing: priority/name or null (default); cost history: date/product.
 
 | List | Current backend contract | Requested sorting |
 |---|---|---|
@@ -10,4 +10,4 @@ Status: Open. The client still uses each RPC's supported ordering.
 
 Preserve the current permission checks, filters, count semantics and response shapes. Validate ascending and descending order across page boundaries with equal sort values. Verify that restricted users receive the same scoped records and counts as with the existing order.
 
-Contracts: [cost history](45_cost_batch_scope_names.sql), [product costs](51_product_currency_display.sql), and [pricing rules](../pricing_migrations/pr04_rule_rpcs.sql).
+Contracts: [cost history](../../../reference_migrations/45_cost_batch_scope_names.sql), [product costs](../../../reference_migrations/51_product_currency_display.sql), and [pricing rules](../../../pricing_migrations/pr04_rule_rpcs.sql).

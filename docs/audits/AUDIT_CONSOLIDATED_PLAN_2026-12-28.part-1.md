@@ -28,7 +28,7 @@
 |---|---|---|---|
 | M-01 | دمج فرع التدقيق كما هو يُفشل `docs_size_test`: ستة تقارير عدد أسطرها 209–377 والحد أقل من 150 | `docs/audits/` في فرع التدقيق؛ `test/architecture/docs_size_test.dart` | ✔ |
 | M-02 | ملف Data جديد يستورد مفاتيح العرض | `finance/expenses/data/pos_expense_remote.dart` | ✔ |
-| M-03 | هجرة 61 موثقة Pending. لم أجد ما يثبت تطبيق 74 و75، وهجرة 74 تشترط 72 | `docs/backend/pending_migrations/` | ✔ توثيقاً، ? في القاعدة |
+| M-03 | 61 و72 و74 و75 مثبتة في سجل Supabase؛ SQL مختبَر، REST/JWT غير متحقَّق | `docs/backend/applied_migrations/2026-12-28/` | مطبق؛ REST/JWT مفتوح |
 | M-04 | نتيجة CI على `daa7407` غير متحقق منها | GitHub Actions | ? |
 | M-05 | تقارير التدقيق لا تغطي القيود والفترات (ACC-02/03) ولا مرتجعات الشراء والتالف وسجل الورديات | التقارير كلها | ✔ |
 
@@ -81,12 +81,12 @@
 
 | ID | المشكلة | أين | الحالة |
 |---|---|---|---|
-| INV-03 | كتابة حدود الطلب غير مقيدة بالمستودع في RLS | `docs/backend/pending_migrations/56_reorder_levels.md` | ↷ ? |
-| INV-04 / W-01 | SQL لميزات مدمجة غير مطبق أو غير مثبت | هجرة 56 وهجرات POS والحسابات | ↷ ? |
+| INV-03 | كتابة حدود الطلب غير مقيدة بالمستودع في RLS | `docs/backend/applied_migrations/2026-12-28/reports/56_reorder_levels.md` | ↷ ? |
+| INV-04 / W-01 | 56b ودفعة POS و90 مطبقة ومختبرة SQL؛ 62 وACC-01/02/03 مفتوحة | سجل 2026-12-28 | REST/JWT مفتوح |
 | INV-07 | حفظ حدود الطلب متعدد الطلبات وغير ذري | `inventory/reorder_levels/presentation/reorder_cubit.dart` | ↷ |
-| HR-01/02 | إنشاء وتعديل الموظف والشخص غير ذري | `org/employees/data/employees_repository.dart` | ↷ |
+| HR-01/02 | إنشاء الموظف ذري عبر 91؛ تعديل الموظف والشخص لا يزال غير ذري | `org/employees/data/employees_repository.dart` | ↷ |
 | HR-03 | هوية إعادة المحاولة تضيع بإغلاق المحرر | `org/employees/presentation/employee_editor.dart` | ↷ ? |
-| PAY-01 | fallback صامت من RPC المرقّم عند 404 | `finance/payroll/data/payroll_remote.dart` | ✔ |
+| PAY-01 | حذف fallback 404 واستبدال pageSnapshot بنتائج RPC 55/55b؛ REST/JWT غير متحقق | `finance/payroll/data/payroll_remote.dart` | ✔ |
 | PAY-02/03 | مفتاح الحركة محلي، وحدود الدفع والتسوية غير مثبتة | `finance/payroll/presentation/payroll_action_form.dart` | ↷ ? |
 | ACC-03/04 | كتابة بلا شرط نسخة (تعارض صامت) | `accounting/data/accounting_remote.dart`، `presentation/mapping_editor.dart` | ↷ |
 | ACC-08 | مصفوفة صلاحيات القراءة ونطاق الأرصدة غير مثبتة | `accounting_routes.dart`، `accounting_remote.dart` | ↷ ? |

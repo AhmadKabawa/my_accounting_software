@@ -21,7 +21,7 @@
 | التحويلات | transfer_editor_page.dart، inventory_routes.dart | محرر المصدر والوجهة والمنتجات والمسح والحفظ؛ lifecycle backend غير مفحوص |
 | الجرد والتسويات | count_editor_page.dart، count_catalog_fields.dart، inventory_routes.dart | حراسة المغادرة والعد والحفظ والترحيل؛ Cubit/SQL غير مفحوصين |
 | إعادة الطلب | reorder_list_config.dart، reorder_cubit.dart، reorder_repository.dart | الفلاتر والتحرير والنسخ والحفظ والاقتراح الشرائي |
-| Backend | docs/backend/pending_migrations/56_reorder_levels.md | عقد موثق؛ ليس فحصاً حياً |
+| Backend | docs/backend/applied_migrations/2026-12-28/reports/56_reorder_levels.md | عقد موثق؛ ليس فحصاً حياً |
 
 ## 3. سجل المشاكل
 
@@ -30,7 +30,7 @@
 | INV-01 | P1 | تحميل كل المنتجات والـvariants والألوان والمقاسات قبل عرض الأرصدة | مؤكد |
 | INV-02 | P1 | تكرار استعلام low count بين القائمة والإحصاءات | مؤكد بنيوياً؛ الأثر يحتاج قياساً |
 | INV-03 | P1 | صلاحيات كتابة حدود الطلب على مستوى المستودع غير محمية في RLS الحالي بحسب العقد | موثق؛ الحالة الحية غير متحققة |
-| INV-04 | P1 | migration 56 موثق بأنه غير مطبق | فجوة نشر موثقة؛ الحالة الحية غير متحققة |
+| INV-04 | P1 | 56b مطبّق ومختبر SQL على مشروع الاختبار | تحقق REST/JWT والـrollback في بيئة معزولة ما زال مفتوحاً |
 | INV-05 | P1 | منتقي المنتجات المحلي في التحويلات والجرد | مؤكد؛ التحويلات سبق توثيقها |
 | INV-06 | P2 | اختلاف حراسة المغادرة وتركيب المحررات | مؤكد بنيوياً؛ أثر UX غير مختبر |
 | INV-07 | P1 | حفظ إعادة الطلب متعدد الطلبات وغير ذري | مؤكد؛ توجد معالجة جزئية جيدة |
@@ -57,8 +57,8 @@ InventoryCubit.fetch يستدعي read إضافياً للمنخفض عند tab 
 **القبول:** JWT لدور مسموح في مستودع A يُرفض عند POST/DELETE مباشر على B، مع نجاح A واختبارات regression للمحررات الأخرى. أولوية اعتماد أمنية قبل الإنتاج.
 
 ### INV-04 — نشر عقد إعادة الطلب
-الوثيقة نفسها تقول Not applied وتحدد v_reorder_levels وsecurity_invoker واختبارات وrollback. ReorderRepository.list يعتمد على هذا الـview. غياب إثبات نشر لا يساوي إثبات تعطل البيئة الحالية.
-**المقترح:** مصفوفة البيئة/commit/migration/ACL/schema reload/REST؛ تطبيق في clone قابل للتخلص بعد موافقة المالك.
+56b مسجل في مشروع الاختبار ويضيف v_reorder_levels مع إبقاء v_low_stock دون تغيير. ReorderRepository.list يعتمد على هذا الـview. النسخة الأصلية المستبدلة لـv_low_stock بقيت مرجعاً غير مطبق؛ REST/JWT غير متحقق.
+**المقترح:** استكمال مصفوفة البيئة/commit/migration/ACL/schema reload/REST؛ لا إعادة تطبيق للترحيل المسجل.
 **القبول:** تحقق موثق من view وRLS وgrants وحالات missing balance/no limit وJWT فارغ، مع rehearsal للـrollback. لا تطبيق SQL ضمن هذا التقرير.
 
 ### INV-05 — منتقيات المستندات
@@ -131,7 +131,10 @@ InventoryPage يستخدم BlocBuilder دون buildWhen ظاهر وValueKey(stat
 - [Reorder config](../../lib/app/features/inventory/reorder_levels/presentation/reorder_list_config.dart)
 - [Reorder cubit](../../lib/app/features/inventory/reorder_levels/presentation/reorder_cubit.dart)
 - [Reorder repository](../../lib/app/features/inventory/reorder_levels/data/reorder_repository.dart)
-- [Migration 56 contract](../backend/pending_migrations/56_reorder_levels.md)
+- [Migration 56 contract](../backend/applied_migrations/2026-12-28/reports/56_reorder_levels.md)
 - تقارير السياق: [Purchasing/Organization](PURCHASING_ORG_UI_CORE_AUDIT_2026-12-28.md)، [Weekly](WEEKLY_UI_CORE_SKILLS_AUDIT_2026-12-28.md).
 
 لم تُفحص جميع ملفات detail/list/editor cubits/repositories للتحويل والجرد، ولا matrix/scan internals أو route registry/guards كاملة أو SQL/RLS الفعلي أو الاختبارات. لم يُشغّل Flutter أو CI أو backend ولم يُجرَ فحص بصري أو قياس أداء. الأولويات مقترحة، ولا P0 مثبت من فحص حي. التقرير توثيق فقط ولا يغير الكود أو قاعدة البيانات أو التقارير السابقة.
+
+
+**تحديث مزامنة الباك إند 2026-12-28:** 54 و60 و56b مطبقة ومختبرة SQL؛ REST/JWT غير متحقق. 56b إضافة v_reorder_levels فقط، لم يغير v_low_stock. تقييد كتابة مستويات الطلب بالفرع وتقييد قراءة تكلفة الجرد ما زالا طلبين مستقلين. [دليل التطبيق والتحقق](../backend/MIGRATION_VERIFICATION_2026-12-28.md).

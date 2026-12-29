@@ -15,25 +15,25 @@ Target: **test vaude store with claude**, mgtkjmkaydqrugvhplci. SQL artifacts ar
 
 ## Dependency and verification
 
-The proposed [product-details context overload](pending_migrations/43_product_details_rollup_context.sql)
+The proposed [product-details context overload](reference_migrations/43_product_details_rollup_context.sql)
 adds `p_rollup_branch` to the B4 request for the product header. It returns B4
 plus B9 price, inventory and average-cost partitions with each partition's
 variant IDs. Existing callers keep the one-argument RPC. The overload is a
 test-project artifact and has not been applied.
 
-[RPC 44](pending_migrations/44_product_cost_page.sql) pages products before
+[RPC 44](reference_migrations/44_product_cost_page.sql) pages products before
 requesting their average and last-purchase cost partitions from B9. It accepts
 literal product/SKU search, currency, latest-change ordering, offset and a
 maximum limit of 50. It returns the exact product count and variant IDs for
 each partition. It remains pending on the test project.
 
-[RPC 46](pending_migrations/46_resumable_product_quick_setup.sql) finishes the
+[RPC 46](reference_migrations/46_resumable_product_quick_setup.sql) finishes the
 initial setup of an existing product draft. It checks the full saved variant
 scope, the selected branch and list, and calls the existing bulk price and
 cost writers in one transaction. A private receipt makes a lost response
 recoverable without writing the price or cost a second time.
 
-[RPC 45](pending_migrations/45_cost_batch_scope_names.sql) extends the existing
+[RPC 45](reference_migrations/45_cost_batch_scope_names.sql) extends the existing
 cost-batch scope JSON with product, color and size names inside the authorized
 page. It preserves the signature, grants, branch filtering, counts and cursor.
 

@@ -14,7 +14,7 @@ order by 1,2,3;
 ```
 
 ## Contract comparison (static, against pending SQL)
-[Migration 57](../backend/pending_migrations/57_pos_cashier.sql) and [fixtures](../backend/pending_migrations/57_pos_cashier_tests.sql) inspected with `lib/app/features/pos/data/pos_repository.dart`, `domain/pos_models.dart`, its controller and callers. Arguments below omit common `p_` prefix. JSON decimals are strings for precise Money/Decimal parsing. The RPC name/argument set and shape at call sites match the pending declarations; this is not PostgREST/JWT validation.
+[Migration 57](../backend/reference_migrations/57_pos_cashier.sql) and [fixtures](../backend/reference_migrations/57_pos_cashier_tests.sql) inspected with `lib/app/features/pos/data/pos_repository.dart`, `domain/pos_models.dart`, its controller and callers. Arguments below omit common `p_` prefix. JSON decimals are strings for precise Money/Decimal parsing. The RPC name/argument set and shape at call sites match the pending declarations; this is not PostgREST/JWT validation.
 
 | RPC | Request keys | Response / consumer |
 |---|---|---|

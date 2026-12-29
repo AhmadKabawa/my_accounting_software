@@ -1163,7 +1163,7 @@ uq (variant_id, warehouse_id)
 ck: variant_reorder_levels_min_quantity_check: min_quantity >= 0; variant_reorder_levels_reorder_quantity_check: (reorder_quantity IS NULL) OR (reorder_quantity >= 0)
 tg: set_updated_at@Bu
 rls: on | read: true | write: perm[catalog.manage]
-note (pending B9 / 56): warehouse-scoped `v_reorder_levels` includes all variants, even no balance/limit; `v_low_stock` includes missing balance records with zero available. See [contract](pending_migrations/56_reorder_levels.md). Existing write RLS lacks warehouse constraint.
+note (pending B9 / 56): warehouse-scoped `v_reorder_levels` includes all variants, even no balance/limit; `v_low_stock` includes missing balance records with zero available. See [contract](applied_migrations/2026-12-28/reports/56_reorder_levels.md). Existing write RLS lacks warehouse constraint.
 #### warehouses
 cols: id:i8*=ID, branch_id:i8, code:v(50)!, name:v(150)!, warehouse_type:v(30)!='GENERAL', is_sellable:b!=true, is_online_fulfillment:b!=false, address:t, is_active:b!=true, created_at:ts!=now +std
 fk: branch_id→branches
@@ -1491,7 +1491,7 @@ from: currencies, price_lists, product_variants, variant_prices
 | `dev03_01_cat02_save_product_definition` (version `20261201013159`) | `public.save_product_definition(bigint, timestamptz, jsonb)` مع مساعدتي `erp.sync_product_links` و`erp.jsonb_ids` وإضافة `error_codes.ERP30` | مطبَّق + مختبَر SQL؛ غير متحقَّق REST/JWT |
 | `dev03_02_cat02_seed_t43` (version `20261201013220`) | بيانات اختبار T43 في جداول مرجعية حية باستخدام رموز `T43_*` وslugs `t43-*` | مطبَّق؛ cleanup لم يُنفَّذ |
 
-**ملفات SQL المرجعية:** [README وترتيب التشغيل والحالة](pending_migrations/README.md)، [00 التشخيص للقراءة فقط](pending_migrations/00_diagnostics_readonly.sql)، [01 RPC الحفظ](pending_migrations/01_cat02_save_product_definition.sql)، [02 seed/cleanup](pending_migrations/02_cat02_seed_and_cleanup.sql)، [03 اختبارات rollback](pending_migrations/03_cat02_tests_rollback.sql)، [03b اختبار deferred supplement](pending_migrations/03b_cat02_tests_deferred_supplement.sql). لا تعِد تشغيلها على قاعدة الاختبار أو الإنتاج دون قرار المالك.
+**ملفات SQL المرجعية:** [README وترتيب التشغيل والحالة](pending_migrations/README.md)، [00 التشخيص للقراءة فقط](reference_migrations/00_diagnostics_readonly.sql)، [01 RPC الحفظ](reference_migrations/01_cat02_save_product_definition.sql)، [02 seed/cleanup](reference_migrations/02_cat02_seed_and_cleanup.sql)، [03 اختبارات rollback](reference_migrations/03_cat02_tests_rollback.sql)، [03b اختبار deferred supplement](reference_migrations/03b_cat02_tests_deferred_supplement.sql). لا تعِد تشغيلها على قاعدة الاختبار أو الإنتاج دون قرار المالك.
 
 **عقد الحفظ والأخطاء:** تفاصيل الحمولة والإرجاع وERP16/ERP22/ERP30 موثقة في `SUPABASE_API_INTEGRATION.md`؛ لا تكرر العقد هنا.
 
@@ -1759,7 +1759,7 @@ Applied migrations: `20261210213950`, `20261210214022`, `20261210214047`, `20261
 
 ### 20.1 القوائم الافتراضية
 - `price_lists` أعمدتها الحالية: `id, name(100), code(50), currency_id, price_type, is_default, is_active`؛ `code` فريد؛ `currency_id` FK إلى `currencies`. Migration 09 أضافت الفهرس الفريد الجزئي `ux_price_lists_one_default` على `is_default WHERE is_default IS TRUE`.
-- الملف `pending_migrations/09_pricing_default_price_list.sql` يضيف `ux_price_lists_one_default` وRPC `public.set_default_price_list(bigint)` مع `SECURITY INVOKER` و`pricing.manage`. يفحص بيانات القوائم قبل إنشاء الفهرس ويتوقف إذا وجد أكثر من افتراضية. كما يضيف `erp.guard_price_list_update()` لمنع تغيير العملة بعد وجود `variant_prices` أو `price_rules`، ومنع تعيين قائمة غير فعّالة كافتراضية أو إيقاف الافتراضية؛ قيد العملة يرفع 23503.
+- الملف `reference_migrations/09_pricing_default_price_list.sql` يضيف `ux_price_lists_one_default` وRPC `public.set_default_price_list(bigint)` مع `SECURITY INVOKER` و`pricing.manage`. يفحص بيانات القوائم قبل إنشاء الفهرس ويتوقف إذا وجد أكثر من افتراضية. كما يضيف `erp.guard_price_list_update()` لمنع تغيير العملة بعد وجود `variant_prices` أو `price_rules`، ومنع تعيين قائمة غير فعّالة كافتراضية أو إيقاف الافتراضية؛ قيد العملة يرفع 23503.
 - Migration `20261211230933` مطبّقة على مشروع الاختبار `mgtkjmkaydqrugvhplci`؛ الإنتاج لم يُمس.
 
 ### 20.2 قواعد التسعير
@@ -1786,7 +1786,7 @@ This section records the confirmed function behavior supplied after direct Supab
 
 ## 20) DEV-06 — تبويب تسعير المنتج (2026-12-12؛ مطبّق على مشروع الاختبار)
 
-الملفات المرجعية: `pending_migrations/10_pricing_product_tab.sql` وملف الاختبارات المقابل. طُبّقت Migration 10 بعد 09 على مشروع الاختبار بالإصدار `20261211231811`.
+الملفات المرجعية: `reference_migrations/10_pricing_product_tab.sql` وملف الاختبارات المقابل. طُبّقت Migration 10 بعد 09 على مشروع الاختبار بالإصدار `20261211231811`.
 
 العقود الجديدة:
 - `public.get_product_pricing(p_product_id bigint, p_price_list_id bigint)` — صف لكل متغير؛ السعر اليدوي الحالي والمستقبلي، السعر الفعلي عبر `resolve_price`، والقاعدة الفائزة. يحول ERP15 إلى `NO_RATE` لكل متغير. أعمدة التكلفة والهامش NULL لمن لا يملك `costs.view`. كما أن `winning_rule_id/name` لا يظهران إلا لمن يملك `pricing.manage` أو `costs.view`؛ تبقى قيمة المصدر `RULE` متاحة دون كشف تفاصيل القاعدة.

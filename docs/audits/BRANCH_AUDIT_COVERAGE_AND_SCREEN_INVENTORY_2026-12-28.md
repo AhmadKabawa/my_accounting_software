@@ -7,3 +7,6 @@
 - [الجزء 1 — خريطة تغطية التدقيق على الفرع: الشاشات والملفات التابعة وما لم يُفحص](BRANCH_AUDIT_COVERAGE_AND_SCREEN_INVENTORY_2026-12-28.part-1.md) (120 سطراً).
 - [الجزء 2 — 3.3 Finance](BRANCH_AUDIT_COVERAGE_AND_SCREEN_INVENTORY_2026-12-28.part-2.md) (142 سطراً).
 - [الجزء 3 — 6. ما لم يُفحص على مستوى المستودع/الميزات](BRANCH_AUDIT_COVERAGE_AND_SCREEN_INVENTORY_2026-12-28.part-3.md) (45 سطراً).
+
+
+**تحديث مزامنة الباك إند 2026-12-28:** التحقق اللاحق أثبت نشر عقود الدفعة 2026-12-28 وتواقيعها ومنح EXECUTE/SELECT بالقراءة فقط. لا يرفع ذلك مستوى التدقيق الشامل ولا يثبت REST/JWT أو تجربة المستخدم. [دليل التطبيق والتحقق](../backend/MIGRATION_VERIFICATION_2026-12-28.md).

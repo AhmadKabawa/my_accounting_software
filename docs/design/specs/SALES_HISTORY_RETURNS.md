@@ -80,6 +80,6 @@ each line's total return value so the client preview follows the same rule.
 
 A positive cash refund requires a posted cash payment before the return.
 Zero-value cash selections still require the cashier's open shift and produce
-no payment line. See [migration verification](../../backend/pending_migrations/59_sales_history_returns.md).
+no payment line. See [migration verification](../../backend/reference_migrations/59_sales_history_returns.md).
 
 Windows printing and a physical scanner remain separate device checks.

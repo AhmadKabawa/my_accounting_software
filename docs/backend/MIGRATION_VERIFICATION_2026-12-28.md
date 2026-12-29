@@ -1,12 +1,10 @@
-# حالة هجرات POS ومرتجعات الشراء — بداية مهمة الإصلاح
+# تحقق مزامنة الترحيلات — 2026-12-28
+الفرع `integration/b10-b11-c1-c2-d1@fd685ce`، مشروع الاختبار `mgtkjmkaydqrugvhplci`.
 
-نقطة مراجعة المستودع: `main@95bda32444276b50befc8ebddd08215fe89245f8`. هذه حالة الأدلة في المستودع، **وليست فحصاً حياً أو إذناً للتطبيق**. فرع المهمة `fix/development-foundation-audit` لا يكتب إلى Supabase.
+- قراءة `supabase_migrations.schema_migrations` أثبتت كل الإصدارات في [جدول الدفعة](applied_migrations/2026-12-28/README.md) بما فيها 72/74/75/80.
+- فحص `pg_proc` أثبت التواقيع الـ19 وEXECUTE لـauthenticated وغياب EXECUTE لـanon. لا توجد دالة get_product_market_costs في نتيجة الفحص.
+- 60/61 قورنا مع النص المسجل: 60 detail ثابت، 61 record + cost view؛ غلاف المعاملة اليدوي ليس جزءاً من النص المسجل. 55b/56b/91/92 استخرجت دون تعديل. 56b لا يستبدل v_low_stock.
+- SQL مختبَر بحسب نتائج المالك والأدلة المسجلة السابقة؛ لم نعد تنفيذ SQL السلوكي أو أي DDL/DML/rollback في هذا التحقق. REST/JWT غير متحقق؛ اختبار Flutter mock ليس بديلاً.
+- 13/14 و62 غير مطبقة. لا إغلاق لـB-37/B-61/B-74/ACC-01/02/03. الإنتاج لم يُمس.
 
-| الهجرة | دليل المستودع | الحالة القابلة للإثبات | ما بقي |
-|---|---|---|---|
-| 61 — purchase return draft + refund link | [SQL](pending_migrations/61_purchase_return_draft.sql)، [rollback](pending_migrations/61_purchase_return_draft_rollback.sql)، [tests](pending_migrations/61_purchase_return_draft_tests.sql)، [backend request](pending_migrations/61_purchase_return_backend_requests.md) | Pending موثق في README وPR #333/#334؛ لا إثبات نشر في هذه المهمة | مراجعة الخصومات والذرية، اختبار disposable DB ثم REST/JWT/RLS بإذن منفصل |
-| 72 — POS drawer financial movements | [سجل التطبيق](applied_migrations/2026-12-28/README.md) | **موثق مطبق على مشروع الاختبار** كـ`20261228002912`، واختبار rollback موثق؛ لم نعد فحص القاعدة | تحقق بيئة الهدف وتطابق التعريفات؛ لا إعادة تطبيق تلقائية |
-| 74 — POS shift expenses | [SQL](pending_migrations/74_pos_shift_expenses.sql)، [rollback](pending_migrations/74_pos_shift_expenses_rollback.sql)، [tests](pending_migrations/74_pos_shift_expenses_tests.sql) | ملفات Pending؛ تطبيقها الفعلي غير مثبت. تشترط 72. | تحقق read-only من migration ledger وRPCs وحقوق الأدوار؛ اختبار معزول ثم REST/JWT؛ لا تعتبر الكود جاهزًا تشغيلياً |
-| 75 — POS shift history | [SQL](pending_migrations/75_pos_shift_history.sql)، [rollback](pending_migrations/75_pos_shift_history_rollback.sql)، [tests](pending_migrations/75_pos_shift_history_tests.sql) | ملفات Pending؛ لا إثبات تطبيق أو HTTP/JWT | التحقق من النطاق والقراءة العمياء للكاشير والأدوار؛ اختبار معزول |
-
-**القرار:** لا تُنفّذ migration أو rollback أو SQL tests على قاعدة حية دون موافقة المالك. أغلق كل بند بدليل البيئة/version ونتيجة SQL وREST/JWT منفصلين. فشل RPC لا يُخفى بتجاوز الصلاحيات أو fallback كتابة مباشرة. راجع [خطة المهمة](../audits/DEVELOPMENT_FOUNDATION_PLAN.md).
+- فحص صلاحيات الأعمدة أثبت غياب SELECT لتكلفة purchase_return_items عن authenticated ووجود SELECT على v_purchase_items_costs، وعدم وجود عرض تكلفة مرتجع. v_low_stock وv_reorder_levels موجودان بالأعمدة المتوقعة.

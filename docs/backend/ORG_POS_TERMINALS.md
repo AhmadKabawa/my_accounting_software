@@ -1,6 +1,6 @@
 # ORG-02 — POS administration contract
 
-Pending migration `73_org_pos_terminals` adds explicit organization RPCs scoped to `pos.manage` and the caller's operable branch. It uses `pos_terminals` and `user_pos_terminals` for persistence and preserves the independent account administration path.
+Applied on the test project; SQL tested, REST/JWT unverified. Migration `73_org_pos_terminals` adds explicit organization RPCs scoped to `pos.manage` and the caller's operable branch. It uses `pos_terminals` and `user_pos_terminals` for persistence and preserves the independent account administration path.
 
 | RPC | Behavior |
 |---|---|
@@ -14,6 +14,8 @@ Only the POS administration RPCs expose the roster. The owner-scoped access snap
 
 The SQL verification file expects an existing active terminal with an eligible cashbox and sellable warehouse. It creates disposable role, user, terminal and shift rows in one transaction and ends in rollback. Test write/DDL execution requires authorization for the target. To exercise a parallel race on approved fixtures, hold an opened shift transaction in one connection and try deactivate or remove in another. After the opening transaction commits, the blocked mutation must fail. Reverse the order and verify the opener sees the change. Run the rollback artifact only on a target with migration 73 installed.
 
-- [Migration](pending_migrations/73_org_pos_terminals.sql)
-- [Rollback](pending_migrations/73_org_pos_terminals_rollback.sql)
-- [Transaction tests](pending_migrations/73_org_pos_terminals_tests.sql)
+- [Migration](applied_migrations/2026-12-28/migrations/73_org_pos_terminals.sql)
+- [Rollback](applied_migrations/2026-12-28/rollbacks/73_org_pos_terminals_rollback.sql)
+- [Transaction tests](applied_migrations/2026-12-28/tests/73_org_pos_terminals_tests.sql)
+
+List direction uses `p_desc` (not p_ascending). Error details: ORG_POS_OPEN_SHIFT, ORG_POS_CASHBOX, ORG_POS_WAREHOUSE, ORG_POS_BANK, ORG_POS_INELIGIBLE, ORG_POS_SELF, ORG_POS_DEFAULT_SCOPE, ORG_POS_DEFAULT_CONFLICT, ORG_POS_DUPLICATE_CODE.

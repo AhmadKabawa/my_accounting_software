@@ -22,7 +22,7 @@
 | RC05 | ومضات التحميل W-02 POS-07 | C/T مرجح | حالات initial/refresh/stale/partial مع ثبات التخطيط |
 | RC06 | شجرة وفلاتر محلية W-03 ACC-06 | I/T/C؛ hierarchy استثناء مشروع من CRUD | reuse FilterBar/ListStatsBar، دراسة tree contract |
 | RC07 | حراسة المحررات INV-06 POS-08 | T/I مرجح | مراجعة EntityEditor/UnsavedChangesGuard قبل إضافة API |
-| RC08 | حفظ جزئي HR-01/02 INV-07 | B؛ ذرية employee موثقة pending، reorder partial قد يكون مقصوداً | عقد atomic أو partial معلن لكل عملية |
+| RC08 | حفظ جزئي HR-01/02 INV-07 | B؛ ذرية employee creation مطبقة SQL؛ edit وREST/JWT مفتوحة، reorder partial قد يكون مقصوداً | عقد atomic أو partial معلن لكل عملية |
 | RC09 | طلب مالي غير محسوم PAY-02 POS-10 HR-03 | B/C/T | lifecycle دائم ومصالحة request ID، منع retry الأعمى |
 | RC10 | تعارض الكتابة ACC-03/04 | B/I/R مرجح | version شرطية أو RPC ذري، conflict واضح |
 | RC11 | نطاق RLS INV-03 ACC-08 HR-05 PAY-03 | B/R/Q؛ INV-03 موثق، الباقي يحتاج إثباتاً | مصفوفة JWT/branch/action واختبار مباشر |

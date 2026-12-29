@@ -1,3 +1,33 @@
+# ترحيلات مشروع الاختبار — 2026-12-28
+
+المشروع `mgtkjmkaydqrugvhplci`، سجل Supabase مؤكد قراءة فقط من الفرع `integration/b10-b11-c1-c2-d1@fd685ce`. لا تُعد التطبيق؛ الإنتاج لم يمس. حالة SQL المختبر أدناه مبنية على نتائج الاختبار التي أكدها المالك/الأدلة السابقة، لا تشغيل جديد لاختبارات التعديل. تحقق اتصالنا من الأسماء والإصدارات والتواقيع ومنح authenticated وعدم منح anon للـRPCs الجديدة. REST/JWT غير متحقَّق لجميع البنود.
+
+| الترحيل / version | الدوال والكائنات | الصلاحيات | حالة الاختبار |
+|---|---|---|---|
+| [53_party_statement](migrations/53_party_statement.sql) / `20261228203531` | party_statement | parties.view / accounting.view / finance.view / reports.view؛ نطاق الطرف | SQL مختبَر؛ REST/JWT غير متحقَّق |
+| [54_stock_adjustments](migrations/54_stock_adjustments.sql) / `20261228201313` | save_stock_adjustment, stock_adjustment_balances, stock_adjustment_movements, post_stock_adjustment | inventory.adjust؛ costs.view للتكلفة؛ قراءة الحركة بحسب صلاحيات العقد | SQL مختبَر؛ REST/JWT غير متحقَّق |
+| [55_payroll_month_page](migrations/55_payroll_month_page.sql) / `20261228203503` | get_payroll_month_page | صلاحيات ونطاق get_payroll | SQL مختبَر؛ REST/JWT غير متحقَّق |
+| [55b_payroll_month_page_ambiguity_fix](migrations/55b_payroll_month_page_ambiguity_fix.sql) / `20261228203517` | get_payroll_month_page (qualified columns) | نفس 55 | SQL مختبَر؛ REST/JWT غير متحقَّق |
+| [56_finance_document_lists](migrations/56_finance_document_lists.sql) / `20261228203600` | get_deferred_expense_page, get_fx_revaluation_page | صلاحيات ونطاق دوال القراءة الأصلية | SQL مختبَر؛ REST/JWT غير متحقَّق |
+| [56b_reorder_levels_additive](migrations/56b_reorder_levels_additive.sql) / `20261228203618` | v_reorder_levels (لا يغير v_low_stock) | inventory.view + warehouse scope؛ SELECT authenticated/service_role | SQL مختبَر؛ REST/JWT غير متحقَّق |
+| [60_stock_transfer_draft](migrations/60_stock_transfer_draft.sql) / `20261228201432` | save_stock_transfer_draft | inventory.transfer؛ نطاق المستودعين | SQL مختبَر؛ REST/JWT غير متحقَّق |
+| [61_purchase_return_draft](migrations/61_purchase_return_draft.sql) / `20261228201631` | save_purchase_return_draft, draft_request_id, guard_purchase_draft_refund, trigger | purchasing.return + costs.view؛ نطاق الفاتورة والفرع | SQL مختبَر؛ REST/JWT غير متحقَّق |
+| [72_pos_drawer_financial_movements](migrations/72_pos_drawer_financial_movements.sql) / `20261228002912` | posting routines + private count snapshot | صلاحيات العمليات وPOS scope | SQL مختبَر؛ REST/JWT غير متحقَّق |
+| [73_org_pos_terminals](migrations/73_org_pos_terminals.sql) / `20261228203929` | org_pos_terminals, org_pos_cashiers, org_pos_save_terminal, org_pos_set_assignment, org_pos_set_terminal_status + guards/policies | pos.manage + operable branch؛ users.manage مستقل | SQL مختبَر؛ REST/JWT غير متحقَّق |
+| [74_pos_shift_expenses](migrations/74_pos_shift_expenses.sql) / `20261228131546` | own-shift context, post expense, scoped list | CASHIER/ACCOUNTANT؛ own shift scope | SQL مختبَر؛ REST/JWT غير متحقَّق |
+| [75_pos_shift_history](migrations/75_pos_shift_history.sql) / `20261228133147` | shift history, X/Z projections | POS branch/shift scope | SQL مختبَر؛ REST/JWT غير متحقَّق |
+| [80_pos_collection](migrations/80_pos_collection.sql) / `20261228134558` | POS debt collection | POS collection scope | SQL مختبَر؛ REST/JWT غير متحقَّق |
+| [90_d1_reports](migrations/90_d1_reports.sql) / `20261228203832` | get_d1_report, erp.d1_cashier_for_sale | reports.view؛ costs.view للتقييم والربح | SQL مختبَر؛ REST/JWT غير متحقَّق |
+| [91_employee_atomic_create](migrations/91_employee_atomic_create.sql) / `20261228204101` | create_employee_atomic, erp.employee_create_requests, RLS/index | hr.view + hr.manage + parties.view؛ parties.manage لخلق شخص؛ branch | SQL مختبَر؛ REST/JWT غير متحقَّق |
+| [92_list_server_sorting](migrations/92_list_server_sorting.sql) / `20261228204319` | get_product_cost_page_sorted, list_pricing_rules_sorted, get_cost_adjustment_batches_sorted | صلاحيات دوال المصدر؛ authenticated EXECUTE، anon ممنوع | SQL مختبَر؛ REST/JWT غير متحقَّق |
+
+**فروق النص:** 60 يكرر TRANSFER_VERSION_CONFLICT في detail؛ 61 يقرأ التكلفة من v_purchase_items_costs لا الأعمدة المحجوبة ويستخدم record (id, quantity). النسختان هما النص المسجل (NOTIFY بدلاً من غلاف المعاملة اليدوي). 55b و56b و91 و92 مستخرجة كما هي من schema_migrations. 56b إضافة فقط؛ النسخة السابقة التي كانت تستبدل v_low_stock محفوظة كمرجع غير مطبّق.
+
+**الاختبارات والرجوع:** الملفات في tests وrollbacks؛ 55b يشترك في rollback 55 (إزالة RPC). لا rollback متاح لـ91 و92 ولا يُفترض أن يكون الحذف آمناً مع طلبات الموظفين المسجلة. اختبارات البنية الجديدة لـ55b/56b/91/92 غير مختبرة في هذه المهمة؛ لا تعدّها اختبار REST أو سلوك.
+
+**غير مطبّق:** 13/14 عن قصد، 62 مؤجل. [سجل التحقق](../../MIGRATION_VERIFICATION_2026-12-28.md).
+
+## الأدلة السابقة (72، 74، 75، 80)
 # POS drawer movements
 
 Migration `72_pos_drawer_financial_movements` was registered in the connected Supabase test project as `20261228002912`. The workspace migration is a copy of the registered SQL with the explicit transaction wrapper used for manual execution.
