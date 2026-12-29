@@ -69,7 +69,7 @@ extension _PosSaleActions on _PosSaleState {
       final index = c.basket!.lines.indexWhere(
         (line) => line.variant.id == changedId,
       );
-      if (index >= 0) _updateUi(() => selected = index);
+      if (index >= 0) _added();
     }
     if (c.sound) {
       await SystemSound.play(
@@ -88,6 +88,7 @@ extension _PosSaleActions on _PosSaleState {
   }
 
   Future<void> _search() async {
+    if (!c.editable) return;
     if (!PosLayout.compact(context)) {
       searchFocus.requestFocus();
       return;
@@ -100,13 +101,18 @@ extension _PosSaleActions on _PosSaleState {
           child: FractionallySizedBox(
             heightFactor: .82,
             child: Padding(
-              padding: EdgeInsets.all(context.ui.spacing.sm),
+              padding: EdgeInsets.all(
+                context.ui.spacing.sm,
+              ).copyWith(bottom: MediaQuery.viewInsetsOf(context).bottom),
               child: PosCatalog(
                 controller: c,
                 focus: searchFocus,
                 scanService: widget.scanService,
                 onScan: _scan,
-                onAdded: () => Navigator.pop(context),
+                onAdded: () {
+                  _added();
+                  Navigator.pop(context);
+                },
               ),
             ),
           ),
@@ -115,32 +121,61 @@ extension _PosSaleActions on _PosSaleState {
     });
   }
 
+  Future<void> _printSale({required bool draft}) => _dialog(() async {
+    await c.scans.drained;
+    if (!mounted || !c.editable) return;
+    await c.perform(() async {
+      if (draft) await c.save();
+      final snapshot = draft ? c.draft : c.lastReceipt;
+      if (!mounted || snapshot == null) return;
+      if (!await printPosSnapshot(
+        context,
+        c,
+        widget.printer!,
+        snapshot,
+        draft: draft,
+      )) {
+        c.notice = PosCounterKeys.printError;
+      }
+    });
+  });
+
   Future<void> _pay() async {
     if (!c.canPay) return;
     await this._dialog(() async {
       await c.scans.drained;
-      await c.perform(c.save);
+      if (!mounted || !c.canPay) return;
+      List<PosPaymentAccount>? eligible;
+      await c.perform(() async {
+        await c.save();
+        if (c.draft != null)
+          eligible = await c.repo.paymentAccounts(c.session!);
+      });
       final draft = c.draft;
-      if (draft == null || !mounted) return;
-      final accounts = await c.repo.paymentAccounts(c.session!);
-      if (!mounted) return;
+      final accounts = eligible;
+      if (draft == null || accounts == null || !mounted || !c.canPay) return;
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
-        builder: (context) =>
-            PosPayment(controller: c, accounts: accounts, draft: draft),
+        builder: (context) => PosPayment(
+          controller: c,
+          accounts: accounts,
+          draft: draft,
+          preferExact: true,
+        ),
       );
     });
   }
 
   Future<void> _discount([int? index]) async {
-    if (!c.can('sales.discount') || !c.editable) return;
+    if (!c.can('sales.discount') || !c.editable || c.basket!.lines.isEmpty)
+      return;
     await this._dialog(() async {
       final amount = await showDialog<Decimal>(
         context: context,
-        builder: (_) => PosDiscount(controller: c, index: index),
+        builder: (_) => PosInlineDiscount(controller: c, index: index),
       );
-      if (amount != null) await c.discount(amount, index: index);
+      if (mounted && amount != null) await c.discount(amount, index: index);
     });
   }
 

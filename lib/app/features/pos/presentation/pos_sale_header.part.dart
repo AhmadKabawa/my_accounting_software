@@ -45,12 +45,54 @@ extension _PosSaleHeader on _PosSaleState {
           type: AppTextType.bodySmall,
           color: muted,
         ),
-        AppBadge(
-          label: c.online ? PosKeys.online : PosKeys.offline,
-          tone: c.online ? AppBadgeTone.success : AppBadgeTone.error,
-          size: AppBadgeSize.small,
-          icon: c.online ? AppIcons.success : AppIcons.warning,
+        if (scanFlash)
+          const AppBadge(
+            label: PosKeys.scanned,
+            tone: AppBadgeTone.success,
+            size: AppBadgeSize.small,
+            icon: AppIcons.success,
+          )
+        else
+          AppBadge(
+            label: c.online ? PosKeys.online : PosKeys.offline,
+            tone: c.online ? AppBadgeTone.success : AppBadgeTone.error,
+            size: AppBadgeSize.small,
+            icon: c.online ? AppIcons.success : AppIcons.warning,
+          ),
+      ],
+    );
+    final compact = PosLayout.compact(context);
+    final basket = c.basket!;
+    final lists = c.priceLists;
+    final currentLists = lists.where(
+      (p) => p['price_list_id'] == basket.listId,
+    );
+    final currentList = currentLists.isEmpty ? null : currentLists.first;
+    final currency = AppDropdownMenu(
+      anchorBuilder: (context, toggle, open) => Tooltip(
+        message: PosKeys.invoiceCurrency.tr(context: context),
+        child: AppButton.raw(
+          posCurrencyName(c, basket.currency),
+          key: const ValueKey('pos.invoice.currency'),
+          icon: AppIcons.expand,
+          expand: false,
+          size: AppButtonSize.small,
+          variant: AppButtonVariant.text,
+          onPressed: c.editable && currentList != null ? toggle : null,
         ),
+      ),
+      children: [
+        for (final currency in c.currencies.values)
+          if (currency['is_active'] == true)
+            AppDropdownItem.raw(
+              label: currency['code'].toString(),
+              selected: currency['id'] == basket.currency,
+              onPressed: () async {
+                if (currentList != null && currency['id'] != basket.currency) {
+                  await _reprice(currentList, currency['id'] as int);
+                }
+              },
+            ),
       ],
     );
     final actions = Wrap(
@@ -58,6 +100,14 @@ extension _PosSaleHeader on _PosSaleState {
       runSpacing: context.ui.spacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
+        if (c.currencies.length > 1 && basket.pending == null) currency,
+        if (!compact)
+          AppButton(
+            PosCounterKeys.checkPrice,
+            icon: AppIcons.productsPricing,
+            variant: AppButtonVariant.text,
+            onPressed: c.editable ? _checkPrice : null,
+          ),
         CountBadgeAnchor(
           badge: CountBadge(
             count: heldCount,
@@ -72,10 +122,63 @@ extension _PosSaleHeader on _PosSaleState {
             variant: AppButtonVariant.outlined,
           ),
         ),
+        if (c.allowed &&
+            c.can('finance.payments') &&
+            widget.onCollection != null)
+          !compact
+              ? AppButton(
+                  PosCollectionKeys.title,
+                  icon: AppIcons.cash,
+                  variant: AppButtonVariant.text,
+                  onPressed: c.editable
+                      ? () => _dialog(
+                          () => widget.onCollection!(context, c.session!),
+                        )
+                      : null,
+                )
+              : AppIconButton(
+                  AppIcons.cash,
+                  tooltipKey: PosCollectionKeys.title,
+                  onPressed: c.editable
+                      ? () => _dialog(
+                          () => widget.onCollection!(context, c.session!),
+                        )
+                      : null,
+                ),
+        if (c.access.can(SalesRoutes.view))
+          AppDropdownMenu(
+            anchorBuilder: (context, toggle, open) => !compact
+                ? AppButton(
+                    PosCounterKeys.sales,
+                    icon: AppIcons.salesInvoices,
+                    onPressed: c.busy ? null : toggle,
+                    variant: AppButtonVariant.text,
+                  )
+                : AppIconButton(
+                    AppIcons.salesInvoices,
+                    tooltipKey: PosCounterKeys.sales,
+                    onPressed: c.busy ? null : toggle,
+                  ),
+            children: [
+              if (c.access.can(SalesRoutes.view))
+                AppDropdownItem(
+                  label: PosKeys.shiftSales,
+                  icon: AppIcons.sale,
+                  onPressed: () => _openSales(),
+                ),
+              if (c.access.can(SalesRoutes.view) &&
+                  c.access.canOperate(SalesRoutes.operate))
+                AppDropdownItem(
+                  label: PosKeys.salesReturn,
+                  icon: AppIcons.undo,
+                  onPressed: () => _openSales(findingReturn: true),
+                ),
+            ],
+          ),
         AppDropdownMenu(
           anchorBuilder: (context, toggle, open) => AppIconButton(
-            AppIcons.more,
-            tooltipKey: PosKeys.more,
+            AppIcons.shiftHistory,
+            tooltipKey: PosCounterKeys.shiftTools,
             onPressed: c.busy
                 ? null
                 : () {
@@ -90,12 +193,6 @@ extension _PosSaleHeader on _PosSaleState {
             variant: AppButtonVariant.text,
           ),
           children: [
-            if (c.allowed && c.can('finance.payments') && widget.onCollection != null)
-              AppDropdownItem(
-                label: PosCollectionKeys.title,
-                icon: AppIcons.payment,
-                onPressed: () => _dialog(() => widget.onCollection!(context, c.session!)),
-              ),
             if (c.can('finance.expenses') && widget.onAddExpense != null)
               FutureBuilder<AppKey?>(
                 future: _expenseCheck,
@@ -124,19 +221,6 @@ extension _PosSaleHeader on _PosSaleState {
                 icon: AppIcons.sale,
                 onPressed: _openExpenses,
               ),
-            if (c.access.can(SalesRoutes.view))
-              AppDropdownItem(
-                label: PosKeys.shiftSales,
-                icon: AppIcons.sale,
-                onPressed: () => _openSales(),
-              ),
-            if (c.access.can(SalesRoutes.view) &&
-                c.access.canOperate(SalesRoutes.operate))
-              AppDropdownItem(
-                label: PosKeys.salesReturn,
-                icon: AppIcons.undo,
-                onPressed: () => _openSales(findingReturn: true),
-              ),
             if (c.access.can(PosRoutes.historyRead))
               AppDropdownItem(
                 label: PosKeys.shiftHistory,
@@ -150,32 +234,6 @@ extension _PosSaleHeader on _PosSaleState {
                 onPressed: c.basket!.pending != null ? null : widget.onClose,
               ),
             AppDropdownItem(
-              label: PosKeys.refreshPrices,
-              icon: AppIcons.refresh,
-              onPressed: c.editable && c.basket!.lines.isNotEmpty
-                  ? () async {
-                      await _dialog(() async {
-                        if (await posConfirm(context, PosKeys.priceChanged)) {
-                          await c.refreshPrices();
-                        }
-                      });
-                    }
-                  : null,
-            ),
-            AppDropdownItem(
-              label: PosKeys.clear,
-              icon: AppIcons.deleteSweep,
-              onPressed: c.editable && c.basket!.lines.isNotEmpty
-                  ? () async {
-                      await _dialog(() async {
-                        if (await posConfirm(context, PosKeys.clearConfirm)) {
-                          await c.clear();
-                        }
-                      });
-                    }
-                  : null,
-            ),
-            AppDropdownItem(
               label: PosKeys.exit,
               icon: AppIcons.logout,
               onPressed: widget.onExit,
@@ -184,7 +242,6 @@ extension _PosSaleHeader on _PosSaleState {
         ),
       ],
     );
-    final compact = PosLayout.compact(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -194,7 +251,10 @@ extension _PosSaleHeader on _PosSaleState {
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    identity,
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: identity,
+                    ),
                     context.ui.spacing.gap(AppSpacing.xs),
                     actions,
                   ],
@@ -208,21 +268,20 @@ extension _PosSaleHeader on _PosSaleState {
                       ),
                     ),
                     SizedBox(width: context.ui.spacing.sm),
-                    actions,
+                    Flexible(
+                      flex: 3,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: actions,
+                      ),
+                    ),
                   ],
                 ),
         ),
-        if (scanFlash) ...[
-          context.ui.spacing.gap(AppSpacing.xs),
-          const InlineBanner(
-            messageKey: PosKeys.scanned,
-            variant: InlineBannerVariant.success,
-            selectable: false,
-          ),
-        ],
         if (!c.online || c.notice != null || c.busy) ...[
           context.ui.spacing.gap(AppSpacing.xs),
-          PosNotice(controller: c),
+          if (basket.pending == null || c.notice != PosKeys.uncertain)
+            PosNotice(controller: c),
         ],
       ],
     );
