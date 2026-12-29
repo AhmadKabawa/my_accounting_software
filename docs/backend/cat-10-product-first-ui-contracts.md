@@ -11,7 +11,9 @@ customer and `NO_CUSTOMER`. `create_and_post_sales_return` accepts the request,
 warehouse, refund mode and original sale-item IDs. The existing credit flow
 derives the customer from the authoritative original sale. The detail/context
 item projections in [migration 59](pending_migrations/59_sales_history_returns.sql)
-omit a stable parent product ID.
+omit a stable parent product ID. The additive
+[migration 94](pending_migrations/94_cat10_sales_product_identity.md) supplies
+these two identities when applied to a compatible v59 deployment.
 
 - Read context: original customer ID and label, whether an authorized operator
   may assign a return-only customer, allowed refund modes with denial reasons,
