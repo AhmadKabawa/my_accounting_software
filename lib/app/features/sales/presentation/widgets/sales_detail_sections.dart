@@ -1,5 +1,9 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/features/sales/domain/sales_line_groups.dart';
+import 'sales_product_group.dart';
+
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -16,12 +20,43 @@ List<AppPageSection> salesDetailSections(
   required bool returns,
 }) {
   final row = document.row;
+  final groups = groupSalesLines(
+    document.lines,
+    identity: (line) => (line.productId, line.id),
+  );
   return [
     AppPageSection(
       titleKey: SalesKeys.items,
       children: [
-        for (final line in document.lines)
-          SalesDocumentLine(key: ValueKey(line.id), row: row, line: line),
+        for (final lines in groups)
+          if (lines.length == 1)
+            SalesDocumentLine(
+              key: ValueKey(lines.single.id),
+              row: row,
+              line: lines.single,
+            )
+          else
+            SalesProductGroup(
+              key: ValueKey(('product', lines.first.productId)),
+              name: lines.first.product,
+              lineCount: lines.length,
+              total: saleAmount(
+                row,
+                value: Money.sum(
+                  row.currency.currencyId,
+                  lines.map((line) => line.net),
+                ),
+              ),
+              children: [
+                for (final line in lines)
+                  SalesDocumentLine(
+                    key: ValueKey(line.id),
+                    row: row,
+                    line: line,
+                    insideGroup: true,
+                  ),
+              ],
+            ),
       ],
     ),
     AppPageSection(

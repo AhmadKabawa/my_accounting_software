@@ -37,7 +37,32 @@ final SalesHistoryRow invoice = (
   hasReturn: false,
 );
 
-final SalesHistoryDocument documentFixture = (
+final documentFixture = salesDocumentFixture([salesLineFixture(5, 'SKU-1234')]);
+
+SalesHistoryLine salesLineFixture(
+  int id,
+  String sku, {
+  int? productId,
+  int? variantId,
+}) => (
+  id: id,
+  productId: productId,
+  variantId: variantId,
+  product: 'معطف',
+  sku: sku,
+  color: 'أسود',
+  size: 'M',
+  quantity: Decimal.fromInt(2),
+  returned: Decimal.zero,
+  price: dollars('12'),
+  discount: dollars('0'),
+  net: dollars('24'),
+  condition: null,
+  reason: null,
+  restock: null,
+);
+
+SalesHistoryDocument salesDocumentFixture(List<SalesHistoryLine> lines) => (
   row: invoice,
   invoiceCode: 'CODE-1234',
   notes: null,
@@ -75,23 +100,7 @@ final SalesHistoryDocument documentFixture = (
   ),
   canReturn: true,
   paymentsHidden: false,
-  lines: [
-    (
-      id: 5,
-      product: 'معطف',
-      sku: 'SKU-1234',
-      color: 'أسود',
-      size: 'M',
-      quantity: Decimal.fromInt(2),
-      returned: Decimal.zero,
-      price: dollars('12'),
-      discount: dollars('0'),
-      net: dollars('24'),
-      condition: null,
-      reason: null,
-      restock: null,
-    ),
-  ],
+  lines: lines,
   payments: [
     (
       id: 6,
@@ -105,7 +114,33 @@ final SalesHistoryDocument documentFixture = (
   returns: [],
 );
 
-final SalesReturnContext returnFixture = (
+final returnFixture = salesReturnFixture([
+  returnLineFixture(5, 'SKU-1234', '01234'),
+]);
+
+ReturnableLine returnLineFixture(
+  int id,
+  String sku,
+  String barcode, {
+  int? productId,
+  int? variantId,
+}) => (
+  id: id,
+  productId: productId,
+  variantId: variantId,
+  product: 'معطف',
+  sku: sku,
+  color: 'أسود',
+  size: 'M',
+  sold: Decimal.fromInt(2),
+  returned: Decimal.zero,
+  remaining: Decimal.fromInt(2),
+  refundPrice: dollars('12'),
+  refundValue: dollars('24'),
+  barcodes: [barcode],
+);
+
+SalesReturnContext salesReturnFixture(List<ReturnableLine> lines) => (
   invoice: invoice,
   warehouseId: 8,
   sessionId: 4,
@@ -115,24 +150,19 @@ final SalesReturnContext returnFixture = (
   rounding: MoneyRounding(decimalPlaces: 2),
   hasDamagedWarehouse: true,
   blockedReasons: {},
-  lines: [
-    (
-      id: 5,
-      product: 'معطف',
-      sku: 'SKU-1234',
-      color: 'أسود',
-      size: 'M',
-      sold: Decimal.fromInt(2),
-      returned: Decimal.zero,
-      remaining: Decimal.fromInt(2),
-      refundPrice: dollars('12'),
-      refundValue: dollars('24'),
-      barcodes: ['01234'],
-    ),
-  ],
+  lines: lines,
 );
 
 class TestSalesRepository implements SalesRepository {
+  TestSalesRepository({
+    SalesHistoryDocument? history,
+    SalesReturnContext? context,
+  }) : history = history ?? documentFixture,
+       context = context ?? returnFixture;
+
+  final SalesHistoryDocument history;
+  final SalesReturnContext context;
+
   final searchQueries = <SalesQuery>[];
   final submitted = <SalesReturnRequest>[];
   bool failFirst = false;
@@ -173,11 +203,11 @@ class TestSalesRepository implements SalesRepository {
   Future<Either<Failure, SalesHistoryDocument>> document(
     int id, {
     required bool returns,
-  }) async => Right(documentFixture);
+  }) async => Right(history);
 
   @override
   Future<Either<Failure, SalesReturnContext>> returnContext(int saleId) async =>
-      Right(returnFixture);
+      Right(context);
 
   @override
   Future<Either<Failure, PostedSalesReturn>> submit(
