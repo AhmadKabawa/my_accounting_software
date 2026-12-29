@@ -214,6 +214,36 @@ class _Repository extends InventoryRepository {
   );
 }
 
+class _CountingRepository extends _Repository {
+  final reads = <InventoryQuery>[];
+  bool failLow = false;
+  bool inexactTransit = false;
+  Completer<Either<Failure, PaginatedResult<StockRow>>>? pendingLow;
+
+  @override
+  Future<Either<Failure, PaginatedResult<StockRow>>> read(
+    InventoryQuery q,
+    InventoryScope scope,
+    StockLookups options,
+  ) async {
+    reads.add(q);
+    if (q.tab == StockTab.low) {
+      if (pendingLow case final pending?) return pending.future;
+      if (failLow) return const Left(NetworkFailure());
+    }
+    if (q.tab == StockTab.transit && inexactTransit) {
+      return Right(PaginatedResult(
+        items: const [],
+        totalCount: 1,
+        currentPage: q.page,
+        totalPages: 1,
+        totalIsExact: false,
+      ));
+    }
+    return super.read(q, scope, options);
+  }
+}
+
 class _PartialRepository extends _Repository {
   bool failSummary = true;
   bool failCosts = true;
@@ -244,6 +274,92 @@ class _PartialRepository extends _Repository {
 }
 
 void main() {
+  test('balance badge and cards share exact counts across tab and page changes', () async {
+    final authorization = _Access();
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(authorization));
+    await access.load();
+    addTearDown(access.close);
+    final repository = _CountingRepository();
+    final cubit = InventoryCubit(repository, access, _lookups, FlashMessages());
+    addTearDown(cubit.close);
+
+    await cubit.load();
+    expect(await cubit.counts(cubit.state.query), [1, 1]);
+    expect(cubit.lowCount, 1);
+    expect(repository.reads.length, 3);
+    await cubit.setPage(2);
+    await cubit.setSort('quantity', false);
+    await cubit.setQuery(cubit.state.query.change(tab: StockTab.low));
+    expect(await cubit.counts(cubit.state.query), [1, 1]);
+    expect(cubit.lowCount, 1);
+    expect(repository.reads.length, 6);
+
+    // Refresh reuses the selected low-stock page count and reads transit once.
+    await cubit.refresh();
+    expect(await cubit.counts(cubit.state.query), [1, 1]);
+    expect(repository.reads.length, 8);
+    expect(repository.reads.where((q) => q.tab == StockTab.low).length, 3);
+
+    await cubit.setQuery(cubit.state.query.change(warehouse: 2));
+    expect(await cubit.counts(cubit.state.query), [1, 1]);
+    expect(repository.reads.length, 10);
+    expect(repository.reads.skip(8).every((q) => q.warehouse == 2), isTrue);
+  });
+
+  test('balance metrics keep failed or inexact counts unknown and recover on refresh', () async {
+    final authorization = _Access();
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(authorization));
+    await access.load();
+    addTearDown(access.close);
+    final repository = _CountingRepository()
+      ..failLow = true
+      ..inexactTransit = true;
+    final cubit = InventoryCubit(repository, access, _lookups, FlashMessages());
+    addTearDown(cubit.close);
+
+    await cubit.load();
+    expect(cubit.state.result!.items, isNotEmpty);
+    expect(await cubit.counts(cubit.state.query), [null, null]);
+    expect(cubit.lowCount, isNull);
+    expect(repository.reads.length, 3);
+    repository.failLow = false;
+    repository.inexactTransit = false;
+    await cubit.refresh();
+    expect(await cubit.counts(cubit.state.query), [1, 1]);
+    expect(cubit.lowCount, 1);
+    expect(repository.reads.length, 6);
+  });
+
+  test('late balance metrics cannot expose counts after access is revoked', () async {
+    final authorization = _Access();
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot()));
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(authorization));
+    await access.load();
+    addTearDown(access.close);
+    final repository = _CountingRepository();
+    final pending = Completer<Either<Failure, PaginatedResult<StockRow>>>();
+    repository.pendingLow = pending;
+    final cubit = InventoryCubit(repository, access, _lookups, FlashMessages());
+    addTearDown(cubit.close);
+
+    final load = cubit.load();
+    final metrics = cubit.counts(cubit.state.query);
+    when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot(read: false)));
+    await access.load();
+    pending.complete(const Right(PaginatedResult(
+      items: <StockRow>[],
+      totalCount: 99,
+      currentPage: 1,
+      totalPages: 1,
+    )));
+    await load;
+    expect(await metrics, [null, null]);
+    expect(cubit.lowCount, isNull);
+    expect(cubit.state.failure, isA<PermissionFailure>());
+  });
+
   test('history keeps movements and independently recovers supplementary reads', () async {
     final authorization = _Access();
     when(authorization.getMyAccess).thenAnswer((_) async => Right(_snapshot(cost: true)));
