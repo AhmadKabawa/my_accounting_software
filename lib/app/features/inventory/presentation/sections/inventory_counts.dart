@@ -5,6 +5,7 @@ Widget _inventoryCounts(_Slot slot) {
   return ListQueryStats<Enum>(
     requestKey: (
       slot.cubit,
+      slot.cubit.balanceCountRevision,
       query.search,
       query.history,
       query.variant,
