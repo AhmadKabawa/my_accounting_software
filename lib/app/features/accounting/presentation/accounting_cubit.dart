@@ -102,13 +102,19 @@ class AccountingCubit extends Cubit<AccountingState> {
   Future<Either<Failure, T>> _mutate<T>(
     Future<Either<Failure, T>> Function(AccountingSnapshot) execute,
   ) async {
-    if (!canManage || _busy) {
+    final writeAccess = access.state;
+    final writeScope = _currentScope;
+    bool sameWriteScope() => !isClosed && canManage &&
+        identical(access.state, writeAccess) && _currentScope == writeScope;
+    if (writeScope == null || !sameWriteScope() || _busy) {
       return const Left(ValidationFailure(messageKey: AccountingFailureKeys.forbidden));
     }
     _busy = true;
     try {
       final current = await repository.load();
-      if (!canManage || isClosed) {
+      // The validation snapshot belongs to the context that began the write.
+      // Do not submit against a new branch/user even if it also grants manage.
+      if (!sameWriteScope()) {
         return const Left(ValidationFailure(messageKey: AccountingFailureKeys.forbidden));
       }
       final result = await current.fold(
@@ -124,7 +130,7 @@ class AccountingCubit extends Cubit<AccountingState> {
             failure.messageKey == AccountingFailureKeys.mappingChanged,
         (_) => true,
       );
-      if (!isClosed && refresh) await load();
+      if (sameWriteScope() && refresh) await load();
       return result;
     } finally {
       _busy = false;
