@@ -32,7 +32,6 @@ class TransferEditorLines extends StatelessWidget {
 
 class _LineField extends StatefulWidget {
   const _LineField({
-    super.key,
     required this.editor,
     required this.id,
     required this.enabled,
