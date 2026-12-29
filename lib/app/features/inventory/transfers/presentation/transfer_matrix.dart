@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/inventory/transfers/domain/transfer_failures.dart';
 import 'package:flutter/material.dart';
 import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -84,12 +85,12 @@ class _MatrixState extends State<_Matrix> {
     isDirty: () => _dirty,
     builder: (_, scope) => VariantMatrixEntry(controller: _controller, readOnly: scope.busy),
     onSave: () async {
-      if (!widget.editor.canEdit) return const EntityEditorFailure(TransferKeys.warehouseDenied);
+      if (!widget.editor.canEdit) return const EntityEditorFailure(TransferFailureKeys.warehouseDenied);
       final parsed = <int, Decimal>{};
       for (final e in _coordinates.entries) {
         final text = _controller.valueOf('requested', e.key).text.trim();
         final value = text.isEmpty ? Decimal.zero : Decimal.tryParse(text);
-        if (value == null || !validQuantity(value)) return const EntityEditorFailure(TransferKeys.invalidQuantity);
+        if (value == null || !validQuantity(value)) return const EntityEditorFailure(TransferFailureKeys.invalidQuantity);
         parsed[e.value.id] = value;
       }
       widget.editor.matrix(parsed);

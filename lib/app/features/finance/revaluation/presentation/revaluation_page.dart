@@ -6,7 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_message/fl
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_access_page.dart';
 
-import '../data/revaluation_remote.dart';
+import '../domain/revaluation_repository.dart';
 import 'revaluation_cubit.dart';
 import 'revaluation_keys.dart';
 import 'revaluation_list_config.dart';
@@ -22,7 +22,7 @@ class RevaluationPage extends StatelessWidget {
   });
   static const read = Permission('accounting.view|accounting.post');
   static const manage = Permission('accounting.post');
-  final RevaluationRemote remote;
+  final RevaluationRepository remote;
   final FlashMessages messages;
   final int? period;
 

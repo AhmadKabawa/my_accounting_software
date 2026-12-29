@@ -53,6 +53,7 @@ import 'package:accounting_software/app/features/finance/financial_accounts/di/f
 import 'package:accounting_software/app/features/finance/categories_reasons/di/finance_master_di.dart';
 import 'package:accounting_software/app/features/finance/balances/di/balances_di.dart';
 import 'package:accounting_software/app/features/finance/expenses/di/expenses_di.dart';
+import 'package:accounting_software/app/features/finance/revaluation/di/revaluation_di.dart';
 
 import 'package:accounting_software/app/features/finance/opening_balances/di/opening_di.dart';
 
@@ -105,6 +106,7 @@ Future<void> initServiceLocator() async {
   initTransfersDI();
   initBalancesDI();
   initExpensesDI();
+  initRevaluationDI();
   initOpeningBalancesDI();
   initPosDI();
   initSalesDI();

@@ -10,7 +10,7 @@ import 'package:accounting_software/app/features/finance/payments/domain/payment
 import 'package:accounting_software/app/features/finance/payments/domain/payment_voucher.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_voucher_draft.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
-import 'package:accounting_software/app/features/finance/payments/data/payment_lookups.dart';
+import 'package:accounting_software/app/features/finance/payments/domain/payment_lookups.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_allocation_plan.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_reference_data.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/advance_application_draft.dart';

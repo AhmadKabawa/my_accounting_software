@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/inventory/transfers/domain/transfer_failures.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -204,7 +205,7 @@ class TransferEditorCubit extends Cubit<TransferEditorState> {
           failure = f.messageKey;
           uncertain =
               f is TransferUncertain ||
-              f.messageKey == TransferKeys.versionConflict;
+              f.messageKey == TransferFailureKeys.versionConflict;
           return null;
         },
         (row) {

@@ -5,7 +5,7 @@ import 'package:accounting_software/app/features/finance/payments/domain/payment
 import 'package:accounting_software/app/features/finance/payments/domain/payment_vouchers_repository.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_reference_data.dart';
 import 'package:accounting_software/app/features/finance/payments/domain/payment_allocation_plan.dart';
-import 'package:accounting_software/app/features/finance/payments/data/payment_lookups.dart';
+import 'package:accounting_software/app/features/finance/payments/data/payment_lookups_impl.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
@@ -18,7 +18,7 @@ class _Api extends Fake implements IApiClient {}
 const longName =
     'مستودع المدينة الرئيسي للعمليات التجارية الدولية · International trading and financial services';
 
-class VoucherRefs extends PaymentLookups {
+class VoucherRefs extends PaymentLookupsImpl {
   VoucherRefs() : super(_Api()) {
     policy.addAll({
       'PAYMENT_LOCAL': 'SELL',

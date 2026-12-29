@@ -17,7 +17,7 @@ import '../../adjustments/domain/stock_adjustment.dart';
 import '../domain/stock_transfer.dart';
 import '../domain/transfer_draft.dart';
 import '../domain/transfer_query.dart';
-import '../presentation/transfer_keys.dart';
+import '../domain/transfer_failures.dart';
 
 typedef TransferRow = Map<String, dynamic>;
 
@@ -166,16 +166,16 @@ class TransferRepository {
       available = result.fold((_) => null, (r) => r);
     }
     final block = scope.block(action, t, lines, available: available);
-    if (block != null) return Left(ValidationFailure(messageKey: TransferKeys.forBlock(block)));
+    if (block != null) return Left(ValidationFailure(messageKey: TransferFailureKeys.forBlock(block)));
     if (action == TransferAction.delete) return deleteDraft(t, scope);
     if (action == TransferAction.ship && (shipment == null || !shipment.valid(lines)) ||
         action == TransferAction.receive && (receipt == null || !receipt.valid(lines))) {
-      return const Left(ValidationFailure(messageKey: TransferKeys.invalidQuantity));
+      return const Left(ValidationFailure(messageKey: TransferFailureKeys.invalidQuantity));
     }
     if (action == TransferAction.receive && receipt!.hasDamage) {
       final damaged = await damagedWarehouse(t, scope);
       if (!damaged.fold((_) => false, (r) => r)) {
-        return const Left(ValidationFailure(messageKey: TransferKeys.noDamaged));
+        return const Left(ValidationFailure(messageKey: TransferFailureKeys.noDamaged));
       }
     }
     // Lifecycle RPCs return void; the shared client decodes a successful
@@ -208,7 +208,7 @@ class TransferRepository {
     final remaining = await detail(t.id, scope);
     if (remaining.fold((f) => f is NotFoundFailure, (_) => false)) return const Right(unit);
     if (result.isLeft()) return result;
-    return const Left(ValidationFailure(messageKey: TransferKeys.versionConflict));
+    return const Left(ValidationFailure(messageKey: TransferFailureKeys.versionConflict));
   }
 
   Future<Either<Failure, TransferRow>> _rpc(String name, Map<String, Object?> payload) async {
@@ -227,25 +227,21 @@ class TransferRepository {
         return const TransferUncertain();
       }
       if (e.errorCode == 'PGRST202') {
-        return const ValidationFailure(messageKey: TransferKeys.saveUnavailable);
+        return const ValidationFailure(messageKey: TransferFailureKeys.saveUnavailable);
       }
       if (e.details?.contains('TRANSFER_VERSION_CONFLICT') ?? false) {
-        return const ValidationFailure(messageKey: TransferKeys.versionConflict);
+        return const ValidationFailure(messageKey: TransferFailureKeys.versionConflict);
       }
       final key = switch (e.errorCode) {
-        'ERP01' => TransferKeys.locked,
-        'ERP02' => TransferKeys.invalidState,
-        'ERP04' => TransferKeys.insufficient,
-        'ERP16' => TransferKeys.warehouseDenied,
-        'ERP22' => TransferKeys.invalidData,
+        'ERP01' => TransferFailureKeys.locked,
+        'ERP02' => TransferFailureKeys.invalidState,
+        'ERP04' => TransferFailureKeys.insufficient,
+        'ERP16' => TransferFailureKeys.warehouseDenied,
+        'ERP22' => TransferFailureKeys.invalidData,
         _ => null,
       };
       if (key != null) return ValidationFailure(messageKey: key);
     }
     return ExceptionMapper.map(e);
   }
-}
-
-class TransferUncertain extends Failure {
-  const TransferUncertain() : super(messageKey: TransferKeys.unknownOutcome);
 }

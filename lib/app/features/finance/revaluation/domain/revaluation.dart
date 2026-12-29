@@ -1,6 +1,5 @@
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
-import 'package:accounting_software/app/core/foundation/money/money_rounding_method.dart';
 
 enum RevaluationStatus { notStarted, draft, posted, reversed }
 
@@ -16,12 +15,13 @@ typedef RevaluationPeriod = ({
 });
 
 class RevaluationPosition {
-  RevaluationPosition.fromJson(Map<String, dynamic> json, int base)
-    : account = json['name'] as String,
-      party = json['party_name'] as String?,
-      native = Money.fromRaw(json['native'], json['currency_id'] as int),
-      carrying = Money.fromRaw(json['carrying_base'], base),
-      adjustment = Money.fromRaw(json['adjustment'], base);
+  const RevaluationPosition({
+    required this.account,
+    required this.party,
+    required this.native,
+    required this.carrying,
+    required this.adjustment,
+  });
 
   final String account;
   final String? party;
@@ -31,14 +31,12 @@ class RevaluationPosition {
 }
 
 class RevaluationDraft {
-  RevaluationDraft.fromJson(Map<String, dynamic> json, int base)
-    : journal = json['journal_id'] as int?,
-      reversal = json['reversal_journal_id'] as int?,
-      date = DateTime.parse(json['valued_on'] as String),
-      positions = (json['positions'] as List)
-          .cast<Map<String, dynamic>>()
-          .map((row) => RevaluationPosition.fromJson(row, base))
-          .toList();
+  const RevaluationDraft({
+    required this.journal,
+    required this.reversal,
+    required this.date,
+    required this.positions,
+  });
 
   final int? journal;
   final int? reversal;
@@ -47,47 +45,13 @@ class RevaluationDraft {
 }
 
 class RevaluationData {
-  RevaluationData.fromJson(Map<String, dynamic> json)
-    : exactCount = json['exact_count'] as int?,
-      statusCounts = {
-        for (final status in RevaluationStatus.values)
-          status: (json['status_counts'] as Map?)?[status.name] as int?,
-      },
-      periods = [
-        for (final row in _rows(json, 'periods'))
-          (
-            id: row['id'] as int,
-            label: row['name'] as String,
-            end: DateTime.parse(row['end_date'] as String),
-            canDraft: row['can_draft'] == true,
-            canReverse: row['can_reverse'] == true,
-            status: RevaluationStatus.values
-                .where((status) => status.name == row['revaluation_status'])
-                .firstOrNull,
-          ),
-      ],
-      draft = json['draft'] == null
-          ? null
-          : RevaluationDraft.fromJson(
-              json['draft'] as Map<String, dynamic>,
-              json['base'] as int,
-            ),
-      currencies = {
-        for (final row in _rows(json, 'currencies'))
-          row['id'] as int: CurrencyDisplay(
-            currencyId: row['id'] as int,
-            label: row['code'] as String,
-            decimalPlaces: row['decimal_places'] as int,
-            roundingMethod: MoneyRoundingMethod.fromCode(
-              row['rounding_method'] as String,
-            ),
-          ),
-      };
-
-  static List<Map<String, dynamic>> _rows(
-    Map<String, dynamic> json,
-    String key,
-  ) => (json[key] as List).cast<Map<String, dynamic>>();
+  const RevaluationData({
+    required this.exactCount,
+    required this.statusCounts,
+    required this.periods,
+    required this.draft,
+    required this.currencies,
+  });
 
   final int? exactCount;
   final Map<RevaluationStatus, int?> statusCounts;

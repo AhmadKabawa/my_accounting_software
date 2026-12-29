@@ -17,7 +17,7 @@ transferListConfig(TransferListCubit Function() create) => CrudListConfig(
   addEnabled: (s) => s.cubit.scope.writable.isNotEmpty,
   headerExtras: (s) => [
     if (s.canManage && s.cubit.scope.writable.isEmpty)
-      const AppText(TransferKeys.warehouseDenied),
+      const AppText(TransferFailureKeys.warehouseDenied),
   ],
   onAdd: (context) async {
     final c = context.read<TransferListCubit>();
