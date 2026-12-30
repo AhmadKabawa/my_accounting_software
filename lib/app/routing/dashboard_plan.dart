@@ -49,6 +49,8 @@ DashboardPlan? buildDashboardPlan(AccessCubit access, List<RouteItem> routes) {
     Permissions.finance.manage,
     Permissions.accounting.view,
   ]);
+  final vouchers =
+      office && access.can(payments) && registered(FinanceRoutes.payments);
   final canPay =
       office &&
       access.canOperate(payments) &&
@@ -63,6 +65,9 @@ DashboardPlan? buildDashboardPlan(AccessCubit access, List<RouteItem> routes) {
       branch: branch.id,
       user: snapshot.userId,
       warehouses: warehouses,
+      showSalesAmounts:
+          access.can(SalesRoutes.view) &&
+          (office || access.can(ReportsRoutes.read)),
       showShiftSales: access.can(SalesRoutes.view),
     ),
     branchName: branch.name,
@@ -82,10 +87,15 @@ DashboardPlan? buildDashboardPlan(AccessCubit access, List<RouteItem> routes) {
           ]) &&
           registered(InventoryRoutes.transfers))
         Indicator.inbound: InventoryRoutes.transfers,
-      if (purchases && registered(PurchaseInvoicesRoutes.list))
+      if (purchases && registered(PurchaseInvoicesRoutes.list)) ...{
+        Indicator.postedPurchases: PurchaseInvoicesRoutes.list,
         Indicator.purchases: PurchaseInvoicesRoutes.list,
-      if (office && access.can(payments) && registered(FinanceRoutes.payments))
+      },
+      if (vouchers) ...{
+        Indicator.receipts: FinanceRoutes.payments,
+        Indicator.supplierPayments: FinanceRoutes.payments,
         Indicator.vouchers: FinanceRoutes.payments,
+      },
     },
     tasks: {
       if (canBuy && registered(PurchaseInvoicesRoutes.create))

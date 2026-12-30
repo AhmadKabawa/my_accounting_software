@@ -19,10 +19,29 @@ class FollowUp extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const AppText(HomeKeys.followUp, type: AppTextType.titleMedium),
-        for (final id in items) ...[
-          ui.spacing.gap(AppSpacing.sm),
-          _QueueRow(id, onOpen: () => open(id)),
-        ],
+        ui.spacing.gap(AppSpacing.sm),
+        LayoutBuilder(
+          builder: (context, box) {
+            final gap = ui.spacing.sm;
+            final min = MediaQuery.textScalerOf(
+              context,
+            ).scale(AppComponentSize.formContentWidth.of(context));
+            final width = box.maxWidth >= min && items.length > 1
+                ? (box.maxWidth - gap) / 2
+                : box.maxWidth;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                for (final id in items)
+                  SizedBox(
+                    width: width,
+                    child: _QueueRow(id, onOpen: () => open(id)),
+                  ),
+              ],
+            );
+          },
+        ),
       ],
     );
   }

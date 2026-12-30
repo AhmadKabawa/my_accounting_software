@@ -16,7 +16,7 @@ import 'package:accounting_software/app/features/home/presentation/localization/
 import 'package:accounting_software/app/features/home/presentation/model/dashboard_plan.dart';
 import 'package:accounting_software/app/features/home/presentation/widgets/follow_up.dart';
 import 'package:accounting_software/app/features/home/presentation/widgets/indicator_content.dart';
-import 'package:accounting_software/app/features/home/presentation/widgets/sales_activity.dart';
+import 'package:accounting_software/app/features/home/presentation/widgets/period_activity.dart';
 
 class WorkspaceDashboard extends StatelessWidget {
   const WorkspaceDashboard({super.key});
@@ -48,10 +48,10 @@ class WorkspaceDashboard extends StatelessWidget {
     final scopeDate = DateOnly.format(context, state.asOf);
     final time = TimeOfDay.fromDateTime(state.asOf).format(context);
     final queues = plan.indicators.keys
-        .where((id) => id != Indicator.sales && id != Indicator.shift)
+        .where((id) => !id.usesPeriod && id != Indicator.shift)
         .toList();
     final shift = plan.indicators[Indicator.shift];
-    final sales = plan.indicators[Indicator.sales];
+    final activity = plan.indicators.keys.any((id) => id.usesPeriod);
     final hasCreation = plan.tasks.keys.any(_create.contains);
     final hasLinks = plan.tasks.keys.any((task) => !_create.contains(task));
 
@@ -96,35 +96,6 @@ class WorkspaceDashboard extends StatelessWidget {
         );
       },
     );
-
-    Widget panels() {
-      final follow = FollowUp(
-        items: queues,
-        open: (id) => open(plan.indicators[id]!.path),
-      );
-      if (sales == null) return follow;
-      final activity = SalesActivity(onOpen: () => open(sales.path));
-      if (queues.isEmpty) return activity;
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          if (constraints.maxWidth <
-              AppComponentSize.formContentWidth.of(context)) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [activity, ui.spacing.gap(AppSpacing.md), follow],
-            );
-          }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(flex: 3, child: activity),
-              ui.spacing.gap(AppSpacing.md, axis: Axis.horizontal),
-              Expanded(flex: 2, child: follow),
-            ],
-          );
-        },
-      );
-    }
 
     return DashboardTemplate.sections(
       titleKey: HomeKeys.dashboardTitle,
@@ -227,8 +198,21 @@ class WorkspaceDashboard extends StatelessWidget {
             ),
             ui.spacing.gap(AppSpacing.md),
           ],
-          if (hasCreation) ...[actions(true), ui.spacing.gap(AppSpacing.md)],
-          if (queues.isNotEmpty || sales != null) panels(),
+          if (activity) ...[
+            PeriodActivity(open: open),
+            ui.spacing.gap(AppSpacing.mdLg),
+          ],
+          if (hasCreation) ...[
+            const AppText(HomeKeys.quickActions, type: AppTextType.titleMedium),
+            ui.spacing.gap(AppSpacing.sm),
+            actions(true),
+            ui.spacing.gap(AppSpacing.mdLg),
+          ],
+          if (queues.isNotEmpty)
+            FollowUp(
+              items: queues,
+              open: (id) => open(plan.indicators[id]!.path),
+            ),
           if (hasLinks) ...[ui.spacing.gap(AppSpacing.md), actions(false)],
         ],
       ),

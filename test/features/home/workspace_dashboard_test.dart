@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:dartz/dartz.dart' show Either, Left, Right;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -95,21 +97,33 @@ class _Readings implements DashboardRepository {
   Future<Either<Failure, DashboardValue>> read(
     Indicator id,
     DashboardScope scope,
-    DateTime asOf,
-  ) async {
+    DateTime asOf, {
+    DashboardPeriod period = DashboardPeriod.today,
+  }) async {
     calls.add((id, scope));
     if (wait != null && scope.branch == 1) await wait!.future;
     if (id == failed) return const Left(UnexpectedFailure());
     if (id == Indicator.sales) {
-      final counts = empty ? <int>[] : [14, 26, 21, 37, 17, 43, 31];
+      final window = period.at(asOf);
+      final counts = [14, 26, 21, 37, 17, 43, 31];
       return Right(
-        DashboardValue.sales(asOf, [
-          for (final (index, value) in counts.indexed)
-            (
-              day: DateTime(asOf.year, asOf.month, asOf.day - 6 + index),
-              count: value,
-            ),
-        ])!,
+        DashboardValue.sales(
+          window,
+          [
+            if (!empty)
+              for (final (index, day) in window.days.indexed)
+                (
+                  day: day,
+                  count: counts[index % counts.length],
+                  amount: scope.showSalesAmounts
+                      ? Money.parse('12450.50', 1)
+                      : null,
+                ),
+          ],
+          currencies: const {
+            1: CurrencyDisplay(currencyId: 1, label: 'USD', decimalPlaces: 2),
+          },
+        )!,
       );
     }
     return Right(
@@ -119,6 +133,9 @@ class _Readings implements DashboardRepository {
             : switch (id) {
                 Indicator.shift => 1,
                 Indicator.lowStock => 12,
+                Indicator.receipts => 23,
+                Indicator.supplierPayments => 9,
+                Indicator.postedPurchases => 5,
                 Indicator.purchases => 8,
                 Indicator.inbound => 3,
                 _ => 2,
@@ -208,6 +225,13 @@ void main() {
       expect(find.text(HomeKeys.resume.en), findsOneWidget);
       expect(find.text('Shift invoices 7'), findsOneWidget);
       expect(find.text(HomeKeys.receipt.en), findsNothing);
+      expect(
+        data.calls.any(
+          (call) => call.$1.isDocument || call.$2.showSalesAmounts,
+        ),
+        isFalse,
+      );
+      expect(find.text(HomeKeys.documents.en), findsNothing);
       expect(find.text(HomeKeys.payment.en), findsNothing);
       expect(find.text(HomeKeys.journal.en), findsNothing);
       expect(
@@ -238,7 +262,7 @@ void main() {
           data.calls.every((entry) => entry.$2.warehouses.single == 1),
           isTrue,
         );
-        expect(find.byType(AppCountChart), findsOneWidget);
+        expect(find.byType(AppCountChart), findsNWidgets(2));
         expect(
           find.text(ar ? HomeKeys.resume.ar : HomeKeys.resume.en),
           findsOneWidget,
