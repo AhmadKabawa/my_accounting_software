@@ -6,6 +6,13 @@ enum PosKeys implements AppKey {
   openSessions('الورديات المفتوحة', 'Open shifts'),
   chooseTerminal('اختر نقطة البيع', 'Choose a point of sale'),
   openingBalances('الأرصدة الافتتاحية', 'Opening balances'),
+  loadingOpeningCurrencies('جارٍ تحميل عملات النقطة', 'Loading terminal currencies'),
+  openingCurrenciesFailed('تعذّر تحميل عملات النقطة', 'Could not load terminal currencies'),
+  retryOpeningCurrencies('إعادة تحميل العملات', 'Reload currencies'),
+  noOpeningCurrencies(
+    'لا توجد عملات افتتاحية لهذه النقطة.',
+    'This terminal has no opening currencies.',
+  ),
   resume('متابعة', 'Resume'),
   close('إغلاق الوردية', 'Close shift'),
   exit('خروج', 'Exit'),

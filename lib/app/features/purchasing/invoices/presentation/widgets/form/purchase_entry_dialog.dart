@@ -2,16 +2,17 @@ import 'package:flutter/material.dart';
 
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
 import '../../../domain/purchase_entry_line.dart';
 import '../../../domain/purchase_invoice_form.dart';
 import '../../../domain/purchase_invoice_reference_data.dart';
@@ -62,6 +63,7 @@ class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
   bool _dirty = false;
   bool _expanded = false;
   bool _requested = false;
+  bool _noVariants = false;
   AppKey? _error;
 
   @override
@@ -89,8 +91,9 @@ class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
       }, (value) => value);
       if (response == null) return;
       for (final variant in response.items) {
-        if (variant.productId == widget.productId)
+        if (variant.productId == widget.productId) {
           variants[variant.id] = variant;
+        }
       }
       if (page >= response.totalPages) break;
       if (response.currentPage != page || response.items.isEmpty) {
@@ -100,7 +103,7 @@ class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
       page++;
     }
     if (variants.isEmpty) {
-      setState(() => _error = PurchaseEntryKeys.noVariants);
+      setState(() => _noVariants = true);
       return;
     }
     final existing = [
@@ -142,6 +145,7 @@ class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
             ),
         },
       );
+      _expanded = _warehousesByVariant.isNotEmpty;
       if (widget.initialVariantId case final id?) {
         _expanded = true;
         if (!variants.containsKey(id)) {
@@ -174,23 +178,22 @@ class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
     return parts.isEmpty ? variant.name ?? variant.sku : parts.join(' / ');
   }
 
-  Future<void> _apply() async {
-    if (_scanning || !widget.canScan()) return;
+  Future<EntityEditorOutcome?> _apply() async {
+    if (_scanning || !widget.canScan()) return null;
     FocusManager.instance.primaryFocus?.unfocus();
     await WidgetsBinding.instance.endOfFrame;
-    if (!mounted || _scanning || !widget.canScan()) return;
+    if (!mounted || _scanning || !widget.canScan()) return null;
     final matrix = _matrix;
-    if (matrix == null) return;
+    if (matrix == null) return null;
     try {
       final lines = matrix.exportLines(
         receivingWarehouses: {
           for (final variant in _variants)
-            if ((_warehousesByVariant[variant.id] ?? _warehouse) case final id?)
-              variant.id: id,
+            variant.id: ?(_warehousesByVariant[variant.id] ?? _warehouse),
         },
       );
       if (lines.isEmpty) throw ArgumentError('A quantity is required');
-      Navigator.of(context).pop(
+      return EntityEditorSuccess(
         widget.form.applyProduct(
           productId: widget.productId,
           productName: widget.productName,
@@ -208,7 +211,7 @@ class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
         ),
       );
     } on ArgumentError {
-      setState(() => _error = PurchasingInvoiceKeys.invalidDraftLines);
+      return const EntityEditorFailure(PurchasingInvoiceKeys.invalidDraftLines);
     }
   }
 
@@ -216,49 +219,55 @@ class _PurchaseEntryDialogState extends State<PurchaseEntryDialog> {
   Widget build(BuildContext context) => StreamBuilder<AccessState>(
     stream: widget.access.stream,
     builder: (context, _) {
-      if (!widget.canScan()) {
-        return _dialog(
-          child: const AppText(PurchasingInvoiceKeys.detailPermissionDenied),
-        );
-      }
       final matrix = _matrix;
-      if (matrix == null) {
-        return _dialog(
-          child: _error == null
-              ? const AppSkeleton.card()
-              : AppButton(
-                  CommonKeys.retry,
-                  onPressed: () {
-                    setState(() => _error = null);
-                    _load();
-                  },
-                ),
-        );
-      }
-      return ListenableBuilder(
-        listenable: matrix.controller,
-        builder: (context, _) => _dialog(
-          saveEnabled: !_scanning && widget.canScan(),
-          dirty: _dirty || matrix.controller.canUndo,
-          child: _entryMatrixBody(this, matrix),
+      final allowed = widget.canScan();
+      final pageState = !allowed || (matrix == null && _error != null)
+          ? AppPageState.error
+          : matrix == null && !_noVariants
+          ? AppPageState.loading
+          : AppPageState.content;
+      return EntityEditor(
+        config: EntityEditorConfig(
+          titleKey: PurchaseEntryKeys.addProduct,
+          saveLabelKey: PurchaseEntryKeys.addToInvoice,
+          state: pageState,
+          loadError: allowed
+              ? _error
+              : PurchasingInvoiceKeys.detailPermissionDenied,
+          onRetry: allowed && pageState == AppPageState.error ? _retry : null,
+          canSave: allowed && matrix != null && !_scanning,
+          changes: matrix?.controller,
+          isDirty: () => _dirty || (matrix?.controller.canUndo ?? false),
+          onSave: _apply,
+          footerSummary: allowed && matrix != null
+              ? ListenableBuilder(
+                  listenable: matrix.controller,
+                  builder: (context, _) => AppText.raw(
+                    PurchaseEntryKeys.filledVariants.tr(
+                      context: context,
+                      namedArgs: {'count': '${matrix.receivedCount}'},
+                    ),
+                    type: AppTextType.bodySmall,
+                  ),
+                )
+              : null,
+          builder: (context, scope) => matrix == null
+              ? const AppEmptyState(
+                  icon: AppIcons.purchase,
+                  titleKey: PurchaseEntryKeys.noVariants,
+                  descriptionKey: PurchaseEntryKeys.noVariantsDescription,
+                  compact: true,
+                )
+              : _entryMatrixBody(this, matrix, scope.clearFailure),
         ),
       );
     },
   );
 
-  Widget _dialog({
-    required Widget child,
-    bool saveEnabled = false,
-    bool dirty = false,
-  }) => AppFormDialog(
-    titleKey: PurchaseEntryKeys.addProduct,
-    saveLabelKey: PurchaseEntryKeys.addToInvoice,
-    dirty: dirty,
-    errorKey: _error,
-    saveEnabled: saveEnabled,
-    onSave: _apply,
-    child: child,
-  );
+  void _retry() {
+    setState(() => _error = null);
+    _load();
+  }
 
   void _toggleDetails() => setState(() => _expanded = !_expanded);
 

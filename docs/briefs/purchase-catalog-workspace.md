@@ -13,6 +13,26 @@
 - Quantity and unit cost each use the same visible target. Choose all, one color, one size or individual active SKUs. Show the target count before applying. Empty selections affect nothing. Use MatrixController for validation, disabled cells and undo. Keep barcode increments, existing line metadata, per-variant warehouse overrides, positive cost and invoice precision.
 - Preserve purchasing.create, costs.view, receiving scope, FX controls, dirty and uncertain-write guards. Never merge variants split across warehouses. Server owns final validation. No SQL, permission, accounting or posting changes.
 
+## Variant entry redesign
+
+`PurchaseEntryDialog` is a scoped transaction editor beneath the existing composite document. The catalog click, invoice barcode and re-entry use the same opener. `showTransactionDialog<PurchaseInvoiceForm>` and `EntityEditor` own the modal width, scroll, draft-discard confirmation, save state and fixed action/footer. A successful local apply replaces the staged product lines through the existing guarded caller. The atomic invoice draft write is still the separate invoice footer action.
+
+```text
+Wide:   [Product name + invoice currency]
+        [Receiving warehouse + scan] [Scope + count + quantity / cost]
+        [Expanded matrix and optional per-SKU receiving controls]
+        [Edited-variant summary] [Cancel] [Add to invoice]
+Narrow: [Product] → [Warehouse + scan] → [Scope / values]
+        → [Variant details and receiving overrides] → [Fixed actions]
+```
+
+- Required identity and scope: product name, active variant count from the completed paged read, color/size and SKU where choosing a specific variant, invoice currency, and scoped receiving warehouses. The reference contract has quantity per variant and cost per unit, with no alternate unit label or conversion.
+- Required layout: Core Card/FormSection, picker, field row, MatrixController/AppMatrixEditor and shared footer. Use the actual modal content width for optional two-column alignment. The detailed matrix keeps the full content width and uses its stock layout and disabled-cell behavior.
+- Required workflow: show all/color/size/SKU targeting and an effective count before filling, allow quantity/cost separately or together, expose undo and per-variant editing, and disclose warehouse overrides separately with existing values visible. Keep sequential input and one vertical scroll on phone. Scan/lookups remain scoped and typed.
+- Required states: distinct loading, no active variants, access denial, isolated reference retry, fill validation and failed local apply. Confirm leaving dirty edits. The invoice retains staged lines on local cancellation and failed draft persistence. The current checks control cost precision, valid positive cost, quantities, FX and permissions.
+- Capabilities: fixed summary and responsive alignment Yes. Secondary submit, allocation, print/export, attachments, extra lookup, invoice posting, currency conversion and document CRUD No, as the operation only stages verified product rows. The invoice's registered document and read-only index classifications apply. No exception.
+- Advisory review: retain existing touch targets, direction-aware reading order, visible focus, and wrapping at large text sizes. Keep secondary disclosure below the rapid-entry controls. No discretionary owner decision is needed for these reversible layout choices.
+
 ## Evidence plan
 
 Check catalog paging and missing photos, scope counts, isolated fills, unavailable combinations, invalid inputs, undo and the existing five-variant editor. Check Arabic and English, wide and narrow layouts, light/dark, barcode entry and draft preservation via Flutter CI. Hardware and production data are outside the test fixtures.
