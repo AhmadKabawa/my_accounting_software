@@ -194,6 +194,15 @@ extension _PosSaleHeader on _PosSaleState {
       runSpacing: spacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
+        if (c.lastReceipt != null && widget.onLastReceipt != null)
+          AppButton(
+            PosKeys.lastReceipt,
+            icon: AppIcons.receipt,
+            size: AppButtonSize.small,
+            density: AppDensity.compact,
+            onPressed: widget.onLastReceipt,
+            variant: AppButtonVariant.outlined,
+          ),
         _shiftActions(),
         AppButton.raw(
           count == null
