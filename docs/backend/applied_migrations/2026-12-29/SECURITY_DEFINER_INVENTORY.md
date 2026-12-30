@@ -14,9 +14,11 @@ Snapshot: 2026-12-30 UTC, Supabase test project `mgtkjmkaydqrugvhplci`. The [per
 | Class | Signatures | Evidence |
 |---|---:|---|
 | Flutter endpoint reference | 135 | A path literal, endpoint constant, or traced wrapper reaches the RPC name. For overloaded names, the request payload identifies the referenced signature. |
-| Repository documented only | 44 | The name is referenced in the backend contracts, integration guides, test reports or request ledger. External and administrator callers may exist. |
+| Repository documented only | 42 | The name is referenced in the backend contracts, integration guides, test reports or request ledger. External and administrator callers may exist. |
 | SQL caller reference only | 1 | `set_model_price_detailed` is referenced by name by `public.set_model_price`. Its client and exact execution paths remain unverified. |
-| Unresolved | 1 | `admin_prepare_password_reset` has no consumer established in the inspected source. Confirm the intended administration flow before changing access. |
+| Deployed Edge endpoint reference | 3 | `reset-password` v2 calls `admin_prepare_password_reset`; `provision-user` v3 calls `my_has_permission` and the JSON-branches overload of `admin_provision_user`. |
+
+The Edge functions were inspected on the approved test project on 2026-12-30. Both Edge functions have JWT verification enabled. `get_my_access` also has an Edge caller and remains in the Flutter class. The legacy `admin_provision_user` overload using branch IDs remains documented-only. These are static callers, without execution or release authorization evidence.
 
 The source search inspected 754 files at [#385's archived-evidence revision](https://github.com/AhmadKabawa/my_accounting_software/tree/def5e599af3e36997f55a8a8b0044b97be63c8f5), comprising backend Markdown and Flutter transport, repository and targeted feature files. CSV file and line references use that revision. Wrapper and overload evidence was checked against call sites for the indirect matches. For example, Flutter's opening-readiness request sends an empty JSON object, and the cost save requests send the four named fields; the branch-readiness and seven-argument cost overloads therefore have separate evidence rows.
 
