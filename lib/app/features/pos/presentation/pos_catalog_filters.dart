@@ -5,7 +5,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'localization/pos_workspace_keys.dart';
@@ -21,8 +20,12 @@ class PosCatalogFilters extends StatelessWidget {
     required this.onCategory,
     required this.onPin,
     required this.onMoveFirst,
+    required this.toggle,
+    this.expanded,
   });
 
+  final bool? expanded;
+  final ValueChanged<bool> toggle;
   final List<PosCatalogCategory> categories;
   final int? selected;
   final List<int> pinned;
@@ -45,30 +48,16 @@ class PosCatalogFilters extends StatelessWidget {
       });
 
   @override
-  Widget build(BuildContext context) => _FoldableCategories(filters: this);
-}
-
-class _FoldableCategories extends StatefulWidget {
-  const _FoldableCategories({required this.filters});
-
-  final PosCatalogFilters filters;
-
-  @override
-  State<_FoldableCategories> createState() => _FoldableCategoriesState();
-}
-
-class _FoldableCategoriesState extends State<_FoldableCategories> {
-  bool expanded = false;
-
-  @override
   Widget build(BuildContext context) {
-    final filters = widget.filters;
+    final filters = this;
+    final expanded = this.expanded ?? false;
     final ordered = filters._ordered;
-    final shortcuts = ordered.take(3).toList();
+    final shortcuts = ordered.toList();
     final selected = ordered
         .where((row) => row.categoryId == filters.selected)
         .firstOrNull;
-    if (selected != null && !shortcuts.contains(selected)) {
+    if (selected != null) {
+      shortcuts.remove(selected);
       shortcuts.insert(0, selected);
     }
     return Column(
@@ -83,7 +72,7 @@ class _FoldableCategoriesState extends State<_FoldableCategories> {
               size: AppButtonSize.small,
               density: AppDensity.compact,
               variant: AppButtonVariant.outlined,
-              onPressed: () => setState(() => expanded = !expanded),
+              onPressed: () => toggle(!expanded),
             ),
             if (!expanded)
               Expanded(
@@ -112,7 +101,7 @@ class _FoldableCategoriesState extends State<_FoldableCategories> {
             height: AppComponentSize.posBasketWidth.of(context),
             child: _CategoryDirectory(
               filters: filters,
-              afterSelection: () => setState(() => expanded = false),
+              afterSelection: () => toggle(false),
             ),
           ),
       ],
@@ -161,11 +150,15 @@ class _CategoryDirectoryState extends State<_CategoryDirectory> {
             children: [
               Row(
                 children: [
-                  const AppIcon(
-                    AppIcons.gridView,
-                    tone: AppIconTone.primary,
-                    size: AppIconSize.sm,
-                  ),
+                  if (widget.afterSelection == null)
+                    AppIconButton(
+                      AppIcons.close,
+                      key: const ValueKey('pos.categories.toggle'),
+                      tooltipKey: PosWorkspaceKeys.hideCategories,
+                      density: AppDensity.compact,
+                      size: AppButtonSize.small,
+                      onPressed: () => filters.toggle(false),
+                    ),
                   SizedBox(width: context.ui.spacing.xs),
                   const Expanded(
                     child: AppText(

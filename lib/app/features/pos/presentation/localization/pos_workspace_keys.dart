@@ -18,6 +18,9 @@ enum PosWorkspaceKeys implements AppKey {
     'Invoice · {count} · ≈ {total}',
   ),
   allProducts('كل الأصناف', 'All products'),
+  cards('بطاقات', 'Cards'),
+  strips('شرائح', 'List'),
+  hideCategories('طي التصنيفات', 'Collapse categories'),
   sortName('بالاسم', 'By name'),
   shown('المعروض {count}', '{count} shown');
 

@@ -75,8 +75,7 @@ class _PosCatalogState extends State<PosCatalog> {
   Future<void> _categories() async {
     try {
       final rows = await c.repo.catalogCategories(c.shift!.terminalId);
-      if (mounted)
-        setState(() {
+      if (mounted) setState(() {
           categories = rows;
           categoryFailed = false;
         });
@@ -222,6 +221,7 @@ class _PosCatalogState extends State<PosCatalog> {
       input: widget.scanService != null
           ? AppScanInput(
               screenId: 'pos',
+              inlineControls: true,
               key: ValueKey(_inputRevision),
               scanService: widget.scanService!,
               onScan: widget.onScan ?? (_) {},
@@ -243,6 +243,11 @@ class _PosCatalogState extends State<PosCatalog> {
         categories: categories,
         selected: category,
         pinned: prefs.pins,
+        expanded: prefs.categoriesOpen,
+        toggle: (open) {
+          setState(() => prefs.categoriesOpen = open);
+          _savePrefs();
+        },
         onCategory: (value) {
           category = value;
           _load();

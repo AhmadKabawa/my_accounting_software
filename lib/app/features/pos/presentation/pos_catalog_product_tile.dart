@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_product_card.dart';
+import 'pos_product_surface.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -179,14 +179,8 @@ class _ProductTileState extends State<PosCatalogProductTile> {
       size: AppButtonSize.small,
       color: widget.favorite ? scheme.primary : scheme.onSurfaceVariant,
     );
-    return AppProductCard(
-      uniform: true,
-      quickAction: true,
-      layout: switch (widget.view) {
-        PosCatalogView.images => ProductCardLayout.images,
-        PosCatalogView.compact => ProductCardLayout.compact,
-        PosCatalogView.list => ProductCardLayout.list,
-      },
+    return PosProductSurface(
+      strip: widget.view == PosCatalogView.list,
       onTap: !multiple && enabled ? add : null,
       title: Tooltip(
         message: title,
@@ -217,7 +211,6 @@ class _ProductTileState extends State<PosCatalogProductTile> {
           ),
         ],
       ),
-      accessory: widget.view == PosCatalogView.images ? null : favorite,
       price: price == null
           ? const AppText(PosKeys.noPrice, type: AppTextType.bodySmall)
           : posMoney(c, Money(price, c.basket!.currency)),

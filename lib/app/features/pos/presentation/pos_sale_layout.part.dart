@@ -76,6 +76,7 @@ extension _PosSaleLayout on _PosSaleState {
           },
           child: PosLayout(
             catalogFirst: true,
+            scrollHeader: !pending,
             compactMode: _compact,
             header: _buildHeader(context),
             cartHeader: pending || _browsing ? null : _buildCartHeader(context),

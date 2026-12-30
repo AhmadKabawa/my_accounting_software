@@ -71,30 +71,34 @@ class PosCatalogToolbar extends StatelessWidget {
     ],
   );
 
-  Widget viewSwitcher() => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      for (final value in PosCatalogView.values)
-        Semantics(
-          selected: prefs.view == value,
-          child: AppIconButton(
-            switch (value) {
-              PosCatalogView.images => AppIcons.gridView,
-              PosCatalogView.compact => AppIcons.cardView,
-              PosCatalogView.list => AppIcons.tableView,
-            },
-            tooltipKey: switch (value) {
-              PosCatalogView.images => PosKeys.imageGrid,
-              PosCatalogView.compact => PosKeys.compactGrid,
-              PosCatalogView.list => PosKeys.listView,
-            },
-            size: AppButtonSize.small,
-            variant: prefs.view == value
-                ? AppButtonVariant.secondary
-                : AppButtonVariant.text,
-            onPressed: () => onView(value),
+  Widget viewSwitcher(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      borderRadius: AppSurfaceShape.control.circular(context),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final view in [PosCatalogView.images, PosCatalogView.list])
+          Semantics(
+            selected: prefs.view == view,
+            child: AppIconButton(
+              view == PosCatalogView.images
+                  ? AppIcons.gridView
+                  : AppIcons.tableView,
+              key: ValueKey('pos.view.${view.name}'),
+              tooltipKey: view == PosCatalogView.images
+                  ? PosWorkspaceKeys.cards
+                  : PosWorkspaceKeys.strips,
+              size: AppButtonSize.small,
+              density: AppDensity.compact,
+              variant: prefs.view == view
+                  ? AppButtonVariant.primary
+                  : AppButtonVariant.text,
+              onPressed: () => onView(view),
+            ),
           ),
-        ),
-    ],
+      ],
+    ),
   );
 }

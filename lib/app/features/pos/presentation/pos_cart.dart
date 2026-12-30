@@ -73,6 +73,7 @@ class PosCart extends StatelessWidget {
       ],
       kind: AppMoneyBatchKind.price,
       child: ListView.builder(
+        primary: false,
         itemCount: entries.length,
         itemBuilder: (context, index) {
           final entry = entries[index];

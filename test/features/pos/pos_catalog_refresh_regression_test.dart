@@ -173,6 +173,16 @@ void main() {
       for (var id = 100; id < 160; id++) _product(id, 'Item $id'),
     ]);
     await tester.pumpAndSettle();
+    final viewport = find.byKey(const PageStorageKey('pos.catalog.scroll'));
+    final scroll = find.descendant(
+      of: viewport,
+      matching: find.byType(Scrollable),
+    ).first;
+    expect(find.byType(PosCatalogProductTile).evaluate().length, lessThan(60));
+    await tester.drag(viewport, const Offset(0, -350));
+    await tester.pumpAndSettle();
+    final offset = tester.state<ScrollableState>(scroll).position.pixels;
+    expect(offset, greaterThan(0));
     final results = find.byType(PosCatalogResults);
     tester.widget<PosCatalogResults>(results).onMore();
     tester.widget<PosCatalogResults>(results).onMore();
@@ -189,6 +199,7 @@ void main() {
     expect(rows, hasLength(61));
     expect(rows.first.name, 'Item 100');
     expect(rows.last.name, 'Appended');
+    expect(tester.state<ScrollableState>(scroll).position.pixels, offset);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });

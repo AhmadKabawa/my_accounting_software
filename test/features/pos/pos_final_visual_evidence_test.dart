@@ -238,8 +238,17 @@ void main() {
         await tester.pumpWidget(_workspace(c, dark));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(find.text(ScanKeys.barcodeOn.ar), findsOneWidget);
-        expect(find.text(ScanKeys.openCamera.ar), findsOneWidget);
+        expect(find.byTooltip(ScanKeys.barcodeOn.ar), findsOneWidget);
+        expect(find.byTooltip(ScanKeys.openCamera.ar), findsOneWidget);
+        expect(find.text(ScanKeys.openCamera.ar), findsNothing);
+        for (final name in ['camera', 'barcode']) {
+          final icon = find.byKey(ValueKey('scan.$name'));
+          expect(icon.hitTestable(), findsOneWidget);
+          expect(
+            find.ancestor(of: icon, matching: find.byType(TextField)),
+            findsOneWidget,
+          );
+        }
         if (width >= 1366) {
           final rail = tester.widget<AppDoubleSidebar>(
             find.byType(AppDoubleSidebar),
