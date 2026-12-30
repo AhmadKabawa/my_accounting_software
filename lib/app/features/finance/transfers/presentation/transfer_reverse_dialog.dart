@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/localization/keys/erp_error_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
@@ -47,8 +48,12 @@ class _ReversalState extends State<_Reversal> {
     super.dispose();
   }
 
-  bool get _allowed =>
+  bool get _canShowDetails =>
       widget.cubit.scope == widget.scope &&
+      widget.cubit.canAccessReversal(widget.row);
+
+  bool get _allowed =>
+      _canShowDetails &&
       widget.cubit.state.transfer == widget.row &&
       widget.cubit.canReverse;
 
@@ -81,42 +86,51 @@ class _ReversalState extends State<_Reversal> {
     bloc: widget.cubit.access,
     builder: (_, _) => BlocBuilder<TransferDetailCubit, TransferDetailState>(
       bloc: widget.cubit,
-      builder: (_, _) => EntityEditor(
-        config: EntityEditorConfig(
-          titleKey: MoneyTransferKeys.reverseTitle,
-          saveLabelKey: MoneyTransferKeys.reverse,
-          changes: _reason,
-          isDirty: () => _reason.text.trim().isNotEmpty,
-          canSave: _allowed,
-          onSave: _submit,
-          footerSummary: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _amount(MoneyTransferKeys.sent, widget.row.to),
-              _amount(MoneyTransferKeys.received, widget.row.from),
-            ],
-          ),
-          builder: (_, scope) => FormSection(
-            children: [
-              const AppText(MoneyTransferKeys.reverseWarning),
-              const AppText(MoneyTransferKeys.from),
-              transferText(widget.row.to.account?.name),
-              const AppText(MoneyTransferKeys.to),
-              transferText(widget.row.from.account?.name),
-              AppTextField(
-                controller: _reason,
-                labelKey: MoneyTransferKeys.reason,
-                isRequired: true,
-                validator: (value) => (value ?? '').trim().isEmpty
-                    ? MoneyTransferKeys.requiredReason.tr(context: context)
-                    : null,
-                maxLines: 3,
-                enabled: !scope.busy && _allowed,
-              ),
-            ],
-          ),
-        ),
-      ),
+      builder: (context, _) => _editor(context),
     ),
   );
+
+  Widget _editor(BuildContext context) {
+    final showDetails = _canShowDetails;
+    return EntityEditor(
+      config: EntityEditorConfig(
+        titleKey: MoneyTransferKeys.reverseTitle,
+        saveLabelKey: MoneyTransferKeys.reverse,
+        changes: _reason,
+        isDirty: () => showDetails && _reason.text.trim().isNotEmpty,
+        state: showDetails ? AppPageState.content : AppPageState.error,
+        loadError: ErpErrorKeys.permissionDenied,
+        canSave: _allowed,
+        onSave: _submit,
+        footerSummary: showDetails
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _amount(MoneyTransferKeys.sent, widget.row.to),
+                  _amount(MoneyTransferKeys.received, widget.row.from),
+                ],
+              )
+            : null,
+        builder: (_, scope) => FormSection(
+          children: [
+            const AppText(MoneyTransferKeys.reverseWarning),
+            const AppText(MoneyTransferKeys.from),
+            transferText(widget.row.to.account?.name),
+            const AppText(MoneyTransferKeys.to),
+            transferText(widget.row.from.account?.name),
+            AppTextField(
+              controller: _reason,
+              labelKey: MoneyTransferKeys.reason,
+              isRequired: true,
+              validator: (value) => (value ?? '').trim().isEmpty
+                  ? MoneyTransferKeys.requiredReason.tr(context: context)
+                  : null,
+              maxLines: 3,
+              enabled: !scope.busy && _allowed,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

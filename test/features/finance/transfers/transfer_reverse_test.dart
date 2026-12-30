@@ -160,6 +160,33 @@ void main() {
     expect(find.text('مكرر'), findsOneWidget);
   });
 
+  testWidgets('open reversal hides financial details when access is lost', (
+    tester,
+  ) async {
+    final repo = FixtureTransfers()..record = record();
+    final cubit = await detail(repo);
+    await render(tester, cubit);
+    await tester.tap(find.text(MoneyTransferKeys.reverse.ar));
+    await tester.pumpAndSettle();
+    final editor = find.byType(EntityEditor);
+    Finder inside(Finder matching) =>
+        find.descendant(of: editor, matching: matching);
+
+    expect(inside(find.text(sourceAccount.name)), findsOneWidget);
+    expect(inside(find.byType(EditableText)), findsOneWidget);
+    await tester.enterText(inside(find.byType(EditableText)), 'سبب خاص');
+    cubit.access.clear();
+    await tester.pumpAndSettle();
+
+    expect(inside(find.text(ErpErrorKeys.permissionDenied.ar)), findsOneWidget);
+    expect(inside(find.text(sourceAccount.name)), findsNothing);
+    expect(inside(find.text(destinationAccount.name)), findsNothing);
+    expect(inside(find.text(MoneyTransferKeys.sent.ar)), findsNothing);
+    expect(inside(find.text(MoneyTransferKeys.received.ar)), findsNothing);
+    expect(inside(find.byType(EditableText)), findsNothing);
+    expect(repo.reversals, 0);
+  });
+
   test('pending blocks writes until reload and ERP02 refreshes details', () async {
     final repo = FixtureTransfers()
       ..record = record()

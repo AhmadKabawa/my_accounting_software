@@ -40,18 +40,22 @@ class TransferDetailCubit extends Cubit<TransferDetailState> {
 
   bool get canPost => canManage && !state.busy && !state.blocked;
 
-  bool get _eligible {
-    final transfer = state.transfer;
+  bool canAccessReversal(MoneyTransfer transfer) {
     final snapshot = access.state.snapshot;
     return !isClosed &&
         access.can(TransferAccess.read) &&
         access.can(Permissions.accounting.post) &&
-        transfer != null &&
+        TransferAccess.canAccount(snapshot, transfer.from.account) &&
+        TransferAccess.canAccount(snapshot, transfer.to.account);
+  }
+
+  bool get _eligible {
+    final transfer = state.transfer;
+    return transfer != null &&
         transfer.status == TransferStatus.posted &&
         transfer.reversalOfId == null &&
         state.reversal == null &&
-        TransferAccess.canAccount(snapshot, transfer.from.account) &&
-        TransferAccess.canAccount(snapshot, transfer.to.account);
+        canAccessReversal(transfer);
   }
 
   bool get canReverse => _eligible && !state.busy && !state.blocked;
