@@ -2,10 +2,7 @@
 
 Source review of the finance/inventory integration branch and its shared Core before per-screen adoption. This inventory records visible wiring and confirmed guard findings; it does not certify screen rendering, server aggregates or rule compliance. Each row represents the source registered in the [screen registry](../ui/screen_registry.md). Shared files keep one row for their routes.
 
-- **Wired** means source wiring exists. Verify actual server scope and behavior in feature tests.
-- **Gap** means missing/disabled wiring or an existing deviation. **Review** means the available wiring does not prove the full contract, including two working sort keys and default precedence.
-- **Editor** indicates a separate owning editor. **N/A** indicates the control is outside the audited screen type or no relevant display is present.
-- Exact guard findings and retirement conditions are recorded in [temporary debt](../ui/screen_exceptions.md#temporary-screen-standard-debt).
+- **Wired** means source wiring exists. Verify actual server scope and behavior in feature tests. **Gap** means missing/disabled wiring or an existing deviation. **Review** means the available wiring does not prove the full contract, including two working sort keys and default precedence. **Editor** indicates a separate owning editor. **N/A** indicates the control is outside the audited screen type or no relevant display is present. Exact guard findings and retirement conditions are recorded in [temporary debt](../ui/screen_exceptions.md#temporary-screen-standard-debt).
 
 | Screen | Cards | Search | Sort | Currency | Fields | Defaults |
 |---|---|---|---|---|---|---|
@@ -146,3 +143,5 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/finance/transfers/presentation/transfer_editor_screen.dart` | N/A | Server account/party pickers | N/A | Separate native amounts; read-only rate preview | Transaction dialog, EntityEditor, confirmation | DRAFT explicit; same currency single amount |
 | `lib/app/features/sales_portal/presentation/pages/catalog_page.dart` | Scoped counts | Query | Catalog | Price range | Facets | Name |
 | `lib/app/features/sales_portal/presentation/pages/product_details_page.dart` | N/A | N/A | N/A | Variant | Color and size | Scan selection |
+| `lib/app/features/sales_portal/presentation/pages/cart_page.dart` | Server estimate | Customer only | N/A | Order currency | Quantity, customer and note | Scoped draft or UUID |
+| `lib/app/features/sales_portal/presentation/pages/my_orders_page.dart` | All and returned | Order number | Number and sent time | Order currency | Status | Today in branch |

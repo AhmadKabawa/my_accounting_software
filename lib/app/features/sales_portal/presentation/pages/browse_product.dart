@@ -1,3 +1,4 @@
+import '../cart/portal_cart_actions.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -207,6 +208,7 @@ class _ProductState extends State<BrowseProduct> {
               variant != null
           ? () => branches(variant.variantId)
           : null,
+      onAdd: customer ? null : portalAddAction(context, product, variant),
       fields: _fields(context, product),
     );
     return Stack(

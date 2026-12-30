@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/sales_portal/presentation/routing/portal_cart_go_routes.dart';
 import 'package:accounting_software/app/features/home/presentation/routing/home_routes.dart';
 import 'package:accounting_software/app/features/sales_portal/presentation/routing/portal_go_routes.dart';
 import 'package:accounting_software/app/features/sales_portal/presentation/routing/sales_portal_routes.dart';
@@ -614,7 +615,9 @@ class AppRouter {
             ],
           ),
           StatefulShellBranch(routes: buildSalesGoRoutes(accessCubit)),
-          StatefulShellBranch(routes: buildPortalRoutes(accessCubit)),
+          StatefulShellBranch(routes: [
+            buildPortalBranch(accessCubit, buildPortalRoutes(accessCubit)),
+          ]),
         ],
       ),
     ];

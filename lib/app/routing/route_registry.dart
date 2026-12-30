@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/sales_portal/presentation/routing/portal_cart_routes.dart';
 import 'package:accounting_software/app/features/sales_portal/presentation/routing/sales_portal_routes.dart';
 import 'package:accounting_software/app/features/admin/presentation/routing/admin_routes.dart';
 import 'package:accounting_software/app/features/reports/presentation/routing/reports_routes.dart';
@@ -169,6 +170,9 @@ List<RouteItem> buildRegisteredRouteRegistry({
   InventoryRoutes.newTransfer,
   InventoryRoutes.transfer,
   PortalRoutes.product,
+  PortalCartRoutes.cart,
+  PortalCartRoutes.saved,
+  PortalCartRoutes.orders,
   PosRoutes.sale,
   PosRoutes.shiftExpenses,
   PosRoutes.history,
