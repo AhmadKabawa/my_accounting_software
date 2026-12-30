@@ -404,6 +404,91 @@ class ReturnRepository implements PurchaseReturnRepository {
     return balances;
   }
 
+  void _guardDraft(PurchaseReturn record, ReturnAccess access) {
+    if (record.status != ReturnStatus.draft ||
+        !access
+            .warehouses(record.branch)
+            .any((w) => w.id == record.warehouse)) {
+      throw const PermissionFailure();
+    }
+  }
+
+  @override
+  Future<int?> findRequest(
+    String request,
+    int branch,
+    ReturnAccess access,
+  ) async {
+    if (!access.operates(branch)) throw const PermissionFailure();
+    final rows = await _rows(_table, {
+      'select': 'id',
+      'branch_id': 'eq.$branch',
+      'draft_request_id': 'eq.$request',
+    });
+    return rows.isEmpty ? null : rows.single['id'] as int;
+  }
+
+  Future<ReturnRow> _draftRpc(
+    String rpc,
+    PurchaseReturn record,
+    ReturnAccess access,
+  ) async {
+    _guardDraft(record, access);
+    final row = _unwrap(
+      await api.post<ReturnRow>(
+        _endpoint('rpc/$rpc'),
+        data: {'p_return_id': record.id},
+        fromJson: (row) => row,
+      ),
+    );
+    if (row['return_id'] != record.id) throw const ValidationFailure();
+    return row;
+  }
+
+  @override
+  Future<ReturnQuote> quote(PurchaseReturn record, ReturnAccess access) async {
+    final row = await _draftRpc('purchase_return_quote', record, access);
+    if (row['currency_id'] != record.currencyId)
+      throw const ValidationFailure();
+    Money amount(String key) => Money.fromRaw(row[key], record.currencyId);
+    return (net: amount('net'), tax: amount('tax'), total: amount('total'));
+  }
+
+  @override
+  Future<bool> availableForPost(
+    PurchaseReturn record,
+    ReturnAccess access,
+  ) async {
+    _guardDraft(record, access);
+    return _unwrap(
+      await api.post<bool>(
+        _endpoint('rpc/purchase_return_stock_available'),
+        data: {'p_return_id': record.id},
+      ),
+    );
+  }
+
+  @override
+  Future<ReturnRefund> reserve(
+    PurchaseReturn record,
+    ReturnAccess access,
+  ) async {
+    if (!access.canRefund(record.branch) ||
+        record.settlement != ReturnSettlement.cashRefund)
+      throw const PermissionFailure();
+    final row = await _draftRpc(
+      'get_or_create_purchase_return_refund_draft',
+      record,
+      access,
+    );
+    final id = row['payment_id'];
+    if (id is! int ||
+        id <= 0 ||
+        !const {'POSTED', 'DRAFT'}.contains(row['status']))
+      throw const ReturnRefundConflict();
+    return ReturnRefund(id, null, posted: row['status'] == 'POSTED');
+  }
+
   @override
   Future<ReturnRefund?> refund(
     PurchaseReturn record,

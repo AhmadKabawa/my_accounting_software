@@ -78,23 +78,26 @@ void main() {
     await editor.load();
   });
 
-  test('retrying a draft after a lost response resumes the original request', () async {
-    final committed = _CommittedReturnRepository();
-    repository = committed;
-    final current = open();
-    await current.load();
-    current.update(current.draft.change(reason: 'Damaged in stock'));
-    current.quantity(10, '1');
-    final requestId = current.draft.requestId;
-    await current.advance(unexpectedVoucher);
-    expect(current.record, isNull);
-    expect(committed.committed, {requestId: 7});
+  test(
+    'retrying a draft after a lost response resumes the original request',
+    () async {
+      final committed = _CommittedReturnRepository();
+      repository = committed;
+      final current = open();
+      await current.load();
+      current.update(current.draft.change(reason: 'Damaged in stock'));
+      current.quantity(10, '1');
+      final requestId = current.draft.requestId;
+      await current.advance(unexpectedVoucher);
+      expect(current.record, isNull);
+      expect(committed.committed, {requestId: 7});
 
-    await current.advance(unexpectedVoucher);
-    expect(current.record?.id, 7);
-    expect(committed.committed, {requestId: 7});
-    expect(current.dirty, isFalse);
-  });
+      await current.advance(unexpectedVoucher);
+      expect(current.record?.id, 7);
+      expect(committed.committed, {requestId: 7});
+      expect(current.dirty, isFalse);
+    },
+  );
 
   test('rounds gross and prorated tax per original line', () {
     final invoice = originalInvoice();
@@ -124,7 +127,7 @@ void main() {
 
   for (final lineDiscount in [false, true]) {
     test(
-      'blocks any discount before credit posting or refund (line=$lineDiscount)',
+      'uses server quote for discounted refund (line=$lineDiscount)',
       () async {
         repository.original = originalInvoice(
           discount: lineDiscount ? '0' : '1',
@@ -132,8 +135,16 @@ void main() {
         );
         await editor.load();
         await chooseCashAndSave();
-        expect(editor.disabledReason, ReturnKeys.discountBlocked);
-        await editor.advance(unexpectedVoucher);
+        expect(editor.disabledReason, isNull);
+        expect(editor.preview!.total.toPlainString(), '12.3451');
+        await Future.wait([
+          for (var i = 0; i < 2; i++)
+            editor.advance((id, amount, branch, supplier, draft) async {
+              expect(draft, 42);
+              expect(amount.toPlainString(), '12.3451');
+            }),
+        ]);
+        expect(repository.reservations, 1);
         expect(repository.posts, 0);
       },
     );
@@ -209,7 +220,7 @@ void main() {
       var opened = 0;
       await editor.advance((returnId, amount, branch, supplier, draftId) async {
         opened++;
-        expect((returnId, branch, supplier, draftId), (7, 1, 5, null));
+        expect((returnId, branch, supplier, draftId), (7, 1, 5, 42));
       });
       expect(repository.posts, 0);
       expect(editor.action, ReturnAction.refund);
@@ -273,4 +284,13 @@ void main() {
       expect(launches, 1);
     },
   );
+  test('changed quote must be reviewed again, edits invalidate it', () async {
+    await chooseCashAndSave();
+    repository.quoted = '8.0001';
+    await editor.advance(unexpectedVoucher);
+    expect(editor.error, ReturnKeys.reviewQuote);
+    expect(editor.preview!.total.toPlainString(), '8.0001');
+    editor.quantity(10, '2');
+    expect(editor.preview, isNull);
+  });
 }

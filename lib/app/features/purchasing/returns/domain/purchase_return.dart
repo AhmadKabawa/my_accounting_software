@@ -105,11 +105,14 @@ class ReturnInvoiceLine {
       returned < quantity ? quantity - returned : Decimal.zero;
 }
 
+typedef ReturnQuote = ({Money net, Money tax, Money total});
+
 class ReturnPreview {
-  const ReturnPreview(this.pieces, this.value, this.tax);
+  const ReturnPreview(this.pieces, this.value, this.tax, [this.quotedTotal]);
+  final Money? quotedTotal;
   final Decimal pieces;
   final Money value, tax;
-  Money get total => value + tax;
+  Money get total => quotedTotal ?? value + tax;
 
   factory ReturnPreview.calculate(
     ReturnInvoice invoice,

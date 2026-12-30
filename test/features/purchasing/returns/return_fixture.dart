@@ -91,6 +91,35 @@ ReturnInvoice originalInvoice({
 
 class ReturnRepositoryFake extends ReturnRepository {
   ReturnRepositoryFake() : super(ReturnApiFake());
+  String quoted = '12.3451';
+  int reservations = 0;
+  @override
+  Future<int?> findRequest(
+    String request,
+    int branch,
+    ReturnAccess access,
+  ) async => savedDraft?.requestId == request ? 7 : null;
+  @override
+  Future<ReturnQuote> quote(PurchaseReturn record, ReturnAccess access) async =>
+      (
+        net: Money.parse('12.345', record.currencyId),
+        tax: Money.parse('0.0001', record.currencyId),
+        total: Money.parse(quoted, record.currencyId),
+      );
+  @override
+  Future<bool> availableForPost(
+    PurchaseReturn record,
+    ReturnAccess access,
+  ) async => available > Decimal.zero;
+  @override
+  Future<ReturnRefund> reserve(
+    PurchaseReturn record,
+    ReturnAccess access,
+  ) async {
+    reservations++;
+    return allocated ?? const ReturnRefund(42, null, posted: false);
+  }
+
   ReturnInvoice original = originalInvoice();
   Decimal available = Decimal.fromInt(2);
   ReturnDraft? savedDraft;
