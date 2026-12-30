@@ -55,6 +55,7 @@ dependencies:
   connectivity_plus:
   flutter_svg: ^2.2.3
   barcode: ^2.2.9
+  mobile_scanner: ^7.5.1 # camera barcode reading (Android/iOS/macOS/Web)
   pdf: ^3.12.0
   excel_community: 1.0.10
   printing: ^5.14.3

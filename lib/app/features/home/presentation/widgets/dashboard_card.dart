@@ -45,10 +45,13 @@ class DashboardCard extends StatelessWidget {
                     AppText(definition.titleKey, type: AppTextType.titleSmall),
                     if (definition.descriptionKey != null) ...[
                       context.ui.spacing.gap(AppSpacing.xs),
-                      AppText(
-                        definition.descriptionKey!,
-                        type: AppTextType.bodySmall,
-                        color: context.ui.theme.colors.onSurfaceVariant,
+                      Flexible(
+                        child: AppText(
+                          definition.descriptionKey!,
+                          type: AppTextType.bodySmall,
+                          overflow: TextOverflow.ellipsis,
+                          color: context.ui.theme.colors.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ],

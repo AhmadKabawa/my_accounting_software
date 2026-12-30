@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/admin/presentation/routing/admin_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -171,6 +172,13 @@ employeesListConfig(
           ],
         ),
         extraRowActions: (context, row) => [
+          if (row.active && data.cubit.access.can(AdminRoutes.permission))
+            AppRowAction(
+              icon: AppIcons.person,
+              labelKey: AdminRoutes.grantLabel,
+              onPressed: () =>
+                  context.push(AdminRoutes.grant(row.partyId, owner: false)),
+            ),
           if (data.cubit.canEdit(row))
             AppRowAction(
               icon: AppIcons.edit,

@@ -17,8 +17,9 @@ import 'package:accounting_software/app/features/parties/owners/presentation/own
 import 'package:accounting_software/app/features/parties/owners/presentation/owner_list_cubit.dart';
 
 class OwnerListPage extends StatelessWidget {
-  const OwnerListPage({super.key, this.id, this.createCubit});
+  const OwnerListPage({super.key, this.id, this.createCubit, this.accountLink});
   final int? id;
+  final Widget? Function(int partyId)? accountLink;
   final OwnerListCubit Function()? createCubit;
 
   @override
@@ -35,7 +36,7 @@ class OwnerListPage extends StatelessWidget {
     if (id case final ownerId?) {
       return BlocProvider(key: ValueKey(scope),
         create: (_) => OwnerDetailCubit(sl<OwnerRepository>(), access, ownerId)..load(),
-        child: const OwnerDetailPage(),
+        child: OwnerDetailPage(accountLink: accountLink),
       );
     }
     return CrudListScreen<Owner, OwnerQuery, OwnerListCubit, PagedMutationKind>(

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:accounting_software/app/core/network/dio/sensitive_request.dart';
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
@@ -50,6 +52,72 @@ class _Item {
 _Item _parse(Map<String, dynamic> json) => _Item(json['id'] as int);
 
 void main() {
+  for (final (status, code) in [
+    (401, 'UNAUTHENTICATED'),
+    (500, 'FLAG_UPDATE_FAILED'),
+  ]) {
+    test(
+      'credential-bearing failure on $status is redacted and never replayed',
+      () async {
+        final messages = <String>[];
+        final original = debugPrint;
+        debugPrint = (message, {wrapWidth}) => messages.add(message ?? '');
+        addTearDown(() => debugPrint = original);
+        final tokens = TokenManager(storage: MemoryStorage());
+        await tokens.saveAuthTokens(
+          accessToken: 'test-access',
+          refreshToken: 'test-refresh',
+          userId: 'test',
+        );
+        final service = DioService(
+          tokenManager: tokens,
+          networkInfoImpl: _Online(),
+          languageProvider: _Lang(),
+          refreshEndpoint: _refreshEndpoint,
+          requestSendTimeoutCapability:
+              const PlatformRequestSendTimeoutCapability(),
+        );
+        const testSecret = 'dummy-credential-only-for-tests';
+        final adapter = RoutedAdapter(
+          (_) async => RoutedAdapter.json(
+            status,
+            '{"error":"$code","message":"$testSecret"}',
+          ),
+        );
+        service.dio.httpClientAdapter = adapter;
+        final result = await ApiClient(dioService: service)
+            .post<Map<String, dynamic>>(
+              _endpoint,
+              options: Options(
+                extra: {sensitiveRequestKey: true, 'idempotent': true},
+              ),
+              data: const {'temp_password': testSecret},
+            );
+        final error =
+            (result as ApiFailure<Map<String, dynamic>>).exception
+                as ApiException;
+        expect(error.errorCode, code);
+        expect(error.message, isNot(contains(testSecret)));
+        expect(messages, isEmpty);
+        expect(adapter.requests.map((request) => request.path), [
+          _endpoint.toStringPath(),
+        ]);
+        expect(await tokens.getAccessToken(), 'test-access');
+      },
+    );
+  }
+
+  test('SQLSTATE 40001 is a conflict even on HTTP 500', () async {
+    final result = await clientFor(
+      '{"code":"40001","message":"Stale access snapshot"}',
+      status: 500,
+    ).post<Map<String, dynamic>>(_endpoint, data: {});
+    final exception =
+        (result as ApiFailure<Map<String, dynamic>>).exception as ApiException;
+    expect(exception.type, ApiExceptionType.conflict);
+    expect(exception.errorCode, '40001');
+  });
+
   group('objects and arrays', () {
     test('an object is parsed with fromJson', () async {
       final result = await clientFor(

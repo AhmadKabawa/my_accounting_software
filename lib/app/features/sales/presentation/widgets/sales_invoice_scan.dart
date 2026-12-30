@@ -33,12 +33,14 @@ class SalesInvoiceScanAction extends StatelessWidget {
     final access = context.watch<AccessCubit>();
     final initial = access.state;
     final filters = query.effectiveFilters;
-    final branchId = pos?.branchId ??
+    final branchId =
+        pos?.branchId ??
         int.tryParse(filters[SalesFilter.branch]?.id ?? '') ??
         initial.selectedBranchId;
-    final sessionId = pos?.sessionId ??
-        int.tryParse(filters[SalesFilter.session]?.id ?? '');
-    final canViewBranch = initial.snapshot?.branches.any(
+    final sessionId =
+        pos?.sessionId ?? int.tryParse(filters[SalesFilter.session]?.id ?? '');
+    final canViewBranch =
+        initial.snapshot?.branches.any(
           (branch) => branch.id == branchId && branch.canView,
         ) ??
         false;
@@ -46,10 +48,9 @@ class SalesInvoiceScanAction extends StatelessWidget {
     return AppIconButton(
       AppIcons.scan,
       tooltipKey: SalesKeys.scanInvoice,
-      disabledReasonKey: branchId == null
-          ? SalesKeys.scanBranchRequired
-          : null,
-      onPressed: branchId == null || !access.can(SalesRoutes.view) || !canViewBranch
+      disabledReasonKey: branchId == null ? SalesKeys.scanBranchRequired : null,
+      onPressed:
+          branchId == null || !access.can(SalesRoutes.view) || !canViewBranch
           ? null
           : () async {
               bool isCurrent() =>
@@ -160,6 +161,8 @@ class _SalesInvoiceScanDialogState extends State<SalesInvoiceScanDialog> {
       saving: _busy,
       onSave: () => _lookup(_query),
       builder: (_, scope) => AppScanInput(
+        screenId: 'invoice_lookup',
+        continuousScan: false,
         scanService: widget.scanService,
         labelKey: SalesKeys.number,
         enabled: !_busy && !_completed,

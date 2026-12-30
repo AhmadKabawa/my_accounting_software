@@ -9,6 +9,10 @@ Source review of the finance/inventory integration branch and its shared Core be
 
 | Screen | Cards | Search | Sort | Currency | Fields | Defaults |
 |---|---|---|---|---|---|---|
+| `lib/app/features/admin/presentation/admin_list_page.dart` | Exact status counts | User or role text | Username and creation time; role code and name | N/A | Core CRUD filters and row links | Server order with stable ID |
+| `lib/app/features/admin/presentation/admin_user_detail_page.dart` | N/A | N/A | N/A | N/A | Core identity, sections and scoped actions | Read before account mutation |
+| `lib/app/features/admin/presentation/admin_provision_page.dart` | N/A | Lookup controls | N/A | N/A | Core wizard and guarded result | Existing party only from a validated link |
+| `lib/app/features/admin/presentation/admin_role_page.dart` | N/A | Permissions by module and text | Permission module and code | N/A | Core settings fields and guarded save | Effective grants from role read |
 | `lib/app/features/purchasing/returns/presentation/pages/return_list_page.dart` | Exact server counts with branch scope | Return number | Date and number | Posted native amount behind costs.view | Core filters and row links | Date descending |
 | `lib/app/features/purchasing/returns/presentation/pages/return_document_page.dart` | Fixed refund estimate | Scoped posted invoice picker | N/A | Invoice currency | Core fields, confirmation and guarded footer | Invoice, warehouse and variant from link |
 | `lib/app/features/purchasing/returns/presentation/pages/return_detail_page.dart` | N/A | N/A | N/A | Posted native amount behind costs.view | Detail fields and related links | Read-only |

@@ -6,6 +6,8 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 
+import 'app_camera_scan_panel.dart';
+
 class AppScanInput extends StatefulWidget {
   const AppScanInput({
     super.key,
@@ -16,6 +18,8 @@ class AppScanInput extends StatefulWidget {
     this.focusNode,
     this.onQueryChanged,
     this.onQuerySubmitted,
+    this.screenId,
+    this.continuousScan = true,
   });
 
   final ValueChanged<ScanEvent> onScan;
@@ -29,6 +33,12 @@ class AppScanInput extends StatefulWidget {
   final ValueChanged<String>? onQueryChanged;
   final Future<bool> Function(String)? onQuerySubmitted;
 
+  /// Stable id under which this screen remembers its barcode settings.
+  final String? screenId;
+
+  /// False closes the camera after the first read (single-document lookup).
+  final bool continuousScan;
+
   @override
   State<AppScanInput> createState() => _AppScanInputState();
 }
@@ -38,6 +48,9 @@ class _AppScanInputState extends State<AppScanInput> {
   late FocusNode _focusNode;
   late bool _ownsFocusNode;
   int _queryRevision = 0;
+  bool _barcodeOn = true;
+  bool _cameraOpen = false;
+  bool _touched = false;
 
   @override
   void initState() {
@@ -45,6 +58,45 @@ class _AppScanInputState extends State<AppScanInput> {
     _controller = TextEditingController();
     _ownsFocusNode = widget.focusNode == null;
     _focusNode = widget.focusNode ?? FocusNode();
+    _restore();
+  }
+
+  Future<void> _restore() async {
+    final id = widget.screenId;
+    if (id == null || widget.scanService is! LiveCameraScanService) return;
+    final saved = await ScanPreferences.read(id);
+    if (!mounted || _touched) return;
+    setState(() {
+      _barcodeOn = saved.enabled;
+      // A single-read screen never opens the camera by itself.
+      _cameraOpen = saved.cameraOpen && widget.continuousScan;
+    });
+  }
+
+  void _setModes({required bool barcodeOn, required bool cameraOpen}) {
+    _touched = true;
+    setState(() {
+      _barcodeOn = barcodeOn;
+      _cameraOpen = barcodeOn && cameraOpen;
+    });
+    // Keep the on-screen keyboard from covering the preview.
+    if (_cameraOpen) _focusNode.unfocus();
+    if (widget.screenId case final id?) {
+      ScanPreferences.write(id, enabled: _barcodeOn, cameraOpen: _cameraOpen);
+    }
+  }
+
+  void _emitCamera(String raw, {DateTime? at}) {
+    final value = ScanInputNormalizer.normalize(raw);
+    if (value.isEmpty || !widget.enabled) return;
+    widget.onScan(
+      ScanEvent(
+        raw: raw,
+        value: value,
+        source: ScanSourceKind.camera,
+        at: at ?? DateTime.now(),
+      ),
+    );
   }
 
   @override
@@ -121,28 +173,73 @@ class _AppScanInputState extends State<AppScanInput> {
   }
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(
-        child: AppTextField(
-          controller: _controller,
-          labelKey: widget.labelKey ?? ScanKeys.scanInput,
-          enabled: widget.enabled,
-          focusNode: _focusNode,
-          textInputAction: TextInputAction.done,
-          onSubmitted: _submitKeyboard,
-          onChanged: widget.onQueryChanged,
+  Widget build(BuildContext context) {
+    final service = widget.scanService;
+    final live = service is LiveCameraScanService ? service : null;
+    final field = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: AppTextField(
+            controller: _controller,
+            labelKey: widget.labelKey ?? ScanKeys.scanInput,
+            enabled: widget.enabled,
+            focusNode: _focusNode,
+            textInputAction: TextInputAction.done,
+            onSubmitted: _submitKeyboard,
+            onChanged: widget.onQueryChanged,
+          ),
         ),
-      ),
-      if (widget.scanService.capabilities.camera) ...[
-        SizedBox(width: context.ui.spacing.sm),
-        AppButton(
-          ScanKeys.scanWithCamera,
-          icon: AppIcons.scan,
-          onPressed: widget.enabled ? _scanCamera : null,
-        ),
+        if (live == null && service.capabilities.camera) ...[
+          SizedBox(width: context.ui.spacing.sm),
+          AppButton(
+            ScanKeys.scanWithCamera,
+            icon: AppIcons.scan,
+            onPressed: widget.enabled ? _scanCamera : null,
+          ),
+        ],
       ],
-    ],
-  );
+    );
+    if (live == null) return field;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        field,
+        SizedBox(height: context.ui.spacing.xs),
+        Wrap(
+          spacing: context.ui.spacing.xs,
+          runSpacing: context.ui.spacing.xs,
+          children: [
+            AppButton(
+              _barcodeOn ? ScanKeys.barcodeOn : ScanKeys.barcodeOff,
+              icon: AppIcons.scan,
+              variant: _barcodeOn
+                  ? AppButtonVariant.secondary
+                  : AppButtonVariant.outlined,
+              onPressed: () =>
+                  _setModes(barcodeOn: !_barcodeOn, cameraOpen: _cameraOpen),
+            ),
+            if (_barcodeOn)
+              AppButton(
+                _cameraOpen ? ScanKeys.closeCamera : ScanKeys.openCamera,
+                variant: AppButtonVariant.outlined,
+                onPressed: () =>
+                    _setModes(barcodeOn: true, cameraOpen: !_cameraOpen),
+              ),
+          ],
+        ),
+        if (_cameraOpen) ...[
+          SizedBox(height: context.ui.spacing.xs),
+          AppCameraScanPanel(
+            service: live,
+            enabled: widget.enabled,
+            continuous: widget.continuousScan,
+            onCode: _emitCamera,
+            onDone: () => setState(() => _cameraOpen = false),
+          ),
+        ],
+      ],
+    );
+  }
 }
