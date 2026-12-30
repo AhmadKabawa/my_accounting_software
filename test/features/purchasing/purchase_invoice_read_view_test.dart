@@ -170,7 +170,7 @@ void main() {
       AccessBranch(
         id: 1,
         code: 'BR',
-        name: 'Branch',
+        name: 'West receiving branch',
         canView: true,
         canOperate: false,
       ),
@@ -537,8 +537,13 @@ void main() {
           final card = find.byType(PurchaseInvoiceListCard);
           final number = find.descendant(of: card, matching: find.text('SUP-55'));
           expect(card, findsOneWidget);
-          expect(find.descendant(of: card, matching: find.text('Branch')),
-              findsOneWidget);
+          expect(
+            find.descendant(
+              of: card,
+              matching: find.text('West receiving branch'),
+            ),
+            findsOneWidget,
+          );
           expect(
             repository.queries.any(
               (query) => query.documentStatus == PurchaseInvoiceStatus.posted,
