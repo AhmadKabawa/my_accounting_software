@@ -154,6 +154,7 @@ extension _PosCartVariantRow on PosCart {
         Flexible(child: posMoney(c, line.total)),
       ],
     );
+    final inlineEditor = editor?.call(index, line);
     return AppCard(
       padding: AppSpacing.none,
       selected: selected == index,
@@ -207,7 +208,7 @@ extension _PosCartVariantRow on PosCart {
               },
             ),
           ],
-          if (editor?.call(index, line) != null) editor!(index, line),
+          if (inlineEditor != null) inlineEditor,
         ),
       ),
     );
