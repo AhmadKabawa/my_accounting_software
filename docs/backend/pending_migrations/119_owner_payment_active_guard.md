@@ -6,4 +6,8 @@ On test project `mgtkjmkaydqrugvhplci`, the candidate, [SQL tests](119_owner_pay
 
 A separate [bank voucher fixture](119_owner_payment_active_guard_bank_tests.sql) ran in the same rollback-only manner on 2026-12-30. Under SQL role `authenticated` with synthetic claims, it posted one `OWNER_CONTRIBUTION` and one `OWNER_WITHDRAWAL` through `public.post_payment`. Each created one bank movement with no POS session and a two-line journal. Posting replay returned ERP02. After deactivating the owner, `public.reverse_payment` produced one opposite movement and one linked reversal journal for each voucher; reversal replay returned ERP02. The transaction returned `OWNER_BANK_POST_REPLAY_REVERSE_PASS` and was rolled back.
 
-Still required: real HTTP/JWT and independent-session posting versus owner deactivation. Test wrong reason type and inactive reasons independently. Cash drawer attribution remains outside this candidate.
+Still required: real HTTP/JWT and posting versus an actual committed owner deactivation. Test wrong reason type and inactive reasons independently. Cash drawer attribution remains outside this candidate.
+
+## Independent-session lock evidence
+
+Connection A (PID 1461056) acquired a `FOR NO KEY UPDATE` lock on the active owner row without changing it. It held the lock from 12:07:48.386577 through 12:08:10.410787 UTC. Connection B (PID 1461058) invoked `public.post_payment` with the exact candidate installed in its rollback-only transaction. It returned the expected 55P03 lock timeout by 12:07:58.826551 UTC. The synthetic payment remained a draft and had no financial transaction. An earlier invocation outside the lock interval returned the existing ERP17 reason check. All attempts ran on `mgtkjmkaydqrugvhplci` with SQL claims and rolled back. This is controlled row-lock evidence, without committing a deactivation or posting. See the [two-connection probe](119_owner_payment_active_guard_contention.sql).
