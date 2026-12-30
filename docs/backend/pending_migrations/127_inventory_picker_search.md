@@ -1,0 +1,9 @@
+# 127 Inventory picker search and favorites
+
+This candidate supplies one read-only endpoint for INV‑01 and INV‑05. It searches product name, SKU, variant label, color, size and active barcode, then applies any product and favorites filters before the page limit. Results are ordered by increasing variant ID. It uses existing catalog RLS, connects results to an active warehouse and requires `inventory.view` with warehouse read access or `inventory.adjust`/`inventory.transfer` with operating access. It returns identity labels only. The endpoint does not include stock, cost or POS prices.
+
+`search_inventory_picker_variants` accepts warehouse, optional text, optional favorite variant IDs, optional product ID, optional exclusive `p_after_id`, page size 1–100, and `p_active_only`. Null favorites apply no restriction. An explicitly empty favorites list returns no rows. Active-only is set by each existing picker according to its eligibility rules. A paged picker should reset the cursor when warehouse, scope, search or favorites change. Keep existing barcode, quantity and matrix operations on their current contracts.
+
+On `mgtkjmkaydqrugvhplci`, a rollback-only [SQL fixture](127_inventory_picker_search_tests.sql) seeded 105 synthetic catalog variants and passed favorite discovery beyond the first page, literal search, barcode matching, scoped product selection, cursor paging, empty favorites and unauthorized branch/role denial. The candidate and exact-signature rollback returned `INVENTORY_PICKER_127_AND_ROLLBACK_PASS`. No migration was registered.
+
+Still needed on an authorized visible test build. Signed scoped and denied PostgREST, a catalogue-size latency profile, and independent reader requests during inserts with a stable ID cursor. Flutter needs acceptance of favorite state and empty results at the real picker entry point, including stale request handling. POS pricing or POS favorites changes require their own existing POS contract.
