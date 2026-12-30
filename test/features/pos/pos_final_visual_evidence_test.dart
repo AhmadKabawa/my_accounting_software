@@ -2,8 +2,11 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/localization/keys/scan_keys.dart';
+import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_models.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_cart.dart';
@@ -11,17 +14,17 @@ import 'package:accounting_software/app/features/pos/presentation/pos_controller
 import 'package:accounting_software/app/features/pos/presentation/pos_payment.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_sale.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_shift_open.dart';
+import 'package:accounting_software/app/features/pos/presentation/routing/pos_routes.dart';
+import 'package:accounting_software/app/shell/app_shell.dart';
+import 'package:accounting_software/app/shell/destinations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:go_router/go_router.dart';
-import 'package:accounting_software/app/shell/app_shell.dart';
-import 'package:accounting_software/app/shell/destinations.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart';
-import 'package:accounting_software/app/features/pos/presentation/routing/pos_routes.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/platform/scan/fake_scan_service.dart';
 import '../../helpers/localized_app.dart';
@@ -76,11 +79,22 @@ Widget _app(Widget body, {required bool dark, double scale = 1}) {
   );
 }
 
-Widget _sale(PosController c) => BlocBuilder<PosController, int>(
+// Exercise the real barcode and camera controls without requiring hardware.
+class _CameraScanner extends FakeScanService implements LiveCameraScanService {
+  _CameraScanner() : super(camera: true);
+
+  @override
+  Widget buildPreview({
+    required ValueChanged<String> onCode,
+    required Widget error,
+  }) => error;
+}
+
+Widget _sale(PosController c, {ScanService? scan}) => BlocBuilder<PosController, int>(
   bloc: c,
   builder: (_, _) => PosSale(
     controller: c,
-    scanService: FakeScanService(),
+    scanService: scan ?? FakeScanService(),
     onExit: () {},
     onClose: () {},
   ),
@@ -89,6 +103,8 @@ Widget _sale(PosController c) => BlocBuilder<PosController, int>(
 final _invoice = find.byKey(const ValueKey('pos.invoice.open'));
 
 Widget _workspace(PosController c, bool dark) {
+  SharedPreferences.setMockInitialValues({});
+  final scan = _CameraScanner();
   final router = GoRouter(
     initialLocation: PosRoutes.sale.path,
     routes: [
@@ -108,7 +124,10 @@ Widget _workspace(PosController c, bool dark) {
         branches: [
           StatefulShellBranch(
             routes: [
-              GoRoute(path: PosRoutes.sale.path, builder: (_, _) => _sale(c)),
+              GoRoute(
+                path: PosRoutes.sale.path,
+                builder: (_, _) => _sale(c, scan: scan),
+              ),
             ],
           ),
         ],
@@ -129,6 +148,12 @@ Widget _workspace(PosController c, bool dark) {
     ),
   );
 }
+
+Size _screen(double width) => Size(width, switch (width) {
+  1366.0 => 768.0,
+  1920.0 => 1080.0,
+  _ => 850.0,
+});
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -165,8 +190,12 @@ void main() {
     testWidgets('sale remains usable at enlarged text and width $width', (
       tester,
     ) async {
-      final c = cashierController(lineCount: 5, secondCurrency: true, options: true);
-      setScreenSize(tester, Size(width, width == 1366 ? 768 : width == 1920 ? 1080 : 850));
+      final c = cashierController(
+        lineCount: 5,
+        secondCurrency: true,
+        options: true,
+      );
+      setScreenSize(tester, _screen(width));
       await tester.pumpWidget(_app(_sale(c), dark: false, scale: 1.3));
       await tester.pumpAndSettle();
       if (width < 900) {
@@ -198,19 +227,32 @@ void main() {
   for (final width in [390.0, 800.0, 1366.0, 1920.0]) {
     for (final dark in [false, true]) {
       testWidgets('capture Arabic POS $width dark=$dark', (tester) async {
-        final c = cashierController(lineCount: 5, secondCurrency: true, options: true);
+        final c = cashierController(
+          lineCount: 5,
+          secondCurrency: true,
+          options: true,
+          hasHeldDraft: true,
+        );
         final name = '${width.toInt()}-${dark ? 'dark' : 'light'}';
-        setScreenSize(tester, Size(width, width == 1366 ? 768 : width == 1920 ? 1080 : 850));
+        setScreenSize(tester, _screen(width));
         await tester.pumpWidget(_workspace(c, dark));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+        expect(find.text(ScanKeys.barcodeOn.ar), findsOneWidget);
+        expect(find.text(ScanKeys.openCamera.ar), findsOneWidget);
         if (width >= 1366) {
-          final rail = tester.widget<AppDoubleSidebar>(find.byType(AppDoubleSidebar));
+          final rail = tester.widget<AppDoubleSidebar>(
+            find.byType(AppDoubleSidebar),
+          );
           expect(rail.collapsed, isTrue);
           final products = find.byKey(const ValueKey('pos.products'));
           final categories = find.byKey(const ValueKey('pos.category.search'));
-          expect(tester.getCenter(categories).dx, greaterThan(tester.getCenter(products).dx));
-          expect(tester.getCenter(products).dx, greaterThan(tester.getCenter(find.byType(PosCart)).dx));
+          final productX = tester.getCenter(products).dx;
+          expect(tester.getCenter(categories).dx, greaterThan(productX));
+          expect(
+            productX,
+            greaterThan(tester.getCenter(find.byType(PosCart)).dx),
+          );
           expect(_button(PosKeys.addItem).first.hitTestable(), findsOneWidget);
         } else {
           await _capture(tester, 'catalog-$name');

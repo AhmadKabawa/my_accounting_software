@@ -142,10 +142,6 @@ Future<void> _pump(
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/pos/sale',
-                builder: (_, _) => const Text('Cashier'),
-              ),
-              GoRoute(
                 path: '/second',
                 builder: (_, _) => const Text('Second'),
                 routes: [
@@ -154,6 +150,10 @@ Future<void> _pump(
                     builder: (_, _) => const Text('Child'),
                   ),
                 ],
+              ),
+              GoRoute(
+                path: '/pos/sale',
+                builder: (_, _) => const Text('Cashier'),
               ),
             ],
           ),

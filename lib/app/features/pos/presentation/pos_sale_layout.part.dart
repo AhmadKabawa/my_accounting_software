@@ -124,9 +124,11 @@ extension _PosSaleLayout on _PosSaleState {
     return Align(
       alignment: AlignmentDirectional.bottomEnd,
       heightFactor: 1,
-      child: Material(
-        elevation: context.ui.shadow.value(AppElevation.md),
-        shape: const StadiumBorder(),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: AppButtonStyle(context).radius,
+          boxShadow: context.ui.shadow.shadows(AppElevation.md),
+        ),
         child: AppButton.raw(
           PosWorkspaceKeys.invoiceTotal.tr(
             context: context,
