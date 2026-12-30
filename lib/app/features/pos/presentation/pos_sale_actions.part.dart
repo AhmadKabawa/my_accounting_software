@@ -119,11 +119,20 @@ extension _PosSaleActions on _PosSaleState {
   }
 
   Future<void> _quickCash() async {
-    if (_quickCashBusy || !c.canPay || _payment != null) return;
+    if (_quickCashBusy || !c.editable || _payment != null) return;
     _quickCashBusy = true;
     try {
       await c.scans.drained;
-      if (!mounted || !c.canPay) return;
+      if (!mounted || !c.editable) return;
+      if (!c.online) {
+        c.notice = PosKeys.offline;
+        c.changed();
+        if (c.draft != null) {
+          final accounts = await c.repo.paymentAccounts(c.session!);
+          await _showPaymentDetails(c.draft!, accounts);
+        }
+        return;
+      }
       final visible = c.basket!.estimate.amount;
       await c.perform(c.save);
       final draft = c.draft;
