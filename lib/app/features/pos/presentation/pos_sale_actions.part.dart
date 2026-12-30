@@ -88,7 +88,7 @@ extension _PosSaleActions on _PosSaleState {
   }
 
   Future<void> _search() async {
-    if (!PosLayout.compact(context)) {
+    if (!_compact) {
       searchFocus.requestFocus();
       return;
     }

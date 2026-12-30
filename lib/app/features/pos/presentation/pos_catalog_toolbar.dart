@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import '../domain/pos_keys.dart';
 import 'pos_catalog_preferences.dart';
 
@@ -28,6 +28,7 @@ class PosCatalogToolbar extends StatelessWidget {
       children: [
         AppButton(
           PosKeys.available,
+          size: AppButtonSize.small,
           onPressed: onAvailable,
           variant: available
               ? AppButtonVariant.secondary
@@ -36,6 +37,7 @@ class PosCatalogToolbar extends StatelessWidget {
         SizedBox(width: context.ui.spacing.xs),
         AppButton(
           PosKeys.bestSelling,
+          size: AppButtonSize.small,
           onPressed: onSort,
           variant: prefs.bestSelling
               ? AppButtonVariant.secondary
@@ -44,34 +46,41 @@ class PosCatalogToolbar extends StatelessWidget {
         SizedBox(width: context.ui.spacing.xs),
         AppButton(
           PosKeys.favorites,
-          icon: AppIcons.starOutline,
+          size: AppButtonSize.small,
+          icon: favoritesOnly ? AppIcons.star : AppIcons.starOutline,
           onPressed: onFavorites,
           variant: favoritesOnly
               ? AppButtonVariant.secondary
               : AppButtonVariant.outlined,
         ),
-        SizedBox(width: context.ui.spacing.xs),
-        AppDropdownMenu(
-          anchorBuilder: (context, toggle, open) => AppButton(
-            PosKeys.catalogView,
-            icon: AppIcons.gridView,
-            onPressed: toggle,
-            variant: AppButtonVariant.outlined,
-          ),
-          children: [
-            for (final value in PosCatalogView.values)
-              AppDropdownItem(
-                label: switch (value) {
-                  PosCatalogView.images => PosKeys.imageGrid,
-                  PosCatalogView.compact => PosKeys.compactGrid,
-                  PosCatalogView.list => PosKeys.listView,
-                },
-                selected: prefs.view == value,
-                onPressed: () => onView(value),
-              ),
-          ],
-        ),
       ],
     ),
+  );
+
+  Widget viewSwitcher() => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (final value in PosCatalogView.values)
+        Semantics(
+          selected: prefs.view == value,
+          child: AppIconButton(
+            switch (value) {
+              PosCatalogView.images => AppIcons.gridView,
+              PosCatalogView.compact => AppIcons.cardView,
+              PosCatalogView.list => AppIcons.tableView,
+            },
+            tooltipKey: switch (value) {
+              PosCatalogView.images => PosKeys.imageGrid,
+              PosCatalogView.compact => PosKeys.compactGrid,
+              PosCatalogView.list => PosKeys.listView,
+            },
+            size: AppButtonSize.small,
+            variant: prefs.view == value
+                ? AppButtonVariant.secondary
+                : AppButtonVariant.text,
+            onPressed: () => onView(value),
+          ),
+        ),
+    ],
   );
 }

@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 
 import '../domain/pos_keys.dart';
 import '../domain/pos_final_models.dart';
 import 'pos_catalog_filters.dart';
+import 'pos_catalog_frame.dart';
 import 'pos_catalog_preferences.dart';
 import 'pos_controller.dart';
 import 'pos_catalog_results.dart';
@@ -215,85 +215,78 @@ class _PosCatalogState extends State<PosCatalog> {
           (row) => !favoritesOnly || prefs.favorites.contains(row.productId),
         )
         .toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (widget.scanService case final scanService?)
-          AppScanInput(
-            screenId: 'pos',
-            key: ValueKey(_inputRevision),
-            scanService: scanService,
-            onScan: widget.onScan ?? (_) {},
-            focusNode: widget.focus,
-            labelKey: PosKeys.scanSearch,
-            enabled: c.editable,
-            onQueryChanged: _search,
-            onQuerySubmitted: _submit,
-          )
-        else
-          AppTextField(
-            controller: search,
-            labelKey: PosKeys.scanSearch,
-            prefixIcon: AppIcons.search,
-            focusNode: widget.focus,
-            onChanged: _search,
-            onSubmitted: () => _submit(search.text),
-          ),
-        context.ui.spacing.gap(AppSpacing.xs),
-        PosCatalogFilters(
-          categories: categories,
-          selected: category,
-          pinned: prefs.pins,
-          onCategory: (value) {
-            category = value;
-            _load();
-          },
-          onPin: _pin,
-          onMoveFirst: _moveFirst,
-        ),
-        if (categoryFailed)
-          AppButton(
-            PosKeys.filtersLoadFailed,
-            onPressed: _categories,
-            variant: AppButtonVariant.outlined,
-          ),
-        context.ui.spacing.gap(AppSpacing.xs),
-        PosCatalogToolbar(
-          prefs: prefs,
-          available: available,
-          favoritesOnly: favoritesOnly,
-          onAvailable: () {
-            available = !available;
-            _load();
-          },
-          onSort: () {
-            prefs.bestSelling = !prefs.bestSelling;
-            _savePrefs();
-            _load();
-          },
-          onFavorites: () => setState(() => favoritesOnly = !favoritesOnly),
-          onView: (value) {
-            setState(() => prefs.view = value);
-            _savePrefs();
-          },
-        ),
-        context.ui.spacing.gap(AppSpacing.sm),
-        Expanded(
-          child: PosCatalogResults(
-            controller: c,
-            rows: shown,
-            prefs: prefs,
-            busy: busy,
-            failed: failed,
-            hasMore: hasMore,
-            onFavorite: _favorite,
-            onAdded: widget.onAdded,
-            onMore: () => _load(more: true),
-            onRetry: _load,
-            onReset: _filtered ? _resetFilters : null,
-          ),
-        ),
-      ],
+    return PosCatalogFrame(
+      shown: busy || failed ? null : shown.length,
+      input: widget.scanService != null
+          ? AppScanInput(
+              screenId: 'pos',
+              key: ValueKey(_inputRevision),
+              scanService: widget.scanService!,
+              onScan: widget.onScan ?? (_) {},
+              focusNode: widget.focus,
+              labelKey: PosKeys.scanSearch,
+              enabled: c.editable,
+              onQueryChanged: _search,
+              onQuerySubmitted: _submit,
+            )
+          : AppTextField(
+              controller: search,
+              labelKey: PosKeys.scanSearch,
+              prefixIcon: AppIcons.search,
+              focusNode: widget.focus,
+              onChanged: _search,
+              onSubmitted: () => _submit(search.text),
+            ),
+      filters: PosCatalogFilters(
+        categories: categories,
+        selected: category,
+        pinned: prefs.pins,
+        onCategory: (value) {
+          category = value;
+          _load();
+        },
+        onPin: _pin,
+        onMoveFirst: _moveFirst,
+      ),
+      retry: categoryFailed
+          ? AppButton(
+              PosKeys.filtersLoadFailed,
+              onPressed: _categories,
+              variant: AppButtonVariant.outlined,
+            )
+          : null,
+      toolbar: PosCatalogToolbar(
+        prefs: prefs,
+        available: available,
+        favoritesOnly: favoritesOnly,
+        onAvailable: () {
+          available = !available;
+          _load();
+        },
+        onSort: () {
+          prefs.bestSelling = !prefs.bestSelling;
+          _savePrefs();
+          _load();
+        },
+        onFavorites: () => setState(() => favoritesOnly = !favoritesOnly),
+        onView: (value) {
+          setState(() => prefs.view = value);
+          _savePrefs();
+        },
+      ),
+      results: PosCatalogResults(
+        controller: c,
+        rows: shown,
+        prefs: prefs,
+        busy: busy,
+        failed: failed,
+        hasMore: hasMore,
+        onFavorite: _favorite,
+        onAdded: widget.onAdded,
+        onMore: () => _load(more: true),
+        onRetry: _load,
+        onReset: _filtered ? _resetFilters : null,
+      ),
     );
   }
 }

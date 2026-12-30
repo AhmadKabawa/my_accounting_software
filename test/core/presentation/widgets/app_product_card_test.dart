@@ -38,6 +38,47 @@ void main() {
     });
   }
 
+  testWidgets('quick action fits above options within the grid extent', (
+    tester,
+  ) async {
+    const layout = ProductCardLayout.images;
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.rtl,
+        textScale: 1.3,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => SizedBox(
+              width: 220,
+              height: AppProductCard.extent(
+                context,
+                layout,
+                220,
+                quickAction: true,
+              ),
+              child: const AppProductCard(
+                layout: layout,
+                uniform: true,
+                quickAction: true,
+                media: Text('cover'),
+                title: Text('shirt'),
+                price: Text('price'),
+                status: Text('stock'),
+                action: Text('add'),
+                options: Text('options'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(
+      tester.getBottomLeft(find.text('add')).dy,
+      lessThan(tester.getTopLeft(find.text('options')).dy),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('uniform cards reserve space before options load', (tester) async {
     Widget card(String label, Widget? options) => AppProductCard(
       key: ValueKey(label),

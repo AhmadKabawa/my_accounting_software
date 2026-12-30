@@ -9,24 +9,6 @@ extension _PosSaleCartHeader on _PosSaleState {
       (p) => p['price_list_id'] == basket.listId,
     );
     final currentList = currentLists.isEmpty ? null : currentLists.first;
-    final tabs = PosBasketTabs(
-      controller: c,
-      onTabSwitched: (index) async {
-        _updateUi(() => selected = 0);
-        await c.switchBasketTab(index);
-        _focus();
-      },
-      onTabAdded: () async {
-        _updateUi(() => selected = 0);
-        await c.addBasketTab();
-        _focus();
-      },
-      onTabClosed: (index) async {
-        _updateUi(() => selected = 0);
-        await c.closeBasketTab(index);
-        _focus();
-      },
-    );
     final customer = Row(
       children: [
         Expanded(
@@ -36,6 +18,7 @@ extension _PosSaleCartHeader on _PosSaleState {
                   icon: AppIcons.person,
                   expand: true,
                   size: AppButtonSize.small,
+                  density: AppDensity.compact,
                   onPressed: c.editable
                       ? () => _dialog(() => showPosCustomer(context, c))
                       : null,
@@ -46,6 +29,7 @@ extension _PosSaleCartHeader on _PosSaleState {
                   icon: AppIcons.customers,
                   expand: true,
                   size: AppButtonSize.small,
+                  density: AppDensity.compact,
                   onPressed: c.editable
                       ? () => _dialog(() => showPosCustomer(context, c))
                       : null,
@@ -58,108 +42,128 @@ extension _PosSaleCartHeader on _PosSaleState {
             AppIcons.close,
             tooltipKey: PosKeys.removeCustomer,
             size: AppButtonSize.small,
+            density: AppDensity.compact,
             variant: AppButtonVariant.text,
             onPressed: c.editable ? () => c.customer(null, null) : null,
           ),
         ],
       ],
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (PosLayout.compact(context)) ...[
-          tabs,
+    return AppCard(
+      padding: AppSpacing.xs,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_compact) ...[
+            _basketTabs(),
+            context.ui.spacing.gap(AppSpacing.xs),
+            customer,
+          ] else
+            Row(
+              children: [
+                const AppIcon(
+                  AppIcons.sale,
+                  tone: AppIconTone.primary,
+                  size: AppIconSize.sm,
+                ),
+                SizedBox(width: context.ui.spacing.xs),
+                const Flexible(
+                  child: AppText(
+                    PosWorkspaceKeys.currentInvoice,
+                    type: AppTextType.titleSmall,
+                    maxLines: 1,
+                    useEllipsis: true,
+                  ),
+                ),
+                SizedBox(width: context.ui.spacing.xs),
+                Expanded(flex: 2, child: customer),
+              ],
+            ),
           context.ui.spacing.gap(AppSpacing.xs),
-          customer,
-        ] else
           Row(
             children: [
-              Expanded(child: tabs),
-              SizedBox(width: context.ui.spacing.xs),
-              Expanded(child: customer),
-            ],
-          ),
-        context.ui.spacing.gap(AppSpacing.xs),
-        Row(
-          children: [
-            Expanded(
-              flex: 3,
-              child: AppDropdownMenu(
-                anchorBuilder: (context, toggle, open) => AppButton.raw(
-                  currentList?['name']?.toString() ??
-                      PosKeys.priceList.tr(context: context),
-                  icon: AppIcons.expand,
-                  expand: true,
-                  size: AppButtonSize.small,
-                  variant: AppButtonVariant.outlined,
-                  onPressed: c.editable && lists.isNotEmpty ? toggle : null,
-                ),
-                children: [
-                  for (final list in lists)
-                    AppDropdownItem.raw(
-                      label: list['name'].toString(),
-                      selected: list['price_list_id'] == basket.listId,
-                      onPressed: () async {
-                        if (list['price_list_id'] != basket.listId) {
-                          await _reprice(list, basket.currency);
-                        }
-                      },
-                    ),
-                ],
-              ),
-            ),
-            SizedBox(width: context.ui.spacing.xs),
-            Expanded(
-              flex: 2,
-              child: AppDropdownMenu(
-                anchorBuilder: (context, toggle, open) => Tooltip(
-                  message: PosKeys.invoiceCurrency.tr(context: context),
-                  child: AppButton.raw(
-                    posCurrencyName(c, basket.currency),
-                    key: const ValueKey('pos.invoice.currency'),
+              Expanded(
+                flex: 3,
+                child: AppDropdownMenu(
+                  anchorBuilder: (context, toggle, open) => AppButton.raw(
+                    currentList?['name']?.toString() ??
+                        PosKeys.priceList.tr(context: context),
                     icon: AppIcons.expand,
                     expand: true,
                     size: AppButtonSize.small,
+                    density: AppDensity.compact,
                     variant: AppButtonVariant.outlined,
-                    onPressed: c.editable && currentList != null
-                        ? toggle
-                        : null,
+                    onPressed: c.editable && lists.isNotEmpty ? toggle : null,
                   ),
-                ),
-                children: [
-                  for (final currency in c.currencies.values)
-                    if (currency['is_active'] == true)
+                  children: [
+                    for (final list in lists)
                       AppDropdownItem.raw(
-                        label: currency['code'].toString(),
-                        selected: currency['id'] == basket.currency,
+                        label: list['name'].toString(),
+                        selected: list['price_list_id'] == basket.listId,
                         onPressed: () async {
-                          if (currentList != null &&
-                              currency['id'] != basket.currency) {
-                            await _reprice(currentList, currency['id'] as int);
+                          if (list['price_list_id'] != basket.listId) {
+                            await _reprice(list, basket.currency);
                           }
                         },
                       ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            SizedBox(width: context.ui.spacing.xs),
-            AppIconButton(
-              c.sound ? AppIcons.notifications : AppIcons.block,
-              tooltipKey: PosKeys.sound,
-              size: AppButtonSize.small,
-              variant: c.sound
-                  ? AppButtonVariant.primary
-                  : AppButtonVariant.outlined,
-              onPressed: () {
-                _updateUi(() => c.sound = !c.sound);
-                _focus();
-              },
-            ),
-          ],
-        ),
-        if (hasCustomer && c.customerContext != null)
-          PosCustomerBalances(controller: c),
-      ],
+              SizedBox(width: context.ui.spacing.xs),
+              Expanded(
+                flex: 2,
+                child: AppDropdownMenu(
+                  anchorBuilder: (context, toggle, open) => Tooltip(
+                    message: PosKeys.invoiceCurrency.tr(context: context),
+                    child: AppButton.raw(
+                      posCurrencyName(c, basket.currency),
+                      key: const ValueKey('pos.invoice.currency'),
+                      icon: AppIcons.expand,
+                      expand: true,
+                      size: AppButtonSize.small,
+                      density: AppDensity.compact,
+                      variant: AppButtonVariant.outlined,
+                      onPressed: c.editable && currentList != null
+                          ? toggle
+                          : null,
+                    ),
+                  ),
+                  children: [
+                    for (final currency in c.currencies.values)
+                      if (currency['is_active'] == true)
+                        AppDropdownItem.raw(
+                          label: currency['code'].toString(),
+                          selected: currency['id'] == basket.currency,
+                          onPressed: () async {
+                            if (currentList != null &&
+                                currency['id'] != basket.currency) {
+                              await _reprice(currentList, currency['id'] as int);
+                            }
+                          },
+                        ),
+                  ],
+                ),
+              ),
+              SizedBox(width: context.ui.spacing.xs),
+              AppIconButton(
+                c.sound ? AppIcons.notifications : AppIcons.block,
+                tooltipKey: PosKeys.sound,
+                size: AppButtonSize.small,
+                density: AppDensity.compact,
+                variant: c.sound
+                    ? AppButtonVariant.primary
+                    : AppButtonVariant.outlined,
+                onPressed: () {
+                  _updateUi(() => c.sound = !c.sound);
+                  _focus();
+                },
+              ),
+            ],
+          ),
+          if (hasCustomer && c.customerContext != null)
+            PosCustomerBalances(controller: c),
+        ],
+      ),
     );
   }
 }

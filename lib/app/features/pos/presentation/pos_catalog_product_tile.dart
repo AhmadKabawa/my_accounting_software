@@ -172,8 +172,16 @@ class _ProductTileState extends State<PosCatalogProductTile> {
             namedArgs: {'count': qty.toString()},
           )].join(' · ')
         : stockLabel;
+    final favorite = AppIconButton(
+      widget.favorite ? AppIcons.star : AppIcons.starOutline,
+      tooltipKey: PosKeys.favorites,
+      onPressed: widget.interactive ? widget.onFavorite : null,
+      size: AppButtonSize.small,
+      color: widget.favorite ? scheme.primary : scheme.onSurfaceVariant,
+    );
     return AppProductCard(
       uniform: true,
+      quickAction: true,
       layout: switch (widget.view) {
         PosCatalogView.images => ProductCardLayout.images,
         PosCatalogView.compact => ProductCardLayout.compact,
@@ -189,18 +197,27 @@ class _ProductTileState extends State<PosCatalogProductTile> {
           useEllipsis: true,
         ),
       ),
-      media: ColoredBox(
-        color: scheme.surfaceContainerLow,
-        child: image != null && image.isNotEmpty
-            ? AppImage.network(image, semanticsLabel: title, fit: BoxFit.contain)
-            : const Center(child: AppIcon(AppIcons.image, size: AppIconSize.lg)),
+      media: Stack(
+        fit: StackFit.expand,
+        children: [
+          ColoredBox(
+            color: scheme.surfaceContainerLow,
+            child: image != null && image.isNotEmpty
+                ? AppImage.network(image, semanticsLabel: title, fit: BoxFit.contain)
+                : const Center(child: AppIcon(AppIcons.image, size: AppIconSize.lg)),
+          ),
+          PositionedDirectional(
+            top: context.ui.spacing.xs,
+            end: context.ui.spacing.xs,
+            child: Material(
+              shape: const CircleBorder(),
+              color: scheme.surface,
+              child: favorite,
+            ),
+          ),
+        ],
       ),
-      accessory: AppIconButton(
-        widget.favorite ? AppIcons.star : AppIcons.starOutline,
-        tooltipKey: PosKeys.favorites,
-        onPressed: widget.interactive ? widget.onFavorite : null,
-        size: AppButtonSize.small,
-      ),
+      accessory: widget.view == PosCatalogView.images ? null : favorite,
       price: price == null
           ? const AppText(PosKeys.noPrice, type: AppTextType.bodySmall)
           : posMoney(c, Money(price, c.basket!.currency)),
@@ -244,7 +261,7 @@ class _ProductTileState extends State<PosCatalogProductTile> {
               icon: out && branches ? AppIcons.warehouses : AppIcons.add,
               isLoading: adding,
               expand: true,
-              variant: out ? AppButtonVariant.outlined : AppButtonVariant.primary,
+              variant: out ? AppButtonVariant.outlined : AppButtonVariant.secondary,
               onPressed: enabled ? add : widget.interactive && out && branches && id != null ? lookup : null,
             ),
           ),

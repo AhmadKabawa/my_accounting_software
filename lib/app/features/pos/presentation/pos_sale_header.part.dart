@@ -1,6 +1,25 @@
 part of 'pos_sale.dart';
 
 extension _PosSaleHeader on _PosSaleState {
+  Widget _basketTabs() => PosBasketTabs(
+      controller: c,
+      onTabSwitched: (index) async {
+        _updateUi(() => selected = 0);
+        await c.switchBasketTab(index);
+        _focus();
+      },
+      onTabAdded: () async {
+        _updateUi(() => selected = 0);
+        await c.addBasketTab();
+        _focus();
+      },
+      onTabClosed: (index) async {
+        _updateUi(() => selected = 0);
+        await c.closeBasketTab(index);
+        _focus();
+      },
+    );
+
   Widget _buildHeader(BuildContext context) {
     final elapsed = DateTime.now().difference(
       c.shift!.openedAt ?? DateTime.now(),
@@ -21,7 +40,14 @@ extension _PosSaleHeader on _PosSaleState {
               tone: AppIconTone.primary,
             ),
             SizedBox(width: context.ui.spacing.xs),
-            AppText.raw(terminal, type: AppTextType.titleSmall),
+            Flexible(
+              child: AppText.raw(
+                terminal,
+                maxLines: 1,
+                useEllipsis: true,
+                type: AppTextType.titleSmall,
+              ),
+            ),
           ],
         ),
         Row(
@@ -33,10 +59,14 @@ extension _PosSaleHeader on _PosSaleState {
               tone: AppIconTone.neutral,
             ),
             SizedBox(width: context.ui.spacing.xs),
-            AppText.raw(
-              c.access.state.snapshot!.username,
-              type: AppTextType.bodySmall,
-              color: muted,
+            Flexible(
+              child: AppText.raw(
+                c.access.state.snapshot!.username,
+                type: AppTextType.bodySmall,
+                maxLines: 1,
+                useEllipsis: true,
+                color: muted,
+              ),
             ),
           ],
         ),
@@ -184,7 +214,7 @@ extension _PosSaleHeader on _PosSaleState {
         ),
       ],
     );
-    final compact = PosLayout.compact(context);
+    final compact = _compact;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -201,13 +231,21 @@ extension _PosSaleHeader on _PosSaleState {
                 )
               : Row(
                   children: [
+                    const AppText(
+                      PosWorkspaceKeys.workspace,
+                      type: AppTextType.titleLarge,
+                    ),
+                    SizedBox(width: context.ui.spacing.md),
                     Expanded(
+                      flex: 2,
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: identity,
                       ),
                     ),
                     SizedBox(width: context.ui.spacing.sm),
+                    Expanded(child: _basketTabs()),
+                    SizedBox(width: context.ui.spacing.xs),
                     actions,
                   ],
                 ),

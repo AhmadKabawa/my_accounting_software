@@ -110,7 +110,7 @@ class PosCatalogResults extends StatelessWidget {
           PosCatalogView.compact => ProductCardLayout.compact,
           PosCatalogView.list => ProductCardLayout.list,
         };
-        final width = AppComponentSize.fieldMediumWidth.of(context) *
+        final width = AppComponentSize.compactContentMinWidth.of(context) *
             scale.clamp(1.0, 2.0);
         final columns = layout == ProductCardLayout.list
             ? 1
@@ -121,7 +121,12 @@ class PosCatalogResults extends StatelessWidget {
             crossAxisCount: columns,
             crossAxisSpacing: gap,
             mainAxisSpacing: gap,
-            mainAxisExtent: AppProductCard.extent(context, layout, cell),
+            mainAxisExtent: AppProductCard.extent(
+              context,
+              layout,
+              cell,
+              quickAction: true,
+            ),
           ),
           itemCount: count,
           itemBuilder: item,

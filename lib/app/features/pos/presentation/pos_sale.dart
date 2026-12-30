@@ -22,6 +22,7 @@ import 'package:accounting_software/app/core/presentation/widgets/pos_layout/pos
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
 import 'localization/pos_collection_keys.dart';
+import 'localization/pos_workspace_keys.dart';
 import 'pos_basket_tabs.dart';
 import 'pos_cart.dart';
 import 'pos_catalog.dart';
@@ -67,6 +68,7 @@ class _PosSaleState extends State<PosSale> {
   final searchFocus = FocusNode();
   int selected = 0;
   bool modal = false;
+  bool _compact = true;
   Future<AppKey?>? _expenseCheck;
   int heldCount = 0;
   Timer? timer, flashTimer;
@@ -107,7 +109,7 @@ class _PosSaleState extends State<PosSale> {
   }
 
   void _focus() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (mounted && !modal && c.editable && !PosLayout.compact(context)) {
+    if (mounted && !modal && c.editable && !_compact) {
       searchFocus.requestFocus();
     }
   });
@@ -121,5 +123,11 @@ class _PosSaleState extends State<PosSale> {
   }
 
   @override
-  Widget build(BuildContext context) => this._buildLayout(context);
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, bounds) {
+      // F2 and scanner focus must follow the area left by the sidebar.
+      _compact = bounds.maxWidth < PosLayout.wideBreakpoint;
+      return this._buildLayout(context);
+    },
+  );
 }

@@ -7,7 +7,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_scan_input
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_models.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_cart.dart';
-import 'package:accounting_software/app/features/pos/presentation/pos_catalog.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_customer.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_sale.dart';
@@ -200,7 +199,7 @@ void main() {
     try {
       final search = find
           .descendant(
-            of: find.byType(PosCatalog),
+            of: find.byType(AppScanInput),
             matching: find.byType(EditableText),
           )
           .first;
