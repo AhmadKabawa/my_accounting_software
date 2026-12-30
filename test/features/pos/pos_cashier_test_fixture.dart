@@ -284,6 +284,19 @@ class _Repo extends PosRepository {
     int? invoiceCurrency,
   }) async {
     if (barcode) return query == 'SKU-10' ? [_variant(10)] : [];
+    if (options && product == 10) {
+      return [
+        _variant(10),
+        for (final id in [12, 13])
+          PosVariant({
+            ..._variant(id).json,
+            'product_id': 10,
+            'color_name': id == 12 ? 'Red' : 'Blue',
+            'size_name': id == 12 ? 'L' : 'M',
+            'unit_price': id == 12 ? '12.50' : '18.50',
+          }),
+      ];
+    }
     return [
       for (final id in [10, 11])
         if ((product == null || product == id) &&

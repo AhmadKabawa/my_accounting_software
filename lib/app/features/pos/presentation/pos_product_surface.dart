@@ -7,6 +7,7 @@ class PosProductSurface extends StatelessWidget {
   const PosProductSurface({
     super.key,
     required this.strip,
+    required this.expanded,
     required this.media,
     required this.title,
     required this.price,
@@ -16,63 +17,80 @@ class PosProductSurface extends StatelessWidget {
     this.onTap,
   });
 
-  final bool strip;
+  final bool strip, expanded;
   final Widget media, title, price, status, options, action;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    if (!strip) {
-      return AppProductCard(
-        uniform: true,
-        quickAction: true,
-        layout: ProductCardLayout.images,
-        onTap: onTap,
-        title: title,
-        media: media,
-        price: price,
-        status: status,
-        options: options,
-        action: action,
-      );
-    }
     final gap = context.ui.spacing.sm;
+    final identity = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        title,
+        context.ui.spacing.gap(AppSpacing.xs),
+        price,
+        status,
+      ],
+    );
+    final details = [
+      if (expanded) ...[
+        context.ui.spacing.gap(AppSpacing.xs),
+        options,
+      ],
+      context.ui.spacing.gap(AppSpacing.xs),
+      action,
+    ];
     return AppCard(
-      key: const ValueKey('pos.product.strip'),
+      key: ValueKey(strip ? 'pos.product.strip' : 'pos.product.card'),
       padding: AppSpacing.sm,
       onTap: onTap,
       child: LayoutBuilder(
         builder: (context, bounds) {
-          final wide = AppProductCard.horizontal(context, bounds.maxWidth);
-          final identity = Row(
-            children: [
-              SizedBox.square(
-                dimension: AppComponentSize.gridTileHeight.of(context) / 2,
-                child: media,
+          final wide = strip && AppProductCard.horizontal(context, bounds.maxWidth);
+          final photo = SizedBox(
+            height: AppComponentSize.gridTileHeight.of(context) / (strip ? 3 : 2),
+            child: media,
+          );
+          if (wide) {
+            return Row(children: [
+              SizedBox(
+                width: AppComponentSize.gridTileHeight.of(context) / 2,
+                child: photo,
               ),
+              SizedBox(width: gap),
+              Expanded(child: identity),
               SizedBox(width: gap),
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [title, price, status],
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: details,
                 ),
               ),
-            ],
-          );
-          if (wide) {
-            return Row(children: [
-              Expanded(flex: 4, child: identity),
-              SizedBox(width: gap),
-              Expanded(flex: 3, child: options),
-              SizedBox(width: gap),
-              Expanded(flex: 2, child: action),
             ]);
           }
           return Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [identity, options, action],
+            children: [
+              if (strip)
+                Row(children: [
+                  SizedBox(
+                    width: AppComponentSize.gridTileHeight.of(context) / 3,
+                    child: photo,
+                  ),
+                  SizedBox(width: gap),
+                  Expanded(child: identity),
+                ])
+              else ...[
+                photo,
+                SizedBox(height: gap),
+                identity,
+              ],
+              ...details,
+            ],
           );
         },
       ),

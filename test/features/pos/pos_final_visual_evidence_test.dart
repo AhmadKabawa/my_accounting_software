@@ -249,6 +249,13 @@ void main() {
             findsOneWidget,
           );
         }
+        final tile = find.descendant(
+          of: find.byKey(const ValueKey('pos.products')),
+          matching: find.text('Item 10'),
+        );
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('pos.size.L')), findsOneWidget);
         if (width >= 1366) {
           final rail = tester.widget<AppDoubleSidebar>(
             find.byType(AppDoubleSidebar),
@@ -262,7 +269,10 @@ void main() {
             productX,
             greaterThan(tester.getCenter(find.byType(PosCart)).dx),
           );
-          expect(_button(PosKeys.addItem).first.hitTestable(), findsOneWidget);
+          final add = _button(PosKeys.addItem).first;
+          await tester.ensureVisible(add);
+          await tester.pumpAndSettle();
+          expect(add.hitTestable(), findsOneWidget);
         } else {
           await _capture(tester, 'catalog-$name');
           await tester.tap(_invoice);

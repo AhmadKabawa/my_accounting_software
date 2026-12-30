@@ -14,12 +14,15 @@ class PosTileChoices extends StatelessWidget {
     required this.active,
     required this.swatches,
     required this.onSelect,
+    required this.onSize,
+    required this.canAdd,
   });
 
   final List<PosProductVariant> rows;
   final PosProductVariant active;
   final Map<int, String> swatches;
-  final ValueChanged<PosProductVariant> onSelect;
+  final ValueChanged<PosProductVariant> onSelect, onSize;
+  final bool Function(PosProductVariant) canAdd;
 
   static bool sellable(PosProductVariant row) =>
       row.price != null && row.available.sign > 0;
@@ -56,7 +59,7 @@ class PosTileChoices extends StatelessWidget {
             for (final size in sizes)
               _size(context, size, rows.where(
                 (r) => r.color == active.color && r.size == size,
-              ).firstOrNull),
+              )),
           ]),
       ],
     );
@@ -103,10 +106,11 @@ class PosTileChoices extends StatelessWidget {
     );
   }
 
-  Widget _size(BuildContext context, String? size, PosProductVariant? row) {
+  Widget _size(BuildContext context, String? size, Iterable<PosProductVariant> matches) {
+    final row = matches.where(canAdd).firstOrNull ?? matches.firstOrNull;
     final selected = active.size == size;
     final label = size ?? PosKeys.noSize.tr(context: context);
-    final enabled = row != null && sellable(row);
+    final enabled = row != null && canAdd(row);
     return Semantics(
       selected: selected,
       child: Tooltip(
@@ -120,7 +124,7 @@ class PosTileChoices extends StatelessWidget {
         child: AppButton.raw(
           label,
           key: ValueKey('pos.size.$size'),
-          onPressed: enabled ? () => onSelect(row) : null,
+          onPressed: enabled ? () => onSize(row) : null,
           size: AppButtonSize.small,
           variant: selected ? AppButtonVariant.primary : AppButtonVariant.outlined,
         ),

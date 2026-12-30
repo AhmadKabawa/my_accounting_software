@@ -165,6 +165,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       final sizes = find.byKey(const ValueKey('pos.size.L'));
+      expect(sizes, findsNothing);
+      await tester.tap(find.text('قميص قطني طويل الأكمام'));
+      await tester.pumpAndSettle();
+      expect(c.basket!.lines, isEmpty);
       final position = tester.getCenter(sizes);
       final colors = find.byType(AppColorSwatch);
       expect(colors, findsNWidgets(2));
@@ -182,6 +186,7 @@ void main() {
       expect(tester.widget<AppButton>(sizes).onPressed, isNotNull);
       expect(c.basket!.lines, isEmpty);
       final add = find.text(PosKeys.addItem.ar);
+      expect(tester.getCenter(add).dy, greaterThan(tester.getCenter(sizes).dy));
       await tester.ensureVisible(add);
       await tester.pumpAndSettle();
       await tester.tap(add);
@@ -190,6 +195,15 @@ void main() {
       expect(c.basket!.lines.single.variant.id, 10);
       expect(find.byType(PosVariantPicker), findsNothing);
       expect(find.textContaining('في السلة'), findsOneWidget);
+      await tester.ensureVisible(sizes);
+      await tester.tap(sizes);
+      await tester.pumpAndSettle();
+      expect(adds, 2);
+      expect(c.basket!.lines.last.variant.id, 12);
+      expect(c.basket!.lines.last.quantity, Decimal.one);
+      await tester.tap(find.text('قميص قطني طويل الأكمام'));
+      await tester.pumpAndSettle();
+      expect(sizes, findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

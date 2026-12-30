@@ -20,6 +20,8 @@ import 'pos_tile_choices.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'pos_catalog_variant_dialog.dart';
 
+part 'pos_product_actions.part.dart';
+
 class PosCatalogProductTile extends StatefulWidget {
   const PosCatalogProductTile({
     super.key,
@@ -54,95 +56,43 @@ class _ProductTileState extends State<PosCatalogProductTile> {
   int _interactionRevision = 0;
   final elsewhere = <int, bool>{};
 
+  bool expanded = false;
+  bool loading = false;
+  List<PosProductVariant>? disambiguate;
+
   @override
   void initState() {
     super.initState();
-    if (multiple) {
-      _load();
-    } else {
-      _checkBranch(widget.item.singleVariantId!, widget.item.available);
-    }
+    if (!multiple) _checkBranch(widget.item.singleVariantId!, widget.item.available);
   }
 
   @override
   void didUpdateWidget(covariant PosCatalogProductTile oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.interactive && !widget.interactive) _interactionRevision++;
-  }
-
-  Future<void> _load() async {
-    try {
-      final result = await loadPosOptions(c, product);
-      if (!mounted) return;
-      if (result.isEmpty) {
-        setState(() => failed = true);
-        return;
-      }
-      rows = result;
-      final match = widget.item.matchedVariantId;
-      _select(rows.where((r) => r.variantId == match).firstOrNull ??
-          PosTileChoices.initial(rows));
-      if (rows.any((r) => r.color != null && r.swatchHex == null)) {
-        final colors = await c.repo.catalogSwatchColors(product)
-            .onError((_, _) => const <int, String>{});
-        if (mounted) setState(() => swatches = colors);
-      }
-    } catch (_) {
-      if (mounted) setState(() => failed = true);
+    if (oldWidget.interactive && !widget.interactive) {
+      _interactionRevision++;
+      loading = false;
+      rows = [];
+      disambiguate = null;
+      active = null;
+      elsewhere.clear();
+    }
+    if (!oldWidget.interactive && widget.interactive) {
+      if (expanded) _load();
+      if (!multiple) _checkBranch(widget.item.singleVariantId!, widget.item.available);
     }
   }
 
-  void _select(PosProductVariant row) {
-    setState(() => active = row);
-    _checkBranch(row.variantId, row.available);
-  }
-
-  Future<void> _checkBranch(int id, Decimal available) async {
-    if (!branches || elsewhere.containsKey(id) ||
-        available.sign > 0) return;
-    final branch = c.access.state.selectedBranchId;
-    try {
-      final stock = await c.repo.rows('branch_stock_lookup', {
-        'p_variant': id,
-        'p_current_branch': branch,
-      });
-      if (!mounted || !branches || c.access.state.selectedBranchId != branch) return;
-      setState(() {
-        elsewhere[id] = stock.any(
-          (r) => posDecimal(r['quantity_available']).sign > 0,
-        );
-      });
-    } catch (_) {
-      // Unknown is different from zero. The lookup button supports retry.
-    }
-  }
-
-  Future<void> _resolve({bool ambiguous = false}) async {
-    if (adding || !c.editable || !widget.interactive) return;
-    final revision = _interactionRevision;
-    setState(() => adding = true);
-    try {
-      final chosen = await choosePosCatalogVariant(
-        context, c, productId: product, title: widget.item.name,
-        preferredVariantId: ambiguous ? null : active?.variantId ?? widget.item.singleVariantId,
-      );
-      if (mounted && widget.interactive && revision == _interactionRevision &&
-          chosen != null && await c.add(chosen) && mounted) {
-        widget.onAdded();
-      }
-    } catch (e) {
-      c.report(e);
-    } finally {
-      if (mounted) setState(() => adding = false);
-    }
+  void update(VoidCallback change) {
+    if (mounted) setState(change);
   }
 
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
     final title = item.name;
-    final image = item.image;
-    final pending = multiple && active == null;
+    final image = active?.image ?? item.image;
+    final pending = expanded && active == null;
     final price = active == null ? item.priceMin : active!.price;
     final id = active?.variantId ?? item.singleVariantId;
     final stock = active?.available ?? item.available;
@@ -157,7 +107,13 @@ class _ProductTileState extends State<PosCatalogProductTile> {
     final enabled = widget.interactive && !pending && !adding && c.editable &&
         (ambiguous || (price != null && enough));
     final scheme = Theme.of(context).colorScheme;
-    void add() => _resolve(ambiguous: ambiguous);
+    void add() {
+      if (active == null) {
+        _resolve(item.singleVariantId!);
+      } else {
+        _choose(active!);
+      }
+    }
     void lookup() => showBranchStock(context, c, id!, title, choices: rows);
 
     final stockLabel = out
@@ -166,7 +122,7 @@ class _ProductTileState extends State<PosCatalogProductTile> {
             context: context,
             namedArgs: {'count': stock.toString()},
           );
-    final status = multiple && qty > Decimal.zero && !out
+    final status = rows.isNotEmpty && qty > Decimal.zero && !out
         ? [stockLabel, PosKeys.inBasketCount.tr(
             context: context,
             namedArgs: {'count': qty.toString()},
@@ -181,7 +137,8 @@ class _ProductTileState extends State<PosCatalogProductTile> {
     );
     return PosProductSurface(
       strip: widget.view == PosCatalogView.list,
-      onTap: !multiple && enabled ? add : null,
+      expanded: expanded,
+      onTap: widget.interactive && !adding ? _toggle : null,
       title: Tooltip(
         message: title,
         child: AppText.raw(
@@ -224,28 +181,91 @@ class _ProductTileState extends State<PosCatalogProductTile> {
           useEllipsis: true,
         ),
       ),
-      options: pending
-          ? Center(
-              child: failed
-                  ? AppButton(PosKeys.retry, onPressed: !widget.interactive ? null : () {
-                      setState(() => failed = false);
-                      _load();
-                    })
-                  : const AppLoadingIndicator(),
-            )
-          : multiple
-          ? AbsorbPointer(
-              absorbing: adding || !widget.interactive,
-              child: PosTileChoices(
-                rows: rows,
-                active: active!,
-                swatches: swatches,
-                onSelect: _select,
-              ),
-            )
-          : _single(context, qty),
-      action: Row(
+      options: _details(context),
+      action: _action(
+        context,
+        id: id,
+        enabled: enabled,
+        out: out,
+        enough: enough,
+        pending: pending,
+        ambiguous: ambiguous,
+        add: add,
+        lookup: lookup,
+      ),
+    );
+  }
+
+  Widget _details(BuildContext context) {
+    if (failed) {
+      return AppButton(PosKeys.retry, onPressed: widget.interactive ? _load : null);
+    }
+    if (active == null) return const Center(child: AppLoadingIndicator());
+    final matches = disambiguate;
+    return AbsorbPointer(
+      absorbing: adding || !widget.interactive,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          PosTileChoices(
+            rows: rows,
+            active: active!,
+            swatches: swatches,
+            onSelect: _select,
+            onSize: _choose,
+            canAdd: _enough,
+          ),
+          if (matches != null)
+            PosVariantPicker(
+              key: ValueKey((active!.color, active!.size)),
+              title: widget.item.name,
+              controller: c,
+              rows: matches,
+              onPick: _resolve,
+            ),
+          if (active!.barcode case final code?)
+            AppText.raw(code, type: AppTextType.bodySmall),
+        ],
+      ),
+    );
+  }
+
+  Widget _action(
+    BuildContext context, {
+    required int? id,
+    required bool enabled,
+    required bool out,
+    required bool enough,
+    required bool pending,
+    required bool ambiguous,
+    required VoidCallback add,
+    required VoidCallback lookup,
+  }) {
+    if (!expanded && multiple) {
+      return AppButton(
+        PosKeys.select,
+        icon: AppIcons.expand,
+        variant: AppButtonVariant.outlined,
+        size: AppButtonSize.small,
+        onPressed: widget.interactive ? _toggle : null,
+      );
+    }
+    final stockAction = widget.interactive && branches && id != null && !adding
+        ? lookup
+        : null;
+    final direct = !expanded && !out && enough && !adding;
+    return Row(
+      children: [
+        if (direct)
+          AppIconButton(
+            AppIcons.add,
+            key: ValueKey('pos.plus.$product'),
+            tooltipKey: PosKeys.addItem,
+            variant: AppButtonVariant.primary,
+            onPressed: enabled ? add : null,
+          )
+        else
           Expanded(
             child: AppButton(
               ambiguous ? PosKeys.select : out && branches
@@ -255,37 +275,17 @@ class _ProductTileState extends State<PosCatalogProductTile> {
               isLoading: adding,
               expand: true,
               variant: out ? AppButtonVariant.outlined : AppButtonVariant.secondary,
-              onPressed: enabled ? add : widget.interactive && out && branches && id != null ? lookup : null,
+              onPressed: enabled ? add : out ? stockAction : null,
             ),
           ),
-          if (!out && branches && id != null)
-            AppIconButton(
-              AppIcons.warehouses,
-              tooltipKey: PosKeys.otherBranches,
-              onPressed: widget.interactive ? lookup : null,
-              size: AppButtonSize.small,
-            ),
-        ],
-      ),
+        if (!out && stockAction != null)
+          AppIconButton(
+            AppIcons.warehouses,
+            tooltipKey: PosKeys.otherBranches,
+            onPressed: stockAction,
+            size: AppButtonSize.small,
+          ),
+      ],
     );
   }
-
-  Widget _single(BuildContext context, Decimal qty) => Semantics(
-    liveRegion: true,
-    child: Row(
-      children: [
-        const AppIcon(AppIcons.purchase, size: AppIconSize.sm),
-        SizedBox(width: context.ui.spacing.xs),
-        Flexible(
-          child: AppText.raw(
-            PosKeys.inBasketCount.tr(
-              context: context,
-              namedArgs: {'count': qty.toString()},
-            ),
-            type: AppTextType.bodySmall,
-          ),
-        ),
-      ],
-    ),
-  );
 }
