@@ -17,7 +17,7 @@
 | `access/` | الدور الحالي والصلاحيات وفحص إظهار عناصر الواجهة | `access/cubit/access_cubit.dart` |
 | `di/` | تسجيل خدمات Core في GetIt | `di/service_locator.dart` |
 | `error/` | الاستثناءات الداخلية، Failure، التحويل والترجمة | `error/mappers/exception_mapper.dart` |
-| `foundation/` | أنواع ونتائج مشتركة، إعدادات، Logger، UseCases، التحقق، سياسة ورفع الصور، وعقود Quick Create المستقلة عن الميزات | `foundation/types/api_result.dart` و`foundation/image/` و`foundation/quick_create/` |
+| `foundation/` | معرّف UUID v4 لكل عملية يُعاد استخدامه عند المحاولة مجددًا، أنواع ونتائج مشتركة، إعدادات، Logger، UseCases، التحقق، سياسة ورفع الصور، وعقود Quick Create المستقلة عن الميزات | `newRequestId()` في `foundation/request_id.dart` و`foundation/types/api_result.dart` و`foundation/image/` و`foundation/quick_create/` |
 | `localization/` | اللغة الحالية، مفاتيح الترجمة، تحميل الترجمات واتجاه النص | `localization/cubit/locale_cubit.dart` |
 | `network/` | Dio وواجهته، Interceptors، الاتصال، الإلغاء، عقد Realtime ورفع Storage | `network/api_client_interface.dart` و`network/storage/storage_image_uploader.dart` |
 | `platform/` | قدرات المنصة، اختيار الصور والسحب والإفلات والمسح وتنفيذاتها المعزولة | `platform/platform_capabilities.dart` و`platform/file_drop/` و`platform/scan/` |
@@ -74,8 +74,6 @@
 - `FailureTranslator.translate(Failure)` (`error/translators/failure_translator.dart`): أداة مستقلة عن `ExceptionMapper`؛ تحوّل `Failure` إلى نص مترجم **مرة واحدة** (`failure.messageKey.tran`). لا يستهلكها كود فعّال حالياً: `AuthFlowCubit`/`SessionCubit` يمرران `failure.messageKey` (AppKey) إلى `FlashMessages` وتتم الترجمة وقت العرض. استخدمها فقط حيث يلزم `String` جاهز. الترتيب: `ExceptionMapper` (Exception → Failure) ثم الترجمة عند العرض. لا تترجم داخل Repository.
 
 ### Foundation
-
-- `newRequestId()` (`foundation/request_id.dart`): أنشئ UUID v4 مرة لكل عملية وأعد استخدامه في جميع محاولاتها.
 - `ApiResult<T>`: نتيجة طبقة البيانات (`ApiSuccess` و`ApiFailure`) مع `toEither()` و`toEitherAsync()`.
 - `PaginatedResult` و`PaginatedParser`: نتائج وتحليل الصفحات.
 - `SortCriteria<F>` و`SortCriterion<F>` (`foundation/types/sort_criteria.dart`): قائمة فرز غير قابلة للتعديل ومرتبة، بحقل فريد واتجاه مستقل لكل معيار؛ توفر الإضافة والحذف وتغيير الحقل والاتجاه والتحريك والترقية من رأس الجدول.
