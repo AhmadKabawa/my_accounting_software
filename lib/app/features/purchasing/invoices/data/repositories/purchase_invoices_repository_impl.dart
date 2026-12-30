@@ -34,6 +34,7 @@ class PurchaseInvoicesRepositoryImpl implements PurchaseInvoicesRepository {
           currentPage: page.currentPage,
           totalPages: page.totalPages,
           isFromCache: page.isFromCache,
+          totalIsExact: page.totalIsExact,
         ),
       ),
       failure: (exception) => Left(ExceptionMapper.map(exception)),
