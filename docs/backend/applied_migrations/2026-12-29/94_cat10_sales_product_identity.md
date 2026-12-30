@@ -27,7 +27,7 @@ Older payloads may omit the two fields. The UI can keep such lines separate.
    context for a fixture with two variants of one product, plus a separate
    product with the same label. Apply the migration and compare the payloads
    after removing the two new item keys. Compare totals and original receipt.
-3. Run [the fixture probe](94_cat10_sales_product_identity_tests.sql) using the
+3. Run [the fixture probe](tests/94_cat10_sales_product_identity_tests.sql) using the
    authorized actor, invoice and posted return IDs in that environment. Confirm
    `sales.view` plus branch scope on document reads, `sales.return`
    plus operating branch scope for the form, and denial for `anon`.
