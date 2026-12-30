@@ -1,0 +1,7 @@
+# 128 Customer and supplier code suggestion
+
+PP‑09 adds an opt-in `suggest_party_role_code(p_kind)` for authenticated actors with `parties.manage`. Two private PostgreSQL sequences allocate distinct customer and supplier suggestions and skip codes already stored in their respective tables. The suggested formats are `CUS-<number>` and `SUP-<number>`. Existing manual entry, optional codes, role-saving behavior and uniqueness constraints remain in use.
+
+A suggestion is not an owned record or a reservation against later manual entry. A discarded request may leave a sequence gap. On save, the existing unique index resolves a collision with a manually assigned code. Flutter should request or retry a suggestion explicitly and recover from a uniqueness conflict without overwriting a manually entered code.
+
+The [candidate](128_party_code_suggestion.sql), [SQL fixture](128_party_code_suggestion_tests.sql) and [targeted rollback](128_party_code_suggestion_rollback.sql) passed inside a rolled-back transaction on `mgtkjmkaydqrugvhplci`. Simulated role tests checked skipping an occupied code, distinct suggestions, both legacy save endpoints via `save_party_role`, unsupported role rejection and denied actor. There was no migration registration. Execute signed requests from two clients against an approved visible candidate to confirm distinct allocation under overlap and exercise manually occupied suggestions and a lost reply. No committed concurrency or Flutter acceptance yet.
