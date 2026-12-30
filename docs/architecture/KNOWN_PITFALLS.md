@@ -86,3 +86,7 @@
 - Two field treatments, floating labels and external picker labels, misaligned form boxes. Adopt AppFieldShell and verify box tops and heights.
 - Optional display currency led to raw money strings and live conversion of historical postings. Use AppBatchedMoneyText.resolved with the saved snapshot.
 - Empty sort handlers artificially satisfied CrudSortConfig. Bind two real sort keys to the query and verify their server order. See the [screen standard](../ui/screen_standard.md).
+
+## صلاحيات قراءة المجاميع المالية
+
+- T-B3: كان عرض رصيد التحويل يرد بصفر لصاحب `finance.manage` وحدها. سياسة السجل المالي حجبت الحركات، فحوّل `COALESCE` صف الربط الفارغ إلى صفر. أبقِ اكتشاف الحساب مستقلاً عن قراءة الرصيد، واختبر غياب صلاحية قراءة السجل بحساب رصيده الفعلي غير صفري. [دليل SQL](../backend/applied_migrations/2026-12-29/T_B3_TRANSFER_BALANCE_EVIDENCE.md) يعيد إنتاج الحالة؛ [اختبار المرشح 121](../backend/pending_migrations/121_transfer_balance_visibility_tests.sql) يفحص غياب الرصيد وحفاظ الدور المخوّل على قيمته. اختبار PostgREST الموقّع وعرض الحالة في Flutter ما زالا مطلوبين.
