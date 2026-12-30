@@ -100,9 +100,10 @@ class _PurchaseProductPickerState extends State<PurchaseProductPicker> {
         _error = null;
       });
     }
+    final requestedPage = _page + 1;
     final result = await widget.references.products(
       search: _search.text.trim(),
-      page: _page + 1,
+      page: requestedPage,
       brandIds: _brands,
       typeIds: _types,
     );
@@ -112,7 +113,9 @@ class _PurchaseProductPickerState extends State<PurchaseProductPicker> {
       result.fold((failure) => _error = failure.messageKey, (page) {
         _products.addEntries(page.items.map((item) => MapEntry(item.id, item)));
         _page = page.currentPage;
-        _more = page.hasNextPage && page.items.isNotEmpty;
+        _more = page.currentPage == requestedPage &&
+            page.hasNextPage &&
+            page.items.isNotEmpty;
       });
     });
   }

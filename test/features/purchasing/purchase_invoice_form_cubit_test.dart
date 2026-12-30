@@ -883,6 +883,34 @@ void main() {
     expect(invoices.source!.id, 42);
   });
 
+  test('a copied draft resumes only from its own invoice route', () async {
+    final invoices = _Invoices()..source = _source(42);
+    PurchaseInvoiceFormCubit create() => PurchaseInvoiceFormCubit(
+      invoices: invoices,
+      references: _References(),
+      stash: stash,
+      readAccess: _access,
+    );
+    final first = create();
+    await first.start(null, copyFrom: '42');
+    first.change((form) => form.copyWith(notes: 'retain copied draft'));
+    expect(first.stashNew(), isTrue);
+    await first.close();
+
+    final unrelated = create();
+    await unrelated.start(null);
+    expect((unrelated.state as PurchaseInvoiceFormReady).form.notes, isEmpty);
+    await unrelated.close();
+
+    final reopened = create();
+    await reopened.start(null, copyFrom: '42');
+    final ready = reopened.state as PurchaseInvoiceFormReady;
+    expect(ready.form.notes, 'retain copied draft');
+    expect(ready.form.lines.single.variantId, 80);
+    expect(ready.dirty, isTrue);
+    await reopened.close();
+  });
+
   test('a stashed new invoice is restored once', () async {
     final first = build(_access());
     await first.start(null);

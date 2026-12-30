@@ -45,6 +45,7 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
   final DateTime Function() _today;
   int _supplierRequest = 0;
   bool _copying = false;
+  String? _copyFrom;
 
   @override
   PurchaseInvoiceFormReady? get _ready {
@@ -77,8 +78,23 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
       return;
     }
     if (invoiceId != null) return _load(invoiceId);
+    _copyFrom = copyFrom;
+    _copying = copyFrom != null;
+    final kept = _stash.take(access.userId, copyFrom: copyFrom);
+    if (kept != null && branches.contains(kept.form.branchId)) {
+      final allowed = PurchaseInvoiceAccess.receivingWarehouseIds(access);
+      final warehouse = kept.form.warehouseId;
+      if ((warehouse == null || allowed.contains(warehouse)) &&
+          kept.form.lines.every(
+            (line) => (line.warehouseId == 0 && line.needsCost) ||
+                allowed.contains(line.warehouseId),
+          )) {
+        emit(kept);
+        if (kept.fxLoading) await _refreshRate(applyRate: false);
+        return;
+      }
+    }
     if (copyFrom != null) {
-      _copying = true;
       final branch = branches.contains(preferredBranch)
           ? preferredBranch!
           : branches.first;
@@ -112,11 +128,6 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
             proposal.lines.map((line) => line.variantId).toSet().length !=
                 proposal.lines.length)) {
       _denied();
-      return;
-    }
-    final kept = proposal == null ? _stash.take(access.userId) : null;
-    if (kept != null && branches.contains(kept.form.branchId)) {
-      emit(kept);
       return;
     }
     final base = await _references.baseCurrency();
@@ -443,7 +454,7 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
       },
       (invoice) {
         final userId = _readAccess()?.userId;
-        if (userId != null) _stash.take(userId);
+        if (userId != null) _stash.take(userId, copyFrom: _copyFrom);
         emit(current.copyWith(saving: false, dirty: false));
         return invoice.id;
       },
@@ -457,7 +468,7 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
     if (current == null || userId == null || current.form.invoiceId != null) {
       return false;
     }
-    _stash.keep(userId, current);
+    _stash.keep(userId, current, copyFrom: _copyFrom);
     emit(current.copyWith(dirty: false));
     return true;
   }

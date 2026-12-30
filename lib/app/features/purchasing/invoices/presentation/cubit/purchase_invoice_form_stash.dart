@@ -5,16 +5,24 @@ import 'purchase_invoice_form_state.dart';
 class PurchaseInvoiceFormStash {
   String? _userId;
   PurchaseInvoiceFormReady? _state;
+  String? _copyFrom;
 
-  void keep(String userId, PurchaseInvoiceFormReady state) {
+  void keep(
+    String userId,
+    PurchaseInvoiceFormReady state, {
+    String? copyFrom,
+  }) {
     _userId = userId;
     _state = state;
+    _copyFrom = copyFrom;
   }
 
-  PurchaseInvoiceFormReady? take(String userId) {
+  PurchaseInvoiceFormReady? take(String userId, {String? copyFrom}) {
+    if (_userId == userId && _copyFrom != copyFrom) return null;
     final state = _userId == userId ? _state : null;
     _userId = null;
     _state = null;
+    _copyFrom = null;
     return state;
   }
 }
