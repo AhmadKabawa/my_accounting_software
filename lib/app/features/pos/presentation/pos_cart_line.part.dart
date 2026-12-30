@@ -207,8 +207,8 @@ extension _PosCartVariantRow on PosCart {
                 );
               },
             ),
-          ],
           if (inlineEditor != null) inlineEditor,
+          ],
         ),
       ),
     );
