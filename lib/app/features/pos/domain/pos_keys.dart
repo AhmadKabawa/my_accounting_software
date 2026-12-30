@@ -109,6 +109,7 @@ enum PosKeys implements AppKey {
   cashCustomer('زبون نقدي (دفع مباشر)', 'Cash customer (direct payment)'),
   customer('الزبون · F7', 'Customer · F7'),
   quickCash('نقداً بالمطابق · ترحيل · F4', 'Exact cash · Post · F4'),
+  lastReceipt('آخر فاتورة · الإيصال', 'Last invoice · Receipt'),
   cashAccountMissing('لا يوجد صندوق وردية بهذه العملة. راجع تفاصيل الدفع.', 'No shift cash account matches this currency. Review payment details.'),
   cashAccountAmbiguous('توجد عدة حسابات نقدية بهذه العملة. اختَر الحساب من تفاصيل الدفع.', 'Multiple cash accounts match this currency. Choose one in payment details.'),
   quickCashFailed('تعذر تأكيد دفعة النقد المطابق. راجع تفاصيل الدفع.', 'Exact cash could not be confirmed. Review payment details.'),
