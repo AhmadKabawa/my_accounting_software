@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/finance/cash_counts/presentation/cash_keys.dart';
 import 'package:accounting_software/app/features/admin/presentation/admin_keys.dart';
 import 'package:accounting_software/app/features/finance/transfers/presentation/money_transfer_keys.dart';
 import 'package:accounting_software/app/features/parties/owners/presentation/owner_keys.dart';
@@ -228,6 +229,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...CountriesKeys.values,
   // [catalogD:end]
   ...FinanceKeys.values,
+  ...CashCountKeys.values,
   ...OpeningKeys.values,
   ...DeferredExpenseKeys.values,
   ...ExpenseKeys.values,

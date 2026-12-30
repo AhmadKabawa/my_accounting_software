@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/finance/cash_counts/presentation/cash_keys.dart';
 import 'package:accounting_software/app/features/admin/presentation/admin_keys.dart';
 import 'package:accounting_software/app/features/admin/presentation/routing/admin_routes.dart';
 import 'package:accounting_software/app/features/finance/transfers/domain/transfer_access.dart';
@@ -426,6 +427,12 @@ final appDestinations = List<AppDestination>.unmodifiable([
         ),
         NavBarChild(
           group: NavKeys.groupPartyBalances,
+          label: CashCountKeys.title,
+          icon: AppIcons.cash,
+          path: FinanceRoutes.cashCounts.path,
+        ),
+        NavBarChild(
+          group: NavKeys.groupPartyBalances,
           label: AdjustmentKeys.title,
           icon: AppIcons.balanceAdjustments,
           path: FinanceRoutes.balanceAdjustments.path,
@@ -442,6 +449,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
       BanksRoutes.banks.path: BankAccess.readDirectory,
       '/finance/payments': const Permission('finance.payments'),
       '/finance/balances': BalanceScope.readPermission,
+      FinanceRoutes.cashCounts.path: Permissions.reconcile.cash,
       FinanceRoutes.balanceAdjustments.path: AdjustmentAccess.read,
       '/finance/expenses': ExpenseAccess.read,
       '/finance/expenses/review': ExpenseReviewAccess.read,
