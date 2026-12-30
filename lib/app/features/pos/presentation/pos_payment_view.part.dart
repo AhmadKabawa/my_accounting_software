@@ -18,7 +18,7 @@ extension _PosPaymentView on _PosPaymentState {
     final cancel = AppButton(
       PosKeys.cancel,
       icon: AppIcons.back,
-      onPressed: busy ? null : () => Navigator.pop(context),
+      onPressed: busy ? null : _dismiss,
       variant: AppButtonVariant.outlined,
     );
     final preview = AppButton(
@@ -41,7 +41,7 @@ extension _PosPaymentView on _PosPaymentState {
           if (canConfirm) this._complete();
         },
         const SingleActivator(LogicalKeyboardKey.escape): () {
-          if (!busy) Navigator.pop(context);
+          if (!busy) _dismiss();
         },
       },
       child: Focus(

@@ -75,6 +75,7 @@ class _PosSaleState extends State<PosSale> {
   PosLineEdit? _editingMode;
   String? _editingBasket;
   bool _expandedDue = false;
+  Widget? _payment;
   bool modal = false;
   bool _compact = true;
   Future<AppKey?>? _expenseCheck;
@@ -116,6 +117,12 @@ class _PosSaleState extends State<PosSale> {
 
   void _updateUi(VoidCallback change) {
     if (mounted) setState(change);
+  }
+
+  void _dismissPayment() {
+    if (!mounted) return;
+    setState(() => _payment = null);
+    _focus();
   }
 
   void _focusChanged() {

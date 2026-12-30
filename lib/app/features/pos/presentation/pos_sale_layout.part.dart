@@ -5,6 +5,7 @@ extension _PosSaleLayout on _PosSaleState {
     final basket = c.basket!;
     final pending = basket.pending != null;
     final showingInvoice = _compact && _invoiceOpen && !pending;
+    final paymentOpen = _payment != null;
     final catalog = pending
         ? null
         : KeyedSubtree(
@@ -44,7 +45,9 @@ extension _PosSaleLayout on _PosSaleState {
         const SingleActivator(LogicalKeyboardKey.f4): () =>
             _dialog(() => showPosCustomer(context, c)),
         const SingleActivator(LogicalKeyboardKey.f6): _showDiscount,
-        const SingleActivator(LogicalKeyboardKey.f8): _pay,
+        const SingleActivator(LogicalKeyboardKey.f8): () {
+          if (!paymentOpen) _pay();
+        },
         const SingleActivator(LogicalKeyboardKey.f9): _hold,
         if (!_textEditing && !modal && !_browsing) ...{
           const SingleActivator(LogicalKeyboardKey.numpadAdd): () =>
@@ -96,7 +99,7 @@ extension _PosSaleLayout on _PosSaleState {
                     variant: AppButtonVariant.outlined,
                   )
                 : null,
-            cart: _compact && catalog != null
+            cart: paymentOpen ? _payment! : (_compact && catalog != null
                 ? Stack(
                     fit: StackFit.expand,
                     children: [
@@ -108,10 +111,12 @@ extension _PosSaleLayout on _PosSaleState {
                       if (showingInvoice) cart,
                     ],
                   )
-                : cart,
-            summary: _browsing
-                ? _invoiceButton(context, basket)
-                : _buildSummary(context, basket),
+                : cart),
+            summary: paymentOpen
+                ? const SizedBox.shrink()
+                : (_browsing
+                    ? _invoiceButton(context, basket)
+                    : _buildSummary(context, basket)),
           ),
         ),
       ),

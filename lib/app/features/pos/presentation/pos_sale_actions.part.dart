@@ -118,20 +118,34 @@ extension _PosSaleActions on _PosSaleState {
   }
 
   Future<void> _pay() async {
-    if (!c.canPay) return;
+    if (!c.canPay || _payment != null) return;
     await this._dialog(() async {
       await c.scans.drained;
       await c.perform(c.save);
       final draft = c.draft;
-      if (draft == null || !mounted) return;
+      if (draft == null || !mounted || c.notice != null) return;
       final accounts = await c.repo.paymentAccounts(c.session!);
       if (!mounted) return;
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) =>
-            PosPayment(controller: c, accounts: accounts, draft: draft),
-      );
+      if (_compact) {
+        await showDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => PosPayment(
+            controller: c,
+            accounts: accounts,
+            draft: draft,
+          ),
+        );
+      } else {
+        _updateUi(() {
+          _payment = PosPayment(
+            controller: c,
+            accounts: accounts,
+            draft: draft,
+            onDismiss: _dismissPayment,
+          );
+        });
+      }
     });
   }
 
