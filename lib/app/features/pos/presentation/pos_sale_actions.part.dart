@@ -1,5 +1,6 @@
 part of 'pos_sale.dart';
 
+
 extension _PosSaleActions on _PosSaleState {
   Future<void> _dialog(Future<void> Function() task) async {
     if (modal || c.busy) return;
@@ -115,6 +116,145 @@ extension _PosSaleActions on _PosSaleState {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _invoiceOpen && c.editable) _toggleDiscount?.call();
     });
+  }
+
+  Future<void> _quickCash() async {
+    if (_quickCashBusy || !c.canPay || _payment != null) return;
+    _quickCashBusy = true;
+    try {
+      await c.scans.drained;
+      if (!mounted || !c.canPay) return;
+      final visible = c.basket!.estimate.amount;
+      await c.perform(c.save);
+      final draft = c.draft;
+      if (!mounted || draft == null || c.notice != null) return;
+      final currency = draft['currency_id'] as int;
+      final total = posDecimal(draft['total_amount']);
+      final accounts = await c.repo.paymentAccounts(c.session!);
+      if (!mounted) return;
+      if (total != visible) {
+        final accepted = await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => AlertDialog(
+            title: const AppText(PosKeys.serverTotalChanged),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const AppText(PosKeys.estimated),
+                posMoney(c, Money(visible, currency)),
+                const AppText(PosKeys.total),
+                posMoney(c, Money(total, currency), large: true),
+              ],
+            ),
+            actions: [
+              AppButton(
+                PosKeys.cancel,
+                onPressed: () => Navigator.pop(context, false),
+                variant: AppButtonVariant.outlined,
+              ),
+              AppButton(
+                PosKeys.confirm,
+                onPressed: () => Navigator.pop(context, true),
+              ),
+            ],
+          ),
+        );
+        if (accepted != true) {
+          c.notice = PosKeys.serverTotalChanged;
+          c.changed();
+          await _showPaymentDetails(draft, accounts);
+          return;
+        }
+      }
+      final cash = accounts.where(
+        (account) =>
+            account.accountType == 'CASH' && account.currencyId == currency,
+      ).toList();
+      if (cash.length != 1) {
+        c.notice = cash.isEmpty
+            ? PosKeys.cashAccountMissing
+            : PosKeys.cashAccountAmbiguous;
+        c.changed();
+        await _showPaymentDetails(draft, accounts);
+        return;
+      }
+      final account = cash.single;
+      final preview = await c.repo.paymentPreview(
+        c.session!,
+        currency,
+        c.basket!.uuid,
+        [
+          {
+            'account_id': account.accountId,
+            'method': 'CASH',
+            'amount': total.toString(),
+          },
+        ],
+        null,
+      );
+      if (posDecimal(preview.total) != total ||
+          posDecimal(preview.remaining) != Decimal.zero ||
+          preview.change != null) {
+        c.notice = PosKeys.quickCashFailed;
+        c.changed();
+        await _showPaymentDetails(draft, accounts);
+        return;
+      }
+      await c.submit({
+        'p_session': c.session,
+        'p_uuid': c.basket!.uuid,
+        'p_header': c.basket!.header,
+        'p_items': c.basket!.items,
+        'p_tenders': [
+          {
+            'account_id': account.accountId,
+            'method': 'CASH',
+            'amount': total.toString(),
+          },
+        ],
+        'p_change': null,
+        'p_expected_total': preview.total,
+        'p_expected_plan': preview.plan.json,
+        'p_accept_credit': false,
+      });
+    } catch (e) {
+      c.report(e);
+      if (mounted && c.draft != null) {
+        final accounts = await c.repo.paymentAccounts(c.session!);
+        await _showPaymentDetails(c.draft!, accounts);
+      }
+    } finally {
+      _quickCashBusy = false;
+      if (mounted) _updateUi(() {});
+    }
+  }
+
+  Future<void> _showPaymentDetails(
+    PosJson draft,
+    List<PosPaymentAccount> accounts,
+  ) async {
+    if (!mounted) return;
+    if (_compact) {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => PosPayment(
+          controller: c,
+          accounts: accounts,
+          draft: draft,
+        ),
+      );
+    } else {
+      _updateUi(() {
+        _payment = PosPayment(
+          controller: c,
+          accounts: accounts,
+          draft: draft,
+          onDismiss: _dismissPayment,
+        );
+      });
+    }
   }
 
   Future<void> _pay() async {

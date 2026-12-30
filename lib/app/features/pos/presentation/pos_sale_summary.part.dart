@@ -14,6 +14,14 @@ extension _PosSaleSummary on _PosSaleState {
       variant: AppButtonVariant.outlined,
       size: AppButtonSize.small,
     );
+    final quickCash = PosAction(
+      PosKeys.quickCash,
+      icon: AppIcons.payment,
+      primary: true,
+      large: true,
+      expand: true,
+      onPressed: c.canPay ? _quickCash : null,
+    );
     final pay = PosAction(
       PosKeys.pay,
       icon: AppIcons.payment,
@@ -92,7 +100,9 @@ extension _PosSaleSummary on _PosSaleState {
                   children: [
                     Flexible(child: hold),
                     SizedBox(width: context.ui.spacing.xs),
-                    Expanded(flex: 2, child: pay),
+                    Expanded(child: quickCash),
+                    SizedBox(width: context.ui.spacing.xs),
+                    Expanded(child: pay),
                   ],
                 ),
               ] else ...[
@@ -134,7 +144,13 @@ extension _PosSaleSummary on _PosSaleState {
                   ],
                 ),
                 context.ui.spacing.gap(AppSpacing.xs),
-                pay,
+                Row(
+                  children: [
+                    Expanded(child: quickCash),
+                    SizedBox(width: context.ui.spacing.xs),
+                    Expanded(child: pay),
+                  ],
+                ),
               ],
             ],
           ),

@@ -75,6 +75,7 @@ class _PosSaleState extends State<PosSale> {
   PosLineEdit? _editingMode;
   String? _editingBasket;
   bool _expandedDue = false;
+  bool _quickCashBusy = false;
   Widget? _payment;
   bool modal = false;
   bool _compact = true;

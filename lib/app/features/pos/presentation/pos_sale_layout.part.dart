@@ -42,7 +42,8 @@ extension _PosSaleLayout on _PosSaleState {
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.f2): _search,
-        const SingleActivator(LogicalKeyboardKey.f4): () =>
+        const SingleActivator(LogicalKeyboardKey.f4, includeRepeats: false): _quickCash,
+        const SingleActivator(LogicalKeyboardKey.f7, includeRepeats: false): () =>
             _dialog(() => showPosCustomer(context, c)),
         const SingleActivator(LogicalKeyboardKey.f6): _showDiscount,
         const SingleActivator(LogicalKeyboardKey.f8): () {
