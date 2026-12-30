@@ -107,6 +107,17 @@ void main() {
     );
   }
 
+  test('SQLSTATE 40001 is a conflict even on HTTP 500', () async {
+    final result = await clientFor(
+      '{"code":"40001","message":"Stale access snapshot"}',
+      status: 500,
+    ).post<Map<String, dynamic>>(_endpoint, data: {});
+    final exception =
+        (result as ApiFailure<Map<String, dynamic>>).exception as ApiException;
+    expect(exception.type, ApiExceptionType.conflict);
+    expect(exception.errorCode, '40001');
+  });
+
   group('objects and arrays', () {
     test('an object is parsed with fromJson', () async {
       final result = await clientFor(

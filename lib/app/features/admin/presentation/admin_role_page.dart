@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_confirm_di
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
 
@@ -114,6 +115,11 @@ class _AdminRolePageState extends State<AdminRolePage> {
         _dirty = false;
         _busy = false;
       });
+      MessageViewWidgets.showMessage(
+        context,
+        messageKey: AdminKeys.saved,
+        type: MessageType.success,
+      );
       if (context.canPop()) {
         context.pop(true);
       } else {

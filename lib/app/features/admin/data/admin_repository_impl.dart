@@ -336,6 +336,7 @@ class AdminRepositoryImpl implements AdminRepository {
       'BAD_USERNAME' => AdminIssue.badUsername,
       'WEAK_PASSWORD' => AdminIssue.weakPassword,
       'FLAG_UPDATE_FAILED' => AdminIssue.flagFailed,
+      'PROVISION_UNCERTAIN' => AdminIssue.uncertain,
       'BAD_REQUEST' || 'ERP22' => AdminIssue.invalid,
       'AUTH_CREATE_FAILED' ||
       'AUTH_UPDATE_FAILED' ||

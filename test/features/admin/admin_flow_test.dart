@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:accounting_software/app/features/admin/presentation/admin_user_detail_page.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -74,6 +76,7 @@ class _Repository extends Fake implements AdminRepository {
   AdminProvision? draft;
   AdminIssue? createError, resetError, roleSaveError;
   String? provisionResponse = _id;
+  Completer<AdminUser>? afterReset;
 
   PaginatedResult<T> _page<T>(List<T> items) => PaginatedResult(
     items: items,
@@ -101,6 +104,7 @@ class _Repository extends Fake implements AdminRepository {
   @override
   Future<AdminUser> user(String id) async {
     reads++;
+    if (resets > 0 && afterReset != null) return afterReset!.future;
     return userRecord;
   }
 
@@ -357,6 +361,27 @@ void main() {
       expect(find.text(AdminKeys.secretHint.en), findsNothing);
     },
   );
+  testWidgets('uncertain reset blocks old account actions during reload', (
+    tester,
+  ) async {
+    final reload = Completer<AdminUser>();
+    final repo = _Repository()
+      ..resetError = AdminIssue.uncertain
+      ..afterReset = reload;
+    await _open(tester, repo, '/admin/users/$_id');
+    await _next(tester, AdminKeys.reset);
+    await tester.tap(find.text(AdminKeys.reset.en).last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(repo.resets, 1);
+    expect(find.text(AdminKeys.editAccess.en), findsNothing);
+    expect(find.text(AdminKeys.reset.en), findsNothing);
+    reload.complete(_Repository.userRecord);
+    await tester.pumpAndSettle();
+    expect(find.text(AdminKeys.uncertain.en), findsOneWidget);
+    expect(find.text(AdminKeys.reset.en), findsOneWidget);
+  });
+
   testWidgets(
     'row opens account details and the breadcrumb returns to the list',
     (tester) async {

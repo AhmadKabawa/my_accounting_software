@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
 import 'package:accounting_software/app/features/org/presentation/routing/org_routes.dart';
 
@@ -69,7 +70,15 @@ class _AdminUserDetailPageState extends State<AdminUserDetailPage> {
         await _reset(user, actor);
       } else {
         await widget.repository.saveUser(user, active: !user.active);
-        if (mounted) setState(() => _notice = AdminKeys.saved);
+        if (mounted &&
+            actor == access.state.snapshot?.userId &&
+            access.can(AdminRoutes.permission)) {
+          MessageViewWidgets.showMessage(
+            context,
+            messageKey: AdminKeys.saved,
+            type: MessageType.success,
+          );
+        }
       }
     } on AdminIssue catch (issue) {
       if (mounted) setState(() => _notice = AdminKeys.issue(issue));
@@ -121,7 +130,9 @@ class _AdminUserDetailPageState extends State<AdminUserDetailPage> {
   Widget build(BuildContext context) => FutureBuilder(
     future: _load,
     builder: (context, state) {
-      final user = state.data;
+      final user = state.connectionState == ConnectionState.done
+          ? state.data
+          : null;
       return DetailPageTemplate(
         titleKey: AdminKeys.user,
         breadcrumb: adminBreadcrumb(
@@ -149,14 +160,22 @@ class _AdminUserDetailPageState extends State<AdminUserDetailPage> {
                       onPressed: _busy
                           ? null
                           : () async {
-                              await showAdminUserEditor(
+                              final saved = await showAdminUserEditor(
                                 context,
                                 widget.repository,
                                 widget.access,
                                 user,
                               );
                               if (mounted &&
+                                  context.mounted &&
                                   widget.access.can(AdminRoutes.permission)) {
+                                if (saved) {
+                                  MessageViewWidgets.showMessage(
+                                    context,
+                                    messageKey: AdminKeys.saved,
+                                    type: MessageType.success,
+                                  );
+                                }
                                 _reload();
                               }
                             },

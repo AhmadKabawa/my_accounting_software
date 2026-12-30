@@ -93,6 +93,13 @@ void main() {
         AdminIssue.conflict,
       );
       expect(
+        AdminRepositoryImpl.error(
+          ApiException.badRequest(errorCode: 'PROVISION_UNCERTAIN'),
+          write: true,
+        ),
+        AdminIssue.uncertain,
+      );
+      expect(
         AdminRepositoryImpl.error(ApiException.timeout(), write: true),
         AdminIssue.uncertain,
       );

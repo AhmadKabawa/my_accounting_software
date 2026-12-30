@@ -13,17 +13,18 @@ import '../domain/admin_repository.dart';
 import 'admin_keys.dart';
 import 'admin_widgets.dart';
 
-Future<void> showAdminUserEditor(
+Future<bool> showAdminUserEditor(
   BuildContext context,
   AdminRepository repository,
   AccessCubit access,
   AdminUser user,
 ) async {
-  if (!adminCanEdit(access, user)) return;
-  await showAppFormDialog<bool>(
-    context,
-    (_) => _AdminUserEditor(repository, access, user),
-  );
+  if (!adminCanEdit(access, user)) return false;
+  return await showTransactionDialog<bool>(
+        context,
+        (_) => _AdminUserEditor(repository, access, user),
+      ) ??
+      false;
 }
 
 class _AdminUserEditor extends StatefulWidget {
@@ -57,7 +58,11 @@ class _AdminUserEditorState extends State<_AdminUserEditor> {
     final branches = _grants.values.where((branch) => branch.view).toList();
     if (_roles.isEmpty ||
         roles.length != _roles.length ||
-        roles.any((role) => !role.active) ||
+        roles.any(
+          (role) =>
+              !role.active &&
+              !widget.user.roles.any((original) => original.id == role.id),
+        ) ||
         (!roles.any((role) => role.isSuper) && branches.isEmpty)) {
       return const EntityEditorFailure(AdminKeys.invalid);
     }

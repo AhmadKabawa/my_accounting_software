@@ -107,8 +107,8 @@ enum AdminKeys implements AppKey {
     en: 'The request outcome could not be confirmed. Check the account before retrying.',
   ),
   flagFailed(
-    ar: 'تغيرت كلمة المرور فعلاً، وتعذّر فرض تغييرها عند الدخول.',
-    en: 'The password changed, but the requirement to change it at sign-in could not be set.',
+    ar: 'تغيرت كلمة المرور فعلاً، لكن تعذّر تأكيد إجراءات فرض تغييرها وإنهاء الجلسات بعد التعيين.',
+    en: 'The password changed, but post-reset password-change enforcement and session revocation could not be confirmed.',
   ),
   failed(
     ar: 'تعذّر إكمال العملية.',
@@ -126,8 +126,8 @@ enum AdminKeys implements AppKey {
   openUser(ar: 'فتح تفاصيل المستخدم', en: 'Open user details'),
   saved(ar: 'تم الحفظ', en: 'Saved'),
   roleSaveConfirm(
-    ar: 'حفظ التغييرات في صلاحيات هذا الدور؟',
-    en: 'Save changes to this role\'s permissions?',
+    ar: 'حفظ التغييرات في صلاحيات هذا الدور؟ تسري التغييرات عند الدخول التالي.',
+    en: 'Save changes to this role\'s permissions? Changes take effect at the next sign-in.',
   ),
   protectedRole(
     ar: 'هذا الدور محمي من التعديل هنا.',
