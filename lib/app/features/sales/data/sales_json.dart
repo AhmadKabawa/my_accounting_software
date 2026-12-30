@@ -11,6 +11,8 @@ typedef SalesJson = Map<String, dynamic>;
 List<SalesJson> salesRows(SalesJson json, String key) =>
     (json[key] as List<dynamic>).cast<SalesJson>();
 
+int? _optionalId(Object? value) => value is int && value > 0 ? value : null;
+
 Decimal _decimal(Object? value) => Decimal.parse(value.toString());
 
 RefundMethod? _method(Object? code) =>
@@ -68,6 +70,8 @@ SalesHistoryDocument salesDocument(SalesJson json) {
       for (final item in salesRows(json, 'items'))
         (
           id: item['id'] as int,
+          productId: _optionalId(item['product_id']),
+          variantId: _optionalId(item['variant_id']),
           product: item['product'] as String,
           sku: item['sku'] as String?,
           size: item['size'] as String?,
@@ -168,6 +172,16 @@ SalesReturnContext salesReturnContext(SalesJson json) {
       roundingMethod: json['rounding_method'] as String,
     ),
     hasDamagedWarehouse: json['has_damaged_warehouse'] as bool,
+    customerAssignment: switch (json['customer_assignment']) {
+      {
+        'version': 1,
+        'allowed': final bool allowed,
+        'can_search': final bool canSearch,
+        'can_quick_add': final bool canQuickAdd,
+      } =>
+        (allowed: allowed, canSearch: canSearch, canQuickAdd: canQuickAdd),
+      _ => null,
+    },
     blockedReasons: (json['blocked_reasons'] as List<dynamic>)
         .cast<String>()
         .toSet(),
@@ -175,6 +189,8 @@ SalesReturnContext salesReturnContext(SalesJson json) {
       for (final item in salesRows(json, 'items'))
         (
           id: item['id'] as int,
+          productId: _optionalId(item['product_id']),
+          variantId: _optionalId(item['variant_id']),
           product: item['product'] as String,
           sku: item['sku'] as String?,
           size: item['size'] as String?,
@@ -196,6 +212,8 @@ SalesJson salesReturnPayload(SalesReturnRequest request) => {
   'warehouse_id': request.warehouseId,
   'refund_method': request.method.code,
   if (request.sessionId != null) 'session_id': request.sessionId,
+  if (request.method == RefundMethod.credit && request.customerId != null)
+    'customer_id': request.customerId,
   'items': [
     for (final item in request.selections)
       {

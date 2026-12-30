@@ -3,6 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/product_line/product_cost_line_adapter.dart';
 import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import '../../domain/product_rollup_repository.dart';
 import 'product_line.dart';
 import 'product_line_profile.dart';
@@ -10,6 +13,44 @@ import 'product_line_profile.dart';
 class ProductLineDocumentAdapterImpl
     implements ProductLineDocumentAdapter, ProductCostLineAdapter {
   const ProductLineDocumentAdapterImpl();
+
+  @override
+  Widget invoiceLine({
+    required Widget identity,
+    List<({AppKey label, Widget value})> fields = const [],
+    bool expanded = false,
+    VoidCallback? onToggle,
+    AppKey? detailsLabel,
+  }) => ProductLine(
+    profile: const ProductLineProfile(
+      measures: {},
+      detail: ProductLineDetail.variants,
+    ),
+    identity: Builder(
+      builder: (context) => Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: context.ui.spacing.lg,
+        runSpacing: context.ui.spacing.sm,
+        children: [
+          identity,
+          for (final field in fields)
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                AppText(field.label, type: AppTextType.bodySmall),
+                field.value,
+              ],
+            ),
+        ],
+      ),
+    ),
+    rollups: const [],
+    expanded: expanded,
+    onToggle: onToggle,
+    detailsActionKey: detailsLabel,
+  );
 
   @override
   Widget costLine({

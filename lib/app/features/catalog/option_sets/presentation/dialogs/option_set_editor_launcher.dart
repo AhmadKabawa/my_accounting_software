@@ -9,10 +9,29 @@ import 'package:accounting_software/app/features/catalog/option_sets/presentatio
 Future<bool?> showOptionSetEditor(
   BuildContext context, {
   OptionSet? optionSet,
+  String? initialName,
+  ValueChanged<int>? onSaved,
 }) => showAppFormDialog<bool>(
   context,
   (_) => BlocProvider(
     create: (_) => sl<OptionSetFormCubit>(),
-    child: OptionSetEditorDialog(optionSet: optionSet),
+    child: OptionSetEditorDialog(
+      optionSet: optionSet,
+      initialName: initialName,
+      onSaved: onSaved,
+    ),
   ),
 );
+
+Future<int?> showOptionSetQuickCreate(
+  BuildContext context, {
+  String? initialName,
+}) async {
+  int? id;
+  final saved = await showOptionSetEditor(
+    context,
+    initialName: initialName,
+    onSaved: (value) => id = value,
+  );
+  return saved == true ? id : null;
+}

@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
@@ -10,6 +11,8 @@ import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/features/inventory/domain/inventory_models.dart';
+
+part 'inventory_product_balances_remote.dart';
 
 typedef StockRow = Map<String, dynamic>;
 typedef StockUnitCost = ({Money money, CurrencyDisplay currency});
@@ -112,7 +115,7 @@ class InventoryRepository {
             : transit
             ? 'quantity_in_transit'
             : 'quantity_available',
-      StockSort.product =>
+      StockSort.product || StockSort.variantCount =>
         q.history
             ? 'variant_id'
             : transit
@@ -154,6 +157,15 @@ class InventoryRepository {
         ),
       );
     }
+    if (!q.history && q.tab == StockTab.balances && q.sort != StockSort.quantity) {
+      final products = await _fetchProductBalances(api, q, ids);
+      switch (products) {
+        case ApiFailure(exception: ApiException(errorCode: 'PGRST202')):
+          break;
+        default:
+          return products.toEither();
+      }
+    }
     final page = await api.getPaginated<StockRow>(
       AppEndpoint('/rest/v1/${endpoint(q)}'),
       fromJson: q.history ? movementRow : (j) => j,
@@ -163,6 +175,21 @@ class InventoryRepository {
       limit: q.pageSize,
     );
     return page.toEither();
+  }
+
+  Future<Either<Failure, PaginatedResult<StockRow>>> productVariants(
+    InventoryQuery query,
+    InventoryScope scope, {
+    required int productId,
+    required int page,
+  }) async {
+    if (!scope.canRead) return const Left(PermissionFailure());
+    return (await _fetchProductBalances(
+      api,
+      query.withPage(page),
+      scope.ids(query),
+      productId: productId,
+    )).toEither();
   }
 
   Future<Either<Failure, List<StockRow>>> _all(
@@ -203,7 +230,9 @@ class InventoryRepository {
       (e) async => Left(e),
       (p) async {
         final variants = await _all('product_variants', {
-          'select': 'id,product_id,variant_name,sku,product_color_id,size_id',
+          'select':
+              'id,product_id,variant_name,sku,product_color_id,size_id,'
+              'unit_id,unit:units(name)',
           'order': 'id.asc',
         });
         return variants.fold<Future<Either<Failure, StockLookups>>>(
@@ -242,6 +271,7 @@ class InventoryRepository {
                           j['sku'] as String,
                           color: colorNames[j['product_color_id']],
                           size: sizeNames[j['size_id']],
+                          stockUnit: _stockUnit(j),
                         ),
                       )
                       .toList(),
@@ -259,7 +289,8 @@ class InventoryRepository {
       const AppEndpoint('/rest/v1/product_variants'),
       queryParameters: {
         'id': 'eq.$variant',
-        'select': 'id,product_id,variant_name,sku,product:products(name),'
+        'select':
+            'id,product_id,variant_name,sku,product:products(name),'
             'color:product_colors(name),size:sizes(name)',
         'limit': '1',
       },
@@ -267,13 +298,20 @@ class InventoryRepository {
         if (rows.isEmpty) return const StockLookups([], []);
         final row = rows.single as Map;
         final product = row['product_id'] as int;
-        String? nameOf(String field) => (row[field] as Map?)?['name'] as String?;
+        String? nameOf(String field) =>
+            (row[field] as Map?)?['name'] as String?;
         return StockLookups(
           [if (nameOf('product') case final name?) StockProduct(product, name)],
-          [StockVariant(
-            row['id'] as int, product, row['variant_name'] as String? ?? '',
-            row['sku'] as String, color: nameOf('color'), size: nameOf('size'),
-          )],
+          [
+            StockVariant(
+              row['id'] as int,
+              product,
+              row['variant_name'] as String? ?? '',
+              row['sku'] as String,
+              color: nameOf('color'),
+              size: nameOf('size'),
+            ),
+          ],
         );
       },
     );
@@ -319,6 +357,106 @@ class InventoryRepository {
                 currency: currency,
               ),
       };
+    });
+  }
+
+  static StockUnit? _stockUnit(StockRow row) {
+    final id = row['unit_id'];
+    final related = row['unit'];
+    final name = related is Map ? related['name'] : null;
+    return id is int && id > 0 && name is String && name.trim().isNotEmpty
+        ? (id: id, name: name)
+        : null;
+  }
+
+  /// Reads one explicitly selected product in one request. The variant list
+  /// has its own pagination; a truncated detail response cannot supply totals.
+  Future<Either<Failure, StockProductBalance>> productBalance(
+    InventoryQuery query,
+    InventoryScope scope,
+    StockLookups lookups,
+  ) async {
+    if (!scope.canRead) return const Left(PermissionFailure());
+    final product = query.product;
+    final warehouses = scope.ids(query).toSet();
+    if (product == null ||
+        product <= 0 ||
+        query.history ||
+        query.tab != StockTab.balances ||
+        query.variant != null ||
+        query.search.trim().isNotEmpty ||
+        warehouses.isEmpty) {
+      return const Left(ValidationFailure());
+    }
+
+    // CAT-10 bounds one product detail read. If the view has more
+    // variant/warehouse rows, keep the paged records and omit the totals.
+    const detailLimit = 500;
+    final result = await api.getPaginated<StockRow>(
+      const AppEndpoint('/rest/v1/v_stock_available'),
+      fromJson: (json) => json,
+      queryParameters: {
+        'select':
+            'product_id,variant_id,warehouse_id,'
+            'quantity_available:quantity_available::text,'
+            'quantity_reserved:quantity_reserved::text',
+        'product_id': 'eq.$product',
+        'warehouse_id': 'in.(${warehouses.join(',')})',
+        'order': 'variant_id.asc,warehouse_id.asc',
+      },
+      parser: PaginatedParserPresets.supabase,
+      page: 1,
+      limit: detailLimit,
+    );
+    return result.toEither().fold(Left.new, (page) {
+      if (!page.totalIsExact ||
+          page.currentPage != 1 ||
+          page.hasNextPage ||
+          page.items.length != page.totalCount ||
+          page.totalCount > detailLimit) {
+        return const Left(UnexpectedFailure());
+      }
+      final units = {
+        for (final variant in lookups.variants)
+          if (variant.product == product) variant.id: variant.stockUnit,
+      };
+      final seen = <(int, int)>{};
+      final partitions = <int, StockBalancePartition>{};
+      var hasUnknownUnits = false;
+      for (final row in page.items) {
+        final variant = row['variant_id'];
+        final warehouse = row['warehouse_id'];
+        final available = Decimal.tryParse('${row['quantity_available']}');
+        final reserved = Decimal.tryParse('${row['quantity_reserved']}');
+        if (row['product_id'] != product ||
+            variant is! int ||
+            warehouse is! int ||
+            !warehouses.contains(warehouse) ||
+            !seen.add((variant, warehouse)) ||
+            available == null ||
+            reserved == null) {
+          return const Left(UnexpectedFailure());
+        }
+        final unit = units[variant];
+        if (unit == null) {
+          hasUnknownUnits = true;
+          continue;
+        }
+        final previous = partitions[unit.id];
+        partitions[unit.id] = (
+          unit: unit,
+          available: (previous?.available ?? Decimal.zero) + available,
+          reserved: (previous?.reserved ?? Decimal.zero) + reserved,
+        );
+      }
+      final values = partitions.values.toList()
+        ..sort((a, b) => a.unit.id.compareTo(b.unit.id));
+      return Right(
+        StockProductBalance(
+          List.unmodifiable(values),
+          hasUnknownUnits: hasUnknownUnits,
+        ),
+      );
     });
   }
 

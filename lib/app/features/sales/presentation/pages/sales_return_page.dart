@@ -27,7 +27,7 @@ import 'package:accounting_software/app/features/sales/domain/sales_return.dart'
 import 'package:accounting_software/app/features/sales/presentation/cubit/sales_return_cubit.dart';
 import 'package:accounting_software/app/features/sales/presentation/localization/sales_keys.dart';
 import 'package:accounting_software/app/features/sales/presentation/routing/sales_routes.dart';
-import 'package:accounting_software/app/features/sales/presentation/widgets/sales_return_line_card.dart';
+import 'package:accounting_software/app/features/sales/presentation/widgets/sales_return_lines.dart';
 import 'package:accounting_software/app/features/sales/presentation/widgets/sales_return_summary.dart';
 import 'package:accounting_software/app/features/sales/presentation/widgets/sales_return_success.dart';
 import 'package:accounting_software/app/features/sales/presentation/widgets/sales_values.dart';
@@ -221,13 +221,7 @@ class _ReturnEditorState extends State<_ReturnEditor> {
                     onPressed: state.locked ? null : cubit.all,
                   ),
                 ),
-                for (final line in cubit.context.lines)
-                  SalesReturnLineCard(
-                    key: ValueKey(line.id),
-                    line: line,
-                    cubit: cubit,
-                    state: state,
-                  ),
+                ...salesReturnLines(cubit, state),
               ],
             ],
           ),

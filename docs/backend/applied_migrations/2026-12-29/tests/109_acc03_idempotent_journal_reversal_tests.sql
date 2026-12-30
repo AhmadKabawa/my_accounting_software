@@ -1,0 +1,43 @@
+begin;
+set local lock_timeout='5s';
+do $test$
+declare admin uuid;uid uuid:=gen_random_uuid(); tag text:='T109_'||left(gen_random_uuid()::text,12);
+ actor_party bigint;actor_employee bigint;actor_role bigint;accounts bigint[]; lines jsonb;
+ j bigint;remote bigint;linked bigint;global_id bigint;rr bigint;first_result jsonb;retry_result jsonb;
+begin
+ select u.id into strict admin from public.users u join public.user_roles ur on ur.user_id=u.id join public.roles r on r.id=ur.role_id
+ where u.is_active and r.is_active and r.code='SUPER_ADMIN' order by u.id limit 1;
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',admin,'role','authenticated')::text,true);
+ select array_agg(id order by id) into accounts from (select id from public.gl_accounts where is_active and is_postable order by id limit 2)a;
+ assert cardinality(accounts)=2;
+ lines:=jsonb_build_array(jsonb_build_object('acct',accounts[1],'d',1),jsonb_build_object('acct',accounts[2],'c',1));
+ j:=erp.post_journal(erp.local_date(),1,tag||' own',null,null,lines);
+ remote:=erp.post_journal(erp.local_date(),2,tag||' other',null,null,lines);
+ global_id:=erp.post_journal(erp.local_date(),null,tag||' global',null,null,lines);
+ linked:=erp.post_journal(erp.local_date(),1,tag||' linked','OPENING_STOCK',987654321,lines);
+ insert into public.roles(code,name) values(tag,tag) returning id into actor_role;
+ insert into public.role_permissions(role_id,permission_id) select actor_role,id from public.permissions where code='accounting.post';
+ insert into auth.users(id,email,aud,role) values(uid,lower(tag)||'@example.invalid','authenticated','authenticated');
+ insert into public.parties(party_type,name) values('PERSON',tag) returning id into actor_party;
+ insert into public.employees(party_id,branch_id,employee_code) values(actor_party,1,tag) returning id into actor_employee;
+ insert into public.users(id,employee_id,username,email) values(uid,actor_employee,tag,lower(tag)||'@example.invalid');
+ insert into public.user_roles(user_id,role_id) values(uid,actor_role);
+ insert into public.user_branch_access(user_id,branch_id,can_view,can_operate) values(uid,1,true,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',gen_random_uuid(),'role','authenticated')::text,true);
+ set local role authenticated;
+ begin perform public.reverse_journal_entry(j); raise exception 'Role without accounting.post admitted'; exception when sqlstate 'ERP16' then null; end;
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',uid,'role','authenticated')::text,true);
+ begin perform public.reverse_journal_entry(remote); raise exception 'Other branch admitted'; exception when sqlstate 'ERP16' then null; end;
+ begin perform public.reverse_journal_entry(global_id); raise exception 'Global journal admitted to limited branch'; exception when sqlstate 'ERP16' then null; end;
+ begin perform public.reverse_journal_entry(linked); raise exception 'Linked journal admitted'; exception when sqlstate 'ERP22' then null; end;
+ first_result:=public.reverse_journal_entry(j,'T109 rollback');
+ retry_result:=public.reverse_journal_entry(j,'Retry cannot replace the first reason');
+ assert first_result=retry_result;
+ rr:=(first_result->>'reversal_journal_id')::bigint; assert rr is not null;
+ begin perform public.reverse_journal_entry(rr); raise exception 'Reversal of a reversal admitted'; exception when sqlstate 'ERP02' then null; end;
+ reset role;
+ assert (select count(*) from public.journal_entries where reversal_of_id=j and status='POSTED')=1;
+ assert (select status from public.journal_entries where id=j)='REVERSED';
+end $test$;
+select 'ACC-03 idempotent journal reversal passed' result;
+rollback;

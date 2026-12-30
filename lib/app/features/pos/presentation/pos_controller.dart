@@ -148,9 +148,7 @@ class PosController extends Cubit<int> {
       );
       next = PosBasketSnapshot([initial], 0);
     }
-    final policy = await repo.rpc('pos_sale_policy', {'p_session': value.id});
-    final cap = policy['discount_cap_percent'];
-    final discountCap = cap == null ? null : posDecimal(cap);
+    final discountCap = await repo.saleDiscountCapPercent(value.id);
     final context = await _loadBasketCustomer(value, next.active);
     if (isClosed) return;
     _requireShiftScope(value);

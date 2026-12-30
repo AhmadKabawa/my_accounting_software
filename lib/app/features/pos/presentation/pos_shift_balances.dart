@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
+import '../domain/pos_final_models.dart' as balances;
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
 import 'pos_controller.dart';
@@ -26,7 +27,7 @@ class PosShiftBalances extends StatefulWidget {
 
 class _PosShiftBalancesState extends State<PosShiftBalances> {
   PosController get c => widget.controller;
-  PosJson? snapshot;
+  balances.PosShiftBalances? snapshot;
   bool loading = true;
   bool failed = false;
 
@@ -51,13 +52,8 @@ class _PosShiftBalancesState extends State<PosShiftBalances> {
       snapshot = null;
     });
     try {
-      final result = await c.repo.rpc('pos_shift_balances', {
-        'p_session': widget.session.id,
-      });
+      final result = await c.repo.shiftBalances(widget.session.id);
       if (!mounted) return;
-      if (result['session_id'] != widget.session.id) {
-        throw StateError('Invalid shift balances projection');
-      }
       if (c.canViewShiftBalances(widget.session)) {
         setState(() => snapshot = result);
       }
@@ -87,12 +83,12 @@ class _PosShiftBalancesState extends State<PosShiftBalances> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   AppText.raw(widget.session.terminalName),
-                  if (DateTime.tryParse(snapshot?['as_of'].toString() ?? '')
-                      case final DateTime at)
+                  if (snapshot?.asOf case final DateTime at)
                     AppDateText(value: at),
-                  if (posRows(snapshot?['lines'] ?? []).isEmpty)
+                  if (snapshot?.lines.isEmpty ?? true)
                     const AppText(PosKeys.noResults),
-                  for (final row in posRows(snapshot?['lines'] ?? [])) ...[
+                  for (final row in
+                      snapshot?.lines ?? const <balances.PosShiftBalanceLine>[]) ...[
                     context.ui.spacing.gap(AppSpacing.xs),
                     _line(row),
                   ],
@@ -117,31 +113,30 @@ class _PosShiftBalancesState extends State<PosShiftBalances> {
     ],
   );
 
-  Widget _line(PosJson row) {
-    final currency = row['currency_id'] as int;
+  Widget _line(balances.PosShiftBalanceLine row) {
     return AppCard(
       padding: AppSpacing.sm,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppText(
-            posMethodKey(row['payment_method']),
+            posMethodKey(row.paymentMethod),
             type: AppTextType.titleMedium,
           ),
           AppText.raw(
-            row['currency_code'].toString(),
+            row.currencyCode,
             type: AppTextType.bodySmall,
           ),
-          for (final (key, field) in [
-            (PosKeys.opening, 'opening'),
-            (PosKeys.receipts, 'receipts'),
-            (PosKeys.payouts, 'payouts'),
-            (PosKeys.change, 'change_given'),
-            (PosKeys.expected, 'expected'),
+          for (final (key, amount) in [
+            (PosKeys.opening, row.opening),
+            (PosKeys.receipts, row.receipts),
+            (PosKeys.payouts, row.payouts),
+            (PosKeys.change, row.changeGiven),
+            (PosKeys.expected, row.expected),
           ])
             PosSummaryRow(
               label: key,
-              value: posMoney(c, Money.fromRaw(row[field], currency)),
+              value: posMoney(c, Money(amount, row.currencyId)),
             ),
         ],
       ),

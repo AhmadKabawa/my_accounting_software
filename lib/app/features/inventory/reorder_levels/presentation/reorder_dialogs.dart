@@ -43,7 +43,7 @@ class _BulkDialogState extends State<_BulkDialog>{
 }
 
 Future<void> copyLevels(BuildContext context,ReorderCubit cubit) async {
-  if(cubit.draft.dirty||cubit.draft.busy||!cubit.canWrite)return;
+  if(cubit.draft.dirty||cubit.draft.busy||!cubit.canCopyWarehouseLevels)return;
   final target=cubit.warehouse;
   final choice=await showAppFormDialog<({int source,bool replace})>(context,(_)=>_CopyDialog(cubit:cubit));
   if(choice==null||!context.mounted||cubit.isClosed||cubit.warehouse!=target||cubit.draft.dirty)return;

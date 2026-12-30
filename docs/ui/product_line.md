@@ -12,7 +12,7 @@ See [ADR 0012](../architecture/ADR/0012-product-first-rollups.md) and [historica
 - `ProductTaskLauncher.open`: composition-root port, not a feature-to-feature import. Null scope means all; empty is rejected. All actions share one compact identity, one close/submit footer and an anchored action menu. Cost/price tabs remain as shortcuts and switching confirms discarding dirty changes; the history tab is limited to currently supported and authorized cost activity. History-only mode never mounts the write panel. The preview is registered as an action and lazily mounts the same ProductVariantMatrix with the existing context; no eager measurement requests or extra per-variant reads.
 - Price preview reads B-78 for the explicit list and exact target IDs. The entered amount and nominal same-currency difference are not a prediction of server rounding; a request for effective preview and price activity is recorded in BACKEND_REQUESTS. Any input change invalidates the preview.
 
-- `ProductLineDocumentAdapter`: Core interface for authorized invoice quantity and purchase unit cost; catalog implements the purchase profile, distinct from accounting costs.
+- `ProductLineDocumentAdapter`: Core interface for authorized document lines with labeled quantity, unit price and total. Callers supply preformatted values in the document currency and own scope, calculation and persistence. Catalog provides identity layout and variant disclosure.
 
 ## Adding a surface
 
@@ -29,11 +29,13 @@ See [ADR 0012](../architecture/ADR/0012-product-first-rollups.md) and [historica
 |---|---|---|---|
 | Product index | price, quantity | lazy variant identity and authorized price, quantity and cost | B9 closed rows and B-78 expansion |
 | Product details | price, quantity, accounting average | contextual task scoped to the returned variant IDs | page and sales-unit headers use [context overload 43](../backend/pending_migrations/43_product_details_rollup_context.sql); deployed on test; currency code included |
-| Purchase document | quantities, invoice unit cost, warehouse | matrix | grouped read and draft editing by product/warehouse, with all-variant or color-scoped cost fill |
+| Purchase document | quantities, invoice unit cost, warehouse | matrix | grouped read and one shared matrix for adding or editing, with uniform quantity/cost and optional color scope |
 | Cost list | accounting average and last purchase, separately by currency | lazy variant cost rows | product paging through [RPC 44](../backend/pending_migrations/44_product_cost_page.sql); deployed on test; unavailable state retained for failure |
 | Product pricing | resolved price for the selected list | grouped price with variant and rule details | opens the current pricing editor with the group's exact variant IDs |
 | Stock count | quantity by unit | matrix | B7 via ProductLineDocumentAdapter.stockCountLine |
-| Sales/POS/returns | permitted sale price/quantity | scoped variant picker | future |
+| Sales history and returns | permitted quantities and document values | saved line/variant disclosure | shared invoice line. Cross-variant grouping awaits stable sales product IDs |
+| Purchase returns | selected quantity, unit cost and saved line value | expandable authorized product groups | group by existing product IDs and preserve unresolved line identities |
+| POS | permitted sale prices and quantities | scoped variant picker | product-first catalog. Basket identity remains tied to the sale-item contract |
 
 Do not treat invoice purchase amount as last-purchase or accounting cost. No unit/currency conversion is inferred. Printing/barcode operations retain variant detail. Do not group a page of raw SKU rows and pretend it represents a complete product.
 

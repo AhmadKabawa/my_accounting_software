@@ -16,6 +16,7 @@ import 'package:accounting_software/app/features/inventory/adjustments/domain/co
 import 'package:accounting_software/app/features/inventory/transfers/presentation/transfer_keys.dart';
 import 'package:accounting_software/app/features/inventory/transfers/domain/transfer_failures.dart';
 import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/reorder_keys.dart';
+import 'package:accounting_software/app/features/inventory/reorder_levels/presentation/product_reorder_keys.dart';
 import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustment_keys.dart';
 import 'package:accounting_software/app/features/finance/statements/presentation/statement_keys.dart';
 import 'package:accounting_software/app/features/inventory/presentation/inventory_keys.dart';
@@ -68,6 +69,7 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
+import 'package:accounting_software/app/features/pricing/shared/domain/pricing_failure_keys.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_rule_failures.dart';
 import 'package:accounting_software/app/features/costs/presentation/localization/costs_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/domain/failures/currency_failure_keys.dart';
@@ -123,6 +125,7 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/localization/descriptive_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/localization/images_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/publish/domain/product_publish_failure_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/product_print_keys.dart';
@@ -237,6 +240,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...DamagedKeys.values,
   ...ReturnKeys.values,
   ...ReorderKeys.values,
+  ...ProductReorderKeys.values,
   ...RevaluationKeys.values,
   ...PayrollKeys.values,
   ...CurrenciesKeys.values,
@@ -245,6 +249,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...PaymentVoucherKeys.values,
   ...ExchangeRatesKeys.values,
   ...PricingKeys.values,
+  ...PricingFailureKeys.values,
   ...PricingRuleFailureKeys.values,
   ...CostsKeys.values,
   ...SystemSettingsKeys.values,
@@ -301,6 +306,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...ProductAttributesKeys.values,
   ...ProductImagesKeys.values,
   ...ProductPublishKeys.values,
+  ...ProductPublishFailureKeys.values,
   ...ProductPricingKeys.values,
   ...ProductPrintKeys.values,
   // [track-a:begin]

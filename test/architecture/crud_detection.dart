@@ -38,15 +38,23 @@ bool isStandaloneList(String path, String source) =>
         (isPresentation(path) && hasManualList(path, source))) &&
     !embeddedListContexts.containsKey(path);
 
-bool isCompositeDocument(String path, String source) =>
-    screenName.hasMatch(path) &&
-    (source.contains('AppPageBody(') ||
-        source.contains('DetailPageTemplate(') ||
-        source.contains('FormPageTemplate(')) &&
-    RegExp(r'\b\w+EditorCubit\b').hasMatch(source) &&
-    !engineConstruction.hasMatch(source)
-    || (screenName.hasMatch(path) && source.contains('PosLayout(') &&
-        RegExp(r'\bPosController\b').hasMatch(source) && !engineConstruction.hasMatch(source));
+bool isCompositeDocument(String path, String source) {
+  if (!screenName.hasMatch(path) || engineConstruction.hasMatch(source)) {
+    return false;
+  }
+  final hasForm = source.contains('FormPageTemplate(');
+  final hasDocumentFrame =
+      source.contains('AppPageBody(') ||
+      source.contains('DetailPageTemplate(') ||
+      hasForm;
+  final ownsDocumentEditor =
+      hasDocumentFrame && RegExp(r'\b\w+EditorCubit\b').hasMatch(source);
+  final ownsCashierWorkspace =
+      source.contains('PosLayout(') &&
+      (RegExp(r'\bPosController\b').hasMatch(source) ||
+          (hasForm && source.contains('layoutBuilder:')));
+  return ownsDocumentEditor || ownsCashierWorkspace;
+}
 
 // A direct feature-owned AppFormDialog remains a deviation even when the
 // same file also has a shared editor; it can still bypass the lifecycle.

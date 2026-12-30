@@ -18,6 +18,7 @@ class PurchaseVariantMatrix {
     required String noColorLabel,
     required String noSizeLabel,
     List<PurchaseInvoiceLineDraft> existingLines = const [],
+    Map<int, ({Decimal quantity, Decimal? cost})> entryValues = const {},
   }) {
     if (variants.isEmpty) throw ArgumentError('A matrix requires variants');
     final productId = variants.first.productId;
@@ -87,6 +88,11 @@ class PurchaseVariantMatrix {
               entry.key: MatrixCellValue(
                 line.quantity.toString(),
                 MatrixSource.manual,
+              )
+            else if (entryValues[entry.value.id] case final value?)
+              entry.key: MatrixCellValue(
+                value.quantity.toString(),
+                MatrixSource.manual,
               ),
         },
         costLayer: {
@@ -96,7 +102,9 @@ class PurchaseVariantMatrix {
               entry.key: MatrixCellValue(
                 line.unitCost.toPlainString(),
                 MatrixSource.manual,
-              ),
+              )
+            else if (entryValues[entry.value.id]?.cost case final cost?)
+              entry.key: MatrixCellValue(cost.toString(), MatrixSource.manual),
         },
       },
     );
@@ -105,11 +113,19 @@ class PurchaseVariantMatrix {
   static const quantityLayer = 'quantity';
   static const costLayer = 'unit_cost';
 
-  final int warehouseId;
+  final int? warehouseId;
   final int currencyId;
   final _variants = <MatrixCellKey, PurchaseVariantOption>{};
   final _existing = <int, PurchaseInvoiceLineDraft>{};
   late final MatrixController controller;
+
+  String uniformValue(String layer) {
+    final values = {
+      for (final key in controller.activeKeys)
+        controller.valueOf(layer, key).text,
+    };
+    return values.length == 1 ? values.single : '';
+  }
 
   Map<int, String> get costColorGroups => {
     for (final variant in _variants.values)
@@ -167,7 +183,9 @@ class PurchaseVariantMatrix {
     return false;
   }
 
-  List<PurchaseInvoiceLineDraft> exportLines() {
+  List<PurchaseInvoiceLineDraft> exportLines({
+    Map<int, int> receivingWarehouses = const {},
+  }) {
     final lines = <PurchaseInvoiceLineDraft>[];
     for (final entry in _variants.entries) {
       final key = entry.key;
@@ -175,21 +193,28 @@ class PurchaseVariantMatrix {
       final rawQuantity = controller.valueOf(quantityLayer, key).text;
       if (rawQuantity.isEmpty) continue;
       final quantity = _parse(rawQuantity);
-      if (quantity == null || quantity < Decimal.zero) {
+      if (quantity == null ||
+          quantity < Decimal.zero ||
+          quantity.scale > controller.layerOf(quantityLayer).fractionDigits) {
         throw ArgumentError('Invalid matrix quantity');
       }
       if (quantity == Decimal.zero) continue;
       final rawCost = controller.valueOf(costLayer, key).text;
       final cost = _parse(rawCost);
-      if (cost == null || cost <= Decimal.zero) {
+      if (cost == null ||
+          cost <= Decimal.zero ||
+          cost.scale > controller.layerOf(costLayer).fractionDigits) {
         throw ArgumentError('A selected variant needs a positive unit cost');
       }
+      final target = receivingWarehouses[entry.value.id] ?? warehouseId;
+      if (target == null)
+        throw ArgumentError('A receiving warehouse is required');
       final existing = _existing[entry.value.id];
       lines.add(
         PurchaseInvoiceLineDraft(
           id: existing?.id,
           variantId: entry.value.id,
-          warehouseId: warehouseId,
+          warehouseId: target,
           quantity: quantity,
           unitCost: Money(cost, currencyId),
           discount: existing?.discount ?? Money.zero(currencyId),

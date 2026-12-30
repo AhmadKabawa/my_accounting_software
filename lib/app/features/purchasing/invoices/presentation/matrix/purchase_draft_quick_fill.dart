@@ -21,6 +21,7 @@ class PurchaseDraftQuickFill extends StatefulWidget {
     required this.cost,
     required this.enabled,
     required this.onValidation,
+    this.showColorScope = true,
   });
 
   final PurchaseVariantMatrix matrix;
@@ -28,6 +29,7 @@ class PurchaseDraftQuickFill extends StatefulWidget {
   final TextEditingController cost;
   final bool enabled;
   final ValueChanged<AppKey?> onValidation;
+  final bool showColorScope;
 
   @override
   State<PurchaseDraftQuickFill> createState() => _PurchaseDraftQuickFillState();
@@ -41,7 +43,8 @@ class _PurchaseDraftQuickFillState extends State<PurchaseDraftQuickFill> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: context.ui.spacing.sm,
     children: [
-      if (widget.matrix.costColorGroups.isNotEmpty) ...[
+      if (widget.showColorScope &&
+          widget.matrix.costColorGroups.isNotEmpty) ...[
         CoreEntityPickerField<int>.fromSource(
           label: PurchasingInvoiceKeys.fillCostColor.tr(context: context),
           selected: [?_colorId],
@@ -74,7 +77,10 @@ class _PurchaseDraftQuickFillState extends State<PurchaseDraftQuickFill> {
             widget.cost,
             PurchasingInvoiceKeys.fillCost,
             PurchasingInvoiceKeys.invalidCost,
-            (value) => widget.matrix.fillUnitCost(value, colorId: _colorId),
+            (value) => widget.matrix.fillUnitCost(
+              value,
+              colorId: widget.showColorScope ? _colorId : null,
+            ),
           ),
         ],
       ),
@@ -82,7 +88,8 @@ class _PurchaseDraftQuickFillState extends State<PurchaseDraftQuickFill> {
         PurchasingInvoiceKeys.matrixCostFillEffect.tr(
           context: context,
           namedArgs: {
-            'count': '${widget.matrix.costTargetCount(_colorId)}',
+            'count':
+                '${widget.matrix.costTargetCount(widget.showColorScope ? _colorId : null)}',
             'total': '${widget.matrix.controller.activeKeys.length}',
           },
         ),

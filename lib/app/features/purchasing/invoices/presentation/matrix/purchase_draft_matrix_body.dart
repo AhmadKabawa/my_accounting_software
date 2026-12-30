@@ -28,17 +28,14 @@ Widget _matrixBody(
             : PurchasingInvoiceKeys.invalidQuantity;
       },
     ),
-    PurchaseDraftQuickFill(
+    PurchaseMatrixFields(
       matrix: matrix,
       quantity: state._quantity,
       cost: state._cost,
       enabled: state._canScan,
       onValidation: state._validationChanged,
-    ),
-    AppMatrixEditor(
-      controller: matrix.controller,
-      allowEnableDisabledCells: false,
-      readOnly: !state._canScan,
+      showDetails: true,
+      currencyCode: state.widget.invoice.currency!.code,
     ),
   ],
 );

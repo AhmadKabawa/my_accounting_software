@@ -1,6 +1,6 @@
 # ملاحظات وطلبات للباك إند
 
-ملف تتبّع طلبات الواجهة والباك إند. آخر تحديث 2026-12-20: [دفعة Backend 2026-12-19](applied_migrations/2026-12-19/README.md) و[متابعة B2/B-71 المطبقة 2026-12-20](applied_migrations/2026-12-20/README.md). الحالات أدناه تجمع سجل الطلبات التاريخي مع حالة القاعدة الحية على مشروع الاختبار mgtkjmkaydqrugvhplci؛ لا تعني اختبارات SQL المحاكية تحقق REST/JWT. حالة «مطبَّق + مختبَر SQL» لا تعني «متحقَّق»؛ لا يوجد دليل REST/JWT لـDEV-03. **منفَّذ** تعني أن التغيير موجود في القاعدة/المخطط؛ ولا تعني أن اختبارات الأدوار والتزامن والسلوك الحي اكتملت. الأولوية: عالية = تمنع ميزة، متوسطة = تحسّن الأداء/الجودة، منخفضة = تنظيف. Open: [finance summaries and expense category context](pending_migrations/finance_inventory_screen_standard.md) and [atomic employee creation](pending_migrations/employee_atomic_create_request.md). [PUR-04](pending_migrations/61_purchase_return_backend_requests.md) tracks the discount posting defect, stock access and incomplete refund recovery. حالة 61/72/74/75: [سجل تحقق الهجرات](MIGRATION_VERIFICATION_2026-12-28.md).
+**تحديث 2026-12-29:** [نتائج تحقق البند 0](MIGRATION_VERIFICATION_2026-12-29.md): 53/54/55/55b/56 finance/56b/60/61/73/90/91/92 مطبقة على الاختبار؛ 90 نجحت assertions الأصلية ببيانات تقرير تاريخية اصطناعية معزولة؛ REST/JWT غير متحقق، واختلاف 54 موثق. ملف تتبّع طلبات الواجهة والباك إند. آخر تحديث 2026-12-20: [دفعة Backend 2026-12-19](applied_migrations/2026-12-19/README.md) و[متابعة B2/B-71 المطبقة 2026-12-20](applied_migrations/2026-12-20/README.md). الحالات أدناه تجمع سجل الطلبات التاريخي مع حالة القاعدة الحية على مشروع الاختبار mgtkjmkaydqrugvhplci؛ لا تعني اختبارات SQL المحاكية تحقق REST/JWT. حالة «مطبَّق + مختبَر SQL» لا تعني «متحقَّق»؛ لا يوجد دليل REST/JWT لـDEV-03. **منفَّذ** تعني أن التغيير موجود في القاعدة/المخطط؛ ولا تعني أن اختبارات الأدوار والتزامن والسلوك الحي اكتملت. الأولوية: عالية = تمنع ميزة، متوسطة = تحسّن الأداء/الجودة، منخفضة = تنظيف. Open: [finance summaries and expense category context](pending_migrations/finance_inventory_screen_standard.md) and [atomic employee creation](pending_migrations/employee_atomic_create_request.md). [PUR-04](pending_migrations/61_purchase_return_backend_requests.md) tracks the discount posting defect, stock access and incomplete refund recovery. حالة 61/72/74/75: [سجل تحقق الهجرات](MIGRATION_VERIFICATION_2026-12-28.md). **PUR-04 (94):** [applied to test; SQL + 53/53 REST/JWT + concurrency verified; Flutter handoff/legacy owner question](applied_migrations/2026-12-29/94_PUR04_CONTRACT.md).
 
 حالة كل بند: `مفتوح` ← `قيد المراجعة` ← `منفَّذ` / `مرفوض (السبب)`. يحدّثها الباك إند.
 
@@ -590,14 +590,14 @@
 
 **حدود هذا التحديث:** توثيق فقط؛ لا SQL، ولا تعديل على `pending_migrations`، ولا تغيير في Supabase أو Flutter.
 
-### B-61 — فرض قفل نوع المنتج والتحقق من النوع الجديد (مفتوح — اكتشاف SQL 2026-12-09)
+### B-61 — فرض قفل نوع المنتج والتحقق من النوع الجديد (مطبّق + مختبَر SQL وREST/JWT على الاختبار)
 
 - **الدليل:** اختبار V7/V8 على قاعدة الاختبار داخل transaction مع rollback، بدور `authenticated` وحساب `catalog.manage`. تغيير `product_type_id` لمنتج منشور إلى نوع يملك خاصية إلزامية نجح، وبقي المنتج منشوراً مع نقص إلزامي.
 - **السبب المبلغ عنه:** `product_publish_guard` يعمل BEFORE UPDATE ويستدعي `product_missing_required(NEW.id)`؛ الدالة تقرأ نوع المنتج من الجدول قبل تثبيت `NEW.product_type_id`، فتقيّم النوع القديم.
 - **المطلوب:** (1) تطبيق قفل D-02-09 على مستوى قاعدة البيانات بعد وجود متغيرات أو قيم خصائص، لا الاكتفاء بقفل الواجهة؛ (2) لأي تغيير نوع مسموح قبل القفل، يجب أن يجري فحص النواقص على النوع الجديد الممرر من `NEW.product_type_id` أو ما يعادله، لا على القيمة القديمة المخزنة.
-- **حدود التنفيذ:** طلب Backend فقط. لا تعديل Flutter للتحايل على الحارس، ولا SQL/migration مطبق ضمن فرع CAT-02 الحالي. يجب تقديم migration جديدة واختبارها منفصلاً مع rollback قبل اعتبار الطلب منفذاً.
+- **حدود التنفيذ:** Backend فقط؛ 93_b61_product_type_lock (`20261229034714`) مطبق على الاختبار بعد ROLLBACK تجريبي وفحص md5/ACL. لا تعديل Flutter أو الإنتاج. لا ضمان تزامن غير مختبر.
 - **اختبارات القبول:** تغيير النوع بعد وجود متغيرات مرفوض؛ تغييره بعد وجود قيم خصائص مرفوض؛ تغيير مسموح قبل وجودهما يفحص متطلبات النوع الجديد؛ إذا كان المنتج منشوراً فلا يسمح بتركه منشوراً مع نواقص النوع الجديد (ERP28 أو خطأ القفل المعتمد). إثبات SQL وREST/JWT كلٌ على حدة.
-- **الحالة:** مفتوح — اكتشاف SQL؛ لم يُصلح ولم يختبر REST/JWT.
+- **الحالة:** مطبّق + مختبَر SQL وREST/JWT (38/38 HTTP مطابق)؛ [العقد واختبار 93](applied_migrations/2026-12-29/93_B61_CONTRACT.md)، [JWT matrix](JWT_MATRIX_2026-12-29.md). قرار V8 مستقل.
 
 ### ملاحظة تحقق V8 (2026-12-09)
 

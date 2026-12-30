@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_lifecycle_action.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_review_snapshot.dart';
+import 'package:accounting_software/app/features/catalog/products/details/publish/domain/product_publish_failure_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_review_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_review_lifecycle_actions.dart';
@@ -37,8 +38,8 @@ class ProductReviewSnapshotSections extends StatelessWidget {
       if (!snapshot.canPublish) ...[
         AppText(
           snapshot.hasUnknownBlockingItems
-              ? ProductPublishKeys.readinessNotLoaded
-              : ProductPublishKeys.publishBlocked,
+              ? ProductPublishFailureKeys.readinessNotLoaded
+              : ProductPublishFailureKeys.publishBlocked,
           type: AppTextType.bodyMedium,
           color: context.ui.theme.colors.error,
         ),

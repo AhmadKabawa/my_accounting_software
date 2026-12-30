@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum InventoryKeys implements AppKey {
+  stockActions(ar: 'إجراءات المخزون', en: 'Inventory actions'),
   searchStock(
     ar: 'ابحث بالمنتج أو الرمز أو التحويل',
     en: 'Search stock, SKU or transfer',
@@ -18,10 +19,19 @@ enum InventoryKeys implements AppKey {
   transit(ar: 'بالطريق', en: 'In transit'),
   product(ar: 'المنتج', en: 'Product'),
   variant(ar: 'المتغير', en: 'Variant'),
+  variantCount(ar: 'عدد المتغيرات', en: 'Variant count'),
   sku(ar: 'SKU', en: 'SKU'),
   warehouse(ar: 'المستودع', en: 'Warehouse'),
   damaged(ar: 'التالف', en: 'Damaged warehouse'),
   available(ar: 'المتوفر', en: 'Available'),
+  productBalanceUnavailable(
+    ar: 'تعذّر التحقق من إجمالي رصيد المنتج.',
+    en: 'The complete product balance is unavailable.',
+  ),
+  productBalanceUnknownUnits(
+    ar: 'الأرصدة التي بلا وحدة معروفة تظهر في التفصيل فقط.',
+    en: 'Balances without a known unit appear in the details only.',
+  ),
   reserved(ar: 'المحجوز', en: 'Reserved'),
   minimum(ar: 'الحد الأدنى', en: 'Minimum'),
   shortage(ar: 'النقص', en: 'Shortage'),

@@ -37,6 +37,8 @@ class AppEntityPicker<T> extends StatefulWidget {
     this.optionLeadingSize,
     this.valueLeadingSize,
     this.optionContentBuilder,
+    this.triggerLabelKey,
+    this.manageAction,
   }) : assert(
          maxSelected == null || selectionMode == AppEntitySelectionMode.multi,
          'maxSelected يصلح للاختيار المتعدد فقط',
@@ -109,6 +111,12 @@ class AppEntityPicker<T> extends StatefulWidget {
   /// اختياري: يستبدل العنوان والوصف في صف القائمة بتصميم مخصص.
   final AppEntityOptionContentBuilder<T>? optionContentBuilder;
 
+  /// Opens the same anchored panel from a compact action instead of a field.
+  final AppKey? triggerLabelKey;
+
+  /// Optional owning-feature action. Selection is discarded before launch.
+  final ({AppKey label, VoidCallback onPressed})? manageAction;
+
   @override
   State<AppEntityPicker<T>> createState() => _AppEntityPickerState<T>();
 }
@@ -119,6 +127,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   final FocusNode _fieldFocusNode = FocusNode(
     debugLabel: 'AppEntityPicker field',
   );
+  final FocusScopeNode _triggerFocusScope = FocusScopeNode();
   final OverlayPortalController _overlayController = OverlayPortalController();
   final Object _tapRegionGroup = Object();
   final GlobalKey<_AppEntityPanelState<T>> _panelKey =
@@ -257,6 +266,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     );
     _outsidePointerDowns.clear();
     _fieldFocusNode.dispose();
+    _triggerFocusScope.dispose();
     _extra.dispose();
     _dismissedQuickAddQuery.dispose();
     _pickerWidget.dispose();
@@ -437,7 +447,12 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   }
 
   Future<void> _open() async {
-    if (!mounted || _overlayController.isShowing || _opening) return;
+    if (!mounted ||
+        !widget.enabled ||
+        widget.readOnly ||
+        _overlayController.isShowing ||
+        _opening)
+      return;
     _panelPreferredHeight = null;
     _panelShownHeight = null;
     _scrollRelayout = false;
@@ -460,7 +475,11 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
           );
         }
       }
-      if (!mounted || _overlayController.isShowing) return;
+      if (!mounted ||
+          !widget.enabled ||
+          widget.readOnly ||
+          _overlayController.isShowing)
+        return;
       _panelPreferredHeight = _initialPanelPreferredHeight(context);
       // Ignore the visibility check queued by ensureVisible while opening.
       _scrollCheckGeneration++;
@@ -481,7 +500,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     _overlayController.hide();
     if (result != null) _commit(result);
     if (mounted) {
-      FocusScope.of(context).requestFocus(_fieldFocusNode);
+      FocusScope.of(context).requestFocus(
+        widget.triggerLabelKey == null ? _fieldFocusNode : _triggerFocusScope,
+      );
     }
   }
 
@@ -770,6 +791,21 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
       child: ValueListenableBuilder<List<AppEntityOption<T>>>(
         valueListenable: _extra,
         builder: (context, extra, _) {
+          if (widget.triggerLabelKey case final label?) {
+            return FocusScope(
+              key: _fieldKey,
+              node: _triggerFocusScope,
+              child: TapRegion(
+                groupId: _tapRegionGroup,
+                child: AppButton(
+                  label,
+                  icon: AppIcons.add,
+                  size: AppButtonSize.small,
+                  onPressed: interactive ? _open : null,
+                ),
+              ),
+            );
+          }
           final all = _mergeOptions(widget.options, extra);
           final selected = _selected;
           final canClear =

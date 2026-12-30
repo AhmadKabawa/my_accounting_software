@@ -1,6 +1,29 @@
+import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_form.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/form/purchase_basket_product_line.dart';
+import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchase_entry_keys.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/domain/access_repository.dart';
+import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/platform/scan/scan.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_action_bar.dart';
+import 'package:accounting_software/app/core/presentation/widgets/pos_layout/pos_layout.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/routing/purchase_invoices_go_routes.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/routing/purchase_invoices_routes.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/form/purchase_form_header.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/form/purchase_product_picker.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/form/purchase_entry_dialog.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
-import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_entry_plan.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_entry_line.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_draft.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_supplier_defaults.dart';
@@ -21,6 +44,105 @@ import 'package:accounting_software/app/features/purchasing/invoices/domain/purc
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoice_form_cubit.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoice_form_stash.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoice_form_state.dart';
+
+import '../../core/platform/scan/fake_scan_service.dart';
+import '../../helpers/localized_app.dart';
+import '../../helpers/product_line_evidence.dart';
+
+class _LayoutAccess implements AccessRepository {
+  @override
+  Future<Either<Failure, AccessSnapshot>> getMyAccess() async =>
+      Right(_access());
+}
+
+class _LayoutReferences extends _References {
+  @override
+  Future<Either<Failure, PaginatedResult<PurchaseSupplierOption>>> suppliers({
+    required String search,
+    required int page,
+    Set<int> currencyIds = const {},
+    bool includeInactive = false,
+  }) async => const Right(
+    PaginatedResult(items: [], totalCount: 0, currentPage: 1, totalPages: 1),
+  );
+
+  @override
+  Future<Either<Failure, PaginatedResult<PurchaseCurrencyOption>>> currencies({
+    required String search,
+    required int page,
+  }) async => (await baseCurrency()).map(
+    (currency) => PaginatedResult(
+      items: [currency],
+      totalCount: 1,
+      currentPage: 1,
+      totalPages: 1,
+    ),
+  );
+
+  @override
+  Future<Either<Failure, PurchaseProductFilters>> productFilters() async =>
+      const Right((brands: [], types: []));
+
+  @override
+  Future<Either<Failure, PurchaseProductOption>> product(int id) async =>
+      Right(PurchaseProductOption(id: id, name: 'Scanned product'));
+
+  @override
+  Future<Either<Failure, PurchaseVariantOption>> variantForBarcode(
+    String code,
+  ) async =>
+      const Right(PurchaseVariantOption(id: 80, productId: 81, sku: '080'));
+}
+
+class _DraftTaskLauncher implements ProductTaskLauncher {
+  _DraftTaskLauncher({required this.canOpenCost});
+
+  @override
+  final bool canOpenCost;
+  final requests =
+      <({String module, int product, Set<int>? scope, bool readOnly})>[];
+
+  @override
+  bool canOpen(String moduleId) =>
+      moduleId == 'status' || (moduleId == 'cost' && canOpenCost);
+
+  @override
+  Future<void> openCost(
+    BuildContext context, {
+    required int productId,
+    required int variantId,
+  }) =>
+      open(context, moduleId: 'cost', productId: productId, scope: {variantId});
+
+  @override
+  Future<void> open(
+    BuildContext context, {
+    required String moduleId,
+    required int productId,
+    Set<int>? scope,
+    bool historyOnly = false,
+    bool readOnly = false,
+  }) async {
+    requests.add((
+      module: moduleId,
+      product: productId,
+      scope: scope,
+      readOnly: readOnly,
+    ));
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Preview panel'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Close panel'),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class _Invoices extends Fake implements PurchaseInvoicesRepository {
   _Invoices([this.quote, this.failure]);
@@ -188,6 +310,8 @@ PurchaseInvoice _source(int id) {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(loadProductLineRouteEvidenceFonts);
   late PurchaseInvoiceFormStash stash;
 
   setUp(() => stash = PurchaseInvoiceFormStash());
@@ -203,6 +327,254 @@ void main() {
     readAccess: () => access,
     today: () => DateTime(2026, 12, 24),
   );
+
+  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+    for (final rtl in [false, true]) {
+      for (final dark in [false, true]) {
+        testWidgets('purchase create route layout $width rtl=$rtl dark=$dark', (
+          tester,
+        ) async {
+          final references = _LayoutReferences();
+          final access = AccessCubit(
+            getMyAccess: GetMyAccessUseCase(_LayoutAccess()),
+          );
+          await access.load();
+          sl.registerSingleton<PurchaseInvoiceReferenceRepository>(references);
+          sl.registerSingleton<ScanService>(FakeScanService());
+          sl.registerFactory<PurchaseInvoiceFormCubit>(
+            () => PurchaseInvoiceFormCubit(
+              invoices: _Invoices(),
+              references: references,
+              stash: PurchaseInvoiceFormStash(),
+              readAccess: () => access.state.snapshot,
+            ),
+          );
+          final router = GoRouter(
+            initialLocation: PurchaseInvoicesRoutes.create.path,
+            routes: buildPurchaseInvoicesGoRoutes(),
+          );
+          addTearDown(() async {
+            router.dispose();
+            await access.close();
+            await sl.reset();
+          });
+
+          final locale = Locale(rtl ? 'ar' : 'en');
+          final evidence = productLineRouteEvidenceCase(
+            width,
+            rtl: rtl,
+            dark: dark,
+          );
+          useTranslations(locale);
+          setScreenSize(tester, Size(width, 900));
+          await tester.pumpWidget(
+            BlocProvider.value(
+              value: access,
+              child: RepaintBoundary(
+                key: productLineRouteEvidenceKey,
+                child: buildTestApp(
+                  router: router,
+                  locale: locale,
+                  direction: rtl ? TextDirection.rtl : TextDirection.ltr,
+                  debugShowCheckedModeBanner: evidence == null,
+                  theme: dark ? AppTheme.dark() : AppTheme.light(),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.byType(PosLayout), findsOneWidget);
+          expect(find.byType(FormActionBar), findsOneWidget);
+          final frame = tester.widget<PosLayout>(find.byType(PosLayout));
+          expect(
+            frame.settlementDetails != null,
+            width >= PosLayout.wideBreakpoint,
+          );
+          expect(find.byType(PurchaseProductPicker), findsOneWidget);
+          if (evidence != null) {
+            await captureProductLineEvidence(
+              tester,
+              'purchase-cashier-$evidence',
+            );
+          }
+          final invoiceFields = find.byType(PurchaseFormHeader);
+          if (invoiceFields.evaluate().isEmpty) {
+            await tester.scrollUntilVisible(
+              invoiceFields,
+              200,
+              scrollable: find
+                  .descendant(
+                    of: find.byWidget(frame.cart),
+                    matching: find.byWidgetPredicate(
+                      (widget) =>
+                          widget is Scrollable &&
+                          widget.axisDirection == AxisDirection.down,
+                    ),
+                  )
+                  .first,
+            );
+          }
+          expect(invoiceFields, findsOneWidget);
+
+          if (width == 1200 && !rtl && !dark) {
+            final scanner = find.descendant(
+              of: find.byType(AppScanInput),
+              matching: find.byType(EditableText),
+            );
+            await tester.ensureVisible(scanner);
+            await tester.enterText(scanner, '080');
+            await tester.testTextInput.receiveAction(TextInputAction.done);
+            await tester.pumpAndSettle();
+            expect(find.byType(PurchaseEntryDialog), findsOneWidget);
+            expect(find.text('Scanned product'), findsOneWidget);
+            if (evidence != null) {
+              await captureProductLineEvidence(
+                tester,
+                'purchase-scanned-entry-$evidence',
+              );
+            }
+            final cost = find.byWidgetPredicate(
+              (widget) =>
+                  widget is AppTextField &&
+                  widget.labelKey == PurchasingInvoiceKeys.fillCost,
+            );
+            await tester.ensureVisible(cost);
+            await tester.enterText(cost, '4.50');
+            final apply = find.byTooltip(PurchasingInvoiceKeys.fillCost.en);
+            await tester.ensureVisible(apply);
+            await tester.tap(apply);
+            await tester.pumpAndSettle();
+            final add = find.text(PurchaseEntryKeys.addToInvoice.en);
+            await tester.ensureVisible(add);
+            await tester.tap(add);
+            await tester.pumpAndSettle();
+            final basket = find.byType(PurchaseBasketProductLine);
+            expect(basket, findsOneWidget);
+            final line = tester
+                .widget<PurchaseBasketProductLine>(basket)
+                .lines
+                .single;
+            expect(line.variantId, 80);
+            expect(line.unitCost, Decimal.parse('4.50'));
+            if (evidence != null) {
+              await captureProductLineEvidence(
+                tester,
+                'purchase-cashier-populated-$evidence',
+              );
+            }
+          }
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  }
+
+  for (final (width, canReadCost) in [(360.0, false), (1200.0, true)]) {
+    testWidgets('cashier draft opens read-only product panels at $width', (
+      tester,
+    ) async {
+      const locale = Locale('en');
+      useTranslations(locale);
+      setScreenSize(tester, Size(width, 900));
+      final launcher = _DraftTaskLauncher(canOpenCost: canReadCost);
+      final references = _LayoutReferences();
+      final currency = (await references.baseCurrency()).getOrElse(
+        () => throw StateError('missing test currency'),
+      );
+      final snapshot = _access();
+      final access = AccessCubit(
+        getMyAccess: GetMyAccessUseCase(_LayoutAccess()),
+      );
+      await access.load();
+      final restoredLines = [
+        for (final id in [80, 81, 82])
+          PurchaseFormLine(
+            productId: id == 82 ? 0 : 10,
+            productName: id == 82 ? 'Unresolved item' : 'Draft product',
+            variantLabel: 'Variant $id',
+            variantId: id,
+            warehouseId: 2,
+            quantity: Decimal.one,
+            unitCost: Decimal.one,
+          ),
+      ];
+      final stash = PurchaseInvoiceFormStash()
+        ..keep(
+          snapshot.userId,
+          PurchaseInvoiceFormReady(
+            baseCurrency: currency,
+            dirty: true,
+            form: PurchaseInvoiceForm(
+              branchId: 1,
+              invoiceDate: DateTime(2026),
+              warehouseId: 2,
+              currency: currency,
+              exchangeRate: '1',
+              lines: restoredLines,
+            ),
+          ),
+        );
+      sl.registerSingleton<PurchaseInvoiceReferenceRepository>(references);
+      sl.registerSingleton<ProductTaskLauncher>(launcher);
+      sl.registerFactory<PurchaseInvoiceFormCubit>(
+        () => PurchaseInvoiceFormCubit(
+          invoices: _Invoices(),
+          references: references,
+          stash: stash,
+          readAccess: () => access.state.snapshot,
+        ),
+      );
+      final router = GoRouter(
+        initialLocation: PurchaseInvoicesRoutes.create.path,
+        routes: buildPurchaseInvoicesGoRoutes(),
+      );
+      addTearDown(() async {
+        router.dispose();
+        await access.close();
+        await sl.reset();
+      });
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: access,
+          child: buildTestApp(
+            router: router,
+            locale: locale,
+            direction: TextDirection.ltr,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final status = find.byTooltip(PurchasingInvoiceKeys.productContext.en);
+      final cost = find.byTooltip(PurchasingInvoiceKeys.productCost.en);
+      expect(status, findsOneWidget);
+      expect(cost, canReadCost ? findsOneWidget : findsNothing);
+      expect(launcher.requests, isEmpty);
+      for (final action in [status, if (canReadCost) cost]) {
+        await tester.ensureVisible(action);
+        await tester.tap(action);
+        await tester.pumpAndSettle();
+        expect(find.text('Preview panel'), findsOneWidget);
+        await tester.tap(find.text('Close panel'));
+        await tester.pumpAndSettle();
+      }
+      expect(launcher.requests.map((request) => request.module), [
+        'status',
+        if (canReadCost) 'cost',
+      ]);
+      for (final request in launcher.requests) {
+        expect(request.product, 10);
+        expect(request.scope, {80, 81});
+        expect(request.readOnly, isTrue);
+      }
+      final basketLines = tester
+          .widgetList<PurchaseBasketProductLine>(
+            find.byType(PurchaseBasketProductLine),
+          )
+          .expand((group) => group.lines);
+      expect(basketLines, unorderedEquals(restoredLines));
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   test('a new invoice starts in the base currency at rate one', () async {
     final cubit = build(_access());

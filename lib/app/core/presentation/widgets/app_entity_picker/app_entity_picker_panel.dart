@@ -288,6 +288,17 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       ),
     );
     final actions = <Widget>[
+      if (_picker.manageAction case final manage?)
+        AppIconButton(
+          AppIcons.settings,
+          tooltipKey: manage.label,
+          onPressed: _quickAddBusy
+              ? null
+              : () {
+                  widget.onClose(null);
+                  manage.onPressed();
+                },
+        ),
       if (_canQuickAdd)
         Semantics(
           label: _picker.quickAdd!.label,
