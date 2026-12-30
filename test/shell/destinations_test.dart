@@ -117,7 +117,7 @@ void main() {
     for (final child in d.item.children) child.path,
   ];
 
-  test('the menu has nine modules in order and hides the profile', () {
+  test('the menu has ten modules in order and hides the profile', () {
     expect(
       [
         for (final d in appDestinations)
@@ -125,6 +125,7 @@ void main() {
       ],
       [
         'nav.home',
+        'salesPortal.title',
         'pos.title',
         'sales.sales',
         'nav.purchasing',
@@ -138,7 +139,7 @@ void main() {
     expect(section(NavKeys.person).showInNavigation, isFalse);
     expect(
       {for (final d in appDestinations) ...d.branches},
-      {for (var i = 0; i < 12; i++) i},
+      {for (var i = 0; i < 13; i++) i},
     );
   });
 
@@ -172,6 +173,16 @@ void main() {
     final paths = appDestinations.expand(pathsOf).toList();
     expect(paths.toSet().length, paths.length);
     expect(registeredRoutes.map((r) => r.path), containsAll(paths));
+  });
+
+  test('portal navigation requires its own access grant', () {
+    Iterable<int> visible(String grant) =>
+        filterDestinations(appDestinations, Permission(grant).covers)
+            .map((destination) => destination.branchIndex);
+    expect(visible('sales_portal.access'), contains(12));
+    expect(visible('sales_portal.order'), isNot(contains(12)));
+    expect(visible('sales.create'), isNot(contains(12)));
+    expect(visible('sales_portal.access'), isNot(contains(10)));
   });
 
   test('no two visible entries share an icon', () {

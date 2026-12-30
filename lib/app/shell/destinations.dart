@@ -143,7 +143,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
   ),
   AppDestination(
     item: NavBarItem.icons(
-      icon: AppIcons.products,
+      icon: AppIcons.scan,
       label: PortalKeys.title,
     ),
     branchIndex: 12,
