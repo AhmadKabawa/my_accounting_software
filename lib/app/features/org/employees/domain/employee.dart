@@ -38,6 +38,7 @@ class Employee {
 class EmployeeDraft {
   const EmployeeDraft({
     required this.name,
+    required this.requestId,
     required this.branch,
     required this.active,
     this.phone,
@@ -47,6 +48,7 @@ class EmployeeDraft {
     this.linkPartyId,
   });
   final String name;
+  final String requestId;
   final String? phone, code, job;
   final int branch;
   final int? linkPartyId;
@@ -54,15 +56,34 @@ class EmployeeDraft {
   final bool active;
 }
 
+enum EmployeeCreateIssue {
+  duplicate,
+  partyIneligible,
+  requestConflict,
+  invalid,
+  denied,
+}
+
 class EmployeeSaveResult {
-  const EmployeeSaveResult({this.employee, this.failure, this.retainedPartyId});
+  const EmployeeSaveResult({
+    this.employee,
+    this.failure,
+    this.retainedPartyId,
+    this.createIssue,
+    this.createdId,
+  });
+
+  final EmployeeCreateIssue? createIssue;
+
+  /// A committed create remains successful if the follow-up read fails.
+  final int? createdId;
   final Employee? employee;
   final Failure? failure;
 
-  /// A newly created party whose cleanup could not safely be confirmed.
-  /// Retain the identity so retries never create another party.
+  /// Edited party whose original fields could not be restored.
   final int? retainedPartyId;
-  bool get succeeded => employee != null && failure == null;
+  bool get succeeded =>
+      failure == null && (employee != null || createdId != null);
 }
 
 enum EmployeeSort { code, name }
