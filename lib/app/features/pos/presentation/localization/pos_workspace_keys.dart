@@ -8,8 +8,7 @@ enum PosWorkspaceKeys implements AppKey {
   findCategory('بحث في التصنيفات', 'Find a category'),
   noCategories('لا توجد تصنيفات مطابقة', 'No matching categories'),
   pinned('المثبّتة', 'Pinned'),
-  shown('المعروض {count}', '{count} shown'),
-  lines('{count} سطر', '{count} lines');
+  shown('المعروض {count}', '{count} shown');
 
   const PosWorkspaceKeys(this.ar, this.en);
 

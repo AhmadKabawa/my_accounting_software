@@ -143,25 +143,7 @@ extension _PosSaleLayout on _PosSaleState {
                     ),
                   ),
                   SizedBox(width: context.ui.spacing.sm),
-                  if (basket.lines.isNotEmpty) ...[
-                    Flexible(
-                      child: AppText.raw(
-                        PosWorkspaceKeys.lines.tr(
-                          context: context,
-                          namedArgs: {'count': basket.lines.length.toString()},
-                        ),
-                        type: AppTextType.bodySmall,
-                        color: muted,
-                        maxLines: 1,
-                        useEllipsis: true,
-                      ),
-                    ),
-                    SizedBox(width: context.ui.spacing.xs),
-                  ],
-                  Flexible(
-                    flex: 3,
-                    child: posMoney(c, basket.estimate, large: true, approx: true),
-                  ),
+                  posMoney(c, basket.estimate, large: true, approx: true),
                 ],
               ),
               if (basket.pending != null) ...[

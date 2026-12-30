@@ -78,7 +78,7 @@ class PosCatalogFrame extends StatelessWidget {
             context.ui.spacing.gap(AppSpacing.xs),
             filters,
           ],
-          if (retry case final action?) action,
+          ?retry,
           context.ui.spacing.gap(AppSpacing.xs),
           toolbar,
         ],

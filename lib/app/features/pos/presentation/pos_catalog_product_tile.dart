@@ -181,6 +181,7 @@ class _ProductTileState extends State<PosCatalogProductTile> {
     );
     return AppProductCard(
       uniform: true,
+      quickAction: true,
       layout: switch (widget.view) {
         PosCatalogView.images => ProductCardLayout.images,
         PosCatalogView.compact => ProductCardLayout.compact,

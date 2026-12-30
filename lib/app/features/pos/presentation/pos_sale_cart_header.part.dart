@@ -18,6 +18,7 @@ extension _PosSaleCartHeader on _PosSaleState {
                   icon: AppIcons.person,
                   expand: true,
                   size: AppButtonSize.small,
+                  density: AppDensity.compact,
                   onPressed: c.editable
                       ? () => _dialog(() => showPosCustomer(context, c))
                       : null,
@@ -28,6 +29,7 @@ extension _PosSaleCartHeader on _PosSaleState {
                   icon: AppIcons.customers,
                   expand: true,
                   size: AppButtonSize.small,
+                  density: AppDensity.compact,
                   onPressed: c.editable
                       ? () => _dialog(() => showPosCustomer(context, c))
                       : null,
@@ -40,6 +42,7 @@ extension _PosSaleCartHeader on _PosSaleState {
             AppIcons.close,
             tooltipKey: PosKeys.removeCustomer,
             size: AppButtonSize.small,
+            density: AppDensity.compact,
             variant: AppButtonVariant.text,
             onPressed: c.editable ? () => c.customer(null, null) : null,
           ),
@@ -88,6 +91,7 @@ extension _PosSaleCartHeader on _PosSaleState {
                     icon: AppIcons.expand,
                     expand: true,
                     size: AppButtonSize.small,
+                    density: AppDensity.compact,
                     variant: AppButtonVariant.outlined,
                     onPressed: c.editable && lists.isNotEmpty ? toggle : null,
                   ),
@@ -117,6 +121,7 @@ extension _PosSaleCartHeader on _PosSaleState {
                       icon: AppIcons.expand,
                       expand: true,
                       size: AppButtonSize.small,
+                      density: AppDensity.compact,
                       variant: AppButtonVariant.outlined,
                       onPressed: c.editable && currentList != null
                           ? toggle
@@ -144,6 +149,7 @@ extension _PosSaleCartHeader on _PosSaleState {
                 c.sound ? AppIcons.notifications : AppIcons.block,
                 tooltipKey: PosKeys.sound,
                 size: AppButtonSize.small,
+                density: AppDensity.compact,
                 variant: c.sound
                     ? AppButtonVariant.primary
                     : AppButtonVariant.outlined,

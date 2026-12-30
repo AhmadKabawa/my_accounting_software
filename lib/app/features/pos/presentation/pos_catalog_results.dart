@@ -121,7 +121,12 @@ class PosCatalogResults extends StatelessWidget {
             crossAxisCount: columns,
             crossAxisSpacing: gap,
             mainAxisSpacing: gap,
-            mainAxisExtent: AppProductCard.extent(context, layout, cell),
+            mainAxisExtent: AppProductCard.extent(
+              context,
+              layout,
+              cell,
+              quickAction: true,
+            ),
           ),
           itemCount: count,
           itemBuilder: item,
