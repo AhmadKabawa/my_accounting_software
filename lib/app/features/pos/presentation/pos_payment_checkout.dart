@@ -27,25 +27,24 @@ extension _PosPaymentCheckout on _PosPaymentState {
       }
     }
     if (!mounted) return;
-    final request = <String, dynamic>{
-      'p_session': c.session,
-      'p_uuid': c.basket!.uuid,
-      'p_header': {
-        ...c.basket!.header,
-        if (remaining > Decimal.zero)
-          'due_date': DateOnly.toApiString(dueDate!),
-      },
-      'p_items': c.basket!.items,
-      'p_tenders': this._tenders(),
-      'p_change': this._change(),
-      'p_expected_total': plan!.total,
-      'p_expected_plan': plan!.plan.json,
-      'p_accept_credit': remaining > Decimal.zero,
-    };
+    final sale = c.basket!;
+    if (!identical(sale, _previewSale) || !c.canPay || !c.allowed) {
+      _updateUi(() {
+        plan = null;
+        busy = false;
+      });
+      return;
+    }
     _updateUi(() => busy = true);
-    await c.submit(request);
+    await c.submitPayment(
+      sale: sale,
+      preview: plan!,
+      tenders: this._tenders(),
+      change: this._change(),
+      dueDate: remaining > Decimal.zero ? DateOnly.toApiString(dueDate!) : null,
+    );
     if (!mounted) return;
-    if (c.basket!.receipt != null || c.basket!.pending != null) {
+    if (c.basket?.uuid != sale.uuid || c.basket?.pending != null) {
       _dismiss();
       return;
     }

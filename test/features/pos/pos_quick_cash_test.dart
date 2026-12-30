@@ -6,6 +6,7 @@ import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_payment.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_sale.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -145,6 +146,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(checkout.statusChecks, 1);
     expect(checkout.submissions, 1);
+
+    checkout.recovered = true;
+    await controller.checkNetwork();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byWidgetPredicate(
+      (w) => w is AppButton && w.labelKey == PosKeys.recover,
+    ));
+    await tester.pumpAndSettle();
+    expect(checkout.statusChecks, 2);
+    expect(checkout.submissions, 1);
+    expect(controller.lastReceipt?['uuid'], uuid);
+    expect(controller.basket!.uuid, isNot(uuid));
+    expect(controller.basket!.lines, isEmpty);
+    expect(controller.basket!.pending, isNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -196,5 +211,73 @@ void main() {
     expect(c.basket, same(fresh));
     expect(c.lastReceipt, isNull);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('F8 locks the sale and keeps the receipt after completion', (
+    tester,
+  ) async {
+    final flow = CashierCheckoutHarness();
+    final c = cashierController(checkout: flow);
+    final uuid = c.basket!.uuid;
+    await _sale(tester, c);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f8);
+    await tester.pumpAndSettle();
+    expect(find.byType(PosPayment), findsOneWidget);
+    expect(tester.widget<PosPayment>(find.byType(PosPayment)).onDismiss, isNotNull);
+    expect(flow.previews, 1);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f9);
+    await tester.pumpAndSettle();
+    expect(c.basket!.uuid, uuid);
+    expect(flow.submissions, 0);
+    await tester.tap(find.byWidgetPredicate(
+      (w) => w is AppButton && w.labelKey == PosKeys.finish,
+    ));
+    await tester.pumpAndSettle();
+    expect(flow.submissions, 1);
+    expect(c.lastReceipt?['uuid'], uuid);
+    expect(c.basket!.uuid, isNot(uuid));
+    expect(c.basket!.lines, isEmpty);
+    expect(find.byType(PosPayment), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('retry after failed F4 save prepares details without posting', (
+    tester,
+  ) async {
+    final flow = CashierCheckoutHarness()..failSave = true;
+    final c = cashierController(checkout: flow);
+    await _sale(tester, c);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f4);
+    await tester.pumpAndSettle();
+    expect(c.notice, isNotNull);
+    expect(flow.previews, 0);
+    expect(flow.submissions, 0);
+
+    flow.failSave = false;
+    await tester.tap(find.byWidgetPredicate(
+      (w) => w is AppButton && w.labelKey == PosKeys.retry,
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(PosPayment), findsOneWidget);
+    expect(flow.previews, 1);
+    expect(flow.submissions, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('saved number follows its tab but edited totals are invalidated', () async {
+    final c = cashierController(checkout: CashierCheckoutHarness());
+    final uuid = c.basket!.uuid;
+    await c.save();
+    expect(c.draft?['total_amount'], '50.00');
+    expect(c.basket!.invoiceNumber, 'DRAFT-500');
+    await c.quantity(0, Decimal.one);
+    expect(c.draft, isNull);
+    expect(c.basket!.invoiceNumber, 'DRAFT-500');
+    await c.addBasketTab();
+    expect(c.basket!.invoiceNumber, isNull);
+    await c.switchBasketTab(0);
+    expect(c.basket!.uuid, uuid);
+    expect(c.basket!.invoiceNumber, 'DRAFT-500');
+    expect(c.draft, isNull);
   });
 }

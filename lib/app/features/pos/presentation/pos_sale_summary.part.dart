@@ -101,7 +101,9 @@ extension _PosSaleSummary on _PosSaleState {
                   primary: true,
                   large: true,
                   expand: true,
-                  onPressed: c.busy || !c.online ? null : c.recover,
+                  onPressed: c.busy || !c.online
+                      ? null
+                      : () => c.recover(startNextSale: true),
                 ),
               ] else if (!_compact &&
                   c.removed == null && !c.can('sales.discount')) ...[

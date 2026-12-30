@@ -156,7 +156,7 @@ class PosController extends Cubit<int> {
     await _persistSnapshot(key, next);
     if (isClosed) return;
     _requireShiftScope(value);
-    if (session != value.id) lastReceipt = null;
+    lastReceipt = next.lastReceipt;
     shift = value;
     priceLists
       ..clear()
@@ -195,7 +195,7 @@ class PosController extends Cubit<int> {
     _saveActiveTab();
     return _persistSnapshot(
       _storageKeyFor(session),
-      PosBasketSnapshot(List.of(basketTabs), activeBasketTab),
+      PosBasketSnapshot(List.of(basketTabs), activeBasketTab, lastReceipt: lastReceipt),
     );
   }
 

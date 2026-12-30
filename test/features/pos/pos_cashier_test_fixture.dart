@@ -50,6 +50,8 @@ class CashierCheckoutHarness {
   final Completer<void>? previewGate;
   PosJson? request;
   PosJson? previewRequest;
+  bool recovered = false;
+  bool failSave = false;
   int statusChecks = 0;
   final int cashAccounts;
   int previews = 0;
@@ -295,7 +297,9 @@ class _Repo extends PosRepository {
         };
         return {...plan, 'total': flow.total, 'remaining': '0', 'plan': plan};
       case 'pos_save_draft':
+        if (harness!.failSave) throw const NetworkFailure();
         return {
+          'invoice_number': 'DRAFT-500',
           'uuid': args['p_uuid'],
           'price_list_id': 5,
           'currency_id': 3,
@@ -325,6 +329,15 @@ class _Repo extends PosRepository {
         };
       case 'pos_checkout_status':
         harness!.statusChecks++;
+        if (harness!.recovered) {
+          return {
+            'status': 'POSTED',
+            'uuid': args['p_uuid'],
+            'invoice_number': 'POS-RECOVERED',
+            'currency_id': 3,
+            'total_amount': harness!.total,
+          };
+        }
         if (harness!.loseResponse) throw const NetworkFailure();
         return {'status': 'NOT_FOUND'};
       case 'pos_catalog_facets':

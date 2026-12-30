@@ -9,7 +9,7 @@ extension _PosSalePayment on _PosSaleState {
     if (modal || _preparingPayment || _payment != null || !c.canPay) return;
     final shift = c.shift!;
     final original = c.basket!;
-    final visible = this._visibleTotal(original).amount;
+    final visible = _visibleTotal(original).amount;
     bool authorized() =>
         mounted &&
         !c.isClosed &&
@@ -25,7 +25,15 @@ extension _PosSalePayment on _PosSaleState {
       if (!authorized() || !identical(c.basket, original)) return;
       await c.perform(c.save);
       final draft = c.draft;
-      if (!authorized() || draft == null || c.notice != null) return;
+      if (!mounted || c.isClosed || !identical(c.shift, shift) ||
+          c.basket?.uuid != original.uuid) {
+        return;
+      }
+      if (c.notice != null) {
+        await _preparationFailed();
+        return;
+      }
+      if (!authorized() || draft == null) return;
       final saved = c.basket!;
       bool current() =>
           authorized() && identical(c.basket, saved) && identical(c.draft, draft);
@@ -108,37 +116,90 @@ extension _PosSalePayment on _PosSaleState {
           await _showPaymentDetails(draft, accounts);
           return;
         }
-        await c.submit({
-          'p_session': shift.id,
-          'p_uuid': saved.uuid,
-          'p_header': saved.header,
-          'p_items': saved.items,
-          'p_tenders': tenders,
-          'p_change': null,
-          'p_expected_total': preview.total,
-          'p_expected_plan': preview.plan.json,
-          'p_accept_credit': false,
-        });
-        if (c.isClosed || !identical(c.shift, shift) ||
-            c.basket?.uuid != saved.uuid || c.basket?.pending != null) {
+        await c.submitPayment(
+          sale: saved,
+          preview: preview,
+          tenders: tenders,
+        );
+        if (!mounted ||
+            c.isClosed ||
+            !identical(c.shift, shift) ||
+            c.basket?.uuid != saved.uuid ||
+            c.basket?.pending != null) {
           return;
         }
-        final receipt = c.basket?.receipt;
-        if (receipt?['status'] == 'POSTED' && c.notice == null) {
-          c.lastReceipt = receipt;
-          await c.newSale();
-        } else if (mounted && c.notice != null && c.basket?.receipt == null) {
+        if (c.notice != null && c.basket?.receipt == null) {
           await _showPaymentDetails(draft, accounts);
         }
       } catch (error) {
         if (!mounted || !identical(c.basket, saved) ||
-            !identical(c.shift, shift)) return;
+            !identical(c.shift, shift)) {
+          return;
+        }
         c.report(error);
-        await _showPaymentDetails(draft, accounts);
+        if (accounts.isEmpty) {
+          await _preparationFailed();
+        } else {
+          await _showPaymentDetails(draft, accounts);
+        }
       }
     } finally {
       _updateUi(() => _preparingPayment = false);
       if (mounted && _payment == null) _focus();
+    }
+  }
+
+  // A failed save or account lookup has no usable payment form yet.
+  // Retry only prepares the manual form, even when F4 started the request.
+  Future<void> _preparationFailed() async {
+    final sale = c.basket;
+    final shift = c.shift;
+    final reason = c.notice ?? PosKeys.error;
+    Widget panel(VoidCallback cancel, VoidCallback retry) => AlertDialog(
+      title: const AppText(PosKeys.pay),
+      content: SingleChildScrollView(child: AppText(reason)),
+      actions: [
+        AppButton(
+          PosKeys.cancel,
+          onPressed: cancel,
+          variant: AppButtonVariant.outlined,
+        ),
+        AppButton(PosKeys.retry, onPressed: retry),
+      ],
+    );
+
+    Future<void> retryDetails() async {
+      await c.checkNetwork();
+      if (!mounted || c.isClosed || !identical(c.basket, sale) ||
+          !identical(c.shift, shift)) {
+        return;
+      }
+      if (!c.online) {
+        c.notice = PosKeys.offline;
+        c.changed();
+        return;
+      }
+      await _pay();
+    }
+
+    if (_compact) {
+      final retry = await showDialog<bool>(
+        context: context,
+        builder: (context) => panel(
+          () => Navigator.pop(context, false),
+          () => Navigator.pop(context, true),
+        ),
+      );
+      if (!mounted || retry != true) return;
+      _updateUi(() => _preparingPayment = false);
+      await retryDetails();
+    } else {
+      _updateUi(() {
+        _payment = panel(_dismissPayment, () async {
+          _dismissPayment();
+          await retryDetails();
+        });
+      });
     }
   }
 

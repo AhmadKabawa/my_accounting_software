@@ -39,6 +39,7 @@ extension _PosPaymentLogic on _PosPaymentState {
   Future<void> _preview() async {
     if (busy) return;
     final revision = _revision;
+    final sale = c.basket!;
     _updateUi(() => busy = true);
     c.notice = null;
     c.changed();
@@ -50,8 +51,11 @@ extension _PosPaymentLogic on _PosPaymentState {
         this._tenders(),
         this._change(),
       );
-      if (mounted && revision == _revision) {
-        _updateUi(() => plan = result);
+      if (mounted && revision == _revision && identical(c.basket, sale)) {
+        _updateUi(() {
+          plan = result;
+          _previewSale = sale;
+        });
         final excess = -posDecimal(result.remaining);
         // Exact same-currency cash overpayment can propose change immediately.
         // Foreign cash change stays an explicit choice and is validated by RPC.

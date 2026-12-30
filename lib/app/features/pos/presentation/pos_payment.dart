@@ -74,6 +74,7 @@ class _PosPaymentState extends State<PosPayment> {
   DateTime? dueDate;
   int? changeAccount, changeParent;
   PosPaymentPreview? plan;
+  PosBasket? _previewSale;
   bool busy = false;
   int _revision = 0;
   Timer? debounce;
