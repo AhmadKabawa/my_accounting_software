@@ -227,6 +227,11 @@ extension _PosSaleActions on _PosSaleState {
         'p_expected_plan': preview.plan.json,
         'p_accept_credit': false,
       });
+      final receipt = c.basket?.receipt;
+      if (receipt != null && c.notice == null) {
+        c.lastReceipt = receipt;
+        await c.newSale();
+      }
     } catch (e) {
       c.report(e);
       if (mounted && c.draft != null) {
