@@ -11,7 +11,8 @@ abstract final class AdminRoutes {
   static const roles = RouteItem('/admin/roles', 'admin.roles');
   static const role = RouteItem('/admin/roles/:id', 'admin.role');
   static const newRole = RouteItem('/admin/roles/new', 'admin.newRole');
-  static const all = [users, newUser, user, roles, role, newRole];
+  static const audit = RouteItem('/admin/audit', 'admin.audit');
+  static const all = [audit, users, newUser, user, roles, role, newRole];
 
   static String grant(int id, {required bool owner}) => Uri(
     path: newUser.path,

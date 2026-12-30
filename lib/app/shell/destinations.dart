@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/admin/audit/presentation/audit_keys.dart';
 import 'package:accounting_software/app/features/finance/cash_counts/presentation/cash_keys.dart';
 import 'package:accounting_software/app/features/admin/presentation/admin_keys.dart';
 import 'package:accounting_software/app/features/admin/presentation/routing/admin_routes.dart';
@@ -532,6 +533,12 @@ final appDestinations = List<AppDestination>.unmodifiable([
         ),
         NavBarChild(
           group: NavKeys.groupSystem,
+          label: AuditKeys.title,
+          icon: AppIcons.checklist,
+          path: AdminRoutes.audit.path,
+        ),
+        NavBarChild(
+          group: NavKeys.groupSystem,
           label: AdminKeys.users,
           icon: AppIcons.userAccounts,
           path: AdminRoutes.users.path,
@@ -567,6 +574,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
     branchRootChild: '/settings/system',
     childPermissions: {
       OrgRoutes.employees.path: EmployeeAccess.read,
+      AdminRoutes.audit.path: Permissions.audit.view,
       AdminRoutes.users.path: AdminRoutes.permission,
       AdminRoutes.roles.path: AdminRoutes.permission,
       OrgRoutes.posTerminals.path: const Permission('pos.manage|users.manage'),

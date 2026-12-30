@@ -74,6 +74,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/costs/presentation/costs_history_screen.dart | read-only | Shared CRUD engine with target and date filters |
 | lib/app/features/costs/presentation/costs_screen.dart | crud | Shared CRUD engine with variant and model cost adjustments |
 | lib/app/features/finance/cash_counts/presentation/cash_list_page.dart | crud | CashCount list. [Brief](../briefs/frontend-gaps.md) |
+| lib/app/features/admin/audit/presentation/audit_list_page.dart | crud | Audit list. [Brief](../briefs/frontend-gaps.md) |
 | lib/app/features/finance/opening_balances/presentation/opening_page.dart | wizard | FIN-09 `/finance/opening-balances`; معالج بخمس خطوات. [Brief](../briefs/finance-opening-balances-b10.md) |
 | lib/app/features/finance/balances/presentation/balances_page.dart | read-only | `/finance/balances`; A6 scoped balances, in-place tabs; [Brief](../briefs/finance-balances-a6.md) |
 | lib/app/features/finance/statements/presentation/statement_page.dart | read-only | `/finance/statements/:partyId`; ledger and advance dialog; [Brief](../briefs/finance-statements-a7.md) |
