@@ -54,31 +54,29 @@ extension _PosSaleCartHeader on _PosSaleState {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_compact) ...[
+          if (c.basketTabs.length > 1) ...[
             _basketTabs(),
             context.ui.spacing.gap(AppSpacing.xs),
-            customer,
-          ] else
-            Row(
-              children: [
-                const AppIcon(
-                  AppIcons.sale,
-                  tone: AppIconTone.primary,
-                  size: AppIconSize.sm,
+          ],
+          Row(
+            children: [
+              Flexible(
+                child: AppText.raw(
+                  [
+                    PosKeys.draftStatus.tr(context: context),
+                    if (basket.invoiceNumber?.isNotEmpty == true)
+                      basket.invoiceNumber!,
+                  ].join(' · '),
+                  type: AppTextType.titleSmall,
+                  color: Theme.of(context).colorScheme.primary,
+                  maxLines: 1,
+                  useEllipsis: true,
                 ),
-                SizedBox(width: context.ui.spacing.xs),
-                const Flexible(
-                  child: AppText(
-                    PosWorkspaceKeys.currentInvoice,
-                    type: AppTextType.titleSmall,
-                    maxLines: 1,
-                    useEllipsis: true,
-                  ),
-                ),
-                SizedBox(width: context.ui.spacing.xs),
-                Expanded(flex: 2, child: customer),
-              ],
-            ),
+              ),
+              SizedBox(width: context.ui.spacing.xs),
+              Expanded(flex: 2, child: customer),
+            ],
+          ),
           context.ui.spacing.gap(AppSpacing.xs),
           Row(
             children: [

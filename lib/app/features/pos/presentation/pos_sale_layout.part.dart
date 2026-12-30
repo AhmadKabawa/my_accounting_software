@@ -3,19 +3,59 @@ part of 'pos_sale.dart';
 extension _PosSaleLayout on _PosSaleState {
   Widget _buildLayout(BuildContext context) {
     final basket = c.basket!;
+    final pending = basket.pending != null;
+    final showingInvoice = _compact && _invoiceOpen && !pending;
+    final paymentOpen = _payment != null;
+    final locked = paymentOpen || _preparingPayment;
+    Widget guard(Widget child) => ExcludeFocus(
+      excluding: locked,
+      child: IgnorePointer(ignoring: locked, child: child),
+    );
+    final catalog = pending
+        ? null
+        : KeyedSubtree(
+            key: _catalogKey,
+            child: PosCatalog(
+              key: ValueKey((
+                c.session,
+                c.shift!.terminalId,
+                basket.listId,
+                basket.currency,
+              )),
+              controller: c,
+              focus: searchFocus,
+              scanService: widget.scanService,
+              scanEnabled: !showingInvoice && !locked,
+              onScan: _scan,
+              onAdded: _focus,
+            ),
+          );
+    final cart = PosCart(
+      controller: c,
+      selected: selected,
+      onSelected: (i) {
+        _updateUi(() => selected = i);
+        _focus();
+      },
+      editor: _lineEditor,
+      onQuantity: (i) => _edit(i, PosLineEdit.quantity),
+      onDiscount: (i) => _edit(i, PosLineEdit.discount),
+      onStock: _stock,
+      onRemove: _remove,
+      onVariant: (i) => _edit(i, PosLineEdit.variant),
+    );
     return CallbackShortcuts(
-      bindings: {
+      bindings: locked ? const {} : {
         const SingleActivator(LogicalKeyboardKey.f2): _search,
-        const SingleActivator(LogicalKeyboardKey.f4): () =>
+        const SingleActivator(LogicalKeyboardKey.f4, includeRepeats: false): _quickCash,
+        const SingleActivator(LogicalKeyboardKey.f7, includeRepeats: false): () =>
             _dialog(() => showPosCustomer(context, c)),
-        const SingleActivator(LogicalKeyboardKey.f6): () {
-          if (c.can('sales.discount') && c.editable) {
-            _toggleDiscount?.call();
-          }
+        const SingleActivator(LogicalKeyboardKey.f6): _showDiscount,
+        const SingleActivator(LogicalKeyboardKey.f8): () {
+          if (!paymentOpen) _pay();
         },
-        const SingleActivator(LogicalKeyboardKey.f8): _pay,
         const SingleActivator(LogicalKeyboardKey.f9): _hold,
-        if (!_textEditing && !modal) ...{
+        if (!_textEditing && !modal && !_browsing) ...{
           const SingleActivator(LogicalKeyboardKey.numpadAdd): () =>
               _adjust(true),
           const SingleActivator(LogicalKeyboardKey.numpadSubtract): () =>
@@ -30,185 +70,93 @@ extension _PosSaleLayout on _PosSaleState {
             }
           },
         },
-        const SingleActivator(LogicalKeyboardKey.escape): () {},
+        const SingleActivator(LogicalKeyboardKey.escape): () {
+          if (_editingMode != null) {
+            _endEdit();
+          } else if (showingInvoice) {
+            _updateUi(() => _invoiceOpen = false);
+          }
+        },
       },
-      child: PosLayout(
-        catalogFirst: true,
-        compactMode: _compact,
-        header: _buildHeader(context),
-        cartHeader: basket.pending == null ? _buildCartHeader(context) : null,
-        cart: PosCart(
-          controller: c,
-          selected: selected,
-          onSelected: (i) {
-            _updateUi(() => selected = i);
-            _focus();
+      child: Focus(
+        focusNode: _workspaceFocus,
+        autofocus: true,
+        child: PopScope(
+          canPop: !showingInvoice,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && showingInvoice) {
+              _updateUi(() => _invoiceOpen = false);
+            }
           },
-          onQuantity: _qty,
-          onDiscount: _discount,
-          onStock: _stock,
-          onRemove: _remove,
-          onVariant: _variant,
+          child: PosLayout(
+            catalogFirst: true,
+            scrollHeader: !pending,
+            compactMode: _compact,
+            header: guard(_buildHeader(context)),
+            cartHeader: pending || _browsing || paymentOpen
+                ? null
+                : guard(_buildCartHeader(context)),
+            catalog: _compact || catalog == null ? null : guard(catalog),
+            mobileCatalogAction: showingInvoice && !locked
+                ? AppButton(
+                    PosKeys.search,
+                    icon: AppIcons.back,
+                    expand: true,
+                    onPressed: () => _updateUi(() => _invoiceOpen = false),
+                    size: AppButtonSize.small,
+                    variant: AppButtonVariant.outlined,
+                  )
+                : null,
+            cart: paymentOpen ? _payment! : guard(_compact && catalog != null
+                ? Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Visibility(
+                        visible: _browsing,
+                        maintainState: true,
+                        child: catalog,
+                      ),
+                      if (showingInvoice) cart,
+                    ],
+                  )
+                : cart),
+            summary: paymentOpen
+                ? const SizedBox.shrink()
+                : guard(_browsing
+                    ? _invoiceButton(context, basket)
+                    : _buildSummary(context, basket)),
+          ),
         ),
-        catalog: basket.pending == null
-            ? PosCatalog(
-                key: ValueKey((
-                  c.session,
-                  c.shift!.terminalId,
-                  basket.listId,
-                  basket.currency,
-                )),
-                controller: c,
-                focus: searchFocus,
-                scanService: widget.scanService,
-                onScan: _scan,
-                onAdded: _focus,
-              )
-            : null,
-        mobileCatalogAction: basket.pending == null
-            ? AppButton(
-                PosKeys.search,
-                icon: AppIcons.search,
-                expand: true,
-                onPressed: c.editable ? _search : null,
-                size: AppButtonSize.small,
-                variant: AppButtonVariant.outlined,
-              )
-            : null,
-        summary: _buildSummary(context, basket),
       ),
     );
   }
 
-  Widget _buildSummary(BuildContext context, PosBasket basket) {
-    final discountAmount = posDecimal(basket.discount);
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    final hasLines = basket.lines.isNotEmpty;
-    final hold = AppButton(
-      PosKeys.hold,
-      icon: AppIcons.block,
-      onPressed: c.editable && hasLines ? _hold : null,
-      variant: AppButtonVariant.outlined,
-      size: AppButtonSize.small,
+  Widget _invoiceButton(BuildContext context, PosBasket basket) {
+    final count = basket.lines.fold<Decimal>(
+      Decimal.zero,
+      (sum, line) => sum + line.quantity,
     );
-    final pay = PosAction(
-      PosKeys.pay,
-      icon: AppIcons.payment,
-      primary: true,
-      large: true,
-      expand: true,
-      onPressed: c.canPay ? _pay : null,
+    final total = AmountFormatter.format(
+      _visibleTotal(basket),
+      currency: posCurrency(c, basket.currency),
     );
-    final colors = Theme.of(context).colorScheme;
-    return AppCard(
-      padding: AppSpacing.none,
-      child: ColoredBox(
-        color: Color.alphaBlend(
-          colors.primaryContainer.withValues(alpha: 0.4),
-          colors.surface,
+    return Align(
+      alignment: AlignmentDirectional.bottomEnd,
+      heightFactor: 1,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: AppButtonStyle(context).radius,
+          boxShadow: context.ui.shadow.shadows(AppElevation.md),
         ),
-        child: Padding(
-          padding: context.ui.padding.all(AppSpacing.xs),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (discountAmount > Decimal.zero) ...[
-                PosSummaryRow(
-                  label: PosKeys.discount,
-                  labelType: AppTextType.bodySmall,
-                  muted: true,
-                  value: posMoney(c, Money(discountAmount, basket.currency)),
-                ),
-                context.ui.spacing.gap(AppSpacing.xs),
-              ],
-              if (c.draft?['tax'] case final Object tax) ...[
-                PosSummaryRow(
-                  label: PosKeys.tax,
-                  labelType: AppTextType.bodySmall,
-                  muted: true,
-                  value: posMoney(c, Money.fromRaw(tax, basket.currency)),
-                ),
-                context.ui.spacing.gap(AppSpacing.xs),
-              ],
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: AppText(
-                      PosKeys.total,
-                      type: AppTextType.titleMedium,
-                      color: muted,
-                    ),
-                  ),
-                  SizedBox(width: context.ui.spacing.sm),
-                  posMoney(c, basket.estimate, large: true, approx: true),
-                ],
-              ),
-              if (basket.pending != null) ...[
-                context.ui.spacing.gap(AppSpacing.xs),
-                PosAction(
-                  PosKeys.recover,
-                  icon: AppIcons.refresh,
-                  primary: true,
-                  large: true,
-                  expand: true,
-                  onPressed: c.busy || !c.online ? null : c.recover,
-                ),
-              ] else if (!_compact &&
-                  c.removed == null && !c.can('sales.discount')) ...[
-                context.ui.spacing.gap(AppSpacing.xs),
-                Row(
-                  children: [
-                    Flexible(child: hold),
-                    SizedBox(width: context.ui.spacing.xs),
-                    Expanded(flex: 2, child: pay),
-                  ],
-                ),
-              ] else ...[
-                context.ui.spacing.gap(AppSpacing.xs),
-                Wrap(
-                  spacing: context.ui.spacing.xs,
-                  runSpacing: context.ui.spacing.xs,
-                  alignment: WrapAlignment.spaceBetween,
-                  children: [
-                    if (c.removed != null)
-                      AppButton(
-                        PosKeys.undo,
-                        icon: AppIcons.undo,
-                        onPressed: c.editable ? c.undo : null,
-                        variant: AppButtonVariant.outlined,
-                        size: AppButtonSize.small,
-                      ),
-                    if (c.can('sales.discount'))
-                      AppDropdownMenu(
-                        anchorBuilder: (context, toggle, open) {
-                          _toggleDiscount = toggle;
-                          return AppButton(
-                            PosKeys.discount,
-                            onPressed: c.editable ? toggle : null,
-                            variant: AppButtonVariant.outlined,
-                          );
-                        },
-                        children: [
-                          SizedBox(
-                            width: AppComponentSize.fieldMediumWidth.of(context),
-                            child: PosInlineDiscount(
-                              controller: c,
-                              onApplied: () => _toggleDiscount?.call(),
-                            ),
-                          ),
-                        ],
-                      ),
-                    hold,
-                  ],
-                ),
-                context.ui.spacing.gap(AppSpacing.xs),
-                pay,
-              ],
-            ],
+        child: AppButton.raw(
+          PosWorkspaceKeys.invoiceTotal.tr(
+            context: context,
+            namedArgs: {'count': count.toString(), 'total': total},
           ),
+          key: const ValueKey('pos.invoice.open'),
+          icon: AppIcons.sale,
+          onPressed: _openInvoice,
+          size: AppButtonSize.large,
         ),
       ),
     );

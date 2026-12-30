@@ -16,10 +16,12 @@ class PosInlineDiscount extends StatefulWidget {
     super.key,
     required this.controller,
     required this.onApplied,
+    this.index,
   });
 
   final PosController controller;
   final VoidCallback onApplied;
+  final int? index;
 
   @override
   State<PosInlineDiscount> createState() => _PosInlineDiscountState();
@@ -35,7 +37,10 @@ class _PosInlineDiscountState extends State<PosInlineDiscount> {
   @override
   void initState() {
     super.initState();
-    final current = c.basket?.discount ?? '0';
+    final index = widget.index;
+    final current = index == null
+        ? c.basket?.discount ?? '0'
+        : c.basket!.lines[index].discount.toString();
     if (current != '0') _input.text = current;
   }
 
@@ -47,24 +52,23 @@ class _PosInlineDiscountState extends State<PosInlineDiscount> {
 
   Future<void> _apply() async {
     final text = _input.text.trim();
-    if (text.isEmpty) {
-      await c.discount(Decimal.zero);
-      widget.onApplied();
-      return;
-    }
+    if (!c.editable || !c.can('sales.discount')) return;
+    final index = widget.index;
     try {
-      final n = posDecimal(posNumber(text));
+      final n = text.isEmpty ? Decimal.zero : posDecimal(posNumber(text));
       final amount = MoneyRounding(
         decimalPlaces: 4,
-      ).apply(_percent ? n * c.gross() * Decimal.parse('0.01') : n);
+      ).apply(
+        _percent ? n * c.gross(index: index) * Decimal.parse('0.01') : n,
+      );
       if (n.sign < 0 ||
-          amount > c.discountAllowance() ||
+          amount > c.discountAllowance(index: index) ||
           (_percent && n > Decimal.fromInt(100))) {
         setState(() => _invalid = true);
         return;
       }
       setState(() => _invalid = false);
-      await c.discount(amount);
+      await c.discount(amount, index: index);
       widget.onApplied();
     } catch (_) {
       setState(() => _invalid = true);

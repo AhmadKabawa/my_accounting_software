@@ -40,6 +40,21 @@ void main() {
     expect(restored.active.uuid, 'second');
   });
 
+  test('the last receipt survives independently of the active basket', () {
+    final current = PosBasket(uuid: 'new-sale', listId: 5, currency: 3);
+    const receipt = {
+      'uuid': 'previous-sale',
+      'status': 'POSTED',
+      'invoice_number': 'POS-500',
+    };
+    final snapshot = PosBasketSnapshot([current], 0, lastReceipt: receipt);
+    final restored = PosBasketSnapshot.decode(snapshot.encode());
+    expect(restored.lastReceipt, receipt);
+    expect(restored.active.uuid, 'new-sale');
+    expect(restored.active.receipt, isNull);
+    expect(restored.active.pending, isNull);
+  });
+
   test('invalid envelope cannot silently replace persisted baskets', () {
     expect(
       () =>

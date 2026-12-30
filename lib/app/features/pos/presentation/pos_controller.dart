@@ -42,6 +42,7 @@ class PosController extends Cubit<int> {
   final List<PosBasket> basketTabs = [];
   int activeBasketTab = 0;
   PosJson? draft;
+  PosJson? lastReceipt;
   PosLine? removed;
   AppKey? notice;
   Decimal? capPercent;
@@ -155,6 +156,7 @@ class PosController extends Cubit<int> {
     await _persistSnapshot(key, next);
     if (isClosed) return;
     _requireShiftScope(value);
+    lastReceipt = next.lastReceipt;
     shift = value;
     priceLists
       ..clear()
@@ -193,7 +195,7 @@ class PosController extends Cubit<int> {
     _saveActiveTab();
     return _persistSnapshot(
       _storageKeyFor(session),
-      PosBasketSnapshot(List.of(basketTabs), activeBasketTab),
+      PosBasketSnapshot(List.of(basketTabs), activeBasketTab, lastReceipt: lastReceipt),
     );
   }
 

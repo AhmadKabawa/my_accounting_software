@@ -33,9 +33,14 @@ class PosCatalogFrame extends StatelessWidget {
       final gap = context.ui.spacing.sm;
       final panel = AppComponentSize.gridTileWidth.of(context);
       final minCatalog = AppComponentSize.posBasketWidth.of(context);
-      final wide = filters.categories.isNotEmpty &&
+      final wide = filters.categories.isNotEmpty && filters.expanded != false &&
           bounds.maxWidth >= panel + gap + minCatalog;
       final count = shown;
+      final selected = filters.categories
+          .where((row) => row.categoryId == filters.selected)
+          .firstOrNull;
+      final name = selected?.name ??
+          PosWorkspaceKeys.allProducts.tr(context: context);
       final controls = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -56,20 +61,7 @@ class PosCatalogFrame extends StatelessWidget {
                   useEllipsis: true,
                 ),
               ),
-              if (count != null && bounds.maxWidth >= minCatalog)
-                Flexible(
-                  child: AppText.raw(
-                    PosWorkspaceKeys.shown.tr(
-                      context: context,
-                      namedArgs: {'count': count.toString()},
-                    ),
-                    type: AppTextType.bodySmall,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    maxLines: 1,
-                    useEllipsis: true,
-                  ),
-                ),
-              toolbar.viewSwitcher(),
+              toolbar.viewSwitcher(context),
             ],
           ),
           context.ui.spacing.gap(AppSpacing.xs),
@@ -80,7 +72,42 @@ class PosCatalogFrame extends StatelessWidget {
           ],
           ?retry,
           context.ui.spacing.gap(AppSpacing.xs),
-          toolbar,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: gap,
+            runSpacing: context.ui.spacing.xs,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Tooltip(
+                      message: name,
+                      child: AppText.raw(
+                        name,
+                        type: AppTextType.titleSmall,
+                        maxLines: 1,
+                        useEllipsis: true,
+                      ),
+                    ),
+                  ),
+                  if (count != null) ...[
+                    SizedBox(width: gap),
+                    AppText.raw(
+                      PosWorkspaceKeys.shown.tr(
+                        context: context,
+                        namedArgs: {'count': count.toString()},
+                      ),
+                      type: AppTextType.bodySmall,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ],
+                ],
+              ),
+              toolbar,
+            ],
+          ),
         ],
       );
       return Row(
@@ -94,21 +121,13 @@ class PosCatalogFrame extends StatelessWidget {
             key: const ValueKey('pos.products'),
             child: AppCard(
               padding: AppSpacing.sm,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // The live camera may expand beyond a short terminal.
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: bounds.maxHeight * 0.65,
-                    ),
-                    child: SingleChildScrollView(
-                      primary: false,
-                      child: controls,
-                    ),
-                  ),
-                  context.ui.spacing.gap(AppSpacing.sm),
-                  Expanded(child: results),
+              child: CustomScrollView(
+                key: const PageStorageKey('pos.catalog.scroll'),
+                primary: true,
+                slivers: [
+                  SliverToBoxAdapter(child: controls),
+                  SliverToBoxAdapter(child: context.ui.spacing.gap(AppSpacing.sm)),
+                  results,
                 ],
               ),
             ),

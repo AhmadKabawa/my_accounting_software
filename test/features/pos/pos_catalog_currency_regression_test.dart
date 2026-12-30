@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_money/app_
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_models.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_catalog.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_catalog_preferences.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_catalog_product_tile.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_payment.dart';
@@ -42,6 +43,53 @@ Future<void> _show(WidgetTester tester, Widget child) async {
 void main() {
   setUpAll(() => registerFallbackValue(const Permission('test')));
   setUp(() => useTranslations(const Locale('en')));
+
+  testWidgets('directory and two view modes persist per cashier', (
+    tester,
+  ) async {
+    final c = cashierController();
+    final focus = FocusNode();
+    addTearDown(c.close);
+    addTearDown(focus.dispose);
+    final old = PosCatalogPreferences(c)..view = PosCatalogView.compact;
+    await old.save();
+    Widget catalog() => PosCatalog(
+      controller: c,
+      focus: focus,
+      onAdded: () {},
+    );
+    final toggle = find.byKey(const ValueKey('pos.categories.toggle'));
+    final products = find.byKey(const ValueKey('pos.products'));
+    final directory = find.byKey(const ValueKey('pos.category.search'));
+    final strips = find.byKey(const ValueKey('pos.product.strip'));
+    final cards = find.byKey(const ValueKey('pos.view.images'));
+    final list = find.byKey(const ValueKey('pos.view.list'));
+    await _show(tester, catalog());
+    expect(directory, findsOneWidget);
+    expect(find.byKey(const ValueKey('pos.view.compact')), findsNothing);
+    expect(tester.widget<AppIconButton>(cards).variant, AppButtonVariant.primary);
+    final width = tester.getSize(products).width;
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(products).width, greaterThan(width));
+    expect(directory, findsNothing);
+    expect(find.text('Clothing'), findsOneWidget);
+    await tester.tap(list);
+    await tester.pumpAndSettle();
+    expect(strips, findsWidgets);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _show(tester, catalog());
+    expect(strips, findsWidgets);
+    expect(tester.widget<AppIconButton>(list).variant, AppButtonVariant.primary);
+    expect(directory, findsNothing);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(directory, findsOneWidget);
+    await tester.tap(cards);
+    await tester.pumpAndSettle();
+    expect(strips, findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('category search is separate from scan and pinning survives resize', (
     tester,
@@ -85,8 +133,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(search, findsNothing);
     expect(find.text('Accessories'), findsOneWidget);
+    final toggle = find.byKey(const ValueKey('pos.categories.toggle'));
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(search, findsOneWidget);
+    expect(action(PosKeys.unpinCategory), findsOneWidget);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(search, findsNothing);
     tester.view.physicalSize = const Size(1280, 1000);
     await tester.pumpAndSettle();
+    expect(search, findsNothing);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(search, findsOneWidget);
     expect(action(PosKeys.unpinCategory), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

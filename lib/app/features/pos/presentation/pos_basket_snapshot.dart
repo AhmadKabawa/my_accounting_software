@@ -5,7 +5,7 @@ import '../domain/pos_models.dart';
 /// Versioned payload for the existing cashier/session secure-storage key.
 /// The nested basket, UUID and frozen checkout request are not rewritten.
 final class PosBasketSnapshot {
-  PosBasketSnapshot(this.tabs, this.activeIndex) {
+  PosBasketSnapshot(this.tabs, this.activeIndex, {this.lastReceipt}) {
     if (tabs.isEmpty || activeIndex < 0 || activeIndex >= tabs.length) {
       throw const FormatException('Invalid POS basket snapshot');
     }
@@ -13,6 +13,7 @@ final class PosBasketSnapshot {
 
   final List<PosBasket> tabs;
   final int activeIndex;
+  final PosJson? lastReceipt;
 
   PosBasket get active => tabs[activeIndex];
 
@@ -27,12 +28,17 @@ final class PosBasketSnapshot {
     final tabs = (json['tabs'] as List)
         .map((tab) => PosBasket.fromJson(Map<String, dynamic>.from(tab as Map)))
         .toList();
-    return PosBasketSnapshot(tabs, json['active_index'] as int);
+    return PosBasketSnapshot(
+      tabs,
+      json['active_index'] as int,
+      lastReceipt: json['last_receipt'] as PosJson?,
+    );
   }
 
   String encode() => jsonEncode({
     'version': 2,
     'active_index': activeIndex,
+    if (lastReceipt != null) 'last_receipt': lastReceipt,
     'tabs': tabs.map((tab) => tab.toJson()).toList(),
   });
 }

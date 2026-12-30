@@ -38,10 +38,12 @@ class PosPayment extends StatefulWidget {
     required this.controller,
     required this.accounts,
     required this.draft,
+    this.onDismiss,
   });
   final PosController controller;
   final List<PosPaymentAccount> accounts;
   final PosJson draft;
+  final VoidCallback? onDismiss;
   @override
   State<PosPayment> createState() => _PosPaymentState();
 }
@@ -57,6 +59,13 @@ class _Tender {
 
 class _PosPaymentState extends State<PosPayment> {
   PosController get c => widget.controller;
+  void _dismiss() {
+    if (widget.onDismiss case final close?) {
+      close();
+    } else {
+      Navigator.pop(context);
+    }
+  }
   PosJson get currentDraft => c.draft ?? widget.draft;
   int get currency => currentDraft['currency_id'] as int;
   Decimal get total => posDecimal(currentDraft['total_amount']);
@@ -65,6 +74,7 @@ class _PosPaymentState extends State<PosPayment> {
   DateTime? dueDate;
   int? changeAccount, changeParent;
   PosPaymentPreview? plan;
+  PosBasket? _previewSale;
   bool busy = false;
   int _revision = 0;
   Timer? debounce;
@@ -125,7 +135,7 @@ class _PosPaymentState extends State<PosPayment> {
         sameCurrency ? total.toString() : '',
       ),
     );
-    if (sameCurrency) {
+    if (sameCurrency && c.notice == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _preview();
       });

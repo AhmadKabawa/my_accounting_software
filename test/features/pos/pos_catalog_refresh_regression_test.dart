@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/pos/data/pos_repository.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_final_models.dart';
@@ -64,6 +65,10 @@ PosCatalogProduct _product(int id, String name) => PosCatalogProduct({
 Finder _button(PosKeys key) => find.byWidgetPredicate(
   (widget) => widget is AppButton && widget.labelKey == key,
 );
+Finder _plus() => find.byWidgetPredicate(
+  (widget) => widget is AppIconButton && widget.tooltipKey == PosKeys.addItem,
+);
+
 Finder _loading() => find.byWidgetPredicate(
   (widget) => widget is AppText && widget.textKey == PosKeys.loading,
 );
@@ -105,7 +110,7 @@ void main() {
     repo.requests.single.result.complete([_product(10, 'Previously loaded')]);
     await tester.pumpAndSettle();
     expect(find.text('Previously loaded'), findsOneWidget);
-    expect(tester.widget<AppButton>(_button(PosKeys.addItem)).onPressed, isNotNull);
+    expect(tester.widget<AppIconButton>(_plus()).onPressed, isNotNull);
 
     await _type(tester, 'first');
     expect(repo.requests, hasLength(1));
@@ -114,7 +119,7 @@ void main() {
     expect(tester.widget<PosCatalogProductTile>(
       find.byType(PosCatalogProductTile),
     ).interactive, isFalse);
-    expect(tester.widget<AppButton>(_button(PosKeys.addItem)).onPressed, isNull);
+    expect(tester.widget<AppIconButton>(_plus()).onPressed, isNull);
 
     await tester.pump(const Duration(milliseconds: 250));
     expect(repo.requests.last.query, 'first');
@@ -129,7 +134,7 @@ void main() {
     expect(find.text('Latest product'), findsOneWidget);
     expect(find.text('Previously loaded'), findsNothing);
     expect(_loading(), findsNothing);
-    expect(tester.widget<AppButton>(_button(PosKeys.addItem)).onPressed, isNotNull);
+    expect(tester.widget<AppIconButton>(_plus()).onPressed, isNotNull);
 
     repo.requests[1].result.complete([_product(30, 'Obsolete response')]);
     await tester.pumpAndSettle();
@@ -173,6 +178,16 @@ void main() {
       for (var id = 100; id < 160; id++) _product(id, 'Item $id'),
     ]);
     await tester.pumpAndSettle();
+    final viewport = find.byKey(const PageStorageKey('pos.catalog.scroll'));
+    final scroll = find.descendant(
+      of: viewport,
+      matching: find.byType(Scrollable),
+    ).first;
+    expect(find.byType(PosCatalogProductTile).evaluate().length, lessThan(60));
+    await tester.drag(viewport, const Offset(0, -350));
+    await tester.pumpAndSettle();
+    final offset = tester.state<ScrollableState>(scroll).position.pixels;
+    expect(offset, greaterThan(0));
     final results = find.byType(PosCatalogResults);
     tester.widget<PosCatalogResults>(results).onMore();
     tester.widget<PosCatalogResults>(results).onMore();
@@ -189,6 +204,7 @@ void main() {
     expect(rows, hasLength(61));
     expect(rows.first.name, 'Item 100');
     expect(rows.last.name, 'Appended');
+    expect(tester.state<ScrollableState>(scroll).position.pixels, offset);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });

@@ -13,18 +13,18 @@ extension _PosPaymentView on _PosPaymentState {
         remaining >= Decimal.zero &&
         (remaining == Decimal.zero || c.basket!.customerId != null);
     final narrow =
-        MediaQuery.sizeOf(context).width <
-        AppComponentSize.formDialogWidth.tablet;
+        widget.onDismiss != null ||
+        MediaQuery.sizeOf(context).width < AppComponentSize.formDialogWidth.tablet;
     final cancel = AppButton(
       PosKeys.cancel,
       icon: AppIcons.back,
-      onPressed: busy ? null : () => Navigator.pop(context),
+      onPressed: busy ? null : _dismiss,
       variant: AppButtonVariant.outlined,
     );
     final preview = AppButton(
       PosKeys.preview,
       icon: AppIcons.refresh,
-      onPressed: busy ? null : this._preview,
+      onPressed: busy ? null : _preview,
       variant: AppButtonVariant.outlined,
     );
     final finish = PosAction(
@@ -33,15 +33,15 @@ extension _PosPaymentView on _PosPaymentState {
       primary: true,
       large: true,
       expand: narrow,
-      onPressed: canConfirm ? this._complete : null,
+      onPressed: canConfirm ? _complete : null,
     );
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.enter): () {
-          if (canConfirm) this._complete();
+          if (canConfirm) _complete();
         },
         const SingleActivator(LogicalKeyboardKey.escape): () {
-          if (!busy) Navigator.pop(context);
+          if (!busy) _dismiss();
         },
       },
       child: Focus(
@@ -60,7 +60,9 @@ extension _PosPaymentView on _PosPaymentState {
                 tone: AppIconTone.primary,
               ),
               SizedBox(width: context.ui.spacing.sm),
-              const AppText(PosKeys.pay, type: AppTextType.titleLarge),
+              const Flexible(
+                child: AppText(PosKeys.paymentTitle, type: AppTextType.titleLarge),
+              ),
             ],
           ),
           content: SizedBox(
@@ -131,8 +133,11 @@ extension _PosPaymentView on _PosPaymentState {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: context.ui.spacing.sm,
+                            runSpacing: context.ui.spacing.xs,
                             children: [
                               const AppText(
                                 PosKeys.total,
@@ -215,7 +220,7 @@ extension _PosPaymentView on _PosPaymentState {
                                     (t) => t.method == 'CASH',
                                   );
                                 }
-                                this._dirty();
+                                _dirty();
                               },
                               enabled: !busy,
                             ),
@@ -236,20 +241,19 @@ extension _PosPaymentView on _PosPaymentState {
                                 ],
                                 onChanged: (v) {
                                   changeParent = v;
-                                  this._dirty();
+                                  _dirty();
                                 },
                                 enabled: !busy,
                               ),
                               context.ui.spacing.gap(AppSpacing.sm),
                               Focus(
                                 onFocusChange: (focused) {
-                                  if (focused)
-                                    _updateUi(() => activeTender = -1);
+                                  if (focused) _updateUi(() => activeTender = -1);
                                 },
                                 child: AppMoneyInput.amount(
                                   controller: change,
                                   amountLabel: PosKeys.change,
-                                  onAmountChanged: (_) => this._dirty(),
+                                  onAmountChanged: (_) => _dirty(),
                                   enabled: !busy,
                                 ),
                               ),
@@ -259,7 +263,7 @@ extension _PosPaymentView on _PosPaymentState {
                       ),
                     if (busy) const Center(child: AppLoadingIndicator()),
                     if (plan != null)
-                      this._buildPreviewSection(context, remaining!),
+                      _buildPreviewSection(context, remaining!),
                     PosNotice(controller: c),
                   ]) ...[child, SizedBox(height: context.ui.spacing.sm)],
                 ],
