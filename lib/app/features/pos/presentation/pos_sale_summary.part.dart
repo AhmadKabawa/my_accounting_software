@@ -22,10 +22,12 @@ extension _PosSaleSummary on _PosSaleState {
       onPressed: c.editable && hasLines ? _hold : null,
       variant: AppButtonVariant.outlined,
       size: AppButtonSize.small,
+      density: AppDensity.compact,
     );
     final quickCash = AppButton(
       PosKeys.quickCash,
       icon: AppIcons.payment,
+      density: AppDensity.compact,
       expand: true,
       onPressed: c.canPay ? _quickCash : null,
     );
@@ -33,6 +35,7 @@ extension _PosSaleSummary on _PosSaleState {
       PosKeys.pay,
       variant: AppButtonVariant.outlined,
       size: AppButtonSize.small,
+      density: AppDensity.compact,
       expand: true,
       onPressed: c.canPay ? _pay : null,
     );
@@ -76,10 +79,15 @@ extension _PosSaleSummary on _PosSaleState {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Flexible(
-                      child: AppText(
-                        PosWorkspaceKeys.amountDue,
-                        type: AppTextType.titleMedium,
-                        color: muted,
+                      child: Tooltip(
+                        message: PosWorkspaceKeys.amountDue.tr(context: context),
+                        child: AppText(
+                          PosWorkspaceKeys.amountDue,
+                          type: AppTextType.titleSmall,
+                          maxLines: 1,
+                          useEllipsis: true,
+                          color: muted,
+                        ),
                       ),
                     ),
                     SizedBox(width: context.ui.spacing.sm),
