@@ -35,6 +35,6 @@ The API returns only visible-row counts and carries no cost fields.
 Verify the migration against a disposable database before deployment, including
 the deployed inventory view's grants, warehouse scopes, distinct counts,
 mixed units, filters, out-of-range pages and plans for production row counts.
-Run the [fixture probe](95_cat10_inventory_product_balances_tests.sql) with
+Run the [fixture probe](tests/95_cat10_inventory_product_balances_tests.sql) with
 an actor who can view part of the test inventory.
 Rollback drops only this new read function. This contract covers balances.

@@ -1,6 +1,6 @@
 # Backend request: color hue/family filtering and sorting
 
-**Status:** Backend work is required. No migration, RPC, view, trigger, or data change was applied from this task. The client capability remains disabled through `ColorsCapabilities.serverHue = false`.
+**Status:** [Migration 113](applied_migrations/2026-12-29/migrations/113_color_identity_hue.sql) is registered on the approved test project as `20261229165524`. The color identity trigger and `public.colors_with_hue` are present. Flutter capability activation, end-to-end access checks, and production status require separate verification.
 
 The Colors repository calls `getPaginated(page, limit)`; filtering or sorting only the current page would return incomplete and misleading results. The Dart HSL helper is a reference implementation, not a client-side list operation.
 
