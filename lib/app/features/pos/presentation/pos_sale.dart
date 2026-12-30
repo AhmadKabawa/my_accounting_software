@@ -55,6 +55,7 @@ class PosSale extends StatefulWidget {
     this.checkExpense,
     this.onAddExpense,
     this.onCollection,
+    this.onLastReceipt,
   });
   final PosController controller;
   final ScanService scanService;
@@ -62,6 +63,7 @@ class PosSale extends StatefulWidget {
   final Future<AppKey?> Function(int session)? checkExpense;
   final Future<void> Function(BuildContext context, int session)? onAddExpense;
   final Future<void> Function(BuildContext context, int session)? onCollection;
+  final VoidCallback? onLastReceipt;
   @override
   State<PosSale> createState() => _PosSaleState();
 }
