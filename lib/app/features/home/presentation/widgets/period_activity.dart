@@ -45,14 +45,17 @@ class PeriodActivity extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: ui.spacing.sm,
-          runSpacing: ui.spacing.sm,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        LayoutBuilder(
+          builder: (context, box) {
+            final wide =
+                box.maxWidth >=
+                MediaQuery.textScalerOf(
+                  context,
+                ).scale(AppComponentSize.formContentWidth.of(context));
+            final heading = Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: ui.spacing.sm,
               children: [
                 const AppText(HomeKeys.activity, type: AppTextType.titleLarge),
                 AppText.raw(
@@ -66,10 +69,12 @@ class PeriodActivity extends StatelessWidget {
                   color: ui.theme.colors.onSurfaceVariant,
                 ),
               ],
-            ),
-            AppChipSelect<DashboardPeriod>(
+            );
+            Widget choices(
+              Iterable<MapEntry<DashboardPeriod, AppKey>> options,
+            ) => AppChipSelect<DashboardPeriod>(
               options: [
-                for (final option in labels.entries)
+                for (final option in options)
                   AppChipOption(
                     value: option.key,
                     label: option.value.tr(context: context),
@@ -80,8 +85,32 @@ class PeriodActivity extends StatelessWidget {
               onChanged: (selection) {
                 if (selection.isNotEmpty) cubit.selectPeriod(selection.single);
               },
-            ),
-          ],
+            );
+            if (!wide) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: ui.spacing.sm,
+                children: [
+                  heading,
+                  Wrap(
+                    spacing: ui.spacing.sm,
+                    runSpacing: ui.spacing.sm,
+                    children: [
+                      choices(labels.entries.take(2)),
+                      choices(labels.entries.skip(2)),
+                    ],
+                  ),
+                ],
+              );
+            }
+            return Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: ui.spacing.sm,
+              runSpacing: ui.spacing.sm,
+              children: [heading, choices(labels.entries)],
+            );
+          },
         ),
         ui.spacing.gap(AppSpacing.smMd),
         if (cards.length == 1)

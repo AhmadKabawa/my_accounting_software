@@ -157,8 +157,9 @@ class DashboardRepositoryImpl implements DashboardRepository {
             count is! int ||
             count < 0 ||
             day.isBefore(window.chartStart) ||
-            day.isAfter(window.end))
+            day.isAfter(window.end)) {
           return null;
+        }
         Money? amount;
         if (showAmounts && !day.isBefore(window.start)) {
           final id = json['currency_id'];
@@ -207,8 +208,9 @@ class DashboardRepositoryImpl implements DashboardRepository {
               places is! int ||
               places < 0 ||
               places > MoneyRounding.maxDecimalPlaces ||
-              method is! String)
+              method is! String) {
             return null;
+          }
           try {
             return CurrencyDisplay(
               currencyId: id,
@@ -228,8 +230,9 @@ class DashboardRepositoryImpl implements DashboardRepository {
             result.isFromCache ||
             result.totalCount != ids.length ||
             result.items.length != ids.length ||
-            result.items.contains(null))
+            result.items.contains(null)) {
           return const Left(UnexpectedFailure());
+        }
         final displays = {
           for (final item in result.items.cast<CurrencyDisplay>())
             item.currencyId: item,

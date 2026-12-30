@@ -29,7 +29,7 @@ enum DashboardPeriod {
     final current = DateTime(now.year, now.month, now.day);
     final first = DateTime(now.year, now.month);
     return switch (this) {
-      today => DashboardWindow(current, current),
+      today => DashboardWindow(current, current, contextualWeek: true),
       week => DashboardWindow(
         DateTime(now.year, now.month, now.day - 6),
         current,
@@ -44,12 +44,13 @@ enum DashboardPeriod {
 }
 
 class DashboardWindow {
-  const DashboardWindow(this.start, this.end);
+  const DashboardWindow(this.start, this.end, {this.contextualWeek = false});
+  final bool contextualWeek;
   final DateTime start, end;
 
   DateTime get until => DateTime(end.year, end.month, end.day + 1);
   DateTime get chartStart =>
-      start == end ? DateTime(end.year, end.month, end.day - 6) : start;
+      contextualWeek ? DateTime(end.year, end.month, end.day - 6) : start;
 
   Iterable<DateTime> get days sync* {
     final first = chartStart;

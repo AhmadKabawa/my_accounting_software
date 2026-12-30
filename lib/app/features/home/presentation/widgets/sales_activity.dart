@@ -133,7 +133,7 @@ class SalesActivity extends StatelessWidget {
                 if (result.trend.any((bucket) => bucket.count > 0)) ...[
                   ui.spacing.gap(AppSpacing.md),
                   AppText(
-                    window.chartStart != window.start
+                    window.contextualWeek
                         ? HomeKeys.contextWeek
                         : result.trend.first.start == result.trend.first.end
                         ? HomeKeys.dailyTrend

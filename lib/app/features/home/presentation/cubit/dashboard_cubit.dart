@@ -34,8 +34,9 @@ class DashboardCubit extends Cubit<DashboardState> {
   }
 
   Future<void> retry(Indicator id) async {
-    if (!plan.indicators.containsKey(id) || !state.values.containsKey(id))
+    if (!plan.indicators.containsKey(id) || !state.values.containsKey(id)) {
       return;
+    }
     await _load([id], state.period, state.asOf);
   }
 
