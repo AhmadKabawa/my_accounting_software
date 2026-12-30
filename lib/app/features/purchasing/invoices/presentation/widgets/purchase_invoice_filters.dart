@@ -9,6 +9,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_date_picke
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_list_query.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoices_list_cubit.dart';
@@ -55,15 +57,18 @@ List<Widget> purchaseInvoiceFilters(PurchaseInvoiceFilterSlot slot) {
       mode: SearchableDropdownMode.panel,
       searchable: false,
     ),
-    SearchableDropdown<AccessBranch>(
-      labelKey: PurchasingInvoiceKeys.branch,
-      options: branches,
-      optionLabel: (branch) => branch.name,
-      value: branches
-          .where((branch) => branch.id == query.branchId)
-          .firstOrNull,
-      onChanged: (branch) => cubit.setBranch(branch?.id),
-      mode: SearchableDropdownMode.panel,
+    CoreEntityPickerField<int>.fromSource(
+      label: PurchasingInvoiceKeys.branch.tr(context: context),
+      selected: [?query.branchId],
+      source: EntityPickerSource(
+        options: [
+          for (final branch in branches)
+            AppEntityOption(value: branch.id, label: branch.name),
+        ],
+      ),
+      fieldWidth: AppFieldWidth.medium,
+      singleLine: true,
+      onChanged: (ids) => cubit.setBranch(ids.firstOrNull),
     ),
     AppDateRangeField.openEnded(
       start: query.dateFrom,
