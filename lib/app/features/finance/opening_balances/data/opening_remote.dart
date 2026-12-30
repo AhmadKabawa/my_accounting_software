@@ -14,10 +14,20 @@ import '../domain/opening_models.dart';
 import '../domain/opening_repository.dart';
 import 'opening_rpc.dart';
 
+typedef OpeningCostPolicyRequest = Future<ApiResult<String>> Function(
+  int? branch,
+  bool enabled,
+);
+
 class OpeningRemote implements OpeningRepository, OpeningSignoff {
-  Future<void> _write(AppEndpoint endpoint, Map<String, Object?> args) async {
-    final result = await api.post<dynamic>(endpoint, data: args);
-    if (result is ApiFailure<dynamic>) {
+  const OpeningRemote(this.api, {required this.setCostPolicy});
+
+  final IApiClient api;
+  final OpeningCostPolicyRequest setCostPolicy;
+
+  Future<void> _write<T>(Future<ApiResult<T>> request) async {
+    final result = await request;
+    if (result is ApiFailure<T>) {
       final error = result.exception;
       if (error is ApiException && error.details == 'OPENING_NOT_READY')
         throw OpeningNotReady();
@@ -26,23 +36,23 @@ class OpeningRemote implements OpeningRepository, OpeningSignoff {
   }
 
   @override
-  Future<void> approve(int? branch, String snapshot, String evidence) =>
-      _write(const AppEndpoint('/rest/v1/rpc/approve_opening_readiness'), {
+  Future<void> approve(int? branch, String snapshot, String evidence) => _write(
+    api.post<dynamic>(
+      const AppEndpoint('/rest/v1/rpc/approve_opening_readiness'),
+      data: {
         'p_branch': branch,
         'p_snapshot': snapshot,
         'p_sellable_costs_reviewed': true,
         'p_accounts_and_parties_reconciled': true,
         'p_zero_balances_approved': true,
         'p_evidence_reference': evidence,
-      });
-  @override
-  Future<void> policy(int? branch, bool enabled) => _write(
-    const AppEndpoint('/rest/v1/rpc/set_opening_cost_policy'),
-    {'p_branch': branch, 'p_enabled': enabled},
+      },
+    ),
   );
 
-  const OpeningRemote(this.api);
-  final IApiClient api;
+  @override
+  Future<void> policy(int? branch, bool enabled) =>
+      _write(setCostPolicy(branch, enabled));
 
   CancelToken _token(OpeningRead read) {
     final token = CancelToken();

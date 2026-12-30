@@ -15,6 +15,9 @@ abstract final class CostsEndpoints {
   static const setVariantsCost = AppEndpoint('/rest/v1/rpc/set_variants_cost');
   static const setVariantCost = AppEndpoint('/rest/v1/rpc/set_variant_cost');
   static const setModelCost = AppEndpoint('/rest/v1/rpc/set_model_cost');
+  static const setOpeningCostPolicy = AppEndpoint(
+    '/rest/v1/rpc/set_opening_cost_policy',
+  );
   static const previewCostChange = AppEndpoint(
     '/rest/v1/rpc/preview_cost_change',
   );

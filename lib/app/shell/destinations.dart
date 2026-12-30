@@ -429,7 +429,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
         NavBarChild(
           group: NavKeys.groupPartyBalances,
           label: CashCountKeys.title,
-          icon: AppIcons.cash,
+          icon: AppIcons.check,
           path: FinanceRoutes.cashCounts.path,
         ),
         NavBarChild(

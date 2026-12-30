@@ -79,6 +79,10 @@
 
 ## Screen standard regressions
 
+- كشف [CI لـ #392](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52701236508/job/163102255950) تكرار أيقونة المالية في عنصر الجرد النقدي ووجود كاتب سياسة تكلفة الافتتاح خارج ميزة التكاليف. اختر أيقونة مميزة لكل إدخال تنقل ومرّر عملية التكلفة من مالكها عبر جذر DI. يحمي ذلك `destinations_test.dart` و`product_work_panel_boundaries_test.dart`.
+
+- في [اختبار تخصيص الأسعار](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52701236508/job/163102255790) وُضع حوار الهاتف داخل تمرير خارجي بلا حد للارتفاع، ففشل تخطيط الأزرار الثابتة. شغّل اختبار `assignments_test.dart` من زر الميزة كي يقدّم `showAppFormDialog` قيود العرض والارتفاع الفعلية عبر المقاسات.
+
 - في [CI لـ #392](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52681489009) مُرّر غلاف Widget إلى `AppDetailHeader.actions` الذي يقبل `AppButton` فقط، واستخدمت حوارات عرضية `AppFormDialog` مباشرة. أنشئ زرّاً من النوع المطلوب، واستخدم `AppDetailsPanel` للقراءة و`EntityEditor` للإدخال. يتحقق Analyze من النوع ويغطّي `crud_screens_use_engine_test.dart` تركيب الحوارات.
 
 - Purchase entry passed an arbitrary number of full-width variant/color/size
