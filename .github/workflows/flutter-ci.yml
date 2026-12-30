@@ -1,19 +1,33 @@
 name: Flutter CI
 
 on:
+  # Feature branches are validated by pull_request. Push runs are reserved for
+  # the two long-lived branches to avoid running the same full suite twice.
   push:
     branches:
       - main
-      - 'merge/**'
-      - 'integration/**'
-      - 'core/foundation-fixes'
       - vscode
-      - 'feat/**'
-      - 'codex/**'
-      - 'fix/**'
-      - 'uiux/**'
-      - 'trial/web-serial'
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'integration_test/**'
+      - 'web/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'analysis_options.yaml'
+      - '.github/workflows/flutter-ci.yml'
   pull_request:
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'integration_test/**'
+      - 'web/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'analysis_options.yaml'
+      - '.github/workflows/flutter-ci.yml'
   schedule:
     - cron: '0 2 * * *'
   workflow_dispatch:
@@ -46,7 +60,8 @@ permissions:
 
 concurrency:
   group: flutter-ci-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Keep only the newest validation for a ref; older queued/running work is stale.
+  cancel-in-progress: true
 
 env:
   FLUTTER_VERSION: '3.38.1'
@@ -93,14 +108,6 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Cache pub packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.pub-cache
-          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-pub-
-
       - name: Get dependencies
         run: flutter pub get
 
@@ -131,14 +138,6 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
-
-      - name: Cache pub packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.pub-cache
-          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-pub-
 
       - name: Get dependencies
         run: flutter pub get
