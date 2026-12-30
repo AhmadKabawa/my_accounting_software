@@ -42,6 +42,7 @@ class PosController extends Cubit<int> {
   final List<PosBasket> basketTabs = [];
   int activeBasketTab = 0;
   PosJson? draft;
+  PosJson? lastReceipt;
   PosLine? removed;
   AppKey? notice;
   Decimal? capPercent;
