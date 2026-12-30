@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/admin/presentation/routing/admin_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
@@ -61,6 +62,12 @@ Widget ownerListRows(CrudDataContext<Owner, OwnerQuery, OwnerListCubit> data) =>
         if (data.context case final context?) _details(context, data.cubit, row);
       },
       extraRowActions: (context, row) => [
+        if (row.draft.active && data.cubit.access.can(AdminRoutes.permission))
+          AppRowAction(
+            icon: AppIcons.person,
+            labelKey: AdminRoutes.grantLabel,
+            onPressed: () => context.push(AdminRoutes.grant(row.draft.partyId, owner: true)),
+          ),
         AppRowAction(icon: AppIcons.info, labelKey: PartyKeys.details,
           onPressed: () => _details(context, data.cubit, row)),
       ],

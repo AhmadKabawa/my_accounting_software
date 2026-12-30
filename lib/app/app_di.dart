@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/features/home/di/home_di.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/features/admin/data/admin_repository_impl.dart';
+import 'package:accounting_software/app/features/admin/domain/admin_repository.dart';
 import 'package:accounting_software/app/features/finance/transfers/di/transfers_di.dart';
 import 'package:accounting_software/app/features/purchasing/returns/di/returns_di.dart';
 import 'package:accounting_software/app/features/accounting/di/accounting_di.dart';
@@ -61,6 +65,10 @@ import 'package:accounting_software/app/features/finance/opening_balances/di/ope
 Future<void> initServiceLocator() async {
   await initCoreDI(refreshEndpoint: AuthEndpoints.token);
   initAccessDI();
+  initHomeDI();
+  sl.registerLazySingleton<AdminRepository>(
+    () => AdminRepositoryImpl(sl<IApiClient>()),
+  );
   initPrintTemplatesDI();
   await initAuthStorage();
   initAuthDI();

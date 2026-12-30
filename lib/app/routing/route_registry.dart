@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/admin/presentation/routing/admin_routes.dart';
 import 'package:accounting_software/app/features/reports/presentation/routing/reports_routes.dart';
 import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
 import 'package:accounting_software/app/features/accounting/presentation/routing/accounting_routes.dart';
@@ -108,6 +109,7 @@ List<RouteItem> buildRouteRegistry({
   ...AttributesRoutes.all,
   ...SizeSystemsRoutes.all,
   ...SystemSettingsRoutes.all,
+  ...AdminRoutes.all,
   ...OrgRoutes.all,
   OrgRoutes.employees,
   ...PartiesRoutes.all,

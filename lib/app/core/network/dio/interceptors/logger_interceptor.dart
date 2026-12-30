@@ -1,3 +1,5 @@
+import '../sensitive_request.dart';
+
 // lib/core/network/interceptors/logger_interceptor.dart
 
 import 'dart:convert';
@@ -96,7 +98,7 @@ class LoggerInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    if (kDebugMode) {
+    if (kDebugMode && options.extra[sensitiveRequestKey] != true) {
       debugPrint('┌$_line');
       debugPrint('│ 🚀 REQUEST  ${options.method}  ${redactUri(options.uri)}');
       if (options.data != null) {
@@ -112,7 +114,8 @@ class LoggerInterceptor extends Interceptor {
 
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
-    if (kDebugMode) {
+    if (kDebugMode &&
+        response.requestOptions.extra[sensitiveRequestKey] != true) {
       final body = redactSensitive(response.data).toString();
       debugPrint('┌$_line');
       debugPrint(
@@ -127,7 +130,7 @@ class LoggerInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    if (kDebugMode) {
+    if (kDebugMode && err.requestOptions.extra[sensitiveRequestKey] != true) {
       debugPrint('┌$_line');
       debugPrint(
         '│ ❌ ERROR [${err.response?.statusCode}]  '

@@ -21,7 +21,10 @@ import 'package:accounting_software/app/features/parties/presentation/parties_ov
 import 'package:accounting_software/app/features/parties/presentation/widgets/party_create_dialog.dart';
 import 'package:accounting_software/app/features/parties/presentation/routing/parties_routes.dart';
 
-List<RouteBase> buildPartiesGoRoutes({required AccessCubit accessCubit}) => [
+List<RouteBase> buildPartiesGoRoutes({
+  required AccessCubit accessCubit,
+  Widget? Function(int partyId)? ownerAccountLink,
+}) => [
   GoRoute(
     path: PartiesRoutes.overview.path,
     name: PartiesRoutes.overview.name,
@@ -31,7 +34,7 @@ List<RouteBase> buildPartiesGoRoutes({required AccessCubit accessCubit}) => [
     pageBuilder: (_, state) => NoTransitionPage(key: state.pageKey, child: const OwnerListPage())),
   GoRoute(path: PartiesRoutes.ownerDetails.path, name: PartiesRoutes.ownerDetails.name,
     pageBuilder: (_, state) => NoTransitionPage(key: state.pageKey,
-      child: OwnerListPage(id: int.tryParse(state.pathParameters['id'] ?? '') ?? -1))),
+      child: OwnerListPage(id: int.tryParse(state.pathParameters['id'] ?? '') ?? -1, accountLink: ownerAccountLink))),
   ..._routes(
     accessCubit,
     PartyKind.supplier,

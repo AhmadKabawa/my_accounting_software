@@ -15,7 +15,8 @@ import 'package:accounting_software/app/features/parties/owners/presentation/own
 import 'package:accounting_software/app/features/parties/presentation/party_keys.dart';
 
 class OwnerDetailPage extends StatelessWidget {
-  const OwnerDetailPage({super.key});
+  const OwnerDetailPage({super.key, this.accountLink});
+  final Widget? Function(int partyId)? accountLink;
 
   @override
   Widget build(BuildContext context) => BlocBuilder<OwnerDetailCubit, OwnerDetailState>(
@@ -24,6 +25,7 @@ class OwnerDetailPage extends StatelessWidget {
       final cubit = context.read<OwnerDetailCubit>();
       final owner = state.owner;
       final party = owner?.party;
+      final account = owner != null && owner.draft.active ? accountLink?.call(owner.draft.partyId) : null;
       return DetailPageTemplate(titleKey: OwnerKeys.title,
         breadcrumb: OwnerBreadcrumb(detail: true, name: party?.draft.name),
         state: state.loading ? AppPageState.loading : state.failure != null
@@ -59,6 +61,7 @@ class OwnerDetailPage extends StatelessWidget {
               AppDetailField(PartyKeys.type, ownerType(party)),
             ]),
           ]),
+          if (account != null) AppPageSection(children: [account]),
           AppPageSection(titleKey: OwnerKeys.history, children: [
             OwnerHistory(key: ValueKey(owner.id), state: state, cubit: cubit),
           ]),

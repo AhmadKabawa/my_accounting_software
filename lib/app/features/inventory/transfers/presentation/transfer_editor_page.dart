@@ -156,6 +156,7 @@ class _TransferEditorPageState extends State<TransferEditorPage> {
                   onChanged: editor.notes,
                 ),
                 AppScanInput(
+                  screenId: 'stock_transfer',
                   scanService: sl<ScanService>(),
                   enabled: !editor.busy && !editor.uncertain && editor.canEdit,
                   onScan: (event) => editor.scan(event.value),

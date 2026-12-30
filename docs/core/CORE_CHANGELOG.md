@@ -14,6 +14,12 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- 2026-12-29 — [DashboardTemplate.sections](../../lib/app/core/presentation/widgets/app_page_template/dashboard_template.part.dart) adds natural-height sections without changing the grid. [AppCountChart](../../lib/app/core/presentation/widgets/app_count_chart/app_count_chart.dart) adds accessible proportional counts for [S81](../briefs/home-dashboard.md). [Recipe](../ui/recipes/report_dashboard.md) · [Tests](../../test/core/presentation/widgets/dashboard_sections_test.dart).
+- 2026-12-29 — `AppScanInput` adds per-screen barcode on/off and an inline continuous camera (`LiveCameraScanService`, `ScanGate`, `screenId`, `continuousScan`). [Study](../briefs/camera_barcode_scan.md) · [Test](../../test/core/platform/scan/scan_gate_test.dart).
+- 2026-12-29 — [AppIcons.userAccounts](../../lib/app/core/presentation/widgets/app_icon/app_icons.dart) identifies the administrative users entry. [Navigation tests](../../test/shell/destinations_test.dart).
+- 2026-12-29 — [Sensitive POST option](../../lib/app/core/network/dio/sensitive_request.dart) suppresses diagnostics and replay for credential-bearing requests. [Network tests](../../test/core/network/api_client_test.dart) · [Security decisions](../architecture/SECURITY_DECISIONS.md).
+- 2026-12-29 — [One-time secret dialog](../../lib/app/core/presentation/widgets/one_time_secret/one_time_secret.dart) provides an explicit copy action, revocation-aware display and disposal. [Administration tests](../../test/features/admin/admin_flow_test.dart) · [Brief](../briefs/admin-ui.md).
+
 - 2026-12-29 — `FormPageTemplate.layoutBuilder` composes document surfaces with the existing form actions and route guard. `PosLayout.settlementDetails` adds an optional scrollable end pane with a fixed footer. [Composite document recipe](../ui/recipes/composite_document.md).
 
 - 2026-12-29 — `AppEntityPicker` and its Core façade accept an optional add-button trigger and a localized manage action. Manage closes the same panel before calling the owning feature. `AppIcons.moveSortDown` pairs with `moveSortUp`. [Picker contract](../../lib/app/core/presentation/widgets/app_entity_picker/README.md).

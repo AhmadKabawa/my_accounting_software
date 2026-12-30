@@ -1,3 +1,5 @@
+import '../sensitive_request.dart';
+
 import 'package:dio/dio.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 
@@ -26,7 +28,8 @@ class RetryInterceptor extends Interceptor {
     final options = err.requestOptions;
     final retries = (options.extra['retryCount'] as int?) ?? 0;
 
-    if (!_isSafeToRetry(options) ||
+    if (options.extra[sensitiveRequestKey] == true ||
+        !_isSafeToRetry(options) ||
         !_isTransient(err) ||
         retries >= AppConfig.maxRetries) {
       return handler.next(err);
