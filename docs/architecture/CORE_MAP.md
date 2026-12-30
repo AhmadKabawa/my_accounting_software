@@ -17,7 +17,7 @@
 | `access/` | الدور الحالي والصلاحيات وفحص إظهار عناصر الواجهة | `access/cubit/access_cubit.dart` |
 | `di/` | تسجيل خدمات Core في GetIt | `di/service_locator.dart` |
 | `error/` | الاستثناءات الداخلية، Failure، التحويل والترجمة | `error/mappers/exception_mapper.dart` |
-| `foundation/` | أنواع ونتائج مشتركة، إعدادات، Logger، UseCases، التحقق، سياسة ورفع الصور، وعقود Quick Create المستقلة عن الميزات | `foundation/types/api_result.dart` و`foundation/image/` و`foundation/quick_create/` |
+| `foundation/` | معرّف UUID v4 لكل عملية يُعاد استخدامه عند المحاولة مجددًا، أنواع ونتائج مشتركة، إعدادات، Logger، UseCases، التحقق، سياسة ورفع الصور، وعقود Quick Create المستقلة عن الميزات | `newRequestId()` في `foundation/request_id.dart` و`foundation/types/api_result.dart` و`foundation/image/` و`foundation/quick_create/` |
 | `localization/` | اللغة الحالية، مفاتيح الترجمة، تحميل الترجمات واتجاه النص | `localization/cubit/locale_cubit.dart` |
 | `network/` | Dio وواجهته، Interceptors، الاتصال، الإلغاء، عقد Realtime ورفع Storage | `network/api_client_interface.dart` و`network/storage/storage_image_uploader.dart` |
 | `platform/` | قدرات المنصة، اختيار الصور والسحب والإفلات والمسح وتنفيذاتها المعزولة | `platform/platform_capabilities.dart` و`platform/file_drop/` و`platform/scan/` |

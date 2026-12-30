@@ -1,5 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
+import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
@@ -119,16 +121,6 @@ class EmployeesRepositoryImpl implements EmployeesRepository {
   T _single<T>(List<dynamic> rows, T Function(Map<String, dynamic>) read) =>
       read(Map<String, dynamic>.from(rows.single as Map));
 
-  Future<Either<Failure, EmployeeParty>> createParty(
-    EmployeeDraft draft,
-  ) async => (await api.post<EmployeeParty>(
-    parties,
-    data: {...draft.personFields, 'party_type': 'PERSON', 'is_active': true},
-    queryParameters: {'select': partyFields},
-    options: _returnRow,
-    fromJsonList: (rows) => _single(rows, party),
-  )).toEither();
-
   Future<Either<Failure, EmployeeParty>> updateParty(
     EmployeeParty original,
     Map<String, Object?> fields,
@@ -144,56 +136,35 @@ class EmployeesRepositoryImpl implements EmployeesRepository {
     fromJsonList: (rows) => _single(rows, party),
   )).toEither();
 
-  Future<Either<Failure, Employee>> writeEmployee(
+  Future<Either<Failure, Employee>> _updateEmployee(
     EmployeeDraft draft,
-    int partyId, {
-    Employee? original,
-  }) async {
-    final result = original == null
-        ? await api.post<Employee>(
-            employees,
-            data: {...draft.workFields, 'party_id': partyId},
-            queryParameters: {'select': fields},
-            options: _returnRow,
-            fromJsonList: (rows) => _single(rows, decode),
-          )
-        : await api.patch<Employee>(
-            employees,
-            data: draft.workFields,
-            queryParameters: {
-              'id': 'eq.${original.id}',
-              'select': fields,
-              if (original.updatedAt != null)
-                'updated_at': 'eq.${original.updatedAt}',
-            },
-            options: _returnRow,
-            fromJsonList: (rows) => _single(rows, decode),
-          );
-    return result.toEither();
-  }
+    Employee original,
+  ) async => (await api.patch<Employee>(
+    employees,
+    data: draft.workFields,
+    queryParameters: {
+      'id': 'eq.${original.id}',
+      'select': fields,
+      if (original.updatedAt != null) 'updated_at': 'eq.${original.updatedAt}',
+    },
+    options: _returnRow,
+    fromJsonList: (rows) => _single(rows, decode),
+  )).toEither();
 
-  Future<Either<Failure, List<Employee>>> byParty(int partyId) async =>
-      (await api.get<List<Employee>>(
-        employees,
-        queryParameters: {'select': fields, 'party_id': 'eq.$partyId'},
-        fromJsonList: (rows) => rows
-            .map((r) => decode(Map<String, dynamic>.from(r as Map)))
-            .toList(),
-      )).toEither();
+  static const create = AppEndpoint('/rest/v1/rpc/create_employee_atomic');
 
-  Future<Either<Failure, Unit>> deleteNewParty(EmployeeParty created) async =>
-      (await api.delete(
-        parties,
-        queryParameters: {
-          'id': 'eq.${created.id}',
-          if (created.updatedAt != null)
-            'updated_at': 'eq.${created.updatedAt}',
-        },
-      )).toEither();
+  static EmployeeCreateIssue? _issue(ApiException error) =>
+      switch ((error.errorCode, error.details)) {
+        ('ERP16', _) => EmployeeCreateIssue.denied,
+        ('ERP22', 'EMPLOYEE_DUPLICATE') => EmployeeCreateIssue.duplicate,
+        ('ERP22', 'EMPLOYEE_PARTY_INELIGIBLE') =>
+          EmployeeCreateIssue.partyIneligible,
+        ('ERP22', 'EMPLOYEE_REQUEST_CONFLICT') =>
+          EmployeeCreateIssue.requestConflict,
+        ('ERP22', 'EMPLOYEE_INVALID') => EmployeeCreateIssue.invalid,
+        _ => null,
+      };
 
-  /// save_party_role supports CUSTOMER/SUPPLIER only. For new employees, only a
-  /// party created by this request may be compensated. An uncertain lookup or
-  /// cleanup returns its identity instead of blindly reinserting another party.
   @override
   Future<EmployeeSaveResult> save(
     EmployeeDraft draft, {
@@ -203,74 +174,33 @@ class EmployeesRepositoryImpl implements EmployeesRepository {
     if (!authorized())
       return const EmployeeSaveResult(failure: PermissionFailure());
     if (original != null) return _edit(draft, original, authorized);
-    EmployeeParty? created;
-    var id = draft.linkPartyId;
-    if (id == null) {
-      final person = await createParty(draft);
-      final error = person.fold((f) => f, (_) => null);
-      if (error != null) return EmployeeSaveResult(failure: error);
-      created = person.fold((_) => null, (p) => p)!;
-      id = created.id;
-    }
-    if (!authorized())
-      return EmployeeSaveResult(
-        failure: const PermissionFailure(),
-        retainedPartyId: id,
-      );
-    final written = await writeEmployee(draft, id);
-    final employee = written.fold((_) => null, (row) => row);
-    if (employee != null) return EmployeeSaveResult(employee: employee);
-    final failure = written.fold((f) => f, (_) => const UnexpectedFailure());
-    if (!authorized())
-      return EmployeeSaveResult(
-        failure: const PermissionFailure(),
-        retainedPartyId: id,
-      );
-    final partyCreated = created;
-    final check = await byParty(id);
-    return check.fold(
-      (_) async => EmployeeSaveResult(failure: failure, retainedPartyId: id),
-      (rows) async {
-        if (!authorized())
-          return EmployeeSaveResult(
-            failure: const PermissionFailure(),
-            retainedPartyId: id,
-          );
-        if (rows.length == 1 &&
-            (partyCreated != null || _matchesWork(rows.single, draft))) {
-          return EmployeeSaveResult(employee: rows.single);
-        }
-        if (partyCreated == null || rows.isNotEmpty || !authorized()) {
-          return EmployeeSaveResult(failure: failure, retainedPartyId: id);
-        }
-        final cleanup = await deleteNewParty(partyCreated);
-        // DELETE can return success for zero rows after an optimistic conflict.
-        // Confirm absence before allowing another create.
-        final found = await api.get<List<dynamic>>(
-          parties,
-          queryParameters: {'select': 'id', 'id': 'eq.$id'},
-          fromJsonList: (rows) => rows,
-        );
-        final absent = found is ApiSuccess<List<dynamic>> && found.data.isEmpty;
-        return EmployeeSaveResult(
-          failure: failure,
-          retainedPartyId: cleanup.isRight() && absent ? null : id,
-        );
-      },
-    );
-  }
 
-  bool _matchesWork(Employee row, EmployeeDraft draft) =>
-      row.branch == draft.branch &&
-      row.code == draft.code?.trim() &&
-      row.job == draft.job?.trim() &&
-      row.active == draft.active &&
-      (row.hireDate == null && draft.hireDate == null ||
-          row.hireDate != null &&
-              draft.hireDate != null &&
-              row.hireDate!.year == draft.hireDate!.year &&
-              row.hireDate!.month == draft.hireDate!.month &&
-              row.hireDate!.day == draft.hireDate!.day);
+    final result = await api.post<int>(
+      create,
+      data: draft.createFields,
+      fromJson: (json) => json['employee_id'] as int,
+    );
+    switch (result) {
+      case ApiFailure<int>(:final exception):
+        final issue = exception is ApiException ? _issue(exception) : null;
+        return EmployeeSaveResult(
+          createIssue: issue,
+          failure: ExceptionMapper.map(exception),
+        );
+      case ApiSuccess<int>(data: final id):
+        // Both first delivery and replay identify the same committed row.
+        if (!authorized()) return EmployeeSaveResult(createdId: id);
+        final read = await api.get<Employee>(
+          employees,
+          queryParameters: {'select': fields, 'id': 'eq.$id'},
+          fromJsonList: (rows) => _single(rows, decode),
+        );
+        return EmployeeSaveResult(
+          createdId: id,
+          employee: read is ApiSuccess<Employee> ? read.data : null,
+        );
+    }
+  }
 
   Future<EmployeeSaveResult> _edit(
     EmployeeDraft draft,
@@ -290,11 +220,7 @@ class EmployeesRepositoryImpl implements EmployeesRepository {
     }
     if (!authorized())
       return const EmployeeSaveResult(failure: PermissionFailure());
-    final result = await writeEmployee(
-      draft,
-      original.partyId,
-      original: original,
-    );
+    final result = await _updateEmployee(draft, original);
     final error = result.fold((f) => f, (_) => null);
     if (error == null)
       return EmployeeSaveResult(employee: result.fold((_) => null, (e) => e));

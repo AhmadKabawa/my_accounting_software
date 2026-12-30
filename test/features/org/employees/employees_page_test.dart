@@ -1,5 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -25,12 +27,25 @@ import '../../../helpers/screen_matrix.dart';
 class _Access extends Mock implements AccessRepository {}
 
 class _Repository implements EmployeesRepository {
+  final requests = <String>[];
+
   @override
   Future<EmployeeSaveResult> save(
     EmployeeDraft draft, {
     Employee? original,
     required bool Function() authorized,
-  }) async => throw UnimplementedError();
+  }) async {
+    requests.add(draft.requestId);
+    return switch (requests.length) {
+      1 => const EmployeeSaveResult(failure: NetworkFailure()),
+      2 => const EmployeeSaveResult(
+        failure: ValidationFailure(),
+        createIssue: EmployeeCreateIssue.requestConflict,
+      ),
+      _ => const EmployeeSaveResult(createdId: 8),
+    };
+  }
+
   @override
   Future<Either<Failure, List<EmployeeParty>>> availableParties() async =>
       const Right([]);
@@ -98,6 +113,36 @@ Future<AccessCubit> _access(bool canManage) async {
 }
 
 void main() {
+  testWidgets('one request per editor through disconnect and conflict', (
+    tester,
+  ) async {
+    useTranslations(const Locale('en'));
+    final access = await _access(true);
+    addTearDown(access.close);
+    final repo = _Repository();
+    await pumpScreenMatrix(
+      tester,
+      width: 900,
+      direction: TextDirection.ltr,
+      dark: false,
+      home: Scaffold(
+        body: EmployeeEditor(repository: repo, access: access),
+      ),
+    );
+    final name = find.byWidgetPredicate(
+      (w) => w is AppTextField && w.labelKey == EmployeeKeys.name,
+    );
+    await tester.enterText(name, 'Employee');
+    await tester.pump();
+    final editor = tester.widget<EntityEditor>(find.byType(EntityEditor));
+    expect(await editor.config.onSave(), isA<EntityEditorFailure>());
+    final conflict = await editor.config.onSave() as EntityEditorFailure;
+    expect(conflict.messageKey, EmployeeKeys.requestConflict);
+    expect(await editor.config.onSave(), isA<EntityEditorSuccess>());
+    expect(repo.requests, hasLength(3));
+    expect(repo.requests.toSet(), hasLength(1));
+  });
+
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final direction in TextDirection.values) {
       for (final dark in [false, true]) {
