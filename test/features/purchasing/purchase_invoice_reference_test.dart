@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/data/models/purchase_invoice_reference_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
@@ -33,7 +34,16 @@ class _ReferenceApi extends Fake implements IApiClient {
     filters.add(queryParameters);
     requestedPage = page;
     requestedLimit = limit;
-    final row = path == PurchaseInvoiceReferenceEndpoints.warehouses
+    final row = path == PurchaseInvoiceReferenceEndpoints.products
+        ? <String, Object?>{
+            'id': 17,
+            'name': 'Coat',
+            'product_images': [
+              {'is_primary': false, 'image_url': 'https://example.org/other'},
+              {'is_primary': true, 'image_url': 'https://example.org/coat'},
+            ],
+          }
+        : path == PurchaseInvoiceReferenceEndpoints.warehouses
         ? <String, Object?>{
             'id': 3,
             'code': 'WH',
@@ -92,6 +102,34 @@ class _ReferenceApi extends Fake implements IApiClient {
 }
 
 void main() {
+  test('catalog reads photos without dropping products lacking media', () async {
+    final api = _ReferenceApi();
+    final repository = PurchaseInvoiceReferenceRepositoryImpl(
+      PurchaseInvoiceReferenceRemoteDataSource(api),
+    );
+    final result = await repository.products(
+      search: 'Coat', page: 2, brandIds: {7}, typeIds: {8},
+    );
+    final page = result.fold((_) => fail('Expected products'), (p) => p);
+    expect(page.items.single.imageUrl, 'https://example.org/coat');
+    expect(api.requestedPage, 2);
+    final query = api.filters.single!;
+    expect(query['select'], contains('product_images(image_url,is_primary)'));
+    expect(query['product_images.is_primary'], 'eq.true');
+    expect(query['brand_id'], 'in.(7)');
+    expect(query['product_type_id'], 'in.(8)');
+    for (final images in [
+      null,
+      [],
+      [{'is_primary': true, 'image_url': '../invalid'}],
+    ]) {
+      final product = PurchaseInvoiceReferenceModels.product({
+        'id': 3, 'name': 'Bag', 'product_images': images,
+      });
+      expect(product.imageUrl, isNull);
+    }
+  });
+
   test('empty warehouse permission scope makes no API request', () async {
     final api = _ReferenceApi();
     final repository = PurchaseInvoiceReferenceRepositoryImpl(
