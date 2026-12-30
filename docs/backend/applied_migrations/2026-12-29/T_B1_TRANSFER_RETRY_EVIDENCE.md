@@ -1,0 +1,7 @@
+# T-B1 Transfer draft recovery evidence
+
+On test project `mgtkjmkaydqrugvhplci`, a branch-scoped `finance.manage` actor supplied a UUID during ordinary draft creation. In the [rollback-only fixture](tests/t_b1_transfer_draft_uuid.sql), a second identical insert returned SQLSTATE 23505 from `ux_money_transfers_uuid`; lookup of the UUID and creator returned the original draft. There was exactly one draft and no financial movement. The fixture returned `TRANSFER_DRAFT_UUID_REPLAY_SQL_PASS` and rolled back. It used simulated claims.
+
+This is a retry primitive while the original row exists. The row UUID and creator are not an immutable request receipt. Catalog review found broad column-write privileges and a creator-default trigger that fills a missing actor. Direct transfer inserts also have no replay envelope or conflicting-payload response.
+
+For durable recovery, use a scoped create-and-replay contract keyed by the authenticated actor and immutable request UUID. Use the existing checks for both accounts before returning the same draft ID; reject changed payload, other-actor access, and wrong account scope. Keep `post_money_transfer` separate from draft recovery. Test timeout after commit, matching and mismatched retries, two simultaneous creates, permission loss and no duplicate ledger entries, then verify the real Flutter entry point. The current client reports an unknown write and does not send a stable request UUID.
