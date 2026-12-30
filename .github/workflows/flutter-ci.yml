@@ -7,27 +7,7 @@ on:
     branches:
       - main
       - vscode
-    paths:
-      - 'lib/**'
-      - 'test/**'
-      - 'integration_test/**'
-      - 'web/**'
-      - 'assets/**'
-      - 'pubspec.yaml'
-      - 'pubspec.lock'
-      - 'analysis_options.yaml'
-      - '.github/workflows/flutter-ci.yml'
   pull_request:
-    paths:
-      - 'lib/**'
-      - 'test/**'
-      - 'integration_test/**'
-      - 'web/**'
-      - 'assets/**'
-      - 'pubspec.yaml'
-      - 'pubspec.lock'
-      - 'analysis_options.yaml'
-      - '.github/workflows/flutter-ci.yml'
   schedule:
     - cron: '0 2 * * *'
   workflow_dispatch:
@@ -43,7 +23,7 @@ on:
         type: string
         default: ''
       test_scope:
-        description: 'Run all five shards, or select a shard index 0-4 to retry it'
+        description: 'Run all eight shards, or select a shard index 0-7 to retry it'
         required: true
         type: choice
         options:
@@ -53,13 +33,16 @@ on:
           - '2'
           - '3'
           - '4'
+          - '5'
+          - '6'
+          - '7'
         default: all
 
 permissions:
   contents: read
 
 concurrency:
-  group: flutter-ci-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  group: flutter-ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   # Keep only the newest validation for a ref; older queued/running work is stale.
   cancel-in-progress: true
 
@@ -77,7 +60,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'push' && github.ref || github.sha }}
+          ref: ${{ github.sha }}
 
       - name: Require layer baseline to only shrink
         if: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
@@ -119,13 +102,13 @@ jobs:
 
   full-tests:
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_target != '') }}
-    name: Full tests (shard ${{ matrix.shard }}/5)
+    name: Full tests (shard ${{ matrix.shard }}/8)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.test_scope != 'all' && format('[{0}]', inputs.test_scope) || '[0,1,2,3,4]') }}
+        shard: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.test_scope != 'all' && format('[{0}]', inputs.test_scope) || '[0,1,2,3,4,5,6,7]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -144,7 +127,7 @@ jobs:
 
       - name: Run test shard
         timeout-minutes: 16
-        run: flutter test --total-shards 5 --shard-index ${{ matrix.shard }} --reporter expanded --file-reporter json:test-results-shard-${{ matrix.shard }}.json
+        run: flutter test --total-shards 8 --shard-index ${{ matrix.shard }} --reporter expanded --file-reporter json:test-results-shard-${{ matrix.shard }}.json
 
       - name: Report failed tests
         if: failure()
