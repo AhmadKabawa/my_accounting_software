@@ -3,6 +3,9 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_details_panel/app_details_panel.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
@@ -16,18 +19,18 @@ Future<void> openAudit(
   AuditRecord row,
 ) async {
   if (!list.allowed) return;
-  await showAppFormDialog<bool>(
+  await showAppFormDialog<void>(
     context,
     (_) => BlocBuilder<AccessCubit, AccessState>(
       bloc: list.access,
-      builder: (context, _) => AppFormDialog(
+      builder: (context, _) => AppDetailsPanel(
         titleKey: AuditKeys.title,
-        requireDirtyToSave: false,
-        saveLabelKey: AuditKeys.close,
-        onSave: () async {
-          Navigator.of(context).pop();
-        },
-        child: list.allowed ? AuditDiff(row) : const SizedBox.shrink(),
+        closeLabelKey: AuditKeys.close,
+        onClose: () => Navigator.of(context).pop(),
+        flexibleBody: true,
+        child: list.allowed
+            ? SingleChildScrollView(child: AuditDiff(row))
+            : const AppText(ErrorKeys.permission),
       ),
     ),
   );
@@ -50,7 +53,10 @@ class AuditDiff extends StatelessWidget {
         const AppText(AuditKeys.value),
         AppText.raw(row.summary),
         const AppText(AuditKeys.reason),
-        AppText.raw(row.reason ?? '—'),
+        if (row.reason case final reason?)
+          AppText.raw(reason)
+        else
+          const AppText(CommonKeys.noValue),
         if (changes.isEmpty) const AppText(AuditKeys.noChanges),
         for (final change in changes)
           AppCard(

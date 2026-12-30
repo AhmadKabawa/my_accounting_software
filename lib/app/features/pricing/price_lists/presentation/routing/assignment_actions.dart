@@ -1,4 +1,5 @@
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
@@ -16,7 +17,14 @@ class AssignmentButton extends StatelessWidget {
   final AccessCubit access;
   final String? user;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      action(context, access: access, user: user) ?? const SizedBox.shrink();
+
+  static AppButton? action(
+    BuildContext context, {
+    required AccessCubit access,
+    String? user,
+  }) {
     final actor = access.state.snapshot?.userId;
     final branch = access.state.selectedBranchId;
     bool can() =>
@@ -29,7 +37,7 @@ class AssignmentButton extends StatelessWidget {
                   access.state.selectedBranchId == branch &&
                   (access.canOperate(Permissions.pos.manage) ||
                       access.canOperate(Permissions.users.manage)));
-    if (!can()) return const SizedBox.shrink();
+    if (!can()) return null;
     return AppButton(
       AssignmentKeys.title,
       onPressed: () {
@@ -45,11 +53,15 @@ class AssignmentButton extends StatelessWidget {
                     terminalBranch: user == null ? branch : null,
                     allowed: can,
                   )
-                : AppFormDialog(
-                    titleKey: AssignmentKeys.title,
-                    onSave: () async {},
-                    saveEnabled: false,
-                    child: const AppText(ErrorKeys.permission),
+                : EntityEditor(
+                    config: EntityEditorConfig(
+                      titleKey: AssignmentKeys.title,
+                      state: AppPageState.error,
+                      loadError: ErrorKeys.permission,
+                      isDirty: () => false,
+                      onSave: () async => null,
+                      builder: (_, _) => const SizedBox.shrink(),
+                    ),
                   ),
           ),
         );

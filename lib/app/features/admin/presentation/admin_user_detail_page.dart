@@ -194,7 +194,12 @@ class _AdminUserDetailPageState extends State<AdminUserDetailPage> {
                           : () => _action(user, password: false),
                     ),
                   ],
-                  AssignmentButton(access: widget.access, user: user.id),
+                  if (AssignmentButton.action(
+                    context,
+                    access: widget.access,
+                    user: user.id,
+                  ) case final assignment?)
+                    assignment,
                   if (widget.access.canOperate(Permissions.pos.manage))
                     AppButton(
                       AdminKeys.pos,

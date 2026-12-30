@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import '../domain/assignments.dart';
@@ -77,23 +77,20 @@ class _FormState extends State<AssignmentForm> {
     error = e is Failure ? e.messageKey : const ServerFailure().messageKey;
   }
 
-  Future<void> save() async {
-    if (busy || !dirty || !widget.allowed() || target == null) return;
-    setState(() {
-      busy = true;
-      error = null;
-    });
+  Future<EntityEditorOutcome?> save() async {
+    if (busy || !dirty || !widget.allowed() || target == null) return null;
+    setState(() => busy = true);
     try {
       final result = await saveLinks(target!, original, selected, primary);
-      if (result == null || !mounted) return;
-      if (result.complete) {
-        Navigator.of(context).pop(true);
-        return;
-      }
+      if (result == null || !mounted) return null;
+      if (result.complete) return const EntityEditorSuccess(true);
       apply(result.actual);
-      error = _K.partial;
+      return const EntityEditorFailure(_K.partial);
     } catch (e) {
-      fail(e);
+      if (mounted) fail(e);
+      return EntityEditorFailure(
+        e is Failure ? e.messageKey : const ServerFailure().messageKey,
+      );
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -127,65 +124,67 @@ class _FormState extends State<AssignmentForm> {
       selected: ids,
       onChanged: change,
     );
-    return AppFormDialog(
-      titleKey: _K.title,
-      dirty: dirty,
-      busy: busy,
-      errorKey: error,
-      onSave: save,
-      saveEnabled:
-          !loading &&
-          !failed &&
-          target != null &&
-          dirty &&
-          (selected.isEmpty || selected.contains(primary)),
-      child: loading
-          ? const AppLoadingIndicator()
-          : failed
-          ? AppButton(_K.retry, onPressed: load)
-          : Column(
-              spacing: context.ui.spacing.md,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (widget.user == null)
-                  if (terminals.isEmpty) ...[
-                    const AppText(_K.noTerminals),
-                    AppButton(_K.retry, onPressed: load),
-                  ] else
-                    picker(
-                      _K.terminal,
-                      terminals,
-                      [if (terminal != null) terminal!],
-                      (ids) {
-                        terminal = ids.firstOrNull;
-                        load();
-                      },
-                    ),
-                if (target != null)
-                  if (available.isEmpty) ...[
-                    const AppText(_K.none),
-                    AppButton(_K.retry, onPressed: load),
-                  ] else ...[
-                    picker(
-                      _K.lists,
-                      available,
-                      selected.toList(),
-                      (ids) => setState(() {
-                        selected = ids.toSet();
-                        if (!selected.contains(primary)) primary = null;
-                        if (selected.length == 1) primary = selected.single;
-                      }),
-                    ),
-                    if (selected.isNotEmpty)
-                      picker(
-                        _K.primary,
-                        {for (final id in selected) id: available[id]!},
-                        [if (primary != null) primary!],
-                        (ids) => setState(() => primary = ids.firstOrNull),
-                      ),
-                  ],
+    return EntityEditor(
+      config: EntityEditorConfig(
+        titleKey: _K.title,
+        isDirty: () => dirty,
+        saving: busy,
+        canSave: widget.allowed() &&
+            target != null &&
+            (selected.isEmpty || selected.contains(primary)),
+        requireDirtyToSave: true,
+        state: loading
+            ? AppPageState.loading
+            : failed
+            ? AppPageState.error
+            : AppPageState.content,
+        loadError: error,
+        onRetry: load,
+        onSave: save,
+        builder: (context, _) => Column(
+          spacing: context.ui.spacing.md,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.user == null)
+              if (terminals.isEmpty) ...[
+                const AppText(_K.noTerminals),
+                AppButton(_K.retry, onPressed: load),
+              ] else
+                picker(
+                  _K.terminal,
+                  terminals,
+                  [if (terminal != null) terminal!],
+                  (ids) {
+                    terminal = ids.firstOrNull;
+                    load();
+                  },
+                ),
+            if (target != null)
+              if (available.isEmpty) ...[
+                const AppText(_K.none),
+                AppButton(_K.retry, onPressed: load),
+              ] else ...[
+                picker(
+                  _K.lists,
+                  available,
+                  selected.toList(),
+                  (ids) => setState(() {
+                    selected = ids.toSet();
+                    if (!selected.contains(primary)) primary = null;
+                    if (selected.length == 1) primary = selected.single;
+                  }),
+                ),
+                if (selected.isNotEmpty)
+                  picker(
+                    _K.primary,
+                    {for (final id in selected) id: available[id]!},
+                    [if (primary != null) primary!],
+                    (ids) => setState(() => primary = ids.firstOrNull),
+                  ),
               ],
-            ),
+          ],
+        ),
+      ),
     );
   }
 }

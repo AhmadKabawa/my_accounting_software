@@ -79,6 +79,8 @@
 
 ## Screen standard regressions
 
+- في [CI لـ #392](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52681489009) مُرّر غلاف Widget إلى `AppDetailHeader.actions` الذي يقبل `AppButton` فقط، واستخدمت حوارات عرضية `AppFormDialog` مباشرة. أنشئ زرّاً من النوع المطلوب، واستخدم `AppDetailsPanel` للقراءة و`EntityEditor` للإدخال. يتحقق Analyze من النوع ويغطّي `crud_screens_use_engine_test.dart` تركيب الحوارات.
+
 - Purchase entry passed an arbitrary number of full-width variant/color/size
   inputs to `FormFieldRow`, whose contract is up to four controls. Use an
   unbounded vertical collection for these groups. The purchase-entry dialog

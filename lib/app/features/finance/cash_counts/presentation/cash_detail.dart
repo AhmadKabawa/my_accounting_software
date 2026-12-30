@@ -10,7 +10,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
+import 'package:accounting_software/app/core/presentation/widgets/entity_editor/entity_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import '../domain/cash.dart';
 import './cash_keys.dart';
@@ -23,17 +26,21 @@ Future<void> openCashCount(
   CashCountRecord? row,
 ) async {
   if (!cubit.allowed) return;
-  await showAppFormDialog<bool>(
+  await showTransactionDialog<bool>(
     context,
     (_) => BlocBuilder<AccessCubit, AccessState>(
       bloc: cubit.access,
       builder: (context, state) => cubit.allowed
           ? _CountForm(cubit, row)
-          : AppFormDialog(
-              titleKey: _K.title,
-              onSave: () async {},
-              saveEnabled: false,
-              child: const AppText(_K.close),
+          : EntityEditor(
+              config: EntityEditorConfig(
+                titleKey: _K.title,
+                state: AppPageState.error,
+                loadError: ErrorKeys.permission,
+                isDirty: () => false,
+                onSave: () async => null,
+                builder: (_, _) => const SizedBox.shrink(),
+              ),
             ),
     ),
   );
@@ -107,16 +114,10 @@ class _CountFormState extends State<_CountForm> {
       row == null ||
       (!stale && !row!.reversal && (reverse || row!.kind == 'DRAFT'));
   Money? get amount => account?.parse(count.text);
-  Future<void> save() async {
-    if (busy || !c.allowed) return;
-    if (!actionable) {
-      Navigator.of(context).pop();
-      return;
-    }
-    setState(() {
-      busy = true;
-      error = null;
-    });
+  Future<EntityEditorOutcome?> save() async {
+    if (busy || !c.allowed) return null;
+    if (!actionable) return const EntityEditorSuccess(false);
+    setState(() => busy = true);
     try {
       if (row != null &&
           !await showConfirmDialog(
@@ -125,9 +126,10 @@ class _CountFormState extends State<_CountForm> {
             messageKey: _K.confirm,
             severity: ConfirmDialogSeverity.critical,
             targetName: row!.account.name,
-          ))
-        return;
-      if (!mounted || !c.allowed) return;
+          )) {
+        return null;
+      }
+      if (!mounted || !c.allowed) return null;
       final draft =
           row ??
           CashCountRecord(
@@ -141,9 +143,9 @@ class _CountFormState extends State<_CountForm> {
             false,
           );
       final result = await submit(draft, reversalReason: reason.text);
-      if (mounted && result != null) Navigator.of(context).pop(true);
+      return result == null ? null : const EntityEditorSuccess(true);
     } on RecountRequired {
-      error = _K.stale;
+      if (!mounted) return null;
       stale = row != null;
       if (!stale) {
         count.clear();
@@ -151,8 +153,9 @@ class _CountFormState extends State<_CountForm> {
         account = null;
         expected = null;
       }
+      return const EntityEditorFailure(_K.stale);
     } catch (e) {
-      error = e is Failure ? e.messageKey : _K.uncertain;
+      return EntityEditorFailure(e is Failure ? e.messageKey : _K.uncertain);
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -165,87 +168,90 @@ class _CountFormState extends State<_CountForm> {
               expected != null &&
               (amount == expected || reason.text.trim().isNotEmpty)
         : !actionable || !reverse || reason.text.trim().isNotEmpty;
-    return AppFormDialog(
-      titleKey: row == null ? _K.add : _K.title,
-      requireDirtyToSave: false,
-      dirty: count.text.isNotEmpty || reason.text.isNotEmpty,
-      busy: busy,
-      saveEnabled: !loading && !failed && valid,
-      saveLabelKey: !actionable
-          ? _K.close
-          : row == null
-          ? null
-          : reverse
-          ? _K.reverse
-          : _K.post,
-      errorKey: error,
-      onSave: save,
-      child: loading
-          ? const AppLoadingIndicator()
-          : failed
-          ? AppButton(_K.retry, onPressed: () => load(account))
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: context.ui.spacing.sm,
-              children: [
-                if (row != null)
-                  CashSummary(row!)
-                else if (options.isEmpty) ...[
-                  const AppText(_K.noCash),
-                  AppButton(_K.retry, onPressed: () => load()),
-                ] else ...[
-                  CoreEntityPickerField<int>.fromSource(
-                    label: _K.account.tr(context: context),
-                    enabled: !busy,
-                    selected: [if (account != null) account!.id],
-                    source: EntityPickerSource<int>(
-                      unknownItemLabel: _K.noCash.tr(context: context),
-                      options: [
-                        for (final a in options)
-                          AppEntityOption(
-                            value: a.id,
-                            label: '${a.name} · ${a.code}',
-                          ),
-                      ],
-                    ),
-                    onChanged: (ids) {
-                      if (ids.isNotEmpty) {
-                        load(options.firstWhere((a) => a.id == ids.first));
-                      } else {
-                        setState(() {
-                          account = null;
-                          expected = null;
-                          count.clear();
-                          reason.clear();
-                        });
-                      }
-                    },
-                  ),
-                  if (expected != null) ...[
-                    const AppText(_K.expected),
-                    AppText.raw(account!.format(expected!)),
-                    AppTextField(
-                      controller: count,
-                      labelKey: _K.counted,
-                      enabled: !busy,
-                      onChanged: (_) => setState(() {}),
-                    ),
-                    if (amount != null) ...[
-                      const AppText(_K.value),
-                      AppText.raw(account!.format(amount! - expected!)),
-                    ],
+    return EntityEditor(
+      config: EntityEditorConfig(
+        titleKey: widget.row == null ? _K.add : _K.title,
+        isDirty: () => count.text.isNotEmpty || reason.text.isNotEmpty,
+        saving: busy,
+        canSave: c.allowed && valid,
+        saveLabelKey: !actionable
+            ? _K.close
+            : row == null
+            ? CommonKeys.save
+            : reverse
+            ? _K.reverse
+            : _K.post,
+        state: loading
+            ? AppPageState.loading
+            : failed
+            ? AppPageState.error
+            : AppPageState.content,
+        loadError: error,
+        onRetry: () => load(account),
+        onSave: save,
+        builder: (context, _) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: context.ui.spacing.sm,
+          children: [
+            if (row != null)
+              CashSummary(row!)
+            else if (options.isEmpty) ...[
+              const AppText(_K.noCash),
+              AppButton(_K.retry, onPressed: () => load()),
+            ] else ...[
+              CoreEntityPickerField<int>.fromSource(
+                label: _K.account.tr(context: context),
+                enabled: !busy,
+                selected: [if (account != null) account!.id],
+                source: EntityPickerSource<int>(
+                  unknownItemLabel: _K.noCash.tr(context: context),
+                  options: [
+                    for (final a in options)
+                      AppEntityOption(
+                        value: a.id,
+                        label: '${a.name} · ${a.code}',
+                      ),
                   ],
+                ),
+                onChanged: (ids) {
+                  if (ids.isNotEmpty) {
+                    load(options.firstWhere((a) => a.id == ids.first));
+                  } else {
+                    setState(() {
+                      account = null;
+                      expected = null;
+                      count.clear();
+                      reason.clear();
+                    });
+                  }
+                },
+              ),
+              if (expected != null) ...[
+                const AppText(_K.expected),
+                AppText.raw(account!.format(expected!)),
+                AppTextField(
+                  controller: count,
+                  labelKey: _K.counted,
+                  enabled: !busy,
+                  onChanged: (_) => setState(() {}),
+                ),
+                if (amount != null) ...[
+                  const AppText(_K.value),
+                  AppText.raw(account!.format(amount! - expected!)),
                 ],
-                if (row == null && expected != null || reverse && actionable)
-                  AppTextField(
-                    controller: reason,
-                    labelKey: reverse ? _K.reverseReason : _K.reason,
-                    isRequired: reverse || amount != expected,
-                    enabled: !busy,
-                    onChanged: (_) => setState(() {}),
-                  ),
               ],
-            ),
+            ],
+            if (row == null && expected != null || reverse && actionable)
+              AppTextField(
+                controller: reason,
+                labelKey: reverse ? _K.reverseReason : _K.reason,
+                isRequired: reverse || amount != expected,
+                enabled: !busy,
+                onChanged: (_) => setState(() {}),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
