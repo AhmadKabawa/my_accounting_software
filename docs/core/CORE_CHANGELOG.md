@@ -4,7 +4,7 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 | Date (YYYY-MM-DD) | Component/path | Type (new/change/remove/deprecate) | Reason | Affected screens/consumers | Doc update required? (Yes/No + links/reason) |
 |---|---|---|---|---|---|
 | 2026-12-30 | [AppDataGrid](../../lib/app/core/presentation/widgets/app_data_view/app_data_grid.dart) | change | Optional pane-based column count through AppDataView and CrudDataSection, respect a grid-only config | [Sales Portal S1](../briefs/sales-portal-S1.md), [test](../../test/core/presentation/widgets/portal_grid_test.dart) | Yes — [engine](../ui/recipes/crud_engine_configuration.md) |
-
+| 2026-12-30 | [KnownPermissionCodes](../../lib/app/core/access/known_permission_codes.dart) | change | Recognize the four sales_portal grants in get_my_access | [Portal routes](../../lib/app/features/sales_portal/presentation/routing/sales_portal_routes.dart), [tests](../../test/features/sales_portal/browse_test.dart) | Yes — [P3 report](../briefs/sales-portal-P3-report.md) |
 - [ ] Verify source and consumers before writing the log. Include migration/deprecation path and actual behavior.
 - [ ] Update affected reference(s) and link them; documentation-only changes do not claim Core implementation changed.
 - [ ] If shared behavior changes, add/update appropriate tests in that implementation task and state what verification was actually run.

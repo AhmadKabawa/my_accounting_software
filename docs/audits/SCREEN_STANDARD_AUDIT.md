@@ -144,3 +144,5 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/finance/transfers/presentation/transfer_list_page.dart` | Exact filtered status counts | Server ID/notes | Date and sent amount, stable id | Both native currencies; no combined total | Core CRUD, account/date/status filters and detail links | Date descending |
 | `lib/app/features/finance/transfers/presentation/transfer_detail_page.dart` | N/A | N/A | N/A | Both native sums; saved rate and server FX receipt | Detail template, links, draft actions | Posted read-only; reverse/cancel contract pending |
 | `lib/app/features/finance/transfers/presentation/transfer_editor_screen.dart` | N/A | Server account/party pickers | N/A | Separate native amounts; read-only rate preview | Transaction dialog, EntityEditor, confirmation | DRAFT explicit; same currency single amount |
+| `lib/app/features/sales_portal/presentation/pages/catalog_page.dart` | Scoped counts | Query | Catalog | Price range | Facets | Name |
+| `lib/app/features/sales_portal/presentation/pages/product_details_page.dart` | N/A | N/A | N/A | Variant | Color and size | Scan selection |

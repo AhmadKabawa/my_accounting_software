@@ -4,6 +4,8 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 
 | File | Type | Purpose / scope |
 |---|---|---|
+| lib/app/features/sales_portal/presentation/pages/catalog_page.dart | read-only | Sales portal branch catalog and scan. [S1](../briefs/sales-portal-S1.md) |
+| lib/app/features/sales_portal/presentation/pages/product_details_page.dart | detail | Published product selection. [S2](../briefs/sales-portal-S2.md) |
 | lib/app/features/admin/presentation/admin_list_page.dart | crud | ADM-01 users and ADM-03 roles; permission-scoped lists and exact server counts; [Brief](../briefs/admin-ui.md) |
 | lib/app/features/admin/presentation/admin_user_detail_page.dart | detail | ADM-01 account identity, grants and guarded operations; [Brief](../briefs/admin-ui.md) |
 | lib/app/features/admin/presentation/admin_provision_page.dart | wizard | ADM-02 account provisioning; [Brief](../briefs/admin-ui.md) |
