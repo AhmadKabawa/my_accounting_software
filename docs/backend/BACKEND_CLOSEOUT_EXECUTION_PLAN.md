@@ -18,6 +18,7 @@ The archive reflects test-ledger definitions, not a production deployment. These
 ## Acceptance work log on fix/backend-closeout-acceptance
 
 - 2026-12-30 UTC, main `a89af26f` · [Phase 1 reconciliation](applied_migrations/2026-12-30/README.md) complete as evidence. Literal exports of 14 single statements, 19 matching active bodies, the invoker view, ACL/RLS, dependency and read-only rollback prechecks verified. 114 remains unexplained. No installation or rollback. The table below preserves the initial runtime checklist. Signed and concurrent acceptance remain separate.
+- [Signed sample and paired HTTP sessions](applied_migrations/2026-12-30/HTTP.md) · phase 2 in progress. 118 stale revision, 125/126 replay and changed requests, 128 code conflicts, 127 and 129–131 signed reads verified. [Separate catalog SQL evidence](applied_migrations/2026-12-30/catalog/CATALOG_ACCEPTANCE.md) includes the 125-product POS fixture and the unresolved tiny-price case. No Flutter or pricing policy change.
 
 ## Migrations 118–131 registered on test, runtime acceptance pending
 
