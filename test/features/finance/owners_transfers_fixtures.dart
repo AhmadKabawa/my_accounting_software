@@ -94,6 +94,24 @@ final fixtureTransferDraft = TransferDraft(fromAccount: sourceAccount, toAccount
 
 class FixtureTransfers implements TransferRepository {
   int writes = 0, posts = 0, reads = 0;
+  MoneyTransfer record = fixtureTransfer;
+  MoneyTransfer? opposite;
+  int reversals = 0;
+  String? reason;
+  Completer<Either<Failure, int>>? reversing;
+
+  @override
+  Future<Either<Failure, int>> reverse(
+    int id,
+    String reason, {
+    required bool Function() canContinue,
+  }) async {
+    if (!canContinue()) return const Left(PermissionFailure());
+    reversals++;
+    this.reason = reason;
+    return reversing == null ? const Right(16) : await reversing!.future;
+  }
+
   bool empty = false, error = false;
   Completer<Either<Failure, MoneyTransfer>>? pending, pendingDetail;
   Completer<Either<Failure, PaginatedResult<MoneyTransfer>>>? pendingList;
@@ -106,9 +124,10 @@ class FixtureTransfers implements TransferRepository {
   }
   @override
   Future<Either<Failure, MoneyTransfer>> detail(int id) async => pendingDetail != null
-      ? await pendingDetail!.future : error ? const Left(UnexpectedFailure()) : Right(fixtureTransfer);
+      ? await pendingDetail!.future : error ? const Left(UnexpectedFailure()) : Right(record);
   @override
-  Future<Either<Failure, MoneyTransfer?>> reversal(int originalId) async => const Right(null);
+  Future<Either<Failure, MoneyTransfer?>> reversal(int originalId) async =>
+      Right(opposite);
   @override
   Future<Either<Failure, PaginatedResult<TransferAccount>>> accounts(String search, int page,
     {bool activeOnly = true, bool readBalances = false}) async =>

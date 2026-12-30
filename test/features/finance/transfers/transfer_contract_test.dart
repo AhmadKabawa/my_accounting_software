@@ -32,13 +32,114 @@ TransferDraft draft(TransferAccount to, String sent, String received) => Transfe
   sent: Money.parse(sent, 1), received: Money.parse(received, to.currencyId),
   date: DateTime.utc(2026, 12, 28),
 );
-MoneyTransfer transfer(TransferStatus status) => MoneyTransfer(
-  id: 9, from: TransferLeg(1, Decimal.one, source),
+MoneyTransfer transfer(TransferStatus status, {int id = 9, int? original}) => MoneyTransfer(
+  id: id, reversalOfId: original, from: TransferLeg(1, Decimal.one, source),
   to: TransferLeg(2, Decimal.one, destination), date: DateTime.utc(2026, 12, 28),
   status: status, updatedAt: '2026-12-28T12:00:00Z',
 );
 
 void main() {
+  const reverseRpc = AppEndpoint('/rest/v1/rpc/reverse_money_transfer');
+
+  for (final found in [true, false]) {
+    for (final offline in [true, false]) {
+      test('reverse lost response offline=$offline found=$found', () async {
+        final api = _Api();
+        var reads = 0;
+        when(() => api.get<List<MoneyTransfer>>(
+          TransferRepositoryImpl.endpoint,
+          queryParameters: any(named: 'queryParameters'),
+          fromJsonList: any(named: 'fromJsonList'),
+        )).thenAnswer((call) async {
+          final query = call.namedArguments[#queryParameters] as Map;
+          if (++reads == 1) {
+            expect(query['id'], 'eq.9');
+            return ApiSuccess([transfer(TransferStatus.posted)]);
+          }
+          expect(query['reversal_of_id'], 'eq.9');
+          return ApiSuccess([
+            if (found) transfer(TransferStatus.posted, id: 10, original: 9),
+          ]);
+        });
+        when(() => api.post<int>(
+          reverseRpc,
+          data: any(named: 'data'),
+          fromJson: any(named: 'fromJson'),
+        )).thenAnswer((call) async {
+          expect(reads, 1);
+          expect(call.namedArguments[#data], {
+            'p_transfer_id': 9,
+            'p_reason': 'duplicate',
+          });
+          return ApiFailure(
+            offline ? ApiException.noInternet() : ApiException.timeout(),
+          );
+        });
+        final result = await TransferRepositoryImpl(api).reverse(
+          9,
+          ' duplicate ',
+          canContinue: () => true,
+        );
+        expect(reads, 2);
+        expect(
+          result.fold<Object>((f) => f, (id) => id),
+          found ? 10 : const TransferWritePending(9),
+        );
+        verify(() => api.post<int>(
+          reverseRpc,
+          data: any(named: 'data'),
+          fromJson: any(named: 'fromJson'),
+        )).called(1);
+      });
+    }
+  }
+
+  test('reverse stops if scope changes during the authoritative read', () async {
+    final api = _Api();
+    var allowed = true;
+    when(() => api.get<List<MoneyTransfer>>(
+      TransferRepositoryImpl.endpoint,
+      queryParameters: any(named: 'queryParameters'),
+      fromJsonList: any(named: 'fromJsonList'),
+    )).thenAnswer((_) async {
+      allowed = false;
+      return ApiSuccess([transfer(TransferStatus.posted)]);
+    });
+    final result = await TransferRepositoryImpl(api).reverse(
+      9,
+      'duplicate',
+      canContinue: () => allowed,
+    );
+    expect(result.isLeft(), isTrue);
+    verifyNever(() => api.post<int>(
+      reverseRpc,
+      data: any(named: 'data'),
+      fromJson: any(named: 'fromJson'),
+    ));
+  });
+
+  test('reverse maps ERP failures without treating them as lost replies', () async {
+    final api = _Api();
+    when(() => api.get<List<MoneyTransfer>>(
+      TransferRepositoryImpl.endpoint,
+      queryParameters: any(named: 'queryParameters'),
+      fromJsonList: any(named: 'fromJsonList'),
+    )).thenAnswer((_) async => ApiSuccess([transfer(TransferStatus.posted)]));
+    for (final code in ['ERP02', 'ERP08', 'ERP13', 'ERP16', 'ERP22']) {
+      when(() => api.post<int>(
+        reverseRpc,
+        data: any(named: 'data'),
+        fromJson: any(named: 'fromJson'),
+      )).thenAnswer((_) async => ApiFailure(ApiException.erp(errorCode: code)));
+      final result = await TransferRepositoryImpl(api).reverse(
+        9,
+        'duplicate',
+        canContinue: () => true,
+      );
+      expect(result.fold((f) => f.messageKey, (_) => null), ErpErrorKeys.fromCode(code));
+    }
+  });
+
   test('same currency one exact amount, different currency two amounts; no manual rate', () {
     expect(draft(same, '4.0001', '4.0001').isValid, isTrue);
     expect(draft(same, '4.0001', '4.0002').isValid, isFalse);

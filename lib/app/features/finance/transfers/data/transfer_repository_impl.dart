@@ -192,4 +192,40 @@ class TransferRepositoryImpl implements TransferRepository {
       return response.toEither();
     });
   }
+
+  @override
+  Future<Either<Failure, int>> reverse(
+    int id,
+    String reason, {
+    required bool Function() canContinue,
+  }) async {
+    if (!canContinue()) return const Left(PermissionFailure());
+    final before = await detail(id);
+    return before.fold((failure) async => Left(failure), (transfer) async {
+      if (!canContinue()) return const Left(PermissionFailure());
+      if (transfer.status != TransferStatus.posted ||
+          transfer.reversalOfId != null) {
+        return const Left(
+          ValidationFailure(messageKey: ErpErrorKeys.docBadTransition),
+        );
+      }
+      final response = await api.post<int>(
+        const AppEndpoint('/rest/v1/rpc/reverse_money_transfer'),
+        data: {'p_transfer_id': id, 'p_reason': reason.trim()},
+        fromJson: (json) => json['reversal_transfer_id'] as int,
+      );
+      if (response case ApiFailure<int>(:final exception)) {
+        if (exception is ApiException &&
+            (_ambiguous(exception) ||
+                exception.type == ApiExceptionType.noInternet)) {
+          if (!canContinue()) return Left(TransferWritePending(id));
+          final after = await reversal(id);
+          final row = after.fold((_) => null, (value) => value);
+          return row == null ? Left(TransferWritePending(id)) : Right(row.id);
+        }
+        return Left(ExceptionMapper.map(exception));
+      }
+      return response.toEither();
+    });
+  }
 }
