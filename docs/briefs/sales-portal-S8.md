@@ -4,7 +4,7 @@ P6 · `PosRoutes.sale` — `/pos/sale` · فهرس قراءة داخل مستن�
 
 [تقرير P0 والعقد والضوابط المشتركة](sales-portal-P0-ui-report.md) · المراجع هو مالك المشروع · بانتظار الاعتماد، دون استثناء معتمد.
 
-من رأس `PosSale` في `PosWorkspacePage` يفتح الكاشير طلباً لملء تبويب جديد دون إعادة إدخال أو مساس بسلة أخرى. لا مسار من البوابة. يشترط دخول POS المأذون و`pos.session` و`sales.create` ووردية مفتوحة للمستدعي في فرع نقطة البيع. يُراجع الخادم الوردية في كل عملية. تعتمد الشاشة على مستودع ونماذج `pos` من P4 فقط.
+من رأس `PosSale` في `PosWorkspacePage` يفتح الكاشير طلباً لملء تبويب جديد دون إعادة إدخال أو مساس بسلة أخرى. لا مسار من البوابة. يشترط دخول POS المأذون و`pos.session` و`sales.create` ووردية مفتوحة للمستدعي في فرع نقطة البيع. يُراجع الخادم الوردية في كل عملية. تعتمد الشاشة على مستودع `pos` القائم ونماذج الاستلام من P4 داخل الميزة نفسها.
 
 ## المخطط
 
@@ -16,13 +16,32 @@ P6 · `PosRoutes.sale` — `/pos/sale` · فهرس قراءة داخل مستن�
 
 ## دورة الكاشير ومسودة الاستلام
 
-1. `portal_cart_inbox(p_branch,p_session,p_query)` مع `limit,offset` يعرض `SENT` في الفرع و`CLAIMED` للمستدعي فقط. مفتاح الصف `uuid`. اعرض `order_no,created_by_name,customer_name,piece_count,line_count,sent_at,expires_at,status,claimed_by_me` ووسمين نصيين لـ`price_changed,availability_warning`.
+1. `portal_cart_inbox(p_branch,p_session,p_query)` مع `limit,offset` يعرض `SENT` في الفرع و`CLAIMED` للمستدعي فقط. مفتاح الصف `uuid`. اعرض `order_no,created_by_name,customer_name,piece_count,line_count,sent_at,expires_at,status,claimed_by_me` ووسمين نصيين لـ`price_changed,availability_warning`. مؤشر السعر الأولي مقابل قائمة الفرع الافتراضية بعملة الطلب، وقد يتغير عند الاستلام بقائمة التبويب.
 2. زر «طلبات الصالة» يعرض `sent_count` فقط. تحديث كل 20 ثانية مع زر يدوي دون تداخل، يتوقف بانتهاء الوردية أو مغادرة مساحة البيع. فشل التحديث يُعلّم العدّاد قديماً دون تصفير. أعد التحقق قبل الإجراء. الملخص يعرض الإجمالي والمنتظر في النطاق نفسه بعد تثبيت العدّادات والبحث والفرز.
-3. `CrudListScreen` و`CrudListConfig` و`CrudDataSection` تفتح سياق `AppDetailsPanel` من بيانات الصف. لا افتراض لبنود قبل الاستلام. في `SENT` فقط، وبعد انتهاء المسح وعدم وجود تسوية معلّقة، استخدم هوية `PosBasket.uuid` لتبويب جديد ثابتة في `portal_claim_cart(p_session,p_uuid,p_sale_uuid)`. لا تعِد استخدام تبويب مشغول. عند انقطاع الرد أعد المطابقة بنفس الوردية والهويتين، دون إنشاء تبويب ثانٍ.
-4. من `cart,items` طابق البنود بمعرّف مؤكّد، والزبون والملاحظات والكمية المطلوبة. أبرز `seen_unit_price` مقابل `unit_price` عند `price_changed`، وتحذيري `availability_warning` و`other_warehouse_has_stock` لكل بند قبل الدفع. لا تعرض أرقام مخزون من الاستلام. يلزم عقد لاستكمال `PosVariant` وسياق القائمة والعملة داخل POS، ولا تُسقط بنداً أو تستبدل سعراً مفقوداً بصفر.
+3. `CrudListScreen` و`CrudListConfig` و`CrudDataSection` تفتح سياق `AppDetailsPanel` من بيانات الصف. لا افتراض لبنود قبل الاستلام. في `SENT` فقط، وبعد انتهاء المسح وعدم وجود تسوية معلّقة، مرّر هوية التبويب الجديد `PosBasket.uuid` وقائمته `listId` إلى `portal_claim_cart(p_session,p_uuid,p_sale_uuid,p_list)`. عند `ERP23 / PRICE_LIST_NOT_ALLOWED` أوقف التعبئة وأظهر رفض القائمة دون استبدال صامت. لا تعِد استخدام تبويب مشغول. عند انقطاع الرد أعد المطابقة بنفس الوردية والهويتين والقائمة، مع توقع إعادة حساب السعر، دون إنشاء تبويب ثانٍ.
+4. استعد الزبون والملاحظات من `cart` وطابق كل عنصر في `items` عبر `product_id,variant_id` و`quantity` المطلوبة. اعرض `availability_warning` لمستودع نقطة البيع و`other_warehouse_has_stock` لكل بند قبل الدفع. لا تعيد دالة الاستلام رصيد المخزون أو `unit_price`.
 5. في `CLAIMED` للمستلم نفسه افتح التبويب المرتبط. إذا تعذرت تعبئته أبقِ الطلب قابلاً للاسترداد أو التحرير من الاستلام. `portal_release_cart(p_session,p_uuid)` بعد تأكيد يعيده إلى `SENT`. `portal_return_cart(p_session,p_uuid,p_reason)` يعيده `RETURNED` بسبب إلزامي 1–300 حرف يراه الموظف. لا تغلق التبويب قبل تأكيد النتيجة ولا تسمح بالدفع بعد تحريره.
 6. حوار السبب عبر `showTransactionDialog` و`EntityEditor` و`AppFieldShell`. تمرير واحد و`footerSummary` برقم الطلب، إلغاء وتأكيد ثابتان. `REASON_REQUIRED` يبقي النص. امنع الخروج أثناء الحفظ واحرس السبب المعدّل. بعد انقطاع الرد أعد التحقق من الملكية قبل إجراء آخر.
 7. تُحفظ حراسة `sales.post` و`finance.payments` مع `sales.create` وملكية الوردية في `PosController.submit`. الدفع يبقى عبر `pos_checkout` المعتاد بنفس UUID، والسعر النهائي للخادم. وحده ترحيل `sales` إلى `POSTED` يحقق `CONVERTED`. حذف المسودة المرتبطة أو إغلاق الوردية قبل الدفع يعيدان الطلب حسب trigger العقد. لا تحرّر طلباً أثناء دفع معلّق ولا تفترض نجاحه محلياً.
+
+## استكمال التبويب قبل الدفع
+
+- عبر [PosRepository.catalog](../../lib/app/features/pos/data/pos_repository.dart) يستدعي الكاشير `pos_catalog_lookup` مرة لكل منتج مميّز ثم يتابع صفحاته. استخدم `p_session` و`p_list` نفسيهما، و`p_query=''` و`p_barcode=false` و`p_available=false` لإبقاء النافد، و`p_product=product_id` و`p_invoice_currency` من التبويب.
+- ابدأ بـ`p_offset=0` وزد 60 مع كل صفحة كاملة مرتبة بالاسم و`variant_id` حتى العثور على كل الأصناف المطلوبة للمنتج أو تلقي أقل من 60 صفاً. لا تتجاوز 10000. عند بلوغ الحد أو فشل الصفحة بيّن نقص التحميل وأتح إعادة المحاولة دون تكرار الاستلام.
+- يبني المستودع [PosVariant](../../lib/app/features/pos/domain/pos_models.dart) من الصف المطابق بـ`variant_id`. اقرأ `available` و`unit_price` من POS فقط، مع حفظ كمية الطلب منفصلة. الصنف المفقود بعد اكتمال الصفحات يبقى ظاهراً بتنبيه «غير قابل للإضافة». لا تُسقط بنداً أو تضع صفراً بدل السعر. تحقّق من الوردية والتبويب قبل تطبيق الرد، ولا تكرر البنود عند الاستعادة.
+
+## تفسير مقارنة السعر
+
+يقارن الخادم السعر الحالي لقائمة التبويب بـ`seen_unit_price` بعملة الطلب `cart.currency_id`. يعرض POS السعر المرصود مع `seen_currency_id` وسعر البيع مع عملته. لا يحسب العرض التحويل أو الفرق بنفسه. يعود السعر الملزم عند حفظ مسودة POS عبر `pos_save_draft` في المسار المعتاد.
+
+| `price_compare` | معنى `price_changed` والإجراء |
+|---|---|
+| `SAME_CURRENCY` | نفس العملة. اعرض تنبيه التغير عند `true` فقط. |
+| `CONVERTED` | تم التحويل خادمياً إلى عملة الطلب. قد ينشأ فرق من سعر الصرف وحده. |
+| `NO_RATE` | `null`، تنبيه محايد «تعذر التحقق من السعر لغياب سعر الصرف». |
+| `NO_PRICE` | `null`، تنبيه محايد لنقص السعر الحالي أو المرصود. |
+
+لا تعامل `null` في الصندوق أو الاستلام كثبات للسعر أو كتغيّر مؤكد. اختبر الأوضاع الأربعة، واختلاف عملة الفاتورة عن الطلب، وصنفاً نافداً في الصفحة الثانية، وصنفاً أُلغي تفعيله، ورفض القائمة.
 
 **اختبار القبول والفشل** `NO_OPEN_SESSION/BRANCH_MISMATCH` يوقفان الصندوق. `CART_NOT_FOUND/CART_ALREADY_CLAIMED/CART_NOT_CLAIMABLE/CART_EXPIRED/CART_NOT_CLAIMED_BY_YOU` تعيد تحديثه دون تعبئة. `SALE_UUID_IN_USE` يتطلب مطابقة التبويب قبل أي محاولة. اختبر كاشيرين، ضياع الرد وإعادة التشغيل، فرق السعر ونفاد قطعة وإرجاعها، وحفظ السلة السابقة دون تغيير.
 
@@ -60,11 +79,11 @@ P6 · `PosRoutes.sale` — `/pos/sale` · فهرس قراءة داخل مستن�
 | Error / retry / stale | Yes | CrudListStateView وrefreshFailure مع تنبيه وإعادة محاولة. |
 | Refresh | Yes | PagedListCubit.refresh وزر وتحديث دوري منضبط بالوردية. |
 | Branch/role access | Yes | AccessSnapshot وحارس POS والتحقق من الوردية والفرع في الخادم. |
-| Currency/units | Yes | Money وعرض POS بالعملة المؤكدة بعد استكمال عقد الاستلام. |
+| Currency/units | Yes | Money لسعر POS بعملة التبويب والسعر المرصود بعملته. |
 | Open detail | Yes | onRowTap لفتح AppDetailsPanel ثم تبويب المستلم فقط. |
 | Detail identity / status | Yes | AppBadge للملكية والحالة مع الرقم اليومي. |
 | Detail sections / tabs | Yes | AppDetailsPanel لسياق الطلب وPosLayout للبنود بعد الاستلام. |
-| Related records / usage | Yes | PosController يربط الطلب بتبويب مستقل وفق عقد P4 المنتظر. |
+| Related records / usage | Yes | PosController يربط الطلب بالتبويب وPosRepository.catalog يستكمل الأصناف. |
 | Breadcrumb / back | Yes | إغلاق اللوحة يعيد التركيز لزر الصندوق في PosWorkspacePage. |
 | Confirmation + dirty | Yes | EntityEditor للسبب وتأكيد التحرير وحراسة التسوية المعلّقة. |
 | Entity selection | No | لا مرجع كيان للاختيار أو مصدر جديد للنشر. |
