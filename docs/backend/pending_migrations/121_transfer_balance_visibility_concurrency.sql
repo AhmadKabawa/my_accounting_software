@@ -1,10 +1,9 @@
 -- Split this file at the session B marker. Run each half in a separate connection.
 -- Session A: hold an ordinary view reader until session B verifies lock contention.
 begin;
-set local statement_timeout = '16s';
+set local statement_timeout = '34s';
 select 1 from public.v_financial_account_balances limit 0;
-select pg_sleep(8);
-select 'VIEW_READER_RELEASED' as outcome;
+select pg_backend_pid() as pid,statement_timestamp() as began_holding,pg_sleep(22),clock_timestamp() as finished_holding;
 rollback;
 
 -- Session B: start while session A is waiting.
@@ -52,5 +51,6 @@ $candidate$;
 exception when lock_not_available then
   null;
 end $blocked$;
-select 'VIEW_REPLACEMENT_WAITED_WITHOUT_CHANGE' as outcome;
+select 'VIEW_REPLACEMENT_WAITED_WITHOUT_CHANGE' as outcome,pg_backend_pid() as pid,
+  transaction_timestamp() as began,clock_timestamp() as finished;
 rollback;
