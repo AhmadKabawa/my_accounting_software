@@ -5,6 +5,11 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 /// Add a text by adding one entry; the key is `<prefix>.<name>` (derived),
 /// so it cannot be mistyped or duplicated inside the section.
 enum ErrorKeys implements AppKey {
+  productTypeLocked(
+    ar: 'لا يمكن تغيير نوع المنتج بعد إنشاء متغيّرات أو تسجيل خصائص أو خيارات له.',
+    en: 'Product type is locked because variants, attributes or option values already exist.',
+  ),
+
   network(ar: 'لا يوجد اتصال بالإنترنت', en: 'No internet connection'),
   timeout(
     ar: 'انتهت مهلة الطلب، يرجى المحاولة مرة أخرى',
