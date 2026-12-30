@@ -71,6 +71,7 @@ extension _PosSaleSummary on _PosSaleState {
                   SizedBox(width: context.ui.spacing.sm),
                   posMoney(c, amount, large: true, approx: serverTotal == null),
                 ],
+                ),
               ),
               if (_expandedDue && basket.pending == null)
                 _summaryBreakdown(context, basket),

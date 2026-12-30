@@ -207,7 +207,7 @@ extension _PosCartVariantRow on PosCart {
               },
             ),
           ],
-          if (editor?.call(index, line) case final child?) child,
+          if (editor?.call(index, line) != null) editor!(index, line),
         ),
       ),
     );
