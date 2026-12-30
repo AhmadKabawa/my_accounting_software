@@ -39,7 +39,7 @@ class PurchaseMatrixFields extends StatelessWidget {
         quantity: quantity,
         cost: cost,
         enabled: enabled,
-        showColorScope: showDetails,
+        showDetails: showDetails,
         onValidation: onValidation,
       ),
       if (showDetails)

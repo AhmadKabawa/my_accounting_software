@@ -137,35 +137,48 @@ class PurchaseVariantMatrix {
       .where((key) => colorId == null || key.rowId == colorId.toString())
       .length;
 
-  /// Use the shared matrix operation so an all/color fill is atomic and
-  /// undoable, and unavailable color/size coordinates are never targeted.
-  MatrixApplyResult fillUnitCost(Decimal value, {int? colorId}) {
-    if (value <= Decimal.zero ||
-        value.scale > controller.layerOf(costLayer).fractionDigits) {
+  Map<MatrixCellKey, PurchaseVariantOption> get variants =>
+      Map.unmodifiable(_variants);
+
+  int get receivedCount => controller.activeKeys.where((key) {
+    final value = _parse(controller.valueOf(quantityLayer, key).text);
+    return value != null && value > Decimal.zero;
+  }).length;
+
+  bool validValue(String layer, Decimal? value) =>
+      value != null &&
+      (layer == costLayer ? value > Decimal.zero : value >= Decimal.zero) &&
+      value.scale <= controller.layerOf(layer).fractionDigits;
+
+  /// Both layers use exactly the same active cells as the visible preview.
+  MatrixApplyResult fill(
+    String layer,
+    Decimal value,
+    MatrixScope scope,
+  ) {
+    if (!validValue(layer, value)) {
       return const MatrixApplyResult(MatrixApplyStatus.invalidInput);
     }
     return controller.apply(
-      costLayer,
-      colorId == null ? const MatrixScope.all() : MatrixScope.row('$colorId'),
+      layer,
+      scope,
       MatrixOperation.setValue,
       input: value.toString(),
       overwrite: MatrixOverwrite.all,
     );
   }
 
-  MatrixApplyResult fillQuantity(Decimal value, {int? colorId}) {
-    if (value < Decimal.zero ||
-        value.scale > controller.layerOf(quantityLayer).fractionDigits) {
-      return const MatrixApplyResult(MatrixApplyStatus.invalidInput);
-    }
-    return controller.apply(
-      quantityLayer,
-      colorId == null ? const MatrixScope.all() : MatrixScope.row('$colorId'),
-      MatrixOperation.setValue,
-      input: value.toString(),
-      overwrite: MatrixOverwrite.all,
-    );
-  }
+  MatrixApplyResult fillUnitCost(Decimal value, {int? colorId}) => fill(
+    costLayer,
+    value,
+    colorId == null ? const MatrixScope.all() : MatrixScope.row('$colorId'),
+  );
+
+  MatrixApplyResult fillQuantity(Decimal value, {int? colorId}) => fill(
+    quantityLayer,
+    value,
+    colorId == null ? const MatrixScope.all() : MatrixScope.row('$colorId'),
+  );
 
   /// One HID scan increments quantity for a known active variant.
   bool incrementScannedVariant(int variantId) {
