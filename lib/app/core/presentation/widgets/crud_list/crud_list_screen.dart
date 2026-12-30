@@ -179,7 +179,10 @@ class _CrudListBody<
                 config.dataSection(
                   CrudDataContext<T, Q, C>(
                     context: context,
-                    mode: mode,
+                    mode: config.viewModes.length == 1 &&
+                            config.viewModes.single == AppViewMode.grid
+                        ? AppViewMode.grid
+                        : mode,
                     rows: rows,
                     total: view.total,
                     query: state.query,

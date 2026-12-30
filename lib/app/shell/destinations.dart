@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/sales_portal/presentation/localization/portal_keys.dart';
+import 'package:accounting_software/app/features/sales_portal/presentation/routing/sales_portal_routes.dart';
 import 'package:accounting_software/app/features/admin/audit/presentation/audit_keys.dart';
 import 'package:accounting_software/app/features/finance/cash_counts/presentation/cash_keys.dart';
 import 'package:accounting_software/app/features/admin/presentation/admin_keys.dart';
@@ -584,6 +586,14 @@ final appDestinations = List<AppDestination>.unmodifiable([
       '/settings/printing/templates': Permission('print.templates.manage'),
     },
     branchReadablePaths: {OrgRoutes.managementPath},
+  ),
+  AppDestination(
+    item: NavBarItem.icons(
+      icon: AppIcons.scan,
+      label: PortalKeys.title,
+    ),
+    branchIndex: 12,
+    permission: PortalRoutes.access,
   ),
   AppDestination(
     item: NavBarItem.icons(

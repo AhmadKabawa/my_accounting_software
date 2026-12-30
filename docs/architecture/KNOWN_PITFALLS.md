@@ -83,7 +83,7 @@
 
 ## Screen standard regressions
 
-- كشف [CI لـ #392](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52701236508/job/163102255950) تكرار أيقونة المالية في عنصر الجرد النقدي ووجود كاتب سياسة تكلفة الافتتاح خارج ميزة التكاليف. اختر أيقونة مميزة لكل إدخال تنقل ومرّر عملية التكلفة من مالكها عبر جذر DI. يحمي ذلك `destinations_test.dart` و`product_work_panel_boundaries_test.dart`.
+- كشف [CI لـ #392](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52701236508/job/163102255950) تكرار أيقونة المالية في عنصر الجرد النقدي ووجود كاتب سياسة تكلفة الافتتاح خارج ميزة التكاليف. في [بوابة البيع #422](https://github.com/AhmadKabawa/my_accounting_software/pull/422) ظهر التعارض أيضاً بين أيقونة المنتجات ومدخل البوابة، فاستُخدم رمز المسح للبوابة. اختر أيقونة مميزة لكل إدخال تنقل ومرّر عملية التكلفة من مالكها عبر جذر DI. يحمي ذلك `destinations_test.dart` و`product_work_panel_boundaries_test.dart`.
 
 - في [اختبار تخصيص الأسعار](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/52701236508/job/163102255790) وُضع حوار الهاتف داخل تمرير خارجي بلا حد للارتفاع، ففشل تخطيط الأزرار الثابتة. شغّل اختبار `assignments_test.dart` من زر الميزة كي يقدّم `showAppFormDialog` قيود العرض والارتفاع الفعلية عبر المقاسات.
 

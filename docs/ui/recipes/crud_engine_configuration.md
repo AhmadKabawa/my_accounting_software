@@ -80,3 +80,11 @@ The actual [engine integration test fixture](../../../test/core/presentation/wid
 - Use optional `toolbarViewSelector` for a query-owned record-kind selector above the search controls within the toolbar. `AppTabs` supports `AppTab.selector` label-only tabs; no empty content widgets are required. Use optional `CrudFlowsConfig.canToggleStatus` for a row scope guard applying in both directions. Null preserves existing behavior.
 
 - Set `confirmActivation: true` only if the feature requires confirmation of both status transitions; the standard immediate activation with undo remains the default.
+
+## Grid-only visual lists
+
+Pass only `AppViewMode.grid` in `viewModes` and supply `gridBuilder` on
+`CrudDataSection`. A grid-only list takes precedence over restored view preferences.
+Optional `gridColumns(context, width)` receives the available grid width after
+side panels and padding. Omit it or return a non-positive count to retain the
+standard token-based fit. See [Sales Portal S1](../../briefs/sales-portal-S1.md).

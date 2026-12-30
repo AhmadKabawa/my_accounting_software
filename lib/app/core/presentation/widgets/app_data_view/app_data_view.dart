@@ -49,6 +49,7 @@ class AppDataView<T> extends StatelessWidget {
     this.mode,
     this.cardBuilder,
     this.gridItemBuilder,
+    this.gridColumns,
     this.loading = false,
     this.refreshing = false,
     this.errorKey,
@@ -86,6 +87,7 @@ class AppDataView<T> extends StatelessWidget {
   final AppViewMode? mode;
   final Widget Function(BuildContext context, T row)? cardBuilder;
   final Widget Function(BuildContext context, T row)? gridItemBuilder;
+  final int Function(BuildContext, double width)? gridColumns;
   final bool loading;
   final bool refreshing;
   final AppKey? errorKey;
@@ -187,6 +189,7 @@ class AppDataView<T> extends StatelessWidget {
             rows: rows,
             rowId: rowId,
             gridItemBuilder: gridItemBuilder!,
+            gridColumns: gridColumns,
             selectedIds: selectedIds,
             onSelectionChanged: onSelectionChanged,
             rowActionsBuilder: rowActionsBuilder,

@@ -178,6 +178,15 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Upload sales portal widget evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sales-portal-evidence-shard-${{ matrix.shard }}
+          path: sales-portal-evidence/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
   targeted-test:
     name: Targeted test
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_target != '' }}
@@ -243,4 +252,3 @@ jobs:
             exit 1
           fi
           echo "Quality and the selected test scope succeeded."
-

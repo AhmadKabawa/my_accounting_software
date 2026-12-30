@@ -14,6 +14,7 @@ class AppDataGrid<T> extends StatelessWidget {
     required this.rows,
     required this.rowId,
     required this.gridItemBuilder,
+    this.gridColumns,
     this.selectedIds = const {},
     this.onSelectionChanged,
     this.rowActionsBuilder,
@@ -22,6 +23,8 @@ class AppDataGrid<T> extends StatelessWidget {
     this.onRowTap,
   });
 
+  /// Optional pane-aware column count. Automatic tile sizing remains the default.
+  final int Function(BuildContext, double width)? gridColumns;
   final List<T> rows;
   final Object Function(T row) rowId;
   final Widget Function(BuildContext context, T row) gridItemBuilder;
@@ -40,7 +43,10 @@ class AppDataGrid<T> extends StatelessWidget {
         final minTileWidth = context.ui.size.width(
           AppComponentSize.gridTileWidth,
         );
-        final columns = math
+        final suggested = gridColumns?.call(context, constraints.maxWidth);
+        final columns = suggested != null && suggested > 0
+            ? suggested
+            : math
             .max(
               1,
               ((constraints.maxWidth + gap) / (minTileWidth + gap)).floor(),

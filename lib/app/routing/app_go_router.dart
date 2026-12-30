@@ -1,3 +1,6 @@
+import 'package:accounting_software/app/features/home/presentation/routing/home_routes.dart';
+import 'package:accounting_software/app/features/sales_portal/presentation/routing/portal_go_routes.dart';
+import 'package:accounting_software/app/features/sales_portal/presentation/routing/sales_portal_routes.dart';
 import 'package:accounting_software/app/features/home/domain/dashboard.dart';
 import 'package:accounting_software/app/routing/dashboard_plan.dart';
 import 'package:accounting_software/app/features/admin/presentation/routing/admin_routes.dart';
@@ -611,6 +614,7 @@ class AppRouter {
             ],
           ),
           StatefulShellBranch(routes: buildSalesGoRoutes(accessCubit)),
+          StatefulShellBranch(routes: buildPortalRoutes(accessCubit)),
         ],
       ),
     ];
@@ -619,14 +623,23 @@ class AppRouter {
   static Future<String?> _redirect(
     BuildContext context,
     GoRouterState state,
-  ) async => resolveRedirect(
-    location: state.uri.path,
-    splashDone: splashCubit.state is SplashDone,
-    onboarded: await settings.isOnboarded(),
-    session: session.current,
-    mustChangePassword:
-        session.current is SessionAuthenticated &&
-        (session.current as SessionAuthenticated).mustChangePassword,
-    branchSelectionRequired: accessCubit.state.needsBranchSelection,
-  );
+  ) async {
+    final redirect = resolveRedirect(
+      location: state.uri.path,
+      splashDone: splashCubit.state is SplashDone,
+      onboarded: await settings.isOnboarded(),
+      session: session.current,
+      mustChangePassword:
+          session.current is SessionAuthenticated &&
+          (session.current as SessionAuthenticated).mustChangePassword,
+      branchSelectionRequired: accessCubit.state.needsBranchSelection,
+    );
+    if (session.current is SessionAuthenticated &&
+        (redirect == HomeRoutes.home.path ||
+            (redirect == null && state.uri.path == HomeRoutes.home.path)) &&
+        PortalRoutes.onlyPortal(accessCubit.state)) {
+      return PortalRoutes.catalog.path;
+    }
+    return redirect;
+  }
 }

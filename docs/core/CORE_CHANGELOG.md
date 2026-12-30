@@ -3,8 +3,8 @@
 Any new/changed/removed/deprecated Core API, shared behavior, layout/token or contract requires an entry **in the same change** as the implementation and affected documentation. Link to the actual source/tests and consumers; do not record planned components as existing. Review [Core map](../architecture/CORE_MAP.md), [usage](../architecture/CORE_USAGE.md), [test coverage](../architecture/CORE_TEST_COVERAGE.md) and the relevant [UI contract](../ui/screen_type_decision.md). Update only the relevant reference(s); explain why no doc update is needed if applicable.
 | Date (YYYY-MM-DD) | Component/path | Type (new/change/remove/deprecate) | Reason | Affected screens/consumers | Doc update required? (Yes/No + links/reason) |
 |---|---|---|---|---|---|
-| YYYY-MM-DD | actual component | change | one-line reason | screen/routes | Yes — linked document(s) |
-
+| 2026-12-30 | [AppDataGrid](../../lib/app/core/presentation/widgets/app_data_view/app_data_grid.dart) | change | Optional pane-based column count through AppDataView and CrudDataSection, respect a grid-only config | [Sales Portal S1](../briefs/sales-portal-S1.md), [test](../../test/core/presentation/widgets/portal_grid_test.dart) | Yes — [engine](../ui/recipes/crud_engine_configuration.md) |
+| 2026-12-30 | [KnownPermissionCodes](../../lib/app/core/access/known_permission_codes.dart) | change | Recognize the four sales_portal grants in get_my_access | [Portal routes](../../lib/app/features/sales_portal/presentation/routing/sales_portal_routes.dart), [tests](../../test/features/sales_portal/browse_test.dart) | Yes — [P3 report](../briefs/sales-portal-P3-report.md) |
 - [ ] Verify source and consumers before writing the log. Include migration/deprecation path and actual behavior.
 - [ ] Update affected reference(s) and link them; documentation-only changes do not claim Core implementation changed.
 - [ ] If shared behavior changes, add/update appropriate tests in that implementation task and state what verification was actually run.
