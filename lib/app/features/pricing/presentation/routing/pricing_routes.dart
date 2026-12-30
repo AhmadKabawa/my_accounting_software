@@ -1,6 +1,9 @@
 import 'package:accounting_software/app/core/routing/route_item.dart';
 import 'package:accounting_software/app/features/costs/presentation/routing/costs_routes.dart';
 
+export '../../price_lists/presentation/routing/assignment_actions.dart'
+    show AssignmentButton;
+
 /// Pricing route declarations only. The GoRoutes are built once, in
 /// `pricing_go_routes.dart`, and mounted only on the pricing shell branch.
 abstract final class PricingRoutes {

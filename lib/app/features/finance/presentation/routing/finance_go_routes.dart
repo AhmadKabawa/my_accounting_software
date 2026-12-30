@@ -1,5 +1,5 @@
 import 'package:accounting_software/app/features/finance/cash_counts/presentation/cash_list_page.dart';
-import 'package:accounting_software/app/features/finance/cash_counts/data/cash_remote.dart';
+import 'package:accounting_software/app/features/finance/cash_counts/domain/cash.dart';
 import 'package:accounting_software/app/features/finance/transfers/presentation/transfer_list_page.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/prefs_storage_service.dart';
 import 'package:accounting_software/app/features/finance/balance_adjustments/data/adjustment_repository.dart';
@@ -133,7 +133,7 @@ List<RouteBase> buildFinanceGoRoutes() => [
     path: FinanceRoutes.cashCounts.path,
     name: FinanceRoutes.cashCounts.name,
     builder: (_, _) => CashCountListPage(
-      repository: CashRemote(sl<IApiClient>()),
+      repository: sl<CashCountRepository>(),
       messages: sl<FlashMessages>(),
     ),
   ),

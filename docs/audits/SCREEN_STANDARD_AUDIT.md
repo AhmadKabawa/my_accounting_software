@@ -9,6 +9,8 @@ Source review of the finance/inventory integration branch and its shared Core be
 
 | Screen | Cards | Search | Sort | Currency | Fields | Defaults |
 |---|---|---|---|---|---|---|
+| `lib/app/features/admin/audit/presentation/audit_list_page.dart` | Action counts | Entity ID | Time or ID | N/A | User, action, entity and date range | Newest first |
+| `lib/app/features/finance/cash_counts/presentation/cash_list_page.dart` | Status counts | Cash account | Date or ID | Account currency | CASH picker and date range | Selected branch, outside shifts |
 | `lib/app/features/admin/presentation/admin_list_page.dart` | Exact status counts | User or role text | Username and creation time; role code and name | N/A | Core CRUD filters and row links | Server order with stable ID |
 | `lib/app/features/admin/presentation/admin_user_detail_page.dart` | N/A | N/A | N/A | N/A | Core identity, sections and scoped actions | Read before account mutation |
 | `lib/app/features/admin/presentation/admin_provision_page.dart` | N/A | Lookup controls | N/A | N/A | Core wizard and guarded result | Existing party only from a validated link |
@@ -71,7 +73,7 @@ Source review of the finance/inventory integration branch and its shared Core be
 | `lib/app/features/catalog/units/presentation/pages/units_screen.dart` | Wired; verify scope | Engine | Wired; verify two keys | N/A | Core inputs; review | Review |
 | `lib/app/features/costs/presentation/costs_history_screen.dart` | Server current and previous month counts | Product ID | Batch cursor; [date and product sort requested](../backend/pending_migrations/list_sorting_request.md) | Saved costs through batch | Core inputs; review | N/A |
 | `lib/app/features/costs/presentation/costs_screen.dart` | Server product counts for all and base currency | Name, variant and SKU | Updated date; [name sort requested](../backend/pending_migrations/list_sorting_request.md) | Batch for current costs | Core inputs; review | Review |
-| `lib/app/features/finance/opening_balances/presentation/opening_page.dart` | Global readiness RPC | Core entity pickers | N/A | Native currency | Core wizard and matrix | Selected branch, explicit date, posting locked |
+| `lib/app/features/finance/opening_balances/presentation/opening_page.dart` | Global and branch readiness RPC | Core entity pickers | N/A | Native currency | Core wizard and matrix | Selected branch, explicit date, posting locked |
 | `lib/app/features/finance/balances/presentation/balances_page.dart` | Scoped counts; branch party counts need backend | Name | Name and currency | Batch wired | Core inputs; review | N/A |
 | `lib/app/features/finance/statements/presentation/statement_page.dart` | Ledger totals, complete keyset read | Document | Date and amount | Native batch | Period/type | Advance dialog |
 | `lib/app/features/finance/balance_adjustments/presentation/adjustments_page.dart` | Exact server counts by status | Number and party | Date, number, amount in currency, status | Batch; posted native | Party, currency, side, period | Transaction dialog |

@@ -1,6 +1,5 @@
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import '../../audit/data/audit_remote.dart';
+import '../../audit/domain/audit.dart';
 import '../../audit/presentation/audit_list_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -38,10 +37,8 @@ List<RouteBase> buildAdminGoRoutes({
     GoRoute(
       path: AdminRoutes.audit.path,
       name: AdminRoutes.audit.name,
-      builder: (_, _) => AuditListPage(
-        repository: AuditRemote(sl<IApiClient>()),
-        messages: flash(),
-      ),
+      builder: (_, _) =>
+          AuditListPage(repository: sl<AuditRepository>(), messages: flash()),
     ),
     GoRoute(
       path: AdminRoutes.users.path,

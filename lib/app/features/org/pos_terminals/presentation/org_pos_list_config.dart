@@ -1,4 +1,4 @@
-import 'package:accounting_software/app/features/pricing/price_lists/presentation/routing/assignment_actions.dart';
+import 'package:accounting_software/app/features/pricing/presentation/routing/pricing_routes.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';

@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/features/admin/audit/data/audit_remote.dart';
+import 'package:accounting_software/app/features/admin/audit/domain/audit.dart';
+import 'package:accounting_software/app/features/finance/cash_counts/data/cash_remote.dart';
+import 'package:accounting_software/app/features/finance/cash_counts/domain/cash.dart';
 import 'package:accounting_software/app/features/home/di/home_di.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/admin/data/admin_repository_impl.dart';
@@ -66,6 +70,12 @@ Future<void> initServiceLocator() async {
   await initCoreDI(refreshEndpoint: AuthEndpoints.token);
   initAccessDI();
   initHomeDI();
+  sl.registerLazySingleton<AuditRepository>(
+    () => AuditRemote(sl<IApiClient>()),
+  );
+  sl.registerLazySingleton<CashCountRepository>(
+    () => CashRemote(sl<IApiClient>()),
+  );
   sl.registerLazySingleton<AdminRepository>(
     () => AdminRepositoryImpl(sl<IApiClient>()),
   );
