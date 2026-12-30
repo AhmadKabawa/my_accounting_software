@@ -11,7 +11,7 @@
 - ممنوع في أي استجابة `portal_*`: أي حقل تكلفة أو هامش، و`quantity_on_hand` و`quantity_reserved` الخام، ومعرّفات المستودعات. اختبار حارس يمسح مفاتيح JSON بحثاً عن `cost|margin|reserved|on_hand`.
 - `p_audience text default 'staff'` في دوال الكتالوج: `staff` أو `customer`. مع `customer` يطبّق الخادم `portal.customer_mode_price` و`portal.customer_mode_stock` فلا يصل رقم للجهاز في وضع العميل.
 - الإعدادات تُقرأ **من صفوف نطاق BRANCH (ثم GLOBAL) مباشرة** وليس عبر `erp.get_setting`: مفاتيح `portal.*` ليست «policy keys» (عدا ما يطابق THRESHOLD)، فصف USER يكتبه المستخدم لنفسه كان سيتجاوز إعداد الفرع (D8).
-- السعر: قائمة الفرع الافتراضية (D7) من `variant_prices` الحالية؛ لا خصم (D6). لا حجز (D4): التوفر = مجموع (`on_hand − reserved`) لمستودعات الفرع الفعّالة القابلة للبيع، لا ينزل عن صفر.
+- السعر: قائمة الفرع الافتراضية (D7) من `variant_prices` الحالية (`price_lists.is_default` الفعّالة وغير المدموجة؛ لا `erp.allowed_price_list_ids` لأنها تشترط `user_price_lists` للمستخدم، وP2 يثبّت المصدر)؛ لا خصم (D6). لا حجز (D4): التوفر = مجموع (`on_hand − reserved`) لمستودعات الفرع الفعّالة القابلة للبيع، لا ينزل عن صفر.
 
 ### كائن `stock`
 
@@ -58,7 +58,8 @@
 - `product`: `id`, `name`, `brand`, `model_code`, `description`, `seasons`, `sports`, `genders`, `age_groups`.
 - `images [{url,alt,is_primary,product_color_id}]`, `colors [{product_color_id,name,hex,image_urls}]`, `sizes [{size_id,name,sort_order}]`.
 - `variants [{variant_id,sku,product_color_id,size_id,barcode,price {amount,currency_id},stock}]`.
-- `materials [{name,percentage}]`, `care [{name,icon,notes}]`, `price_list_id`, `other_branches_enabled`.
+- `materials [{name,percentage}]`, `fabrics [{fabric_type_id,name,is_primary,notes}]`, `care [{name,icon,notes}]`, `price_list_id`, `other_branches_enabled`.
+- `fabrics` من `product_fabrics` مع `fabric_types.name` (الأنواع الفعّالة فقط)، الأساسي أولاً ثم بالاسم.
 
 بلا تكلفة ولا حالة أصالة ولا بلد منشأ. غير المنشور: `PRODUCT_NOT_FOUND`.
 

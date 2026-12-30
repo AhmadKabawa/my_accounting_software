@@ -50,6 +50,13 @@
 - الإلغاء بالمدير = من يملك `sales_portal.settings` على الفرع.
 - قائمة السعر = الافتراضية المسموحة للفرع (D7)؛ يتأكد P2 من `erp.allowed_price_list_ids` عند الكتابة.
 
+## مراجعة المالك على P0 (تعديلات العقد، وثائق فقط)
+
+1. `portal_claim_cart(p_session, p_uuid, p_sale_uuid, p_list)`: يعيد لكل بند `product_id` و`variant_id` والكمية المطلوبة بلا أرقام مخزون. الفرونت يبني `PosVariant` عبر `pos_catalog_lookup` (`p_product`، `p_available = false`، صفحات 60 بـ `p_offset`). تحققت من توقيعه وحده الأقصى في القاعدة.
+2. `price_changed`: المقارنة بعملة الطلب، مع `price_compare` (`SAME_CURRENCY`/`CONVERTED`/`NO_RATE`/`NO_PRICE`) و`null` عند تعذر التحقق. التحويل بنفس دالة `pos_catalog_lookup`.
+3. `portal_product_details.fabrics` من `product_fabrics` مع `fabric_types.name` (الجدول يحمل `fabric_type_id` وليس الاسم؛ 5 صفوف في القاعدة).
+4. اكتشاف: `erp.allowed_price_list_ids` تشترط `user_price_lists` للمستخدم، فلا تصلح لتحديد قائمة موظف البيع؛ وُثّق في العقد وP2 يثبّت المصدر.
+
 ## ما لم يُختبر
 
 دوال `portal_*` غير موجودة بعد؛ العقد نظري حتى P1/P2/P4. لم يُشغَّل Flutter/CI محلياً (الأداة غير متاحة هنا)؛ تحقق حد الأسطر محلياً بسكربت يطابق منطق `docs_size_test` (أقل من 150 سطراً)، ويُحسم الباقي في CI.

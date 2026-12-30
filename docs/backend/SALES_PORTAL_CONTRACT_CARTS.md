@@ -49,12 +49,31 @@
 
 ### `portal_cart_inbox(p_branch bigint, p_session bigint, p_query jsonb default '{}') → jsonb`
 
-طلبات SENT في الفرع، مع ما استلمه المستدعي (CLAIMED). `p_query`: `limit`, `offset`. عنصر: `uuid, order_no, status, created_by_name, customer_name, line_count, piece_count, sent_at, expires_at, claimed_by_me, price_changed, availability_warning`. المخرج أيضاً `sent_count` للعدّاد. لا يرى طلبات فرع آخر.
+طلبات SENT في الفرع، مع ما استلمه المستدعي (CLAIMED). `p_query`: `limit`, `offset`. عنصر: `uuid, order_no, status, created_by_name, customer_name, line_count, piece_count, sent_at, expires_at, claimed_by_me, price_changed, availability_warning`. في القائمة يُحسب `price_changed` مقابل قائمة الفرع الافتراضية بعملة الطلب (`null` إذا تعذر)، والحساب النهائي عند الاستلام بـ `p_list`. المخرج أيضاً `sent_count` للعدّاد. لا يرى طلبات فرع آخر.
 
-### `portal_claim_cart(p_session bigint, p_uuid uuid, p_sale_uuid uuid) → jsonb`
+### `portal_claim_cart(p_session bigint, p_uuid uuid, p_sale_uuid uuid, p_list bigint) → jsonb`
 
-`p_sale_uuid` = `uuid` تبويب سلة الكاشير الجديد. قفل صف ثم تحديث مشروط `where status = 'SENT'`، فينجح كاشير واحد. المخرج `{cart, items}`: لكل بند `quantity, seen_unit_price, unit_price` (الحالي من قائمة نقطة البيع)، `price_changed`، `availability_warning` (فحص مستودع نقطة البيع)، و`other_warehouse_has_stock` (منطقي، لتنبيه القسم 12 من الخطة). **بلا أرقام كميات**؛ الكاشير يرى الكمية في تبويب POS كالمعتاد.
-إعادة الاستدعاء بنفس الوردية و`p_sale_uuid` تعيد الحمولة نفسها. `reason`: `CART_NOT_FOUND`، `CART_ALREADY_CLAIMED`، `CART_NOT_CLAIMABLE`، `CART_EXPIRED`، `SALE_UUID_IN_USE`، `BRANCH_MISMATCH`.
+`p_sale_uuid` = `uuid` تبويب سلة الكاشير الجديد، و`p_list` = قائمة أسعار ذلك التبويب (يجب أن تكون مسموحة لنقطة البيع كما في `pos_catalog_lookup`، وإلا `ERP23` / `PRICE_LIST_NOT_ALLOWED`). قفل صف ثم تحديث مشروط `where status = 'SENT'`، فينجح كاشير واحد. المخرج `{cart, items}`، لكل بند:
+`product_id`, `variant_id`, `quantity` (الكمية المطلوبة في الطلب، وليست رصيداً)، `seen_unit_price`, `seen_currency_id`, `price_changed`, `price_compare`, `availability_warning` (فحص مستودع نقطة البيع)، و`other_warehouse_has_stock` (منطقي، لتنبيه القسم 12 من الخطة).
+**بلا أي رقم كمية مخزون.** إعادة الاستدعاء بنفس الوردية و`p_sale_uuid` تعيد الحمولة نفسها (مع إعادة حساب السعر). `reason`: `CART_NOT_FOUND`، `CART_ALREADY_CLAIMED`، `CART_NOT_CLAIMABLE`، `CART_EXPIRED`، `SALE_UUID_IN_USE`، `BRANCH_MISMATCH`.
+
+**بناء `PosVariant` في الفرونت:** الاستلام لا يعيد بيانات الصنف أو الكمية المتاحة. الفرونت يستدعي `pos_catalog_lookup(p_session, p_list, p_query = '', p_barcode = false, p_available = false, p_product = <product_id>, p_offset, p_invoice_currency)` لكل `product_id` مميّز في البنود، ثم يطابق الصفوف بـ `variant_id`.
+
+- `p_available = false` إلزامي: الافتراضي `true` يخفي الأصناف النافدة فيضيع بند مطلوب.
+- الصفحات: الدالة تعيد 60 صفاً كحد أقصى مرتبة بـ `product_name, variant_id`. يكرّر الفرونت الاستدعاء بـ `p_offset += 60` حتى يعود أقل من 60 صفاً (حد `p_offset` الأقصى 10000) أو حتى يجد كل `variant_id` المطلوبة.
+- بند لا يظهر في أي صفحة (صنف أو منتج أُلغي فعاليته بعد الإرسال) يُعرض غير قابل للإضافة مع تنبيه، ولا يُحذف صامتاً.
+- `available` و`unit_price` يأتيان من `pos_catalog_lookup` (دالة الكاشير القائمة، بنفس الصلاحيات)؛ لا تخرج كميات من `portal_*`.
+
+**حساب `price_changed`:** المقارنة دائماً **بعملة الطلب** (`cart.currency_id`)، بغض النظر عن عملة قائمة التبويب أو عملة الفاتورة. السعر الحالي = `resolve_price_detail(variant, p_list, عملة القائمة, now())`.
+
+| `price_compare` | الشرط | `price_changed` |
+| --- | --- | --- |
+| `SAME_CURRENCY` | عملة القائمة = عملة الطلب | `round(current, 4) <> seen_unit_price` |
+| `CONVERTED` | العملتان مختلفتان ويوجد سعر صرف | يُحوَّل `current` بـ `erp.fx_operational_conversion(عملة القائمة, عملة الطلب, now(), branch, 'PRICE')` ثم `erp.round_currency` ثم `round(.., 4)` (كما في `pos_catalog_lookup`)، ويُقارَن بـ `seen_unit_price` |
+| `NO_RATE` | العملتان مختلفتان ولا يوجد سعر صرف | `null` |
+| `NO_PRICE` | لا سعر حالي أو `seen_unit_price` فارغ | `null` |
+
+`null` يعني «غير مُتحقَّق منه» ويظهر كتنبيه محايد وليس كتغيّر سعر. في `CONVERTED` قد ينتج التنبيه من حركة سعر الصرف وحدها، وهذا مقبول. المقارنة للتنبيه فقط، والسعر الملزم يحسبه `pos_save_draft` (D5).
 
 ### `portal_release_cart(p_session bigint, p_uuid uuid) → cart`
 
