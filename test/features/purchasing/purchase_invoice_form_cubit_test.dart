@@ -57,6 +57,25 @@ class _LayoutAccess implements AccessRepository {
 
 class _LayoutReferences extends _References {
   @override
+  Future<Either<Failure, PaginatedResult<PurchaseProductOption>>> products({
+    required String search,
+    required int page,
+    Set<int> brandIds = const {},
+    Set<int> typeIds = const {},
+  }) async => const Right(
+    PaginatedResult(
+      items: [
+        PurchaseProductOption(id: 81, name: 'Cotton shirt', modelCode: 'CT-81'),
+        PurchaseProductOption(id: 82, name: 'Denim jacket', modelCode: 'DJ-82'),
+        PurchaseProductOption(id: 83, name: 'Linen trousers', modelCode: 'LT-83'),
+      ],
+      totalCount: 3,
+      currentPage: 1,
+      totalPages: 1,
+    ),
+  );
+
+  @override
   Future<Either<Failure, PaginatedResult<PurchaseSupplierOption>>> suppliers({
     required String search,
     required int page,
@@ -81,7 +100,10 @@ class _LayoutReferences extends _References {
 
   @override
   Future<Either<Failure, PurchaseProductFilters>> productFilters() async =>
-      const Right((brands: [], types: []));
+      const Right((
+        brands: [PurchaseFilterOption(1, 'Studio')],
+        types: [PurchaseFilterOption(2, 'Shirts')],
+      ));
 
   @override
   Future<Either<Failure, PurchaseProductOption>> product(int id) async =>
@@ -391,6 +413,8 @@ void main() {
             width >= PosLayout.wideBreakpoint,
           );
           expect(find.byType(PurchaseProductPicker), findsOneWidget);
+          expect(find.text('Cotton shirt'), findsOneWidget);
+          expect(find.text('DJ-82'), findsOneWidget);
           if (evidence != null) {
             await captureProductLineEvidence(
               tester,
