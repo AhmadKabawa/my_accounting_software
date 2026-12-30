@@ -25,6 +25,7 @@ class _Repository extends CountRepository {
   int posts = 0;
   Decimal balance = Decimal.one;
   bool stockChanged = true;
+  bool saveFails = false;
   @override
   Future<Either<Failure, Map<int, Decimal>>> balances(
     int warehouse,
@@ -36,6 +37,7 @@ class _Repository extends CountRepository {
   @override
   Future<Either<Failure, CountRow>> save(CountDraft draft, CountScope s) async {
     saves.add(draft.id);
+    if (saveFails) return const Left(ServerFailure());
     return Right({
       'id': 81,
       'adjustment_number': 'ADJ-81',
@@ -130,6 +132,21 @@ void main() {
       expect(editor.draft.lines[1]!.counted, Decimal.fromInt(2));
     },
   );
+  test('a rejected draft write retains unsaved count and request identity', () async {
+    repo.saveFails = true;
+    final id = editor.draft.uuid;
+    editor.addVariant(1).counted = Decimal.fromInt(2);
+    editor.changed();
+    expect(await editor.save(postAfter: false), isFalse);
+    expect(editor.dirty, isTrue);
+    expect(editor.draft.id, isNull);
+    expect(editor.draft.uuid, id);
+    expect(editor.draft.lines[1]!.counted, Decimal.fromInt(2));
+    repo.saveFails = false;
+    expect(await editor.save(postAfter: false), isTrue);
+    expect(repo.saves, [null, null]);
+  });
+
   test(
     'stock rejection retains count, identity and requires explicit retry',
     () async {

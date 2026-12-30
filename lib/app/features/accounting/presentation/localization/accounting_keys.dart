@@ -47,6 +47,8 @@ enum AccountingKeys implements AppKey {
   noResults("لا نتائج مطابقة", "No matching results"),
   retry("إعادة المحاولة", "Retry"),
   retryDisplay("إعادة تحميل بيانات الأرصدة", "Retry balance data"),
+  retryAccounts("إعادة تحميل دليل الحسابات", "Retry chart of accounts"),
+  retryMappings("إعادة تحميل الربط المحاسبي", "Retry account mappings"),
   sort("ترتيب", "Sort"),
   global("عام", "Global"),
   branch("الفرع", "Branch"),

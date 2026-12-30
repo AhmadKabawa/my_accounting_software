@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/foundation/product_line/product_lin
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/platform/scan/adapters/keyboard_only_scan_service.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
+import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/sticky_summary_bar/sticky_summary_bar.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_document_adapter_impl.dart';
@@ -90,6 +91,7 @@ void main() {
               ],
             ),
           )..balancesReady = true;
+          final guard = UnsavedChangesGuard();
           addTearDown(() async {
             await editor.close();
             await access.close();
@@ -101,15 +103,28 @@ void main() {
             direction: direction,
             dark: dark,
             home: Scaffold(
-              body: CountEditorPage(
-                editor: editor,
-                onSaved: (_, _) {},
-                onDelete: (_) async => null,
+              body: UnsavedChangesGuardScope(
+                guard: guard,
+                activeBranchIndex: 4,
+                child: CountEditorPage(
+                  editor: editor,
+                  onSaved: (_, _) {},
+                  onDelete: (_) async => null,
+                ),
               ),
             ),
           );
           expect(find.byType(AppScanInput), findsOneWidget);
           expect(find.byType(StickySummaryBar), findsOneWidget);
+          editor.setBusy(true);
+          await tester.pump();
+          expect(guard.dirtyBranches, {4});
+          expect(await guard.confirmBranch(4), isFalse);
+          editor.setBusy(false);
+          await tester.pump();
+          expect(guard.dirtyBranches, isEmpty);
+          await tester.pumpWidget(const SizedBox.shrink());
+          guard.dispose();
         });
       }
     }

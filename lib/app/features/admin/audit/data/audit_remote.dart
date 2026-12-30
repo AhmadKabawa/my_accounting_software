@@ -18,8 +18,9 @@ class AuditRemote implements AuditRepository {
     if (q.kind != null) 'action': 'eq.${q.kind}',
     if (q.search.isNotEmpty)
       'entity_id': 'ilike.*${PostgrestValue.escapeLike(q.search)}*',
-    'order':
-        '${q.sort == "number" ? "id" : "created_at"}.${q.ascending ? "asc" : "desc"},id.desc',
+    'order': q.sort == 'number'
+        ? 'id.${q.ascending ? 'asc' : 'desc'}'
+        : 'created_at.${q.ascending ? 'asc' : 'desc'},id.desc',
     if (q.start != null)
       'and':
           '(created_at.gte.${q.start!.toUtc().toIso8601String()},created_at.lt.${DateTime(q.end!.year, q.end!.month, q.end!.day + 1).toUtc().toIso8601String()})',

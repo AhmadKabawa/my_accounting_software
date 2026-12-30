@@ -4,6 +4,10 @@ enum SystemSettingsKeys implements AppKey {
   inheritCap(ar: 'يستخدم السقف العام', en: 'Inherits global cap'),
   ownCap(ar: 'سقف خاص بالفرع', en: 'Branch override'),
   resetCap(ar: 'استخدم السقف العام', en: 'Use global cap'),
+  confirmResetCap(
+    ar: 'هل تريد إزالة سقف الفرع والعودة إلى السقف العام؟',
+    en: 'Remove the branch override and use the global cap?',
+  ),
   capRange(ar: 'نسبة الخصم من 0 إلى 100', en: 'Discount percentage (0–100)'),
 
   title(ar: 'إعدادات النظام', en: 'System settings'),

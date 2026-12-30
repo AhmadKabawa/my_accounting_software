@@ -63,13 +63,16 @@ class _CountEditorPageState extends State<CountEditorPage> {
       _guard?.unregister(this);
       _guard = scope?.guard;
       _branch = scope?.activeBranchIndex;
+      _syncGuard();
     }
   }
 
   void _syncGuard() {
+    final branch = _branch;
+    if (branch == null) return;
     _guard?.updateForm(
       key: this,
-      branchIndex: _branch ?? 9,
+      branchIndex: branch,
       dirty: editor.dirty || editor.busy || editor.scanning,
       confirm: _confirmLeave,
       discard: editor.clearDirty,
@@ -81,12 +84,13 @@ class _CountEditorPageState extends State<CountEditorPage> {
     if (!editor.dirty) return true;
     _confirming = true;
     try {
-      return await showConfirmDialog(
+      final confirmed = await showConfirmDialog(
         context,
         titleKey: CountKeys.detail,
         messageKey: TemplateKeys.unsavedChanges,
         severity: ConfirmDialogSeverity.warning,
       );
+      return confirmed && mounted && !editor.busy && !editor.scanning;
     } finally {
       _confirming = false;
     }

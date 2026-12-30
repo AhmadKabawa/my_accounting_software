@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/screen_matrix.dart';
+import '../../core/network/api_client_test.dart' show clientFor;
+import 'package:accounting_software/app/features/pricing/price_lists/data/assignments_remote.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/domain/assignments.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/assignment_form.dart';
@@ -35,6 +37,12 @@ class _Repo implements AssignmentRepository {
 }
 
 void main() {
+  test('assignment insert and default update accept empty REST responses', () async {
+    final repository = AssignmentsRemote(clientFor('', status: 204));
+    await repository.insert('user-id', 3);
+    await repository.toggle('user-id', 3, true);
+  });
+
   test(
     'permission, one default, duplicate, partial failure and authoritative refresh',
     () async {

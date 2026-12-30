@@ -109,12 +109,13 @@ class _ChartSectionState extends State<ChartSection> {
       children: [
         _stats(context, snapshot),
         context.ui.spacing.gap(AppSpacing.md),
-        for (final failure in [
-          snapshot.accountsFailure,
-          snapshot.mappingsFailure,
-        ].whereType<Failure>()) ...[
+        if (snapshot.accountsFailure case final failure?) ...[
           InlineBanner(messageKey: failure.messageKey, variant: InlineBannerVariant.error),
-          AppButton(AccountingKeys.retry, onPressed: widget.cubit.load),
+          AppButton(AccountingKeys.retryAccounts, onPressed: widget.cubit.retryAccounts),
+        ],
+        if (snapshot.mappingsFailure case final failure?) ...[
+          InlineBanner(messageKey: failure.messageKey, variant: InlineBannerVariant.error),
+          AppButton(AccountingKeys.retryMappings, onPressed: widget.cubit.retryMappings),
         ],
         for (final failure in [
           snapshot.balancesFailure,

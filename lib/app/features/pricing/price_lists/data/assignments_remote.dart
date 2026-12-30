@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:dartz/dartz.dart' show Unit;
 import '../domain/assignments.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
 
@@ -73,7 +74,7 @@ class AssignmentsRemote implements AssignmentRepository {
   @override
   Future<void> insert(Object target, int id) async {
     _read(
-      await api.post<dynamic>(
+      await api.post<Unit>(
         _path(target),
         data: {_key(target): target, 'price_list_id': id, 'is_default': false},
       ),
@@ -83,7 +84,7 @@ class AssignmentsRemote implements AssignmentRepository {
   @override
   Future<void> toggle(Object target, int id, bool primary) async {
     _read(
-      await api.patch<dynamic>(
+      await api.patch<Unit>(
         _path(target),
         queryParameters: _filters(target, id),
         data: {'is_default': primary},

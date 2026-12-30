@@ -21,6 +21,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_date_picke
 import 'package:accounting_software/app/features/finance/shared/presentation/finance_breadcrumb.dart';
 import './cash_list_cubit.dart';
 import './cash_detail.dart';
+import './cash_account_filter.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 typedef _Slot =
@@ -54,6 +55,7 @@ cashListConfig(CashCountListCubit Function() create) => CrudListConfig(
   filterControls: (s) {
     final q = s.state.query;
     return [
+      CashAccountFilter(cubit: s.cubit, selected: q.accountId),
       AppDateRangeField(
         label: CashCountKeys.date,
         value: q.start == null
@@ -74,6 +76,13 @@ cashListConfig(CashCountListCubit Function() create) => CrudListConfig(
           onRemove: () => s.cubit.setQuery(q.change(kind: (null,))),
         ),
 
+      if (q.accountId case final accountId?)
+        FilterBarFilter(
+          id: 'account',
+          label: CashCountKeys.account,
+          value: '#$accountId',
+          onRemove: () => s.cubit.setQuery(q.change(accountId: (null,))),
+        ),
       if (q.start != null)
         FilterBarFilter(
           id: 'date',
@@ -166,6 +175,7 @@ Widget _data(
       ),
       DataTableColumn(
         labelKey: CashCountKeys.value,
+        numeric: true,
         cellBuilder: (_, r) => AppText.raw(r.summary),
       ),
     ],

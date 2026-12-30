@@ -2,6 +2,7 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:dartz/dartz.dart' show Unit;
 import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
@@ -76,12 +77,14 @@ class CashRemote implements CashCountRepository {
         limit: q.pageSize,
         queryParameters: {
           ..._scope(branch),
-          'order':
-              '${q.sort == "number" ? "id" : "count_date"}.${q.ascending ? "asc" : "desc"},id.desc',
+          'order': q.sort == 'number'
+              ? 'id.${q.ascending ? 'asc' : 'desc'}'
+              : 'count_date.${q.ascending ? 'asc' : 'desc'},id.desc',
           if (q.start != null)
             'and':
                 '(count_date.gte.${q.start!.toUtc().toIso8601String()},count_date.lt.${DateTime(q.end!.year, q.end!.month, q.end!.day + 1).toUtc().toIso8601String()})',
           if (q.kind != null) 'status': 'eq.${q.kind}',
+          if (q.accountId != null) 'financial_account_id': 'eq.${q.accountId}',
           if (q.search.isNotEmpty)
             'account.name': 'ilike.*${PostgrestValue.escapeLike(q.search)}*',
         },
@@ -146,7 +149,7 @@ class CashRemote implements CashCountRepository {
   @override
   Future<void> create(CashCountRecord draft, String user) async {
     _read(
-      await api.post<dynamic>(
+      await api.post<Unit>(
         _table,
         data: {
           'financial_account_id': draft.account.id,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -62,7 +63,7 @@ class _CountFormState extends State<_CountForm> {
     c.repo,
     c.branch!,
     c.user!,
-    () => c.allowed && mounted,
+    () => mounted && c.allowed && (!reverse || c.canReverse),
   );
   CashAccount? account;
   List<CashAccount> options = [];
@@ -112,7 +113,7 @@ class _CountFormState extends State<_CountForm> {
   bool get reverse => row?.kind == 'POSTED';
   bool get actionable =>
       row == null ||
-      (!stale && !row!.reversal && (reverse || row!.kind == 'DRAFT'));
+      (!stale && !row!.reversal && (reverse ? c.canReverse : row!.kind == 'DRAFT'));
   Money? get amount => account?.parse(count.text);
   Future<EntityEditorOutcome?> save() async {
     if (busy || !c.allowed) return null;
@@ -187,6 +188,15 @@ class _CountFormState extends State<_CountForm> {
             ? AppPageState.error
             : AppPageState.content,
         loadError: error,
+        footerSummary: !failed && !loading && amount != null && expected != null
+            ? Wrap(
+                spacing: context.ui.spacing.sm,
+                children: [
+                  const AppText(_K.value),
+                  AppText.raw(account!.format(amount! - expected!)),
+                ],
+              )
+            : null,
         onRetry: () => load(account),
         onSave: save,
         builder: (context, _) => Column(
@@ -235,10 +245,6 @@ class _CountFormState extends State<_CountForm> {
                   enabled: !busy,
                   onChanged: (_) => setState(() {}),
                 ),
-                if (amount != null) ...[
-                  const AppText(_K.value),
-                  AppText.raw(account!.format(amount! - expected!)),
-                ],
               ],
             ],
             if (row == null && expected != null || reverse && actionable)
@@ -266,6 +272,7 @@ class CashSummary extends StatelessWidget {
     children: [
       AppText.raw(record.label),
       AppText(_K.kindLabel(record.kind)),
+      AppDateText(value: record.date),
       for (final item in [
         (_K.expected, record.account.format(record.expected)),
         (_K.counted, record.account.format(record.counted)),

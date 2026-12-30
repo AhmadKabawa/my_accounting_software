@@ -7,6 +7,7 @@ class CashCountQuery extends Equatable implements PagedQuery<CashCountQuery> {
     this.pageSize = 25,
     this.search = '',
     this.kind,
+    this.accountId,
     this.start,
     this.end,
     this.sort = 'date',
@@ -17,6 +18,7 @@ class CashCountQuery extends Equatable implements PagedQuery<CashCountQuery> {
   @override
   final String search;
   final String? kind;
+  final int? accountId;
   final DateTime? start, end;
   final String sort;
   final bool ascending;
@@ -26,6 +28,7 @@ class CashCountQuery extends Equatable implements PagedQuery<CashCountQuery> {
     int? pageSize,
     String? search,
     (String?,)? kind,
+    (int?,)? accountId,
     (DateTime?, DateTime?)? dates,
     String? sort,
     bool? ascending,
@@ -34,6 +37,7 @@ class CashCountQuery extends Equatable implements PagedQuery<CashCountQuery> {
     pageSize: pageSize ?? this.pageSize,
     search: search ?? this.search,
     kind: kind == null ? this.kind : kind.$1,
+    accountId: accountId == null ? this.accountId : accountId.$1,
     start: dates == null ? start : dates.$1,
     end: dates == null ? end : dates.$2,
 
@@ -42,7 +46,7 @@ class CashCountQuery extends Equatable implements PagedQuery<CashCountQuery> {
   );
   @override
   bool get hasActiveFilters =>
-      search.isNotEmpty || kind != null || start != null;
+      search.isNotEmpty || kind != null || accountId != null || start != null;
   @override
   CashCountQuery withSearch(String value) => change(search: value);
   @override
@@ -56,6 +60,7 @@ class CashCountQuery extends Equatable implements PagedQuery<CashCountQuery> {
     pageSize,
     search,
     kind,
+    accountId,
     start,
     end,
     sort,

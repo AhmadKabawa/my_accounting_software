@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import '../localization/system_settings_keys.dart';
 import '../../domain/repositories/discount_caps.dart';
 
@@ -26,6 +27,27 @@ class DiscountCapCard extends StatefulWidget {
 
 class _DiscountCapCardState extends State<DiscountCapCard> {
   late final controller = TextEditingController(text: widget.value);
+  bool _confirming = false;
+
+  Future<void> _reset() async {
+    if (_confirming || widget.saving || widget.inherits) return;
+    _confirming = true;
+    try {
+      final confirmed = await showConfirmDialog(
+        context,
+        titleKey: SystemSettingsKeys.resetCap,
+        messageKey: SystemSettingsKeys.confirmResetCap,
+        confirmLabelKey: SystemSettingsKeys.resetCap,
+        severity: ConfirmDialogSeverity.warning,
+      );
+      if (confirmed && mounted && !widget.saving && !widget.inherits) {
+        widget.onSave(null);
+      }
+    } finally {
+      _confirming = false;
+    }
+  }
+
   @override
   void dispose() {
     controller.dispose();
@@ -51,7 +73,9 @@ class _DiscountCapCardState extends State<DiscountCapCard> {
                 widget.branch == null
                     ? SystemSettingsKeys.globalScope
                     : widget.inherits
-                    ? SystemSettingsKeys.inheritCap
+                    ? widget.value == null
+                          ? SystemSettingsKeys.branchScope
+                          : SystemSettingsKeys.inheritCap
                     : SystemSettingsKeys.ownCap,
               ),
               if (widget.branch != null) AppText.raw('#${widget.branch}'),
@@ -82,7 +106,7 @@ class _DiscountCapCardState extends State<DiscountCapCard> {
               if (widget.branch != null && !widget.inherits)
                 AppButton(
                   SystemSettingsKeys.resetCap,
-                  onPressed: widget.saving ? null : () => widget.onSave(null),
+                  onPressed: widget.saving ? null : _reset,
                 ),
             ],
           ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/screen_matrix.dart';
+import '../../core/network/api_client_test.dart' show clientFor;
+import 'package:accounting_software/app/features/finance/cash_counts/data/cash_remote.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
@@ -46,6 +48,11 @@ class _Repo implements CashCountRepository {
 }
 
 void main() {
+  test('cash draft insert accepts an empty REST response', () async {
+    final repository = CashRemote(clientFor('', status: 201));
+    await repository.create(draft(), 'user-id');
+  });
+
   test(
     'rejects missing access, missing reason and balance drift, recovers one write',
     () async {

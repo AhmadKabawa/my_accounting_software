@@ -94,6 +94,37 @@ class AccountingRepositoryImpl implements AccountingRepository {
   }
 
   @override
+  Future<AccountingSnapshot> retryData(
+    AccountingSnapshot snapshot,
+    AccountingDataRead read,
+  ) async {
+    final accounts =
+        read == AccountingDataRead.accounts && snapshot.accountsFailure != null
+        ? await _read(remote.readAccounts())
+        : null;
+    final mappings =
+        read == AccountingDataRead.mappings && snapshot.mappingsFailure != null
+        ? await _read(remote.readMappings())
+        : null;
+    if (accounts == null && mappings == null) return snapshot;
+    return AccountingSnapshot(
+      accounts: accounts?.getOrElse(() => snapshot.accounts) ?? snapshot.accounts,
+      mappings: mappings?.getOrElse(() => snapshot.mappings) ?? snapshot.mappings,
+      balances: snapshot.balances,
+      baseCurrency: snapshot.baseCurrency,
+      counts: snapshot.counts,
+      accountsFailure: accounts == null
+          ? snapshot.accountsFailure
+          : accounts.fold((failure) => failure, (_) => null),
+      mappingsFailure: mappings == null
+          ? snapshot.mappingsFailure
+          : mappings.fold((failure) => failure, (_) => null),
+      balancesFailure: snapshot.balancesFailure,
+      currencyFailure: snapshot.currencyFailure,
+    );
+  }
+
+  @override
   Future<Either<Failure, GlAccount>> save(AccountDraft draft, {GlAccount? original}) async =>
       (await _read(remote.save(draft, original))).flatMap((account) => account == null
           ? const Left(ValidationFailure(messageKey: AccountingFailureKeys.accountChanged))

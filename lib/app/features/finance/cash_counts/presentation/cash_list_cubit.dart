@@ -28,6 +28,11 @@ class CashCountListCubit
       branch != null &&
       branch == access.state.selectedBranchId &&
       access.canOperateInSelectedBranch;
+  bool get canReverse =>
+      allowed &&
+      (access.can(Permissions.accounting.post) ||
+          access.can(Permissions.pos.manage));
+
   @override
   Future<Either<Failure, PaginatedResult<CashCountRecord>>> fetch(
     CashCountQuery q,
@@ -41,6 +46,13 @@ class CashCountListCubit
     } catch (_) {
       return const Left(UnexpectedFailure());
     }
+  }
+
+  Future<List<CashAccount>> loadAccounts() async {
+    if (!allowed) throw const PermissionFailure();
+    final rows = await repo.accounts(branch!);
+    if (!allowed) throw const PermissionFailure();
+    return rows;
   }
 
   Future<void> setQuery(CashCountQuery query) => applyQueryAndLoad(query);
