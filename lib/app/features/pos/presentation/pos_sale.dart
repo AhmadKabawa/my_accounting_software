@@ -34,7 +34,6 @@ import 'pos_customer_balances.dart';
 import 'pos_held.dart';
 import 'pos_inline_discount.dart';
 import 'pos_line_editor.dart';
-import 'pos_discount.dart';
 import 'pos_variant_matrix.dart';
 import 'pos_payment.dart';
 import 'pos_widgets.dart';
