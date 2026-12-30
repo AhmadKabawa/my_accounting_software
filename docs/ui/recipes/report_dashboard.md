@@ -20,4 +20,4 @@
 
 ## Evidence
 
-[HomeScreen](../../../lib/app/features/home/presentation/pages/home_screen.dart) uses scoped sections and task shortcuts. [AppCountChart](../../../lib/app/core/presentation/widgets/app_count_chart/app_count_chart.dart) compares a short complete series of non-negative counts with full-label fallback. Module navigation remains in the shell.
+[HomeScreen](../../../lib/app/features/home/presentation/pages/home_screen.dart) uses scoped sections and task shortcuts. [AppCountChart](../../../lib/app/core/presentation/widgets/app_count_chart/app_count_chart.dart) compares a short complete series of non-negative counts with full-label fallback. Use horizontal: true for categories with long names and a shared zero baseline. Module navigation remains in the shell.
