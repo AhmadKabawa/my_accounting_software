@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchase_entry_keys.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/domain/access_repository.dart';
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
@@ -50,12 +51,35 @@ import '../../helpers/localized_app.dart';
 import '../../helpers/product_line_evidence.dart';
 
 class _LayoutAccess implements AccessRepository {
+  _LayoutAccess({this.catalogManage = false});
+
+  final bool catalogManage;
+
   @override
   Future<Either<Failure, AccessSnapshot>> getMyAccess() async =>
-      Right(_access());
+      Right(_access(catalogManage: catalogManage));
 }
 
 class _LayoutReferences extends _References {
+  @override
+  Future<Either<Failure, PaginatedResult<PurchaseProductOption>>> products({
+    required String search,
+    required int page,
+    Set<int> brandIds = const {},
+    Set<int> typeIds = const {},
+  }) async => const Right(
+    PaginatedResult(
+      items: [
+        PurchaseProductOption(id: 81, name: 'Cotton shirt', modelCode: 'CT-81'),
+        PurchaseProductOption(id: 82, name: 'Denim jacket', modelCode: 'DJ-82'),
+        PurchaseProductOption(id: 83, name: 'Linen trousers', modelCode: 'LT-83'),
+      ],
+      totalCount: 3,
+      currentPage: 1,
+      totalPages: 1,
+    ),
+  );
+
   @override
   Future<Either<Failure, PaginatedResult<PurchaseSupplierOption>>> suppliers({
     required String search,
@@ -81,7 +105,10 @@ class _LayoutReferences extends _References {
 
   @override
   Future<Either<Failure, PurchaseProductFilters>> productFilters() async =>
-      const Right((brands: [], types: []));
+      const Right((
+        brands: [PurchaseFilterOption(1, 'Studio')],
+        types: [PurchaseFilterOption(2, 'Shirts')],
+      ));
 
   @override
   Future<Either<Failure, PurchaseProductOption>> product(int id) async =>
@@ -233,7 +260,11 @@ class _References extends Fake implements PurchaseInvoiceReferenceRepository {
   );
 }
 
-AccessSnapshot _access({bool costs = true, bool manualFx = false}) =>
+AccessSnapshot _access({
+  bool costs = true,
+  bool manualFx = false,
+  bool catalogManage = false,
+}) =>
     AccessSnapshot(
       userId: 'buyer',
       username: 'buyer',
@@ -244,6 +275,7 @@ AccessSnapshot _access({bool costs = true, bool manualFx = false}) =>
         const Permission('purchasing.view'),
         const Permission('purchasing.create'),
         if (costs) const Permission('costs.view'),
+        if (catalogManage) const Permission('catalog.manage'),
         if (manualFx) const Permission('fx.rate.manual'),
       },
       branches: const [
@@ -268,7 +300,7 @@ AccessSnapshot _access({bool costs = true, bool manualFx = false}) =>
       posTerminals: const [],
     );
 
-PurchaseInvoice _source(int id) {
+PurchaseInvoice _source(int id, {bool editable = false, String? notes}) {
   final amount = Money.parse('50', 2);
   return PurchaseInvoice(
     id: id,
@@ -280,17 +312,27 @@ PurchaseInvoice _source(int id) {
     invoiceDate: DateTime(2026, 10, 3),
     dueDate: DateTime(2026, 10, 20),
     invoiceNumber: 'OLD-REFERENCE',
-    notes: 'old note',
+    notes: notes ?? 'old note',
     exchangeRateReason: 'old rate reason',
     subtotal: amount,
     discount: amount,
     tax: amount,
     total: amount,
     totalBase: Money.parse('16', 1),
-    status: PurchaseInvoiceStatus.posted,
+    status:
+        editable ? PurchaseInvoiceStatus.draft : PurchaseInvoiceStatus.posted,
     paymentStatus: PurchaseInvoicePaymentStatus.paid,
+    currency: editable
+        ? PurchaseCurrencyOption(
+            id: 2,
+            code: 'EUR',
+            name: 'Euro',
+            isBase: false,
+            rounding: MoneyRounding(decimalPlaces: 2),
+          )
+        : null,
     items: [
-      for (final warehouse in [10, 11])
+      for (final warehouse in editable ? [2] : [10, 11])
         PurchaseInvoiceItem(
           id: warehouse + 100,
           variantId: 80,
@@ -391,6 +433,8 @@ void main() {
             width >= PosLayout.wideBreakpoint,
           );
           expect(find.byType(PurchaseProductPicker), findsOneWidget);
+          expect(find.text('Cotton shirt'), findsOneWidget);
+          expect(find.text('DJ-82'), findsOneWidget);
           if (evidence != null) {
             await captureProductLineEvidence(
               tester,
@@ -575,6 +619,76 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('product creation shortcut returns to the same draft', (
+    tester,
+  ) async {
+    const locale = Locale('en');
+    useTranslations(locale);
+    setScreenSize(tester, const Size(1200, 900));
+    final references = _LayoutReferences();
+    final access = AccessCubit(
+      getMyAccess: GetMyAccessUseCase(_LayoutAccess(catalogManage: true)),
+    );
+    await access.load();
+    sl.registerSingleton<PurchaseInvoiceReferenceRepository>(references);
+    sl.registerFactory(
+      () => PurchaseInvoiceFormCubit(
+        invoices: _Invoices(),
+        references: references,
+        stash: stash,
+        readAccess: () => access.state.snapshot,
+      ),
+    );
+    final router = GoRouter(
+      initialLocation: PurchaseInvoicesRoutes.create.path,
+      routes: [
+        ...buildPurchaseInvoicesGoRoutes(),
+        GoRoute(
+          path: ProductsRoutes.newProduct.path,
+          builder: (context, state) => Scaffold(
+            body: TextButton(
+              onPressed: () => context.go(PurchaseInvoicesRoutes.create.path),
+              child: Text('Catalog entry ${state.uri.queryParameters['quick']}'),
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(() async {
+      router.dispose();
+      await access.close();
+      await sl.reset();
+    });
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: access,
+        child: buildTestApp(
+          router: router,
+          locale: locale,
+          direction: TextDirection.ltr,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final number = find.byWidgetPredicate(
+      (widget) =>
+          widget is AppTextField &&
+          widget.labelKey == PurchasingInvoiceKeys.invoiceNumber,
+    );
+    await tester.ensureVisible(number);
+    await tester.enterText(number, 'UNSAVED-71');
+    final create = find.text(PurchaseEntryKeys.newProduct.en);
+    await tester.ensureVisible(create);
+    await tester.tap(create);
+    await tester.pumpAndSettle();
+    final returnToInvoice = find.text('Catalog entry 1');
+    expect(returnToInvoice, findsOneWidget);
+    await tester.tap(returnToInvoice);
+    await tester.pumpAndSettle();
+    expect(find.text('UNSAVED-71'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   test('a new invoice starts in the base currency at rate one', () async {
     final cubit = build(_access());
@@ -859,11 +973,69 @@ void main() {
     expect(invoices.source!.id, 42);
   });
 
+  for (final changed in [false, true]) {
+    test('saved draft catalog return checks the server revision ($changed)', () async {
+      final invoices = _Invoices(null, const NetworkFailure())
+        ..source = _source(42, editable: true);
+      PurchaseInvoiceFormCubit create() => PurchaseInvoiceFormCubit(
+        invoices: invoices,
+        references: _References(),
+        stash: stash,
+        readAccess: _access,
+      );
+      final first = create();
+      await first.start(42);
+      first.change((form) => form.copyWith(notes: 'unsaved edit'));
+      expect(first.stashForProductCreation(), isTrue);
+      await first.close();
+
+      if (changed) {
+        invoices.source = _source(42, editable: true, notes: 'server edit');
+      }
+      final reopened = create();
+      await reopened.start(42);
+      final ready = reopened.state as PurchaseInvoiceFormReady;
+      expect(ready.form.notes, 'unsaved edit');
+      expect(ready.form.lines.single.warehouseId, 2);
+      expect(ready.dirty, isTrue);
+      expect(ready.blocked, changed);
+      await reopened.close();
+    });
+  }
+
+  test('a copied draft resumes only from its own invoice route', () async {
+    final invoices = _Invoices()..source = _source(42);
+    PurchaseInvoiceFormCubit create() => PurchaseInvoiceFormCubit(
+      invoices: invoices,
+      references: _References(),
+      stash: stash,
+      readAccess: _access,
+    );
+    final first = create();
+    await first.start(null, copyFrom: '42');
+    first.change((form) => form.copyWith(notes: 'retain copied draft'));
+    expect(first.stashForProductCreation(), isTrue);
+    await first.close();
+
+    final unrelated = create();
+    await unrelated.start(null);
+    expect((unrelated.state as PurchaseInvoiceFormReady).form.notes, isEmpty);
+    await unrelated.close();
+
+    final reopened = create();
+    await reopened.start(null, copyFrom: '42');
+    final ready = reopened.state as PurchaseInvoiceFormReady;
+    expect(ready.form.notes, 'retain copied draft');
+    expect(ready.form.lines.single.variantId, 80);
+    expect(ready.dirty, isTrue);
+    await reopened.close();
+  });
+
   test('a stashed new invoice is restored once', () async {
     final first = build(_access());
     await first.start(null);
     first.change((form) => form.copyWith(notes: 'kept'));
-    expect(first.stashNew(), isTrue);
+    expect(first.stashForProductCreation(), isTrue);
     await first.close();
 
     final second = build(_access());

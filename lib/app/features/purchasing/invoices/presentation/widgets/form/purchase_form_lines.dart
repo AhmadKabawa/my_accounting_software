@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import '../../../domain/purchase_invoice_access.dart';
@@ -122,11 +123,36 @@ class PurchaseFormLines extends StatelessWidget {
     });
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget catalog(BuildContext context) {
     final form = state.form;
     final accessCubit = context.read<AccessCubit>();
     final canScan = _scopeGuard(accessCubit);
+    final ids = {for (final line in form.lines) line.productId};
+    return PurchaseProductPicker(
+      references: references,
+      enabled: _enabled && form.currency != null,
+      needsCurrency: form.currency == null,
+      inInvoice: ids,
+      split: {for (final id in ids) if (!form.canReenter(id)) id},
+      onCreate: _enabled && accessCubit.can(const Permission('catalog.manage'))
+          ? onCreateProduct
+          : null,
+      onSelected: (product) => _open(context, product.id, product.name),
+      scanner: sl.isRegistered<ScanService>()
+          ? PurchaseBarcodeInput(
+              access: accessCubit,
+              references: references,
+              canScan: () => _enabled && form.currency != null && canScan(),
+              onPendingChanged: (_) {},
+              onVariant: (variant) => _scan(context, variant),
+            )
+          : null,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final form = state.form;
     final groups = <Object, List<PurchaseFormLine>>{};
     for (final line in form.lines) {
       final key = line.productId > 0 ? line.productId : line;
@@ -137,29 +163,9 @@ class PurchaseFormLines extends StatelessWidget {
       spacing: context.ui.spacing.md,
       children: [
         const AppText(
-          PurchaseEntryKeys.productsSection,
+          PurchaseEntryKeys.basket,
           type: AppTextType.titleMedium,
         ),
-        PurchaseProductPicker(
-          references: references,
-          enabled: _enabled && form.currency != null,
-          onCreate: onCreateProduct,
-          onSelected: (product) {
-            if (form.lines.any((line) => line.productId == product.id) &&
-                !form.canReenter(product.id)) {
-              return;
-            }
-            _open(context, product.id, product.name);
-          },
-        ),
-        if (sl.isRegistered<ScanService>())
-          PurchaseBarcodeInput(
-            access: accessCubit,
-            references: references,
-            canScan: () => _enabled && form.currency != null && canScan(),
-            onPendingChanged: (_) {},
-            onVariant: (variant) => _scan(context, variant),
-          ),
         if (groups.isEmpty)
           const AppEmptyState(
             compact: true,

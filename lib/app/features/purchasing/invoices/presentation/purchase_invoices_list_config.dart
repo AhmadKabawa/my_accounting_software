@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -6,7 +5,6 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
@@ -18,7 +16,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/value
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_list_query.dart';
@@ -28,12 +25,13 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_values.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_counts.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_filters.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_list_card.dart';
 
 AppKey _sortLabel(PurchaseInvoiceSortField field) => switch (field) {
   PurchaseInvoiceSortField.invoiceDate => PurchasingInvoiceKeys.invoiceDate,
   PurchaseInvoiceSortField.dueDate => PurchasingInvoiceKeys.dueDate,
   PurchaseInvoiceSortField.invoiceNumber => PurchasingInvoiceKeys.invoiceNumber,
-  PurchaseInvoiceSortField.totalAmount => PurchasingInvoiceKeys.total,
+  PurchaseInvoiceSortField.totalAmount => PurchasingInvoiceKeys.nativeAmountSort,
 };
 
 SortDirection _direction(bool ascending) =>
@@ -137,6 +135,18 @@ final purchaseInvoicesListConfig =
                       AppDateText(value: row.invoiceDate, dateOnly: true),
                 ),
                 DataTableColumn<PurchaseInvoice>(
+                  labelKey: PurchasingInvoiceKeys.branch,
+                  cellBuilder: (context, row) => ValueOrDash(
+                    value: purchaseInvoiceBranchName(context, row),
+                  ),
+                ),
+                DataTableColumn<PurchaseInvoice>(
+                  labelKey: PurchasingInvoiceKeys.dueDate,
+                  sortKey: PurchaseInvoiceSortField.dueDate.name,
+                  cellBuilder: (_, row) =>
+                      AppDateText(value: row.dueDate, dateOnly: true),
+                ),
+                DataTableColumn<PurchaseInvoice>(
                   labelKey: PurchasingInvoiceKeys.documentState,
                   cellBuilder: (_, row) => PurchaseDocumentBadge(row.status),
                 ),
@@ -153,32 +163,15 @@ final purchaseInvoicesListConfig =
                 ),
               ],
               labels: const CrudLabels(edit: PurchasingInvoiceKeys.readDetails),
-              cardBuilder: (BuildContext context, PurchaseInvoice row) =>
-                  AppCard(
-                    onTap: () =>
-                        context.push(PurchaseInvoicesRoutes.detailPath(row.id)),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppText.raw(row.invoiceNumber ?? row.id.toString()),
-                        ValueOrDash(value: row.supplierName),
-                        AppDateText(value: row.invoiceDate, dateOnly: true),
-                        Wrap(
-                          spacing: context.ui.spacing.sm,
-                          runSpacing: context.ui.spacing.xs,
-                          children: [
-                            PurchaseDocumentBadge(row.status),
-                            PurchasePaymentBadge(row.paymentStatus),
-                          ],
-                        ),
-                        PurchaseListTotalText(row),
-                      ],
-                    ),
-                  ),
+              cardBuilder: (context, row) => PurchaseInvoiceListCard(
+                invoice: row,
+                onTap: () =>
+                    context.push(PurchaseInvoicesRoutes.detailPath(row.id)),
+              ),
               icon: AppIcons.purchase,
               emptyTitleKey: PurchasingInvoiceKeys.noResults,
-              emptyDescriptionKey: PurchasingInvoiceKeys.emptyDescription,
-              noResultsTitleKey: PurchasingInvoiceKeys.noResults,
+              emptyDescriptionKey: PurchasingInvoiceKeys.noInvoicesDescription,
+              noResultsTitleKey: PurchasingInvoiceKeys.noMatchingInvoices,
               noResultsDescriptionKey: PurchasingInvoiceKeys.emptyDescription,
               onRowTap: (PurchaseInvoice row) =>
                   data.context!.push(PurchaseInvoicesRoutes.detailPath(row.id)),

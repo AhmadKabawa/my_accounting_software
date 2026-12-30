@@ -8,7 +8,6 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
@@ -25,6 +24,7 @@ import '../routing/purchase_invoices_routes.dart';
 import '../widgets/form/purchase_form_header.dart';
 import '../widgets/form/purchase_form_lines.dart';
 import '../widgets/form/purchase_form_totals.dart';
+import '../widgets/form/purchase_workspace.dart';
 
 /// New invoice ([id] null) or edit of a saved draft. Posting happens on the
 /// details screen, after the draft was saved.
@@ -69,89 +69,73 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
         builder: (context, state) {
           final cubit = context.read<PurchaseInvoiceFormCubit>();
           final references = sl<PurchaseInvoiceReferenceRepository>();
-          return switch (state) {
-            PurchaseInvoiceFormLoading() => const AppPageBody(
-              child: AppSkeleton.card(),
-            ),
-            PurchaseInvoiceFormUnavailable(:final messageKey) => AppPageBody(
-              child: InlineBanner(
-                messageKey: messageKey,
-                variant: InlineBannerVariant.error,
-              ),
-            ),
-            PurchaseInvoiceFormReady() => FormPageTemplate(
-              titleKey: id == null
-                  ? PurchaseEntryKeys.newInvoice
-                  : PurchaseEntryKeys.editInvoice,
-              saveLabelKey: PurchasingInvoiceKeys.saveDraft,
-              saving: state.saving,
-              saveEnabled: state.canSave,
-              dirty: state.dirty,
-              onSave: () => _save(context, cubit),
-              onCancel: () => _leave(context, state),
-              footerSummary: purchaseFormTotals(state),
-              layoutBuilder: (context, header, lines, footer) => _cashier(
-                header: header,
-                lines: lines,
-                footer: footer,
-                invoiceFields: PurchaseFormHeader(
-                  state: state,
-                  cubit: cubit,
-                  references: references,
-                  access: snapshot,
+          if (state is! PurchaseInvoiceFormReady) {
+            if (state is PurchaseInvoiceFormUnavailable) {
+              return AppPageBody(
+                child: InlineBanner(
+                  messageKey: state.messageKey,
+                  variant: InlineBannerVariant.error,
                 ),
-                state: state,
+              );
+            }
+            return const AppPageBody(child: AppSkeleton.card());
+          }
+          final items = PurchaseFormLines(
+            state: state,
+            cubit: cubit,
+            references: references,
+            access: snapshot,
+            onCreateProduct: () => _create(
+              context,
+              cubit,
+              ProductsRoutes.quickCreatePath,
+            ),
+          );
+          return FormPageTemplate(
+            titleKey: id == null
+                ? PurchaseEntryKeys.newInvoice
+                : PurchaseEntryKeys.editInvoice,
+            saveLabelKey: PurchasingInvoiceKeys.saveDraft,
+            saving: state.saving,
+            saveEnabled: state.canSave,
+            dirty: state.dirty,
+            onSave: () => _save(context, cubit),
+            onCancel: () => _leave(context, state),
+            footerSummary: purchaseFormTotals(state),
+            layoutBuilder: (context, header, lines, footer) => PurchaseWorkspace(
+              catalog: Builder(builder: items.catalog),
+              lines: lines,
+              builder: (cart, cartHeader, details) => PosLayout(
+                header: header,
+                cart: cart,
+                cartHeader: cartHeader,
+                settlementDetails: details,
+                summary: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (state.messageKey case final message?)
+                      InlineBanner(
+                        messageKey: message,
+                        variant: InlineBannerVariant.error,
+                      ),
+                    footer,
+                  ],
+                ),
               ),
-              child: PurchaseFormLines(
+              invoiceFields: PurchaseFormHeader(
                 state: state,
                 cubit: cubit,
                 references: references,
                 access: snapshot,
-                onCreateProduct: id == null
-                    ? () => _create(
-                        context,
-                        cubit,
-                        '${ProductsRoutes.newProduct.path}?quick=1',
-                      )
-                    : null,
               ),
+              state: state,
             ),
-          };
+            child: items,
+          );
         },
       ),
     );
   }
-
-  Widget _cashier({
-    required Widget header,
-    required Widget lines,
-    required Widget footer,
-    required Widget invoiceFields,
-    required PurchaseInvoiceFormReady state,
-  }) => LayoutBuilder(
-    builder: (context, constraints) {
-      final wide = constraints.maxWidth >= PosLayout.wideBreakpoint;
-      final scroll = ListView(
-        children: [
-          if (state.messageKey case final message?)
-            InlineBanner(
-              messageKey: message,
-              variant: InlineBannerVariant.error,
-            ),
-          lines,
-          if (!wide) ...[context.ui.spacing.gap(AppSpacing.md), invoiceFields],
-          if (!state.canSave && !state.saving && !state.blocked)
-            const InlineBanner(messageKey: PurchaseEntryKeys.incompleteForm),
-        ],
-      );
-      return PosLayout(
-        header: header,
-        cart: scroll,
-        summary: footer,
-        settlementDetails: wide ? ListView(children: [invoiceFields]) : null,
-      );
-    },
-  );
 
   Future<void> _save(
     BuildContext context,
@@ -191,7 +175,7 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
     PurchaseInvoiceFormCubit cubit,
     String location,
   ) async {
-    if (!cubit.stashNew()) return;
+    if (!cubit.stashForProductCreation()) return;
     await WidgetsBinding.instance.endOfFrame;
     if (context.mounted) context.go(location);
   }

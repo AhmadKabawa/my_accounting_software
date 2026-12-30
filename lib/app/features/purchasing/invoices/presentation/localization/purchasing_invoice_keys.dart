@@ -43,6 +43,7 @@ enum PurchasingInvoiceKeys implements AppKey {
   exchangeRate(ar: 'سعر الصرف', en: 'Exchange rate'),
   warehouse(ar: 'المستودع', en: 'Warehouse'),
   variant(ar: 'المتغير', en: 'Variant'),
+  variantSku(ar: 'رمز الصنف', en: 'SKU'),
   quantity(ar: 'الكمية', en: 'Quantity'),
   unitCost(ar: 'تكلفة الوحدة', en: 'Unit cost'),
   discount(ar: 'الخصم', en: 'Discount'),
@@ -53,6 +54,11 @@ enum PurchasingInvoiceKeys implements AppKey {
     en: 'Subtotal after line discounts',
   ),
   total(ar: 'الإجمالي', en: 'Total'),
+  invoiceTotals(ar: 'إجماليات الفاتورة', en: 'Invoice totals'),
+  nativeAmountSort(
+    ar: 'الإجمالي بعملة الفاتورة',
+    en: 'Total in invoice currency',
+  ),
   status(ar: 'الحالة', en: 'Status'),
   draft(ar: 'مسودة', en: 'Draft'),
   posted(ar: 'مرحّلة', en: 'Posted'),
@@ -82,6 +88,18 @@ enum PurchasingInvoiceKeys implements AppKey {
     en: 'Line discounts are included in the net line subtotal before the invoice-level discount.',
   ),
   noResults(ar: 'لا توجد فواتير', en: 'No invoices found'),
+  noMatchingInvoices(
+    ar: 'لا توجد فواتير مطابقة',
+    en: 'No matching invoices',
+  ),
+  noInvoicesDescription(
+    ar: 'ستظهر فواتير الشراء هنا عند إنشائها.',
+    en: 'Purchase invoices appear here once they are created.',
+  ),
+  listAccessLoadFailed(
+    ar: 'تعذّر تحميل نطاق الوصول إلى فواتير الشراء.',
+    en: 'Could not load access to purchase invoices.',
+  ),
   saved(ar: 'تم حفظ المسودة', en: 'Draft saved'),
   deleted(ar: 'تم حذف المسودة', en: 'Draft deleted'),
   postedMessage(ar: 'تم ترحيل الفاتورة', en: 'Invoice posted'),

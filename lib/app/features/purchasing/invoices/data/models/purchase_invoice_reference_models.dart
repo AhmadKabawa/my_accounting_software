@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/product_line/product_image_url_resolver.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_reference_data.dart';
 
@@ -24,7 +25,18 @@ abstract final class PurchaseInvoiceReferenceModels {
         modelCode: row['model_code'] as String?,
         brandId: _optionalId(row['brand_id']),
         productTypeId: _optionalId(row['product_type_id']),
+        imageUrl: _primaryImage(row['product_images']),
       );
+
+  static String? _primaryImage(Object? images) {
+    if (images is! List) return null;
+    for (final image in images.whereType<Map<String, Object?>>()) {
+      if (image['is_primary'] != true) continue;
+      final url = ProductImageUrlResolver.resolve(image['image_url']);
+      if (url != null) return url;
+    }
+    return null;
+  }
 
   static PurchaseFilterOption filterOption(Map<String, Object?> row) =>
       PurchaseFilterOption(_id(row['id']), row['name'] as String);

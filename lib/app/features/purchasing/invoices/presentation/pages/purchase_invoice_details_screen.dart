@@ -162,19 +162,20 @@ class PurchaseInvoiceDetailsScreen extends StatelessWidget {
                                       ],
                                       if (ready.failure case final failure?)
                                         _DetailMessage(failure.messageKey),
-                                      PurchaseInvoiceDocumentActions(
-                                        access: snapshot,
-                                        state: ready,
-                                        editor: cubit,
-                                        canSeeCosts: PurchaseInvoiceAccess.can(
-                                          snapshot,
-                                          PurchaseInvoiceAccess.costsPermission,
-                                        ),
-                                      ),
                                       PurchaseInvoiceReadView(
                                         displayMode: displayMode,
                                         invoice: invoice,
                                         access: snapshot,
+                                        actions: PurchaseInvoiceDocumentActions(
+                                          access: snapshot,
+                                          state: ready,
+                                          editor: cubit,
+                                          canSeeCosts: PurchaseInvoiceAccess.can(
+                                            snapshot,
+                                            PurchaseInvoiceAccess
+                                                .costsPermission,
+                                          ),
+                                        ),
                                         groupActionsBuilder:
                                             purchaseInvoiceDraftActions(
                                               context,
