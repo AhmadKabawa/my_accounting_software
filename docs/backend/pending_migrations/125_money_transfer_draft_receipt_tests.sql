@@ -1,4 +1,4 @@
--- Run after candidate in an outer transaction ending with ROLLBACK.
+-- Run after the candidate in an outer transaction ending in ROLLBACK.
 create function pg_temp.drawer_actor(p_role bigint,p_branch bigint,p_terminal bigint)
 returns uuid language plpgsql as $$
 declare
@@ -71,6 +71,15 @@ begin
   perform pg_temp.drawer_jwt(creator);
   set local role authenticated;
   if public.get_money_transfer_draft_receipt(key) is not null then raise exception 'Unknown key has a receipt'; end if;
+  begin
+    perform public.save_money_transfer_draft(key,from_account,to_account,4,4,t,null,'  synthetic  ');
+    raise exception using errcode='ZZ025',message='Discard first transfer transaction';
+  exception when sqlstate 'ZZ025' then null;
+  end;
+  if public.get_money_transfer_draft_receipt(key) is not null
+     or exists(select 1 from public.money_transfers m where m.created_by=creator) then
+    raise exception 'Aborted first save left a visible draft or receipt';
+  end if;
   first_save:=public.save_money_transfer_draft(key,from_account,to_account,4,4,t,null,'  synthetic  ');
   transfer:=(first_save->>'transfer_id')::bigint;
   replay:=public.get_money_transfer_draft_receipt(key);
