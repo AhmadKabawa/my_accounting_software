@@ -77,26 +77,6 @@ extension _PosSaleCartHeader on _PosSaleState {
               Expanded(flex: 2, child: customer),
             ],
           ),
-          if (!_compact) Row(
-              children: [
-                const AppIcon(
-                  AppIcons.sale,
-                  tone: AppIconTone.primary,
-                  size: AppIconSize.sm,
-                ),
-                SizedBox(width: context.ui.spacing.xs),
-                const Flexible(
-                  child: AppText(
-                    PosWorkspaceKeys.currentInvoice,
-                    type: AppTextType.titleSmall,
-                    maxLines: 1,
-                    useEllipsis: true,
-                  ),
-                ),
-                SizedBox(width: context.ui.spacing.xs),
-                Expanded(flex: 2, child: customer),
-              ],
-            ),
           context.ui.spacing.gap(AppSpacing.xs),
           Row(
             children: [

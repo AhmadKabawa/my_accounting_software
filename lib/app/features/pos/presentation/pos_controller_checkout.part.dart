@@ -34,7 +34,7 @@ extension PosControllerCheckoutExtension on PosController {
 
   Future<void> hold() => perform(() async {
     if (basket?.pending != null || basket!.lines.isEmpty) return;
-    await this.save();
+    await save();
     await newSale();
   });
 
@@ -51,7 +51,7 @@ extension PosControllerCheckoutExtension on PosController {
       'p_uuid': sale.uuid,
       'p_header': {
         ...sale.header,
-        if (dueDate != null) 'due_date': dueDate,
+        'due_date': ?dueDate,
       },
       'p_items': sale.items,
       'p_tenders': tenders,

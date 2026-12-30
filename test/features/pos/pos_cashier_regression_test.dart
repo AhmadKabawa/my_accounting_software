@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
@@ -10,6 +11,7 @@ import 'package:accounting_software/app/features/pos/presentation/localization/p
 import 'package:accounting_software/app/features/pos/presentation/pos_cart.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_customer.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_line_editor.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_sale.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_shift_open.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_widgets.dart';
@@ -414,4 +416,42 @@ void main() {
     await controller.closeBasketTab(1);
     expect(controller.basketTabs, hasLength(1));
   });
+
+  for (final switchTab in [false, true]) {
+    final change = switchTab ? 'changing tabs' : 'merging variants';
+    testWidgets('stale quantity confirmation is ignored after $change', (
+      tester,
+    ) async {
+      final c = cashierController();
+      await _sale(tester, c);
+      await tester.tap(find.byKey(const ValueKey('pos.quantity.0')));
+      await tester.pumpAndSettle();
+      final editor = find.byType(PosLineEditor);
+      final input = find.descendant(
+        of: editor,
+        matching: find.byType(EditableText),
+      );
+      await tester.enterText(input, '9');
+      final confirm = tester.widget<AppIconButton>(find.descendant(
+        of: editor,
+        matching: find.byWidgetPredicate(
+          (w) => w is AppIconButton && w.tooltipKey == PosKeys.confirm,
+        ),
+      )).onPressed!;
+      final replacement = c.basket!.lines.last.variant;
+      if (switchTab) {
+        await c.addBasketTab();
+        await c.add(replacement);
+      } else {
+        await c.replaceVariant(0, replacement);
+      }
+      // Replay the old callback before the next frame disposes the editor.
+      confirm();
+      await tester.pumpAndSettle();
+      expect(c.basket!.lines.single.variant.id, replacement.id);
+      expect(c.basket!.lines.single.quantity, Decimal.fromInt(switchTab ? 1 : 4));
+      expect(editor, findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

@@ -137,7 +137,7 @@ extension _PosSaleLayout on _PosSaleState {
       (sum, line) => sum + line.quantity,
     );
     final total = AmountFormatter.format(
-      this._visibleTotal(basket),
+      _visibleTotal(basket),
       currency: posCurrency(c, basket.currency),
     );
     return Align(

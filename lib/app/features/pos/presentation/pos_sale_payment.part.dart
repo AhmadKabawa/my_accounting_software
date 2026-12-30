@@ -156,7 +156,7 @@ extension _PosSalePayment on _PosSaleState {
     final shift = c.shift;
     final reason = c.notice ?? PosKeys.error;
     Widget panel(VoidCallback cancel, VoidCallback retry) => AlertDialog(
-      title: const AppText(PosKeys.pay),
+      title: const AppText(PosKeys.paymentTitle),
       content: SingleChildScrollView(child: AppText(reason)),
       actions: [
         AppButton(

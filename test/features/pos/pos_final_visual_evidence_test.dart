@@ -11,6 +11,7 @@ import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_models.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_cart.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
+import 'package:accounting_software/app/features/pos/presentation/pos_line_editor.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_payment.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_sale.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_shift_open.dart';
@@ -232,6 +233,7 @@ void main() {
           secondCurrency: true,
           options: true,
           hasHeldDraft: true,
+          checkout: CashierCheckoutHarness(total: '125.00'),
         );
         final name = '${width.toInt()}-${dark ? 'dark' : 'light'}';
         setScreenSize(tester, _screen(width));
@@ -280,7 +282,27 @@ void main() {
           expect(tester.takeException(), isNull);
         }
         expect(_button(PosKeys.pay).hitTestable(), findsOneWidget);
+        expect(_button(PosKeys.cashCustomer), findsOneWidget);
+        expect(_button(PosKeys.quickCash).hitTestable(), findsOneWidget);
+        expect(
+          tester.getRect(_button(PosKeys.quickCash)).bottom,
+          lessThanOrEqualTo(tester.getRect(_button(PosKeys.pay)).top),
+        );
         await _capture(tester, 'sale-$name');
+
+        await tester.tap(find.byKey(const ValueKey('pos.quantity.0')));
+        await tester.pumpAndSettle();
+        expect(find.byType(PosLineEditor), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await _capture(tester, 'quantity-$name');
+
+        await tester.tap(_button(PosKeys.pay));
+        await tester.pumpAndSettle();
+        final form = tester.widget<PosPayment>(find.byType(PosPayment));
+        expect(form.onDismiss != null, width >= 1366);
+        expect(_button(PosKeys.finish).hitTestable(), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await _capture(tester, 'checkout-$name');
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();
         await tester.pumpWidget(

@@ -19,24 +19,20 @@ extension _PosSaleSummary on _PosSaleState {
     final hasLines = basket.lines.isNotEmpty;
     final hold = AppButton(
       PosKeys.hold,
-      icon: AppIcons.block,
       onPressed: c.editable && hasLines ? _hold : null,
       variant: AppButtonVariant.outlined,
       size: AppButtonSize.small,
     );
-    final quickCash = PosAction(
+    final quickCash = AppButton(
       PosKeys.quickCash,
       icon: AppIcons.payment,
-      primary: true,
-      large: true,
       expand: true,
       onPressed: c.canPay ? _quickCash : null,
     );
-    final pay = PosAction(
+    final pay = AppButton(
       PosKeys.pay,
-      icon: AppIcons.payment,
-      primary: true,
-      large: true,
+      variant: AppButtonVariant.outlined,
+      size: AppButtonSize.small,
       expand: true,
       onPressed: c.canPay ? _pay : null,
     );
@@ -54,7 +50,7 @@ extension _PosSaleSummary on _PosSaleState {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (discountAmount > Decimal.zero) ...[
+              if (!_expandedDue && discountAmount > Decimal.zero) ...[
                 PosSummaryRow(
                   label: PosKeys.discount,
                   labelType: AppTextType.bodySmall,
@@ -63,7 +59,7 @@ extension _PosSaleSummary on _PosSaleState {
                 ),
                 context.ui.spacing.gap(AppSpacing.xs),
               ],
-              if (c.draft?['tax'] case final Object tax) ...[
+              if (c.draft?['tax'] case final Object tax when !_expandedDue) ...[
                 PosSummaryRow(
                   label: PosKeys.tax,
                   labelType: AppTextType.bodySmall,
@@ -77,18 +73,18 @@ extension _PosSaleSummary on _PosSaleState {
                 onTap: () => _updateUi(() => _expandedDue = !_expandedDue),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: AppText(
-                      PosKeys.total,
-                      type: AppTextType.titleMedium,
-                      color: muted,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: AppText(
+                        PosWorkspaceKeys.amountDue,
+                        type: AppTextType.titleMedium,
+                        color: muted,
+                      ),
                     ),
-                  ),
-                  SizedBox(width: context.ui.spacing.sm),
-                  posMoney(c, amount, large: true, approx: serverTotal == null),
-                ],
+                    SizedBox(width: context.ui.spacing.sm),
+                    posMoney(c, amount, large: true, approx: serverTotal == null),
+                  ],
                 ),
               ),
               if (_expandedDue && basket.pending == null)
@@ -105,62 +101,53 @@ extension _PosSaleSummary on _PosSaleState {
                       ? null
                       : () => c.recover(startNextSale: true),
                 ),
-              ] else if (!_compact &&
-                  c.removed == null && !c.can('sales.discount')) ...[
-                context.ui.spacing.gap(AppSpacing.xs),
-                Row(
-                  children: [
-                    Flexible(child: hold),
-                    SizedBox(width: context.ui.spacing.xs),
-                    Expanded(child: quickCash),
-                    SizedBox(width: context.ui.spacing.xs),
-                    Expanded(child: pay),
-                  ],
-                ),
               ] else ...[
-                context.ui.spacing.gap(AppSpacing.xs),
-                Wrap(
-                  spacing: context.ui.spacing.xs,
-                  runSpacing: context.ui.spacing.xs,
-                  alignment: WrapAlignment.spaceBetween,
-                  children: [
-                    if (c.removed != null)
-                      AppButton(
-                        PosKeys.undo,
-                        icon: AppIcons.undo,
-                        onPressed: c.editable ? c.undo : null,
-                        variant: AppButtonVariant.outlined,
-                        size: AppButtonSize.small,
-                      ),
-                    if (c.can('sales.discount'))
-                      AppDropdownMenu(
-                        anchorBuilder: (context, toggle, open) {
-                          _toggleDiscount = toggle;
-                          return AppButton(
-                            PosKeys.discount,
-                            onPressed: c.editable ? toggle : null,
-                            variant: AppButtonVariant.outlined,
-                          );
-                        },
-                        children: [
-                          SizedBox(
-                            width: AppComponentSize.fieldMediumWidth.of(context),
-                            child: PosInlineDiscount(
-                              controller: c,
-                              onApplied: () => _toggleDiscount?.call(),
+                if (c.removed != null || c.can('sales.discount')) ...[
+                  context.ui.spacing.gap(AppSpacing.xs),
+                  Wrap(
+                    spacing: context.ui.spacing.xs,
+                    runSpacing: context.ui.spacing.xs,
+                    alignment: WrapAlignment.spaceBetween,
+                    children: [
+                      if (c.removed != null)
+                        AppButton(
+                          PosKeys.undo,
+                          icon: AppIcons.undo,
+                          onPressed: c.editable ? c.undo : null,
+                          variant: AppButtonVariant.outlined,
+                          size: AppButtonSize.small,
+                        ),
+                      if (c.can('sales.discount'))
+                        AppDropdownMenu(
+                          anchorBuilder: (context, toggle, open) {
+                            _toggleDiscount = toggle;
+                            return AppButton(
+                              PosKeys.discount,
+                              onPressed: c.editable ? toggle : null,
+                              variant: AppButtonVariant.outlined,
+                            );
+                          },
+                          children: [
+                            SizedBox(
+                              width: AppComponentSize.fieldMediumWidth.of(context),
+                              child: PosInlineDiscount(
+                                controller: c,
+                                onApplied: () => _toggleDiscount?.call(),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    hold,
-                  ],
-                ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ],
+                context.ui.spacing.gap(AppSpacing.xs),
+                quickCash,
                 context.ui.spacing.gap(AppSpacing.xs),
                 Row(
                   children: [
-                    Expanded(child: quickCash),
-                    SizedBox(width: context.ui.spacing.xs),
                     Expanded(child: pay),
+                    SizedBox(width: context.ui.spacing.xs),
+                    hold,
                   ],
                 ),
               ],

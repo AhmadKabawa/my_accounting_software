@@ -280,4 +280,19 @@ void main() {
     expect(c.basket!.invoiceNumber, 'DRAFT-500');
     expect(c.draft, isNull);
   });
+
+  testWidgets('F4 never posts a preview with an outstanding balance', (
+    tester,
+  ) async {
+    final flow = CashierCheckoutHarness()..remaining = '0.01';
+    final c = cashierController(checkout: flow);
+    await _sale(tester, c);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f4);
+    await tester.pumpAndSettle();
+    expect(flow.previews, 1);
+    expect(flow.submissions, 0);
+    expect(c.notice, PosKeys.quickCashFailed);
+    expect(find.byType(PosPayment), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

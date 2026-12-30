@@ -50,6 +50,7 @@ class CashierCheckoutHarness {
   final Completer<void>? previewGate;
   PosJson? request;
   PosJson? previewRequest;
+  String remaining = '0';
   bool recovered = false;
   bool failSave = false;
   int statusChecks = 0;
@@ -295,7 +296,12 @@ class _Repo extends PosRepository {
           ],
           'change': null,
         };
-        return {...plan, 'total': flow.total, 'remaining': '0', 'plan': plan};
+        return {
+          ...plan,
+          'total': flow.total,
+          'remaining': flow.remaining,
+          'plan': plan,
+        };
       case 'pos_save_draft':
         if (harness!.failSave) throw const NetworkFailure();
         return {
