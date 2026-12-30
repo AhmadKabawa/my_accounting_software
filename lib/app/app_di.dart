@@ -11,6 +11,7 @@ import 'package:accounting_software/app/features/purchasing/returns/di/returns_d
 import 'package:accounting_software/app/features/accounting/di/accounting_di.dart';
 import 'package:accounting_software/app/features/sales/di/sales_di.dart';
 import 'package:accounting_software/app/features/pos/di/pos_di.dart';
+import 'package:accounting_software/app/features/sales_portal/di/portal_di.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_models.dart'
     show posUuid;
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
@@ -132,6 +133,7 @@ Future<void> initServiceLocator() async {
   );
   initOpeningBalancesDI();
   initPosDI();
+  initPortalDI();
   initSalesDI();
   initInventoryDI();
   initReorderDI();
