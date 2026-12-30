@@ -301,6 +301,29 @@ final class PosPaymentPreview {
   final String remaining;
   final List<PosPaymentTender> tenders;
   final PosPaymentChange? change;
+  bool matchesExactCash(PosPaymentAccount account, Decimal expected) {
+    bool matches(List<PosPaymentTender> lines) {
+      if (lines.length != 1) return false;
+      final line = lines.single;
+      return line.method == 'CASH' &&
+          line.accountId == account.accountId &&
+          line.currencyId == account.currencyId &&
+          posDecimal(line.amount) == expected &&
+          posDecimal(line.settled) == expected;
+    }
+
+    return account.accountType == 'CASH' &&
+        expected > Decimal.zero &&
+        posDecimal(total) == expected &&
+        posDecimal(remaining) == Decimal.zero &&
+        posDecimal(paid) == expected &&
+        posDecimal(plan.paid) == expected &&
+        change == null &&
+        plan.change == null &&
+        matches(tenders) &&
+        matches(plan.tenders);
+  }
+
   factory PosPaymentPreview.fromJson(PosJson json) => PosPaymentPreview(
     plan: PosPaymentPlan.fromJson(Map<String,dynamic>.from(json['plan'] as Map)),
     total: _posText(json['total']), paid: _posText(json['paid']),

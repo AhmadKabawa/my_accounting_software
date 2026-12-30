@@ -134,7 +134,7 @@ class _PosPaymentState extends State<PosPayment> {
         sameCurrency ? total.toString() : '',
       ),
     );
-    if (sameCurrency) {
+    if (sameCurrency && c.notice == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _preview();
       });

@@ -6,6 +6,11 @@ extension _PosSaleLayout on _PosSaleState {
     final pending = basket.pending != null;
     final showingInvoice = _compact && _invoiceOpen && !pending;
     final paymentOpen = _payment != null;
+    final locked = paymentOpen || _preparingPayment;
+    Widget guard(Widget child) => ExcludeFocus(
+      excluding: locked,
+      child: IgnorePointer(ignoring: locked, child: child),
+    );
     final catalog = pending
         ? null
         : KeyedSubtree(
@@ -20,7 +25,7 @@ extension _PosSaleLayout on _PosSaleState {
               controller: c,
               focus: searchFocus,
               scanService: widget.scanService,
-              scanEnabled: !showingInvoice,
+              scanEnabled: !showingInvoice && !locked,
               onScan: _scan,
               onAdded: _focus,
             ),
@@ -40,7 +45,7 @@ extension _PosSaleLayout on _PosSaleState {
       onVariant: (i) => _edit(i, PosLineEdit.variant),
     );
     return CallbackShortcuts(
-      bindings: {
+      bindings: locked ? const {} : {
         const SingleActivator(LogicalKeyboardKey.f2): _search,
         const SingleActivator(LogicalKeyboardKey.f4, includeRepeats: false): _quickCash,
         const SingleActivator(LogicalKeyboardKey.f7, includeRepeats: false): () =>
@@ -87,10 +92,12 @@ extension _PosSaleLayout on _PosSaleState {
             catalogFirst: true,
             scrollHeader: !pending,
             compactMode: _compact,
-            header: _buildHeader(context),
-            cartHeader: pending || _browsing ? null : _buildCartHeader(context),
-            catalog: _compact ? null : catalog,
-            mobileCatalogAction: showingInvoice
+            header: guard(_buildHeader(context)),
+            cartHeader: pending || _browsing || paymentOpen
+                ? null
+                : guard(_buildCartHeader(context)),
+            catalog: _compact || catalog == null ? null : guard(catalog),
+            mobileCatalogAction: showingInvoice && !locked
                 ? AppButton(
                     PosKeys.search,
                     icon: AppIcons.back,
@@ -100,7 +107,7 @@ extension _PosSaleLayout on _PosSaleState {
                     variant: AppButtonVariant.outlined,
                   )
                 : null,
-            cart: paymentOpen ? _payment! : (_compact && catalog != null
+            cart: paymentOpen ? _payment! : guard(_compact && catalog != null
                 ? Stack(
                     fit: StackFit.expand,
                     children: [
@@ -115,7 +122,7 @@ extension _PosSaleLayout on _PosSaleState {
                 : cart),
             summary: paymentOpen
                 ? const SizedBox.shrink()
-                : (_browsing
+                : guard(_browsing
                     ? _invoiceButton(context, basket)
                     : _buildSummary(context, basket)),
           ),
@@ -130,7 +137,7 @@ extension _PosSaleLayout on _PosSaleState {
       (sum, line) => sum + line.quantity,
     );
     final total = AmountFormatter.format(
-      basket.estimate,
+      this._visibleTotal(basket),
       currency: posCurrency(c, basket.currency),
     );
     return Align(

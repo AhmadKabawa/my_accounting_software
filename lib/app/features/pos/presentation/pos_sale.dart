@@ -43,6 +43,7 @@ part 'pos_sale_actions.part.dart';
 part 'pos_sale_header.part.dart';
 part 'pos_sale_cart_header.part.dart';
 part 'pos_sale_layout.part.dart';
+part 'pos_sale_payment.part.dart';
 part 'pos_sale_summary.part.dart';
 
 class PosSale extends StatefulWidget {
@@ -77,7 +78,7 @@ class _PosSaleState extends State<PosSale> {
   PosLineEdit? _editingMode;
   String? _editingBasket;
   bool _expandedDue = false;
-  bool _quickCashBusy = false;
+  bool _preparingPayment = false;
   Widget? _payment;
   bool modal = false;
   bool _compact = true;
@@ -133,7 +134,7 @@ class _PosSaleState extends State<PosSale> {
   }
 
   void _focus() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (mounted && !modal && c.editable && !_compact) {
+    if (mounted && !modal && _payment == null && c.editable && !_compact) {
       searchFocus.requestFocus();
     }
   });

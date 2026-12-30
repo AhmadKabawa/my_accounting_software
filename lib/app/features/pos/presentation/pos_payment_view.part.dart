@@ -12,7 +12,7 @@ extension _PosPaymentView on _PosPaymentState {
         c.online &&
         remaining >= Decimal.zero &&
         (remaining == Decimal.zero || c.basket!.customerId != null);
-    final narrow =
+    final narrow = widget.onDismiss != null ||
         MediaQuery.sizeOf(context).width <
         AppComponentSize.formDialogWidth.tablet;
     final cancel = AppButton(
@@ -60,7 +60,7 @@ extension _PosPaymentView on _PosPaymentState {
                 tone: AppIconTone.primary,
               ),
               SizedBox(width: context.ui.spacing.sm),
-              const AppText(PosKeys.pay, type: AppTextType.titleLarge),
+              const Flexible(child: AppText(PosKeys.pay, type: AppTextType.titleLarge)),
             ],
           ),
           content: SizedBox(

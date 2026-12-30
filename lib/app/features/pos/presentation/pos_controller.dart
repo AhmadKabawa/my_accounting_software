@@ -156,6 +156,7 @@ class PosController extends Cubit<int> {
     await _persistSnapshot(key, next);
     if (isClosed) return;
     _requireShiftScope(value);
+    if (session != value.id) lastReceipt = null;
     shift = value;
     priceLists
       ..clear()

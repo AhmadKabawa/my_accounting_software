@@ -1,10 +1,20 @@
 part of 'pos_sale.dart';
 
 extension _PosSaleSummary on _PosSaleState {
+  Money _visibleTotal(PosBasket basket) {
+    final draft = c.draft;
+    final total = draft?['total_amount'];
+    if (total == null || draft?['uuid'] != basket.uuid ||
+        draft?['currency_id'] != basket.currency) {
+      return basket.estimate;
+    }
+    return Money.fromRaw(total, basket.currency);
+  }
+
   Widget _buildSummary(BuildContext context, PosBasket basket) {
     final discountAmount = posDecimal(basket.discount);
     final serverTotal = c.draft?['total_amount'];
-    final amount = serverTotal == null ? basket.estimate : Money.fromRaw(serverTotal, basket.currency);
+    final amount = _visibleTotal(basket);
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final hasLines = basket.lines.isNotEmpty;
     final hold = AppButton(

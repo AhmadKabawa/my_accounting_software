@@ -3,9 +3,20 @@ part of 'pos_controller.dart';
 extension PosControllerCheckoutExtension on PosController {
   Future<void> save() async {
     await scans.drained;
+    final source = basket!;
+    final activeShift = shift!;
     draft = null;
-    draft = await repo.save(session!, basket!);
-    basket = PosBasket.fromDraft(draft!);
+    final result = await repo.save(activeShift.id, source);
+    if (isClosed || !identical(basket, source) || !identical(shift, activeShift)) {
+      throw const ServerFailure();
+    }
+    _requireShiftScope(activeShift);
+    final saved = PosBasket.fromDraft(result);
+    if (saved.uuid != source.uuid || saved.currency != source.currency) {
+      throw const ServerFailure();
+    }
+    draft = result;
+    basket = saved;
     if (basket!.customerId != null) {
       try {
         customerContext = await repo.customerContext(
@@ -32,7 +43,16 @@ extension PosControllerCheckoutExtension on PosController {
       notice = PosKeys.offline;
       return;
     }
-    if (basket!.pending != null) return;
+    final activeShift = shift!;
+    _requireShiftScope(activeShift);
+    if (basket?.pending != null || basket?.receipt != null ||
+        request['p_uuid'] != basket?.uuid || request['p_session'] != session) {
+      return;
+    }
+    if (!allowed || !can('sales.create') || !can('sales.post') ||
+        !can('finance.payments') || activeShift.cashierUserId != _user) {
+      throw const PermissionFailure();
+    }
     basket = basket!.change(pending: request);
     await persist();
     final recovery = PosCheckoutRecovery(

@@ -147,4 +147,54 @@ void main() {
     expect(checkout.submissions, 1);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('F4 requires payment permission even from the keyboard', (
+    tester,
+  ) async {
+    final flow = CashierCheckoutHarness();
+    final c = cashierController(checkout: flow);
+    when(() => c.access.canOperate(const Permission('finance.payments')))
+        .thenReturn(false);
+    await _sale(tester, c);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f4);
+    await tester.pumpAndSettle();
+    expect(c.draft, isNull);
+    expect(flow.previews, 0);
+    expect(flow.submissions, 0);
+  });
+
+  testWidgets('F4 leaves ambiguous cash accounts for manual review', (
+    tester,
+  ) async {
+    final flow = CashierCheckoutHarness(cashAccounts: 2);
+    final c = cashierController(checkout: flow);
+    await _sale(tester, c);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f4);
+    await tester.pumpAndSettle();
+    expect(c.notice, PosKeys.cashAccountAmbiguous);
+    expect(find.byType(PosPayment), findsOneWidget);
+    expect(flow.previews, 0);
+    expect(flow.submissions, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('F4 ignores a preview after the basket has changed', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    final flow = CashierCheckoutHarness(previewGate: gate);
+    final c = cashierController(checkout: flow);
+    await _sale(tester, c);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f4);
+    await tester.pump();
+    expect(flow.previews, 1);
+    await c.newSale();
+    final fresh = c.basket;
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(flow.submissions, 0);
+    expect(c.basket, same(fresh));
+    expect(c.lastReceipt, isNull);
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -46,7 +46,7 @@ extension _PosPaymentCheckout on _PosPaymentState {
     await c.submit(request);
     if (!mounted) return;
     if (c.basket!.receipt != null || c.basket!.pending != null) {
-      Navigator.pop(context);
+      _dismiss();
       return;
     }
 

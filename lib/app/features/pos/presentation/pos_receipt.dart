@@ -101,12 +101,20 @@ class _PosReceiptState extends State<PosReceipt> {
     }
   }
 
+  void _leaveReceipt() {
+    if (printing) return;
+    if (widget.receiptData != null) {
+      Navigator.of(context).pop();
+    } else {
+      c.newSale();
+    }
+  }
+
   @override
   Widget build(BuildContext context) => CallbackShortcuts(
     bindings: {
-      const SingleActivator(LogicalKeyboardKey.enter): () {
-        if (!printing) c.newSale();
-      },
+      const SingleActivator(LogicalKeyboardKey.enter, includeRepeats: false):
+          _leaveReceipt,
     },
     child: Focus(
       autofocus: true,
@@ -239,12 +247,16 @@ class _PosReceiptState extends State<PosReceipt> {
                     ),
                     context.ui.spacing.gap(AppSpacing.md),
                     PosAction(
-                      PosKeys.newSale,
-                      icon: AppIcons.add,
+                      widget.receiptData == null
+                          ? PosKeys.newSale
+                          : PosKeys.backToSale,
+                      icon: widget.receiptData == null
+                          ? AppIcons.add
+                          : AppIcons.back,
                       primary: true,
                       large: true,
                       expand: true,
-                      onPressed: printing ? null : c.newSale,
+                      onPressed: printing ? null : _leaveReceipt,
                     ),
                   ],
                 ),
