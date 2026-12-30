@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:dartz/dartz.dart' hide State;
+import 'package:accounting_software/app/core/foundation/request_id.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
@@ -56,6 +57,7 @@ class EmployeeEditor extends StatefulWidget {
 }
 
 class _EmployeeEditorState extends State<EmployeeEditor> {
+  late final _requestId = newRequestId();
   late final _name = TextEditingController(text: widget.original?.party?.name);
   late final _phone = TextEditingController(
     text: widget.original?.party?.phone,
@@ -93,6 +95,7 @@ class _EmployeeEditorState extends State<EmployeeEditor> {
     if (!_validBranch || _name.text.trim().isEmpty)
       return const EntityEditorFailure(EmployeeKeys.required);
     final draft = EmployeeDraft(
+      requestId: _requestId,
       name: _name.text,
       phone: _optional(_phone),
       code: _optional(_code),
@@ -119,7 +122,7 @@ class _EmployeeEditorState extends State<EmployeeEditor> {
       setState(() => _retainedParty = result.retainedPartyId);
     }
     return EntityEditorFailure(
-      result.failure?.messageKey ?? EmployeeKeys.missingPermissions,
+      result.createIssue?.key ?? result.failure!.messageKey,
     );
   }
 
