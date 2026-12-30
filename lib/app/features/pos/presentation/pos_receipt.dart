@@ -24,16 +24,18 @@ class PosReceipt extends StatefulWidget {
     super.key,
     required this.controller,
     required this.printer,
+    this.receiptData,
   });
   final PosController controller;
   final PrintDocumentService printer;
+  final PosJson? receiptData;
   @override
   State<PosReceipt> createState() => _PosReceiptState();
 }
 
 class _PosReceiptState extends State<PosReceipt> {
   PosController get c => widget.controller;
-  PosJson get receipt => c.basket!.receipt!;
+  PosJson get receipt => widget.receiptData ?? c.basket!.receipt!;
   int get currency => receipt['currency_id'] as int;
   bool printing = false;
   bool printFailed = false;
