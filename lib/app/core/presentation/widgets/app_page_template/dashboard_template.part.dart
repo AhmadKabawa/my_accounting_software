@@ -9,7 +9,27 @@ class DashboardTemplate extends StatelessWidget {
     this.state = AppPageState.content,
     this.errorKey,
     this.emptyState,
-  });
+  }) : body = null,
+       subtitle = null,
+       action = null;
+
+  /// Natural-height dashboard with independently loaded sections. The frame
+  /// owns the only scroll view. The existing fixed-card grid remains unchanged.
+  const DashboardTemplate.sections({
+    super.key,
+    required this.titleKey,
+    required Widget child,
+    this.subtitle,
+    this.action,
+  }) : body = child,
+       cards = const [],
+       state = AppPageState.content,
+       emptyState = null,
+       errorKey = null;
+
+  final Widget? body;
+  final Widget? subtitle;
+  final Widget? action;
 
   final AppKey titleKey;
   final List<Widget> cards;
@@ -19,29 +39,46 @@ class DashboardTemplate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (body case final content?) {
+      return AppPageBody(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppPageHeader(
+              titleKey: titleKey,
+              subtitle: subtitle,
+              primaryAction: action,
+            ),
+            content,
+          ],
+        ),
+      );
+    }
     return Align(
       alignment: AlignmentDirectional.topCenter,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: ScreenEngine.maxContentWidth(context)),
-        child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppPageHeader(titleKey: titleKey),
-        state == AppPageState.error
-            ? InlineBanner(
-                messageKey: errorKey ?? TemplateKeys.defaultError,
-                variant: InlineBannerVariant.error,
-              )
-            : const SizedBox.shrink(),
-        Expanded(
-          child: switch (state) {
-            AppPageState.loading => const AppSkeleton.card(),
-            AppPageState.empty => _emptyState(),
-            AppPageState.content || AppPageState.error =>
-              cards.isEmpty ? _emptyState() : _cardsGrid(context),
-          },
+        constraints: BoxConstraints(
+          maxWidth: ScreenEngine.maxContentWidth(context),
         ),
-      ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppPageHeader(titleKey: titleKey),
+            state == AppPageState.error
+                ? InlineBanner(
+                    messageKey: errorKey ?? TemplateKeys.defaultError,
+                    variant: InlineBannerVariant.error,
+                  )
+                : const SizedBox.shrink(),
+            Expanded(
+              child: switch (state) {
+                AppPageState.loading => const AppSkeleton.card(),
+                AppPageState.empty => _emptyState(),
+                AppPageState.content || AppPageState.error =>
+                  cards.isEmpty ? _emptyState() : _cardsGrid(context),
+              },
+            ),
+          ],
         ),
       ),
     );
