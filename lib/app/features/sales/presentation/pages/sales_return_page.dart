@@ -208,6 +208,7 @@ class _ReturnEditorState extends State<_ReturnEditor> {
                 const InlineBanner(messageKey: SalesKeys.noRemaining)
               else ...[
                 AppScanInput(
+                  screenId: 'sales_return',
                   scanService: sl<ScanService>(),
                   labelKey: SalesKeys.barcode,
                   enabled: !state.locked,

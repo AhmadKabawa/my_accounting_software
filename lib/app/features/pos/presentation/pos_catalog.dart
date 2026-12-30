@@ -1,10 +1,12 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+
 import '../domain/pos_keys.dart';
 import '../domain/pos_final_models.dart';
 import 'pos_catalog_filters.dart';
@@ -104,7 +106,9 @@ class _PosCatalogState extends State<PosCatalog> {
         query: search.text.trim(),
         category: category,
         onlyAvailable: available,
-        sort: prefs.bestSelling ? PosCatalogSort.bestSelling : PosCatalogSort.name,
+        sort: prefs.bestSelling
+            ? PosCatalogSort.bestSelling
+            : PosCatalogSort.name,
         limit: _pageSize,
         offset: _offset,
       );
@@ -208,8 +212,7 @@ class _PosCatalogState extends State<PosCatalog> {
   Widget build(BuildContext context) {
     final shown = products
         .where(
-          (row) =>
-              !favoritesOnly || prefs.favorites.contains(row.productId),
+          (row) => !favoritesOnly || prefs.favorites.contains(row.productId),
         )
         .toList();
     return Column(
@@ -217,6 +220,7 @@ class _PosCatalogState extends State<PosCatalog> {
       children: [
         if (widget.scanService case final scanService?)
           AppScanInput(
+            screenId: 'pos',
             key: ValueKey(_inputRevision),
             scanService: scanService,
             onScan: widget.onScan ?? (_) {},

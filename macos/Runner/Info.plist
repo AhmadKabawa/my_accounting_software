@@ -28,5 +28,7 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSCameraUsageDescription</key>
+	<string>يُستخدم لقراءة الباركود. Used to scan barcodes.</string>
 </dict>
 </plist>

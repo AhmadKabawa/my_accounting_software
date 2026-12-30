@@ -14,6 +14,7 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- 2026-12-29 — `AppScanInput` adds per-screen barcode on/off and an inline continuous camera (`LiveCameraScanService`, `ScanGate`, `screenId`, `continuousScan`). [Study](../briefs/camera_barcode_scan.md) · [Test](../../test/core/platform/scan/scan_gate_test.dart).
 - 2026-12-29 — `FormPageTemplate.layoutBuilder` composes document surfaces with the existing form actions and route guard. `PosLayout.settlementDetails` adds an optional scrollable end pane with a fixed footer. [Composite document recipe](../ui/recipes/composite_document.md).
 
 - 2026-12-29 — `AppEntityPicker` and its Core façade accept an optional add-button trigger and a localized manage action. Manage closes the same panel before calling the owning feature. `AppIcons.moveSortDown` pairs with `moveSortUp`. [Picker contract](../../lib/app/core/presentation/widgets/app_entity_picker/README.md).
