@@ -1,6 +1,11 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum SystemSettingsKeys implements AppKey {
+  inheritCap(ar: 'يستخدم السقف العام', en: 'Inherits global cap'),
+  ownCap(ar: 'سقف خاص بالفرع', en: 'Branch override'),
+  resetCap(ar: 'استخدم السقف العام', en: 'Use global cap'),
+  capRange(ar: 'نسبة الخصم من 0 إلى 100', en: 'Discount percentage (0–100)'),
+
   title(ar: 'إعدادات النظام', en: 'System settings'),
   overviewGroup(ar: 'إعدادات النظام', en: 'System settings'),
   printingGroup(ar: 'إعدادات الطباعة', en: 'Printing setup'),

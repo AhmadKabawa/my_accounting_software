@@ -1,3 +1,6 @@
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import '../widgets/discount_cap_card.dart';
+import '../../domain/entity/system_setting.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
@@ -72,6 +75,21 @@ class _SettingsContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spacing = context.ui.spacing;
+    final branch = context.watch<AccessCubit?>()?.state.selectedBranchId;
+    final cubit = context.read<SystemSettingsCubit>();
+    final caps = state.settings.where(
+      (r) => r.settingKey == SystemSettingKey.discountMaxPercent.code,
+    );
+    final global = caps
+        .where((r) => r.scope == SystemSettingScope.global)
+        .firstOrNull
+        ?.value;
+    final local = caps
+        .where(
+          (r) => r.scope == SystemSettingScope.branch && r.branchId == branch,
+        )
+        .firstOrNull
+        ?.value;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -88,13 +106,31 @@ class _SettingsContent extends StatelessWidget {
           AppText(group.key, type: AppTextType.titleMedium),
           for (final key in group.value) ...[
             SizedBox(height: spacing.sm),
-            SettingCard(
-              key: ValueKey(key),
-              settingKey: key,
-              rows: state.settings
-                  .where((row) => row.settingKey == key.code)
-                  .toList(growable: false),
-            ),
+            if (key == SystemSettingKey.discountMaxPercent) ...[
+              if (cubit.changeCap?.allowed(null) == true) ...[
+                DiscountCapCard(
+                  value: global,
+                  saving: state.saving,
+                  onSave: (v) => cubit.saveCap(null, v),
+                ),
+                if (branch != null && cubit.changeCap!.allowed(branch))
+                  DiscountCapCard(
+                    key: ValueKey(branch),
+                    branch: branch,
+                    value: local ?? global,
+                    inherits: local == null,
+                    saving: state.saving,
+                    onSave: (v) => cubit.saveCap(branch, v),
+                  ),
+              ],
+            ] else
+              SettingCard(
+                key: ValueKey(key),
+                settingKey: key,
+                rows: state.settings
+                    .where((row) => row.settingKey == key.code)
+                    .toList(growable: false),
+              ),
           ],
         ],
         if (state.settings.isEmpty)

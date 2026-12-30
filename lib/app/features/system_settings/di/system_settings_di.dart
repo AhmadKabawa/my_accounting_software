@@ -1,3 +1,5 @@
+import '../domain/repositories/discount_caps.dart';
+import '../data/repositories/discount_caps_remote.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import '../domain/repositories/display_preferences_repository.dart';
 import '../data/repositories/display_preferences_remote.dart';
@@ -19,9 +21,11 @@ void initSystemSettingsDI() {
     () => DisplayPreferencesRemote(sl<IApiClient>()),
   );
   sl.registerFactory(
-    () => DisplayPreferencesCubit(sl<DisplayPreferencesRepository>(),
+    () => DisplayPreferencesCubit(
+      sl<DisplayPreferencesRepository>(),
       sl<AccessCubit>().state.selectedBranchId,
-      () => sl<AccessCubit>().can(Permissions.settings.manage)),
+      () => sl<AccessCubit>().can(Permissions.settings.manage),
+    ),
   );
   sl.registerLazySingleton<SystemSettingsRemoteDataSource>(
     () => SystemSettingsRemoteDataSourceImpl(sl<IApiClient>()),
@@ -40,6 +44,13 @@ void initSystemSettingsDI() {
   );
   sl.registerFactory(
     () => SystemSettingsCubit(
+      changeCap: ChangeDiscountCap(DiscountCapsRemote(sl<IApiClient>()), (id) {
+        final access = sl<AccessCubit>();
+        return access.can(Permissions.pricing.manage) &&
+            (id == null ||
+                id == access.state.selectedBranchId &&
+                    access.canOperateInSelectedBranch);
+      }),
       getSettings: sl<GetSystemSettingsUseCase>(),
       getOpeningReadiness: sl<GetOpeningReadinessUseCase>(),
       saveSetting: sl<SaveSystemSettingUseCase>(),
