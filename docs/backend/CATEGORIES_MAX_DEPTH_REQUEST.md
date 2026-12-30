@@ -3,7 +3,7 @@
 ## Context
 The Flutter client now enforces a maximum of six category levels when creating or moving a category and excludes parent-picker options that would place a subtree beyond that limit.
 
-The live schema already has the `categories_no_cycle` trigger on `parent_id` updates. The live schema does **not** currently have a maximum-depth trigger.
+The live schema already has the `categories_no_cycle` trigger on `parent_id` updates. The approved test project now has the category depth triggers from [migration 112](applied_migrations/2026-12-29/migrations/112_category_max_depth.sql), registered as `20261229164703`. The request below describes the original proposal. Behavioral and production verification are tracked separately.
 
 ## Request
 Consider an optional database trigger/function that rejects INSERT/UPDATE of `categories.parent_id` when the resulting category subtree would exceed six levels.

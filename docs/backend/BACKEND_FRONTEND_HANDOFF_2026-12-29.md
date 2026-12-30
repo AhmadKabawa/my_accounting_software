@@ -10,3 +10,9 @@ Reviewed Flutter at main commit `8f477aa2` and backend contracts 93 and 94 on th
 | Pending B-74 | Opening readiness and system settings | Keep the current UI gate until the server contract defines branch readiness and a stable `OPENING_NOT_READY` response. Verify enabled and disabled saves with the correct role. | Global and branch scopes, readiness change between screen read and save, and rejection without settings permission. |
 
 See [PUR-04](applied_migrations/2026-12-29/94_PUR04_CONTRACT.md) and [B-61](applied_migrations/2026-12-29/93_B61_CONTRACT.md) for field-level contracts and test evidence. Flutter changes belong in a separate integration change.
+
+## Closeout evidence
+
+- Category-depth 112, color identity/hue 113 and admin access save 115 are registered in the approved test database. See [literal exports and test versions](applied_migrations/2026-12-29/LEDGER_EXPORT.md). This establishes database inventory. Client capability activation needs its own permission and route tests.
+- Stock adjustments still need the error-contract transition for stale revisions and `STOCK_CHANGED`. Validate the exact code/details and refresh behavior together when an approved backend migration is ready. The live `post_stock_adjustment(bigint)` still raises `STOCK_CHANGED` without an explicit SQLSTATE.
+- Track [database verification and blockers](applied_migrations/2026-12-29/CLOSEOUT_VERIFICATION.md) separately from Flutter CI. This branch contains no Flutter changes.
