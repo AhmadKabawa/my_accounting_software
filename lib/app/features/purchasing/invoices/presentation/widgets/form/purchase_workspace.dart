@@ -12,15 +12,15 @@ import '../../localization/purchase_entry_keys.dart';
 class PurchaseWorkspace extends StatefulWidget {
   const PurchaseWorkspace({
     super.key,
-    required this.header,
+    required this.builder,
     required this.catalog,
     required this.lines,
-    required this.footer,
     required this.invoiceFields,
     required this.state,
   });
 
-  final Widget header, catalog, lines, footer, invoiceFields;
+  final Widget Function(Widget cart, Widget? cartHeader, Widget? details) builder;
+  final Widget catalog, lines, invoiceFields;
   final PurchaseInvoiceFormReady state;
 
   @override
@@ -78,21 +78,10 @@ class _PurchaseWorkspaceState extends State<PurchaseWorkspace> {
           ],
         ),
       );
-      return PosLayout(
-        header: widget.header,
-        cart: wide
-            ? SingleChildScrollView(primary: false, child: catalog)
-            : document,
-        cartHeader: wide ? null : links,
-        summary: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (state.messageKey case final message?)
-              InlineBanner(messageKey: message, variant: InlineBannerVariant.error),
-            widget.footer,
-          ],
-        ),
-        settlementDetails: wide
+      return widget.builder(
+        wide ? SingleChildScrollView(primary: false, child: catalog) : document,
+        wide ? null : links,
+        wide
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: context.ui.spacing.sm,

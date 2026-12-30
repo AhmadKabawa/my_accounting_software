@@ -13,7 +13,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_inline_ban
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
-import '../widgets/form/purchase_workspace.dart';
+import 'package:accounting_software/app/core/presentation/widgets/pos_layout/pos_layout.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import '../../domain/purchase_invoice_reference_repository.dart';
 import '../cubit/purchase_invoice_form_cubit.dart';
@@ -24,6 +24,7 @@ import '../routing/purchase_invoices_routes.dart';
 import '../widgets/form/purchase_form_header.dart';
 import '../widgets/form/purchase_form_lines.dart';
 import '../widgets/form/purchase_form_totals.dart';
+import '../widgets/form/purchase_workspace.dart';
 
 /// New invoice ([id] null) or edit of a saved draft. Posting happens on the
 /// details screen, after the draft was saved.
@@ -105,9 +106,24 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
             footerSummary: purchaseFormTotals(state),
             layoutBuilder: (context, header, lines, footer) => PurchaseWorkspace(
               catalog: Builder(builder: items.catalog),
-              header: header,
               lines: lines,
-              footer: footer,
+              builder: (cart, cartHeader, details) => PosLayout(
+                header: header,
+                cart: cart,
+                cartHeader: cartHeader,
+                settlementDetails: details,
+                summary: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (state.messageKey case final message?)
+                      InlineBanner(
+                        messageKey: message,
+                        variant: InlineBannerVariant.error,
+                      ),
+                    footer,
+                  ],
+                ),
+              ),
               invoiceFields: PurchaseFormHeader(
                 state: state,
                 cubit: cubit,
