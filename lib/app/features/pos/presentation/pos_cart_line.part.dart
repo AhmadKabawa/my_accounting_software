@@ -11,30 +11,6 @@ extension _PosCartVariantRow on PosCart {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final hasDiscount = line.discount > Decimal.zero;
     final lowStock = line.quantity > line.variant.available;
-    final menu = AppDropdownMenu(
-      anchorBuilder: (context, toggle, open) => AppIconButton(
-        AppIcons.more,
-        tooltipKey: PosKeys.more,
-        onPressed: toggle,
-        variant: AppButtonVariant.text,
-        size: AppButtonSize.small,
-        density: AppDensity.compact,
-      ),
-      children: [
-        if (c.can('sales.discount'))
-          AppDropdownItem(
-            label: PosKeys.lineDiscount,
-            onPressed: c.editable ? () => onDiscount(index) : null,
-            icon: AppIcons.payment,
-          ),
-        if (c.can('inventory.view_other_branches'))
-          AppDropdownItem(
-            label: PosKeys.otherBranches,
-            onPressed: () => onStock(index),
-            icon: AppIcons.warehouses,
-          ),
-      ],
-    );
     final canChange = c.editable && line.variant.productId != null;
     final title =
         line.variant.title ?? PosKeys.unknownProduct.tr(context: context);
@@ -45,6 +21,7 @@ extension _PosCartVariantRow on PosCart {
         button: canChange,
         label: canChange ? PosKeys.selectVariant.tr(context: context) : null,
         child: InkWell(
+          key: ValueKey('pos.variant.$index'),
           onTap: canChange ? () => onVariant(index) : null,
           child: ConstrainedBox(
             constraints: BoxConstraints(
@@ -109,6 +86,7 @@ extension _PosCartVariantRow on PosCart {
           Flexible(
             child: AppButton.raw(
               line.quantity.toString(),
+              key: ValueKey('pos.quantity.$index'),
               onPressed: c.editable ? () => onQuantity(index) : null,
               size: AppButtonSize.small,
               density: AppDensity.compact,
@@ -129,8 +107,25 @@ extension _PosCartVariantRow on PosCart {
     final actions = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (c.can('sales.discount') || c.can('inventory.view_other_branches'))
-          menu,
+        if (c.can('sales.discount'))
+          AppIconButton(
+            AppIcons.payment,
+            key: ValueKey('pos.discount.$index'),
+            tooltipKey: PosKeys.lineDiscount,
+            size: AppButtonSize.small,
+            density: AppDensity.compact,
+            variant: AppButtonVariant.text,
+            onPressed: c.editable ? () => onDiscount(index) : null,
+          ),
+        if (c.can('inventory.view_other_branches'))
+          AppIconButton(
+            AppIcons.warehouses,
+            tooltipKey: PosKeys.otherBranches,
+            size: AppButtonSize.small,
+            density: AppDensity.compact,
+            variant: AppButtonVariant.text,
+            onPressed: () => onStock(index),
+          ),
         SizedBox(width: gap),
         AppIconButton(
           AppIcons.delete,
@@ -212,6 +207,7 @@ extension _PosCartVariantRow on PosCart {
               },
             ),
           ],
+          if (editor?.call(index, line) case final child?) child,
         ),
       ),
     );

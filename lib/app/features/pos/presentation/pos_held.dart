@@ -125,7 +125,7 @@ class _PosHeldState extends State<PosHeld> {
         refresh = choice;
       }
       if (!_canResumeIn(session)) return;
-      await c.resumeHeld(row.uuid, refresh: refresh);
+      await c.resumeHeld(row.uuid, refresh: refresh, invoiceNumber: row.invoiceNumber);
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (_canResumeIn(session)) c.report(e);

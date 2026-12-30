@@ -3,6 +3,8 @@ part of 'pos_sale.dart';
 extension _PosSaleSummary on _PosSaleState {
   Widget _buildSummary(BuildContext context, PosBasket basket) {
     final discountAmount = posDecimal(basket.discount);
+    final serverTotal = c.draft?['total_amount'];
+    final amount = serverTotal == null ? basket.estimate : Money.fromRaw(serverTotal, basket.currency);
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final hasLines = basket.lines.isNotEmpty;
     final hold = AppButton(
@@ -52,8 +54,11 @@ extension _PosSaleSummary on _PosSaleState {
                 ),
                 context.ui.spacing.gap(AppSpacing.xs),
               ],
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              InkWell(
+                key: const ValueKey('pos.due'),
+                onTap: () => _updateUi(() => _expandedDue = !_expandedDue),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Flexible(
@@ -64,9 +69,11 @@ extension _PosSaleSummary on _PosSaleState {
                     ),
                   ),
                   SizedBox(width: context.ui.spacing.sm),
-                  posMoney(c, basket.estimate, large: true, approx: true),
+                  posMoney(c, amount, large: true, approx: serverTotal == null),
                 ],
               ),
+              if (_expandedDue && basket.pending == null)
+                _summaryBreakdown(context, basket),
               if (basket.pending != null) ...[
                 context.ui.spacing.gap(AppSpacing.xs),
                 PosAction(
@@ -132,6 +139,29 @@ extension _PosSaleSummary on _PosSaleState {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _summaryBreakdown(BuildContext context, PosBasket basket) {
+    final lineDiscounts = basket.lines.fold<Decimal>(
+      Decimal.zero,
+      (sum, line) => sum + line.discount,
+    );
+    Widget detail(AppKey key, Decimal value) => PosSummaryRow(
+      label: key,
+      labelType: AppTextType.bodySmall,
+      muted: true,
+      value: posMoney(c, Money(value, basket.currency)),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        detail(PosWorkspaceKeys.subtotal, c.gross() - lineDiscounts),
+        detail(PosWorkspaceKeys.lineDiscounts, lineDiscounts),
+        detail(PosWorkspaceKeys.invoiceDiscount, posDecimal(basket.discount)),
+        if (c.draft?['tax'] case final Object tax)
+          detail(PosKeys.tax, posDecimal(tax)),
+      ],
     );
   }
 }

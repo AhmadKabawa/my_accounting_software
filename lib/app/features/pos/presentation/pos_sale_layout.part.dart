@@ -31,11 +31,12 @@ extension _PosSaleLayout on _PosSaleState {
         _updateUi(() => selected = i);
         _focus();
       },
-      onQuantity: _qty,
-      onDiscount: _discount,
+      editor: _lineEditor,
+      onQuantity: (i) => _edit(i, PosLineEdit.quantity),
+      onDiscount: (i) => _edit(i, PosLineEdit.discount),
       onStock: _stock,
       onRemove: _remove,
-      onVariant: _variant,
+      onVariant: (i) => _edit(i, PosLineEdit.variant),
     );
     return CallbackShortcuts(
       bindings: {
@@ -61,7 +62,11 @@ extension _PosSaleLayout on _PosSaleState {
           },
         },
         const SingleActivator(LogicalKeyboardKey.escape): () {
-          if (showingInvoice) _updateUi(() => _invoiceOpen = false);
+          if (_editingMode != null) {
+            _endEdit();
+          } else if (showingInvoice) {
+            _updateUi(() => _invoiceOpen = false);
+          }
         },
       },
       child: Focus(

@@ -3,6 +3,10 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 enum PosWorkspaceKeys implements AppKey {
   workspace('مساحة البيع', 'Sales workspace'),
   currentInvoice('الفاتورة الحالية', 'Current invoice'),
+  amountDue('المبلغ المستحق', 'Amount due'),
+  subtotal('المجموع بعد خصومات البنود', 'Subtotal after line discounts'),
+  lineDiscounts('خصومات البنود', 'Line discounts'),
+  invoiceDiscount('خصم الفاتورة', 'Invoice discount'),
   catalog('دليل المنتجات', 'Product catalog'),
   categories('التصنيفات', 'Categories'),
   findCategory('بحث في التصنيفات', 'Find a category'),

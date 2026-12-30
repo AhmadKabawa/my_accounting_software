@@ -76,7 +76,7 @@ final class PosLine {
 final class PosBasket {
   PosBasket({required this.uuid,required this.listId,required this.currency,
     this.customerId,this.customerName,this.dueDate,this.discount='0',
-    this.updatedAt,this.lines=const [],this.pending,this.receipt});
+    this.updatedAt,this.invoiceNumber,this.lines=const [],this.pending,this.receipt});
   final String uuid;
   final int listId;
   final int currency;
@@ -85,6 +85,7 @@ final class PosBasket {
   final String? dueDate;
   final String discount;
   final String? updatedAt;
+  final String? invoiceNumber;
   final List<PosLine> lines;
   final PosJson? pending;
   final PosJson? receipt;
@@ -95,21 +96,23 @@ final class PosBasket {
   List<PosJson> get items => lines.map((l)=>l.toRequest()).toList();
   PosJson toJson() => {'uuid':uuid,'list_id':listId,'currency':currency,'customer_id':customerId,
     'customer_name':customerName,'due_date':dueDate,'discount':discount,'updated_at':updatedAt,
+    if(invoiceNumber != null) 'invoice_number':invoiceNumber,
     'lines':lines.map((l)=>l.toJson()).toList(),'pending':pending,'receipt':receipt};
   factory PosBasket.fromJson(PosJson j) => PosBasket(uuid:j['uuid'] as String,listId:j['list_id'] as int,
     currency:j['currency'] as int,customerId:j['customer_id'] as int?,customerName:j['customer_name'] as String?,
-    dueDate:j['due_date'] as String?,discount:j['discount'] as String,updatedAt:j['updated_at'] as String?,
+    dueDate:j['due_date'] as String?,discount:j['discount'] as String,updatedAt:j['updated_at'] as String?,invoiceNumber:j['invoice_number']?.toString(),
     lines:posRows(j['lines']).map(PosLine.fromJson).toList(),
     pending:j['pending'] as PosJson?,receipt:j['receipt'] as PosJson?);
   factory PosBasket.fromDraft(PosJson j) => PosBasket(
     uuid:j['uuid'] as String,listId:j['price_list_id'] as int,currency:j['currency_id'] as int,
     customerId:j['customer_id'] as int?,customerName:j['customer_name'] as String?,
-    dueDate:j['due_date'] as String?,discount:j['discount'].toString(),updatedAt:j['updated_at'] as String?,
+    dueDate:j['due_date'] as String?,discount:j['discount'].toString(),updatedAt:j['updated_at'] as String?,invoiceNumber:j['invoice_number']?.toString(),
     lines:posRows(j['items']).map((line)=>PosLine(variant:PosVariant(line),
       quantity:posDecimal(line['quantity']),discount:posDecimal(line['discount']))).toList());
   PosBasket change({List<PosLine>? lines, String? discount, String? updatedAt,
     int? listId,int? currency, int? customerId,String? customerName,String? dueDate,
     bool clearCustomer=false,PosJson? pending,bool clearPending=false,PosJson? receipt}) => PosBasket(
+    invoiceNumber:invoiceNumber,
     uuid:uuid,listId:listId??this.listId,currency:currency??this.currency,
     customerId:clearCustomer?null:customerId??this.customerId,
     customerName:clearCustomer?null:customerName??this.customerName,

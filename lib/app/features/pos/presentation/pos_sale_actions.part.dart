@@ -135,6 +135,47 @@ extension _PosSaleActions on _PosSaleState {
     });
   }
 
+  void _edit(int index, PosLineEdit mode) {
+    if (!c.editable || modal || index < 0 || index >= c.basket!.lines.length) return;
+    final line = c.basket!.lines[index];
+    if (identical(line, _editingLine) && mode == _editingMode) {
+      _endEdit();
+      return;
+    }
+    _workspaceFocus.requestFocus();
+    _updateUi(() {
+      selected = index;
+      _editingLine = line;
+      _editingMode = mode;
+      _editingBasket = c.basket!.uuid;
+    });
+  }
+
+  void _endEdit() {
+    _updateUi(() {
+      _editingLine = null;
+      _editingMode = null;
+      _editingBasket = null;
+    });
+    _focus();
+  }
+
+  Widget? _lineEditor(int index, PosLine line) {
+    final mode = _editingMode;
+    if (mode == null || !identical(line, _editingLine) ||
+        _editingBasket != c.basket?.uuid || c.basket?.pending != null) {
+      return null;
+    }
+    return PosLineEditor(
+      key: ValueKey((line, mode)),
+      controller: c,
+      line: line,
+      index: index,
+      mode: mode,
+      onClose: _endEdit,
+    );
+  }
+
   Future<void> _discount([int? index]) async {
     if (!c.can('sales.discount') || !c.editable) return;
     await this._dialog(() async {

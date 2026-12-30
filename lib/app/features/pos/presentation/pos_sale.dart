@@ -33,6 +33,7 @@ import 'pos_customer.dart';
 import 'pos_customer_balances.dart';
 import 'pos_held.dart';
 import 'pos_inline_discount.dart';
+import 'pos_line_editor.dart';
 import 'pos_discount.dart';
 import 'pos_variant_matrix.dart';
 import 'pos_payment.dart';
@@ -71,6 +72,10 @@ class _PosSaleState extends State<PosSale> {
   final searchFocus = FocusNode();
   final _workspaceFocus = FocusNode();
   int selected = 0;
+  PosLine? _editingLine;
+  PosLineEdit? _editingMode;
+  String? _editingBasket;
+  bool _expandedDue = false;
   bool modal = false;
   bool _compact = true;
   Future<AppKey?>? _expenseCheck;
