@@ -21,7 +21,14 @@ class CountPoint {
 /// Short series of non-negative counts. Compares against the largest count,
 /// always from zero. Falls back to full-label rows when columns cannot fit.
 class AppCountChart extends StatelessWidget {
-  const AppCountChart({super.key, required this.points});
+  const AppCountChart({
+    super.key,
+    required this.points,
+    this.horizontal = false,
+  });
+
+  /// Use complete category names with bars growing from the reading edge.
+  final bool horizontal;
 
   final List<CountPoint> points;
 
@@ -53,6 +60,53 @@ class AppCountChart extends StatelessWidget {
             type: AppTextType.labelLarge,
             color: color,
           );
+          if (horizontal) {
+            children.add(
+              Semantics(
+                label: point.fullLabel,
+                value: count,
+                excludeSemantics: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (children.isNotEmpty) ui.spacing.gap(AppSpacing.md),
+                    Wrap(
+                      spacing: ui.spacing.sm,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        AppText.raw(
+                          point.fullLabel,
+                          type: AppTextType.bodyMedium,
+                        ),
+                        AppText.raw(count, type: AppTextType.amountLg),
+                      ],
+                    ),
+                    ui.spacing.gap(AppSpacing.xs),
+                    Container(
+                      height: ui.spacing.sm,
+                      alignment: AlignmentDirectional.centerStart,
+                      decoration: BoxDecoration(
+                        color: ui.theme.colors.surfaceContainerHighest,
+                        borderRadius: ui.radius.sm,
+                      ),
+                      child: FractionallySizedBox(
+                        widthFactor: peak == 0 ? 0 : point.value / peak,
+                        heightFactor: 1,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: ui.theme.colors.primary,
+                            borderRadius: ui.radius.sm,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+            continue;
+          }
           if (rows) {
             children.add(
               Padding(
@@ -121,7 +175,7 @@ class AppCountChart extends StatelessWidget {
             ),
           );
         }
-        return rows
+        return horizontal || rows
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: children,

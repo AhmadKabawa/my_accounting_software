@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'package:accounting_software/app/core/localization/keys/date_picker_keys.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:dartz/dartz.dart' show Either, Left, Right;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -87,6 +90,7 @@ class _Access implements AccessRepository {
 }
 
 class _Readings implements DashboardRepository {
+  final periods = <DashboardPeriod>[];
   final calls = <(Indicator, DashboardScope)>[];
   Indicator? failed;
   bool empty = false;
@@ -95,21 +99,34 @@ class _Readings implements DashboardRepository {
   Future<Either<Failure, DashboardValue>> read(
     Indicator id,
     DashboardScope scope,
-    DateTime asOf,
-  ) async {
+    DateTime asOf, {
+    DashboardPeriod period = DashboardPeriod.today,
+  }) async {
     calls.add((id, scope));
+    periods.add(period);
     if (wait != null && scope.branch == 1) await wait!.future;
     if (id == failed) return const Left(UnexpectedFailure());
     if (id == Indicator.sales) {
-      final counts = empty ? <int>[] : [14, 26, 21, 37, 17, 43, 31];
+      final window = period.at(asOf);
+      final counts = [14, 26, 21, 37, 17, 43, 31];
       return Right(
-        DashboardValue.sales(asOf, [
-          for (final (index, value) in counts.indexed)
-            (
-              day: DateTime(asOf.year, asOf.month, asOf.day - 6 + index),
-              count: value,
-            ),
-        ])!,
+        DashboardValue.sales(
+          window,
+          [
+            if (!empty)
+              for (final (index, day) in window.days.indexed)
+                (
+                  day: day,
+                  count: counts[index % counts.length],
+                  amount: scope.showSalesAmounts
+                      ? Money.parse('12450.50', 1)
+                      : null,
+                ),
+          ],
+          currencies: const {
+            1: CurrencyDisplay(currencyId: 1, label: 'USD', decimalPlaces: 2),
+          },
+        )!,
       );
     }
     return Right(
@@ -119,6 +136,9 @@ class _Readings implements DashboardRepository {
             : switch (id) {
                 Indicator.shift => 1,
                 Indicator.lowStock => 12,
+                Indicator.receipts => 23,
+                Indicator.supplierPayments => 9,
+                Indicator.postedPurchases => 5,
                 Indicator.purchases => 8,
                 Indicator.inbound => 3,
                 _ => 2,
@@ -208,6 +228,13 @@ void main() {
       expect(find.text(HomeKeys.resume.en), findsOneWidget);
       expect(find.text('Shift invoices 7'), findsOneWidget);
       expect(find.text(HomeKeys.receipt.en), findsNothing);
+      expect(
+        data.calls.any(
+          (call) => call.$1.isDocument || call.$2.showSalesAmounts,
+        ),
+        isFalse,
+      );
+      expect(find.text(HomeKeys.documents.en), findsNothing);
       expect(find.text(HomeKeys.payment.en), findsNothing);
       expect(find.text(HomeKeys.journal.en), findsNothing);
       expect(
@@ -238,7 +265,7 @@ void main() {
           data.calls.every((entry) => entry.$2.warehouses.single == 1),
           isTrue,
         );
-        expect(find.byType(AppCountChart), findsOneWidget);
+        expect(find.byType(AppCountChart), findsNWidgets(2));
         expect(
           find.text(ar ? HomeKeys.resume.ar : HomeKeys.resume.en),
           findsOneWidget,
@@ -346,6 +373,79 @@ void main() {
       router.pop();
       await tester.pumpAndSettle();
       expect(data.calls, hasLength(2));
+    },
+  );
+  testWidgets(
+    'period races keep the latest sales while current tasks stay loaded',
+    (tester) async {
+      final data = _Readings();
+      setScreenSize(tester, const Size(1200, 1000));
+      await _render(tester, await _access(ar: true), data, ar: true);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('12,450.50'), findsOneWidget);
+      final delayed = Completer<void>();
+      data.wait = delayed;
+      await tester.tap(find.text(HomeKeys.week.ar));
+      await tester.pump();
+      expect(find.textContaining('12,450.50'), findsNothing);
+      data.wait = null;
+      await tester.tap(find.text(DatePickerKeys.previousMonth.ar));
+      await tester.pumpAndSettle();
+      expect(find.text(HomeKeys.weeklyTrend.ar), findsOneWidget);
+      expect(data.periods.last, DashboardPeriod.previousMonth);
+      expect(
+        data.calls.where((call) => call.$1 == Indicator.shift),
+        hasLength(1),
+      );
+      expect(
+        data.calls.where((call) => call.$1 == Indicator.receipts),
+        hasLength(3),
+      );
+      delayed.complete();
+      await tester.pumpAndSettle();
+      final chart = tester
+          .widgetList<AppCountChart>(find.byType(AppCountChart))
+          .singleWhere((c) => !c.horizontal);
+      expect(chart.points.length, inInclusiveRange(4, 5));
+      expect(find.textContaining('87,153.50'), findsNothing);
+      if (const bool.fromEnvironment('DASHBOARD_PREVIEW')) {
+        await captureProductLineEvidence(tester, 'home-month-rtl');
+      }
+      await tester.tap(find.text(HomeKeys.today.ar));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('12,450.50'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'finance only shows partial counts until failed voucher retries',
+    (tester) async {
+      final data = _Readings()..failed = Indicator.receipts;
+      final access = await _access(
+        operate: false,
+        permissions: {Permissions.finance.payments, Permissions.finance.view},
+      );
+      setScreenSize(tester, const Size(360, 1000));
+      await _render(tester, access, data, scale: 1.6);
+      await tester.pumpAndSettle();
+      expect(find.text(HomeKeys.sales.en), findsNothing);
+      expect(find.text(HomeKeys.receipt.en), findsNothing);
+      expect(find.text('9'), findsOneWidget);
+      expect(find.byType(AppCountChart), findsNothing);
+      data.failed = null;
+      await tester.ensureVisible(find.byTooltip(CommonKeys.retry.en));
+      await tester.tap(find.byTooltip(CommonKeys.retry.en));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppCountChart), findsOneWidget);
+      expect(
+        data.calls.where((entry) => entry.$1 == Indicator.supplierPayments),
+        hasLength(1),
+      );
+      data.empty = true;
+      await tester.tap(find.text(DatePickerKeys.thisMonth.en));
+      await tester.pumpAndSettle();
+      expect(find.text(HomeKeys.noDocuments.en), findsOneWidget);
+      expect(tester.takeException(), isNull);
     },
   );
 }

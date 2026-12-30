@@ -1,3 +1,8 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/localization/keys/date_picker_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/features/home/presentation/cubit/dashboard_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -18,7 +23,33 @@ class SalesActivity extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     final local = MaterialLocalizations.of(context);
-    Widget total(HomeKeys label, int count, {bool primary = false}) => Column(
+    final window = context.watch<DashboardCubit>().state.window;
+    CountPoint point(SalesBucket bucket) {
+      final single = bucket.start == bucket.end;
+      String range(String start, String end) => DatePickerKeys.rangeValue.tr(
+        context: context,
+        namedArgs: {'start': start, 'end': end},
+      );
+      final start = local.formatDecimal(bucket.start.day);
+      final end = local.formatDecimal(bucket.end.day);
+      return CountPoint(
+        label: single ? start : range(start, end),
+        fullLabel: single
+            ? DateOnly.format(context, bucket.start)
+            : range(
+                local.formatShortDate(bucket.start),
+                local.formatShortDate(bucket.end),
+              ),
+        value: bucket.count,
+        emphasized: bucket.end == window.end,
+      );
+    }
+
+    Widget metric(
+      HomeKeys label,
+      List<String> values, {
+      bool primary = false,
+    }) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AppText(
@@ -26,11 +57,14 @@ class SalesActivity extends StatelessWidget {
           type: AppTextType.bodyMedium,
           color: ui.theme.colors.onSurfaceVariant,
         ),
-        AppText.raw(
-          local.formatDecimal(count),
-          type: AppTextType.amountKpi,
-          color: primary ? ui.theme.colors.primary : ui.theme.colors.onSurface,
-        ),
+        for (final value in values)
+          AppText.raw(
+            value,
+            type: primary ? AppTextType.amountKpi : AppTextType.amountLg,
+            color: primary
+                ? ui.theme.colors.primary
+                : ui.theme.colors.onSurface,
+          ),
       ],
     );
     return AppCard(
@@ -44,7 +78,10 @@ class SalesActivity extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const AppIcon(AppIcons.reports, tone: AppIconTone.primary),
+                  const AppIcon(
+                    AppIcons.salesInvoices,
+                    tone: AppIconTone.primary,
+                  ),
                   ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
                   const Flexible(
                     child: AppText(
@@ -72,41 +109,41 @@ class SalesActivity extends StatelessWidget {
                   spacing: ui.spacing.xxl,
                   runSpacing: ui.spacing.sm,
                   children: [
-                    total(
-                      HomeKeys.today,
-                      result.week.last.count,
-                      primary: true,
-                    ),
-                    total(HomeKeys.week, result.count),
+                    metric(HomeKeys.invoiceCount, [
+                      local.formatDecimal(result.count),
+                    ], primary: true),
+                    if (result.amounts.isNotEmpty)
+                      metric(HomeKeys.totals, [
+                        for (final total in result.amounts)
+                          AmountFormatter.format(
+                            total.amount,
+                            currency: total.currency,
+                          ),
+                      ]),
                   ],
                 ),
-                ui.spacing.gap(AppSpacing.md),
-                if (result.count > 0) ...[
-                  AppText.raw(
-                    '${DateOnly.format(context, result.week.first.day)} – ${DateOnly.format(context, result.week.last.day)}',
-                    type: AppTextType.bodySmall,
-                    color: ui.theme.colors.onSurfaceVariant,
-                  ),
-                  ui.spacing.gap(AppSpacing.md),
-                ],
-                if (result.count == 0)
+                if (result.count == 0) ...[
+                  ui.spacing.gap(AppSpacing.sm),
                   AppText(
                     HomeKeys.noSales,
                     type: AppTextType.bodyMedium,
                     color: ui.theme.colors.onSurfaceVariant,
-                  )
-                else
-                  AppCountChart(
-                    points: [
-                      for (final point in result.week)
-                        CountPoint(
-                          value: point.count,
-                          label: local.formatDecimal(point.day.day),
-                          fullLabel: DateOnly.format(context, point.day),
-                          emphasized: point.day == result.week.last.day,
-                        ),
-                    ],
                   ),
+                ],
+                if (result.trend.any((bucket) => bucket.count > 0)) ...[
+                  ui.spacing.gap(AppSpacing.md),
+                  AppText(
+                    window.contextualWeek
+                        ? HomeKeys.contextWeek
+                        : result.trend.first.start == result.trend.first.end
+                        ? HomeKeys.dailyTrend
+                        : HomeKeys.weeklyTrend,
+                    type: AppTextType.bodySmall,
+                    color: ui.theme.colors.onSurfaceVariant,
+                  ),
+                  ui.spacing.gap(AppSpacing.sm),
+                  AppCountChart(points: result.trend.map(point).toList()),
+                ],
               ],
             ),
           ),
