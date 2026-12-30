@@ -82,12 +82,6 @@ const listExceptions = <CrudException>[
     'Single payment with lines and allocations; index uses CrudListScreen.',
   ),
   CrudException(
-    'lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_form_screen.dart',
-    CrudExceptionType.compositeDocument,
-    'CAT-10 purchase capture uses the guarded FormPageTemplate and PosLayout for one invoice draft. Its index uses CrudListScreen.',
-    addedOn: '2026-12-29',
-  ),
-  CrudException(
     'lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_details_screen.dart',
     CrudExceptionType.compositeDocument,
     'One composite purchase document; index is registered read-only list.',
