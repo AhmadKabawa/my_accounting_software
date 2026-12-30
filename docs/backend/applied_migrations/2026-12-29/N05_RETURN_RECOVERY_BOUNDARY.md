@@ -1,0 +1,7 @@
+# N-05 Purchase return recovery boundary
+
+The [rollback-only fixture](tests/n05_purchase_return_branch_read.sql) ran on `mgtkjmkaydqrugvhplci` on 2026-12-30. The creator and a coworker with purchase-return permission in the same branch could read a synthetic draft from `purchase_returns`. A similarly authorized user in the other branch got no row. The result was `PURCHASE_RETURN_SHARED_BRANCH_RLS_PASS`. It used SQL claims and did not call PostgREST.
+
+The deployed `save_purchase_return_draft` already locks a stable request UUID during draft creation. It rechecks purchase capability, branch and warehouse and checks the stored creator on replay. Normal table reads remain shared inside the branch. Catalog review found direct draft-table writes and no isolated immutable receipt for discovery, so a table filter on `created_by` is not the server authorization contract.
+
+Proposed recovery contract: record the save RPC's authenticated actor, operating branch, request UUID and draft ID in a server-owned receipt; expose a read endpoint scoped to the authenticated creator and current operating branch with warehouse revalidation, optional exact request UUID and stable pagination of recoverable drafts. Keep ordinary document access independent. Exercise lost reply, reopen, unknown and known request identity, wrong branch, coworker, removed permission and changed payload before wiring the editor.
