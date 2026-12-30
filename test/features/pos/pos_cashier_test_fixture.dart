@@ -35,17 +35,26 @@ PosVariant _variant(int id) => PosVariant({
   'size_name': id == 10 ? 'M' : 'L',
 });
 
+class CashierCheckoutHarness {
+  CashierCheckoutHarness({this.cashAccounts = 1});
+  final int cashAccounts;
+  int previews = 0;
+  int submissions = 0;
+}
+
 class _Repo extends PosRepository {
   _Repo({
     required this.catalogHasUnavailable,
     required this.options,
     required this.hasHeldDraft,
     required this.heldCurrentPriceMissing,
+    this.checkout,
   }) : super(_Api());
   final bool catalogHasUnavailable;
   final bool options;
   final bool hasHeldDraft;
   final bool heldCurrentPriceMissing;
+  final CashierCheckoutHarness? checkout;
   int optionLoads = 0;
   @override
   Future<List<PosJson>> rows(String name, PosJson args) async {
@@ -239,13 +248,62 @@ class _Repo extends PosRepository {
           'tenders': [],
           'count_recorded': false,
         };
+      case 'pos_payment_accounts':
+        return [
+          for (var index = 0; index < (checkout?.cashAccounts ?? 0); index++)
+            {
+              'account_id': 20 + index,
+              'currency_id': 3,
+              'account_name': 'Cash ${index + 1}',
+              'account_type': 'CASH',
+            },
+        ];
       case 'pos_payment_preview':
+        checkout?.previews++;
         final plan = <String, dynamic>{
           'paid': '0',
           'tenders': [],
           'change': null,
         };
-        return {...plan, 'total': '25', 'remaining': '25', 'plan': plan};
+        return {
+          ...plan,
+          'paid': '50.00',
+          'total': '50.00',
+          'remaining': '0',
+          'plan': {
+            'paid': '50.00',
+            'tenders': args['p_tenders'] ?? const [],
+            'change': null,
+          },
+        };
+      case 'pos_save_draft':
+        return {
+          'uuid': args['p_uuid'],
+          'price_list_id': 5,
+          'currency_id': 3,
+          'discount': '0',
+          'total_amount': '50.00',
+          'tax': '0',
+          'rounding_amount': '0',
+          'items': args['p_items'] ?? const [],
+        };
+      case 'pos_checkout':
+        checkout?.submissions++;
+        return {
+          'status': 'POSTED',
+          'invoice_number': 'POS-QUICK-1',
+          'uuid': args['p_uuid'],
+          'price_list_id': 5,
+          'currency_id': 3,
+          'total_amount': '50.00',
+          'paid': '50.00',
+          'remaining': '0',
+          'items': args['p_items'] ?? const [],
+        };
+      case 'pos_checkout_status':
+        return {
+          'status': 'NOT_FOUND',
+        };
       case 'pos_catalog_facets':
         return {
           'colors': ['Blue', 'Red'],
@@ -318,6 +376,7 @@ PosController cashierController({
   bool expenseAccess = false,
   bool hasHeldDraft = false,
   bool heldCurrentPriceMissing = false,
+  CashierCheckoutHarness? checkout,
 }) {
   final access = _Access();
   final snapshot = AccessSnapshot(
@@ -389,6 +448,7 @@ PosController cashierController({
           options: options,
           hasHeldDraft: hasHeldDraft,
           heldCurrentPriceMissing: heldCurrentPriceMissing,
+          checkout: checkout,
         ),
     access: access,
     storage: _Storage(),
