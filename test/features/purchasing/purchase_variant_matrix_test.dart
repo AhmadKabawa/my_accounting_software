@@ -94,6 +94,49 @@ void main() {
     expect(matrix.exportLines().single.variantId, 2);
   });
 
+  test('size, color and selected SKUs use one scope for both layers', () {
+    final grid = PurchaseVariantMatrix(
+      variants: const [
+        ..._variants,
+        PurchaseVariantOption(
+          id: 3, productId: 4, sku: 'C',
+          colorId: 10, colorName: 'Blue', sizeId: 40, sizeName: 'M',
+        ),
+      ],
+      warehouseId: 9,
+      currencyId: 2,
+      currencyDecimalPlaces: 2,
+      noColorLabel: '-',
+      noSizeLabel: '-',
+    );
+    addTearDown(grid.dispose);
+    const qty = PurchaseVariantMatrix.quantityLayer;
+    const cost = PurchaseVariantMatrix.costLayer;
+    const medium = MatrixScope.column('40');
+    const blue = MatrixScope.row('10');
+    const selected = MatrixScope.selection();
+    expect(grid.fill(qty, Decimal.one, selected).changed, 0);
+    expect(grid.fill(qty, Decimal.one, medium).changed, 2);
+    expect(grid.fill(cost, Decimal.parse('9.25'), medium).changed, 2);
+    expect(grid.exportLines().map((line) => line.variantId), [2, 3]);
+    grid.fill(cost, Decimal.parse('7'), blue);
+    grid.fill(qty, Decimal.parse('5'), blue);
+    expect(grid.receivedCount, 3);
+    grid.controller.selectionMode = true;
+    grid.controller.toggleSelected(const MatrixCellKey('30', '20'));
+    expect(grid.controller.selection, isEmpty);
+    grid.controller.toggleSelected(const MatrixCellKey('10', '20'));
+    grid.controller.toggleSelected(const MatrixCellKey('30', '40'));
+    expect(grid.fill(qty, Decimal.parse('8'), selected).changed, 2);
+    expect(grid.fill(cost, Decimal.parse('1.999'), selected).status,
+        MatrixApplyStatus.invalidInput);
+    expect(grid.exportLines().map((l) => l.quantity.toString()), ['8', '8', '5']);
+    expect(grid.exportLines().map((l) => l.unitCost.toPlainString()),
+        ['7', '9.25', '7']);
+    grid.controller.undo();
+    expect(grid.exportLines().map((l) => l.quantity.toString()), ['5', '1', '5']);
+  });
+
   test('nonzero quantity requires positive cost before export', () {
     matrix.incrementScannedVariant(1);
     expect(matrix.exportLines, throwsArgumentError);

@@ -2,7 +2,6 @@
 
 Any new/changed/removed/deprecated Core API, shared behavior, layout/token or contract requires an entry **in the same change** as the implementation and affected documentation. Link to the actual source/tests and consumers; do not record planned components as existing. Review [Core map](../architecture/CORE_MAP.md), [usage](../architecture/CORE_USAGE.md), [test coverage](../architecture/CORE_TEST_COVERAGE.md) and the relevant [UI contract](../ui/screen_type_decision.md). Update only the relevant reference(s); explain why no doc update is needed if applicable.
 ## Entry template (one row per logical change)
-
 | Date (YYYY-MM-DD) | Component/path | Type (new/change/remove/deprecate) | Reason | Affected screens/consumers | Doc update required? (Yes/No + links/reason) |
 |---|---|---|---|---|---|
 | YYYY-MM-DD | actual component | change | one-line reason | screen/routes | Yes — linked document(s) |
@@ -12,6 +11,7 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 - [ ] If shared behavior changes, add/update appropriate tests in that implementation task and state what verification was actually run.
 
 ## Log
+- 2026-12-30 — Share [ProductImageUrlResolver](../../lib/app/core/foundation/product_line/product_image_url_resolver.dart) with [purchase entry](../briefs/purchase-catalog-workspace.md). The catalog service re-exports the same implementation. Existing path validation and bucket resolution stay unchanged. [Coverage](../../test/features/purchasing/purchase_invoice_reference_test.dart).
 - 2026-12-30 — [ExceptionMapper](../../lib/app/core/error/mappers/exception_mapper.dart) distinguishes ERP28 product type locks from missing required attributes for the product editor. [Coverage](../architecture/CORE_TEST_COVERAGE.md) · [Tests](../../test/core/error/product_type_lock_test.dart).
 - 2026-12-30 — [AppCountChart.horizontal](../../lib/app/core/presentation/widgets/app_count_chart/app_count_chart.dart) supports full category names with directional bars for [S81](../briefs/home-dashboard.md). Vertical series stay the default. [Recipe](../ui/recipes/report_dashboard.md) · [Tests](../../test/core/presentation/widgets/dashboard_sections_test.dart).
 - 2026-12-30 — [AppProductCard.quickAction](../../lib/app/core/presentation/widgets/app_card/app_product_card.dart) moves the action above choices and shortens media and labels in the opt-in uniform grid. Default cards and wide lists retain their order. [POS brief](../briefs/pos-product-cards.md), [extent and order test](../../test/core/presentation/widgets/app_product_card_test.dart).

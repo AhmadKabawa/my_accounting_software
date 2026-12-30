@@ -6,6 +6,7 @@ import 'package:decimal/decimal.dart';
 
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import '../../domain/purchase_invoice.dart';
 import '../../domain/purchase_invoice_access.dart';
 import '../../domain/purchase_invoice_form.dart';
 import '../../domain/purchase_invoice_reference_data.dart';
@@ -45,6 +46,9 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
   final DateTime Function() _today;
   int _supplierRequest = 0;
   bool _copying = false;
+  String? _copyFrom;
+  PurchaseProposal? _proposal;
+  PurchaseInvoice? _savedInvoice;
 
   @override
   PurchaseInvoiceFormReady? get _ready {
@@ -76,9 +80,35 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
       _denied();
       return;
     }
-    if (invoiceId != null) return _load(invoiceId);
+    _copyFrom = copyFrom;
+    _proposal = proposal;
+    _copying = copyFrom != null;
+    final kept = _stash.take(
+      access.userId,
+      invoiceId: invoiceId,
+      copyFrom: copyFrom,
+      proposal: proposal,
+    );
+    final draft = kept?.state;
+    final resumable =
+        draft != null &&
+            branches.contains(draft.form.branchId) &&
+            _canResume(draft.form, access)
+        ? draft
+        : null;
+    if (invoiceId != null) {
+      return _load(
+        invoiceId,
+        retained: resumable,
+        original: kept?.savedInvoice,
+      );
+    }
+    if (resumable != null) {
+      emit(resumable);
+      if (resumable.fxLoading) await _refreshRate(applyRate: false);
+      return;
+    }
     if (copyFrom != null) {
-      _copying = true;
       final branch = branches.contains(preferredBranch)
           ? preferredBranch!
           : branches.first;
@@ -112,11 +142,6 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
             proposal.lines.map((line) => line.variantId).toSet().length !=
                 proposal.lines.length)) {
       _denied();
-      return;
-    }
-    final kept = proposal == null ? _stash.take(access.userId) : null;
-    if (kept != null && branches.contains(kept.form.branchId)) {
-      emit(kept);
       return;
     }
     final base = await _references.baseCurrency();
@@ -274,15 +299,49 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
     );
   }
 
-  Future<void> _load(int id) async {
+  bool _canResume(PurchaseInvoiceForm form, AccessSnapshot access) {
+    final allowed = PurchaseInvoiceAccess.receivingWarehouseIds(access);
+    final warehouse = form.warehouseId;
+    return (warehouse == null || allowed.contains(warehouse)) &&
+        form.lines.every(
+          (line) =>
+              (line.warehouseId == 0 && line.needsCost) ||
+              allowed.contains(line.warehouseId),
+        );
+  }
+
+  Future<void> _load(
+    int id, {
+    PurchaseInvoiceFormReady? retained,
+    PurchaseInvoice? original,
+  }) async {
+    final access = _readAccess();
     final result = await _invoices.getInvoice(id);
     if (isClosed) return;
+    if (access == null || _readAccess() != access) {
+      _denied();
+      return;
+    }
     result.fold(
-      (_) => emit(
-        const PurchaseInvoiceFormUnavailable(
-          PurchasingInvoiceKeys.detailLoadFailed,
-        ),
-      ),
+      (failure) {
+        if (retained != null &&
+            failure is! NotFoundFailure &&
+            failure is! PermissionFailure &&
+            failure is! UnauthorizedFailure) {
+          _stash.keep(
+            access.userId,
+            retained,
+            savedInvoice: original,
+            copyFrom: _copyFrom,
+            proposal: _proposal,
+          );
+        }
+        emit(
+          const PurchaseInvoiceFormUnavailable(
+            PurchasingInvoiceKeys.detailLoadFailed,
+          ),
+        );
+      },
       (invoice) {
         final allowed = PurchaseInvoiceAccess.receivingWarehouseIds(
           _readAccess(),
@@ -297,6 +356,18 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
           _denied();
           return;
         }
+        _savedInvoice = invoice;
+        if (retained != null && _canResume(retained.form, access)) {
+          emit(
+            original == invoice
+                ? retained
+                : retained.copyWith(
+                    blocked: true,
+                    messageKey: () => PurchasingInvoiceKeys.saveNeedsReload,
+                  ),
+          );
+          return;
+        }
         emit(
           PurchaseInvoiceFormReady(
             form: PurchaseInvoiceForm.fromInvoice(invoice),
@@ -305,7 +376,12 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
         );
       },
     );
-    if (_ready != null) await _refreshRate(applyRate: false);
+    final current = _ready;
+    if (current != null &&
+        !current.blocked &&
+        (retained == null || current != retained || current.fxLoading)) {
+      await _refreshRate(applyRate: false);
+    }
   }
 
   /// Applies a user edit.
@@ -443,21 +519,32 @@ class PurchaseInvoiceFormCubit extends Cubit<PurchaseInvoiceFormState>
       },
       (invoice) {
         final userId = _readAccess()?.userId;
-        if (userId != null) _stash.take(userId);
+        if (userId != null) {
+          _stash.take(
+            userId,
+            invoiceId: id,
+            copyFrom: _copyFrom,
+            proposal: _proposal,
+          );
+        }
         emit(current.copyWith(saving: false, dirty: false));
         return invoice.id;
       },
     );
   }
 
-  /// Keeps a new invoice before leaving to create a product or supplier.
-  bool stashNew() {
+  /// Keeps the active invoice before leaving for product creation.
+  bool stashForProductCreation() {
     final current = _ready;
     final userId = _readAccess()?.userId;
-    if (current == null || userId == null || current.form.invoiceId != null) {
-      return false;
-    }
-    _stash.keep(userId, current);
+    if (current == null || current.blocked || userId == null) return false;
+    _stash.keep(
+      userId,
+      current,
+      savedInvoice: _savedInvoice,
+      copyFrom: _copyFrom,
+      proposal: _proposal,
+    );
     emit(current.copyWith(dirty: false));
     return true;
   }

@@ -127,7 +127,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/print_templates/presentation/print_template_editor_screen.dart | utility | Full-page visual designer with renderer preview and guarded template save; see PRINT_P4_2_EDITOR.md |
 | lib/app/features/profile/presentation/pages/profile_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_details_screen.dart | document | Invoice header, dedicated lines section, totals and guarded document operations |
-| lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_form_screen.dart | document | Purchase capture in the cashier layout and one atomic draft save. [CAT-10 brief](../briefs/product-first-overhaul.md) |
+| lib/app/features/purchasing/invoices/presentation/pages/purchase_invoice_form_screen.dart | document | Purchase [catalog and variant entry](../briefs/purchase-catalog-workspace.md) with one atomic draft save. [CAT-10 brief](../briefs/product-first-overhaul.md) |
 | lib/app/features/purchasing/invoices/presentation/pages/purchase_invoices_screen.dart | read-only | Conventional registered engine list |
 | lib/app/features/splash/presentation/pages/splash_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/system_settings/presentation/pages/system_settings_screen.dart | settings | Policy/settings scoped page |
@@ -140,3 +140,5 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/system_settings/presentation/administration_overview_screen.dart | module-overview | `/settings`; system and permission-aware printing navigation; [Brief](../briefs/module-overview.md) |
 | lib/app/features/finance/revaluation/presentation/revaluation_positions.dart | embedded | Account and party positions within a single period detail. |
 | lib/app/features/reports/presentation/reports_page.dart | report | `/reports`; server aggregates with read-only Core engine, permission-filtered tabs; [Brief](../briefs/reports-d1.md) |
+
+Purchase invoice index and document details share the [reading brief](../briefs/purchase-invoice-reading.md).

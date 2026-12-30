@@ -18,7 +18,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_date_text/
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
-import 'package:accounting_software/app/core/presentation/widgets/status_stepper/status_stepper.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_access.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
@@ -33,11 +32,13 @@ class PurchaseInvoiceReadView extends StatelessWidget {
     required this.access,
     this.groupActionsBuilder,
     this.displayMode,
+    this.actions,
   });
 
   final PurchaseInvoice invoice;
   final AccessSnapshot access;
   final AppMoneyDisplayMode? displayMode;
+  final Widget? actions;
   final Widget Function(int productId, List<PurchaseInvoiceItem> items)?
   groupActionsBuilder;
 
@@ -65,7 +66,6 @@ class PurchaseInvoiceReadView extends StatelessWidget {
       access,
       PurchaseInvoiceAccess.costsPermission,
     );
-    final cancelled = invoice.status == PurchaseInvoiceStatus.cancelled;
     final grouped = sl.isRegistered<ProductLineDocumentAdapter>();
     final branch = access.viewableBranches
         .where((branch) => branch.id == invoice.branchId)
@@ -76,19 +76,6 @@ class PurchaseInvoiceReadView extends StatelessWidget {
       children: [
         if (groupActionsBuilder == null)
           const InlineBanner(messageKey: PurchasingInvoiceKeys.readOnly),
-        StatusStepper(
-          steps: [
-            const StatusStep(label: PurchasingInvoiceKeys.draft),
-            if (cancelled)
-              const StatusStep(
-                label: PurchasingInvoiceKeys.cancelled,
-                hasError: true,
-              )
-            else
-              const StatusStep(label: PurchasingInvoiceKeys.posted),
-          ],
-          currentIndex: invoice.isDraft ? 0 : 1,
-        ),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,11 +134,16 @@ class PurchaseInvoiceReadView extends StatelessWidget {
             ],
           ),
         ),
-        if (invoice.items.isNotEmpty)
-          const AppText(
-            PurchasingInvoiceKeys.invoiceLines,
-            type: AppTextType.titleMedium,
-          ),
+        const AppText(
+          PurchasingInvoiceKeys.invoiceTotals,
+          type: AppTextType.titleMedium,
+        ),
+        PurchaseInvoiceSummary(invoice: invoice, displayMode: displayMode),
+        ?actions,
+        const AppText(
+          PurchasingInvoiceKeys.invoiceLines,
+          type: AppTextType.titleMedium,
+        ),
         if (invoice.items.isEmpty)
           const InlineBanner(messageKey: PurchasingInvoiceKeys.noLines),
         if (grouped && invoice.items.isNotEmpty)
@@ -164,7 +156,6 @@ class PurchaseInvoiceReadView extends StatelessWidget {
           )
         else
           for (final item in invoice.items) _item(context, item, canReadCosts),
-        PurchaseInvoiceSummary(invoice: invoice, displayMode: displayMode),
         if (invoice.isPosted) ReturnsRoutes.invoiceSection(invoice.id, access),
       ],
     );
@@ -182,15 +173,25 @@ class PurchaseInvoiceReadView extends StatelessWidget {
       children: [
         _Field(
           PurchasingInvoiceKeys.variant,
-          ValueOrDash(value: item.sku ?? item.variantLabel),
+          ValueOrDash(value: item.variantLabel ?? item.sku),
         ),
+        if (item.sku != null &&
+            item.variantLabel != null &&
+            item.sku != item.variantLabel)
+          _Field(PurchasingInvoiceKeys.variantSku, ValueOrDash(value: item.sku)),
         _Field(
           PurchasingInvoiceKeys.variantId,
           AppText.raw(item.variantId.toString()),
         ),
         _Field(
-          PurchasingInvoiceKeys.warehouseId,
-          AppText.raw(item.warehouseId.toString()),
+          PurchasingInvoiceKeys.warehouse,
+          AppText.raw(
+            access.warehouses
+                    .where((warehouse) => warehouse.id == item.warehouseId)
+                    .firstOrNull
+                    ?.name ??
+                '#${item.warehouseId}',
+          ),
         ),
         _Field(
           PurchasingInvoiceKeys.quantity,

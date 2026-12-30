@@ -95,3 +95,4 @@
 - Empty sort handlers artificially satisfied CrudSortConfig. Bind two real sort keys to the query and verify their server order. See the [screen standard](../ui/screen_standard.md).
 
 - A dashboard entry brought CORE_CHANGELOG.md to the exclusive 150-line limit. Keep entries together without extra blank lines and run [docs_size_test](../../test/architecture/docs_size_test.dart) before pushing documentation.
+- Purchase status cards received fallback page counts as exact when the repository mapped records and discarded `totalIsExact`. Preserve the transport's count metadata across the mapping. [Regression](../../test/features/purchasing/purchase_invoices_list_cubit_test.dart).

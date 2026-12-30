@@ -7,6 +7,21 @@ import 'package:accounting_software/app/features/purchasing/invoices/presentatio
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoice_editor_state.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_document_actions.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:dartz/dartz.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/domain/access_repository.dart';
+import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_list_query.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_reference_repository.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_invoices_list_cubit.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/cubit/purchase_supplier_lookup_cubit.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/routing/purchase_invoices_go_routes.dart';
+import 'package:accounting_software/app/features/purchasing/invoices/presentation/widgets/purchase_invoice_list_card.dart';
 import 'package:accounting_software/app/features/purchasing/returns/domain/purchase_return_repository.dart';
 import 'package:accounting_software/app/features/purchasing/returns/presentation/routing/returns_routes.dart';
 import 'returns/return_fixture.dart';
@@ -38,6 +53,47 @@ import '../../helpers/localized_app.dart';
 
 class _InvoiceRepository extends Fake implements PurchaseInvoicesRepository {}
 
+class _ReadRepository extends _InvoiceRepository {
+  _ReadRepository(this.invoice);
+
+  final PurchaseInvoice invoice;
+  final queries = <PurchaseInvoiceListQuery>[];
+
+  @override
+  Future<Either<Failure, PaginatedResult<PurchaseInvoice>>> getInvoices(
+    PurchaseInvoiceListQuery query,
+  ) async {
+    queries.add(query);
+    final matches = query.documentStatus == null ||
+        query.documentStatus == invoice.status;
+    return Right(
+      PaginatedResult(
+        items: matches ? [invoice] : [],
+        totalCount: matches ? 1 : 0,
+        currentPage: query.page,
+        totalPages: 1,
+      ),
+    );
+  }
+
+  @override
+  Future<Either<Failure, PurchaseInvoice>> getInvoice(int id) async =>
+      id == invoice.id ? Right(invoice) : const Left(NotFoundFailure());
+}
+
+class _ReadAccess implements AccessRepository {
+  const _ReadAccess(this.snapshot);
+
+  final AccessSnapshot snapshot;
+
+  @override
+  Future<Either<Failure, AccessSnapshot>> getMyAccess() async => Right(snapshot);
+}
+
+class _Settings extends Mock implements AppSettingsManager {}
+
+class _NoReferences extends Fake implements PurchaseInvoiceReferenceRepository {}
+
 class _InvoiceReturns extends ReturnRepositoryFake {
   int? requestedInvoice;
 
@@ -52,7 +108,7 @@ class _InvoiceReturns extends ReturnRepositoryFake {
 }
 
 void main() {
-  final invoice = PurchaseInvoice(
+  PurchaseInvoice makeInvoice({bool split = false}) => PurchaseInvoice(
     id: 9,
     supplierId: 1,
     branchId: 1,
@@ -84,21 +140,24 @@ void main() {
       rounding: MoneyRounding(decimalPlaces: 0),
     ),
     items: [
-      PurchaseInvoiceItem(
-        id: 4,
-        productId: 2,
-        productName: 'Model',
-        variantId: 3,
-        warehouseId: 2,
-        quantity: Decimal.one,
-        unitCost: Money.parse('10', 1),
-        discount: Money.zero(1),
-        tax: Money.zero(1),
-        totalCost: Money.parse('10', 1),
-        sku: 'SKU-1',
-      ),
+      for (final warehouse in [2, if (split) 3])
+        PurchaseInvoiceItem(
+          id: warehouse + 2,
+          productId: 2,
+          productName: 'Model',
+          variantId: 3,
+          warehouseId: warehouse,
+          quantity: Decimal.one,
+          unitCost: Money.parse('10', 1),
+          discount: Money.zero(1),
+          tax: Money.zero(1),
+          totalCost: Money.parse('10', 1),
+          sku: 'SKU-1',
+        ),
     ],
   );
+
+  final invoice = makeInvoice();
 
   const access = AccessSnapshot(
     userId: 'buyer',
@@ -111,12 +170,21 @@ void main() {
       AccessBranch(
         id: 1,
         code: 'BR',
-        name: 'Branch',
+        name: 'West receiving branch',
         canView: true,
         canOperate: false,
       ),
     ],
-    warehouses: [],
+    warehouses: [
+      AccessWarehouse(
+        id: 2,
+        code: 'W',
+        name: 'Primary receiving',
+        type: 'GENERAL',
+        branchId: 1,
+        isSellable: true,
+      ),
+    ],
     posTerminals: [],
   );
 
@@ -363,7 +431,7 @@ void main() {
     },
   );
 
-  testWidgets('group expansion does not nest invoice cards', (tester) async {
+  testWidgets('product disclosure preserves both warehouse lines', (tester) async {
     useTranslations(const Locale('en'));
     sl.registerSingleton<ProductLineDocumentAdapter>(
       const ProductLineDocumentAdapterImpl(),
@@ -375,7 +443,10 @@ void main() {
         locale: const Locale('en'),
         home: Scaffold(
           body: AppPageBody(
-            child: PurchaseInvoiceReadView(invoice: invoice, access: access),
+            child: PurchaseInvoiceReadView(
+              invoice: makeInvoice(split: true),
+              access: access,
+            ),
           ),
         ),
       ),
@@ -385,7 +456,9 @@ void main() {
     await tester.ensureVisible(expand);
     await tester.tap(expand);
     await tester.pumpAndSettle();
-    expect(find.text('SKU-1'), findsOneWidget);
+    expect(find.text('SKU-1'), findsNWidgets(2));
+    expect(find.text('Primary receiving'), findsOneWidget);
+    expect(find.text('#3'), findsOneWidget);
     expect(
       find.descendant(of: find.byType(AppCard), matching: find.byType(AppCard)),
       findsNothing,
@@ -396,6 +469,96 @@ void main() {
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final rtl in [false, true]) {
       for (final dark in [false, true]) {
+        testWidgets('open invoice from index $width rtl=$rtl dark=$dark', (
+          tester,
+        ) async {
+          final locale = Locale(rtl ? 'ar' : 'en');
+          useTranslations(locale);
+          setScreenSize(tester, Size(width, 900));
+          final accessCubit = AccessCubit(
+            getMyAccess: GetMyAccessUseCase(_ReadAccess(access)),
+          );
+          await accessCubit.load();
+          final repository = _ReadRepository(invoice);
+          final settings = _Settings();
+          when(
+            () => settings.getViewMode(
+              'purchasing.invoices',
+              deviceClass: any(named: 'deviceClass'),
+            ),
+          ).thenAnswer((_) async => 'cards');
+          sl.registerSingleton<AccessCubit>(accessCubit);
+          sl.registerSingleton<AppSettingsManager>(settings);
+          sl.registerFactory(
+            () => PurchaseSupplierLookupCubit(
+              repository: _NoReferences(),
+              canRead: () => false,
+            ),
+          );
+          sl.registerFactory(
+            () => PurchaseInvoicesListCubit(
+              repository: repository,
+              flashMessages: FlashMessages(),
+              readAccess: () => accessCubit.state.snapshot,
+            ),
+          );
+          sl.registerFactory(
+            () => PurchaseInvoiceEditorCubit(
+              repository: repository,
+              readAccess: () => accessCubit.state.snapshot,
+            ),
+          );
+          final router = GoRouter(
+            initialLocation: PurchaseInvoicesRoutes.list.path,
+            routes: [
+              ShellRoute(
+                builder: (_, _, child) => Scaffold(body: child),
+                routes: buildPurchaseInvoicesGoRoutes(),
+              ),
+            ],
+          );
+          addTearDown(() async {
+            router.dispose();
+            await accessCubit.close();
+            await sl.reset();
+          });
+          await tester.pumpWidget(
+            BlocProvider.value(
+              value: accessCubit,
+              child: buildTestApp(
+                locale: locale,
+                direction: rtl ? TextDirection.rtl : TextDirection.ltr,
+                theme: dark ? AppTheme.dark() : AppTheme.light(),
+                router: router,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final card = find.byType(PurchaseInvoiceListCard);
+          final number = find.descendant(of: card, matching: find.text('SUP-55'));
+          expect(card, findsOneWidget);
+          expect(
+            find.descendant(
+              of: card,
+              matching: find.text('West receiving branch'),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            repository.queries.any(
+              (query) => query.documentStatus == PurchaseInvoiceStatus.posted,
+            ),
+            isTrue,
+          );
+          await tester.ensureVisible(number);
+          await tester.tap(number);
+          await tester.pumpAndSettle();
+          final totals = PurchasingInvoiceKeys.invoiceTotals;
+          expect(find.text(rtl ? totals.ar : totals.en), findsOneWidget);
+          expect(find.text('Primary receiving'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+
         testWidgets('read invoice $width rtl=$rtl dark=$dark', (tester) async {
           final locale = rtl ? const Locale('ar') : const Locale('en');
           useTranslations(locale);

@@ -34,6 +34,7 @@ class PurchaseProductOption extends Equatable {
     this.modelCode,
     this.brandId,
     this.productTypeId,
+    this.imageUrl,
   });
 
   final int id;
@@ -41,9 +42,10 @@ class PurchaseProductOption extends Equatable {
   final String? modelCode;
   final int? brandId;
   final int? productTypeId;
+  final String? imageUrl;
 
   @override
-  List<Object?> get props => [id, name, modelCode, brandId, productTypeId];
+  List<Object?> get props => [id, name, modelCode, brandId, productTypeId, imageUrl];
 }
 
 class PurchaseVariantOption extends Equatable {

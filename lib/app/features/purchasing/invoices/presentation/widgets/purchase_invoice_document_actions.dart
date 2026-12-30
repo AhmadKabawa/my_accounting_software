@@ -66,24 +66,8 @@ class PurchaseInvoiceDocumentActions extends StatelessWidget {
         return const SizedBox.shrink();
       return Wrap(
         spacing: context.ui.spacing.sm,
+        runSpacing: context.ui.spacing.xs,
         children: [
-          if (canReturn)
-            AppButton(
-              ReturnKeys.invoiceAction,
-              variant: AppButtonVariant.outlined,
-              onPressed: state.isBusy || state.requiresReview || !canStart
-                  ? null
-                  : () async {
-                      await context.push(
-                        ReturnsRoutes.newPath(invoice: invoice.id),
-                      );
-                      if (!editor.isClosed) await editor.load(invoice.id);
-                    },
-            ),
-          if (canReturn && !canStart) const AppText(ReturnKeys.branchDenied),
-          if (canCopy) copyAction(invoice.id),
-          if (financeActions)
-            PurchaseInvoicePrintAction(id: invoice.id, enabled: !state.isBusy),
           if (financeActions && editor.canPay(invoice.branchId))
             if (editor.pendingPayment(invoice.id)) ...[
               AppButton(
@@ -109,7 +93,23 @@ class PurchaseInvoiceDocumentActions extends StatelessWidget {
                         if (!editor.isClosed) await editor.load(invoice.id);
                       },
               ),
-        ],
+          if (canReturn)
+            AppButton(
+              ReturnKeys.invoiceAction,
+              variant: AppButtonVariant.outlined,
+              onPressed: state.isBusy || state.requiresReview || !canStart
+                  ? null
+                  : () async {
+                      await context.push(
+                        ReturnsRoutes.newPath(invoice: invoice.id),
+                      );
+                      if (!editor.isClosed) await editor.load(invoice.id);
+                    },
+            ),
+          if (canReturn && !canStart) const AppText(ReturnKeys.branchDenied),
+          if (financeActions)
+            PurchaseInvoicePrintAction(id: invoice.id, enabled: !state.isBusy),
+          if (canCopy) copyAction(invoice.id),        ],
       );
     }
     if (invoice == null || !invoice.isDraft || state.requiresReview) {
@@ -120,7 +120,6 @@ class PurchaseInvoiceDocumentActions extends StatelessWidget {
       spacing: context.ui.spacing.sm,
       runSpacing: context.ui.spacing.xs,
       children: [
-        if (canCopy) copyAction(invoice.id),
         if (state.canPost)
           AppButton(
             PurchasingInvoiceKeys.post,
@@ -139,6 +138,7 @@ class PurchaseInvoiceDocumentActions extends StatelessWidget {
                 ? () => context.go(PurchaseInvoicesRoutes.editPath(invoice.id))
                 : null,
           ),
+        if (canCopy) copyAction(invoice.id),
         if (state.canEdit)
           AppButton(
             PurchasingInvoiceKeys.deleteDraft,
