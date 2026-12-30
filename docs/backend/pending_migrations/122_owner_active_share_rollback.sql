@@ -29,4 +29,13 @@ $definition$
 end $baseline$;
 
 revoke execute on function public.owner_active_share() from authenticated;
+do $disabled$
+begin
+  if has_function_privilege('authenticated','public.owner_active_share()','EXECUTE')
+     or has_function_privilege('anon','public.owner_active_share()','EXECUTE')
+     or has_function_privilege('service_role','public.owner_active_share()','EXECUTE') then
+    raise exception 'Rollback must disable client execution of the retained function';
+  end if;
+end $disabled$;
+
 commit;
