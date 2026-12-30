@@ -47,8 +47,7 @@
 - `test/core/presentation/widgets/app_menu_test.dart`: مساحة اللمس، عدم تكرار اسم القائمة في شجرة semantics، واستدعاء الإجراء المختار.
 - `test/core/presentation/widgets/app_page_header_test.dart`: تكديس الإجراء في العرض الضيق، بقاؤه بجانب العنوان في العرض الواسع، والعداد الاختياري المعزول اتجاهياً.
 - `test/shell/app_page_templates_test.dart`: FormPageTemplate في Loading/Empty/Error/Content، عدم وجود Expanded داخل ScrollView، تمركز EmptyState في مساحة التمرير، تأكيد الخروج مرة واحدة، الإلغاء يبقي الصفحة، والتأكيد يخرج ويستدعي `onDiscard`.
-- `test/core/presentation/widgets/dashboard_sections_test.dart`: single dashboard scroll, semantics, proportional bars and full-label fallback.
-- `test/shell/dashboard_template_test.dart`: DashboardTemplate في Loading/Empty/Error/Grid.
+- `test/core/presentation/widgets/dashboard_sections_test.dart`: single dashboard scroll, semantics, proportional bars and full-label fallback. `test/shell/dashboard_template_test.dart`: DashboardTemplate في Loading/Empty/Error/Grid.
 - `test/core/presentation/widgets/app_icon_button_test.dart`: مساحة اللمس وسلوك التفعيل والتعطيل لـ `AppIconButton`.
 - `test/shell/stateful_shell_route_preservation_test.dart`: اختبار مكتوب للتحقق من بقاء حالة نموذج الفرع عند التبديل إلى فرع آخر والعودة ضمن indexedStack.
 - `test/shell/app_shell_windows_sidebar_test.dart`: اختبارات مكتوبة لطي لوحة الشريط المزدوج واستعادة التفضيل، وقواعد الضغط على أيقونة الوحدة والصفحة الحالية وصف «نظرة عامة»، وطي العناوين وحفظها، ولوحة التابلت العائمة. `test/core/presentation/widgets/app_sidebar/app_double_sidebar_test.dart`: عرض العمود واللوحة والعناوين وطيها واستعادتها والكشف التلقائي والـ overlay وEsc. كلها مكتوبة ولم تُشغَّل. أُضيف: `test/core/routing/unsaved_changes_guard_dirty_branches_test.dart` (`dirtyBranches`)، ونقطة غير المحفوظ، والطي الافتراضي تحت 1440، وأسماء الأيقونات، والتمرير إلى الصفحة الحالية.

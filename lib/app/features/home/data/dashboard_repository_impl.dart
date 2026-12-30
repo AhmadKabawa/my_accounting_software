@@ -36,11 +36,13 @@ class DashboardRepositoryImpl implements DashboardRepository {
         return _week(branch, asOf);
       case Indicator.shift:
         return _count(_shift, {
-          'select': 'pos_session_id',
+          'select': scope.showShiftSales
+              ? 'pos_session_id,invoices_count'
+              : 'pos_session_id',
           'branch_id': branch,
           'cashier_user_id': 'eq.${scope.user}',
           'status': 'eq.OPEN',
-        });
+        }, shiftSales: scope.showShiftSales);
       case Indicator.lowStock:
         return _count(_stock, {
           'select': 'variant_id',
@@ -70,13 +72,14 @@ class DashboardRepositoryImpl implements DashboardRepository {
 
   Future<Either<Failure, DashboardValue>> _count(
     AppEndpoint path,
-    Map<String, String> filters,
-  ) async {
-    final response = await api.getPaginated<bool>(
+    Map<String, String> filters, {
+    bool shiftSales = false,
+  }) async {
+    final response = await api.getPaginated<int?>(
       path,
       parser: PaginatedParserPresets.supabase,
       queryParameters: filters,
-      fromJson: (_) => true,
+      fromJson: (row) => shiftSales ? row['invoices_count'] as int? : null,
       page: 1,
       limit: 1,
     );
@@ -87,7 +90,16 @@ class DashboardRepositoryImpl implements DashboardRepository {
           page.items.isEmpty != (page.totalCount == 0)) {
         return const Left(UnexpectedFailure());
       }
-      return Right(DashboardValue(page.totalCount));
+      if (path == _shift && page.totalCount > 1) {
+        return const Left(UnexpectedFailure());
+      }
+      final invoices = page.items.firstOrNull;
+      if (shiftSales &&
+          page.totalCount > 0 &&
+          (invoices == null || invoices < 0)) {
+        return const Left(UnexpectedFailure());
+      }
+      return Right(DashboardValue(page.totalCount, shiftInvoices: invoices));
     });
   }
 

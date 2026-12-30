@@ -17,10 +17,10 @@
 | السؤال | المصدر والنطاق | الإذن |
 |---|---|---|
 | كم فاتورة اليوم وخلال آخر سبعة أيام؟ | v_sales_daily للفرع، sale_day كتاريخ تقويمي ينتهي بتاريخ الجهاز المحلي، نجمع invoices_count لكل يوم عبر القنوات والعملات فقط بعد تحقق اكتمال الاستجابة | sales.view |
-| هل لي وردية مفتوحة هنا؟ | v_pos_session_summary للفرع وcashier_user_id الحالي، OPEN | pos.session أو pos.manage مع تشغيل الفرع ونقطة بيع فيه |
+| هل لي وردية مفتوحة هنا؟ | v_pos_session_summary للفرع وcashier_user_id الحالي، OPEN مع invoices_count عند توفر sales.view | pos.session مع تشغيل الفرع ونقطة بيع فيه؛ سجل الورديات منفصل بصلاحية المسار |
 | كم حالة دون حد المخزون؟ | v_low_stock بعدد أزواج الصنف والمستودع المصرح بها في الفرع | inventory.view |
 | كم تحويلاً في الطريق إلينا؟ | stock_transfers بحالة IN_TRANSIT إلى مستودعات الفرع المسموحة | inventory.view أو inventory.transfer أو inventory.transfer.approve |
-| ما المسودات المتبقية؟ | purchase_invoices.doc_status وpayments.status يساويان DRAFT في الفرع، كل نوع منفصل | purchasing.view/create/post للمشتريات وfinance.payments للسندات |
+| ما المسودات المتبقية؟ | purchase_invoices.doc_status وpayments.status يساويان DRAFT في الفرع، كل نوع منفصل | purchasing.view/create/post للمشتريات وfinance.payments للسندات مع finance.view أو finance.manage أو accounting.view كي لا تظهر محاسبة المكتب للكاشير |
 
 عدّ الخادم exact فقط، والقراءات غير المكتملة غير متاحة. لا جمع لعملات ولا إظهار تكلفة أو كشف أرصدة، التفاصيل المالية تبقى في شاشاتها. لا استنتاج لحالة وردية في فرع آخر. البيانات عند الفتح أو التحديث وليست بثاً حياً. لم يُنفّذ SQL.
 

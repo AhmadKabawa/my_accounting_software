@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/home/domain/dashboard.dart';
+import 'package:accounting_software/app/routing/dashboard_plan.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/reports/data/reports_repository_impl.dart';
 import 'package:accounting_software/app/features/reports/presentation/reports_cubit.dart';
@@ -228,7 +230,11 @@ class AppRouter {
         },
         branches: [
           StatefulShellBranch(
-            routes: buildHomeGoRoutes(registeredRoutes: allRoutes),
+            routes: buildHomeGoRoutes(
+              registeredRoutes: registeredRoutes,
+              planner: buildDashboardPlan,
+              repository: () => sl<DashboardRepository>(),
+            ),
           ),
           StatefulShellBranch(
             initialLocation: CatalogRoutes.hub.path,
@@ -272,7 +278,10 @@ class AppRouter {
                   access: accessCubit,
                   createCubit: (scope, branch) => ReportsCubit(
                     ReportsRepositoryImpl(sl<IApiClient>()),
-                    accessCubit, scope, branch, sl<FlashMessages>(),
+                    accessCubit,
+                    scope,
+                    branch,
+                    sl<FlashMessages>(),
                   ),
                 ),
               ),
@@ -509,7 +518,8 @@ class AppRouter {
                         sl<ExpensesRepository>().api,
                       ).context(session);
                       return result.fold(
-                        (failure) => localizeExpenseShiftFailure(failure).messageKey,
+                        (failure) =>
+                            localizeExpenseShiftFailure(failure).messageKey,
                         (_) => null,
                       );
                     },

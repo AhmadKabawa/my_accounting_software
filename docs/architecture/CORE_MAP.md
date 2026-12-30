@@ -232,8 +232,7 @@
 - `FileDropTarget` (`core/platform/file_drop/`): يمرر الملفات المسقطة كـ `PickedImage`؛ لا يُعرض على الهاتف حسب `PlatformCapabilities.supportsFileDrop`. استيراد `desktop_drop` محصور في ملف التنفيذ هذا.
 - AppMenu في presentation/widgets/app_menu قائمة عامة مبنية على AppKey، وأيقونة اختيارية وعناصر قابلة للتعطيل. نصوص عناصر PopupMenu مرنة بسطر واحد وellipsis عند ضيق عرض القائمة حتى لا تتجاوز حدودها.
 - AppBreadcrumb وAppPageHeader مكوّنان عامان مستقلان. يقبل AppShell breadcrumbBuilder اختيارياً لتوليد المسار من GoRouterState؛ تبقى قائمة breadcrumbs الثابتة متاحة للتوافق.
-- DashboardTemplate.sections للأقسام المتفاوتة الارتفاع بتمرير واحد، و[AppCountChart](../../lib/app/core/presentation/widgets/app_count_chart/app_count_chart.dart) للأعداد غير السالبة مع بديل نصي.
-- FormPageTemplate (T3) وDashboardTemplate (T5) في presentation/widgets/app_page_template؛ القوالب لا تقرأ الصلاحيات. الاستخدام في شاشات AUTH الطيّارة لم يُدمج بعد، لذلك لا تعد القوالب منجزة وفق R12.
+- DashboardTemplate.sections للأقسام المتفاوتة الارتفاع بتمرير واحد، و[AppCountChart](../../lib/app/core/presentation/widgets/app_count_chart/app_count_chart.dart) للأعداد غير السالبة مع بديل نصي. FormPageTemplate (T3) وDashboardTemplate (T5) في presentation/widgets/app_page_template؛ القوالب لا تقرأ الصلاحيات. الاستخدام في شاشات AUTH الطيّارة لم يُدمج بعد، لذلك لا تعد القوالب منجزة وفق R12.
 - شارة جلسة الكاشير حالياً slot من AppKey وليست اتصالاً بمصدر جلسة POS. لا توجد في AccessSnapshot حالة جلسة مفتوحة؛ مصدرها يجب أن يأتي من ميزة POS عند بنائها.
 
 ## متابعة تنفيذ C46/C48 — 2026-11-19

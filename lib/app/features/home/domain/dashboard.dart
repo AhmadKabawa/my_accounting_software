@@ -8,18 +8,22 @@ class DashboardScope {
     required this.branch,
     required this.user,
     required this.warehouses,
+    this.showShiftSales = false,
   });
 
   final int branch;
   final String user;
   final List<int> warehouses;
+  final bool showShiftSales;
 }
 
 typedef DailyCount = ({DateTime day, int count});
 
 class DashboardValue {
-  const DashboardValue(this.count) : week = const [];
-  const DashboardValue._(this.count, this.week);
+  const DashboardValue(this.count, {this.shiftInvoices}) : week = const [];
+  const DashboardValue._(this.count, this.week) : shiftInvoices = null;
+
+  final int? shiftInvoices;
 
   final int count;
   final List<DailyCount> week;

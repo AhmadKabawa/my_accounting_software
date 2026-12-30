@@ -152,6 +152,28 @@ void main() {
       }
     },
   );
+  test(
+    'shift counts are visible only with sales access and the open session must be unique',
+    () async {
+      const cashier = DashboardScope(
+        branch: 4,
+        user: 'u1',
+        warehouses: [],
+        showShiftSales: true,
+      );
+      api.rows = [
+        {'pos_session_id': 41, 'invoices_count': 7},
+      ];
+      final result = await repo.read(Indicator.shift, cashier, today);
+      expect(api.filters!['select'], 'pos_session_id,invoices_count');
+      expect(result.getOrElse(() => fail('missing shift')).shiftInvoices, 7);
+      api.total = 2;
+      expect(
+        (await repo.read(Indicator.shift, cashier, today)).isLeft(),
+        isTrue,
+      );
+    },
+  );
   test('empty warehouse scope never issues a request', () async {
     const empty = DashboardScope(branch: 4, user: 'x', warehouses: []);
     for (final indicator in [Indicator.lowStock, Indicator.inbound]) {

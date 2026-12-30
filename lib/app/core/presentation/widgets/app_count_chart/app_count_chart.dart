@@ -97,7 +97,7 @@ class AppCountChart extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: highlighted
                                   ? ui.theme.colors.primary
-                                  : ui.theme.colors.secondary,
+                                  : ui.theme.colors.inversePrimary,
                               borderRadius: ui.radius.sm,
                             ),
                           ),
