@@ -14,6 +14,7 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 
 ## Log
 
+- 2026-12-30 — [PosLayout](../../lib/app/core/presentation/widgets/pos_layout/pos_layout.dart) supports opt-in catalog-first order and a pane-based compact override for [checkout](../../lib/app/features/pos/presentation/pos_sale_layout.part.dart). Defaults and purchase settlement stay unchanged. [Recipe](../ui/recipes/composite_document.md), [direction and resize tests](../../test/core/presentation/widgets/pos_layout_test.dart). Flutter verification via CI only.
 - 2026-12-29 — [DashboardTemplate.sections](../../lib/app/core/presentation/widgets/app_page_template/dashboard_template.part.dart) adds natural-height sections without changing the grid. [AppCountChart](../../lib/app/core/presentation/widgets/app_count_chart/app_count_chart.dart) adds accessible proportional counts for [S81](../briefs/home-dashboard.md). [Recipe](../ui/recipes/report_dashboard.md) · [Tests](../../test/core/presentation/widgets/dashboard_sections_test.dart).
 - 2026-12-29 — `AppScanInput` adds per-screen barcode on/off and an inline continuous camera (`LiveCameraScanService`, `ScanGate`, `screenId`, `continuousScan`). [Study](../briefs/camera_barcode_scan.md) · [Test](../../test/core/platform/scan/scan_gate_test.dart).
 - 2026-12-29 — [AppIcons.userAccounts](../../lib/app/core/presentation/widgets/app_icon/app_icons.dart) identifies the administrative users entry. [Navigation tests](../../test/shell/destinations_test.dart).
