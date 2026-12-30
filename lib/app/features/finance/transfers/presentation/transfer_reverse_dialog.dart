@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/localization/keys/erp_error_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -86,7 +87,6 @@ class _ReversalState extends State<_Reversal> {
           saveLabelKey: MoneyTransferKeys.reverse,
           changes: _reason,
           isDirty: () => _reason.text.trim().isNotEmpty,
-          requireDirtyToSave: true,
           canSave: _allowed,
           onSave: _submit,
           footerSummary: Column(
@@ -107,6 +107,9 @@ class _ReversalState extends State<_Reversal> {
                 controller: _reason,
                 labelKey: MoneyTransferKeys.reason,
                 isRequired: true,
+                validator: (value) => (value ?? '').trim().isEmpty
+                    ? MoneyTransferKeys.requiredReason.tr(context: context)
+                    : null,
                 maxLines: 3,
                 enabled: !scope.busy && _allowed,
               ),

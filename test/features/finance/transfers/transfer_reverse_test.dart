@@ -118,6 +118,7 @@ void main() {
     await tester.tap(submit, warnIfMissed: false);
     await tester.pump();
     expect(repo.reversals, 0);
+    expect(inside(MoneyTransferKeys.requiredReason.ar), findsOneWidget);
     await tester.enterText(input, '  مكرر  ');
     await tester.pumpAndSettle();
     await tester.tap(submit);
@@ -135,6 +136,28 @@ void main() {
     expect(find.text(MoneyTransferKeys.reversal.ar), findsWidgets);
     expect(find.text(MoneyTransferKeys.reverse.ar), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ERP22 explains the missing journal and keeps the reason', (tester) async {
+    final repo = FixtureTransfers()
+      ..record = record()
+      ..reversing = Completer<Either<Failure, int>>();
+    final cubit = await detail(repo);
+    await render(tester, cubit);
+    await tester.tap(find.text(MoneyTransferKeys.reverse.ar));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), 'مكرر');
+    await tester.pumpAndSettle();
+    repo.reversing!.complete(
+      const Left(ValidationFailure(messageKey: ErpErrorKeys.invalidState)),
+    );
+    await tester.tap(find.descendant(
+      of: find.byType(EntityEditor),
+      matching: find.text(MoneyTransferKeys.reverse.ar),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text(MoneyTransferKeys.missingJournal.ar), findsOneWidget);
+    expect(find.text('مكرر'), findsOneWidget);
   });
 
   test('pending blocks writes until reload and ERP02 refreshes details', () async {

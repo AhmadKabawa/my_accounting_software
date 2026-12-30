@@ -94,6 +94,30 @@ void main() {
     }
   }
 
+  test('reverse stops if scope changes during the authoritative read', () async {
+    final api = _Api();
+    var allowed = true;
+    when(() => api.get<List<MoneyTransfer>>(
+      TransferRepositoryImpl.endpoint,
+      queryParameters: any(named: 'queryParameters'),
+      fromJsonList: any(named: 'fromJsonList'),
+    )).thenAnswer((_) async {
+      allowed = false;
+      return ApiSuccess([transfer(TransferStatus.posted)]);
+    });
+    final result = await TransferRepositoryImpl(api).reverse(
+      9,
+      'duplicate',
+      canContinue: () => allowed,
+    );
+    expect(result.isLeft(), isTrue);
+    verifyNever(() => api.post<int>(
+      reverseRpc,
+      data: any(named: 'data'),
+      fromJson: any(named: 'fromJson'),
+    ));
+  });
+
   test('reverse maps ERP failures without treating them as lost replies', () async {
     final api = _Api();
     when(() => api.get<List<MoneyTransfer>>(
