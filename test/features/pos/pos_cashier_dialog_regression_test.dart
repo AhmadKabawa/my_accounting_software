@@ -111,7 +111,15 @@ void main() {
       await tester.tap(find.text('Accessories'));
       await tester.pumpAndSettle();
       expect(find.text('Clothing'), findsOneWidget);
-      expect(find.text('Accessories'), findsOneWidget);
+      for (final section in ['pos.category.2', 'pos.products']) {
+        expect(
+          find.descendant(
+            of: find.byKey(ValueKey(section)),
+            matching: find.text('Accessories'),
+          ),
+          findsOneWidget,
+        );
+      }
       expect(find.text('Item 10'), findsNothing);
       expect(
         find.byWidgetPredicate(

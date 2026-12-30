@@ -9,7 +9,6 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
@@ -31,6 +30,7 @@ class PosCart extends StatelessWidget {
     required this.onStock,
     required this.onRemove,
     required this.onVariant,
+    this.editor,
   });
   final PosController controller;
   final int selected;
@@ -40,6 +40,7 @@ class PosCart extends StatelessWidget {
       onStock,
       onRemove,
       onVariant;
+  final Widget? Function(int index, PosLine line)? editor;
   @override
   Widget build(BuildContext context) {
     final c = controller;
@@ -73,6 +74,7 @@ class PosCart extends StatelessWidget {
       ],
       kind: AppMoneyBatchKind.price,
       child: ListView.builder(
+        primary: false,
         itemCount: entries.length,
         itemBuilder: (context, index) {
           final entry = entries[index];

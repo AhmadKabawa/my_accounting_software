@@ -68,7 +68,7 @@ extension PosControllerTabsExtension on PosController {
 
   Future<void> _commitTabs(List<PosBasket> tabs, int index, {required bool changingBasket}) async {
     final currentShift = shift!;
-    final next = PosBasketSnapshot(tabs, index);
+    final next = PosBasketSnapshot(tabs, index, lastReceipt: lastReceipt);
     final context = changingBasket
         ? await _loadBasketCustomer(currentShift, next.active)
         : customerContext;

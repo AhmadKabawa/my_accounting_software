@@ -1,7 +1,5 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_product_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -37,32 +35,37 @@ class PosCatalogResults extends StatelessWidget {
   final VoidCallback onAdded, onMore, onRetry;
   final VoidCallback? onReset;
 
+  Widget _empty() {
+    if (busy) return const Center(child: AppLoadingIndicator());
+    if (failed) {
+      return AppEmptyState(
+        icon: AppIcons.error,
+        titleKey: PosKeys.error,
+        descriptionKey: PosKeys.catalogLoadFailed,
+        compact: true,
+        action: AppButton(PosKeys.retry, onPressed: onRetry),
+      );
+    }
+    if (!hasMore) {
+      return AppEmptyState(
+        icon: AppIcons.search,
+        titleKey: PosKeys.noResults,
+        descriptionKey: PosKeys.catalogNoPublished,
+        compact: true,
+        action: AppButton(
+          onReset == null ? PosKeys.retry : PosKeys.showAllProducts,
+          onPressed: onReset ?? onRetry,
+          variant: AppButtonVariant.outlined,
+        ),
+      );
+    }
+    return const SizedBox.shrink();
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (rows.isEmpty) {
-      if (busy) return const Center(child: AppLoadingIndicator());
-      if (failed) {
-        return AppEmptyState(
-          icon: AppIcons.error,
-          titleKey: PosKeys.error,
-          descriptionKey: PosKeys.catalogLoadFailed,
-          compact: true,
-          action: AppButton(PosKeys.retry, onPressed: onRetry),
-        );
-      }
-      if (!hasMore) {
-        return AppEmptyState(
-          icon: AppIcons.search,
-          titleKey: PosKeys.noResults,
-          descriptionKey: PosKeys.catalogNoPublished,
-          compact: true,
-          action: AppButton(
-            onReset == null ? PosKeys.retry : PosKeys.showAllProducts,
-            onPressed: onReset ?? onRetry,
-            variant: AppButtonVariant.outlined,
-          ),
-        );
-      }
+    if (rows.isEmpty && (busy || failed || !hasMore)) {
+      return SliverToBoxAdapter(child: _empty());
     }
     // Fresh requests clear hasMore immediately; pagination keeps it true.
     final replacing = busy && !hasMore;
@@ -80,7 +83,7 @@ class PosCatalogResults extends StatelessWidget {
         );
       }
       final row = rows[index];
-      return PosCatalogProductTile(
+      final tile = PosCatalogProductTile(
         key: ValueKey((
           row.productId,
           row.matchedVariantId,
@@ -97,70 +100,60 @@ class PosCatalogResults extends StatelessWidget {
         onFavorite: () => onFavorite(row.productId),
         onAdded: onAdded,
       );
+      return ExcludeFocus(
+        excluding: replacing,
+        child: ExcludeSemantics(
+          excluding: replacing,
+          child: AbsorbPointer(absorbing: replacing, child: tile),
+        ),
+      );
     }
 
-    final count = rows.length + (hasFooter ? 1 : 0);
     final gap = context.ui.spacing.sm;
-    final grid = LayoutBuilder(
-      builder: (context, bounds) {
-        final font = Theme.of(context).textTheme.bodyMedium!.fontSize!;
-        final scale = MediaQuery.textScalerOf(context).scale(font) / font;
-        final layout = switch (prefs.view) {
-          PosCatalogView.images => ProductCardLayout.images,
-          PosCatalogView.compact => ProductCardLayout.compact,
-          PosCatalogView.list => ProductCardLayout.list,
-        };
-        final width = AppComponentSize.compactContentMinWidth.of(context) *
-            scale.clamp(1.0, 2.0);
-        final columns = layout == ProductCardLayout.list
-            ? 1
-            : math.max(1, ((bounds.maxWidth + gap) / (width + gap)).floor());
-        final cell = (bounds.maxWidth + gap) / columns - gap;
-        return GridView.builder(
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            crossAxisSpacing: gap,
-            mainAxisSpacing: gap,
-            mainAxisExtent: AppProductCard.extent(
-              context,
-              layout,
-              cell,
-              quickAction: true,
+    return SliverMainAxisGroup(
+      slivers: [
+        if (replacing)
+          SliverToBoxAdapter(
+            child: Semantics(
+              liveRegion: true,
+              child: Row(children: [
+                const AppLoadingIndicator(),
+                SizedBox(width: gap),
+                const Flexible(child: AppText(PosKeys.loading)),
+              ]),
             ),
           ),
-          itemCount: count,
-          itemBuilder: item,
-        );
-      },
-    );
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        ExcludeFocus(
-          excluding: replacing,
-          child: ExcludeSemantics(
-            excluding: replacing,
-            child: AbsorbPointer(absorbing: replacing, child: grid),
-          ),
-        ),
-        if (replacing)
-          Align(
-            alignment: Alignment.topCenter,
-            child: AppCard(
-              padding: AppSpacing.sm,
-              child: Semantics(
-                liveRegion: true,
+        SliverLayoutBuilder(
+          builder: (context, bounds) {
+            final font = Theme.of(context).textTheme.bodyMedium!.fontSize!;
+            final scale = MediaQuery.textScalerOf(context).scale(font) / font;
+            final width = AppComponentSize.compactContentMinWidth.of(context) *
+                scale.clamp(1.0, 2.0);
+            final columns = prefs.view == PosCatalogView.list
+                ? 1
+                : math.max(1, ((bounds.crossAxisExtent + gap) / (width + gap)).floor());
+            return SliverList.builder(
+              itemCount: (rows.length / columns).ceil(),
+              itemBuilder: (context, line) => Padding(
+                padding: EdgeInsets.only(bottom: gap),
                 child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const AppLoadingIndicator(),
-                    context.ui.spacing.gap(AppSpacing.xs),
-                    const Flexible(child: AppText(PosKeys.loading)),
+                    for (var col = 0; col < columns; col++) ...[
+                      if (col > 0) SizedBox(width: gap),
+                      Expanded(
+                        child: line * columns + col < rows.length
+                            ? item(context, line * columns + col)
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
                   ],
                 ),
               ),
-            ),
-          ),
+            );
+          },
+        ),
+        if (hasFooter) SliverToBoxAdapter(child: item(context, rows.length)),
       ],
     );
   }

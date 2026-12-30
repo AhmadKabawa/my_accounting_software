@@ -59,7 +59,7 @@ AppMatrixEditor(
 
 ## AppScanInput (keyboard-wedge barcode input)
 
-Inject `ScanService` from Core DI and pass it to `AppScanInput`; do not import a platform adapter from a feature. The field submits on Enter, normalizes scanner input and emits a `ScanEvent`. A future camera adapter can enable the camera action by advertising `capabilities.camera`; it owns its permission and capture lifecycle. The current v1 adapter is keyboard-only.
+Inject `ScanService` from Core DI and pass it to `AppScanInput`; do not import a platform adapter from a feature. The field submits on Enter, normalizes scanner input and emits a `ScanEvent`. A future camera adapter can enable the camera action by advertising `capabilities.camera`; it owns its permission and capture lifecycle. With optional `inlineControls: true` the field shows a barcode toggle and a camera icon only when supported. Disabling barcode mode closes live preview and keeps Enter in search mode. Opening the camera enables barcode mode. Default callers retain the existing controls.
 
 ```dart
 AppScanInput(

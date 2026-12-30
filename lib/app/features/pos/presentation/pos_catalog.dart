@@ -23,12 +23,14 @@ class PosCatalog extends StatefulWidget {
     required this.focus,
     required this.onAdded,
     this.scanService,
+    this.scanEnabled = true,
     this.onScan,
   });
   final PosController controller;
   final FocusNode focus;
   final VoidCallback onAdded;
   final ScanService? scanService;
+  final bool scanEnabled;
   final ValueChanged<ScanEvent>? onScan;
   @override
   State<PosCatalog> createState() => _PosCatalogState();
@@ -73,8 +75,7 @@ class _PosCatalogState extends State<PosCatalog> {
   Future<void> _categories() async {
     try {
       final rows = await c.repo.catalogCategories(c.shift!.terminalId);
-      if (mounted)
-        setState(() {
+      if (mounted) setState(() {
           categories = rows;
           categoryFailed = false;
         });
@@ -220,12 +221,13 @@ class _PosCatalogState extends State<PosCatalog> {
       input: widget.scanService != null
           ? AppScanInput(
               screenId: 'pos',
+              inlineControls: true,
               key: ValueKey(_inputRevision),
               scanService: widget.scanService!,
               onScan: widget.onScan ?? (_) {},
               focusNode: widget.focus,
               labelKey: PosKeys.scanSearch,
-              enabled: c.editable,
+              enabled: c.editable && widget.scanEnabled,
               onQueryChanged: _search,
               onQuerySubmitted: _submit,
             )
@@ -241,6 +243,11 @@ class _PosCatalogState extends State<PosCatalog> {
         categories: categories,
         selected: category,
         pinned: prefs.pins,
+        expanded: prefs.categoriesOpen,
+        toggle: (open) {
+          setState(() => prefs.categoriesOpen = open);
+          _savePrefs();
+        },
         onCategory: (value) {
           category = value;
           _load();

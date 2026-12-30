@@ -10,6 +10,7 @@ final class PosCatalogPreferences {
   PosCatalogPreferences(this.controller);
   final PosController controller;
   PosCatalogView view = PosCatalogView.images;
+  bool? categoriesOpen;
   bool bestSelling = false;
   final favorites = <int>{};
   final pins = <int>[];
@@ -20,19 +21,20 @@ final class PosCatalogPreferences {
     final raw = await controller.storage.read<String>(_key);
     if (raw == null) return;
     final json = jsonDecode(raw) as Map<String, dynamic>;
-    view = PosCatalogView.values.firstWhere(
-      (v) => v.name == json['view'],
-      orElse: () => PosCatalogView.images,
-    );
+    view = json['view'] == PosCatalogView.list.name
+        ? PosCatalogView.list
+        : PosCatalogView.images;
+    categoriesOpen = json['categories_open'] as bool?;
     bestSelling = json['best_selling'] == true;
-    favorites.addAll((json['favorites'] as List).cast<int>());
-    pins.addAll((json['pins'] as List).cast<int>());
+    favorites.addAll((json['favorites'] as List? ?? const []).cast<int>());
+    pins.addAll((json['pins'] as List? ?? const []).cast<int>());
   }
 
   Future<void> _tail = Future<void>.value();
   Future<void> save() {
     final payload = jsonEncode({
       'view': view.name,
+      'categories_open': categoriesOpen,
       'best_selling': bestSelling,
       'favorites': favorites.toList(),
       'pins': pins,

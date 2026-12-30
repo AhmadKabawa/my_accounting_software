@@ -21,6 +21,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_sidebar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/shell/destinations.dart';
+import 'package:accounting_software/app/features/pos/presentation/routing/pos_routes.dart';
 import 'package:accounting_software/app/features/auth/presentation/cubit/session/session_cubit.dart';
 import 'package:accounting_software/app/features/auth/presentation/localization/auth_keys.dart';
 
@@ -461,7 +462,13 @@ class _PersistedDoubleSidebar extends StatefulWidget {
 }
 
 class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
-  late bool _collapsed =
+  // Cashier navigation can expand temporarily without changing the saved
+  // desktop preference or hiding the module rail.
+  bool _saleFolded = true;
+  bool get _inSale => widget.activePath == PosRoutes.sale.path;
+  bool get _canFold => widget.collapsible || _inSale;
+  bool get _collapsed => _inSale ? _saleFolded : _desktopFolded;
+  late bool _desktopFolded =
       widget.overlay || (widget.collapsible && widget.preferFolded);
   bool _restored = false;
   bool _sidebarInteracted = false;
@@ -482,6 +489,7 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
   @override
   void didUpdateWidget(_PersistedDoubleSidebar old) {
     super.didUpdateWidget(old);
+    if (old.activePath != widget.activePath && _inSale) _saleFolded = true;
     if (old.activeIndex != widget.activeIndex) {
       _panelIndex = widget.activeIndex;
     }
@@ -524,7 +532,7 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
     final railLabels = await settings?.getSidebarRailLabels() ?? false;
     if (!mounted) return;
     setState(() {
-      if (!_sidebarInteracted) _collapsed = collapsed;
+      if (!_sidebarInteracted) _desktopFolded = collapsed;
       _closedGroups = closed;
       _railLabels = railLabels;
       _restored = true;
@@ -562,9 +570,13 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
   }
 
   Future<void> _toggle() async {
+    if (_inSale) {
+      setState(() => _saleFolded = !_saleFolded);
+      return;
+    }
     _sidebarInteracted = true;
     final collapsed = !_collapsed;
-    setState(() => _collapsed = collapsed);
+    setState(() => _desktopFolded = collapsed);
     if (!widget.overlay) {
       await widget.settingsManager?.setSidebarCollapsed(collapsed);
     }
@@ -579,15 +591,15 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
     if (_hasPanel(index)) {
       // Preferences are restored asynchronously. Keep module selection and
       // panel visibility semantics intact even if the user taps immediately.
-      _sidebarInteracted = true;
+      if (!_inSale) _sidebarInteracted = true;
       if (index != _panelIndex) {
         setState(() => _panelIndex = index);
-        if (_collapsed && widget.collapsible) _toggle();
+        if (_collapsed && _canFold) _toggle();
         return;
       }
       // A single tap on the currently selected module controls only the
       // second panel. It never navigates away from the current page.
-      if (widget.collapsible) _toggle();
+      if (_canFold) _toggle();
       return;
     }
 
@@ -606,9 +618,9 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
 
   void _onDoubleTap(int index) {
     if (!_hasPanel(index)) return;
-    _sidebarInteracted = true;
+    if (!_inSale) _sidebarInteracted = true;
     if (_panelIndex != index) setState(() => _panelIndex = index);
-    if (_collapsed && widget.collapsible) _toggle();
+    if (_collapsed && _canFold) _toggle();
     // The explicit double-tap gesture is the shortcut to the module overview.
     _onOverview(index);
   }
@@ -621,7 +633,7 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
   }
 
   void _onChild(String path) {
-    if (!_restored || !widget.collapsible) {
+    if (!_restored || !_canFold) {
       widget.onChildSelected?.call(path);
       return;
     }
@@ -643,7 +655,7 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
     body: widget.body,
     collapsed: _collapsed,
     overlay: widget.overlay,
-    onToggle: _restored && widget.collapsible ? _toggle : null,
+    onToggle: _restored && _canFold ? _toggle : null,
     activePath: widget.activePath,
     onChildSelected: _onChild,
     initialClosedGroups: _closedGroups,

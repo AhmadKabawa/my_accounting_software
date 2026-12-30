@@ -13,13 +13,11 @@ class PosBasketTabs extends StatelessWidget {
     super.key,
     required this.controller,
     required this.onTabSwitched,
-    required this.onTabAdded,
     required this.onTabClosed,
   });
 
   final PosController controller;
   final ValueChanged<int> onTabSwitched;
-  final VoidCallback onTabAdded;
   final ValueChanged<int> onTabClosed;
 
   @override
@@ -53,14 +51,6 @@ class PosBasketTabs extends StatelessWidget {
                   _confirmClose(context, i, tabs[i].lines.isNotEmpty),
             ),
           ],
-          SizedBox(width: context.ui.spacing.xs),
-          AppIconButton(
-            AppIcons.add,
-            tooltipKey: PosKeys.newSale,
-            onPressed: canSwitch ? onTabAdded : null,
-            size: AppButtonSize.small,
-            variant: AppButtonVariant.outlined,
-          ),
         ],
       ),
     );

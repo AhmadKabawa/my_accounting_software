@@ -151,6 +151,10 @@ Future<void> _pump(
                   ),
                 ],
               ),
+              GoRoute(
+                path: '/pos/sale',
+                builder: (_, _) => const Text('Cashier'),
+              ),
             ],
           ),
         ],
@@ -194,6 +198,33 @@ void main() {
   }
 
   group('the panel of a module with sub-pages', () {
+    testWidgets('cashier folds temporarily without changing desktop settings', (
+      tester,
+    ) async {
+      final settings = AppSettingsManager(storage: _MemoryStorage());
+      await settings.setSidebarCollapsed(false);
+      await _pump(
+        tester,
+        settings,
+        initialLocation: '/second',
+        secondHasChild: true,
+      );
+      final router = GoRouter.of(tester.element(find.text('Second')));
+      router.go('/pos/sale');
+      await settle(tester);
+      expect(collapsed(tester), isTrue);
+      await tester.tap(find.byTooltip(ShellKeys.expandSidebar.en));
+      await settle(tester);
+      expect(collapsed(tester), isFalse);
+      await tester.tap(find.byTooltip(ShellKeys.collapseSidebar.en));
+      await settle(tester);
+      expect(collapsed(tester), isTrue);
+      expect(await settings.getSidebarCollapsedOrNull(), isFalse);
+      router.go('/second');
+      await settle(tester);
+      expect(collapsed(tester), isFalse);
+    });
+
     testWidgets('folds with the rail button and restores its preference', (
       tester,
     ) async {

@@ -94,6 +94,21 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
       access: c.access, sendPrint: widget.printer.print, session: session);
   }
 
+  Future<void> _showLastReceipt() async {
+    final receipt = c.lastReceipt;
+    if (receipt == null || !mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => Dialog(
+        child: PosReceipt(
+          controller: c,
+          printer: widget.printer,
+          receiptData: receipt,
+        ),
+      ),
+    );
+  }
+
   Future<void> _close(PosShiftSession session) async {
     final baskets = <PosBasket>[
       if (c.basket != null) c.basket!,
@@ -163,6 +178,7 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
           checkExpense: widget.checkExpense,
           onAddExpense: widget.onAddExpense,
           onCollection: _collections,
+          onLastReceipt: c.lastReceipt == null ? null : _showLastReceipt,
         );
       }
       return PosLayout(

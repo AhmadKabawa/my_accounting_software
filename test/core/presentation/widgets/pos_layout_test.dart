@@ -3,6 +3,41 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/pos_layout/pos_layout.dart';
 
 void main() {
+  testWidgets('catalog scroll hides the header and keeps payment visible', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1366, 768);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      home: PosLayout(
+        scrollHeader: true,
+        catalogFirst: true,
+        header: const Text('shift'),
+        cartHeader: const Text('invoice'),
+        cart: ListView.builder(
+          primary: false,
+          itemCount: 100,
+          itemBuilder: (_, i) => Text('line $i'),
+        ),
+        summary: const Text('pay'),
+        catalog: ListView.builder(
+          primary: true,
+          itemCount: 150,
+          itemBuilder: (_, i) => Text('product $i'),
+        ),
+      ),
+    ));
+    final pay = tester.getCenter(find.text('pay'));
+    await tester.drag(find.text('product 10'), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(find.text('shift').hitTestable(), findsNothing);
+    expect(find.text('invoice').hitTestable(), findsOneWidget);
+    expect(find.text('line 0').hitTestable(), findsOneWidget);
+    expect(tester.getCenter(find.text('pay')), pay);
+    expect(find.text('product 0').hitTestable(), findsNothing);
+  });
+
   for (final width in [360.0, 600.0, 900.0, 1200.0, 1366.0, 1920.0]) {
     testWidgets('POS layout adapts at width $width', (tester) async {
       tester.view.physicalSize = Size(width, width == 1366 ? 768 : 840);

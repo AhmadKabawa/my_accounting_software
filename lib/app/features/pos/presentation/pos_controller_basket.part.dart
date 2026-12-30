@@ -204,7 +204,7 @@ extension PosControllerBasketExtension on PosController {
         basket!.currency,
       );
   });
-  Future<void> resumeHeld(String uuid, {bool refresh = false}) =>
+  Future<void> resumeHeld(String uuid, {bool refresh = false, String? invoiceNumber}) =>
       perform(() async {
         if (basket?.pending != null || basket!.lines.isNotEmpty) return;
         var result = await repo.rpc('pos_read_draft', {
@@ -218,7 +218,13 @@ extension PosControllerBasketExtension on PosController {
           });
           result = response['draft'] as PosJson;
         }
-        await _update(PosBasket.fromDraft(result));
+        final saved = {
+          ...result,
+          if (result['invoice_number'] == null && invoiceNumber != null)
+            'invoice_number': invoiceNumber,
+        };
+        await _update(PosBasket.fromDraft(saved));
+        draft = saved;
         _barcodeCache.clear();
       });
   Future<void> clear() => perform(() async {
