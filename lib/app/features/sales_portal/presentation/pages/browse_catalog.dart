@@ -1,3 +1,4 @@
+import '../cart/portal_cart_actions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
@@ -166,6 +167,7 @@ class _CatalogState extends State<BrowseCatalog> {
               open(p.productId, p.matchedVariantId ?? p.singleVariantId),
           activeFilters: (slot) => chips(context, slot.state.query, f, apply),
           actions: (slot) => [
+            if (!customer) ...portalCartActions(slot.context),
             AppButton(
               PortalKeys.filter,
               onPressed: () => setState(() => filters = true),
@@ -200,7 +202,10 @@ class _CatalogState extends State<BrowseCatalog> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        ExcludeFocus(excluding: scan, child: layout),
+        ExcludeFocus(
+          excluding: scan,
+          child: customer ? layout : portalCartLayout(context, layout),
+        ),
         if (scan) ...[
           const ModalBarrier(dismissible: false),
           Align(
