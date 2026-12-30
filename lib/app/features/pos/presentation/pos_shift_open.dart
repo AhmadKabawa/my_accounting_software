@@ -1,145 +1,208 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_divider/app_divider.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_action_bar.dart';
+import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
-import 'pos_controller.dart';
-import 'pos_widgets.dart';
 import 'pos_big_number_input.dart';
+import 'pos_controller.dart';
 import 'pos_open_sessions.dart';
+import 'pos_widgets.dart';
 
-class PosShiftOpen extends StatefulWidget {
+part 'pos_shift_open_sections.part.dart';
+
+class PosShiftOpen extends StatelessWidget {
   const PosShiftOpen({
     super.key,
     required this.controller,
     required this.onClose,
   });
+
   final PosController controller;
   final ValueChanged<PosShiftSession> onClose;
+
   @override
-  State<PosShiftOpen> createState() => _PosShiftOpenState();
+  Widget build(BuildContext context) => BlocBuilder<AccessCubit, AccessState>(
+    bloc: controller.access,
+    builder: (context, access) {
+      if (access.status == AccessStatus.failure) {
+        return InlineBanner(
+          messageKey: access.failure?.messageKey ?? PosKeys.error,
+          variant: InlineBannerVariant.error,
+        );
+      }
+      if (!access.isReady) return const Center(child: AppLoadingIndicator());
+      final branch = access.selectedBranchId;
+      final user = access.snapshot?.userId;
+      final allowed = controller.allowed;
+      return _ShiftOpeningForm(
+        key: ValueKey((controller, branch, user, allowed)),
+        controller: controller,
+        branch: branch,
+        user: user,
+        terminals: [
+          for (final terminal in access.snapshot!.posTerminals)
+            if (terminal.branchId == branch) terminal,
+        ],
+        onClose: onClose,
+      );
+    },
+  );
 }
 
-class _PosShiftOpenState extends State<PosShiftOpen> {
+class _ShiftOpeningForm extends StatefulWidget {
+  const _ShiftOpeningForm({
+    required super.key,
+    required this.controller,
+    required this.branch,
+    required this.user,
+    required this.terminals,
+    required this.onClose,
+  });
+
+  final PosController controller;
+  final int? branch;
+  final String? user;
+  final List<AccessPosTerminal> terminals;
+  final ValueChanged<PosShiftSession> onClose;
+
+  @override
+  State<_ShiftOpeningForm> createState() => _ShiftOpeningFormState();
+}
+
+class _ShiftOpeningFormState extends State<_ShiftOpeningForm> {
   PosController get c => widget.controller;
-  int? terminal;
-  String uuid = posUuid();
-  final counts = <int, TextEditingController>{};
-  bool loading = false;
+
+  int? _terminal;
+  String? _uuid;
+  final _counts = <int, TextEditingController>{};
+  bool _loading = false;
+  AppKey? _currencyError;
+  bool _amountError = false;
   int _request = 0;
+
   @override
   void initState() {
     super.initState();
-    final branch = c.access.state.selectedBranchId;
-    final terminals =
-        c.access.state.snapshot?.posTerminals
-            .where((t) => t.branchId == branch)
-            .toList() ??
-        [];
-    if (terminals.isNotEmpty) {
-      final preferred = terminals.firstWhere(
-        (t) => t.isDefault,
-        orElse: () => terminals.first,
-      );
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _choose(preferred.id);
-      });
-    }
-  }
-
-  Future<void> _choose(int id) async {
-    final request = ++_request;
-    counts.values.forEach((value) => value.dispose());
-    setState(() {
-      terminal = id;
-      loading = true;
-      counts.clear();
-      uuid = posUuid();
-    });
-    try {
-      final rows = await c.repo.openingCurrencies(id);
-      if (!mounted || request != _request) return;
-      setState(
-        () => counts.addAll({
-          for (final row in rows)
-            row.currencyId: TextEditingController(text: '0'),
-        }),
-      );
-    } catch (e) {
-      c.report(e);
-    } finally {
-      if (mounted && request == _request) setState(() => loading = false);
-    }
+    _choosePreferred();
   }
 
   @override
-  void dispose() {
-    counts.values.forEach((value) => value.dispose());
-    super.dispose();
+  void didUpdateWidget(covariant _ShiftOpeningForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_terminal != null && !widget.terminals.any((t) => t.id == _terminal)) {
+      _request++;
+      _terminal = null;
+      _disposeCounts();
+    }
+    if (_terminal == null && !c.busy && widget.terminals.isNotEmpty) {
+      _choosePreferred();
+    }
   }
 
-  Widget _terminalChoices(BuildContext context, List<dynamic> terminals) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final item in terminals)
-            AppCard(
-              padding: AppSpacing.xs,
-              selected: terminal == item.id,
-              onTap: c.busy || loading ? null : () => _choose(item.id),
-              semanticsLabel: item.name,
-              child: Row(
-                children: [
-                  Expanded(child: AppText.raw(item.name)),
-                  if (terminal == item.id)
-                    const AppIcon(AppIcons.success, tone: AppIconTone.primary),
-                ],
-              ),
-            ),
-        ],
+  void _choosePreferred() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          widget.terminals.isEmpty ||
+          !c.allowed ||
+          c.sessions.any((s) => s.cashierUserId == widget.user)) {
+        return;
+      }
+      if (_terminal case final id? when _canUse(id)) return;
+      final preferred = widget.terminals.firstWhere(
+        (terminal) => terminal.isDefault,
+        orElse: () => widget.terminals.first,
       );
+      _choose(preferred.id);
+    });
+  }
 
-  Widget _openingBalances(BuildContext context) => AppCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppText(PosKeys.openingBalances, type: AppTextType.titleMedium),
-        context.ui.spacing.gap(AppSpacing.sm),
-        for (final entry in counts.entries) ...[
-          Row(
-            children: [
-              Expanded(
-                child: AppText.raw(
-                  posCurrencyName(c, entry.key),
-                  type: AppTextType.titleSmall,
-                ),
-              ),
-              Expanded(
-                flex: 3,
-                child: BigNumberInput(
-                  controller: entry.value,
-                  label: PosKeys.amount,
-                  enabled: !c.busy && !loading,
-                ),
-              ),
-            ],
-          ),
-          if (entry.key != counts.keys.last)
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: context.ui.spacing.sm),
-              child: const AppDivider(),
-            ),
-        ],
-      ],
-    ),
-  );
+  bool _canUse(int id) {
+    final access = c.access.state;
+    return access.isReady &&
+        c.allowed &&
+        access.selectedBranchId == widget.branch &&
+        access.snapshot?.userId == widget.user &&
+        access.snapshot!.posTerminals.any(
+          (terminal) => terminal.id == id && terminal.branchId == widget.branch,
+        );
+  }
+
+  bool _current(int request, int id) =>
+      mounted && request == _request && _canUse(id);
+
+  void _disposeCounts() {
+    for (final controller in _counts.values) {
+      controller.dispose();
+    }
+    _counts.clear();
+  }
+
+  Future<void> _choose(int id) async {
+    if (!_canUse(id) || c.busy) return;
+    if (id == _terminal && (_loading || _counts.isNotEmpty)) return;
+    final request = ++_request;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      if (_terminal != id) _uuid = posUuid();
+      _terminal = id;
+      _disposeCounts();
+      _loading = true;
+      _currencyError = null;
+      _amountError = false;
+    });
+    try {
+      final rows = await c.repo.openingCurrencies(id);
+      if (!_current(request, id)) return;
+      setState(() {
+        for (final row in rows) {
+          _counts.putIfAbsent(
+            row.currencyId,
+            () => TextEditingController(text: '0'),
+          );
+        }
+      });
+    } catch (error) {
+      if (!_current(request, id)) return;
+      setState(
+        () => _currencyError = error is Failure
+            ? error.messageKey
+            : PosKeys.openingCurrenciesFailed,
+      );
+    } finally {
+      if (_current(request, id)) setState(() => _loading = false);
+    }
+  }
+
   Future<void> _open() async {
+    final terminal = _terminal;
+    final uuid = _uuid;
+    if (c.sessions.any((session) => session.cashierUserId == widget.user)) {
+      return;
+    }
+    if (terminal == null ||
+        uuid == null ||
+        !_canUse(terminal) ||
+        c.busy ||
+        _loading ||
+        _counts.isEmpty) {
+      return;
+    }
     try {
       final opening = <PosJson>[
-        for (final entry in counts.entries)
+        for (final entry in _counts.entries)
           {
             'currency_id': entry.key,
             'amount': posDecimal(posNumber(entry.value.text)).toString(),
@@ -148,81 +211,76 @@ class _PosShiftOpenState extends State<PosShiftOpen> {
       if (opening.any((row) => posDecimal(row['amount']).sign < 0)) {
         throw const FormatException();
       }
-      await c.open(terminal!, opening, uuid);
-    } catch (e) {
-      c.report(e);
+      if (_amountError) setState(() => _amountError = false);
+      FocusScope.of(context).unfocus();
+      await c.open(terminal, opening, uuid);
+    } on FormatException {
+      if (mounted) setState(() => _amountError = true);
     }
   }
 
   @override
+  void dispose() {
+    _disposeCounts();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final branch = c.access.state.selectedBranchId;
-    final terminals =
-        c.access.state.snapshot?.posTerminals
-            .where((t) => t.branchId == branch)
-            .toList() ??
-        [];
-    final user = c.access.state.snapshot?.userId;
-    final own = c.sessions.where((s) => s.cashierUserId == user).toList();
-    final visible = c.sessions.where((s) => s.branchId == branch).toList();
+    final visible = c.sessions.where((s) => s.branchId == widget.branch);
+    final own = visible.where((s) => s.cashierUserId == widget.user);
+    final other = visible.where((s) => s.cashierUserId != widget.user);
+    final hasOwnShift = c.sessions.any((s) => s.cashierUserId == widget.user);
+    final startAllowed = !hasOwnShift && c.allowed;
+    final canChoose = startAllowed && widget.terminals.isNotEmpty;
+    final selected = widget.terminals.any((t) => t.id == _terminal);
+    final spacing = context.ui.spacing;
     return Center(
       child: SizedBox(
         width: AppComponentSize.posShiftWidth.of(context),
-        child: ListView(
-          padding: EdgeInsets.only(bottom: context.ui.spacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (visible.isNotEmpty) ...[
-              PosOpenSessions(
-                c: c,
-                sessions: [
-                  ...visible.where((s) => s.cashierUserId == user),
-                  ...visible.where((s) => s.cashierUserId != user),
-                ],
-                user: user,
-                onClose: widget.onClose,
-              ),
-              context.ui.spacing.gap(AppSpacing.mdLg),
-            ],
-            if (own.isEmpty && c.allowed) ...[
-              if (terminals.isEmpty)
-                AppCard(child: const AppText(PosKeys.noAssignment))
-              else ...[
-                AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      AppText(PosKeys.open, type: AppTextType.titleLarge),
-                      context.ui.spacing.gap(AppSpacing.sm),
-                      AppText(
-                        PosKeys.chooseTerminal,
-                        type: AppTextType.titleSmall,
-                      ),
-                      context.ui.spacing.gap(AppSpacing.sm),
-                      _terminalChoices(context, terminals),
-                      if (loading) ...[
-                        context.ui.spacing.gap(AppSpacing.sm),
-                        const LinearProgressIndicator(),
-                      ],
-                    ],
-                  ),
-                ),
-                if (counts.isNotEmpty) ...[
-                  context.ui.spacing.gap(AppSpacing.md),
-                  _openingBalances(context),
-                  context.ui.spacing.gap(AppSpacing.md),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: PosAction(
-                      PosKeys.open,
-                      large: true,
-                      primary: true,
-                      onPressed: c.busy || loading || terminal == null
-                          ? null
-                          : _open,
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.only(bottom: spacing.md),
+                children: [
+                  if (visible.isNotEmpty)
+                    PosOpenSessions(
+                      c: c,
+                      sessions: [...own, ...other],
+                      user: widget.user,
+                      onClose: widget.onClose,
                     ),
-                  ),
+                  if (visible.isEmpty && !startAllowed && c.notice == null)
+                    const InlineBanner(messageKey: PosKeys.noResults),
+                  if (startAllowed && widget.terminals.isEmpty)
+                    const InlineBanner(messageKey: PosKeys.noAssignment),
+                  if (canChoose) ...[
+                    AppCard(child: _terminalChoices(context)),
+                    if (selected) ...[
+                      spacing.gap(AppSpacing.md),
+                      _openingBalances(context, _terminal!),
+                    ],
+                  ],
                 ],
-              ],
+              ),
+            ),
+            if (canChoose) ...[
+              if (_amountError)
+                const InlineBanner(
+                  messageKey: PosKeys.invalidAmount,
+                  variant: InlineBannerVariant.error,
+                ),
+              Padding(
+                padding: context.ui.padding.symmetric(vertical: AppSpacing.sm),
+                child: FormActionBar(
+                  onSave: _open,
+                  saveLabelKey: PosKeys.open,
+                  saving: c.busy,
+                  saveEnabled: selected && !_loading && _counts.isNotEmpty,
+                ),
+              ),
             ],
           ],
         ),

@@ -160,7 +160,28 @@ enum PurchaseEntryKeys implements AppKey {
   ),
   brand(ar: 'الماركة', en: 'Brand'),
   productType(ar: 'نوع المنتج', en: 'Product type'),
-  variantDetails(ar: 'تفصيل', en: 'Details'),
+  variantDetails(ar: 'تفاصيل المتغيرات', en: 'Variant details'),
+  hideVariantDetails(ar: 'إخفاء تفاصيل المتغيرات', en: 'Hide variant details'),
+  fillValues(ar: 'الكمية والتكلفة', en: 'Quantity and cost'),
+  costCurrency(
+    ar: 'عملة تكلفة الوحدة: {currency}',
+    en: 'Unit cost currency: {currency}',
+  ),
+  receivingSection(ar: 'الاستلام', en: 'Receiving'),
+  variantMatrix(ar: 'إدخال القيم حسب المتغير', en: 'Edit values by variant'),
+  variantMatrixHint(
+    ar: 'اختر الكمية أو تكلفة الوحدة، ثم عدّل الخلية. الخلايا غير المتاحة لا تقبل الإدخال.',
+    en: 'Choose quantity or unit cost, then edit a cell. Unavailable combinations cannot be edited.',
+  ),
+  variantWarehouses(ar: 'مستودعات المتغيرات', en: 'Warehouses by variant'),
+  variantWarehousesHint(
+    ar: 'غيّر المستودع هنا فقط للمتغيرات التي تُستلم في مستودع مختلف.',
+    en: 'Change the warehouse here for variants received somewhere else.',
+  ),
+  noVariantsDescription(
+    ar: 'أغلق المحرر واختر منتجاً له متغيرات فعالة.',
+    en: 'Close this editor and choose a product with active variants.',
+  ),
   variesByVariant(ar: 'تختلف حسب المتغير', en: 'Varies by variant'),
   addToInvoice(
     ar: 'إضافة إلى الفاتورة',

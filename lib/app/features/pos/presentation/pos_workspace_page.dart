@@ -137,6 +137,8 @@ class _PosWorkspacePageState extends State<PosWorkspacePage> {
             if (mounted) context.go('/pos/sale');
           });
         }
+        // The sale route owns the cashier layout after navigation.
+        if (!widget.saleRoute) return const Center(child: AppLoadingIndicator());
         if (basket.receipt != null)
           return PosLayout(
             header: Row(

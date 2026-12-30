@@ -83,7 +83,7 @@ class PurchaseFormLines extends StatelessWidget {
         active is! PurchaseInvoiceFormReady ||
         !active.form.canReenter(productId))
       return;
-    final result = await showAppFormDialog<PurchaseInvoiceForm>(
+    final result = await showTransactionDialog<PurchaseInvoiceForm>(
       context,
       (_) => PurchaseEntryDialog(
         form: active.form,

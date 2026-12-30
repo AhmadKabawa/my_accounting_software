@@ -19,7 +19,7 @@
 
 ```text
 Wide:   [Product name + invoice currency]
-        [Scope + count + quantity / cost] [Receiving warehouse + scan]
+        [Receiving warehouse + scan] [Scope + count + quantity / cost]
         [Expanded matrix and optional per-SKU receiving controls]
         [Edited-variant summary] [Cancel] [Add to invoice]
 Narrow: [Product] → [Warehouse + scan] → [Scope / values]

@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/foundation/product_tasks/product_task_launcher.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/domain/purchase_invoice_form.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/presentation/localization/purchasing_invoice_keys.dart';
@@ -119,6 +120,29 @@ class _LayoutReferences extends _References {
     String code,
   ) async =>
       const Right(PurchaseVariantOption(id: 80, productId: 81, sku: '080'));
+}
+
+class _RetryReferences extends _LayoutReferences {
+  bool failed = false;
+
+  @override
+  Future<Either<Failure, PaginatedResult<PurchaseVariantOption>>> variants({
+    required String search,
+    required int page,
+    int? productId,
+  }) async {
+    if (!failed) {
+      failed = true;
+      return const Left(NetworkFailure());
+    }
+    return super.variants(search: search, page: page, productId: productId);
+  }
+}
+
+class _RejectedInvoices extends _Invoices {
+  @override
+  Future<Either<Failure, PurchaseInvoice>> createDraft(PurchaseInvoiceDraft draft) async =>
+      const Left(NetworkFailure());
 }
 
 class _DraftTaskLauncher implements ProductTaskLauncher {
@@ -687,6 +711,99 @@ void main() {
     await tester.tap(returnToInvoice);
     await tester.pumpAndSettle();
     expect(find.text('UNSAVED-71'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('catalog entry keeps the draft through read, validation and save failures', (tester) async {
+    const locale = Locale('en');
+    useTranslations(locale);
+    setScreenSize(tester, const Size(1200, 900));
+    final references = _RetryReferences();
+    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(_LayoutAccess()));
+    await access.load();
+    final cubit = PurchaseInvoiceFormCubit(
+      invoices: _RejectedInvoices(),
+      references: references,
+      stash: stash,
+      readAccess: () => access.state.snapshot,
+    );
+    sl.registerSingleton<PurchaseInvoiceReferenceRepository>(references);
+    sl.registerSingleton<ScanService>(FakeScanService());
+    sl.registerFactory<PurchaseInvoiceFormCubit>(() => cubit);
+    final router = GoRouter(
+      initialLocation: PurchaseInvoicesRoutes.create.path,
+      routes: buildPurchaseInvoicesGoRoutes(),
+    );
+    addTearDown(() async {
+      router.dispose();
+      await access.close();
+      await sl.reset();
+    });
+    await tester.pumpWidget(BlocProvider.value(
+      value: access,
+      child: buildTestApp(router: router, locale: locale, direction: TextDirection.ltr, textScale: 1.3),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cotton shirt'));
+    await tester.pumpAndSettle();
+    expect(find.text(const NetworkFailure().messageKey.en), findsOneWidget);
+    await tester.tap(find.text(CommonKeys.retry.en));
+    await tester.pumpAndSettle();
+    expect(find.byType(PurchaseEntryDialog), findsOneWidget);
+    expect(find.textContaining('USD'), findsWidgets);
+    final entry = find.byType(PurchaseEntryDialog);
+    Finder field(PurchasingInvoiceKeys key) => find.descendant(
+      of: entry,
+      matching: find.byWidgetPredicate((w) => w is AppTextField && w.labelKey == key),
+    );
+    final quantity = field(PurchasingInvoiceKeys.fillQuantity);
+    final cost = field(PurchasingInvoiceKeys.fillCost);
+    await tester.ensureVisible(quantity);
+    await tester.enterText(quantity, '3');
+    await tester.ensureVisible(cost);
+    await tester.enterText(cost, '0');
+    final apply = find.text(PurchaseEntryKeys.applyBoth.en);
+    await tester.ensureVisible(apply);
+    await tester.tap(apply);
+    await tester.pumpAndSettle();
+    expect(find.text(PurchasingInvoiceKeys.invalidCost.en), findsOneWidget);
+    expect(tester.widget<AppTextField>(quantity).controller.text, '3');
+    await tester.enterText(cost, '4.5');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(apply);
+    await tester.tap(apply);
+    await tester.pumpAndSettle();
+    final undo = find.byTooltip(CommonKeys.undo.en);
+    await tester.ensureVisible(undo);
+    await tester.tap(undo);
+    await tester.pumpAndSettle();
+    final add = find.text(PurchaseEntryKeys.addToInvoice.en);
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    expect(find.byType(PurchaseEntryDialog), findsOneWidget);
+    expect(find.text(PurchasingInvoiceKeys.invalidDraftLines.en), findsOneWidget);
+    await tester.ensureVisible(apply);
+    await tester.tap(apply);
+    await tester.pumpAndSettle();
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    final line = tester.widget<PurchaseBasketProductLine>(find.byType(PurchaseBasketProductLine)).lines.single;
+    expect(line.quantity, Decimal.fromInt(3));
+    expect(line.unitCost, Decimal.parse('4.5'));
+    await cubit.selectSupplier(const PurchaseSupplierOption(
+      id: 31, partyId: 20, name: 'Supplier', defaultCurrencyId: null, paymentTermsDays: 4,
+    ));
+    cubit.change((form) => form.copyWith(invoiceNumber: 'DRAFT-81'));
+    await tester.pumpAndSettle();
+    final ready = cubit.state as PurchaseInvoiceFormReady;
+    expect(ready.canSave, isTrue);
+    await tester.tap(find.text(PurchasingInvoiceKeys.saveDraft.en));
+    await tester.pumpAndSettle();
+    final failed = cubit.state as PurchaseInvoiceFormReady;
+    expect(failed.messageKey, const NetworkFailure().messageKey);
+    expect(failed.form, ready.form);
+    expect(failed.dirty, isTrue);
+    expect(find.byType(PurchaseBasketProductLine), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
