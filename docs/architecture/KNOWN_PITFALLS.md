@@ -86,3 +86,5 @@
 - Two field treatments, floating labels and external picker labels, misaligned form boxes. Adopt AppFieldShell and verify box tops and heights.
 - Optional display currency led to raw money strings and live conversion of historical postings. Use AppBatchedMoneyText.resolved with the saved snapshot.
 - Empty sort handlers artificially satisfied CrudSortConfig. Bind two real sort keys to the query and verify their server order. See the [screen standard](../ui/screen_standard.md).
+
+- A dashboard entry brought CORE_CHANGELOG.md to the exclusive 150-line limit. Keep entries together without extra blank lines and run [docs_size_test](../../test/architecture/docs_size_test.dart) before pushing documentation.
