@@ -62,4 +62,45 @@ void main() {
     expect(find.text('Monday'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets(
+    'horizontal categories keep full names and a common zero baseline',
+    (tester) async {
+      for (final peak in [10, 0]) {
+        await tester.pumpWidget(
+          buildTestApp(
+            direction: TextDirection.rtl,
+            textScale: 1.6,
+            home: Scaffold(
+              body: AppCountChart(
+                horizontal: true,
+                points: [
+                  CountPoint(
+                    label: 'A',
+                    fullLabel: 'Customer receipts',
+                    value: peak ~/ 2,
+                  ),
+                  CountPoint(
+                    label: 'B',
+                    fullLabel: 'Supplier payments',
+                    value: peak,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        expect(find.text('Customer receipts'), findsOneWidget);
+        expect(find.bySemanticsLabel('Supplier payments'), findsOneWidget);
+        expect(
+          tester
+              .widgetList<FractionallySizedBox>(
+                find.byType(FractionallySizedBox),
+              )
+              .map((item) => item.widthFactor),
+          peak == 0 ? [0, 0] : [0.5, 1],
+        );
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
 }

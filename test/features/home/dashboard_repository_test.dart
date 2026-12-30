@@ -13,6 +13,8 @@ class _Api extends Fake implements IApiClient {
   var rows = <Map<String, dynamic>>[
     {'id': 1},
   ];
+  List<Map<String, dynamic>>? currencies;
+  Map<String, dynamic>? salesFilters;
   int? total;
   bool exact = true;
   bool fail = false;
@@ -36,12 +38,14 @@ class _Api extends Fake implements IApiClient {
     path = endpoint.toStringPath();
     filters = queryParameters;
     if (fail) return ApiFailure(ApiException.timeout());
+    if (path!.endsWith('v_sales_daily')) salesFilters = filters;
+    final data = path!.endsWith('/currencies') ? currencies! : rows;
     return ApiSuccess(
       parser.parse(
-        rows,
+        data,
         (item) => fromJson(item as Map<String, dynamic>),
         limit: limit,
-        totalFromHeader: exact ? total ?? rows.length : null,
+        totalFromHeader: exact ? total ?? data.length : null,
       ),
     );
   }
@@ -68,6 +72,7 @@ void main() {
         Indicator.sales,
         scope,
         today,
+        period: DashboardPeriod.week,
       )).getOrElse(() => fail('expected complete week'));
       expect(api.path, '/rest/v1/v_sales_daily');
       expect(api.filters, {
@@ -76,7 +81,7 @@ void main() {
         'and': '(sale_day.gte.2025-12-27,sale_day.lte.2026-01-02)',
       });
       expect(result.count, 9);
-      expect(result.week.map((e) => e.count), [4, 0, 0, 0, 0, 0, 5]);
+      expect(result.trend.map((e) => e.count), [4, 0, 0, 0, 0, 0, 5]);
     },
   );
   test(
@@ -181,4 +186,146 @@ void main() {
     }
     expect(api.path, isNull);
   });
+  test(
+    'posted documents use calendar boundaries, branch, type and reversal filters',
+    () async {
+      for (final id in [Indicator.receipts, Indicator.supplierPayments]) {
+        final result = await repo.read(
+          id,
+          scope,
+          today,
+          period: DashboardPeriod.previousMonth,
+        );
+        expect(result.isRight(), isTrue);
+        expect(api.path, '/rest/v1/payments');
+        expect(api.filters, {
+          'select': 'id',
+          'branch_id': 'eq.4',
+          'status': 'eq.POSTED',
+          'payment_type': id == Indicator.receipts
+              ? 'eq.CUSTOMER_RECEIPT'
+              : 'eq.SUPPLIER_PAYMENT',
+          'reversal_of_payment_id': 'is.null',
+          'and':
+              '(payment_date.gte.${DateTime(2025, 12).toUtc().toIso8601String()},payment_date.lt.${DateTime(2026).toUtc().toIso8601String()})',
+        });
+      }
+      await repo.read(
+        Indicator.postedPurchases,
+        scope,
+        today,
+        period: DashboardPeriod.month,
+      );
+      expect(api.path, '/rest/v1/purchase_invoices');
+      expect(api.filters, {
+        'select': 'id',
+        'branch_id': 'eq.4',
+        'doc_status': 'eq.POSTED',
+        'and': '(invoice_date.gte.2026-01-01,invoice_date.lte.2026-01-02)',
+      });
+    },
+  );
+
+  const office = DashboardScope(
+    branch: 4,
+    user: 'mgr',
+    warehouses: [],
+    showSalesAmounts: true,
+  );
+  test(
+    'today excludes context days and sums precise native currencies independently',
+    () async {
+      api.rows = [
+        {
+          'sale_day': '2026-01-01',
+          'invoices_count': 40,
+          'currency_id': 1,
+          'total_amount': '100',
+        },
+        {
+          'sale_day': '2026-01-02',
+          'invoices_count': 1,
+          'currency_id': 1,
+          'total_amount': '9007199254740993.01',
+        },
+        {
+          'sale_day': '2026-01-02',
+          'invoices_count': 2,
+          'currency_id': 1,
+          'total_amount': '0.09',
+        },
+        {
+          'sale_day': '2026-01-02',
+          'invoices_count': 3,
+          'currency_id': 2,
+          'total_amount': '33',
+        },
+      ];
+      api.currencies = [
+        {
+          'id': 1,
+          'code': 'USD',
+          'decimal_places': 2,
+          'rounding_method': 'HALF_UP',
+        },
+        {
+          'id': 2,
+          'code': 'SYP',
+          'decimal_places': 0,
+          'rounding_method': 'DOWN',
+        },
+      ];
+      final result = (await repo.read(
+        Indicator.sales,
+        office,
+        today,
+      )).getOrElse(() => fail('missing totals'));
+      expect(api.salesFilters!['select'], contains('total_amount::text'));
+      expect(api.filters!['id'], 'in.(1,2)');
+      expect(result.count, 6);
+      expect(result.trend.last.count, 6);
+      expect(result.trend[5].count, 40);
+      expect(result.amounts.map((e) => e.currency.label), ['SYP', 'USD']);
+      expect(result.amounts.map((e) => e.amount.toPlainString()), [
+        '33',
+        '9007199254740993.1',
+      ]);
+      api.currencies!.removeLast();
+      expect(
+        (await repo.read(Indicator.sales, office, today)).isLeft(),
+        isTrue,
+      );
+      api.rows.last['total_amount'] = 1.0;
+      expect(
+        (await repo.read(Indicator.sales, office, today)).isLeft(),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'leap month covers the final partial week without dropping days',
+    () async {
+      api.rows = [
+        for (var i = 1; i <= 29; i++)
+          {
+            'sale_day': '2024-02-${i.toString().padLeft(2, '0')}',
+            'invoices_count': i,
+          },
+      ];
+      final result = (await repo.read(
+        Indicator.sales,
+        scope,
+        DateTime(2024, 3, 21),
+        period: DashboardPeriod.previousMonth,
+      )).getOrElse(() => fail('missing month'));
+      expect(
+        api.filters!['and'],
+        '(sale_day.gte.2024-02-01,sale_day.lte.2024-02-29)',
+      );
+      expect(result.trend.map((e) => e.count), [28, 77, 126, 175, 29]);
+      expect(result.count, 435);
+      expect(result.amounts, isEmpty);
+    },
+  );
 }

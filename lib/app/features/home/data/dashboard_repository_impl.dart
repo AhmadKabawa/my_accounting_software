@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
+import 'package:accounting_software/app/core/foundation/money/money_rounding_method.dart';
 import 'package:dartz/dartz.dart' show Either, Left, Right;
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/date/date_only.dart';
@@ -23,8 +27,10 @@ class DashboardRepositoryImpl implements DashboardRepository {
   Future<Either<Failure, DashboardValue>> read(
     Indicator indicator,
     DashboardScope scope,
-    DateTime asOf,
-  ) async {
+    DateTime asOf, {
+    DashboardPeriod period = DashboardPeriod.today,
+  }) async {
+    final window = period.at(asOf);
     final branch = 'eq.${scope.branch}';
     final warehouses = 'in.(${scope.warehouses.join(',')})';
     if ((indicator == Indicator.lowStock || indicator == Indicator.inbound) &&
@@ -33,7 +39,30 @@ class DashboardRepositoryImpl implements DashboardRepository {
     }
     switch (indicator) {
       case Indicator.sales:
-        return _week(branch, asOf);
+        return _activity(branch, window, scope.showSalesAmounts);
+      case Indicator.receipts:
+      case Indicator.supplierPayments:
+        final from = window.start.toUtc().toIso8601String();
+        final until = window.until.toUtc().toIso8601String();
+        return _count(_payments, {
+          'select': 'id',
+          'branch_id': branch,
+          'status': 'eq.POSTED',
+          'reversal_of_payment_id': 'is.null',
+          'payment_type': indicator == Indicator.receipts
+              ? 'eq.CUSTOMER_RECEIPT'
+              : 'eq.SUPPLIER_PAYMENT',
+          'and': '(payment_date.gte.$from,payment_date.lt.$until)',
+        });
+      case Indicator.postedPurchases:
+        final from = DateOnly.toApiString(window.start);
+        final to = DateOnly.toApiString(window.end);
+        return _count(_purchases, {
+          'select': 'id',
+          'branch_id': branch,
+          'doc_status': 'eq.POSTED',
+          'and': '(invoice_date.gte.$from,invoice_date.lte.$to)',
+        });
       case Indicator.shift:
         return _count(_shift, {
           'select': scope.showShiftSales
@@ -103,37 +132,114 @@ class DashboardRepositoryImpl implements DashboardRepository {
     });
   }
 
-  Future<Either<Failure, DashboardValue>> _week(
+  Future<Either<Failure, DashboardValue>> _activity(
     String branch,
-    DateTime end,
+    DashboardWindow window,
+    bool showAmounts,
   ) async {
-    final from = DateOnly.toApiString(DashboardValue.start(end));
-    final to = DateOnly.toApiString(end);
-    final response = await api.getPaginated<DailyCount?>(
+    final from = DateOnly.toApiString(window.chartStart);
+    final to = DateOnly.toApiString(window.end);
+    final response = await api.getPaginated<SalesRow?>(
       _sales,
       parser: PaginatedParserPresets.supabase,
       queryParameters: {
-        'select': 'sale_day,invoices_count',
+        'select': showAmounts
+            ? 'sale_day,invoices_count,currency_id,total_amount:total_amount::text'
+            : 'sale_day,invoices_count',
         'branch_id': branch,
         'and': '(sale_day.gte.$from,sale_day.lte.$to)',
       },
       fromJson: (json) {
-        final day = DateOnly.fromApiString(json['sale_day'] as String?);
+        final raw = json['sale_day'];
+        final day = raw is String ? DateOnly.fromApiString(raw) : null;
         final count = json['invoices_count'];
-        return day != null && count is int ? (day: day, count: count) : null;
+        if (day == null ||
+            count is! int ||
+            count < 0 ||
+            day.isBefore(window.chartStart) ||
+            day.isAfter(window.end)) {
+          return null;
+        }
+        Money? amount;
+        if (showAmounts && !day.isBefore(window.start)) {
+          final id = json['currency_id'];
+          final text = json['total_amount'];
+          if (id is! int || id <= 0 || text is! String) return null;
+          try {
+            amount = Money.parse(text, id);
+          } on FormatException {
+            return null;
+          }
+        }
+        return (day: day, count: count, amount: amount);
       },
       page: 1,
       limit: 1000,
     );
-    return response.toEither().flatMap((page) {
+    return response.toEither().fold((failure) => Left(failure), (page) async {
       if (!page.totalIsExact ||
           page.isFromCache ||
           page.totalCount != page.items.length ||
           page.items.contains(null)) {
         return const Left(UnexpectedFailure());
       }
-      final sales = DashboardValue.sales(end, page.items.cast<DailyCount>());
-      return sales == null ? const Left(UnexpectedFailure()) : Right(sales);
+      final rows = page.items.cast<SalesRow>();
+      final ids = {
+        for (final row in rows)
+          if (row.amount case final amount?) amount.currencyId,
+      };
+      if (ids.isEmpty) return Right(DashboardValue.sales(window, rows)!);
+      final currencies = await api.getPaginated<CurrencyDisplay?>(
+        const AppEndpoint('/rest/v1/currencies'),
+        parser: PaginatedParserPresets.supabase,
+        queryParameters: {
+          'select': 'id,code,decimal_places,rounding_method',
+          'id': 'in.(${ids.join(',')})',
+        },
+        fromJson: (row) {
+          final id = row['id'];
+          final code = row['code'];
+          final places = row['decimal_places'];
+          final method = row['rounding_method'];
+          if (id is! int ||
+              !ids.contains(id) ||
+              code is! String ||
+              code.trim().isEmpty ||
+              places is! int ||
+              places < 0 ||
+              places > MoneyRounding.maxDecimalPlaces ||
+              method is! String) {
+            return null;
+          }
+          try {
+            return CurrencyDisplay(
+              currencyId: id,
+              decimalPlaces: places,
+              roundingMethod: MoneyRoundingMethod.fromCode(method),
+              label: code,
+            );
+          } on FormatException {
+            return null;
+          }
+        },
+        page: 1,
+        limit: ids.length,
+      );
+      return currencies.toEither().flatMap((result) {
+        if (!result.totalIsExact ||
+            result.isFromCache ||
+            result.totalCount != ids.length ||
+            result.items.length != ids.length ||
+            result.items.contains(null)) {
+          return const Left(UnexpectedFailure());
+        }
+        final displays = {
+          for (final item in result.items.cast<CurrencyDisplay>())
+            item.currencyId: item,
+        };
+        final sales = DashboardValue.sales(window, rows, currencies: displays);
+        return sales == null ? const Left(UnexpectedFailure()) : Right(sales);
+      });
     });
   }
 }

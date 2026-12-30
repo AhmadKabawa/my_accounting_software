@@ -96,7 +96,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/finance/payroll/presentation/payroll_page.dart | crud | `/finance/payroll`; monthly payroll list and linked employee detail with scoped operations. [Brief](../briefs/finance-payroll-month.md) |
 | lib/app/features/finance/shared/presentation/finance_access_page.dart | utility | Shared finance pending, denied and lookup error states |
 | lib/app/features/finance/financial_accounts/presentation/pages/financial_accounts_page.dart | crud | `/finance/accounts`; Financial accounts; [Brief](../briefs/finance-accounts.md) |
-| lib/app/features/home/presentation/pages/home_screen.dart | report | S81 branch indicators and permission-filtered tasks ([brief](../briefs/home-dashboard.md)) |
+| lib/app/features/home/presentation/pages/home_screen.dart | report | S81 period sales, posted documents and permission-filtered tasks ([brief](../briefs/home-dashboard.md)) |
 | lib/app/features/on_boarding/presentation/pages/on_boarding_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/on_boarding/presentation/pages/widgets/on_boarding_page.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/inventory/transfers/presentation/transfer_list_page.dart | crud | `/inventory/transfers`; [B6 list](../briefs/inventory-transfers-list-b6.md) |
