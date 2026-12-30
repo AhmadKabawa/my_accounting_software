@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/admin/presentation/admin_keys.dart';
+import 'package:accounting_software/app/features/admin/presentation/routing/admin_routes.dart';
 import 'package:accounting_software/app/features/finance/transfers/domain/transfer_access.dart';
 import 'package:accounting_software/app/features/finance/transfers/presentation/money_transfer_keys.dart';
 import 'package:accounting_software/app/features/parties/owners/presentation/owner_keys.dart';
@@ -522,6 +524,18 @@ final appDestinations = List<AppDestination>.unmodifiable([
         ),
         NavBarChild(
           group: NavKeys.groupSystem,
+          label: AdminKeys.users,
+          icon: AppIcons.userAccounts,
+          path: AdminRoutes.users.path,
+        ),
+        NavBarChild(
+          group: NavKeys.groupSystem,
+          label: AdminKeys.roles,
+          icon: AppIcons.lock,
+          path: AdminRoutes.roles.path,
+        ),
+        NavBarChild(
+          group: NavKeys.groupSystem,
           label: SystemSettingsKeys.title,
           icon: AppIcons.systemSettings,
           path: '/settings/system',
@@ -545,6 +559,8 @@ final appDestinations = List<AppDestination>.unmodifiable([
     branchRootChild: '/settings/system',
     childPermissions: {
       OrgRoutes.employees.path: EmployeeAccess.read,
+      AdminRoutes.users.path: AdminRoutes.permission,
+      AdminRoutes.roles.path: AdminRoutes.permission,
       OrgRoutes.posTerminals.path: Permissions.pos.manage,
       OrgRoutes.managementPath: Permission(
         'org.manage|warehouse.central.access',

@@ -15,7 +15,7 @@ Phone: metrics then relevant breakdown/table
 
 | المنطقة | Core فعلي | الالتزام |
 |---|---|---|
-| إطار | DashboardTemplate(cards,state) أو AppPageBody/AppPageHeader | role-filter cards؛ report ليس قالباً Core جديداً |
+| إطار | DashboardTemplate.sections للأقسام المرنة أو DashboardTemplate(cards,state) أو AppPageBody/AppPageHeader | role-filter cards؛ report ليس قالباً Core جديداً |
 | ملخص | ListStatsBar / AppCard | metric definition، units/freshness |
 | نتائج | AppDataTable + DataTableColumn.numeric | query مطابق لنطاق التجميع، لا chart بلا عقد |
 | أفعال | drill-down/export via authorized callback | same filter/permission/as-of، no mutations on aggregate |

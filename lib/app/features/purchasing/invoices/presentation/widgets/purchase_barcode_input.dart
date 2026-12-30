@@ -10,6 +10,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+
 import '../../domain/purchase_invoice_reference_data.dart';
 import '../../domain/purchase_invoice_reference_repository.dart';
 import '../localization/purchasing_invoice_keys.dart';
@@ -102,6 +103,7 @@ class _PurchaseBarcodeInputState extends State<PurchaseBarcodeInput> {
     spacing: context.ui.spacing.sm,
     children: [
       AppScanInput(
+        screenId: 'purchase_invoice',
         scanService: sl<ScanService>(),
         enabled: widget.canScan(),
         onScan: (event) => _enqueue(event.value),

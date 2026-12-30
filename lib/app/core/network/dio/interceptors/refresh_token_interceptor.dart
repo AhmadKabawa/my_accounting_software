@@ -1,3 +1,5 @@
+import '../sensitive_request.dart';
+
 import 'package:dio/dio.dart';
 import 'package:accounting_software/app/core/error/exceptions/app_exception.dart';
 import 'package:accounting_software/app/core/storage/secure/token_manager.dart';
@@ -38,7 +40,8 @@ class RefreshTokenInterceptor extends Interceptor {
     ErrorInterceptorHandler handler,
   ) async {
     final options = err.requestOptions;
-    if (err.response?.statusCode != 401 ||
+    if (options.extra[sensitiveRequestKey] == true ||
+        err.response?.statusCode != 401 ||
         options.extra['requiresAuth'] == false ||
         options.extra['authRetried'] == true) {
       return handler.next(err);

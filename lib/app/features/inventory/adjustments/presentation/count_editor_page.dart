@@ -21,6 +21,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
+
 import '../../presentation/routing/inventory_routes.dart';
 import '../domain/stock_adjustment.dart';
 import 'count_editor_cubit.dart';
@@ -214,6 +215,7 @@ class _CountEditorPageState extends State<CountEditorPage> {
                     : AppText.raw(draft.number!),
               ),
               AppScanInput(
+                screenId: 'stock_count',
                 scanService: sl<ScanService>(),
                 enabled: !editor.busy && editor.canEdit && editor.balancesReady,
                 onScan: (event) => editor.scan(event.value),

@@ -86,6 +86,7 @@ class BarcodeScanBar extends StatelessWidget {
                 ],
                 SizedBox(height: context.ui.spacing.sm),
                 AppScanInput(
+                  screenId: 'product_barcodes',
                   scanService: scanService,
                   enabled: true,
                   onScan: cubit.submit,
