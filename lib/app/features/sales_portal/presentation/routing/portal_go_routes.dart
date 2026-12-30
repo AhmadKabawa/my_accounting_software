@@ -7,6 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import '../../domain/portal_catalog_repository.dart';
+import '../../domain/portal_common.dart';
+import '../pages/browse_catalog.dart';
+import '../pages/browse_product.dart';
 import '../localization/portal_keys.dart';
 import 'sales_portal_routes.dart';
 
@@ -15,7 +20,8 @@ List<GoRoute> buildPortalRoutes(AccessCubit access) => [
     GoRoute(
       path: route.path,
       name: route.name,
-      redirect: (_, _) => access.state.isReady && !PortalRoutes.canRead(access.state)
+      redirect: (_, _) =>
+          access.state.isReady && !PortalRoutes.canRead(access.state)
           ? AccessRoutes.denied.path
           : null,
       builder: (context, state) => BlocBuilder<AccessCubit, AccessState>(
@@ -24,6 +30,34 @@ List<GoRoute> buildPortalRoutes(AccessCubit access) => [
           if (!PortalRoutes.canRead(scope)) return const SizedBox.shrink();
           final product = route == PortalRoutes.product;
           final id = int.tryParse(state.pathParameters['productId'] ?? '');
+          const audience = PortalAudience.staff;
+          final branch = scope.selectedBranchId!;
+          final variant = int.tryParse(
+            state.uri.queryParameters['variant'] ?? '',
+          );
+          final key = ValueKey((scope.snapshot, branch, id, variant, audience));
+          if (sl.isRegistered<PortalCatalogRepository>()) {
+            final repo = sl<PortalCatalogRepository>();
+            if (!product) {
+              return BrowseCatalog(
+                key: key,
+                repository: repo,
+                branch: branch,
+                audience: audience,
+              );
+            }
+            if (id != null && id > 0) {
+              return BrowseProduct(
+                key: key,
+                repository: repo,
+                branch: branch,
+                productId: id,
+                variantId: variant,
+                audience: audience,
+                allowBranches: access.can(PortalRoutes.otherBranches),
+              );
+            }
+          }
           return AppPageBody(
             key: ValueKey((scope.snapshot!.userId, scope.selectedBranchId, id)),
             child: AppEmptyState(
@@ -33,8 +67,10 @@ List<GoRoute> buildPortalRoutes(AccessCubit access) => [
                   ? PortalKeys.missing
                   : PortalKeys.unavailable,
               action: product
-                  ? AppButton(PortalKeys.catalog,
-                      onPressed: () => context.go(PortalRoutes.catalog.path))
+                  ? AppButton(
+                      PortalKeys.catalog,
+                      onPressed: () => context.go(PortalRoutes.catalog.path),
+                    )
                   : null,
             ),
           );
