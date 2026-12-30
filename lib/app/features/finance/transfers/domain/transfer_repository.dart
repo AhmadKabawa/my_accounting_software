@@ -15,4 +15,9 @@ abstract interface class TransferRepository {
   });
   Future<Either<Failure, MoneyTransfer>> saveDraft(TransferDraft draft, {MoneyTransfer? original});
   Future<Either<Failure, TransferPostReceipt>> post(int id, {required bool Function() canContinue});
+  Future<Either<Failure, int>> reverse(
+    int id,
+    String reason, {
+    required bool Function() canContinue,
+  });
 }

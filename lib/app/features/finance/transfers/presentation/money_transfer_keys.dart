@@ -34,6 +34,18 @@ enum MoneyTransferKeys implements AppKey {
   reversed(ar: 'معكوس', en: 'Reversed'),
   cancelled(ar: 'ملغى', en: 'Cancelled'),
   post(ar: 'ترحيل التحويل', en: 'Post transfer'),
+  reverse(ar: 'عكس', en: 'Reverse'),
+  reverseTitle(ar: 'عكس التحويل', en: 'Reverse transfer'),
+  reason(ar: 'سبب العكس', en: 'Reason for reversal'),
+  requiredReason(ar: 'أدخل سبب العكس.', en: 'Enter a reason for reversal.'),
+  reverseWarning(
+    ar: 'سيُسجّل التحويل العكسي والقيد العكسي بتاريخ اليوم. لا يمكن التراجع عن هذه العملية.',
+    en: 'The reversal transfer and journal entry will be dated today. This cannot be undone.',
+  ),
+  missingJournal(
+    ar: 'لا يوجد قيد مرحّل لهذا التحويل يمكن عكسه.',
+    en: 'There is no posted journal entry to reverse for this transfer.',
+  ),
   saveDraft(ar: 'حفظ مسودة', en: 'Save draft'),
   confirmPost(ar: 'ترحيل {sent} من {from} إلى {to} بمبلغ مستلم {received}؟', en: 'Post {sent} from {from} to {to}, receiving {received}?'),
   invalid(ar: 'تحقق من الحسابين والمبالغ والتاريخ والعملات.', en: 'Check the accounts, amounts, date and currencies.'),

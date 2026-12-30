@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/features/finance/transfers/presentation/transfer_reverse_dialog.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -50,6 +51,12 @@ class TransferDetailPage extends StatelessWidget {
                   if (!cubit.isClosed) await cubit.load();
                 } : null),
             ],
+            if (cubit.canReverse)
+              AppButton(
+                MoneyTransferKeys.reverse,
+                variant: AppButtonVariant.danger,
+                onPressed: () => showTransferReversal(context, cubit),
+              ),
             if (state.blocked) AppButton(CommonKeys.retry, onPressed: cubit.load),
           ],
         ),
