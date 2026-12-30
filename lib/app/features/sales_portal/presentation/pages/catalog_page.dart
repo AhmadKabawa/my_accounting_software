@@ -33,7 +33,7 @@ int portalColumns(BuildContext context, double width) {
 }
 
 const catalogSorts = [
-  FilterBarSortOption(key: 'name', label: PortalKeys.name),
+  FilterBarSortOption(key: 'name', label: PortalKeys.sortByName),
   FilterBarSortOption(key: 'newest', label: PortalKeys.newest),
   FilterBarSortOption(key: 'price_asc', label: PortalKeys.priceAsc),
   FilterBarSortOption(key: 'price_desc', label: PortalKeys.priceDesc),

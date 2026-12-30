@@ -19,7 +19,7 @@ enum PortalKeys implements AppKey {
   maxPrice(ar: 'أعلى سعر', en: 'Maximum price'),
   rangeError(ar: 'الحد الأعلى أقل من الحد الأدنى', en: 'Maximum is below minimum'),
   onlyAvailable(ar: 'المتوفر فقط', en: 'In stock only'),
-  name(ar: 'الاسم', en: 'Name'),
+  sortByName(ar: 'الاسم', en: 'Name'),
   toPrice(ar: 'إلى', en: 'to'),
   priceAsc(ar: 'الأقل سعراً', en: 'Lowest price'),
   priceDesc(ar: 'الأعلى سعراً', en: 'Highest price'),

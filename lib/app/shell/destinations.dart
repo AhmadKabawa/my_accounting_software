@@ -143,14 +143,6 @@ final appDestinations = List<AppDestination>.unmodifiable([
   ),
   AppDestination(
     item: NavBarItem.icons(
-      icon: AppIcons.scan,
-      label: PortalKeys.title,
-    ),
-    branchIndex: 12,
-    permission: PortalRoutes.access,
-  ),
-  AppDestination(
-    item: NavBarItem.icons(
       icon: AppIcons.posRegister,
       label: PosKeys.title,
       showOverview: false,
@@ -594,6 +586,14 @@ final appDestinations = List<AppDestination>.unmodifiable([
       '/settings/printing/templates': Permission('print.templates.manage'),
     },
     branchReadablePaths: {OrgRoutes.managementPath},
+  ),
+  AppDestination(
+    item: NavBarItem.icons(
+      icon: AppIcons.scan,
+      label: PortalKeys.title,
+    ),
+    branchIndex: 12,
+    permission: PortalRoutes.access,
   ),
   AppDestination(
     item: NavBarItem.icons(

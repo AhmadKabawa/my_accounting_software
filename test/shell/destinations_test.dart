@@ -125,7 +125,6 @@ void main() {
       ],
       [
         'nav.home',
-        'salesPortal.title',
         'pos.title',
         'sales.sales',
         'nav.purchasing',
@@ -134,6 +133,7 @@ void main() {
         'nav.finance',
         'nav.accounting',
         'nav.settings',
+        'salesPortal.title',
       ],
     );
     expect(section(NavKeys.person).showInNavigation, isFalse);
