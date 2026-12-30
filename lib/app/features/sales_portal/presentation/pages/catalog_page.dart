@@ -23,10 +23,12 @@ import '../widgets/product_card.dart';
 int portalColumns(BuildContext context, double width) {
   final gap = context.ui.spacing.md;
   final fit = ((width + gap) / (AppFieldWidth.small.of(context) + gap)).floor();
-  if (ScreenEngine.isMobile(context) || width < AppFieldWidth.medium.of(context) * 2) {
+  if (ScreenEngine.isMobile(context) ||
+      width < AppFieldWidth.medium.of(context) * 2) {
     return 2;
   }
-  if (ScreenEngine.isDesktop(context) && width >= ScreenEngine.compactContentBreakpoint) {
+  if (ScreenEngine.isDesktop(context) &&
+      width >= ScreenEngine.compactContentBreakpoint) {
     return fit.clamp(4, 6).toInt();
   }
   return fit.clamp(3, 4).toInt();
@@ -40,8 +42,13 @@ const catalogSorts = [
 ];
 
 /// T and Q are the repository's product and query. The view owns no DTOs.
-class PortalCatalogPage<T, Q extends PagedQuery<Q>,
-    C extends PagedListCubit<T, Q, E>, E> extends StatelessWidget {
+class PortalCatalogPage<
+  T,
+  Q extends PagedQuery<Q>,
+  C extends PagedListCubit<T, Q, E>,
+  E
+>
+    extends StatelessWidget {
   const PortalCatalogPage({
     super.key,
     required this.createCubit,
@@ -56,6 +63,8 @@ class PortalCatalogPage<T, Q extends PagedQuery<Q>,
     required this.actions,
     required this.onPageSize,
     this.customer = false,
+    this.availability = false,
+    this.queryChanged,
   });
 
   final C Function() createCubit;
@@ -69,7 +78,8 @@ class PortalCatalogPage<T, Q extends PagedQuery<Q>,
   final List<FilterBarFilter> Function(CrudSlotContext<T, Q, C>) activeFilters;
   final List<Widget> Function(CrudSlotContext<T, Q, C>) actions;
   final void Function(C, int) onPageSize;
-  final bool customer;
+  final bool customer, availability;
+  final ValueChanged<Q>? queryChanged;
 
   @override
   Widget build(BuildContext context) => CrudListScreen<T, Q, C, E>(
@@ -81,6 +91,7 @@ class PortalCatalogPage<T, Q extends PagedQuery<Q>,
       searchHintKey: PortalKeys.search,
       addLabelKey: PortalKeys.title,
       createCubit: createCubit,
+      onQueryChanged: (_, query) => queryChanged?.call(query),
       rowId: productId,
       itemLabel: productName,
       sort: sort,
@@ -97,13 +108,22 @@ class PortalCatalogPage<T, Q extends PagedQuery<Q>,
       activeFilters: activeFilters,
       onPageSizeChanged: onPageSize,
       statsBuilder: (slot) => ListQueryStats<PortalKeys>(
-        requestKey: (slot.cubit, slot.state.query),
+        requestKey: (slot.cubit, slot.state.query, availability),
         refreshing: slot.state.isRefreshing,
-        items: const [
-          StatItem(labelKey: PortalKeys.found, value: null,
-              icon: AppIcons.products, tone: AppBadgeTone.neutral),
-          StatItem(labelKey: PortalKeys.available, value: null,
-              icon: AppIcons.stockBalances, tone: AppBadgeTone.neutral),
+        items: [
+          const StatItem(
+            labelKey: PortalKeys.found,
+            value: null,
+            icon: AppIcons.products,
+            tone: AppBadgeTone.neutral,
+          ),
+          if (availability)
+            const StatItem(
+              labelKey: PortalKeys.available,
+              value: null,
+              icon: AppIcons.stockBalances,
+              tone: AppBadgeTone.neutral,
+            ),
         ],
         loadCounts: () => counts(slot.state.query),
       ),
