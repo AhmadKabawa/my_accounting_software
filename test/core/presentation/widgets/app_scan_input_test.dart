@@ -5,7 +5,86 @@ import 'package:accounting_software/app/core/presentation/widgets/app_scan_input
 import '../../../helpers/localized_app.dart';
 import '../../platform/scan/fake_scan_service.dart';
 
+class _Live extends FakeScanService implements LiveCameraScanService {
+  _Live() : super(camera: true);
+
+  @override
+  Widget buildPreview({
+    required ValueChanged<String> onCode,
+    required Widget error,
+  }) => const Text('preview');
+}
+
 void main() {
+  final barcode = find.byKey(const ValueKey('scan.barcode'));
+  final camera = find.byKey(const ValueKey('scan.camera'));
+
+  testWidgets('inline scan controls coordinate search, preview and focus', (
+    tester,
+  ) async {
+    final events = <ScanEvent>[];
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    await tester.pumpWidget(buildTestApp(
+      home: Scaffold(body: AppScanInput(
+        inlineControls: true,
+        focusNode: node,
+        scanService: _Live(),
+        onScan: events.add,
+      )),
+    ));
+    expect(find.text('Open camera'), findsNothing);
+    expect(find.byTooltip('Open camera'), findsOneWidget);
+    await tester.tap(barcode);
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), '123');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(events, isEmpty);
+    expect(find.text('123'), findsOneWidget);
+    await tester.tap(camera);
+    await tester.pumpAndSettle();
+    expect(find.text('preview'), findsOneWidget);
+    expect(find.byTooltip('Barcode reading: on'), findsOneWidget);
+    await tester.tap(camera);
+    await tester.pumpAndSettle();
+    expect(find.text('preview'), findsNothing);
+    await tester.tap(camera);
+    await tester.pumpAndSettle();
+    await tester.tap(barcode);
+    await tester.pumpAndSettle();
+    expect(find.text('preview'), findsNothing);
+    expect(find.byTooltip('Barcode reading: off'), findsOneWidget);
+    await tester.tap(barcode);
+    await tester.pumpAndSettle();
+    expect(node.hasFocus, isTrue);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(events.single.value, '123');
+  });
+
+  testWidgets('inline scanner uses capabilities and the one-shot adapter', (
+    tester,
+  ) async {
+    for (final enabled in [false, true]) {
+      final service = FakeScanService(camera: enabled);
+      await tester.pumpWidget(buildTestApp(
+        home: Scaffold(body: AppScanInput(
+          inlineControls: true,
+          scanService: service,
+          onScan: (_) {},
+        )),
+      ));
+      expect(barcode, findsOneWidget);
+      expect(camera, enabled ? findsOneWidget : findsNothing);
+      if (enabled) {
+        await tester.tap(camera);
+        await tester.pump();
+        expect(service.cameraCalls, 1);
+      }
+    }
+  });
+
   setUpAll(() => useTranslations(const Locale('en')));
 
   testWidgets('Enter normalizes, emits keyboard source and clears field', (

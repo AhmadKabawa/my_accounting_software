@@ -6,6 +6,8 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+
 import 'app_camera_scan_panel.dart';
 
 class AppScanInput extends StatefulWidget {
@@ -20,6 +22,7 @@ class AppScanInput extends StatefulWidget {
     this.onQuerySubmitted,
     this.screenId,
     this.continuousScan = true,
+    this.inlineControls = false,
   });
 
   final ValueChanged<ScanEvent> onScan;
@@ -38,6 +41,9 @@ class AppScanInput extends StatefulWidget {
 
   /// False closes the camera after the first read (single-document lookup).
   final bool continuousScan;
+
+  /// Use suffix actions and let Enter search without scanning in manual mode.
+  final bool inlineControls;
 
   @override
   State<AppScanInput> createState() => _AppScanInputState();
@@ -63,13 +69,17 @@ class _AppScanInputState extends State<AppScanInput> {
 
   Future<void> _restore() async {
     final id = widget.screenId;
-    if (id == null || widget.scanService is! LiveCameraScanService) return;
+    if (id == null ||
+        (!widget.inlineControls && widget.scanService is! LiveCameraScanService)) {
+      return;
+    }
     final saved = await ScanPreferences.read(id);
     if (!mounted || _touched) return;
     setState(() {
       _barcodeOn = saved.enabled;
       // A single-read screen never opens the camera by itself.
-      _cameraOpen = saved.cameraOpen && widget.continuousScan;
+      _cameraOpen = saved.cameraOpen && widget.continuousScan &&
+          _barcodeOn && widget.scanService is LiveCameraScanService;
     });
   }
 
@@ -88,7 +98,8 @@ class _AppScanInputState extends State<AppScanInput> {
 
   void _emitCamera(String raw, {DateTime? at}) {
     final value = ScanInputNormalizer.normalize(raw);
-    if (value.isEmpty || !widget.enabled) return;
+    if (value.isEmpty || !widget.enabled ||
+        (widget.inlineControls && (!_barcodeOn || !_cameraOpen))) return;
     widget.onScan(
       ScanEvent(
         raw: raw,
@@ -123,6 +134,10 @@ class _AppScanInputState extends State<AppScanInput> {
 
   Future<void> _submitKeyboard() async {
     final raw = _controller.text;
+    if (widget.inlineControls && !_barcodeOn) {
+      if (widget.enabled) widget.onQueryChanged?.call(raw);
+      return;
+    }
     if (widget.onQuerySubmitted case final submit?) {
       if (!widget.enabled || raw.trim().isEmpty) return;
       final revision = ++_queryRevision;
@@ -172,6 +187,42 @@ class _AppScanInputState extends State<AppScanInput> {
     if (mounted) _focusNode.requestFocus();
   }
 
+  Widget _controls(LiveCameraScanService? live) {
+    Widget action(String key, AppIconData icon, AppKey hint, bool selected,
+        VoidCallback callback) {
+      return Semantics(
+        toggled: selected,
+        child: AppIconButton(
+          icon,
+          key: ValueKey(key),
+          tooltipKey: hint,
+          size: AppButtonSize.small,
+          variant: selected ? AppButtonVariant.secondary : AppButtonVariant.text,
+          onPressed: widget.enabled ? callback : null,
+        ),
+      );
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (live != null || widget.scanService.capabilities.camera)
+          action('scan.camera', AppIcons.camera,
+              _cameraOpen ? ScanKeys.closeCamera : ScanKeys.openCamera,
+              _cameraOpen, () {
+            _setModes(barcodeOn: true, cameraOpen: live != null && !_cameraOpen);
+            if (live == null) _scanCamera();
+          }),
+        action('scan.barcode', AppIcons.scan,
+            _barcodeOn ? ScanKeys.barcodeOn : ScanKeys.barcodeOff,
+            _barcodeOn, () {
+          _setModes(barcodeOn: !_barcodeOn, cameraOpen: false);
+          if (_barcodeOn) _focusNode.requestFocus();
+        }),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final service = widget.scanService;
@@ -188,9 +239,10 @@ class _AppScanInputState extends State<AppScanInput> {
             textInputAction: TextInputAction.done,
             onSubmitted: _submitKeyboard,
             onChanged: widget.onQueryChanged,
+            suffix: widget.inlineControls ? _controls(live) : null,
           ),
         ),
-        if (live == null && service.capabilities.camera) ...[
+        if (!widget.inlineControls && live == null && service.capabilities.camera) ...[
           SizedBox(width: context.ui.spacing.sm),
           AppButton(
             ScanKeys.scanWithCamera,
@@ -206,30 +258,32 @@ class _AppScanInputState extends State<AppScanInput> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         field,
-        SizedBox(height: context.ui.spacing.xs),
-        Wrap(
-          spacing: context.ui.spacing.xs,
-          runSpacing: context.ui.spacing.xs,
-          children: [
-            AppButton(
-              _barcodeOn ? ScanKeys.barcodeOn : ScanKeys.barcodeOff,
-              icon: AppIcons.scan,
-              variant: _barcodeOn
-                  ? AppButtonVariant.secondary
-                  : AppButtonVariant.outlined,
-              onPressed: () =>
-                  _setModes(barcodeOn: !_barcodeOn, cameraOpen: _cameraOpen),
-            ),
-            if (_barcodeOn)
+        if (!widget.inlineControls) ...[
+          SizedBox(height: context.ui.spacing.xs),
+          Wrap(
+            spacing: context.ui.spacing.xs,
+            runSpacing: context.ui.spacing.xs,
+            children: [
               AppButton(
-                _cameraOpen ? ScanKeys.closeCamera : ScanKeys.openCamera,
-                variant: AppButtonVariant.outlined,
+                _barcodeOn ? ScanKeys.barcodeOn : ScanKeys.barcodeOff,
+                icon: AppIcons.scan,
+                variant: _barcodeOn
+                    ? AppButtonVariant.secondary
+                    : AppButtonVariant.outlined,
                 onPressed: () =>
-                    _setModes(barcodeOn: true, cameraOpen: !_cameraOpen),
+                    _setModes(barcodeOn: !_barcodeOn, cameraOpen: _cameraOpen),
               ),
-          ],
-        ),
-        if (_cameraOpen) ...[
+              if (_barcodeOn)
+                AppButton(
+                  _cameraOpen ? ScanKeys.closeCamera : ScanKeys.openCamera,
+                  variant: AppButtonVariant.outlined,
+                  onPressed: () =>
+                      _setModes(barcodeOn: true, cameraOpen: !_cameraOpen),
+                ),
+            ],
+          ),
+        ],
+        if (_cameraOpen && (!widget.inlineControls || widget.enabled)) ...[
           SizedBox(height: context.ui.spacing.xs),
           AppCameraScanPanel(
             service: live,

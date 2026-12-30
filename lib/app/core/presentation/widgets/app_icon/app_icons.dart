@@ -106,6 +106,7 @@ abstract final class AppIcons {
   static const undo = AppIconData.material(Icons.undo);
   static const redo = AppIconData.material(Icons.redo);
   static const paste = AppIconData.material(Icons.content_paste_outlined);
+  static const camera = AppIconData.material(Icons.photo_camera_outlined);
   static const scan = AppIconData.material(Icons.qr_code_scanner);
   static const cardView = AppIconData.material(Icons.view_agenda_outlined);
   static const sort = AppIconData.material(Icons.swap_vert);
