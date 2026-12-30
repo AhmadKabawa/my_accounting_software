@@ -176,39 +176,6 @@ extension _PosSaleActions on _PosSaleState {
     );
   }
 
-  Future<void> _discount([int? index]) async {
-    if (!c.can('sales.discount') || !c.editable) return;
-    await this._dialog(() async {
-      final amount = await showDialog<Decimal>(
-        context: context,
-        builder: (_) => PosDiscount(controller: c, index: index),
-      );
-      if (amount != null) await c.discount(amount, index: index);
-    });
-  }
-
-  Future<void> _qty(int index) async {
-    await this._dialog(() async {
-      final value = await posAmountDialog(
-        context,
-        PosKeys.quantity,
-        c.basket!.lines[index].quantity.toString(),
-      );
-      if (value != null) await c.quantity(index, posDecimal(value));
-    });
-  }
-
-  Future<void> _variant(int index) async {
-    await this._dialog(() async {
-      final replacement = await showPosMatrix(
-        context,
-        c,
-        c.basket!.lines[index].variant,
-      );
-      if (replacement != null) await c.replaceVariant(index, replacement);
-    });
-  }
-
   Future<void> _stock(int index) => this._dialog(
     () => showOtherBranches(context, c, c.basket!.lines[index].variant),
   );
