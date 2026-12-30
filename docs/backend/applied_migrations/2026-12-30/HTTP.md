@@ -44,3 +44,22 @@ Intervals are overlaps of client HTTP windows, including gateway latency. They d
 - Preview deduplicated the target and returned 17.23 for 17.23494. Zero was rejected with ERP22, but 0.00001 returned zero. Price policy remains open.
 - Opened a dedicated terminal with a zero opening count for the authorized actor. Three ordinary pages at offsets 0/2/4 matched all fields of the corresponding null-filter pages. Six distinct products were returned. A repeated last-page favorite was returned once at limit 1 and an empty array returned zero.
 - Single HTTP elapsed samples in seconds, including process startup and network, were 3.878–3.893 for ordinary pages and 2.171–2.252 for null filters. The later favorite and empty cases took 5.107 and 2.579. Parallel requests and cache state preclude interpreting these as a speedup. See [separate SQL evidence](catalog/CATALOG_ACCEPTANCE.md).
+
+## Two database waiters, posting and reversal
+
+A third, test-only SQL transaction locked the isolated target row for seven seconds, checked the blocking chain via pg_blocking_pids and released the lock by rolling back. Two separate authorized Auth sessions submitted HTTP requests during each hold. Each observation had two distinct waiting database sessions, chain depth two. The holding session changed no data. The normal PostgREST writers committed independently.
+
+| Pair | HTTP overlap | First completed business action | Other request |
+|---|---:|---|---|
+| Bank to cash transfer posting | 9.875 s | 200 | 400 / ERP02 already posted |
+| Reversal of that transfer | 10.280 s | 200 | 400 / ERP02 already reversed |
+| Bank owner contribution posting | 9.490 s | 200 | 400 / ERP02 already posted |
+
+Reversal replay requires reading the linked reversal after an uncertain result. The second call did not return the same success response.
+
+## Purchasing and stock
+
+- Saving a numbered purchase invoice returned 401/42501 anonymously and 400/ERP16 for both restricted actors. A bad second item produced 400/ERP22 and no header. Concurrent identical saves (3.205 s overlap) returned 200 and 409/23505 on ux_purchase_inv_supplier_number. Exactly one header matched. Competing posts (3.270 s) returned 200 and 400/ERP02. The [unnumbered failure](finance/FINANCE_REGISTERED_EVIDENCE.md) remains open.
+- A stock adjustment saved before the invoice posted had a zero system quantity. After the committed purchase, posting that adjustment failed with 400/ERP22, message STOCK_CHANGED and a JSON variant_ids list identifying the changed item. A stale save failed with 400/ERP22 and STOCK_ADJUSTMENT_VERSION_CONFLICT.
+- The purchase return save denied anonymous (401/42501) and restricted actors (400/ERP16). A transport sink discarded the authorized response without parsing status, ID or body. Another login used the retained request key and branch to recover exactly one draft. Concurrent replays (2.643 s overlap) and a changed-reason retry returned the same ID. Quote total 6, stock availability true. This exercises client-side response loss without inducing a network outage or running Flutter.
+- In a second role configuration the scoped coworker gained branch A operation, costs.view and an assignment to the same test terminal, with sales.create and pos.session. The ordinary return read then yielded one row, creator recovery zero. Receipt reads yielded null for the transfer and ABSENT for the owner. The financial account was visible but the balance row was omitted. The assigned coworker without an open shift received ERP16 for favorites. This later configuration is distinct from the initial matrix.
