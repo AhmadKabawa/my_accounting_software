@@ -34,11 +34,16 @@ final class AccountingFailed extends AccountingState {
 }
 
 final class AccountingReady extends AccountingState {
-  const AccountingReady(this.snapshot, {this.retryingDisplay = false});
+  const AccountingReady(
+    this.snapshot, {
+    this.retryingDisplay = false,
+    this.retryingData,
+  });
   final AccountingSnapshot snapshot;
   final bool retryingDisplay;
+  final AccountingDataRead? retryingData;
   @override
-  List<Object?> get props => [snapshot, retryingDisplay];
+  List<Object?> get props => [snapshot, retryingDisplay, retryingData];
 }
 
 class AccountingCubit extends Cubit<AccountingState> {
@@ -102,16 +107,49 @@ class AccountingCubit extends Cubit<AccountingState> {
 
   Future<void> retryDisplay() async {
     final current = state;
-    if (isClosed || current is! AccountingReady || current.retryingDisplay) return;
-    if (current.snapshot.balancesFailure == null && current.snapshot.currencyFailure == null) return;
+    if (current is! AccountingReady) return;
+    if (current.snapshot.balancesFailure == null &&
+        current.snapshot.currencyFailure == null) return;
+    await _retry(current, repository.retryDisplay);
+  }
+
+  Future<void> retryAccounts() => _retryData(AccountingDataRead.accounts);
+  Future<void> retryMappings() => _retryData(AccountingDataRead.mappings);
+
+  Future<void> _retryData(AccountingDataRead read) async {
+    final current = state;
+    if (current is! AccountingReady) return;
+    final failure = switch (read) {
+      AccountingDataRead.accounts => current.snapshot.accountsFailure,
+      AccountingDataRead.mappings => current.snapshot.mappingsFailure,
+    };
+    if (failure == null) return;
+    await _retry(current, (snapshot) => repository.retryData(snapshot, read), read: read);
+  }
+
+  Future<void> _retry(
+    AccountingReady current,
+    Future<AccountingSnapshot> Function(AccountingSnapshot) request, {
+    AccountingDataRead? read,
+  }) async {
+    if (isClosed || current.retryingDisplay || current.retryingData != null) return;
     final scope = _currentScope;
     if (scope == null || scope != _loadedScope) {
       await load();
       return;
     }
     final version = _version;
-    emit(AccountingReady(current.snapshot, retryingDisplay: true));
-    final snapshot = await repository.retryDisplay(current.snapshot);
+    emit(AccountingReady(
+      current.snapshot,
+      retryingDisplay: read == null,
+      retryingData: read,
+    ));
+    AccountingSnapshot snapshot;
+    try {
+      snapshot = await request(current.snapshot);
+    } catch (_) {
+      snapshot = current.snapshot;
+    }
     if (isClosed || version != _version) return;
     if (_currentScope != scope) {
       _loadedScope = null;
@@ -141,11 +179,7 @@ class AccountingCubit extends Cubit<AccountingState> {
       }
       final result = await current.fold(
         (failure) async => Left<Failure, T>(failure),
-        (snapshot) async {
-          final failure = snapshot.accountsFailure ?? snapshot.mappingsFailure;
-          if (failure != null) return Left<Failure, T>(failure);
-          return execute(snapshot);
-        },
+        execute,
       );
       final refresh = result.fold(
         (failure) => failure.messageKey == AccountingFailureKeys.accountChanged ||
@@ -163,9 +197,15 @@ class AccountingCubit extends Cubit<AccountingState> {
     AccountDraft draft, {
     GlAccount? original,
   }) => _mutate((snapshot) async {
+    if (snapshot.accountsFailure case final failure?) return Left(failure);
     final latest = snapshot.account(original?.id);
     if (original != null && latest != original) {
       return const Left(ValidationFailure(messageKey: AccountingFailureKeys.accountChanged));
+    }
+    final needsMappings = latest != null &&
+        ((latest.active && !draft.active) || (latest.postable && !draft.postable));
+    if (needsMappings && snapshot.mappingsFailure != null) {
+      return Left(snapshot.mappingsFailure!);
     }
     final error = AccountTree(snapshot.accounts).validate(
       draft, latest, snapshot, completeMovementScope: completeMovementScope,
@@ -181,6 +221,8 @@ class AccountingCubit extends Cubit<AccountingState> {
     AccountMapping? original,
   }) =>
       _mutate((snapshot) async {
+        final failure = snapshot.accountsFailure ?? snapshot.mappingsFailure;
+        if (failure != null) return Left(failure);
         if ((mapping.branchId != null && !canOperateBranch(mapping.branchId!)) ||
             !snapshot.postingAccounts.any((row) => row.id == mapping.accountId) ||
             !snapshot.mappingKeys.contains(mapping.key)) {
@@ -197,6 +239,7 @@ class AccountingCubit extends Cubit<AccountingState> {
 
   Future<Either<Failure, Unit>> deleteOverride(AccountMapping mapping) =>
       _mutate((snapshot) async {
+        if (snapshot.mappingsFailure case final failure?) return Left(failure);
         if (mapping.branchId == null || !canOperateBranch(mapping.branchId!)) {
           return const Left(ValidationFailure(messageKey: AccountingFailureKeys.forbidden));
         }

@@ -64,15 +64,22 @@ class _TransferEditorPageState extends State<TransferEditorPage> {
   }
 
   Future<void> _leave() async {
-    if (editor.busy || editor.scanning) return;
-    if (editor.dirty &&
-        !await showConfirmDialog(
+    if (_confirming || editor.busy || editor.scanning) return;
+    if (editor.dirty) {
+      _confirming = true;
+      final bool confirmed;
+      try {
+        confirmed = await showConfirmDialog(
           context,
           titleKey: TransferKeys.detail,
           messageKey: TemplateKeys.unsavedChanges,
           severity: ConfirmDialogSeverity.warning,
-        ))
-      return;
+        );
+      } finally {
+        _confirming = false;
+      }
+      if (!confirmed || !mounted || editor.busy || editor.scanning) return;
+    }
     if (!mounted) return;
     editor.clearDirty();
     context.go(

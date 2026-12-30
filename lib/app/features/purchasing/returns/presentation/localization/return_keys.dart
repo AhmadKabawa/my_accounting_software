@@ -84,10 +84,13 @@ enum ReturnKeys implements AppKey {
     'يتطلب الاسترداد صلاحية سندات الدفع على الفرع.',
     'A refund requires payment voucher access for the branch.',
   ),
-  discountBlocked(
-    'تحتوي الفاتورة على خصم لا تحتسبه خدمة الترحيل. ترحيل المرتجع معطّل.',
-    'The invoice has a discount that the posting service omits. Posting is disabled.',
+  refreshQuote('تحديث العرض والمخزون', 'Refresh quote and stock'),
+  reviewQuote(
+    'تغيّرت القيمة. راجع عرض الخادم قبل المتابعة.',
+    'Amount changed. Review the new quote before continuing.',
   ),
+  net('الصافي بعد الخصم', 'Net after discounts'),
+  quoted('الإجمالي المعتمد', 'Quoted total'),
   invalidDraft(
     'اختر المستودع، وأدخل السبب والكميات ضمن المتاح.',
     'Choose a warehouse and enter a reason and returnable quantities.',

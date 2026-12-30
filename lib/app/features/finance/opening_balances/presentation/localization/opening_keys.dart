@@ -114,6 +114,39 @@ enum OpeningKeys implements AppKey {
     'راجع المحاسب لتسوية الحساب وفق الإجراء المعتمد.',
     'Ask the accountant to correct the account through the approved adjustment flow.',
   ),
+  branchReview('مراجعة الفرع المحدد', 'Review selected branch'),
+  missing('نواقص الجاهزية', 'Readiness gaps'),
+  ready('جاهز', 'Ready'),
+  notReady('غير جاهز', 'Not ready'),
+  costsChecked(
+    'راجعت تكلفة المنتجات القابلة للبيع',
+    'I reviewed sellable product costs',
+  ),
+  reconciled(
+    'طابقت أرصدة الحسابات والأطراف',
+    'I reconciled accounts and parties',
+  ),
+  zeros('اعتمدت الأرصدة الصفرية', 'I approved zero balances'),
+  evidenceReference(
+    'مرجع الإثبات (1–500 حرف)',
+    'Evidence reference (1–500 characters)',
+  ),
+  approve('اعتماد الافتتاح', 'Approve opening'),
+  enableCost('اشتراط تكلفة للبيع', 'Require cost for sales'),
+  disableCost('إلغاء اشتراط التكلفة', 'Remove cost requirement'),
+  enableImpact(
+    'سيُمنع البيع دون تكلفة في هذا النطاق.',
+    'Sales without a cost will be blocked in this scope.',
+  ),
+  disableImpact(
+    'سيسمح هذا الإعداد بالبيع دون تكلفة في هذا النطاق.',
+    'This setting will allow sales without a cost in this scope.',
+  ),
+  reviewAgain(
+    'تعذّر تأكيد الإجراء. راجع الجاهزية مجدداً قبل المتابعة.',
+    'Action unconfirmed. Review readiness again before continuing.',
+  ),
+  recorded('تم حفظ التغيير', 'Change saved'),
   global('المؤشرات تشمل جميع الفروع.', 'These figures cover all branches.'),
   refresh('تحديث الجاهزية', 'Refresh readiness'),
   readAt('آخر قراءة · {time}', 'Last read · {time}'),
@@ -129,12 +162,12 @@ enum OpeningKeys implements AppKey {
   ),
   stockMovements('حركات المخزون الافتتاحية', 'Opening stock movements'),
   policyOn(
-    'منع البيع بلا تكلفة مفعّل في الإعداد العام.',
-    'The global setting blocks sales without a cost.',
+    'منع البيع بلا تكلفة مفعّل في هذا النطاق.',
+    'This scope blocks sales without a cost.',
   ),
   policyOff(
-    'منع البيع بلا تكلفة غير مفعّل في الإعداد العام.',
-    'The global setting currently allows sales without a cost.',
+    'منع البيع بلا تكلفة غير مفعّل في هذا النطاق.',
+    'This scope currently allows sales without a cost.',
   ),
   readinessUnavailable(
     'تعذّر التحقق من الجاهزية.',

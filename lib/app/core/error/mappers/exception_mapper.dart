@@ -33,6 +33,12 @@ class ExceptionMapper {
     // A database business-rule code (ERPnn) has its own translated text;
     // the server's raw message is never shown (decision 76).
     if (e.type == ApiExceptionType.businessRule) {
+      if (e.errorCode == 'ERP28' && e.details == 'PRODUCT_TYPE_LOCKED') {
+        return ValidationFailure(
+          messageKey: ErrorKeys.productTypeLocked,
+          statusCode: e.statusCode,
+        );
+      }
       final erpKey = ErpErrorKeys.fromCode(e.errorCode);
       return e.errorCode == 'ERP16'
           ? PermissionFailure(messageKey: erpKey)

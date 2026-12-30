@@ -71,6 +71,17 @@ OpeningReadiness decodeOpeningReadiness(Map<String, dynamic> json) {
     );
   }
   return OpeningReadiness(
+    branch: json['scope_branch_id'] as int?,
+    ready: json['is_ready'] as bool?,
+    snapshot: json['snapshot'] as String?,
+    missing: switch (json['missing']) {
+      final List<dynamic> items => items.map((e) => e.toString()).toList(),
+      final Map<String, dynamic> map => [
+        for (final entry in map.entries) '${entry.key} · ${entry.value}',
+      ],
+      null => const [],
+      final value => [value.toString()],
+    },
     requireCostOnSale: policy == 'Y',
     variantsTotal: total,
     variantsWithoutCost: without,

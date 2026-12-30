@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/pricing/presentation/routing/pricing_routes.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -46,6 +47,17 @@ class OrgPosTerminalsPage extends StatelessWidget {
         );
       }
       final branch = state.selectedBranchId;
+      if (state.isReady &&
+          !create &&
+          tab == OrgPosTab.terminals &&
+          branch != null &&
+          access.canOperate(Permissions.users.manage) &&
+          !access.can(Permissions.pos.manage)) {
+        return FormPageTemplate(
+          titleKey: OrgPosKeys.title,
+          child: AssignmentButton(access: access),
+        );
+      }
       if (!state.isReady ||
           !access.can(Permissions.pos.manage) ||
           branch == null ||

@@ -24,7 +24,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(AppCard), findsNWidgets(5));
+    expect(find.byType(AppCard), findsNWidgets(3));
     await tester.tap(find.byType(AppCard).at(1));
     expect(selected, BrandStatusFilter.active);
 
@@ -34,10 +34,7 @@ void main() {
     await tester.tap(find.byType(AppCard).first);
     expect(selected, BrandStatusFilter.all);
 
-    // Upcoming product-presence cards are intentionally informational only.
-    await tester.tap(find.byType(AppCard).at(3));
-    await tester.tap(find.byType(AppCard).at(4));
-    expect(selected, BrandStatusFilter.all);
+    expect(find.textContaining('Coming soon'), findsNothing);
   });
 
   testWidgets('visually selects the card matching the current filter', (
@@ -59,7 +56,7 @@ void main() {
         .widgetList<AppCard>(find.byType(AppCard))
         .map((card) => card.selected)
         .toList();
-    expect(cards, [false, true, false, false, false]);
+    expect(cards, [false, true, false]);
   });
 
   testWidgets('shows placeholders while the stats are not loaded', (
@@ -70,7 +67,7 @@ void main() {
         home: Scaffold(body: BrandStatsBar(null, onFilterSelected: (_) {})),
       ),
     );
-    expect(find.byType(AppCard), findsNWidgets(5));
+    expect(find.byType(AppCard), findsNWidgets(3));
     expect(tester.takeException(), isNull);
   });
 }

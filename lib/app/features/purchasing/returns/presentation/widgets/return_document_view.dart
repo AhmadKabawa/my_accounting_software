@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
@@ -38,6 +39,7 @@ class _ReturnDocumentViewState extends State<ReturnDocumentView> {
     final action = editor.action;
     final preview = editor.preview;
     if (action != ReturnAction.save &&
+        action != ReturnAction.refreshQuote &&
         action != ReturnAction.checkRefund &&
         preview != null) {
       _confirming = true;
@@ -144,8 +146,24 @@ class _ReturnDocumentViewState extends State<ReturnDocumentView> {
           onSave: editor.canWrite ? () => _advance(editor) : null,
           saveEnabled: blocker == null && !editor.busy,
           saveLabelKey: _actionLabel(editor),
-          footerSummary: preview == null
+          footerSummary: editor.invoice == null
               ? null
+              : preview == null
+              ? StickySummaryBar(
+                  items: [
+                    StickySummaryItem(
+                      label: ReturnKeys.pieces,
+                      value: AppText.raw(
+                        (editor.draft.parsed?.values.fold<Decimal>(
+                                  Decimal.zero,
+                                  (sum, v) => sum + v,
+                                ) ??
+                                Decimal.zero)
+                            .toString(),
+                      ),
+                    ),
+                  ],
+                )
               : _Preview(preview, editor.invoice!.currencyCode),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -167,9 +185,9 @@ class _ReturnDocumentViewState extends State<ReturnDocumentView> {
                 ),
               if (blocker != null && editor.error != blocker)
                 InlineBanner(messageKey: blocker),
-              if (editor.invoice?.hasDiscount == true &&
-                  blocker != ReturnKeys.discountBlocked)
-                const InlineBanner(messageKey: ReturnKeys.discountBlocked),
+              if (editor.action == ReturnAction.refreshQuote &&
+                  editor.error == null)
+                const InlineBanner(messageKey: ReturnKeys.reviewQuote),
               if (editor.refund case final refund?) ...[
                 AppText(
                   refund.posted ? ReturnKeys.refunded : ReturnKeys.refundDraft,
@@ -199,6 +217,7 @@ class _ReturnDocumentViewState extends State<ReturnDocumentView> {
   );
 
   ReturnKeys _actionLabel(ReturnEditorCubit editor) => switch (editor.action) {
+    ReturnAction.refreshQuote => ReturnKeys.refreshQuote,
     ReturnAction.save => ReturnKeys.save,
     ReturnAction.refund =>
       editor.refund == null ? ReturnKeys.openRefund : ReturnKeys.resumeRefund,
@@ -224,7 +243,7 @@ class _Preview extends StatelessWidget {
           value: AppText.raw(preview.pieces.toString()),
         ),
         StickySummaryItem(
-          label: ReturnKeys.value,
+          label: ReturnKeys.net,
           value: returnAmount(preview.value, currency),
         ),
         StickySummaryItem(
@@ -232,7 +251,7 @@ class _Preview extends StatelessWidget {
           value: returnAmount(preview.tax, currency),
         ),
         StickySummaryItem(
-          label: ReturnKeys.preview,
+          label: ReturnKeys.quoted,
           value: returnAmount(preview.total, currency),
         ),
       ],

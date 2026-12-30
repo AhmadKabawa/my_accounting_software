@@ -12,16 +12,17 @@ class OpeningScope extends Equatable {
     required this.steps,
     required this.warehouses,
     this.settings = false,
+    this.accounting = false,
     this.stockCorrection = false,
     this.partyCorrection = false,
   });
 
   static const route = Permission(
-    'accounting.manage|accounting.view|finance.manage',
+    'accounting.manage|accounting.view|finance.manage|settings.manage',
   );
   final String user;
   final int? branch;
-  final bool canOperate, settings, stockCorrection, partyCorrection;
+  final bool canOperate, accounting, settings, stockCorrection, partyCorrection;
   final Set<OpeningStep> steps;
   final Set<(int, int?)> warehouses;
 
@@ -32,6 +33,7 @@ class OpeningScope extends Equatable {
     final parties = access.can(const Permission('parties.view'));
     return OpeningScope(
       user: snapshot.userId,
+      accounting: accounting,
       branch: access.state.selectedBranchId,
       canOperate: access.canOperateInSelectedBranch,
       settings: access.can(const Permission('settings.manage')),
@@ -50,7 +52,9 @@ class OpeningScope extends Equatable {
           OpeningStep.customers,
           OpeningStep.suppliers,
         ],
-        if (accounting || access.can(const Permission('accounting.view')))
+        if (accounting ||
+            access.can(const Permission('settings.manage')) ||
+            access.can(const Permission('accounting.view')))
           OpeningStep.readiness,
       },
     );
@@ -66,6 +70,7 @@ class OpeningScope extends Equatable {
     steps,
     warehouses,
     settings,
+    accounting,
     stockCorrection,
     partyCorrection,
   ];

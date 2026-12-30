@@ -1,3 +1,5 @@
+import './opening_approval.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
@@ -10,7 +12,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/core/presentation/widgets/form_layout/form_section.dart';
 import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
 import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
-import 'package:accounting_software/app/features/system_settings/presentation/routing/system_settings_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -218,7 +219,16 @@ class OpeningReadinessView extends StatelessWidget {
     final locale = MaterialLocalizations.of(context);
     return FormSection(
       children: [
-        const AppText(OpeningKeys.global),
+        if (flow.scope.branch != null)
+          AppSwitch(
+            labelKey: OpeningKeys.branchReview,
+            value: flow.reviewBranch != null,
+            onChanged: loading || flow.signing ? null : flow.changeScope,
+          ),
+        if (flow.reviewBranch == null)
+          const AppText(OpeningKeys.global)
+        else
+          AppText.raw('#${flow.reviewBranch}'),
         if (failed)
           const InlineBanner(
             messageKey: OpeningKeys.readinessUnavailable,
@@ -260,20 +270,19 @@ class OpeningReadinessView extends StatelessWidget {
               variant: InlineBannerVariant.warning,
             ),
           const AppText(OpeningKeys.readinessReview),
-          const AppText(OpeningKeys.activationLocked),
-          if (flow.scope.settings)
-            AppButton(
-              OpeningKeys.settingsReview,
-              onPressed:
-                  failed || loading || data.variantsWithStockWithoutCost > 0
-                  ? null
-                  : () => context.push(SystemSettingsRoutes.settings.path),
-            ),
+          if (data.ready != null)
+            AppText(data.ready! ? OpeningKeys.ready : OpeningKeys.notReady),
+          if (data.missing.isNotEmpty) const AppText(OpeningKeys.missing),
+          for (final item in data.missing) AppText.raw(item),
+          if (flow.canSetPolicy)
+            OpeningApproval(key: ObjectKey(data), flow: flow, data: data),
         ],
         AppButton(
           OpeningKeys.refresh,
           isLoading: loading,
-          onPressed: loading ? null : () => flow.load(step),
+          onPressed: loading || flow.signing
+              ? null
+              : () => flow.changeScope(flow.reviewBranch != null),
         ),
       ],
     );

@@ -12,6 +12,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/features/accounting/data/accounting_remote.dart';
 import 'package:accounting_software/app/features/accounting/data/accounting_repository_impl.dart';
 import 'package:accounting_software/app/features/accounting/domain/accounting_models.dart';
+import 'package:accounting_software/app/features/accounting/domain/accounting_repository.dart';
 import 'package:accounting_software/app/features/accounting/presentation/accounting_cubit.dart';
 import 'package:accounting_software/app/features/accounting/presentation/accounting_screen.dart';
 import 'package:accounting_software/app/features/accounting/presentation/localization/accounting_keys.dart';
@@ -24,7 +25,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/localized_app.dart';
 import 'account_tree_test.dart' show account;
 import 'accounting_repository_test.dart' show RecordingApi;
-import 'accounting_screen_test.dart' show DeferredLedger, TestAccess, accessFor;
+import 'accounting_screen_test.dart' show DeferredLedger, TestAccess, TestLedger, accessFor;
 
 const _failure = ServerFailure();
 const _currency = CurrencyDisplay(currencyId: 1, decimalPlaces: 2, label: 'USD');
@@ -66,6 +67,34 @@ class _DisplayRemote extends AccountingRemote {
   }
 }
 
+class _MappingRemote extends _DisplayRemote {
+  _MappingRemote(super.api);
+  int mappingReads = 0;
+
+  @override
+  Future<ApiResult<List<AccountMapping>>> readMappings() async {
+    mappingReads++;
+    return const ApiSuccess([AccountMapping('AR_CUSTOMERS', null, 2)]);
+  }
+}
+
+class _MappingFailureLedger extends TestLedger {
+  int accountWrites = 0;
+
+  @override
+  Future<Either<Failure, AccountingSnapshot>> load() async =>
+      Right(_snapshot(mappingsFailure: _failure));
+
+  @override
+  Future<Either<Failure, GlAccount>> save(
+    AccountDraft draft, {
+    GlAccount? original,
+  }) async {
+    accountWrites++;
+    return Right(account(3, postable: true));
+  }
+}
+
 class _DisplayLedger extends DeferredLedger {
   final displayRequests = <Completer<AccountingSnapshot>>[];
 
@@ -78,6 +107,57 @@ class _DisplayLedger extends DeferredLedger {
 }
 
 void main() {
+  test('retrying failed mappings keeps the existing chart and balances', () async {
+    final api = RecordingApi();
+    final remote = _MappingRemote(api);
+    final repo = AccountingRepositoryImpl(remote);
+    final original = _snapshot(mappingsFailure: _failure);
+
+    final result = await repo.retryData(original, AccountingDataRead.mappings);
+
+    expect(result.accounts, same(original.accounts));
+    expect(result.balances, same(original.balances));
+    expect(result.globalMapping('AR_CUSTOMERS')?.accountId, 2);
+    expect(result.mappingsFailure, isNull);
+    expect(remote.mappingReads, 1);
+    expect(remote.balanceReads, 0);
+    expect(remote.currencyReads, 0);
+    expect(api.reads, isEmpty);
+  });
+
+  test('mapping failures allow account creation but block removing postability', () async {
+    final access = await accessFor(const Permission('accounting.manage'));
+    final repo = _MappingFailureLedger();
+    final cubit = AccountingCubit(repo, access);
+    addTearDown(cubit.close);
+    addTearDown(access.close);
+    await cubit.load();
+
+    const added = AccountDraft(
+      code: 'A3',
+      name: 'New account',
+      type: AccountType.asset,
+      normalBalance: NormalBalance.debit,
+      postable: true,
+      active: true,
+    );
+    expect((await cubit.save(added)).isRight(), isTrue);
+
+    final old = account(2, parent: 1, postable: true);
+    final restricted = AccountDraft(
+      parentId: old.parentId,
+      code: old.code,
+      name: old.name,
+      type: old.type,
+      normalBalance: old.normalBalance,
+      postable: false,
+      active: true,
+    );
+    final rejected = await cubit.save(restricted, original: old);
+    expect(rejected.fold<Failure?>((failure) => failure, (_) => null), same(_failure));
+    expect(repo.accountWrites, 1);
+  });
+
   test('retry reads only failed display data and preserves independent failures', () async {
     final api = RecordingApi();
     final remote = _DisplayRemote(api);

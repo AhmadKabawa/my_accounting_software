@@ -27,7 +27,7 @@ class MappingSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           InlineBanner(messageKey: failure.messageKey, variant: InlineBannerVariant.error),
-          AppButton(AccountingKeys.retry, onPressed: cubit.load),
+          AppButton(AccountingKeys.retryMappings, onPressed: cubit.retryMappings),
         ],
       );
     }
@@ -39,7 +39,7 @@ class MappingSection extends StatelessWidget {
       children: [
         if (snapshot.accountsFailure case final failure?) ...[
           InlineBanner(messageKey: failure.messageKey, variant: InlineBannerVariant.error),
-          AppButton(AccountingKeys.retry, onPressed: cubit.load),
+          AppButton(AccountingKeys.retryAccounts, onPressed: cubit.retryAccounts),
         ],
         if (missing.isNotEmpty)
           InlineBanner(messageKey: AccountingKeys.missingWarning,

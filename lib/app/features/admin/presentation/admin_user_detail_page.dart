@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/pricing/presentation/routing/pricing_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -193,6 +194,12 @@ class _AdminUserDetailPageState extends State<AdminUserDetailPage> {
                           : () => _action(user, password: false),
                     ),
                   ],
+                  if (AssignmentButton.action(
+                    context,
+                    access: widget.access,
+                    user: user.id,
+                  ) case final assignment?)
+                    assignment,
                   if (widget.access.canOperate(Permissions.pos.manage))
                     AppButton(
                       AdminKeys.pos,

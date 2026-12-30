@@ -68,7 +68,8 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
     final ids = switch (type) {
       PaymentVoucherType.supplierPayment => refs.supplierParties,
       PaymentVoucherType.customerReceipt => refs.customerParties,
-      PaymentVoucherType.ownerWithdrawal || PaymentVoucherType.ownerContribution => const <int>{},
+      PaymentVoucherType.ownerWithdrawal ||
+      PaymentVoucherType.ownerContribution => const <int>{},
       PaymentVoucherType.refund => switch (refundToCustomer) {
         true => refs.customerParties,
         false => refs.supplierParties,
@@ -108,7 +109,8 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
   }
 
   bool get editable =>
-      type.genericEditable && (saved == null || saved!.status == PaymentVoucherStatus.draft);
+      type.genericEditable &&
+      (saved == null || saved!.status == PaymentVoucherStatus.draft);
   PaymentDistribution get plan =>
       PaymentDistribution(type, refs.base, refs.rounding, quotes, refs.policy);
   void refresh() {
@@ -162,7 +164,7 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
               v.lines.any(
                 (l) => l.lineType != PaymentLineType.supplierRefund,
               ) ||
-              v.allocations.isEmpty ||
+              v.status != PaymentVoucherStatus.draft && v.allocations.isEmpty ||
               v.allocations.any(
                 (a) =>
                     a.documentId != returnId ||
@@ -230,6 +232,11 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
             }),
       ];
       if (lines.isEmpty) lines.add(PaymentEntry());
+      if (targetedRefund && saved!.allocations.isEmpty && lines.length == 1) {
+        lines.single.account ??= defaultCashAccount;
+        lines.single.text = returnAmount!.toPlainString();
+        lines.single.sources[returnId!] = returnAmount!.toPlainString();
+      }
     }
     ready = true;
   });
@@ -454,6 +461,8 @@ class PaymentEditorCubit extends Cubit<PaymentEditorState> {
             d.lines.single.amount != returnAmount)) {
       throw const ValidationFailure(messageKey: KeyText.overAllocated);
     }
+    if (targetedRefund && (id == null || saved == null))
+      throw const PermissionFailure();
     final result = id == null
         ? await repo.createDraft(d)
         : await repo.updateDraft(id!, d);

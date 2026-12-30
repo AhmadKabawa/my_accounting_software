@@ -73,20 +73,6 @@ class ColorStatsSection extends StatelessWidget {
           tone: AppBadgeTone.neutral,
           filter: ColorStatusFilter.inactive,
         ),
-        // These counts exist in the backend schema, but remain non-clickable
-        // placeholders until their authenticated PostgREST reads are verified.
-        StatItem(
-          labelKey: ColorsKeys.usedColorsComingSoon,
-          value: null,
-          icon: AppIcons.colors,
-          tone: AppBadgeTone.neutral,
-        ),
-        StatItem(
-          labelKey: ColorsKeys.unusedColorsComingSoon,
-          value: null,
-          icon: AppIcons.colors,
-          tone: AppBadgeTone.neutral,
-        ),
       ],
       selected: selectedFilter,
       onSelected: onStatusSelected,

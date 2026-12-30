@@ -28,8 +28,9 @@ void main() {
       ),
     );
 
-    expect(find.byType(AppCard), findsNWidgets(5));
-    expect(find.text('—'), findsNWidgets(2));
+    expect(find.byType(AppCard), findsNWidgets(3));
+    expect(find.textContaining('Coming soon'), findsNothing);
+    expect(find.text('—'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

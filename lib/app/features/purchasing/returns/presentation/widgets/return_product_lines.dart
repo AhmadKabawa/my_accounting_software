@@ -55,10 +55,10 @@ class ReturnProductLines extends StatelessWidget {
     Object key,
     List<ReturnInvoiceLine> lines,
   ) {
-    final preview = ReturnPreview.calculate(
-      invoice,
-      editor.draft.parsed ?? const {},
-      scopedLines: lines,
+    final quantities = editor.draft.parsed;
+    final pieces = lines.fold(
+      Decimal.zero,
+      (sum, line) => sum + (quantities?[line.id] ?? Decimal.zero),
     );
     final prices = lines.map((line) => line.cost).toSet();
     final available = lines.fold(
@@ -68,7 +68,7 @@ class ReturnProductLines extends StatelessWidget {
     return ReturnDocumentProductLine(
       key: ValueKey(key),
       name: lines.first.product ?? lines.first.variant,
-      initiallyExpanded: lines.length == 1 || preview.pieces > Decimal.zero,
+      initiallyExpanded: lines.length == 1 || pieces > Decimal.zero,
       fields: [
         (label: ReturnKeys.available, value: AppText.raw('$available')),
         if (prices.length == 1)
@@ -79,12 +79,8 @@ class ReturnProductLines extends StatelessWidget {
               invoice.currencyCode,
             ),
           ),
-        if (preview.pieces > Decimal.zero) ...[
-          (label: ReturnKeys.quantity, value: AppText.raw('${preview.pieces}')),
-          (
-            label: ReturnKeys.total,
-            value: returnAmount(preview.total, invoice.currencyCode),
-          ),
+        if (pieces > Decimal.zero) ...[
+          (label: ReturnKeys.quantity, value: AppText.raw('${pieces}')),
         ],
       ],
       details: [

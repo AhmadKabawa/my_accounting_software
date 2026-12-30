@@ -35,8 +35,14 @@ abstract interface class PurchaseReturnRepository {
   Future<List<ReturnLine>> lines(PurchaseReturn record, ReturnAccess access);
   Future<List<PurchaseReturn>> forInvoice(int invoice, ReturnAccess access);
   Future<Map<int, Decimal>> stock(
-    ReturnInvoice invoice, int warehouse, ReturnAccess access,
+    ReturnInvoice invoice,
+    int warehouse,
+    ReturnAccess access,
   );
+  Future<ReturnQuote> quote(PurchaseReturn record, ReturnAccess access);
+  Future<bool> availableForPost(PurchaseReturn record, ReturnAccess access);
+  Future<ReturnRefund> reserve(PurchaseReturn record, ReturnAccess access);
+  Future<int?> findRequest(String request, int branch, ReturnAccess access);
   Future<ReturnRefund?> refund(PurchaseReturn record, ReturnAccess access);
   Future<int> save(
     ReturnDraft draft,
@@ -46,7 +52,9 @@ abstract interface class PurchaseReturnRepository {
   });
   Future<void> checkRefundService(PurchaseReturn record, ReturnAccess access);
   Future<void> link(
-    PurchaseReturn record, ReturnRefund refund, ReturnAccess access,
+    PurchaseReturn record,
+    ReturnRefund refund,
+    ReturnAccess access,
   );
   Future<void> post(PurchaseReturn record, ReturnAccess access);
 }

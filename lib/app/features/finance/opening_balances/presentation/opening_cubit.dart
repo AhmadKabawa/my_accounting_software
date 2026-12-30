@@ -34,6 +34,70 @@ class OpeningCubit extends Cubit<OpeningState> {
   OpeningCommand? preview, lastCommand;
   OpeningReadiness? readiness;
   DateTime? readAt;
+  int? reviewBranch;
+  bool signing = false;
+  bool? signoffSuccess;
+  Failure? signoffFailure;
+  bool get canSetPolicy =>
+      !isClosed &&
+      allows(OpeningStep.readiness) &&
+      scope.settings &&
+      scope.operates(reviewBranch) &&
+      repo is OpeningSignoff;
+  bool get canApprove => canSetPolicy && scope.accounting && scope.canOperate;
+  Future<void> changeScope(bool scoped) async {
+    if (signing || loading(OpeningStep.readiness)) return;
+    reviewBranch = scoped ? scope.branch : null;
+    signoffSuccess = null;
+    signoffFailure = null;
+    await load(OpeningStep.readiness);
+  }
+
+  Future<void> signoff(
+    OpeningReadiness seen, {
+    bool? policy,
+    Set<int> checks = const {},
+    String reference = '',
+  }) async {
+    const key = OpeningStep.readiness;
+    if (signing ||
+        loading(key) ||
+        !identical(readiness, seen) ||
+        !canSetPolicy ||
+        seen.branch != reviewBranch)
+      return;
+    final text = reference.trim();
+    final snapshot = seen.snapshot;
+    if (policy == null &&
+        (!canApprove ||
+            snapshot == null ||
+            snapshot.isEmpty ||
+            !checks.containsAll([0, 1, 2]) ||
+            text.isEmpty ||
+            text.runes.length > 500))
+      return;
+    if (policy == true && seen.ready != true) return;
+    signing = true;
+    signoffSuccess = null;
+    signoffFailure = null;
+    _update();
+    try {
+      final writer = repo as OpeningSignoff;
+      if (policy != null) {
+        await writer.policy(reviewBranch, policy);
+      } else {
+        await writer.approve(reviewBranch, snapshot!, text);
+      }
+      signoffSuccess = true;
+    } catch (e) {
+      signoffSuccess = false;
+      if (e is Failure) signoffFailure = e;
+    } finally {
+      signing = false;
+      readiness = null;
+      if (!isClosed && _active) await load(key);
+    }
+  }
 
   OpeningStep get step => state.step;
   OpeningOperation get operation => state.operation;
@@ -63,6 +127,8 @@ class OpeningCubit extends Cubit<OpeningState> {
   }
 
   void start() {
+    if (!allows(step) && scope.steps.isNotEmpty)
+      _update(step: scope.steps.first);
     unawaited(load(step));
     if (step != OpeningStep.readiness) unawaited(load(OpeningStep.readiness));
   }
@@ -101,7 +167,12 @@ class OpeningCubit extends Cubit<OpeningState> {
   Future<void> load(OpeningStep step) async {
     if (!allows(step)) return;
     if (step == OpeningStep.readiness) {
-      await _read(step, repo.readiness, (data) {
+      if (signing || loading(step)) return;
+      readiness = null;
+      readAt = null;
+      await _read<OpeningReadiness>(step, repo.readiness, (data) {
+        if (data.branch != reviewBranch)
+          throw const FormatException('Opening scope changed');
         readiness = data;
         readAt = DateTime.now();
       });
@@ -126,7 +197,9 @@ class OpeningCubit extends Cubit<OpeningState> {
     void Function(T) save,
   ) async {
     if (isClosed || !_active || _reads.containsKey(key)) return;
-    final read = _reads[key] = OpeningRead();
+    final read = _reads[key] = OpeningRead(
+      branch: key == OpeningStep.readiness ? reviewBranch : null,
+    );
     _failures.remove(key);
     _update();
     try {

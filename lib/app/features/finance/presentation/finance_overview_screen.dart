@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/finance/cash_counts/presentation/cash_keys.dart';
 import 'package:accounting_software/app/features/finance/transfers/domain/transfer_access.dart';
 import 'package:accounting_software/app/features/finance/transfers/presentation/money_transfer_keys.dart';
 import 'package:accounting_software/app/features/parties/presentation/routing/parties_routes.dart';
@@ -112,11 +113,19 @@ class FinanceOverviewScreen extends StatelessWidget {
           titleKey: FinanceKeys.groupAccounting,
           entries: [
             if (access.can(TransferAccess.read))
-              AppModuleOverviewEntry(icon: AppIcons.stockTransfers, titleKey: MoneyTransferKeys.title,
-                descriptionKey: MoneyTransferKeys.description, onOpen: () => context.go(FinanceRoutes.transfers.path)),
+              AppModuleOverviewEntry(
+                icon: AppIcons.stockTransfers,
+                titleKey: MoneyTransferKeys.title,
+                descriptionKey: MoneyTransferKeys.description,
+                onOpen: () => context.go(FinanceRoutes.transfers.path),
+              ),
             if (PartiesRoutes.canReadOwners(access))
-              AppModuleOverviewEntry(icon: AppIcons.customers, titleKey: PartiesRoutes.ownerLabel,
-                descriptionKey: PartiesRoutes.ownerDescription, onOpen: () => context.go(PartiesRoutes.owners.path)),
+              AppModuleOverviewEntry(
+                icon: AppIcons.customers,
+                titleKey: PartiesRoutes.ownerLabel,
+                descriptionKey: PartiesRoutes.ownerDescription,
+                onOpen: () => context.go(PartiesRoutes.owners.path),
+              ),
             if (access.can(Permissions.finance.payments))
               AppModuleOverviewEntry(
                 icon: AppIcons.payment,
@@ -204,11 +213,19 @@ class FinanceOverviewScreen extends StatelessWidget {
             ],
           ),
         if (canReadBalances ||
+            access.can(Permissions.reconcile.cash) ||
             access.can(AdjustmentAccess.read) ||
             access.can(OpeningScope.route))
           AppModuleOverviewSection(
             titleKey: FinanceKeys.groupBalances,
             entries: [
+              if (access.can(Permissions.reconcile.cash))
+                AppModuleOverviewEntry(
+                  icon: AppIcons.cash,
+                  titleKey: CashCountKeys.title,
+                  descriptionKey: CashCountKeys.description,
+                  onOpen: () => context.go(FinanceRoutes.cashCounts.path),
+                ),
               if (access.can(OpeningScope.route))
                 AppModuleOverviewEntry(
                   icon: AppIcons.checklist,

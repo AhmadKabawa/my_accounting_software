@@ -36,7 +36,7 @@ final class ReturnEditorReady extends ReturnEditorState {
   List<Object?> get props => [revision];
 }
 
-enum ReturnAction { save, refund, checkRefund, post, retryPost }
+enum ReturnAction { refreshQuote, save, refund, checkRefund, post, retryPost }
 
 typedef LaunchReturnRefund =
     Future<void> Function(
@@ -91,12 +91,30 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
           access()
               .warehouses(record!.branch)
               .any((w) => w.id == record!.warehouse));
-  ReturnPreview? get preview => invoice == null
-      ? null
-      : ReturnPreview.calculate(invoice!, draft.parsed ?? const {});
+  ReturnQuote? _quote;
+  bool? _available;
+  bool _uncertainSave = false;
+  ReturnPreview? get preview {
+    final quote = _quote;
+    if (dirty || quote == null || !canWrite || !canEdit) return null;
+    final pieces = lines.fold(Decimal.zero, (sum, line) => sum + line.quantity);
+    return ReturnPreview(pieces, quote.net, quote.tax, quote.total);
+  }
+
+  Future<void> _refreshQuote() async {
+    _available = null;
+    _quote = null;
+    final saved = record!;
+    final quote = await repository.quote(saved, access());
+    if (isClosed || !canWrite || record != saved || dirty) return;
+    _quote = quote;
+    _available = await repository.availableForPost(saved, access());
+  }
 
   ReturnAction get action {
     if (_refundUnknown) return ReturnAction.checkRefund;
+    if (record != null && !dirty && (_quote == null || _available != true))
+      return ReturnAction.refreshQuote;
     if (refund?.posted == true || record?.refundId != null)
       return ReturnAction.retryPost;
     if (record == null || dirty || _savedId != null) return ReturnAction.save;
@@ -120,11 +138,6 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
       return ReturnKeys.missingRpc;
     final original = invoice;
     if (original == null) return ReturnKeys.pickInvoice;
-    if (action != ReturnAction.save && original.hasDiscount)
-      return ReturnKeys.discountBlocked;
-    if (action != ReturnAction.save && !access().can(ReturnAccess.stockRead)) {
-      return ReturnKeys.stockPermission;
-    }
     if (draft.settlement == ReturnSettlement.cashRefund &&
         !access().canRefund(original.option.branch)) {
       return ReturnKeys.refundPermission;
@@ -168,6 +181,13 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
         throw const PermissionFailure();
       }
       _savedDraft = draft;
+      if (record != null && invoice != null && canWrite && canEdit) {
+        try {
+          await _refreshQuote();
+        } catch (failure) {
+          error = _message(failure);
+        }
+      }
       _ready();
     } catch (failure) {
       if (!isClosed) emit(ReturnEditorUnavailable(_message(failure)));
@@ -254,6 +274,9 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
   Future<void> advance(LaunchReturnRefund launch) => _run(() async {
     if (disabledReason != null) return;
     switch (action) {
+      case ReturnAction.refreshQuote:
+        await _refreshQuote();
+        if (_available == false) error = ReturnKeys.stockChanged;
       case ReturnAction.save:
         await _save();
       case ReturnAction.checkRefund:
@@ -265,13 +288,21 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
         if (refund?.posted != true) {
           final saved = record!;
           await repository.checkRefundService(saved, access());
+          if (isClosed || !access().canRefund(saved.branch)) return;
+          final reserved = await repository.reserve(saved, access());
+          refund = reserved;
+          if (reserved.posted) {
+            await _post();
+            return;
+          }
+          await _checkLatest();
           if (isClosed) return;
           await launch(
             saved.id,
             preview!.total,
             saved.branch,
             saved.supplierId,
-            refund?.id,
+            reserved.id,
           );
           if (isClosed) return;
           await _recover();
@@ -289,12 +320,28 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
       await _recover();
       if (locked) return;
     }
+    if (_uncertainSave) {
+      if (record == null) {
+        _savedId = await repository.findRequest(
+          draft.requestId,
+          original.option.branch,
+          access(),
+        );
+      } else {
+        final latest = await repository.detail(record!.id, access());
+        if (latest.version != record!.version) _savedId = latest.id;
+      }
+      _uncertainSave = false;
+    }
+    _quote = null;
+    _uncertainSave = true;
     _savedId ??= await repository.save(
       draft,
       original,
       access(),
       record: record,
     );
+    _uncertainSave = false;
     final saved = await repository.detail(_savedId!, access());
     final savedLines = await repository.lines(saved, access());
     record = saved;
@@ -307,6 +354,8 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
       return;
     }
     _savedDraft = draft;
+    await _refreshQuote();
+    if (_available == false) error = ReturnKeys.stockChanged;
   }
 
   ReturnDraft _fromRecord(PurchaseReturn saved, List<ReturnLine> savedLines) =>
@@ -333,7 +382,8 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
       return;
     }
     try {
-      refund = await repository.refund(saved, access());
+      final allocated = await repository.refund(saved, access());
+      if (allocated != null || refund?.posted == true) refund = allocated;
       _refundUnknown = false;
     } catch (failure) {
       _refundUnknown = true;
@@ -358,22 +408,16 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
     }
     final original = await repository.invoice(saved.invoiceId, access());
     invoice = original;
-    if (original.hasDiscount)
-      throw const ValidationFailure(messageKey: ReturnKeys.discountBlocked);
+
     if (!draft.validFor(original))
       throw const ValidationFailure(messageKey: ReturnKeys.stockChanged);
-    final stock = await repository.stock(original, saved.warehouse, access());
-    balances = stock;
-    final required = <int, Decimal>{};
-    final quantities = draft.parsed!;
-    for (final line in original.lines) {
-      required[line.variantId] =
-          (required[line.variantId] ?? Decimal.zero) +
-          (quantities[line.id] ?? Decimal.zero);
-    }
-    if (required.entries.any((e) => e.value > (stock[e.key] ?? Decimal.zero))) {
+    final previous = _quote;
+    await _refreshQuote();
+    if (_available != true)
       throw const ValidationFailure(messageKey: ReturnKeys.stockChanged);
-    }
+    if (previous != _quote)
+      throw const ValidationFailure(messageKey: ReturnKeys.reviewQuote);
+    if (isClosed || !canWrite) throw const PermissionFailure();
   }
 
   Future<void> _post() async {

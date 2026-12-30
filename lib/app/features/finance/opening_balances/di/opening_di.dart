@@ -6,6 +6,9 @@ import '../domain/opening_repository.dart';
 
 void initOpeningBalancesDI() {
   sl.registerLazySingleton<OpeningRepository>(
-    () => OpeningRemote(sl<IApiClient>()),
+    () => OpeningRemote(
+      sl<IApiClient>(),
+      setCostPolicy: sl<OpeningCostPolicyRequest>(),
+    ),
   );
 }

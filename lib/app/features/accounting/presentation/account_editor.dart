@@ -115,6 +115,7 @@ class _AccountEditorState extends State<AccountEditor> {
         ? tree.deactivateProblem(original!, widget.snapshot,
             completeMovementScope: widget.cubit.completeMovementScope)
         : null;
+    final mappingsFailure = widget.snapshot.mappingsFailure;
     final hasChildren = original != null && tree.children(original.id).isNotEmpty;
     final mapped = original != null && widget.snapshot.mappings.any(
       (row) => row.accountId == original.id,
@@ -202,16 +203,26 @@ class _AccountEditorState extends State<AccountEditor> {
             (value) => AccountingKeys.values.byName(value.name)),
           AppSwitch(
             labelKey: AccountingKeys.postable, value: _postable,
-            onChanged: scope.busy || hasChildren || mapped || !widget.cubit.canManage
+            onChanged: scope.busy || hasChildren || mapped ||
+                (original?.postable == true && mappingsFailure != null) ||
+                !widget.cubit.canManage
                 ? null : (value) => _changed(scope, () => _postable = value),
           ),
           if (hasChildren) const InlineBanner(messageKey: AccountingFailureKeys.children),
           if (mapped) const InlineBanner(messageKey: AccountingFailureKeys.mapped),
           AppSwitch(
             labelKey: AccountingKeys.active, value: _active,
-            onChanged: scope.busy || deactivation != null || !widget.cubit.canManage
+            onChanged: scope.busy || deactivation != null ||
+                (original?.active == true && mappingsFailure != null) ||
+                !widget.cubit.canManage
                 ? null : (value) => _changed(scope, () => _active = value),
           ),
+          if (original != null && mappingsFailure != null &&
+              (original.active || original.postable))
+            InlineBanner(
+              messageKey: mappingsFailure.messageKey,
+              variant: InlineBannerVariant.error,
+            ),
           if (deactivation != null)
             InlineBanner(messageKey: AccountingFailureKeys.values.byName(deactivation.name)),
         ]),

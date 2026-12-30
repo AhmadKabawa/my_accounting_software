@@ -32,7 +32,8 @@ class AccountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dataFailure = snapshot.accountsFailure ?? snapshot.mappingsFailure;
+    final dataFailure = snapshot.accountsFailure;
+    final statusFailure = dataFailure ?? (account.active ? snapshot.mappingsFailure : null);
     final problem = account.active ? AccountTree(snapshot.accounts).deactivateProblem(
       account, snapshot, completeMovementScope: cubit.completeMovementScope,
     ) : null;
@@ -71,8 +72,8 @@ class AccountRow extends StatelessWidget {
                     onPressed: dataFailure == null ? () => showAccountEditor(context, cubit, snapshot, original: account) : null),
                   AppRowAction(icon: account.active ? AppIcons.block : AppIcons.restore,
                     labelKey: account.active ? AccountingKeys.deactivate : AccountingKeys.activate,
-                    disabledReasonKey: dataFailure?.messageKey ?? (problem == null ? null : AccountingFailureKeys.values.byName(problem.name)),
-                    onPressed: problem != null || dataFailure != null ? null : () => _status(context)),
+                    disabledReasonKey: statusFailure?.messageKey ?? (problem == null ? null : AccountingFailureKeys.values.byName(problem.name)),
+                    onPressed: problem != null || statusFailure != null ? null : () => _status(context)),
                 ]),
             ]),
             if (path.isNotEmpty)

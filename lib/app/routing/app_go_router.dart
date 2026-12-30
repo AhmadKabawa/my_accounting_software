@@ -421,6 +421,16 @@ class AppRouter {
               GoRoute(
                 path: InventoryRoutes.newAdjustment.path,
                 name: InventoryRoutes.newAdjustment.name,
+                onExit: (context, state) async {
+                  final scope = UnsavedChangesGuardScope.maybeOf(context);
+                  if (scope == null) return true;
+                  final allowed = await scope.guard.confirmBranch(
+                    scope.activeBranchIndex,
+                  );
+                  if (!allowed || !context.mounted) return false;
+                  scope.guard.discardBranch(scope.activeBranchIndex);
+                  return true;
+                },
                 builder: (_, state) => CountDocumentPage.fromCreateRoute(
                   state,
                   repository: sl<CountRepository>(),
@@ -431,6 +441,16 @@ class AppRouter {
               GoRoute(
                 path: InventoryRoutes.adjustment.path,
                 name: InventoryRoutes.adjustment.name,
+                onExit: (context, state) async {
+                  final scope = UnsavedChangesGuardScope.maybeOf(context);
+                  if (scope == null) return true;
+                  final allowed = await scope.guard.confirmBranch(
+                    scope.activeBranchIndex,
+                  );
+                  if (!allowed || !context.mounted) return false;
+                  scope.guard.discardBranch(scope.activeBranchIndex);
+                  return true;
+                },
                 builder: (_, state) => CountDocumentPage(
                   repository: sl<CountRepository>(),
                   access: accessCubit,

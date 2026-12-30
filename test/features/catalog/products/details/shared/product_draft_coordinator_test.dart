@@ -107,6 +107,35 @@ ProductDraftCoordinatorCubit _coordinator({
 );
 
 void main() {
+  test(
+    'type lock keeps edits and coalesces double submit before successful retry',
+    () async {
+      final section = _Section();
+      final events = ProductDetailsEvents();
+      var calls = 0;
+      final cubit = _coordinator(
+        repository: _Repository((_) async {
+          calls++;
+          if (calls == 1)
+            return const Left(
+              ValidationFailure(messageKey: ErrorKeys.productTypeLocked),
+            );
+          return Right(_saved());
+        }),
+        registry: ProductDraftRegistry()..register(section),
+        events: events,
+      );
+      cubit.setBaseline(DateTime.utc(2026, 12, 1));
+      await Future.wait([cubit.save(), cubit.save()]);
+      expect(calls, 1);
+      expect(cubit.state.failure?.messageKey, ErrorKeys.productTypeLocked);
+      expect(section.isDirty, isTrue);
+      await cubit.save();
+      expect(section.savedCount, 1);
+      await cubit.close();
+      await events.close();
+    },
+  );
   test('validation blocks the RPC and retains dirty state', () async {
     final section = _Section(
       issues: const [

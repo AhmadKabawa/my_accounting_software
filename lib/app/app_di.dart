@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/features/admin/audit/data/audit_remote.dart';
+import 'package:accounting_software/app/features/admin/audit/domain/audit.dart';
+import 'package:accounting_software/app/features/finance/cash_counts/data/cash_remote.dart';
+import 'package:accounting_software/app/features/finance/cash_counts/domain/cash.dart';
 import 'package:accounting_software/app/features/home/di/home_di.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/admin/data/admin_repository_impl.dart';
@@ -43,6 +47,7 @@ import 'package:accounting_software/app/features/print_templates/di/print_templa
 import 'package:accounting_software/app/features/pricing/di/pricing_di.dart';
 import 'package:accounting_software/app/features/purchasing/invoices/di/purchase_invoices_di.dart';
 import 'package:accounting_software/app/features/costs/di/costs_di.dart';
+import 'package:accounting_software/app/features/costs/data/opening_cost_policy_remote.dart';
 import 'package:accounting_software/app/features/finance/currencies/di/currencies_di.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/di/exchange_rates_di.dart';
 import 'package:accounting_software/app/features/auth/presentation/cubit/session/session_cubit.dart';
@@ -60,12 +65,19 @@ import 'package:accounting_software/app/features/finance/expenses/di/expenses_di
 import 'package:accounting_software/app/features/finance/revaluation/di/revaluation_di.dart';
 
 import 'package:accounting_software/app/features/finance/opening_balances/di/opening_di.dart';
+import 'package:accounting_software/app/features/finance/opening_balances/data/opening_remote.dart';
 
 /// Composition root: infrastructure first, then core access and features.
 Future<void> initServiceLocator() async {
   await initCoreDI(refreshEndpoint: AuthEndpoints.token);
   initAccessDI();
   initHomeDI();
+  sl.registerLazySingleton<AuditRepository>(
+    () => AuditRemote(sl<IApiClient>()),
+  );
+  sl.registerLazySingleton<CashCountRepository>(
+    () => CashRemote(sl<IApiClient>()),
+  );
   sl.registerLazySingleton<AdminRepository>(
     () => AdminRepositoryImpl(sl<IApiClient>()),
   );
@@ -115,6 +127,9 @@ Future<void> initServiceLocator() async {
   initBalancesDI();
   initExpensesDI();
   initRevaluationDI();
+  sl.registerLazySingleton<OpeningCostPolicyRequest>(
+    () => OpeningCostPolicyRemote(sl<IApiClient>()).set,
+  );
   initOpeningBalancesDI();
   initPosDI();
   initSalesDI();
