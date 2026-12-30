@@ -4,7 +4,7 @@
 
 - Composite document at `/purchasing/invoices/new` and `/purchasing/invoices/:id/edit`. The existing read-only details, index and posting actions stay separate. PurchaseEntryDialog is a local transaction dialog for one product.
 - Reuse AppShell, FormPageTemplate navigation guards, PosLayout and the pinned totals/save bar. On wide panes the leading catalog and trailing receipt details scroll independently. Compact panes keep the document together. Respect text scaling, RTL/LTR, touch and Core light/dark tokens.
-- Product search, barcode, filters by brand/type and photo cards share the existing purchase selection path. Opening a product edits its variants together. The existing catalog wizard owns product creation and catalog permissions. No direct product insert from the invoice.
+- Product search, barcode, filters by brand/type and photo cards share the existing purchase selection path. Opening a product edits its variants together. The existing catalog wizard owns product creation and catalog permissions. The purchase route retains one unfinished document in memory for the same user and invoice route. A saved draft is reread before restoring edits, and a changed source requires review before saving.
 - The receiving pane keeps grouped product lines, per-line disclosure and removal, supplier, dates, branch, default warehouse, currency, exchange rate, discount and notes. No new allocation, printing, attachment, deletion or posting actions.
 
 ## Data and permissions

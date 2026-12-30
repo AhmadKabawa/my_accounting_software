@@ -85,13 +85,11 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
             cubit: cubit,
             references: references,
             access: snapshot,
-            onCreateProduct: id == null
-                ? () => _create(
-                    context,
-                    cubit,
-                    ProductsRoutes.quickCreatePath,
-                  )
-                : null,
+            onCreateProduct: () => _create(
+              context,
+              cubit,
+              ProductsRoutes.quickCreatePath,
+            ),
           );
           return FormPageTemplate(
             titleKey: id == null
@@ -177,7 +175,7 @@ class PurchaseInvoiceFormScreen extends StatelessWidget {
     PurchaseInvoiceFormCubit cubit,
     String location,
   ) async {
-    if (!cubit.stashNew()) return;
+    if (!cubit.stashForProductCreation()) return;
     await WidgetsBinding.instance.endOfFrame;
     if (context.mounted) context.go(location);
   }
