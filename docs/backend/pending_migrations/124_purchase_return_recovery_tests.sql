@@ -1,4 +1,4 @@
--- Run after the candidate in an outer transaction ending with ROLLBACK.
+-- Run after the candidate in an outer transaction ending in ROLLBACK.
 create function pg_temp.drawer_actor(p_role bigint,p_branch bigint,p_terminal bigint)
 returns uuid language plpgsql as $$
 declare
@@ -81,6 +81,15 @@ begin
   items:=jsonb_build_array(jsonb_build_object('purchase_invoice_item_id',line_id,'quantity',1));
   perform pg_temp.drawer_jwt(creator);
   set local role authenticated;
+  begin
+    perform public.save_purchase_return_draft(null,h,items);
+    raise exception using errcode='ZZ024',message='Discard first draft transaction';
+  exception when sqlstate 'ZZ024' then null;
+  end;
+  if exists(select 1 from public.recover_purchase_return_drafts(branch,request_one))
+     or exists(select 1 from public.purchase_returns r where r.draft_request_id=request_one) then
+    raise exception 'Aborted draft save left a visible document or receipt';
+  end if;
   first_save:=public.save_purchase_return_draft(null,h,items);
   first_id:=(first_save->>'id')::bigint;
   if public.save_purchase_return_draft(null,h,items) is distinct from first_save
