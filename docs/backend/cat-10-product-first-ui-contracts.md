@@ -12,7 +12,7 @@ warehouse, refund mode and original sale-item IDs. The existing credit flow
 derives the customer from the authoritative original sale. The detail/context
 item projections in [migration 59](pending_migrations/59_sales_history_returns.sql)
 omit a stable parent product ID. The additive
-[migration 94](pending_migrations/94_cat10_sales_product_identity.md) supplies
+[migration 94](applied_migrations/2026-12-29/94_cat10_sales_product_identity.md) supplies
 these two identities when applied to a compatible v59 deployment.
 
 - Read context: original customer ID and label, whether an authorized operator
