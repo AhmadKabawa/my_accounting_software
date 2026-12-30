@@ -1,0 +1,7 @@
+# Owner payment guard 119 — test candidate
+
+This narrowly rebases proposal [92](92_owner_payment_guard.sql) on the current test `erp.post_payment_core(bigint)` definition. The [candidate](119_owner_payment_active_guard.sql) requires the existing owner permission and locks an active owner row before posting an owner payment. The exact guard checks the source and keeps the core inaccessible to client roles. The [rollback](119_owner_payment_active_guard_rollback.sql) restores the prior definition. The public wrapper, reasons, refund allocation and reversal contracts are unchanged.
+
+On test project `mgtkjmkaydqrugvhplci`, the candidate, [SQL tests](119_owner_payment_active_guard_tests.sql), and exact rollback ran inside a single transaction, removing only the outer transaction delimiters. The final rollback returned its success sentinel. Missing owner permission and cross-branch requests returned ERP16. Missing and inactive owners returned ERP22/OWNER_INACTIVE. The active owner reached the existing GL reason validation; the fixture did not post money. All rejected drafts remained drafts. Nothing was registered in the test migration ledger.
+
+Still required: active bank owner contribution and withdrawal acceptance, real HTTP/JWT, two-session deactivation versus posting and replay, and reversal after deactivation. Test reason type and activity independently. Cash drawer attribution remains outside this candidate.
