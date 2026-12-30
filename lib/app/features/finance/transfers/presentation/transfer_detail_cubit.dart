@@ -1,3 +1,6 @@
+import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/localization/keys/erp_error_keys.dart';
+import 'package:accounting_software/app/features/finance/transfers/presentation/money_transfer_keys.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
@@ -37,6 +40,53 @@ class TransferDetailCubit extends Cubit<TransferDetailState> {
 
   bool get canPost => canManage && !state.busy && !state.blocked;
 
+  bool get _eligible {
+    final transfer = state.transfer;
+    final snapshot = access.state.snapshot;
+    return !isClosed &&
+        access.can(TransferAccess.read) &&
+        access.can(Permissions.accounting.post) &&
+        transfer != null &&
+        transfer.status == TransferStatus.posted &&
+        transfer.reversalOfId == null &&
+        state.reversal == null &&
+        TransferAccess.canAccount(snapshot, transfer.from.account) &&
+        TransferAccess.canAccount(snapshot, transfer.to.account);
+  }
+
+  bool get canReverse => _eligible && !state.busy && !state.blocked;
+
+  Future<Either<Failure, int>> reverse(String reason) async {
+    if (!canReverse) return const Left(PermissionFailure());
+    if (reason.trim().isEmpty) {
+      return const Left(ValidationFailure(messageKey: MoneyTransferKeys.requiredReason));
+    }
+    final before = scope;
+    final request = _request;
+    final transfer = state.transfer;
+    emit(TransferDetailState(loading: false, transfer: transfer, busy: true));
+    bool current() => !isClosed && before == scope && request == _request;
+    final result = await repository.reverse(
+      id,
+      reason.trim(),
+      canContinue: () => current() && _eligible,
+    );
+    if (!current() || !access.can(TransferAccess.read)) {
+      return const Left(PermissionFailure());
+    }
+    final failure = result.fold((error) => error, (_) => null);
+    if (failure == null || failure.messageKey == ErpErrorKeys.docBadTransition) {
+      await load();
+    } else {
+      emit(TransferDetailState(
+        loading: false,
+        transfer: transfer,
+        blocked: failure is TransferWritePending,
+      ));
+    }
+    return result;
+  }
+
   Future<void> load() async {
     final request = ++_request;
     final before = scope;
@@ -54,8 +104,14 @@ class TransferDetailCubit extends Cubit<TransferDetailState> {
     }
     final reversal = await repository.reversal(id);
     if (isClosed || request != _request || before != scope || !access.can(TransferAccess.read)) return;
-    emit(TransferDetailState(loading: false, transfer: transfer,
-      reversal: reversal.fold((_) => null, (row) => row)));
+    reversal.fold(
+      (failure) => emit(TransferDetailState(loading: false, failure: failure)),
+      (row) => emit(TransferDetailState(
+        loading: false,
+        transfer: transfer,
+        reversal: row,
+      )),
+    );
   }
 
   Future<Either<Failure, TransferPostReceipt>> post() async {
