@@ -74,6 +74,8 @@
 - `FailureTranslator.translate(Failure)` (`error/translators/failure_translator.dart`): أداة مستقلة عن `ExceptionMapper`؛ تحوّل `Failure` إلى نص مترجم **مرة واحدة** (`failure.messageKey.tran`). لا يستهلكها كود فعّال حالياً: `AuthFlowCubit`/`SessionCubit` يمرران `failure.messageKey` (AppKey) إلى `FlashMessages` وتتم الترجمة وقت العرض. استخدمها فقط حيث يلزم `String` جاهز. الترتيب: `ExceptionMapper` (Exception → Failure) ثم الترجمة عند العرض. لا تترجم داخل Repository.
 
 ### Foundation
+
+- `newRequestId()` (`foundation/request_id.dart`): أنشئ UUID v4 مرة لكل عملية وأعد استخدامه في جميع محاولاتها.
 - `ApiResult<T>`: نتيجة طبقة البيانات (`ApiSuccess` و`ApiFailure`) مع `toEither()` و`toEitherAsync()`.
 - `PaginatedResult` و`PaginatedParser`: نتائج وتحليل الصفحات.
 - `SortCriteria<F>` و`SortCriterion<F>` (`foundation/types/sort_criteria.dart`): قائمة فرز غير قابلة للتعديل ومرتبة، بحقل فريد واتجاه مستقل لكل معيار؛ توفر الإضافة والحذف وتغيير الحقل والاتجاه والتحريك والترقية من رأس الجدول.
