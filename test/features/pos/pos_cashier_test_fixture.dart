@@ -272,7 +272,7 @@ class _Repo extends PosRepository {
           'remaining': '0',
           'plan': {
             'paid': '50.00',
-            'tenders': args['p_tenders'] ?? const [],
+            'tenders': const [],
             'change': null,
           },
         };
