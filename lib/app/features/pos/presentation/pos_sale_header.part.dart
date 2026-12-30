@@ -197,7 +197,7 @@ extension _PosSaleHeader on _PosSaleState {
         if (c.lastReceipt != null && widget.onLastReceipt != null)
           AppButton(
             PosKeys.lastReceipt,
-            icon: AppIcons.receipt,
+            icon: AppIcons.sale,
             size: AppButtonSize.small,
             density: AppDensity.compact,
             onPressed: widget.onLastReceipt,
