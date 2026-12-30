@@ -1,0 +1,2 @@
+drop function public.portal_catalog_products(bigint,jsonb,text), public.portal_catalog_facets(bigint,jsonb,text),public.portal_product_details(bigint,bigint,text),public.portal_scan(bigint,text,text),public.portal_branch_stock(bigint,bigint);
+drop function erp.portal_context(bigint,text),erp.portal_stock(jsonb,numeric),erp.portal_variants(bigint,jsonb,bigint),erp.portal_colors(bigint),erp.portal_range(jsonb,numeric,numeric),erp.portal_catalog(bigint,jsonb,text,boolean);
