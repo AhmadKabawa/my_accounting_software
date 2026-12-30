@@ -569,7 +569,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
       OrgRoutes.employees.path: EmployeeAccess.read,
       AdminRoutes.users.path: AdminRoutes.permission,
       AdminRoutes.roles.path: AdminRoutes.permission,
-      OrgRoutes.posTerminals.path: Permissions.pos.manage,
+      OrgRoutes.posTerminals.path: const Permission('pos.manage|users.manage'),
       OrgRoutes.managementPath: Permission(
         'org.manage|warehouse.central.access',
       ),

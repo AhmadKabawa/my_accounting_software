@@ -1,3 +1,5 @@
+import '../price_lists/domain/assignments.dart';
+import '../price_lists/data/assignments_remote.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/contracts/pricing/pricing_rule_target_actions.dart';
 import 'package:accounting_software/app/core/presentation/navigation/product_price_rule_editor.dart';
@@ -13,6 +15,9 @@ import 'package:accounting_software/app/features/pricing/price_lists/presentatio
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_list_cubit.dart';
 
 void initPricingDI() {
+  sl.registerLazySingleton<AssignmentRepository>(
+    () => AssignmentsRemote(sl<IApiClient>()),
+  );
   sl.registerLazySingleton<PriceAlertsRepository>(
     () => PriceAlertsRepositoryImpl(sl<IApiClient>()),
   );

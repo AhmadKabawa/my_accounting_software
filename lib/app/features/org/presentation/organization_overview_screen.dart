@@ -27,9 +27,9 @@ class OrganizationOverviewScreen extends StatelessWidget {
     final canReadEmployees = context.watch<AccessCubit>().can(
       EmployeeAccess.read,
     );
-    final canManagePos = context.watch<AccessCubit>().can(
-      Permissions.pos.manage,
-    );
+    final canManagePos =
+        context.watch<AccessCubit>().can(Permissions.users.manage) ||
+        context.watch<AccessCubit>().can(Permissions.pos.manage);
     return AppModuleOverviewTemplate(
       titleKey: NavKeys.organization,
       subtitle: const AppText(OrgKeys.overviewSubtitle),
