@@ -85,6 +85,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(search, findsNothing);
     expect(find.text('Accessories'), findsOneWidget);
+    final toggle = find.byKey(const ValueKey('pos.categories.toggle'));
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(search, findsOneWidget);
+    expect(action(PosKeys.unpinCategory), findsOneWidget);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(search, findsNothing);
     tester.view.physicalSize = const Size(1280, 1000);
     await tester.pumpAndSettle();
     expect(action(PosKeys.unpinCategory), findsOneWidget);

@@ -17,6 +17,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/shell/app_shell.dart';
+import 'package:accounting_software/app/shell/destinations.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart';
+import 'package:accounting_software/app/features/pos/presentation/routing/pos_routes.dart';
 
 import '../../core/platform/scan/fake_scan_service.dart';
 import '../../helpers/localized_app.dart';
@@ -81,6 +86,50 @@ Widget _sale(PosController c) => BlocBuilder<PosController, int>(
   ),
 );
 
+final _invoice = find.byKey(const ValueKey('pos.invoice.open'));
+
+Widget _workspace(PosController c, bool dark) {
+  final router = GoRouter(
+    initialLocation: PosRoutes.sale.path,
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => AppShell(
+          navigationShell: shell,
+          supportsCollapsibleSidebar: true,
+          destinations: [
+            AppDestination(
+              item: appDestinations
+                  .firstWhere((d) => d.branchRootChild == PosRoutes.home.path)
+                  .item,
+              branchIndex: 0,
+            ),
+          ],
+        ),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: PosRoutes.sale.path, builder: (_, _) => _sale(c)),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  return RepaintBoundary(
+    key: _key,
+    child: BlocProvider.value(
+      value: c.access,
+      child: buildTestApp(
+        router: router,
+        locale: _locale,
+        theme: dark ? AppTheme.dark() : AppTheme.light(),
+        debugShowCheckedModeBanner: false,
+      ),
+    ),
+  );
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
@@ -117,9 +166,14 @@ void main() {
       tester,
     ) async {
       final c = cashierController(lineCount: 5, secondCurrency: true, options: true);
-      setScreenSize(tester, Size(width, width == 1366 ? 768 : 850));
+      setScreenSize(tester, Size(width, width == 1366 ? 768 : width == 1920 ? 1080 : 850));
       await tester.pumpWidget(_app(_sale(c), dark: false, scale: 1.3));
       await tester.pumpAndSettle();
+      if (width < 900) {
+        expect(_invoice.hitTestable(), findsOneWidget);
+        await tester.tap(_invoice);
+        await tester.pumpAndSettle();
+      }
       expect(_button(PosKeys.pay), findsOneWidget);
       expect(tester.takeException(), isNull);
       if (width == 1366) {
@@ -141,25 +195,31 @@ void main() {
     });
   }
 
-  for (final width in [390.0, 800.0, 1366.0]) {
+  for (final width in [390.0, 800.0, 1366.0, 1920.0]) {
     for (final dark in [false, true]) {
       testWidgets('capture Arabic POS $width dark=$dark', (tester) async {
         final c = cashierController(lineCount: 5, secondCurrency: true, options: true);
         final name = '${width.toInt()}-${dark ? 'dark' : 'light'}';
-        setScreenSize(tester, Size(width, width == 1366 ? 768 : 850));
-        await tester.pumpWidget(_app(_sale(c), dark: dark));
+        setScreenSize(tester, Size(width, width == 1366 ? 768 : width == 1920 ? 1080 : 850));
+        await tester.pumpWidget(_workspace(c, dark));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        if (width == 1366) {
+        if (width >= 1366) {
+          final rail = tester.widget<AppDoubleSidebar>(find.byType(AppDoubleSidebar));
+          expect(rail.collapsed, isTrue);
+          final products = find.byKey(const ValueKey('pos.products'));
+          final categories = find.byKey(const ValueKey('pos.category.search'));
+          expect(tester.getCenter(categories).dx, greaterThan(tester.getCenter(products).dx));
+          expect(tester.getCenter(products).dx, greaterThan(tester.getCenter(find.byType(PosCart)).dx));
           expect(_button(PosKeys.addItem).first.hitTestable(), findsOneWidget);
-        }
-        await _capture(tester, 'sale-$name');
-        if (width < 900) {
-          await tester.tap(_button(PosKeys.search));
+        } else {
+          await _capture(tester, 'catalog-$name');
+          await tester.tap(_invoice);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
-          await _capture(tester, 'catalog-$name');
         }
+        expect(_button(PosKeys.pay).hitTestable(), findsOneWidget);
+        await _capture(tester, 'sale-$name');
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();
         await tester.pumpWidget(

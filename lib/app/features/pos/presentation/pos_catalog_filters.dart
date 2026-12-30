@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
@@ -44,74 +45,85 @@ class PosCatalogFilters extends StatelessWidget {
       });
 
   @override
+  Widget build(BuildContext context) => _FoldableCategories(filters: this);
+}
+
+class _FoldableCategories extends StatefulWidget {
+  const _FoldableCategories({required this.filters});
+
+  final PosCatalogFilters filters;
+
+  @override
+  State<_FoldableCategories> createState() => _FoldableCategoriesState();
+}
+
+class _FoldableCategoriesState extends State<_FoldableCategories> {
+  bool expanded = false;
+
+  @override
   Widget build(BuildContext context) {
-    final ordered = _ordered;
+    final filters = widget.filters;
+    final ordered = filters._ordered;
     final shortcuts = ordered.take(3).toList();
-    final current = ordered.where((row) => row.categoryId == selected).firstOrNull;
-    if (current != null && !shortcuts.contains(current)) {
-      shortcuts.insert(0, current);
+    final selected = ordered
+        .where((row) => row.categoryId == filters.selected)
+        .firstOrNull;
+    if (selected != null && !shortcuts.contains(selected)) {
+      shortcuts.insert(0, selected);
     }
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          AppButton(
-            PosKeys.all,
-            onPressed: () => onCategory(null),
-            variant: selected == null
-                ? AppButtonVariant.secondary
-                : AppButtonVariant.outlined,
-          ),
-          for (final row in shortcuts) ...[
-            SizedBox(width: context.ui.spacing.xs),
-            AppButton.raw(
-              row.name,
-              onPressed: () => onCategory(row.categoryId),
-              variant: selected == row.categoryId
-                  ? AppButtonVariant.secondary
-                  : AppButtonVariant.outlined,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            AppButton(
+              PosWorkspaceKeys.categories,
+              key: const ValueKey('pos.categories.toggle'),
+              icon: expanded ? AppIcons.close : AppIcons.expand,
+              size: AppButtonSize.small,
+              density: AppDensity.compact,
+              variant: AppButtonVariant.outlined,
+              onPressed: () => setState(() => expanded = !expanded),
             ),
-          ],
-          if (ordered.isNotEmpty) ...[
-            SizedBox(width: context.ui.spacing.xs),
-            AppDropdownMenu(
-              anchorBuilder: (context, toggle, open) => AppButton(
-                PosKeys.more,
-                onPressed: toggle,
-                icon: AppIcons.more,
-                variant: AppButtonVariant.outlined,
+            if (!expanded)
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final row in <PosCatalogCategory?>[null, ...shortcuts])
+                        AppButton.raw(
+                          row?.name ?? PosKeys.all.tr(context: context),
+                          size: AppButtonSize.small,
+                          density: AppDensity.compact,
+                          variant: filters.selected == row?.categoryId
+                              ? AppButtonVariant.secondary
+                              : AppButtonVariant.text,
+                          onPressed: () => filters.onCategory(row?.categoryId),
+                        ),
+                    ],
+                  ),
+                ),
               ),
-              children: [
-                for (final row in ordered) ...[
-                  AppDropdownItem.raw(
-                    label: '${row.name} (${row.productCount})',
-                    selected: row.categoryId == selected,
-                    onPressed: () => onCategory(row.categoryId),
-                  ),
-                  if (pinned.contains(row.categoryId))
-                    AppDropdownItem(
-                      label: PosKeys.moveFirst,
-                      onPressed: () => onMoveFirst(row.categoryId),
-                    ),
-                  AppDropdownItem(
-                    label: pinned.contains(row.categoryId)
-                        ? PosKeys.unpinCategory
-                        : PosKeys.pinCategory,
-                    onPressed: () => onPin(row.categoryId),
-                    icon: AppIcons.pin,
-                  ),
-                ],
-              ],
-            ),
           ],
-        ],
-      ),
+        ),
+        if (expanded)
+          SizedBox(
+            height: AppComponentSize.posBasketWidth.of(context),
+            child: _CategoryDirectory(
+              filters: filters,
+              afterSelection: () => setState(() => expanded = false),
+            ),
+          ),
+      ],
     );
   }
 }
 
 class _CategoryDirectory extends StatefulWidget {
-  const _CategoryDirectory({required this.filters});
+  const _CategoryDirectory({required this.filters, this.afterSelection});
+
+  final VoidCallback? afterSelection;
 
   final PosCatalogFilters filters;
 
@@ -193,6 +205,7 @@ class _CategoryDirectoryState extends State<_CategoryDirectory> {
                 onPressed: () {
                   setState(query.clear);
                   filters.onCategory(null);
+                  widget.afterSelection?.call();
                 },
               ),
               context.ui.spacing.gap(AppSpacing.xs),
@@ -240,7 +253,10 @@ class _CategoryDirectoryState extends State<_CategoryDirectory> {
                 variant: selected
                     ? AppButtonVariant.secondary
                     : AppButtonVariant.text,
-                onPressed: () => filters.onCategory(id),
+                onPressed: () {
+                  filters.onCategory(id);
+                  widget.afterSelection?.call();
+                },
               ),
             ),
           ),

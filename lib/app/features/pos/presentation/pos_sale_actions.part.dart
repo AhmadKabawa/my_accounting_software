@@ -87,31 +87,33 @@ extension _PosSaleActions on _PosSaleState {
     _focus();
   }
 
-  Future<void> _search() async {
-    if (!_compact) {
+  void _search() {
+    if (modal || !c.editable) return;
+    if (_compact && _invoiceOpen) {
+      _updateUi(() => _invoiceOpen = false);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _browsing && c.editable) searchFocus.requestFocus();
+      });
+    } else {
       searchFocus.requestFocus();
+    }
+  }
+
+  void _openInvoice() {
+    if (!_browsing || modal) return;
+    _workspaceFocus.requestFocus();
+    _updateUi(() => _invoiceOpen = true);
+  }
+
+  void _showDiscount() {
+    if (modal || !c.can('sales.discount') || !c.editable) return;
+    if (!_browsing) {
+      _toggleDiscount?.call();
       return;
     }
-    await this._dialog(() async {
-      await showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        builder: (context) => SafeArea(
-          child: FractionallySizedBox(
-            heightFactor: .82,
-            child: Padding(
-              padding: EdgeInsets.all(context.ui.spacing.sm),
-              child: PosCatalog(
-                controller: c,
-                focus: searchFocus,
-                scanService: widget.scanService,
-                onScan: _scan,
-                onAdded: () => Navigator.pop(context),
-              ),
-            ),
-          ),
-        ),
-      );
+    _openInvoice();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _invoiceOpen && c.editable) _toggleDiscount?.call();
     });
   }
 

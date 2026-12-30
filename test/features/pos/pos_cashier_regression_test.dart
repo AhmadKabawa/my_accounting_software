@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_money/app_
 import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_models.dart';
+import 'package:accounting_software/app/features/pos/presentation/localization/pos_workspace_keys.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_cart.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_controller.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_customer.dart';
@@ -60,7 +61,7 @@ void main() {
     final controller = cashierController(hasHeldDraft: true, lineCount: 0);
     final original = controller.basket;
     await _sale(tester, controller);
-    await tester.tap(_button(PosKeys.held));
+    await tester.tap(find.byKey(const ValueKey('pos.held')));
     await tester.pumpAndSettle();
     expect(find.text('DRAFT-702'), findsOneWidget);
     await tester.tap(_button(PosKeys.resume));
@@ -98,7 +99,7 @@ void main() {
     final controller = cashierController(hasHeldDraft: true, lineCount: 0);
     final original = controller.basket;
     await _sale(tester, controller);
-    await tester.tap(_button(PosKeys.held));
+    await tester.tap(find.byKey(const ValueKey('pos.held')));
     await tester.pumpAndSettle();
     await tester.tap(_button(PosKeys.resume));
     await tester.pumpAndSettle();
@@ -345,6 +346,58 @@ void main() {
     await tester.pumpAndSettle();
     expect(_button(PosKeys.pay), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('compact invoice shows units and F2 restores catalog search', (
+    tester,
+  ) async {
+    final c = cashierController();
+    addTearDown(c.close);
+    await _sale(tester, c);
+    tester.view.physicalSize = const Size(390, 850);
+    await tester.pumpAndSettle();
+    final search = find.descendant(
+      of: find.byType(AppScanInput),
+      matching: find.byType(EditableText),
+    ).first;
+    await tester.enterText(search, 'Item');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    final invoice = find.byKey(const ValueKey('pos.invoice.open'));
+    final label = tester.widget<AppButton>(invoice).rawLabel!;
+    expect(label, contains('Invoice · 4'));
+    expect(label, contains('50'));
+    await tester.tap(invoice);
+    await tester.pumpAndSettle();
+    expect(_button(PosKeys.pay).hitTestable(), findsOneWidget);
+    expect(find.byType(AppScanInput), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f2);
+    await tester.pumpAndSettle();
+    final field = tester.widget<EditableText>(search);
+    expect(field.controller.text, 'Item');
+    expect(field.focusNode.hasFocus, isTrue);
+    expect(invoice.hitTestable(), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('new invoice keeps the current basket in a separate tab', (
+    tester,
+  ) async {
+    final c = cashierController(hasHeldDraft: true);
+    addTearDown(c.close);
+    await _sale(tester, c);
+    final current = c.basket!;
+    expect(find.text('Held · 1'), findsOneWidget);
+    await tester.tap(find.text(PosWorkspaceKeys.newInvoice.en));
+    await tester.pumpAndSettle();
+    expect(c.activeBasketTab, 1);
+    expect(c.basket!.lines, isEmpty);
+    expect(c.basketTabs.first.uuid, current.uuid);
+    await tester.tap(find.text('Basket 1 (2)'));
+    await tester.pumpAndSettle();
+    expect(c.basket!.uuid, current.uuid);
+    expect(c.basket!.lines, hasLength(2));
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

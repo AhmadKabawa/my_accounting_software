@@ -54,11 +54,13 @@ extension _PosSaleCartHeader on _PosSaleState {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_compact) ...[
+          if (c.basketTabs.length > 1) ...[
             _basketTabs(),
             context.ui.spacing.gap(AppSpacing.xs),
-            customer,
-          ] else
+          ],
+          if (_compact)
+            customer
+          else
             Row(
               children: [
                 const AppIcon(

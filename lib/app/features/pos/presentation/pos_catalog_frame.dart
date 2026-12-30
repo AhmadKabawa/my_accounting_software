@@ -36,6 +36,11 @@ class PosCatalogFrame extends StatelessWidget {
       final wide = filters.categories.isNotEmpty &&
           bounds.maxWidth >= panel + gap + minCatalog;
       final count = shown;
+      final selected = filters.categories
+          .where((row) => row.categoryId == filters.selected)
+          .firstOrNull;
+      final name = selected?.name ??
+          PosWorkspaceKeys.allProducts.tr(context: context);
       final controls = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -56,19 +61,6 @@ class PosCatalogFrame extends StatelessWidget {
                   useEllipsis: true,
                 ),
               ),
-              if (count != null && bounds.maxWidth >= minCatalog)
-                Flexible(
-                  child: AppText.raw(
-                    PosWorkspaceKeys.shown.tr(
-                      context: context,
-                      namedArgs: {'count': count.toString()},
-                    ),
-                    type: AppTextType.bodySmall,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    maxLines: 1,
-                    useEllipsis: true,
-                  ),
-                ),
               toolbar.viewSwitcher(),
             ],
           ),
@@ -80,7 +72,42 @@ class PosCatalogFrame extends StatelessWidget {
           ],
           ?retry,
           context.ui.spacing.gap(AppSpacing.xs),
-          toolbar,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: gap,
+            runSpacing: context.ui.spacing.xs,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Tooltip(
+                      message: name,
+                      child: AppText.raw(
+                        name,
+                        type: AppTextType.titleSmall,
+                        maxLines: 1,
+                        useEllipsis: true,
+                      ),
+                    ),
+                  ),
+                  if (count != null) ...[
+                    SizedBox(width: gap),
+                    AppText.raw(
+                      PosWorkspaceKeys.shown.tr(
+                        context: context,
+                        namedArgs: {'count': count.toString()},
+                      ),
+                      type: AppTextType.bodySmall,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ],
+                ],
+              ),
+              toolbar,
+            ],
+          ),
         ],
       );
       return Row(

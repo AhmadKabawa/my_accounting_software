@@ -23,12 +23,14 @@ class PosCatalog extends StatefulWidget {
     required this.focus,
     required this.onAdded,
     this.scanService,
+    this.scanEnabled = true,
     this.onScan,
   });
   final PosController controller;
   final FocusNode focus;
   final VoidCallback onAdded;
   final ScanService? scanService;
+  final bool scanEnabled;
   final ValueChanged<ScanEvent>? onScan;
   @override
   State<PosCatalog> createState() => _PosCatalogState();
@@ -225,7 +227,7 @@ class _PosCatalogState extends State<PosCatalog> {
               onScan: widget.onScan ?? (_) {},
               focusNode: widget.focus,
               labelKey: PosKeys.scanSearch,
-              enabled: c.editable,
+              enabled: c.editable && widget.scanEnabled,
               onQueryChanged: _search,
               onQuerySubmitted: _submit,
             )

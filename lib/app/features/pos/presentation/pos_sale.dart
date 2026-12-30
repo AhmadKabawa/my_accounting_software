@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/features/sales/presentation/routing/sales_routes.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
@@ -14,7 +15,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_count_badge/count_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -41,6 +41,7 @@ part 'pos_sale_actions.part.dart';
 part 'pos_sale_header.part.dart';
 part 'pos_sale_cart_header.part.dart';
 part 'pos_sale_layout.part.dart';
+part 'pos_sale_summary.part.dart';
 
 class PosSale extends StatefulWidget {
   const PosSale({
@@ -66,11 +67,17 @@ class PosSale extends StatefulWidget {
 class _PosSaleState extends State<PosSale> {
   PosController get c => widget.controller;
   final searchFocus = FocusNode();
+  final _workspaceFocus = FocusNode();
   int selected = 0;
   bool modal = false;
   bool _compact = true;
   Future<AppKey?>? _expenseCheck;
-  int heldCount = 0;
+  int? heldCount;
+  int _heldRevision = 0;
+  bool _addingTab = false;
+  bool _invoiceOpen = false;
+  final _catalogKey = GlobalKey();
+  bool get _browsing => _compact && !_invoiceOpen && c.basket?.pending == null;
   Timer? timer, flashTimer;
   bool scanFlash = false;
   VoidCallback? _toggleDiscount;
@@ -91,6 +98,7 @@ class _PosSaleState extends State<PosSale> {
     timer?.cancel();
     flashTimer?.cancel();
     searchFocus.dispose();
+    _workspaceFocus.dispose();
     super.dispose();
   }
 
@@ -114,10 +122,16 @@ class _PosSaleState extends State<PosSale> {
     }
   });
   Future<void> _heldCount() async {
+    final session = c.session;
+    if (session == null) return;
+    final revision = ++_heldRevision;
+    bool current() => mounted && session == c.session && revision == _heldRevision;
     try {
-      final rows = await c.repo.heldDrafts(c.session!);
-      if (mounted) setState(() => heldCount = rows.length);
+      final rows = await c.repo.heldDrafts(session);
+      if (current()) setState(() => heldCount = rows.length);
     } catch (e) {
+      if (!current()) return;
+      setState(() => heldCount = null);
       c.report(e);
     }
   }

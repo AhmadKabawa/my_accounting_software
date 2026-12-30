@@ -8,6 +8,17 @@ enum PosWorkspaceKeys implements AppKey {
   findCategory('بحث في التصنيفات', 'Find a category'),
   noCategories('لا توجد تصنيفات مطابقة', 'No matching categories'),
   pinned('المثبّتة', 'Pinned'),
+  shiftActions('عمليات الوردية', 'Shift actions'),
+  shiftOpen('وردية مفتوحة', 'Shift open'),
+  disconnected('غير متصل', 'Offline'),
+  heldCount('المعلّقة · {count}', 'Held · {count}'),
+  newInvoice('فاتورة جديدة', 'New invoice'),
+  invoiceTotal(
+    'الفاتورة · {count} · ≈ {total}',
+    'Invoice · {count} · ≈ {total}',
+  ),
+  allProducts('كل الأصناف', 'All products'),
+  sortName('بالاسم', 'By name'),
   shown('المعروض {count}', '{count} shown');
 
   const PosWorkspaceKeys(this.ar, this.en);

@@ -7,7 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/features/pos/presentation/localization/pos_workspace_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
@@ -128,7 +128,8 @@ void main() {
       await tester.tap(
         find.byWidgetPredicate(
           (widget) =>
-              widget is AppIconButton && widget.tooltipKey == PosKeys.more,
+              widget is AppButton &&
+              widget.labelKey == PosWorkspaceKeys.shiftActions,
         ),
       );
       await tester.pumpAndSettle();
@@ -176,7 +177,7 @@ void main() {
     expect(find.byType(SalesReturnPage), findsOneWidget);
     await returnToSale();
 
-    await tester.tap(find.text(PosKeys.held.en));
+    await tester.tap(find.byKey(const ValueKey('pos.held')));
     await tester.pumpAndSettle();
     expect(find.text('DRAFT-702'), findsOneWidget);
     expect(sales.submitted, isEmpty);
