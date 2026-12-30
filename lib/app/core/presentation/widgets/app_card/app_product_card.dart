@@ -19,6 +19,7 @@ class AppProductCard extends StatelessWidget {
     this.accessory,
     this.onTap,
     this.uniform = false,
+    this.quickAction = false,
   });
 
   final ProductCardLayout layout;
@@ -26,6 +27,10 @@ class AppProductCard extends StatelessWidget {
   final Widget? media, options, accessory;
   final VoidCallback? onTap;
   final bool uniform;
+
+  /// In a uniform grid, show the primary action before the option strips.
+  /// Pass the same value to [extent] when sizing the enclosing grid.
+  final bool quickAction;
 
   static double band(BuildContext context) {
     final font = Theme.of(context).textTheme.bodyMedium!.fontSize!;
@@ -37,21 +42,37 @@ class AppProductCard extends StatelessWidget {
       width >= AppComponentSize.detailsPanelWidth.of(context) * 2 &&
       band(context) <= AppComponentSize.xLarge.of(context);
 
-  static double extent(BuildContext context, ProductCardLayout layout, double width) {
-    final rows = layout == ProductCardLayout.list && horizontal(context, width)
-        ? 2
-        : 5;
+  static double _cover(BuildContext context, bool quickAction) =>
+      AppComponentSize.gridTileHeight.of(context) / (quickAction ? 3 : 2);
+
+  static double _labelBand(BuildContext context, bool quickAction) {
+    final unit = band(context);
+    if (!quickAction) return unit;
+    final scale = unit / AppComponentSize.xLarge.of(context);
+    return AppComponentSize.medium.of(context) * scale;
+  }
+
+  static double extent(
+    BuildContext context,
+    ProductCardLayout layout,
+    double width, {
+    bool quickAction = false,
+  }) {
+    final padding = context.ui.spacing.xs * 2;
+    if (layout == ProductCardLayout.list && horizontal(context, width)) {
+      return band(context) * 2 + padding;
+    }
     final cover = layout == ProductCardLayout.images
-        ? AppComponentSize.gridTileHeight.of(context) / 2
+        ? _cover(context, quickAction)
         : 0.0;
-    return cover + rows * band(context) + context.ui.spacing.xs * 2;
+    return cover + _labelBand(context, quickAction) * 2 + band(context) * 3 + padding;
   }
 
   Widget _uniform(BuildContext context) {
     final unit = band(context);
     final gap = context.ui.spacing.xs;
-    Widget slot(Widget child, {int rows = 1}) => SizedBox(
-      height: unit * rows,
+    Widget slot(Widget child, {int rows = 1, bool label = false}) => SizedBox(
+      height: label ? _labelBand(context, quickAction) : unit * rows,
       child: Align(alignment: AlignmentDirectional.centerStart, child: child),
     );
     final heading = Row(
@@ -81,7 +102,7 @@ class AppProductCard extends StatelessWidget {
             children: [
               if (layout == ProductCardLayout.images)
                 SizedBox(
-                  height: AppComponentSize.gridTileHeight.of(context) / 2,
+                  height: _cover(context, quickAction),
                   child: media,
                 ),
               Padding(
@@ -103,10 +124,11 @@ class AppProductCard extends StatelessWidget {
                       )
                     : Column(
                         children: [
-                          slot(heading),
-                          slot(details),
+                          slot(heading, label: true),
+                          slot(details, label: true),
+                          if (quickAction) slot(action),
                           slot(choices, rows: 2),
-                          slot(action),
+                          if (!quickAction) slot(action),
                         ],
                       ),
               ),

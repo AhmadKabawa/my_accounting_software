@@ -1,5 +1,6 @@
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_input.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_models.dart';
@@ -41,6 +42,54 @@ Future<void> _show(WidgetTester tester, Widget child) async {
 void main() {
   setUpAll(() => registerFallbackValue(const Permission('test')));
   setUp(() => useTranslations(const Locale('en')));
+
+  testWidgets('category search is separate from scan and pinning survives resize', (
+    tester,
+  ) async {
+    final c = cashierController();
+    final focus = FocusNode();
+    addTearDown(c.close);
+    addTearDown(focus.dispose);
+    await _show(
+      tester,
+      PosCatalog(controller: c, focus: focus, onAdded: () {}),
+    );
+    final search = find.byKey(const ValueKey('pos.category.search'));
+    final input = find.descendant(
+      of: search,
+      matching: find.byType(EditableText),
+    );
+    expect(search, findsOneWidget);
+    await tester.enterText(input, 'aCC');
+    await tester.pumpAndSettle();
+    expect(find.text('Clothing'), findsNothing);
+    expect(find.text('Accessories'), findsOneWidget);
+    expect(find.text('Item 10'), findsOneWidget);
+    expect(focus.hasFocus, isFalse);
+
+    Finder action(PosKeys key) => find.byWidgetPredicate(
+      (widget) => widget is AppIconButton && widget.tooltipKey == key,
+    );
+    await tester.tap(action(PosKeys.pinCategory));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(PosKeys.pinCategory.en));
+    await tester.pumpAndSettle();
+    expect(action(PosKeys.unpinCategory), findsOneWidget);
+    await tester.tap(_button(PosKeys.all));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getCenter(find.text('Accessories')).dy,
+      lessThan(tester.getCenter(find.text('Clothing')).dy),
+    );
+    tester.view.physicalSize = const Size(520, 900);
+    await tester.pumpAndSettle();
+    expect(search, findsNothing);
+    expect(find.text('Accessories'), findsOneWidget);
+    tester.view.physicalSize = const Size(1280, 1000);
+    await tester.pumpAndSettle();
+    expect(action(PosKeys.unpinCategory), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'catalog shows all published stock and recovers from empty filters',

@@ -61,3 +61,10 @@ accessible name if the colour is missing. Never derive hues from names.
 Only an exact priced selection with local stock enables Add. Resolve ambiguous
 labels in the detailed picker. Remote branch indicators need a positive
 authorized lookup. Keep details in the basket and give totals their own space.
+
+## Cashier workspace
+
+Use the uniform card's opt-in `quickAction` in both the tile and grid extent.
+On a short terminal the first Add button previously fell below the viewport.
+Keep the action directly below price and stock. Reserve full touch targets for
+choices underneath it. Preserve the existing variant selection and add guards.

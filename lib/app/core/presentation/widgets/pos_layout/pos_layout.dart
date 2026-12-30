@@ -12,6 +12,8 @@ class PosLayout extends StatelessWidget {
     this.scanInput,
     this.cartHeader,
     this.catalog,
+    this.catalogFirst = false,
+    this.compactMode,
     this.mobileCatalogAction,
     this.settlementDetails,
   });
@@ -25,6 +27,12 @@ class PosLayout extends StatelessWidget {
   final Widget? cartHeader;
   final Widget? catalog;
   final Widget? mobileCatalogAction;
+
+  /// Put the catalog at the reading start and the basket at the trailing edge.
+  final bool catalogFirst;
+
+  /// Allows the host to use the same pane breakpoint for layout and shortcuts.
+  final bool? compactMode;
 
   /// On a wide document, mounts scrollable settlement details beside the cart
   /// while keeping [summary] fixed below them. The caller supplies these
@@ -83,7 +91,7 @@ class PosLayout extends StatelessWidget {
                       ],
                     );
                   }
-                  final isCompact = compact(context);
+                  final isCompact = compactMode ?? compact(context);
                   if (catalog == null || isCompact) {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -102,30 +110,32 @@ class PosLayout extends StatelessWidget {
                       ],
                     );
                   }
+                  final basket = SizedBox(
+                    width: AppComponentSize.posBasketWidth.of(context),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (cartHeader != null) ...[
+                          cartHeader!,
+                          context.ui.spacing.gap(AppSpacing.xs),
+                        ],
+                        Expanded(child: cart),
+                        context.ui.spacing.gap(AppSpacing.xs),
+                        summary,
+                      ],
+                    ),
+                  );
+                  final products = Expanded(child: catalog!);
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      SizedBox(
-                        width: AppComponentSize.posBasketWidth.of(context),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (cartHeader != null) ...[
-                              cartHeader!,
-                              context.ui.spacing.gap(AppSpacing.xs),
-                            ],
-                            Expanded(child: cart),
-                            context.ui.spacing.gap(AppSpacing.xs),
-                            summary,
-                          ],
-                        ),
-                      ),
+                      catalogFirst ? products : basket,
                       context.ui.spacing.gap(
                         AppSpacing.sm,
                         axis: Axis.horizontal,
                       ),
-                      const VerticalDivider(),
-                      Expanded(child: catalog!),
+                      if (!catalogFirst) const VerticalDivider(),
+                      catalogFirst ? basket : products,
                     ],
                   );
                 },

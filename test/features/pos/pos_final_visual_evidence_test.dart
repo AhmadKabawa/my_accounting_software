@@ -150,6 +150,9 @@ void main() {
         await tester.pumpWidget(_app(_sale(c), dark: dark));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+        if (width == 1366) {
+          expect(_button(PosKeys.addItem).first.hitTestable(), findsOneWidget);
+        }
         await _capture(tester, 'sale-$name');
         if (width < 900) {
           await tester.tap(_button(PosKeys.search));

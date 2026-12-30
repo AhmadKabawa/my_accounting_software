@@ -163,4 +163,43 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
+    testWidgets('catalog leads in $direction until the pane narrows', (tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      Widget host(double width) => MaterialApp(
+        home: Directionality(
+          textDirection: direction,
+          child: Align(
+            child: SizedBox(
+              width: width,
+              child: PosLayout(
+                catalogFirst: true,
+                compactMode: width < PosLayout.wideBreakpoint,
+                header: const Text('shift'),
+                cart: const Text('basket'),
+                summary: const Text('pay'),
+                catalog: const Text('catalog'),
+                mobileCatalogAction: const Text('search'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(host(1100));
+      final catalog = tester.getCenter(find.text('catalog')).dx;
+      final basket = tester.getCenter(find.text('basket')).dx;
+      expect(catalog < basket, direction == TextDirection.ltr);
+      expect(find.text('search'), findsNothing);
+      await tester.pumpWidget(host(760));
+      expect(find.text('catalog'), findsNothing);
+      expect(find.text('search'), findsOneWidget);
+      expect(find.text('pay'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

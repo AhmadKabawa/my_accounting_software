@@ -174,10 +174,6 @@ class AppRouter {
       ...buildAccessGoRoutes(),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
-          if (state.uri.path == PosRoutes.home.path ||
-              state.uri.path == PosRoutes.sale.path) {
-            return FlashMessageListener(child: navigationShell);
-          }
           if (OrgAccess(accessCubit).hasStandaloneDestination(state.uri.path)) {
             return FlashMessageListener(
               child: Scaffold(body: SafeArea(child: navigationShell)),
