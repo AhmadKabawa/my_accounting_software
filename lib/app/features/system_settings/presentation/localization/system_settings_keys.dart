@@ -65,8 +65,8 @@ enum SystemSettingsKeys implements AppKey {
   ),
   requireCostOnSale(ar: 'اشتراط التكلفة عند البيع', en: 'Require cost on sale'),
   requireCostOnSaleEffect(
-    ar: 'لا يمكن تفعيل هذا الشرط قبل اكتمال الأرصدة الافتتاحية.',
-    en: 'This requirement cannot be enabled before opening balances are complete.',
+    ar: 'تُدار سياسة التكلفة من خطوة الجاهزية في الأرصدة الافتتاحية.',
+    en: 'Manage the cost policy in the opening balances readiness step.',
   ),
   discountMaxPercent(ar: 'حد الخصم', en: 'Discount cap'),
   discountMaxPercentEffect(

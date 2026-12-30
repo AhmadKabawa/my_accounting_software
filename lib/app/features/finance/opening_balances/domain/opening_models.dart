@@ -57,6 +57,10 @@ class OpeningLookups {
 
 class OpeningReadiness {
   const OpeningReadiness({
+    this.branch,
+    this.ready,
+    this.snapshot,
+    this.missing = const [],
     required this.requireCostOnSale,
     required this.variantsTotal,
     required this.variantsWithoutCost,
@@ -64,6 +68,10 @@ class OpeningReadiness {
     required this.financialAccountsWithoutOpening,
     required this.openingStockMovements,
   });
+  final int? branch;
+  final bool? ready;
+  final String? snapshot;
+  final List<String> missing;
   final bool requireCostOnSale;
   final int variantsTotal, variantsWithoutCost, variantsWithStockWithoutCost;
   final int financialAccountsWithoutOpening, openingStockMovements;
@@ -75,6 +83,8 @@ enum OpeningResult { posted, rejected, duplicate, unknown }
 
 /// Cancellation for a single read, without leaking its transport to callers.
 class OpeningRead {
+  OpeningRead({this.branch});
+  final int? branch;
   final _cancel = Completer<void>();
   bool get cancelled => _cancel.isCompleted;
   Future<void> get whenCancelled => _cancel.future;

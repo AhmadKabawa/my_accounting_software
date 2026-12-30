@@ -21,3 +21,10 @@ abstract interface class OpeningRepository {
 /// The live composition supplies no implementation until server-side
 /// uniqueness and reconciliation have been verified.
 typedef OpeningWriter = Future<OpeningResult> Function(OpeningCommand command);
+
+abstract interface class OpeningSignoff {
+  Future<void> approve(int? branch, String snapshot, String evidence);
+  Future<void> policy(int? branch, bool enabled);
+}
+
+class OpeningNotReady implements Exception {}

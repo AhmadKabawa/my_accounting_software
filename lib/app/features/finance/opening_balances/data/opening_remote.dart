@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'dart:async';
 
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -13,7 +14,33 @@ import '../domain/opening_models.dart';
 import '../domain/opening_repository.dart';
 import 'opening_rpc.dart';
 
-class OpeningRemote implements OpeningRepository {
+class OpeningRemote implements OpeningRepository, OpeningSignoff {
+  Future<void> _write(AppEndpoint endpoint, Map<String, Object?> args) async {
+    final result = await api.post<dynamic>(endpoint, data: args);
+    if (result is ApiFailure<dynamic>) {
+      final error = result.exception;
+      if (error is ApiException && error.details == 'OPENING_NOT_READY')
+        throw OpeningNotReady();
+    }
+    result.toEither().fold((f) => throw f, (_) {});
+  }
+
+  @override
+  Future<void> approve(int? branch, String snapshot, String evidence) =>
+      _write(const AppEndpoint('/rest/v1/rpc/approve_opening_readiness'), {
+        'p_branch': branch,
+        'p_snapshot': snapshot,
+        'p_sellable_costs_reviewed': true,
+        'p_accounts_and_parties_reconciled': true,
+        'p_zero_balances_approved': true,
+        'p_evidence_reference': evidence,
+      });
+  @override
+  Future<void> policy(int? branch, bool enabled) => _write(
+    const AppEndpoint('/rest/v1/rpc/set_opening_cost_policy'),
+    {'p_branch': branch, 'p_enabled': enabled},
+  );
+
   const OpeningRemote(this.api);
   final IApiClient api;
 
@@ -32,7 +59,9 @@ class OpeningRemote implements OpeningRepository {
     try {
       return (await api.post<OpeningReadiness>(
         const AppEndpoint('/rest/v1/rpc/opening_readiness'),
-        data: const <String, Object?>{},
+        data: <String, Object?>{
+          if (read.branch != null) 'p_branch': read.branch,
+        },
         fromJson: decodeOpeningReadiness,
         cancelToken: _token(read),
       )).toEither();
