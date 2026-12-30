@@ -1,0 +1,5 @@
+# T-B2 draft cancellation boundary
+
+The [rollback-only fixture](tests/money_transfer_draft_cancellation.sql) verified the existing database behavior on `mgtkjmkaydqrugvhplci`. A finance manager with operating access to both accounts could transition a synthetic transfer from `DRAFT` to `CANCELLED` using an ID, state and revision predicate. A viewer and a manager outside the account branch matched no writable row. A repeated cancellation matched no draft. Subsequent posting returned ERP02, with no movement or reversal. The result was `MONEY_TRANSFER_DRAFT_CANCELLATION_PASS` under simulated SQL claims.
+
+The deployed `cancel_transfer` RPC is for warehouse movements. Flutter currently reads cancelled financial transfers and exposes a separate posted reversal path. The direct financial table update policy tests account visibility, whereas the public post and reverse RPCs check operating access. A supported financial cancellation entry point should enforce operating access on both accounts explicitly. That write contract, signed REST and two committed cancel/post contenders are still open.
