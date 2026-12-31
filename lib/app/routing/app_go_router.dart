@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/inventory/domain/inventory_dashboard.dart';
 import 'package:accounting_software/app/features/sales_portal/presentation/routing/portal_cart_go_routes.dart';
 import 'package:accounting_software/app/features/home/presentation/routing/home_routes.dart';
 import 'package:accounting_software/app/features/sales_portal/presentation/routing/portal_go_routes.dart';
@@ -50,6 +51,7 @@ import 'package:accounting_software/app/features/inventory/adjustments/presentat
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_document_page.dart';
 import 'package:accounting_software/app/features/inventory/presentation/routing/inventory_routes.dart';
 import 'package:accounting_software/app/features/inventory/presentation/inventory_page.dart';
+import 'package:accounting_software/app/features/inventory/presentation/stock_dashboard_screen.dart';
 import 'package:accounting_software/app/features/inventory/data/inventory_repository.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/routing/exchange_rates_go_routes.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/routing/currencies_go_routes.dart';
@@ -370,9 +372,20 @@ class AppRouter {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: InventoryRoutes.overview.path,
+                name: InventoryRoutes.overview.name,
+                builder: (_, state) => StockDashboard(
+                  repository: sl<StockReader>(),
+                  access: accessCubit,
+                  uri: state.uri,
+                ),
+              ),
+              GoRoute(
                 path: InventoryRoutes.balances.path,
                 name: InventoryRoutes.balances.name,
-                builder: (_, _) => InventoryPage(
+                builder: (_, state) => InventoryPage(
+                  warehouse: int.tryParse(state.uri.queryParameters['warehouse'] ?? ''),
+                  product: int.tryParse(state.uri.queryParameters['product'] ?? ''),
                   repository: sl<InventoryRepository>(),
                   flashMessages: sl<FlashMessages>(),
                   access: accessCubit,
@@ -519,6 +532,7 @@ class AppRouter {
                 path: InventoryRoutes.history.path,
                 name: InventoryRoutes.history.name,
                 builder: (_, state) => InventoryPage(
+                  warehouse: int.tryParse(state.uri.queryParameters['warehouse'] ?? ''),
                   repository: sl<InventoryRepository>(),
                   flashMessages: sl<FlashMessages>(),
                   access: accessCubit,

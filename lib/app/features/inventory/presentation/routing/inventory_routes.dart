@@ -1,6 +1,16 @@
 import 'package:accounting_software/app/core/routing/route_item.dart';
 
 abstract final class InventoryRoutes {
+  static const overview = RouteItem('/inventory', 'inventory.overview');
+
+  static String balancesPath(int warehouse, {int? product}) => Uri(
+    path: balances.path,
+    queryParameters: {
+      'warehouse': '$warehouse',
+      if (product != null) 'product': '$product',
+    },
+  ).toString();
+
   static const balances = RouteItem(
     '/inventory/balances',
     'inventory.balances',

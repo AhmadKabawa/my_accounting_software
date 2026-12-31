@@ -33,8 +33,12 @@ class InventoryCubit
     this.options,
     FlashMessages messages, {
     int? variant,
+    int? warehouse,
+    int? product,
   }) : super(
          initialQuery: InventoryQuery(
+           warehouse: warehouse,
+           product: product,
            history: variant != null,
            variant: variant,
          ),

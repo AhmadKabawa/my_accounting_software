@@ -35,6 +35,7 @@ import 'package:accounting_software/app/features/finance/payroll/presentation/pa
 import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
 import 'package:accounting_software/app/features/finance/payments/presentation/localization/payment_voucher_keys.dart';
 import 'package:accounting_software/app/features/inventory/presentation/inventory_keys.dart';
+import 'package:accounting_software/app/features/inventory/presentation/localization/stock_report_keys.dart';
 import 'package:accounting_software/app/features/inventory/domain/inventory_models.dart';
 import 'package:accounting_software/app/core/localization/keys/print_template_keys.dart';
 import 'package:accounting_software/app/features/finance/banks/presentation/bank_keys.dart';
@@ -299,7 +300,13 @@ final appDestinations = List<AppDestination>.unmodifiable([
     item: NavBarItem.icons(
       icon: AppIcons.warehouses,
       label: NavKeys.inventory,
+      showOverview: false,
       children: [
+        NavBarChild(
+          label: StockReportKeys.overview,
+          icon: AppIcons.warehouses,
+          path: InventoryRoutes.overview.path,
+        ),
         NavBarChild(
           label: InventoryKeys.title,
           icon: AppIcons.stockBalances,
@@ -328,10 +335,12 @@ final appDestinations = List<AppDestination>.unmodifiable([
       ],
     ),
     branchIndex: 9,
+    branchRootChild: InventoryRoutes.overview.path,
     permission: Permission(
       'inventory.view|inventory.adjust|accounting.view|inventory.transfer|inventory.transfer.approve|reports.view',
     ),
     childPermissions: {
+      InventoryRoutes.overview.path: InventoryScope.read,
       '/inventory/balances': InventoryScope.read,
       InventoryRoutes.damaged.path: InventoryScope.read,
       '/inventory/adjustments': CountScope.read,
