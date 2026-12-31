@@ -32,7 +32,8 @@ import '../routing/sales_portal_routes.dart';
 
 String _key(PortalCartsQuery q) =>
     q.sort == PortalCartSort.orderNo ? 'order_no' : 'sent_at';
-String _number(PortalCartSummary row) => row.orderNo?.toString() ?? '—';
+String _number(BuildContext context, PortalCartSummary row) =>
+    row.orderNo?.toString() ?? CommonKeys.noValue.tr(context: context);
 
 class PortalOrdersPage extends StatelessWidget {
   const PortalOrdersPage({super.key, required this.cart});
@@ -58,7 +59,7 @@ class PortalOrdersPage extends StatelessWidget {
             sl<FlashMessages>(),
           ),
           rowId: (row) => row.uuid,
-          itemLabel: _number,
+          itemLabel: (row) => _number(context, row),
           capabilities: const CrudCapabilities(
             showAddAction: false,
             showRowActions: false,
@@ -177,7 +178,7 @@ final _columns = <DataTableColumn<PortalCartSummary>>[
     numeric: true,
     sortKey: 'order_no',
     priority: DataTableColumnPriority.primary,
-    cellBuilder: (_, row) => AppText.raw(_number(row)),
+    cellBuilder: (context, row) => AppText.raw(_number(context, row)),
   ),
   DataTableColumn(
     labelKey: PortalCartKeys.status,
@@ -192,7 +193,8 @@ final _columns = <DataTableColumn<PortalCartSummary>>[
   ),
   DataTableColumn(
     labelKey: PortalCartKeys.customer,
-    cellBuilder: (_, row) => AppText.raw(row.customerName ?? '—'),
+    cellBuilder: (context, row) =>
+        AppText.raw(row.customerName ?? CommonKeys.noValue.tr(context: context)),
   ),
   DataTableColumn(
     labelKey: PortalCartKeys.lines,
