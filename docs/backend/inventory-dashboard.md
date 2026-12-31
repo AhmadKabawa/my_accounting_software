@@ -14,6 +14,6 @@ Response includes scope IDs, branch_id, as_of, complete (statement succeeded for
 rows (bounded preview), stock and transfer counts, sites and total for metric paging.
 Different statements can observe concurrent writes. Transfer counts require two visible
 endpoints. Product rows link to one matching location, preferring balance evidence.
-No recommendation, image or valuation projected. Inactive locations rejected.
+Primary HTTPS product images only for low rows. No recommendation or valuation. Inactive locations rejected.
 Before release test 150 on an isolated CAT-10 schema with real JWTs and inspect query
 plans for large ranges. Roll back with 150_inventory_dashboard_rollback.sql.

@@ -151,7 +151,7 @@ void main() {
       '/parties/suppliers',
     ]);
     expect(pathsOf(section(NavKeys.inventory)), [
-        '/inventory',
+      '/inventory',
       '/inventory/balances',
       '/inventory/transfers',
       '/inventory/damaged',

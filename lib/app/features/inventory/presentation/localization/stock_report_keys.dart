@@ -3,7 +3,10 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 enum StockReportKeys implements AppKey {
   overview(ar: 'نظرة عامة', en: 'Overview'),
   title(ar: 'المخزون والمستودعات', en: 'Inventory and warehouses'),
-  all(ar: 'كل مستودعات الفرع المصرّح بها', en: 'All permitted branch warehouses'),
+  all(
+    ar: 'كل مستودعات الفرع المصرّح بها',
+    en: 'All permitted branch warehouses',
+  ),
   central(ar: 'مركزي', en: 'Central'),
   general(ar: 'عام', en: 'General'),
   shop(ar: 'صالة البيع', en: 'Shop floor'),
@@ -17,7 +20,10 @@ enum StockReportKeys implements AppKey {
   outgoing(ar: 'صادرة', en: 'Outbound'),
   sites(ar: 'المستودعات', en: 'Warehouses'),
   review(ar: 'يحتاج متابعة', en: 'Needs attention'),
-  stock(ar: 'عند الحد أو دونه · الأعلى عجزاً أولاً', en: 'At or below minimum · largest relative gap first'),
+  stock(
+    ar: 'عند الحد أو دونه · الأعلى عجزاً أولاً',
+    en: 'At or below minimum · largest relative gap first',
+  ),
   transfers(ar: 'تحويلات بانتظار إجراء', en: 'Pending transfers'),
   drafts(ar: 'مسودات الجرد والتسويات', en: 'Count and adjustment drafts'),
   activity(ar: 'آخر حركات المخزون', en: 'Latest stock movements'),
@@ -27,10 +33,16 @@ enum StockReportKeys implements AppKey {
   loading(ar: 'جارٍ التحديث…', en: 'Refreshing…'),
   failed(ar: 'تعذّر تحديث هذا القسم', en: 'Section unavailable'),
   empty(ar: 'لا توجد سجلات مطابقة', en: 'No matching records'),
-  denied(ar: 'النطاق غير متاح لهذا الحساب', en: 'Scope unavailable to this account'),
+  denied(
+    ar: 'النطاق غير متاح لهذا الحساب',
+    en: 'Scope unavailable to this account',
+  ),
   refresh(ar: 'تحديث', en: 'Refresh'),
   time(ar: 'آخر تحديث {time}', en: 'Updated {time}'),
-  limit(ar: 'المتاح {qty} · الحد {min} {unit}', en: 'Available {qty} · minimum {min} {unit}'),
+  limit(
+    ar: 'المتاح {qty} · الحد {min} {unit}',
+    en: 'Available {qty} · minimum {min} {unit}',
+  ),
   approve(ar: 'بانتظار الموافقة', en: 'Pending approval'),
   ship(ar: 'بانتظار الشحن', en: 'Awaiting shipment'),
   receive(ar: 'بانتظار الاستلام', en: 'Awaiting receipt'),

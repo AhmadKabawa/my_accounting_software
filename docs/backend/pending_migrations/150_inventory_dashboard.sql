@@ -117,8 +117,10 @@ begin
         'damaged',(select count(*) from products where warehouse_id=s.id and damaged),
         'low',(select count(*) from shortages where warehouse_id=s.id))) from sites s),
       'rows',case when metric is null or metric='low' then coalesce((
-        select jsonb_agg(to_jsonb(r)-'severity' order by severity desc,product_id,variant_id,warehouse_id) from
-        (select * from shortages order by severity desc,product_id,variant_id,warehouse_id limit take_n offset skip_n) r),'[]')
+        select jsonb_agg((to_jsonb(r)-'severity') || jsonb_build_object('image_url',i.image_url)
+          order by r.severity desc,r.product_id,r.variant_id,r.warehouse_id) from
+        (select * from shortages order by severity desc,product_id,variant_id,warehouse_id limit take_n offset skip_n) r
+        left join public.product_images i on i.product_id=r.product_id and i.is_primary and i.image_url like 'https://%'),'[]')
         else coalesce((select jsonb_agg(to_jsonb(r) order by product_name,product_id) from selected r),'[]') end)
       into result;
   else raise invalid_parameter_value; end if;

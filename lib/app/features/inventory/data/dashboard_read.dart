@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:dio/dio.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
@@ -31,13 +32,17 @@ class DashboardRead implements StockReader {
           'limit': metric == null ? 6 : 20,
           'offset': offset,
           if (section == StockSection.activity) ...{
-            'from': DateTime(now.year, now.month, now.day - days + 1).toUtc().toIso8601String(),
+            'from': DateTime(
+              now.year,
+              now.month,
+              now.day - days + 1,
+            ).toUtc().toIso8601String(),
             'until': now.toUtc().toIso8601String(),
           },
         },
       },
       fromJson: (json) => StockReport(json, branch, ids, section),
     );
-    return result.fold((_) => null, (report) => report);
+    return result.toEither().fold((_) => null, (report) => report);
   }
 }

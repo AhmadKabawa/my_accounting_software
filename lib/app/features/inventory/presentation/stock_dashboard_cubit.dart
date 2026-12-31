@@ -23,20 +23,23 @@ final class Loaded extends ReportLoad {
   List<Object?> get props => [report];
 }
 
-class StockDashboardCubit extends Cubit<Map<StockSection,ReportLoad>> {
-  StockDashboardCubit(this.repository, this.branch, this.ids, this.metric) : super(const {});
+class StockDashboardCubit extends Cubit<Map<StockSection, ReportLoad>> {
+  StockDashboardCubit(this.repository, this.branch, this.ids, this.metric)
+    : super(const {});
   final StockReader repository;
   final int branch;
   final List<int> ids;
   final StockMetric? metric;
-  final _requests = <StockSection,void Function()>{};
-  final _epochs = <StockSection,int>{};
+  final _requests = <StockSection, void Function()>{};
+  final _epochs = <StockSection, int>{};
   int days = 7;
   int offset = 0;
 
   Future<void> refresh() => Future.wait<void>([
-    if (metric != null) load(metric!.section)
-    else for (final section in StockSection.values) load(section),
+    if (metric != null)
+      load(metric!.section)
+    else
+      for (final section in StockSection.values) load(section),
   ]);
 
   Future<void> load(StockSection section, {int? period, int? start}) async {
@@ -48,13 +51,23 @@ class StockDashboardCubit extends Cubit<Map<StockSection,ReportLoad>> {
     emit({...state, section: const Fetching()});
     StockReport? result;
     try {
-      result = await repository.dashboard(branch: branch, ids: ids, section: section,
-        registerCancel: (cancel) => _requests[section] = cancel, days: days, offset: offset, metric: metric);
+      result = await repository.dashboard(
+        branch: branch,
+        ids: ids,
+        section: section,
+        registerCancel: (cancel) => _requests[section] = cancel,
+        days: days,
+        offset: offset,
+        metric: metric,
+      );
     } on Object {
       result = null;
     }
     if (isClosed || epoch != _epochs[section]) return;
-    emit({...state, section: result == null ? const Unavailable() : Loaded(result)});
+    emit({
+      ...state,
+      section: result == null ? const Unavailable() : Loaded(result),
+    });
   }
 
   @override

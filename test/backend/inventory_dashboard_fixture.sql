@@ -11,6 +11,7 @@ create function erp.can_access_branch(bigint) returns boolean language sql as $$
 create function erp.can_access_warehouse(bigint) returns boolean language sql as $$select $1<>9$$;
 create table warehouses(id bigint,branch_id bigint,name text,warehouse_type text,is_active boolean,is_sellable boolean);
 insert into warehouses values (1,1,'A','GENERAL',true,true),(2,1,'B','SHOP_FLOOR',true,true),(3,1,'C','DAMAGED',true,false),(4,null,'D','CENTRAL',true,true),(5,2,'E','GENERAL',true,true),(9,1,'Hidden','GENERAL',true,true);
+create table product_images(product_id bigint,image_url text,is_primary boolean);
 create table products(id bigint,name text);
 insert into products values(1,'Boot'),(2,'Ball'),(3,'Bag'),(4,'Gloves'),(5,'Unranged');
 create table units(id bigint,name text);

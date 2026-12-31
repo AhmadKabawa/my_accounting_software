@@ -45,3 +45,10 @@ jobs:
         with:
           name: inventory-format
           path: inventory-format.patch
+      - run: flutter test test/features/inventory/stock_dashboard_test.dart --reporter expanded
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inventory-previews
+          path: product-line-evidence/inventory-*.png
+          if-no-files-found: warn
