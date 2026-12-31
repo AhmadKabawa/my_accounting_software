@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
@@ -132,7 +133,9 @@ class _OrdersState extends State<PosFloorOrders> {
         ? PosFloorKeys.orders.tr(context: context)
         : (stale ? PosFloorKeys.stale : PosFloorKeys.count).tr(
             context: context,
-            namedArgs: {'count': count?.toString() ?? '—'},
+            namedArgs: {
+              'count': count?.toString() ?? CommonKeys.noValue.tr(context: context),
+            },
           ),
     density: AppDensity.compact,
     size: AppButtonSize.small,
@@ -246,8 +249,9 @@ class _Inbox extends StatelessWidget {
                   ),
                   DataTableColumn(
                     labelKey: PosFloorKeys.customer,
-                    cellBuilder: (_, row) =>
-                        AppText.raw(row.customerName ?? '—'),
+                    cellBuilder: (context, row) => AppText.raw(
+                      row.customerName ?? CommonKeys.noValue.tr(context: context),
+                    ),
                   ),
                   DataTableColumn(
                     labelKey: PosFloorKeys.pieces,
