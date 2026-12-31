@@ -18,23 +18,21 @@ final class PortalSettingsRepositoryImpl implements PortalSettingsRepository {
     int branchId,
     PortalSettingsValues values, {
     String? expectedUpdatedAt,
+    PortalSettingsValues? original,
   }) => rpc('portal_settings_save', {
     'p_branch': branchId,
     'p_expected_updated_at': expectedUpdatedAt,
-    'p_values': {
-      'stock_display': values.stockDisplay.name,
-      'low_stock_threshold': values.lowStockThreshold,
-      'other_branches': values.otherBranches,
-      'show_unavailable': values.showUnavailable,
-      'customer_mode_price': values.customerModePrice,
-      'customer_mode_stock': values.customerModeStock.name,
-      'order_expiry_hours': values.orderExpiryHours,
-    },
+    'p_values': values.changesFrom(original),
   }, decode);
 
   static PortalSettings decode(PortalJson j) {
     final v = j['values'] as PortalJson;
-    return PortalSettings(
+    if (!j.containsKey('updated_at') ||
+        (j['updated_at'] != null &&
+            DateTime.tryParse(j['updated_at'] as String) == null)) {
+      throw const FormatException();
+    }
+    final result = PortalSettings(
       branchId: portalInt(j['branch_id']),
       canEdit: j['can_edit'],
       updatedAt: j['updated_at'],
@@ -50,5 +48,7 @@ final class PortalSettingsRepositoryImpl implements PortalSettingsRepository {
         orderExpiryHours: portalInt(v['order_expiry_hours']),
       ),
     );
+    if (!result.values.valid) throw const FormatException();
+    return result;
   }
 }

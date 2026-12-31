@@ -171,6 +171,7 @@ List<RouteItem> buildRegisteredRouteRegistry({
   InventoryRoutes.newTransfer,
   InventoryRoutes.transfer,
   PortalRoutes.product,
+  PortalRoutes.policy,
   PortalCartRoutes.cart,
   PortalCartRoutes.saved,
   PortalCartRoutes.orders,

@@ -31,12 +31,15 @@ class MyApp extends StatelessWidget {
         },
         child: BlocBuilder<ThemeCubit, ThemeState>(
           builder: (context, themeState) {
-            return MaterialApp.router(
+            return ValueListenableBuilder(
+              valueListenable: AppRouter.portalLock.restricted,
+              builder: (_, restricted, _) => MaterialApp.router(
+              key: ObjectKey(restricted ?? AppRouter.router),
               debugShowCheckedModeBanner: false,
               locale: context.locale,
               supportedLocales: context.supportedLocales,
               localizationsDelegates: context.localizationDelegates,
-              routerConfig: AppRouter.router,
+              routerConfig: restricted ?? AppRouter.router,
               theme: AppTheme.light(),
               darkTheme: AppTheme.dark(),
               themeMode: themeState.themeMode,
@@ -46,7 +49,7 @@ class MyApp extends StatelessWidget {
                     FloatingActionButtonLocation.startFloat,
                 // Debug-only controls: they clear the session and must never
                 // reach release builds.
-                floatingActionButton: !kDebugMode
+                floatingActionButton: !kDebugMode || restricted != null
                     ? null
                     : Column(
                         mainAxisSize: MainAxisSize.min,
@@ -73,6 +76,7 @@ class MyApp extends StatelessWidget {
                         ],
                       ),
                 body: child,
+              ),
               ),
             );
           },

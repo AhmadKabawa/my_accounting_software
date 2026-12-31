@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/features/inventory/domain/inventory_dashboard.dart';
+import 'package:accounting_software/app/features/sales_portal/presentation/routing/portal_lock.dart';
 import 'package:accounting_software/app/features/sales_portal/presentation/routing/portal_cart_go_routes.dart';
 import 'package:accounting_software/app/features/home/presentation/routing/home_routes.dart';
 import 'package:accounting_software/app/features/sales_portal/presentation/routing/portal_go_routes.dart';
@@ -151,6 +152,12 @@ class AppRouter {
   static final UnsavedChangesGuard unsavedChangesGuard = UnsavedChangesGuard();
   static final SplashCubit splashCubit = sl<SplashCubit>();
   static final AccessCubit accessCubit = sl<AccessCubit>();
+
+  static final portalLock = PortalLock(
+    accessCubit,
+    () => sl<SessionCubit>().signOutWithResult(),
+    () => router.go(PortalRoutes.catalog.path),
+  );
 
   static final GoRouter router = GoRouter(
     initialLocation: SplashRoutes.splash.path,
@@ -639,7 +646,7 @@ class AppRouter {
           ),
           StatefulShellBranch(routes: buildSalesGoRoutes(accessCubit)),
           StatefulShellBranch(routes: [
-            buildPortalBranch(accessCubit, buildPortalRoutes(accessCubit)),
+            buildPortalBranch(accessCubit, buildPortalRoutes(accessCubit, enter: portalLock.enter)),
           ]),
         ],
       ),

@@ -1,9 +1,9 @@
 # Screen registry — foundation baseline
-
 Register every presentation `*_screen.dart` or `*_page.dart` and any other file constructing CrudListScreen/ListPageTemplate/AppDataView/AppDataTable/DataTable. Classify before implementation; link a new Brief in the reason. A file shared by multiple destinations names them in the reason. See [exceptions](screen_exceptions.md) for reviewed existing deviations; no new debt entries.
 
 | File | Type | Purpose / scope |
 |---|---|---|
+| lib/app/features/sales_portal/presentation/pages/settings_page.dart | settings | Sales portal branch policy. [S9](../briefs/sales-portal-S9.md) |
 | lib/app/features/sales_portal/presentation/pages/catalog_page.dart | read-only | Sales portal branch catalog and scan. [S1](../briefs/sales-portal-S1.md) |
 | lib/app/features/sales_portal/presentation/pages/product_details_page.dart | detail | Published product selection. [S2](../briefs/sales-portal-S2.md) |
 | lib/app/features/sales_portal/presentation/pages/cart_page.dart | document | Staff sales cart and customer picker. [S4](../briefs/sales-portal-S4.md) · [S5](../briefs/sales-portal-S5.md) |
@@ -137,7 +137,6 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/purchasing/invoices/presentation/pages/purchase_invoices_screen.dart | read-only | Conventional registered engine list |
 | lib/app/features/splash/presentation/pages/splash_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/system_settings/presentation/pages/system_settings_screen.dart | settings | Policy/settings scoped page |
-
 | lib/app/features/finance/presentation/finance_overview_screen.dart | report | `/finance` [report](../briefs/branch-finance-insights.md) and [directory](../briefs/module-overview.md) |
 | lib/app/features/pricing/presentation/pricing_overview_screen.dart | module-overview | `/pricing`; price lists/rules, costs and alerts navigation; [Brief](../briefs/module-overview.md) |
 | lib/app/features/parties/presentation/parties_overview_screen.dart | module-overview | `/parties`; role-filtered customer/supplier navigation; [Brief](../briefs/module-overview.md) |
