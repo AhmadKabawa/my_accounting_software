@@ -1,4 +1,12 @@
 import 'dart:async';
+import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
+import 'package:accounting_software/app/features/sales_portal/presentation/pages/settings_page.dart';
+import 'package:accounting_software/app/features/sales_portal/presentation/cubit/portal_settings_cubit.dart';
+import 'package:accounting_software/app/features/sales_portal/presentation/dialogs/portal_pin_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'portal_settings_cubit_test.dart' show Fixture, policy;
+
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -43,6 +51,29 @@ Future<void> _capture(WidgetTester tester, String name) async {
       image.dispose();
     }
   });
+}
+
+class _Branch extends Fake implements AccessCubit {
+  _Branch(this.manager);
+  final bool manager;
+
+  @override
+  bool canOperate(Permission permission) => manager && permission == PortalRoutes.settings;
+
+  @override
+  AccessState get state => AccessState(
+    status: AccessStatus.ready,
+    selectedBranchId: 7,
+    snapshot: AccessSnapshot.fromJson({
+      'user_id': 'staff', 'username': 'seller', 'email': null,
+      'is_super_admin': false, 'roles': [],
+      'permissions': ['sales_portal.access', if (manager) 'sales_portal.settings'],
+      'warehouses': [], 'pos_terminals': [],
+      'branches': [
+        {'branch_id': 7, 'code': 'A', 'name': 'Shop', 'can_view': true, 'can_operate': manager},
+      ],
+    }),
+  );
 }
 
 void main() {
@@ -94,7 +125,64 @@ void main() {
     expect(const Permission('sales.*').covers(PortalRoutes.access), isFalse);
   });
 
-  for (final width in [360.0, 900.0, 1366.0]) {
+  for (final width in [360.0, 600.0, 900.0, 1200.0, 1366.0]) {
+    for (final rtl in [true, false]) {
+      for (final dark in [true, false]) {
+        final tag = '$width-rtl$rtl-dark$dark';
+        testWidgets('branch policy and PIN $tag', (tester) async {
+          final locale = Locale(rtl ? 'ar' : 'en');
+          useTranslations(locale);
+          setScreenSize(tester, Size(width, 840));
+          final repo = Fixture()..current = policy(7, editable: !dark);
+          final c = PortalSettingsCubit(repo, 7);
+          addTearDown(c.close);
+          await c.read();
+          Future<void> show(Widget child) async {
+            await tester.pumpWidget(buildTestApp(
+              locale: locale,
+              direction: rtl ? TextDirection.rtl : TextDirection.ltr,
+              theme: dark ? AppTheme.dark() : AppTheme.light(),
+              textScale: dark ? 1.25 : 1,
+              home: Scaffold(body: RepaintBoundary(key: _frame, child: child)),
+            ));
+            await tester.pumpAndSettle();
+          }
+          await show(BlocProvider.value(
+            value: c,
+            child: PortalSettingsPage(access: _Branch(!dark)),
+          ));
+          expect(find.text('Shop'), findsOneWidget);
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await _capture(tester, 'policy-$tag');
+          var accepted = false;
+          await show(Builder(builder: (context) => AppButton(
+            PortalKeys.leaveView,
+            onPressed: () async {
+              accepted = await portalPinDialog(
+                context, entering: false, accept: (_) => false,
+              ) == true;
+            },
+          )));
+          await tester.tap(find.byType(AppButton).first);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          expect(tester.widget<TextField>(find.byType(TextField)).obscureText, isTrue);
+          await tester.enterText(find.byType(TextField), '1234');
+          await tester.pumpAndSettle();
+          await tester.tap(find.byWidgetPredicate(
+            (widget) => widget is AppButton && widget.labelKey == PortalKeys.leaveView,
+          ).last);
+          await tester.pumpAndSettle();
+          expect(find.text(rtl ? PortalKeys.pinError.ar : PortalKeys.pinError.en), findsWidgets);
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await tester.pumpAndSettle();
+          expect(accepted, isFalse);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  }
+  for (final width in [360.0, 600.0, 900.0, 1200.0, 1366.0]) {
     testWidgets('browse, select and scan at $width', (tester) async {
       setScreenSize(tester, Size(width, 840));
       Future<void> show(Widget child) async {

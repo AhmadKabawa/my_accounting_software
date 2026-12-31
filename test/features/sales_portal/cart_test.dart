@@ -209,7 +209,7 @@ void main() {
     },
   );
 
-  for (final width in [360.0, 900.0, 1366.0]) {
+  for (final width in [360.0, 600.0, 900.0, 1200.0, 1366.0]) {
     testWidgets('sent cart is locked at $width', (tester) async {
       useTranslations(const Locale('ar'));
       setScreenSize(tester, Size(width, 760));
