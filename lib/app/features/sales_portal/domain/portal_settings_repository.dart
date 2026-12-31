@@ -10,5 +10,6 @@ abstract interface class PortalSettingsRepository {
     int branchId,
     PortalSettingsValues values, {
     String? expectedUpdatedAt,
+    PortalSettingsValues? original,
   });
 }

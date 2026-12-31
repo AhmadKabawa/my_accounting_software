@@ -21,6 +21,7 @@ import 'product_details_page.dart';
 class BrowseProduct extends StatefulWidget {
   const BrowseProduct({
     super.key,
+    this.onCustomer,
     required this.repository,
     required this.branch,
     required this.productId,
@@ -28,6 +29,7 @@ class BrowseProduct extends StatefulWidget {
     required this.allowBranches,
     this.variantId,
   });
+  final VoidCallback? onCustomer;
   final PortalCatalogRepository repository;
   final int branch, productId;
   final int? variantId;
@@ -84,7 +86,9 @@ class _ProductState extends State<BrowseProduct> {
   }
 
   void back() {
-    if (context.canPop()) {
+    if (customer) {
+      context.go(PortalRoutes.catalog.path);
+    } else if (context.canPop()) {
       context.pop();
     } else {
       context.go(PortalRoutes.catalog.path);
@@ -214,7 +218,15 @@ class _ProductState extends State<BrowseProduct> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        ExcludeFocus(excluding: panel, child: page),
+        ExcludeFocus(
+          excluding: panel,
+          child: customer || widget.onCustomer == null
+              ? page
+              : Column(children: [
+                  AppButton(PortalKeys.customerView, onPressed: widget.onCustomer),
+                  Expanded(child: page),
+                ]),
+        ),
         if (panel && variant != null) ...[
           const ModalBarrier(dismissible: false),
           Align(
