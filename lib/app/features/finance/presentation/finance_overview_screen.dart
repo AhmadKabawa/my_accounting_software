@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart' show AppButton;
+import 'package:accounting_software/app/features/finance/insights/presentation/localization/insight_keys.dart';
 import 'package:accounting_software/app/features/finance/cash_counts/presentation/cash_keys.dart';
 import 'package:accounting_software/app/features/finance/transfers/domain/transfer_access.dart';
 import 'package:accounting_software/app/features/finance/transfers/presentation/money_transfer_keys.dart';
@@ -54,7 +56,9 @@ import 'package:accounting_software/app/features/finance/opening_balances/presen
 import 'package:accounting_software/app/features/finance/opening_balances/presentation/localization/opening_keys.dart';
 
 class FinanceOverviewScreen extends StatelessWidget {
-  const FinanceOverviewScreen({super.key});
+  const FinanceOverviewScreen({super.key, this.backToReport});
+
+  final VoidCallback? backToReport;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +70,9 @@ class FinanceOverviewScreen extends StatelessWidget {
 
     return AppModuleOverviewTemplate(
       titleKey: NavKeys.finance,
-      subtitle: const AppText(FinanceKeys.overviewSubtitle),
+      subtitle: backToReport == null
+          ? const AppText(FinanceKeys.overviewSubtitle)
+          : AppButton(InsightKeys.full, onPressed: backToReport),
       searchLabelKey: FinanceKeys.overviewSearch,
       searchHintKey: FinanceKeys.overviewSearchHint,
       noResultsKey: FinanceKeys.overviewNoResults,

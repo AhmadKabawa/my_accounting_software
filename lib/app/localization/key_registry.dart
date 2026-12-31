@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/finance/insights/presentation/localization/insight_keys.dart';
 import 'package:accounting_software/app/features/sales_portal/presentation/localization/portal_cart_keys.dart';
 import 'package:accounting_software/app/features/sales_portal/presentation/localization/portal_keys.dart';
 import 'package:accounting_software/app/features/admin/audit/presentation/audit_keys.dart';
@@ -343,6 +344,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...PosCollectionKeys.values,
   ...SalesKeys.values,
   ...HomeKeys.values,
+  ...InsightKeys.values,
   ...OnboardingKeys.values,
   ...ReportKeys.values,
 ];

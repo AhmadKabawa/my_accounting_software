@@ -100,3 +100,4 @@
 
 - A dashboard entry brought CORE_CHANGELOG.md to the exclusive 150-line limit. Keep entries together without extra blank lines and run [docs_size_test](../../test/architecture/docs_size_test.dart) before pushing documentation.
 - Purchase status cards received fallback page counts as exact when the repository mapped records and discarded `totalIsExact`. Preserve the transport's count metadata across the mapping. [Regression](../../test/features/purchasing/purchase_invoices_list_cubit_test.dart).
+- [Finance CI 53023023248](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/53023023248) failed analysis because a one-argument WidgetBuilder and a two-argument route builder combined with ?? inferred Function. Adapt the injected builder inside GoRoute.builder(context, state). The Flutter analyze step checks this signature.
