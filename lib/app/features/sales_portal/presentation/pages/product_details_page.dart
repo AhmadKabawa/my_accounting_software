@@ -1,4 +1,3 @@
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
@@ -8,8 +7,13 @@ import 'package:accounting_software/app/core/presentation/widgets/app_page_templ
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:flutter/material.dart';
 
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_color_swatch/app_color_swatch.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+
 import '../localization/portal_keys.dart';
 import '../widgets/product_card.dart';
+import '../widgets/product_gallery.dart';
 
 class PortalProductPage extends StatelessWidget {
   const PortalProductPage({
@@ -22,6 +26,15 @@ class PortalProductPage extends StatelessWidget {
     required this.onSize,
     this.images = const [],
     this.brand,
+    this.category,
+    this.model,
+    this.description,
+    this.codes = const [],
+    this.composition = const [],
+    this.hex = const {},
+    this.alt = const {},
+    this.related,
+    this.onCustomer,
     this.color,
     this.size,
     this.stock,
@@ -33,7 +46,12 @@ class PortalProductPage extends StatelessWidget {
   });
 
   final String name;
-  final String? brand;
+  final String? brand, category, model, description;
+  final List<AppDetailField> codes, composition;
+  final Map<int, String?> hex;
+  final Map<String, String> alt;
+  final Widget? related;
+  final VoidCallback? onCustomer;
   final List<String> images;
   final List<AppChipOption<int>> colors, sizes;
   final int? color, size;
@@ -45,60 +63,166 @@ class PortalProductPage extends StatelessWidget {
   final VoidCallback? onOtherBranches, onAdd;
   final bool saving;
 
-  Set<int> _selection(int? value) => {?value};
+  Widget _identity(BuildContext context) {
+    final theme = Theme.of(context).colorScheme;
+    return Column(
+      spacing: context.ui.spacing.sm,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (brand != null || category != null)
+          Wrap(
+            spacing: context.ui.spacing.sm,
+            runSpacing: context.ui.spacing.xs,
+            children: [
+              if (brand != null)
+                AppText.raw(brand!, type: AppTextType.titleSmall, color: theme.primary),
+              if (category != null)
+                AppText.raw(category!, type: AppTextType.bodyMedium, color: theme.onSurfaceVariant),
+            ],
+          ),
+        Semantics(
+          header: true,
+          child: AppText.raw(name, type: AppTextType.headlineSmall),
+        ),
+        if (model != null)
+          Wrap(
+            spacing: context.ui.spacing.xs,
+            children: [
+              const AppText(PortalKeys.model, type: AppTextType.labelMedium),
+              AppText.raw(model!, type: AppTextType.docCode),
+            ],
+          ),
+        if (price != null || stock != null)
+          Wrap(
+            spacing: context.ui.spacing.md,
+            runSpacing: context.ui.spacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [?price, ?stock],
+          ),
+      ],
+    );
+  }
 
-  Widget _choices(BuildContext context, bool wide) => Column(
+  Widget _colors(BuildContext context) => Wrap(
+    spacing: context.ui.spacing.sm,
+    runSpacing: context.ui.spacing.sm,
+    children: [
+      for (final item in colors)
+        AppCard(
+          selected: color == item.value,
+          padding: AppSpacing.sm,
+          onTap: saving || !item.enabled
+              ? null
+              : () => onColor(color == item.value ? null : item.value),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: context.ui.spacing.xs,
+            children: [
+              if (hex[item.value] != null) AppColorSwatch(hex: hex[item.value]),
+              Flexible(child: AppText.raw(item.label, type: AppTextType.labelLarge)),
+              if (color == item.value)
+                const AppIcon(AppIcons.check, size: AppIconSize.sm),
+            ],
+          ),
+        ),
+    ],
+  );
+
+  Widget _choices(BuildContext context, bool dock) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: context.ui.spacing.sm,
     children: [
       if (colors.isNotEmpty) ...[
-        const AppText(PortalKeys.color),
-        AppChipSelect<int>(
-          options: colors,
-          selected: _selection(color),
-          multiple: false,
-          enabled: !saving,
-          onChanged: (ids) => onColor(ids.firstOrNull),
-        ),
+        const AppText(PortalKeys.color, type: AppTextType.titleMedium),
+        _colors(context),
       ],
       if (sizes.isNotEmpty) ...[
-        const AppText(PortalKeys.size),
+        const AppText(PortalKeys.size, type: AppTextType.titleMedium),
         AppChipSelect<int>(
           options: sizes,
-          selected: _selection(size),
+          selected: {?size},
           multiple: false,
           enabled: !saving,
           onChanged: (ids) => onSize(ids.firstOrNull),
         ),
+        if (color == null && colors.isNotEmpty && sizes.every((s) => !s.enabled))
+          const AppText(PortalKeys.chooseColor)
+        else if (sizes.any((s) => !s.enabled))
+          const AppText(PortalKeys.unavailableSize, type: AppTextType.bodySmall)
+        else if (size == null)
+          const AppText(PortalKeys.chooseSize, type: AppTextType.bodySmall),
       ],
-      ?stock,
-      if (onOtherBranches != null)
-        AppButton(
-          PortalKeys.other,
-          onPressed: onOtherBranches,
-          variant: AppButtonVariant.outlined,
+      if (codes.isNotEmpty) AppDetailFields(fields: codes),
+      if (onOtherBranches != null || (!dock && onAdd != null))
+        AppButtonGroup(
+          buttons: [
+            if (!dock && onAdd != null) _add(),
+            if (onOtherBranches != null)
+              AppButton(
+                PortalKeys.other,
+                onPressed: onOtherBranches,
+                variant: AppButtonVariant.outlined,
+              ),
+          ],
         ),
-      if (wide && onAdd != null) _add(),
     ],
   );
 
-  Widget _add() => AppButton(
+  AppButton _add({bool expand = false}) => AppButton(
     PortalKeys.add,
+    icon: AppIcons.purchase,
+    expand: expand,
     isLoading: saving,
     onPressed: saving ? null : onAdd,
+  );
+
+  Widget _overview(BuildContext context, bool dock) => LayoutBuilder(
+    builder: (context, pane) {
+      final gap = context.ui.spacing.mdLg;
+      final split = pane.maxWidth >=
+          AppFieldWidth.medium.of(context) + AppFieldWidth.small.of(context) + gap;
+      final roomy = pane.maxWidth >= ScreenEngine.compactContentBreakpoint;
+      final gallery = ProductGallery(
+        key: ValueKey((name, color)),
+        name: name,
+        urls: images,
+        alt: alt,
+        rail: roomy,
+      );
+      final choices = _choices(context, dock);
+      if (!split) {
+        return Column(
+          spacing: gap,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [_identity(context), gallery, choices],
+        );
+      }
+      return Row(
+        spacing: gap,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(flex: roomy ? 6 : 5, child: gallery),
+          Expanded(
+            flex: 5,
+            child: Column(
+              spacing: context.ui.spacing.md,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _identity(context),
+                if (colors.isNotEmpty || sizes.isNotEmpty) const Divider(),
+                choices,
+              ],
+            ),
+          ),
+        ],
+      );
+    },
   );
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final wide =
-          !ScreenEngine.isMobile(context) &&
-          constraints.maxWidth >= AppFieldWidth.medium.of(context) * 2;
-      final gallery = _Gallery(
-        key: ValueKey((name, color)),
-        name: name,
-        images: images,
-      );
+      final dock = constraints.maxWidth < AppFieldWidth.medium.of(context) * 2;
       return Column(
         children: [
           Expanded(
@@ -107,95 +231,52 @@ class PortalProductPage extends StatelessWidget {
               breadcrumb: AppBreadcrumb(
                 items: [
                   AppBreadcrumbItem(label: PortalKeys.catalog, onTap: onBack),
-                  const AppBreadcrumbItem(label: PortalKeys.product),
+                  AppBreadcrumbItem.text(label: name),
                 ],
               ),
               detailHeader: AppDetailHeader(
                 titleKey: PortalKeys.product,
-                identity: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AppText.raw(name, type: AppTextType.titleLarge),
-                    if (brand?.isNotEmpty == true) AppText.raw(brand!),
-                  ],
-                ),
-                amount: price,
+                status: onCustomer == null
+                    ? null
+                    : AppButton(
+                        PortalKeys.customerView,
+                        variant: AppButtonVariant.outlined,
+                        icon: AppIcons.visibility,
+                        onPressed: onCustomer,
+                      ),
+                identity: _overview(context, dock),
               ),
               sections: [
-                AppPageSection(
-                  children: [
-                    if (wide)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: context.ui.spacing.md,
-                        children: [
-                          Expanded(child: gallery),
-                          Expanded(child: _choices(context, true)),
-                        ],
-                      )
-                    else ...[
-                      gallery,
-                      _choices(context, false),
-                    ],
-                  ],
-                ),
+                if (description?.isNotEmpty == true)
+                  AppPageSection(
+                    titleKey: PortalKeys.description,
+                    children: [AppText.raw(description!, type: AppTextType.bodyLarge)],
+                  ),
                 if (fields.isNotEmpty)
-                  AppPageSection(children: [AppDetailFields(fields: fields)]),
+                  AppPageSection(
+                    titleKey: PortalKeys.specifications,
+                    children: [AppDetailFields(fields: fields)],
+                  ),
+                if (composition.isNotEmpty)
+                  AppPageSection(
+                    titleKey: PortalKeys.construction,
+                    children: [AppDetailFields(fields: composition)],
+                  ),
+                if (related != null)
+                  AppPageSection(titleKey: PortalKeys.related, children: [related!]),
               ],
             ),
           ),
-          if (!wide && onAdd != null)
+          if (dock && onAdd != null)
             SafeArea(
               top: false,
               child: Padding(
                 padding: context.ui.padding.all(AppSpacing.sm),
-                child: _add(),
+                child: _add(expand: true),
               ),
             ),
         ],
       );
     },
   );
-}
-
-class _Gallery extends StatefulWidget {
-  const _Gallery({super.key, required this.name, required this.images});
-  final String name;
-  final List<String> images;
-
-  @override
-  State<_Gallery> createState() => _GalleryState();
-}
-
-class _GalleryState extends State<_Gallery> {
-  int index = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final urls = widget.images;
-    final active = index < urls.length ? index : 0;
-    return Column(
-      children: [
-        PortalPhoto(name: widget.name, url: urls.isEmpty ? null : urls[active]),
-        if (urls.length > 1)
-          AppChipSelect<int>(
-            multiple: false,
-            selected: {active},
-            options: [
-              for (var i = 0; i < urls.length; i++)
-                AppChipOption(
-                  value: i,
-                  label: PortalKeys.image.tr(
-                    context: context,
-                    namedArgs: {'index': '${i + 1}', 'count': '${urls.length}'},
-                  ),
-                ),
-            ],
-            onChanged: (ids) {
-              if (ids.isNotEmpty) setState(() => index = ids.first);
-            },
-          ),
-      ],
-    );
-  }
 }
