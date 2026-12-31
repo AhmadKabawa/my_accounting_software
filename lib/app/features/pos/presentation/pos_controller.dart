@@ -14,8 +14,13 @@ import '../domain/pos_checkout_recovery.dart';
 import '../domain/pos_keys.dart';
 import '../domain/pos_models.dart';
 import 'pos_basket_snapshot.dart';
+import '../domain/pos_portal_models.dart';
+import '../domain/pos_portal_repository.dart';
+import 'localization/pos_floor_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 
 part 'pos_controller_refresh.dart';
+part 'pos_controller_floor.part.dart';
 part 'pos_controller_scan.dart';
 part 'pos_controller_basket.part.dart';
 part 'pos_controller_checkout.part.dart';
@@ -29,6 +34,12 @@ class PosController extends Cubit<int> {
     required this.network,
   }) : super(0);
   final PosRepository repo;
+  PosPortalRepository? portal;
+  FlashMessages? floorMessages;
+  final _floorOrders = <String,(String,int)>{};
+  final _floorAttempts = <String,PosBasket>{};
+  final _floorClaims = <String,PosPortalClaim>{};
+  bool floorScopeLost = false;
   final AccessCubit access;
   final StorageService storage;
   final NetworkInfo network;
@@ -158,6 +169,10 @@ class PosController extends Cubit<int> {
     _requireShiftScope(value);
     lastReceipt = next.lastReceipt;
     shift = value;
+    floorScopeLost = false;
+    _floorAttempts.clear();
+    _floorClaims.clear();
+    _floorOrders..clear()..addAll(next.floorOrders);
     priceLists
       ..clear()
       ..addAll(lists);
@@ -195,7 +210,7 @@ class PosController extends Cubit<int> {
     _saveActiveTab();
     return _persistSnapshot(
       _storageKeyFor(session),
-      PosBasketSnapshot(List.of(basketTabs), activeBasketTab, lastReceipt: lastReceipt),
+      PosBasketSnapshot(List.of(basketTabs), activeBasketTab, lastReceipt: lastReceipt, floorOrders: _floorOrders),
     );
   }
 

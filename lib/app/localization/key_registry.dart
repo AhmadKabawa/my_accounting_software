@@ -16,6 +16,7 @@ import 'package:accounting_software/app/features/accounting/domain/accounting_fa
 import 'package:accounting_software/app/features/sales/presentation/localization/sales_keys.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_keys.dart';
 import 'package:accounting_software/app/features/pos/presentation/localization/pos_workspace_keys.dart';
+import 'package:accounting_software/app/features/pos/presentation/localization/pos_floor_keys.dart';
 import 'package:accounting_software/app/features/pos/presentation/localization/pos_collection_keys.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/presentation/count_keys.dart';
 import 'package:accounting_software/app/features/inventory/adjustments/domain/count_failures.dart';
@@ -338,6 +339,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...PortalCartKeys.values,
   ...PosKeys.values,
   ...PosWorkspaceKeys.values,
+  ...PosFloorKeys.values,
   ...PosCollectionKeys.values,
   ...SalesKeys.values,
   ...HomeKeys.values,

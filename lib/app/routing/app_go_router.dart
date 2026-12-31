@@ -24,6 +24,7 @@ import 'package:accounting_software/app/features/access/presentation/routing/acc
 import 'package:accounting_software/app/features/pos/presentation/routing/pos_routes.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_workspace_page.dart';
 import 'package:accounting_software/app/features/pos/domain/pos_shift_read_repository.dart';
+import 'package:accounting_software/app/features/pos/domain/pos_portal_repository.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_shift_expenses_page.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_shift_history_page.dart';
 import 'package:accounting_software/app/features/pos/presentation/pos_shift_history_detail_page.dart';
@@ -548,7 +549,9 @@ class AppRouter {
                     return AccessRoutes.denied.path;
                   },
                   builder: (_, _) => PosWorkspacePage(
-                    createController: () => sl<PosController>(),
+                    createController: () => sl<PosController>()
+                      ..portal = sl<PosPortalRepository>()
+                      ..floorMessages = sl<FlashMessages>(),
                     scanService: sl<ScanService>(),
                     printer: sl<PrintDocumentService>(),
                     saleRoute: route == PosRoutes.sale,
