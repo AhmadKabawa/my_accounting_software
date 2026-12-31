@@ -1,0 +1,153 @@
+import 'dart:async';
+
+import 'package:decimal/decimal.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
+import 'package:accounting_software/app/features/finance/insights/data/branch_insights.dart';
+import 'package:accounting_software/app/features/finance/insights/domain/insight.dart';
+import 'package:accounting_software/app/features/finance/insights/domain/insight_scope.dart';
+import 'package:accounting_software/app/features/finance/insights/presentation/finance_report.dart';
+import 'package:accounting_software/app/features/finance/insights/presentation/insight_detail.dart';
+import 'package:accounting_software/app/features/finance/insights/presentation/insights_cubit.dart';
+import 'package:accounting_software/app/features/finance/insights/presentation/localization/insight_keys.dart';
+import '../../../helpers/localized_app.dart';
+
+AccessSnapshot access(List<String> codes, {bool admin = false}) => AccessSnapshot(
+  userId: 'owner', username: 'owner', email: null, isSuperAdmin: admin,
+  roles: const [], permissions: {for (final code in codes) Permission(code)},
+  branches: const [
+    AccessBranch(id: 1, code: 'A', name: 'West', canView: true, canOperate: false),
+  ],
+  warehouses: const [], posTerminals: const [],
+);
+
+class _Source implements InsightSource {
+  final calls = <(Topic, Window)>[];
+  final pending = <Completer<Breakdown>>[];
+  bool closed = false;
+
+  @override
+  Future<Breakdown> read(Topic topic, Window window) {
+    calls.add((topic, window));
+    if (pending.isNotEmpty) return pending.removeAt(0).future;
+    return Future.value(Breakdown([
+      Entry.money(Measure.sales, Money.parse('12.25', 1), day: window.start),
+    ]));
+  }
+
+  @override
+  Future<Map<int, CurrencyDisplay>> currencies(Set<int> ids) async =>
+      const {1: CurrencyDisplay(currencyId: 1, decimalPlaces: 2, label: 'USD')};
+
+  @override
+  void close() => closed = true;
+}
+
+void main() {
+  test('calendar boundaries and leap day, no rolling year', () {
+    final date = DateTime(2024, 2, 29);
+    expect(Span.month.at(date).until, DateTime(2024, 3));
+    expect(Span.year.at(date).until, DateTime(2025));
+    expect(Span.day.previous(DateTime(2025)), DateTime(2024, 12, 31));
+    expect(Span.month.at(Span.month.previous(DateTime(2025))).start,
+        DateTime(2024, 12));
+  });
+
+  test('scope blocks unselected branch, cashier, restricted totals and costs', () {
+    expect(InsightScope.resolve(access(['reports.view']), 2), isNull);
+    expect(InsightScope.resolve(access(['finance.payments','pos.session']), 1), isNull);
+    expect(InsightScope.resolve(access(['reports.view','accounting.view']), 1)!.topics,
+        [Topic.sales]);
+    expect(InsightScope.resolve(access(['finance.view'], admin: true), 1)!.topics,
+        [Topic.balances]);
+    expect(InsightScope.resolve(access(['reports.view','costs.view','accounting.view']), 1)!
+        .topics, [Topic.income, Topic.sales]);
+  });
+
+  test('negative amounts, missing rates and target-specific consolidation', () {
+    final native = Breakdown([
+      Entry.money(Measure.cash, Money.parse('3.45', 1)),
+      Entry.money(Measure.bank, Money.parse('-4.5', 1)),
+      Entry.money(Measure.cash, Money.parse('2', 2)),
+    ]).totals.map((v) => v.money!).toList();
+    expect(native, [Money.parse('-1.05', 1), Money.parse('2', 2)]);
+    expect(consolidated(native, 1, (_) => null), isNull);
+    expect(consolidated(native, 1, (_) => Money.parse('6', 1)), Money.parse('4.95', 1));
+    expect(consolidated(native, 2, (_) => Money.parse('-0.35', 2)), Money.parse('1.65', 2));
+  });
+
+  test('income is separate from movement, differences match units only', () {
+    final day = DateTime(2026, 12, 30);
+    final data = Breakdown([
+      Entry.money(Measure.revenue, Money.parse('150', 1), day: day),
+      Entry.money(Measure.expense, Money.parse('175', 1), day: day),
+      Entry.quantity(Measure.sold, Decimal.parse('2.5'), 'kg', 'A'),
+      Entry.quantity(Measure.sold, Decimal.parse('42'), 'pc', 'B'),
+    ]);
+    expect(data.byDay[day]!.last.money, Money.parse('-25', 1));
+    final prior = Breakdown([
+      Entry.quantity(Measure.sold, Decimal.parse('40'), 'pc', 'B'),
+    ]);
+    expect(differences(data, prior).single.quantity, Decimal.parse('2'));
+  });
+
+  test('posted reversal is never counted as a regular receipt', () {
+    final result = BranchInsights.voucherSummary({
+      'totals_by_currency': [
+        {'currency_id': 1, 'direction': 'IN', 'reversal': true, 'amount': '5'},
+        {'currency_id': 1, 'direction': 'OUT', 'reversal': false, 'amount': '4'},
+      ],
+    });
+    expect(result.totals.map((v) => v.measure), [Measure.reversedIn, Measure.paid]);
+  });
+
+  test('ignore late failures, do not request historical account balances', () async {
+    final source = _Source();
+    final pending = Completer<Breakdown>();
+    source.pending.add(pending);
+    final cubit = InsightsCubit(source, [Topic.balances], Span.day.at(DateTime(2025)),
+        Span.day.at(DateTime(2024)));
+    final first = cubit.refresh();
+    await cubit.refresh();
+    pending.completeError(const FormatException());
+    await first;
+    expect(source.calls.length, 2);
+    expect(cubit.state[(Topic.balances, false)], isA<Loaded>());
+    await cubit.close();
+    expect(source.closed, isTrue);
+  });
+
+  for (final wide in [false, true]) {
+    testWidgets('inline details and comparison, wide=$wide', (tester) async {
+      final locale = Locale(wide ? 'en' : 'ar');
+      useTranslations(locale);
+      setScreenSize(tester, Size(wide ? 1440 : 360, 1100));
+      final scope = InsightScope.resolve(access(['reports.view']), 1)!;
+      await tester.pumpWidget(buildTestApp(
+        locale: locale, direction: wide ? TextDirection.ltr : TextDirection.rtl,
+        theme: wide ? AppTheme.light() : AppTheme.dark(),
+        home: Scaffold(body: FinanceReport(scope: scope, create: (_) => _Source())),
+      ));
+      await tester.pumpAndSettle();
+      if (!wide) {
+        expect(find.byType(InsightDetail), findsNothing);
+        await tester.tap(find.text(InsightKeys.sales.ar).first);
+        await tester.pumpAndSettle();
+      }
+      expect(find.byType(InsightDetail), findsOneWidget);
+      await tester.tap(find.text(wide ? InsightKeys.compare.en : InsightKeys.compare.ar));
+      await tester.pumpAndSettle();
+      if (!wide) {
+        await tester.tap(find.text(InsightKeys.sales.ar).first);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text(wide ? InsightKeys.delta.en : InsightKeys.delta.ar), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+}
