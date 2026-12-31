@@ -1,0 +1,81 @@
+{
+  "formatName": "vaude.print-template",
+  "formatVersion": 1,
+  "codecVersion": 3,
+  "name": "Retail · 70 × 50",
+  "kind": "priceTag",
+  "definition": {
+    "printerRole": "label",
+    "widthMm": 70,
+    "heightMm": 50,
+    "margins": {
+      "leftMm": 2,
+      "rightMm": 2,
+      "topMm": 2,
+      "bottomMm": 2
+    },
+    "elements": [
+      {
+        "type": "field",
+        "fieldId": "productName",
+        "fontSizePt": 10,
+        "bold": true,
+        "alignment": "center",
+        "priority": 10,
+        "visible": true
+      },
+      {
+        "type": "row",
+        "left": {
+          "type": "field",
+          "fieldId": "color",
+          "fontSizePt": 8,
+          "bold": false,
+          "alignment": "center",
+          "priority": 4,
+          "visible": true
+        },
+        "right": {
+          "type": "field",
+          "fieldId": "size",
+          "fontSizePt": 8,
+          "bold": true,
+          "alignment": "center",
+          "priority": 5,
+          "visible": true
+        },
+        "leftRatio": 1,
+        "rightRatio": 1
+      },
+      {
+        "type": "divider",
+        "thicknessMm": 0.3
+      },
+      {
+        "type": "field",
+        "fieldId": "previousPrice",
+        "fontSizePt": 8,
+        "bold": false,
+        "alignment": "center",
+        "priority": 10,
+        "visible": true
+      },
+      {
+        "type": "field",
+        "fieldId": "price",
+        "fontSizePt": 16,
+        "bold": true,
+        "alignment": "center",
+        "priority": 10,
+        "visible": true
+      },
+      {
+        "type": "barcode",
+        "fieldId": "barcode",
+        "symbology": "code128",
+        "heightMm": 9,
+        "showValue": true
+      }
+    ]
+  }
+}

@@ -38,6 +38,7 @@ abstract final class ProductPrintFields {
   }) {
     final remaining = {...fields};
     if (!prices) remaining.removeWhere((id) => registry[id]?.group == 'price');
+    if (!remaining.contains('price') || multiplePrices) remaining.remove('previousPrice');
     final replacePrice = multiplePrices && remaining.remove('price');
     if (replacePrice) remaining.add('priceAll');
     final enabled = {...remaining};
@@ -148,6 +149,12 @@ abstract final class ProductPrintFields {
       group: 'definition',
       type: PrintFieldType.text,
       labelKey: ProductPrintKeys.productName,
+    ),
+    const PrintFieldDefinition(
+      id: 'previousPrice',
+      group: 'price',
+      type: PrintFieldType.money,
+      labelKey: ProductPrintKeys.previousPrice,
     ),
     PrintFieldDefinition(
       id: 'price',

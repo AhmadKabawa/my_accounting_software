@@ -101,12 +101,25 @@ abstract final class ProductPrintRecordBuilder {
     final barcode = _firstValidBarcode(item.barcodes);
     if (barcode != null) values['barcode'] = PrintBarcodeValue(barcode);
 
-    final priceResult = _prices(
-      item,
-      options.currencies,
-      options.priceLists,
-      selection,
+    ProductPrintSelection single(int list) => ProductPrintSelection(
+      priceListIds: [list], currencyIds: selection.currencyIds,
     );
+    final previous = selection.previousListId;
+    final priceResult = _prices(
+      item, options.currencies, options.priceLists,
+      selection.comparing
+          ? single(selection.priceListIds.firstWhere((id) => id != previous))
+          : selection,
+    );
+    final current = priceResult.price;
+    if (selection.comparing && previous != null && current != null &&
+        !current.approximate && !current.value.isNegative) {
+      final old = _prices(item, options.currencies, options.priceLists, single(previous)).price;
+      if (old != null && !old.approximate && old.value > current.value &&
+          old.format() != current.format()) {
+        values['previousPrice'] = PrintMoneyValue(old.value, old.display, strikeThrough: true);
+      }
+    }
     if (priceResult.price != null) values['price'] = priceResult.price!;
     if (priceResult.all.isNotEmpty) {
       values['priceAll'] = PrintListValue(priceResult.all);
