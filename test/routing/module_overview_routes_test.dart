@@ -38,6 +38,7 @@ void main() {
         ReturnsRoutes.list.path,
         ReturnsRoutes.create.path,
         ReturnsRoutes.detail.path,
+        InventoryRoutes.overview.path,
         InventoryRoutes.damaged.path,
         OrgRoutes.overview.path,
         OrgRoutes.employees.path,

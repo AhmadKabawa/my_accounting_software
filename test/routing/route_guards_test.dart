@@ -78,6 +78,7 @@ void main() {
       '/purchasing/returns/new',
       '/purchasing/returns/7',
       '/inventory/damaged',
+        '/inventory',
       '/inventory/balances',
       '/inventory/reorder-levels',
       '/inventory/transfers',

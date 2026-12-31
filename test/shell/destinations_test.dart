@@ -151,6 +151,7 @@ void main() {
       '/parties/suppliers',
     ]);
     expect(pathsOf(section(NavKeys.inventory)), [
+        '/inventory',
       '/inventory/balances',
       '/inventory/transfers',
       '/inventory/damaged',
@@ -389,6 +390,7 @@ void main() {
               .map((child) => child.path);
 
       expect(inventoryChildren('inventory.view'), [
+        '/inventory',
         '/inventory/balances',
         '/inventory/transfers',
         '/inventory/damaged',
