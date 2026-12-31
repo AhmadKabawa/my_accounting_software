@@ -152,14 +152,15 @@ class _ScopedDashboardState extends State<_ScopedDashboard> {
   }
 }
 
-Widget _grid(BuildContext context, List<Widget> children, {int max = 5}) =>
+Widget _grid(BuildContext context, List<Widget> children, {int max = 5, bool wide = false}) =>
     LayoutBuilder(
       builder: (context, box) {
         final gap = context.ui.spacing.sm;
         final min = MediaQuery.textScalerOf(
           context,
         ).scale(AppComponentSize.fieldSmallWidth.of(context));
-        final columns = ((box.maxWidth + gap) / (min + gap)).floor().clamp(
+        final itemWidth = wide ? min * 2 : min;
+        final columns = ((box.maxWidth + gap) / (itemWidth + gap)).floor().clamp(
           1,
           max,
         );

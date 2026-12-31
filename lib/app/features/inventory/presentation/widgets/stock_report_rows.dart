@@ -43,8 +43,8 @@ class _ReportRow extends StatelessWidget {
         : switch (movement) {
             'TRANSFER_IN' ||
             'TRANSFER_OUT' => InventoryRoutes.transferPath(ref),
-            'ADJUSTMENT_IN' ||
-            'ADJUSTMENT_OUT' when row['reference_type'] == 'STOCK_ADJ' =>
+            'ADJUSTMENT_IN' || 'ADJUSTMENT_OUT'
+                when row['reference_type'] == 'STOCK_ADJ' =>
               InventoryRoutes.adjustmentPath(ref),
             'PURCHASE_RETURN' when ReturnsRoutes.canRead(scope.snapshot) =>
               ReturnsRoutes.detailPath(ref),

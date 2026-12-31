@@ -39,7 +39,26 @@ jobs:
       - run: flutter pub get
       - name: Format dashboard sources in disposable checkout
         run: |
-          dart format lib/app/features/inventory/{data/dashboard_read,domain/inventory_dashboard,presentation/{stock_dashboard_cubit,stock_dashboard_screen,localization/stock_report_keys,widgets/stock_report_body,widgets/stock_report_rows}}.dart test/features/inventory/stock_dashboard_test.dart
+          dart format \
+            lib/app/routing/route_registry.dart \
+            lib/app/routing/app_go_router.dart \
+            lib/app/shell/destinations.dart \
+            lib/app/localization/key_registry.dart \
+            lib/app/features/inventory/di/inventory_di.dart \
+            lib/app/features/inventory/domain/inventory_dashboard.dart \
+            lib/app/features/inventory/data/dashboard_read.dart \
+            lib/app/features/inventory/presentation/inventory_cubit.dart \
+            lib/app/features/inventory/presentation/inventory_page.dart \
+            lib/app/features/inventory/presentation/routing/inventory_routes.dart \
+            lib/app/features/inventory/presentation/stock_dashboard_screen.dart \
+            lib/app/features/inventory/presentation/stock_dashboard_cubit.dart \
+            lib/app/features/inventory/presentation/localization/stock_report_keys.dart \
+            lib/app/features/inventory/presentation/widgets/stock_report_body.dart \
+            lib/app/features/inventory/presentation/widgets/stock_report_rows.dart \
+            test/features/inventory/stock_dashboard_test.dart \
+            test/shell/destinations_test.dart \
+            test/routing/route_guards_test.dart \
+            test/routing/module_overview_routes_test.dart
           git diff -- '*.dart' > inventory-format.patch
       - uses: actions/upload-artifact@v4
         with:

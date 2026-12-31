@@ -102,7 +102,7 @@ class _Reader implements StockReader {
               'available': id == 4 ? 0 : 32,
               'low': id == 4 ? 0 : 1,
               'damaged': id == 4 ? 1 : 0,
-              'incoming': 1,
+              'incoming': id == 4 ? 0 : 1,
               'outgoing': 0,
             },
         ],
@@ -158,82 +158,125 @@ class _Reader implements StockReader {
 void main() {
   setUpAll(loadProductLineRouteEvidenceFonts);
   setUp(() => useTranslations(const Locale('en')));
-  testWidgets('a branch change cancels all old reads before rendering new stock', (tester) async {
-    final access = AccessCubit(
-      getMyAccess: GetMyAccessUseCase(_Access({InventoryScope.read})),
-    );
-    addTearDown(access.close);
-    await access.load(preferredBranchId: 1);
-    final pending = Completer<void>();
-    final reader = _Reader()..wait = pending;
-    await tester.pumpWidget(buildTestApp(
-      home: Scaffold(body: StockDashboard(
-        repository: reader, access: access, uri: Uri.parse('/inventory'),
-      )),
-    ));
-    await tester.pump();
-    expect(reader.calls, hasLength(4));
-    reader.wait = null;
-    await access.selectBranch(2);
-    await tester.pumpAndSettle();
-    expect(reader.cancelled, 4);
-    pending.complete();
-    await tester.pumpAndSettle();
-    expect(reader.calls.last.$2, [2]);
-    expect(find.text('North'), findsNothing);
-    expect(find.text('Branch 2'), findsOneWidget);
-  });
-
-  testWidgets('transfer-only access and foreign drill-down never start a read', (tester) async {
-    final reader = _Reader();
-    for (final grant in [const Permission('inventory.transfer'), InventoryScope.read]) {
-      final access = AccessCubit(getMyAccess: GetMyAccessUseCase(_Access({grant})));
+  testWidgets(
+    'a branch change cancels all old reads before rendering new stock',
+    (tester) async {
+      final access = AccessCubit(
+        getMyAccess: GetMyAccessUseCase(_Access({InventoryScope.read})),
+      );
       addTearDown(access.close);
       await access.load(preferredBranchId: 1);
-      await tester.pumpWidget(buildTestApp(
-        home: Scaffold(body: StockDashboard(
-          repository: reader, access: access,
-          uri: Uri.parse(grant == InventoryScope.read
-              ? '/inventory?metric=low&branch=1&warehouse=2'
-              : '/inventory'),
-        )),
-      ));
+      final pending = Completer<void>();
+      final reader = _Reader()..wait = pending;
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: StockDashboard(
+              repository: reader,
+              access: access,
+              uri: Uri.parse('/inventory'),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(reader.calls, hasLength(4));
+      reader.wait = null;
+      await access.selectBranch(2);
       await tester.pumpAndSettle();
-      expect(reader.calls, isEmpty);
-    }
-  });
+      expect(reader.cancelled, 4);
+      pending.complete();
+      await tester.pumpAndSettle();
+      expect(reader.calls.last.$2, [2]);
+      expect(find.text('North'), findsNothing);
+      expect(find.text('Branch 2'), findsOneWidget);
+    },
+  );
 
-  testWidgets('each metric requests its scoped page and returns to selected warehouse', (tester) async {
-    setScreenSize(tester, const Size(1366, 1000));
-    final access = AccessCubit(getMyAccess: GetMyAccessUseCase(_Access({InventoryScope.read})));
-    addTearDown(access.close);
-    await access.load(preferredBranchId: 1);
-    final reader = _Reader();
-    final router = GoRouter(
-      initialLocation: '/inventory?warehouse=1',
-      routes: [
-        GoRoute(path: '/inventory', builder: (_, state) => Scaffold(
-          body: StockDashboard(repository: reader, access: access, uri: state.uri),
-        )),
-      ],
-    );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(buildTestApp(router: router));
-    await tester.pumpAndSettle();
-    for (final metric in StockMetric.values) {
-      final target = find.byKey(ValueKey<(StockMetric, int?)>((metric, metric == StockMetric.incoming || metric == StockMetric.outgoing ? 1 : null)));
-      await tester.ensureVisible(target);
+  testWidgets(
+    'transfer-only access and foreign drill-down never start a read',
+    (tester) async {
+      final reader = _Reader();
+      for (final grant in [
+        const Permission('inventory.transfer'),
+        InventoryScope.read,
+      ]) {
+        final access = AccessCubit(
+          getMyAccess: GetMyAccessUseCase(_Access({grant})),
+        );
+        addTearDown(access.close);
+        await access.load(preferredBranchId: 1);
+        await tester.pumpWidget(
+          buildTestApp(
+            home: Scaffold(
+              body: StockDashboard(
+                repository: reader,
+                access: access,
+                uri: Uri.parse(
+                  grant == InventoryScope.read
+                      ? '/inventory?metric=low&branch=1&warehouse=2'
+                      : '/inventory',
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(reader.calls, isEmpty);
+      }
+    },
+  );
+
+  testWidgets(
+    'each metric requests its scoped page and returns to selected warehouse',
+    (tester) async {
+      setScreenSize(tester, const Size(1366, 1000));
+      final access = AccessCubit(
+        getMyAccess: GetMyAccessUseCase(_Access({InventoryScope.read})),
+      );
+      addTearDown(access.close);
+      await access.load(preferredBranchId: 1);
+      final reader = _Reader();
+      final router = GoRouter(
+        initialLocation: '/inventory?warehouse=1',
+        routes: [
+          GoRoute(
+            path: '/inventory',
+            builder: (_, state) => Scaffold(
+              body: StockDashboard(
+                repository: reader,
+                access: access,
+                uri: state.uri,
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(buildTestApp(router: router));
       await tester.pumpAndSettle();
-      await tester.tap(target);
-      await tester.pumpAndSettle();
-      expect(reader.metrics.last, metric);
-      expect(reader.calls.last.$2, [1]);
-      expect(reader.calls.last.$3, metric.section);
-      router.pop();
-      await tester.pumpAndSettle();
-      expect(target, findsOneWidget);
-    }
-  });
+      for (final metric in StockMetric.values) {
+        final target = find.byKey(
+          ValueKey<(StockMetric, int?)>((
+            metric,
+            metric == StockMetric.incoming || metric == StockMetric.outgoing
+                ? 1
+                : null,
+          )),
+        );
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+        expect(reader.metrics.last, metric);
+        expect(reader.calls.last.$2, [1]);
+        expect(reader.calls.last.$3, metric.section);
+        router.pop();
+        await tester.pumpAndSettle();
+        expect(target, findsOneWidget);
+      }
+    },
+  );
   test('scope excludes other branches and gates central separately', () async {
     for (final grant in [false, true]) {
       final result = await _Access({
@@ -289,10 +332,15 @@ void main() {
         hasLength(1),
       );
       expect(reader.cancelled, greaterThan(0));
+      expect(c.lastSuccess(StockSection.activity), isNotNull);
+      reader.fail = true;
+      await c.load(StockSection.activity);
+      expect(c.state[StockSection.activity], isA<Unavailable>());
+      expect(c.lastSuccess(StockSection.activity), isNotNull);
       await c.close();
       final empty = StockDashboardCubit(reader, 1, [], null);
       await empty.refresh();
-      expect(reader.calls, hasLength(6));
+      expect(reader.calls, hasLength(7));
       await empty.close();
     },
   );

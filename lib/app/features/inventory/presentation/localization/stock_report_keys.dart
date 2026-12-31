@@ -37,6 +37,10 @@ enum StockReportKeys implements AppKey {
     ar: 'النطاق غير متاح لهذا الحساب',
     en: 'Scope unavailable to this account',
   ),
+  stale(
+    ar: 'البيانات قديمة · آخر قراءة ناجحة {time}',
+    en: 'Out of date · last successful read {time}',
+  ),
   refresh(ar: 'تحديث', en: 'Refresh'),
   time(ar: 'آخر تحديث {time}', en: 'Updated {time}'),
   limit(

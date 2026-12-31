@@ -61,6 +61,15 @@ begin
      r:=get_inventory_dashboard(q||jsonb_build_object('metric',k,'offset',i,'section',case when k in ('transit','incoming','outgoing') then 'transfers' else 'stock' end));
      assert (r->>'total')::int=n;
      assert jsonb_array_length(r->'rows')=(case when i<n then 1 else 0 end);
+     if i<n then
+       case k
+         when 'available' then assert (r#>>'{rows,0,product_id}')::int=1;
+         when 'depleted' then assert (r#>>'{rows,0,product_id}')::int=(array[2,4])[i+1];
+         when 'damaged' then assert (r#>>'{rows,0,product_id}')::int=3;
+         when 'low' then assert (r#>>'{rows,0,variant_id}')::int=(array[1,5])[i+1];
+         else assert (r#>>'{rows,0,id}')::int=1;
+       end case;
+     end if;
    end loop;
  end loop;
  assert get_inventory_dashboard(q||'{"section":"transfers"}') @> '{"transit":1,"total":2}';

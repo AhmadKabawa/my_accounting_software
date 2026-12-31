@@ -32,6 +32,8 @@ class StockDashboardCubit extends Cubit<Map<StockSection, ReportLoad>> {
   final StockMetric? metric;
   final _requests = <StockSection, void Function()>{};
   final _epochs = <StockSection, int>{};
+  final _lastSuccess = <StockSection, DateTime>{};
+  DateTime? lastSuccess(StockSection section) => _lastSuccess[section];
   int days = 7;
   int offset = 0;
 
@@ -46,6 +48,7 @@ class StockDashboardCubit extends Cubit<Map<StockSection, ReportLoad>> {
     if (isClosed || ids.isEmpty) return;
     _requests[section]?.call();
     final epoch = _epochs[section] = (_epochs[section] ?? 0) + 1;
+    if (period != null || start != null) _lastSuccess.remove(section);
     days = period ?? days;
     offset = start ?? offset;
     emit({...state, section: const Fetching()});
@@ -64,6 +67,7 @@ class StockDashboardCubit extends Cubit<Map<StockSection, ReportLoad>> {
       result = null;
     }
     if (isClosed || epoch != _epochs[section]) return;
+    if (result != null) _lastSuccess[section] = result.asOf;
     emit({
       ...state,
       section: result == null ? const Unavailable() : Loaded(result),

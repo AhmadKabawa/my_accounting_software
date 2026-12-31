@@ -17,7 +17,15 @@ class _ReportBody extends StatelessWidget {
         ? Wrap(
             spacing: gap,
             children: [
-              const AppText(_K.failed),
+              if (cubit.lastSuccess(s) case final DateTime last)
+                AppText.raw(
+                  _K.stale.tr(
+                    context: context,
+                    namedArgs: {'time': _date(context, last)},
+                  ),
+                )
+              else
+                const AppText(_K.failed),
               AppButton(CommonKeys.retry, onPressed: () => cubit.load(s)),
             ],
           )
@@ -232,7 +240,7 @@ class _ReportBody extends StatelessWidget {
               queue(StockSection.stock),
               queue(StockSection.transfers),
               queue(StockSection.drafts),
-            ], max: 3),
+            ], max: 3, wide: true),
             queue(StockSection.activity),
           ],
         ],
