@@ -384,8 +384,12 @@ class AppRouter {
                 path: InventoryRoutes.balances.path,
                 name: InventoryRoutes.balances.name,
                 builder: (_, state) => InventoryPage(
-                  warehouse: int.tryParse(state.uri.queryParameters['warehouse'] ?? ''),
-                  product: int.tryParse(state.uri.queryParameters['product'] ?? ''),
+                  warehouse: int.tryParse(
+                    state.uri.queryParameters['warehouse'] ?? '',
+                  ),
+                  product: int.tryParse(
+                    state.uri.queryParameters['product'] ?? '',
+                  ),
                   repository: sl<InventoryRepository>(),
                   flashMessages: sl<FlashMessages>(),
                   access: accessCubit,
@@ -532,7 +536,9 @@ class AppRouter {
                 path: InventoryRoutes.history.path,
                 name: InventoryRoutes.history.name,
                 builder: (_, state) => InventoryPage(
-                  warehouse: int.tryParse(state.uri.queryParameters['warehouse'] ?? ''),
+                  warehouse: int.tryParse(
+                    state.uri.queryParameters['warehouse'] ?? '',
+                  ),
                   repository: sl<InventoryRepository>(),
                   flashMessages: sl<FlashMessages>(),
                   access: accessCubit,

@@ -15,3 +15,9 @@
 | Outstanding environment checks | Real JWT/RLS, production-scale EXPLAIN, native Windows, physical touch devices and assistive technology remain unverified. No persistent migration was run. |
 
 Deployment dependency: approve and validate migration 150 separately before enabling the feature in a deployed client.
+
+## Flutter captures
+
+[Run 53033116108](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/53033116108) passed the rollback fixture and the dedicated Flutter suite. The test-only reader supplies sample values. All 20 PNGs were generated. Visual review prompted wider queue columns at tablet widths. The subsequent commit applies the formatter to touched code and preserves representative captures.
+
+[Desktop RTL](inventory-dashboard/inventory-1366-true-false.png) · [Tablet LTR](inventory-dashboard/inventory-900-false-true.png) · [Phone RTL](inventory-dashboard/inventory-360-true-true.png)

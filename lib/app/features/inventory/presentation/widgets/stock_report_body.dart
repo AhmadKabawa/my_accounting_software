@@ -236,11 +236,16 @@ class _ReportBody extends StatelessWidget {
             const AppText(_K.sites, type: AppTextType.titleMedium),
             for (final w in sites) location(w),
             const AppText(_K.review, type: AppTextType.titleMedium),
-            _grid(context, [
-              queue(StockSection.stock),
-              queue(StockSection.transfers),
-              queue(StockSection.drafts),
-            ], max: 3, wide: true),
+            _grid(
+              context,
+              [
+                queue(StockSection.stock),
+                queue(StockSection.transfers),
+                queue(StockSection.drafts),
+              ],
+              max: 3,
+              wide: true,
+            ),
             queue(StockSection.activity),
           ],
         ],

@@ -104,7 +104,15 @@ class _InventoryPageState extends State<InventoryPage> {
       final scope = InventoryScope(state.isReady ? state.snapshot : null);
       if (scope.canRead) {
         _authorizedList = _InventoryList(
-          key: ValueKey((scope, state.selectedBranchId, widget.variant, widget.warehouse, widget.product, widget.repository, widget.access)),
+          key: ValueKey((
+            scope,
+            state.selectedBranchId,
+            widget.variant,
+            widget.warehouse,
+            widget.product,
+            widget.repository,
+            widget.access,
+          )),
           repository: widget.repository,
           access: widget.access,
           flashMessages: widget.flashMessages,

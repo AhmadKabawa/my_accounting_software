@@ -152,28 +152,32 @@ class _ScopedDashboardState extends State<_ScopedDashboard> {
   }
 }
 
-Widget _grid(BuildContext context, List<Widget> children, {int max = 5, bool wide = false}) =>
-    LayoutBuilder(
-      builder: (context, box) {
-        final gap = context.ui.spacing.sm;
-        final min = MediaQuery.textScalerOf(
-          context,
-        ).scale(AppComponentSize.fieldSmallWidth.of(context));
-        final itemWidth = wide ? min * 2 : min;
-        final columns = ((box.maxWidth + gap) / (itemWidth + gap)).floor().clamp(
-          1,
-          max,
-        );
-        final width = (box.maxWidth - gap * (columns - 1)) / columns;
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: [
-            for (final child in children) SizedBox(width: width, child: child),
-          ],
-        );
-      },
+Widget _grid(
+  BuildContext context,
+  List<Widget> children, {
+  int max = 5,
+  bool wide = false,
+}) => LayoutBuilder(
+  builder: (context, box) {
+    final gap = context.ui.spacing.sm;
+    final min = MediaQuery.textScalerOf(
+      context,
+    ).scale(AppComponentSize.fieldSmallWidth.of(context));
+    final itemWidth = wide ? min * 2 : min;
+    final columns = ((box.maxWidth + gap) / (itemWidth + gap)).floor().clamp(
+      1,
+      max,
     );
+    final width = (box.maxWidth - gap * (columns - 1)) / columns;
+    return Wrap(
+      spacing: gap,
+      runSpacing: gap,
+      children: [
+        for (final child in children) SizedBox(width: width, child: child),
+      ],
+    );
+  },
+);
 
 String _date(BuildContext context, DateTime date) =>
     '${MaterialLocalizations.of(context).formatShortDate(date)} · ${TimeOfDay.fromDateTime(date).format(context)}';
