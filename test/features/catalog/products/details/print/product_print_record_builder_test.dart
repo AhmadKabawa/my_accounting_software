@@ -11,6 +11,32 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   late ProductPrintData data;
   late ProductPrintItem item;
+  test('comparison is explicit, never promotes a missing or approximate price', () {
+    PrintRecord build(int current, {bool fx = false, int? previous = 20}) =>
+        ProductPrintRecordBuilder.build(ProductPrintItem({
+          'prices': [
+            for (final id in [20, 21])
+              {
+                'price_list_id': id, 'status': 'ok',
+                'values': [
+                  {'currency_id': 1, 'amount': id == 20 ? 50 : current, 'approximate': fx},
+                ],
+              },
+          ],
+        }), ProductPrintBuildOptions(
+          selection: ProductPrintSelection(
+            priceListIds: [20, 21], currencyIds: [1], previousListId: previous,
+          ),
+          currencies: const [ProductPrintCurrency(id: 1, code: 'USD', symbol: null, decimalPlaces: 2)],
+          priceLists: const [],
+        )).record;
+    expect((build(30)['previousPrice'] as PrintMoneyValue).strikeThrough, isTrue);
+    expect((build(30)['price'] as PrintMoneyValue).format(), contains('30'));
+    expect(build(50)['previousPrice'], isNull);
+    expect(build(60)['previousPrice'], isNull);
+    expect(build(30, fx: true)['previousPrice'], isNull);
+    expect(build(30, previous: null)['previousPrice'], isNull);
+  });
 
   setUp(() {
     final json =

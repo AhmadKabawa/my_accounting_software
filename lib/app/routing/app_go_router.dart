@@ -4,7 +4,7 @@ import 'package:accounting_software/app/features/home/presentation/routing/home_
 import 'package:accounting_software/app/features/sales_portal/presentation/routing/portal_go_routes.dart';
 import 'package:accounting_software/app/features/sales_portal/presentation/routing/sales_portal_routes.dart';
 import 'package:accounting_software/app/features/home/domain/dashboard.dart';
-import 'package:accounting_software/app/routing/dashboard_plan.dart';
+import 'package:accounting_software/app/routing/finance_insights.dart';
 import 'package:accounting_software/app/features/admin/presentation/routing/admin_routes.dart';
 import 'package:accounting_software/app/features/admin/domain/admin_models.dart';
 import 'package:accounting_software/app/features/admin/presentation/admin_account_link.dart';
@@ -245,7 +245,7 @@ class AppRouter {
           StatefulShellBranch(
             routes: buildHomeGoRoutes(
               registeredRoutes: registeredRoutes,
-              planner: buildDashboardPlan,
+              planner: dashboardWithFinance,
               repository: () => sl<DashboardRepository>(),
             ),
           ),
@@ -291,7 +291,7 @@ class AppRouter {
               ...buildBanksGoRoutes(accessCubit: accessCubit),
               ...buildCashboxesGoRoutes(accessCubit: accessCubit),
               ...buildFinancialAccountsGoRoutes(accessCubit: accessCubit),
-              ...buildFinanceGoRoutes(),
+              ...buildFinanceGoRoutes(overview: financeLanding),
               ...buildAccountingGoRoutes(),
               GoRoute(
                 path: ReportsRoutes.center.path,

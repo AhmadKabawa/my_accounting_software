@@ -38,11 +38,12 @@ final class PrintTextValue extends PrintValue {
 }
 
 final class PrintMoneyValue extends PrintValue {
-  const PrintMoneyValue(this.value, this.display, {this.approximate = false, this.rateAt});
+  const PrintMoneyValue(this.value, this.display, {this.approximate = false, this.rateAt, this.strikeThrough = false});
 
   final Money value;
   final CurrencyDisplay display;
   final bool approximate;
+  final bool strikeThrough;
   final String? rateAt;
 
   String get _rateSuffix => approximate && rateAt != null && rateAt!.isNotEmpty ? ' ($rateAt)' : '';

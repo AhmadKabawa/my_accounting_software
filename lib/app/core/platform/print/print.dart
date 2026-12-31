@@ -31,3 +31,4 @@ export 'transport/system_print_transport.dart';
 export 'application/print_document_service.dart';
 export 'device/printer_settings_validator.dart';
 export 'device/printer_device_catalog.dart';
+export 'compose/print_stationery.dart';

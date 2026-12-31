@@ -46,7 +46,9 @@ final class ComposedRecord {
 }
 
 final class ComposedDocument {
+  final bool useStationery;
   ComposedDocument({
+    this.useStationery = false,
     required this.template,
     required Iterable<ComposedRecord> records,
     required Iterable<PrintCompositionIssue> issues,
