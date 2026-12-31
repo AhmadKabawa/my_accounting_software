@@ -13,5 +13,5 @@
 | 4 | P4 | #429، #430، #431 | 2026-12-31 | [تقرير المرحلة](sales-portal-P4-report.md) | مدمج في 2f160684 |
 | 5 | P5 | #429، #430، #431 | 2026-12-31 | [تقرير المرحلة](sales-portal-P5-report.md) | مدمج في 2f160684 |
 | 6 | P6 | #429، #430، #431 | 2026-12-31 | [تقرير المرحلة](sales-portal-P6-report.md) | مدمج في 2f160684 |
-| 7 | واجهة | feat/sales-portal-p7-ui | 2026-12-31 | [قيد التنفيذ](sales-portal-P7-report.md) | التحقق معلق |
-| 8 | تكامل | بعد P7 و#432 | | معلق | لا نشر |
+| 7 | واجهة | feat/sales-portal-p7-ui #434 | 2026-12-31 | [قيد التنفيذ](sales-portal-P7-report.md) | التحقق معلق |
+| 8 | تكامل | feat/sales-portal-p8-acceptance | 2026-12-31 | [قبول جزئي](sales-portal-P8-report.md) | لا نشر |
