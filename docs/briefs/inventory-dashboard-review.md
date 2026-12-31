@@ -21,3 +21,15 @@ Deployment dependency: approve and validate migration 150 separately before enab
 [Run 53033116108](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/53033116108) passed the rollback fixture and the dedicated Flutter suite. The test-only reader supplies sample values. All 20 PNGs were generated. Visual review prompted wider queue columns at tablet widths. The subsequent commit applies the formatter to touched code and preserves representative captures.
 
 [Desktop RTL](inventory-dashboard/inventory-1366-true-false.png) · [Tablet LTR](inventory-dashboard/inventory-900-false-true.png) · [Phone RTL](inventory-dashboard/inventory-360-true-true.png)
+
+### Complete image matrix
+
+Each file name ends with width, RTL and dark-mode flags. The images are unmodified Flutter test renders.
+
+| Width | Arabic light | Arabic dark | English light | English dark |
+|---|---|---|---|---|
+| 360 | [PNG](inventory-dashboard/inventory-360-true-false.png) | [PNG](inventory-dashboard/inventory-360-true-true.png) | [PNG](inventory-dashboard/inventory-360-false-false.png) | [PNG](inventory-dashboard/inventory-360-false-true.png) |
+| 600 | [PNG](inventory-dashboard/inventory-600-true-false.png) | [PNG](inventory-dashboard/inventory-600-true-true.png) | [PNG](inventory-dashboard/inventory-600-false-false.png) | [PNG](inventory-dashboard/inventory-600-false-true.png) |
+| 900 | [PNG](inventory-dashboard/inventory-900-true-false.png) | [PNG](inventory-dashboard/inventory-900-true-true.png) | [PNG](inventory-dashboard/inventory-900-false-false.png) | [PNG](inventory-dashboard/inventory-900-false-true.png) |
+| 1200 | [PNG](inventory-dashboard/inventory-1200-true-false.png) | [PNG](inventory-dashboard/inventory-1200-true-true.png) | [PNG](inventory-dashboard/inventory-1200-false-false.png) | [PNG](inventory-dashboard/inventory-1200-false-true.png) |
+| 1366 | [PNG](inventory-dashboard/inventory-1366-true-false.png) | [PNG](inventory-dashboard/inventory-1366-true-true.png) | [PNG](inventory-dashboard/inventory-1366-false-false.png) | [PNG](inventory-dashboard/inventory-1366-false-true.png) |
