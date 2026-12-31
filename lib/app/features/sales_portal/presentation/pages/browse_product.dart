@@ -1,21 +1,23 @@
-import '../cart/portal_cart_actions.dart';
-import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'dart:async';
+
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_details_panel/app_details_panel.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../domain/portal_catalog_models.dart';
 import '../../domain/portal_catalog_repository.dart';
 import '../../domain/portal_common.dart';
 import '../../domain/portal_product_models.dart';
+import '../cart/portal_cart_actions.dart';
 import '../localization/portal_keys.dart';
 import '../routing/sales_portal_routes.dart';
+import '../widgets/branch_availability.dart';
 import '../widgets/product_card.dart';
+import '../widgets/product_facts.dart';
+import '../widgets/related_products.dart';
 import 'product_details_page.dart';
 
 class BrowseProduct extends StatefulWidget {
@@ -44,23 +46,59 @@ class _ProductState extends State<BrowseProduct> {
   int? color, size;
   AppKey? failure, stockError;
   bool panel = false, disabled = false;
-  int request = 0;
+  int request = 0, generation = 0;
+  List<PortalProductSummary>? links = const [];
   List<PortalBranchStockRow>? rows;
   bool get customer => widget.audience == PortalAudience.customer;
 
   @override
   void initState() {
     super.initState();
-    load();
+    unawaited(load());
+  }
+
+  @override
+  void didUpdateWidget(BrowseProduct oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.branch == oldWidget.branch &&
+        widget.productId == oldWidget.productId &&
+        widget.variantId == oldWidget.variantId &&
+        widget.audience == oldWidget.audience &&
+        widget.allowBranches == oldWidget.allowBranches &&
+        identical(widget.repository, oldWidget.repository)) {
+      return;
+    }
+    request++;
+    details = null;
+    links = const [];
+    panel = disabled = false;
+    color = size = null;
+    rows = null;
+    failure = stockError = null;
+    unawaited(load());
+  }
+
+  Future<void> loadLinks(PortalProductDetails product) async {
+    final token = generation;
+    final result = await categoryLinks(
+      repository: widget.repository,
+      branch: widget.branch,
+      audience: widget.audience,
+      category: product.category?.id,
+      product: product.id,
+    );
+    if (!mounted || generation != token) return;
+    setState(() => links = result);
   }
 
   Future<void> load() async {
+    final token = ++generation;
     final response = await widget.repository.productDetails(
       widget.branch,
       widget.productId,
       audience: widget.audience,
     );
-    if (!mounted) return;
+    if (!mounted || token != generation) return;
     setState(
       () => response.fold(
         (e) {
@@ -78,11 +116,16 @@ class _ProductState extends State<BrowseProduct> {
           final match = product.variants
               .where((v) => v.variantId == widget.variantId)
               .firstOrNull;
-          color = match?.productColorId;
+          color = match == null && product.colors.length == 1
+              ? product.colors.single.productColorId
+              : match?.productColorId;
           size = match?.sizeId;
         },
       ),
     );
+    if (details case final product?) {
+      unawaited(loadLinks(product));
+    }
   }
 
   void back() {
@@ -136,48 +179,39 @@ class _ProductState extends State<BrowseProduct> {
   Widget build(BuildContext context) {
     final product = details;
     if (product == null) {
-      if (failure == null) return const Center(child: AppLoadingIndicator());
-      return Center(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppText(failure!),
-              AppButton(
-                CommonKeys.retry,
-                onPressed: () {
-                  setState(() => failure = null);
-                  load();
-                },
-              ),
-              AppButton(PortalKeys.catalog, onPressed: back),
-            ],
-          ),
+      return DetailPageTemplate(
+        titleKey: PortalKeys.product,
+        sections: const [],
+        breadcrumb: AppBreadcrumb(
+          items: [
+            AppBreadcrumbItem(label: PortalKeys.catalog, onTap: back),
+            const AppBreadcrumbItem(label: PortalKeys.product),
+          ],
         ),
+        state: failure == null ? AppPageState.loading : AppPageState.error,
+        errorKey: failure,
+        onRetry: failure == null ? null : () {
+          setState(() => failure = null);
+          unawaited(load());
+        },
       );
     }
     final variants = product.variants.where((v) => v.productColorId == color);
     final matches = variants.where((v) => v.sizeId == size);
     final variant = matches.length == 1 ? matches.single : null;
-    final images = product.images.where(
-      (i) =>
-          color == null ||
-          i.productColorId == color ||
-          i.productColorId == null,
-    );
-    final urls = <String>{
-      if (color != null)
-        for (final c in product.colors.where((c) => c.productColorId == color))
-          ...c.imageUrls,
-      if (color != null)
-        for (final i in images.where((i) => i.productColorId == color)) i.url,
-      for (final i in images.where((i) => i.isPrimary)) i.url,
-      for (final i in images) i.url,
-    };
     final page = PortalProductPage(
       name: product.name,
       brand: product.brand?.name,
-      images: urls.toList(),
+      category: product.category?.name,
+      description: product.description,
+      model: product.modelCode,
+      images: productPhotos(product, color),
+      alt: {
+        for (final image in product.images)
+          if (image.alt?.isNotEmpty == true) image.url: image.alt!,
+      },
+      hex: {for (final c in product.colors) c.productColorId: c.hex},
+      onCustomer: customer ? null : widget.onCustomer,
       onBack: back,
       color: color,
       size: size,
@@ -201,9 +235,11 @@ class _ProductState extends State<BrowseProduct> {
       stock: variant == null
           ? null
           : portalBadge(variant.stock, customer: customer),
-      price: variant?.price == null || product.currency == null
-          ? null
-          : PortalPrice(minimum: variant!.price!, currency: product.currency!),
+      price: selectionPrice(
+        product,
+        size != null ? matches : color != null ? variants : product.variants,
+      ),
+      codes: customer ? const [] : variantCodes(variant),
       onOtherBranches:
           !customer &&
               !disabled &&
@@ -213,85 +249,33 @@ class _ProductState extends State<BrowseProduct> {
           ? () => branches(variant.variantId)
           : null,
       onAdd: customer ? null : portalAddAction(context, product, variant),
-      fields: _fields(context, product),
+      fields: specifications(product),
+      composition: composition(context, product),
+      related: links?.isEmpty == true
+          ? null
+          : RelatedProducts(
+              items: links,
+              open: (id) => context.pushReplacement(PortalRoutes.productFor(id)),
+              retry: () {
+                setState(() => links = const []);
+                unawaited(loadLinks(product));
+              },
+            ),
     );
     return Stack(
       fit: StackFit.expand,
       children: [
-        ExcludeFocus(
-          excluding: panel,
-          child: customer || widget.onCustomer == null
-              ? page
-              : Column(children: [
-                  AppButton(PortalKeys.customerView, onPressed: widget.onCustomer),
-                  Expanded(child: page),
-                ]),
-        ),
+        ExcludeFocus(excluding: panel, child: page),
         if (panel && variant != null) ...[
           const ModalBarrier(dismissible: false),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: AppDetailsPanel(
-              titleKey: PortalKeys.other,
-              closeLabelKey: CommonKeys.cancel,
-              onClose: close,
-              flexibleBody: true,
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (stockError != null) ...[
-                      AppText(stockError!),
-                      AppButton(
-                        CommonKeys.retry,
-                        onPressed: () => branches(variant.variantId),
-                      ),
-                    ] else if (rows == null)
-                      const AppLoadingIndicator()
-                    else if (rows!.isEmpty)
-                      const AppText(PortalKeys.noResults)
-                    else
-                      for (final row in rows!)
-                        Wrap(
-                          children: [
-                            AppText.raw(row.branchName),
-                            ?portalBadge(row.stock, customer: false),
-                          ],
-                        ),
-                  ],
-                ),
-              ),
-            ),
+          BranchAvailability(
+            rows: rows,
+            error: stockError,
+            close: close,
+            retry: () => branches(variant.variantId),
           ),
         ],
       ],
     );
   }
-}
-
-List<AppDetailField> _fields(BuildContext context, PortalProductDetails p) {
-  final primary = PortalKeys.primary.tr(context: context);
-  final values = {
-    PortalKeys.category: p.category?.name,
-    PortalKeys.model: p.modelCode,
-    PortalKeys.description: p.description,
-    PortalKeys.materials: p.materials
-        .map((m) => '${m.name} ${m.percentage}%')
-        .join(' · '),
-    PortalKeys.fabrics: p.fabrics
-        .map((f) => [f.name, if (f.isPrimary) primary, ?f.notes].join(' · '))
-        .join('\n'),
-    PortalKeys.care: p.care
-        .map((c) => [c.name, ?c.notes].join(' · '))
-        .join('\n'),
-    PortalKeys.sport: p.sports.join(' · '),
-    PortalKeys.season: p.seasons.join(' · '),
-    PortalKeys.gender: p.genders.join(' · '),
-    PortalKeys.age: p.ageGroups.join(' · '),
-  };
-  return [
-    for (final entry in values.entries)
-      if (entry.value?.isNotEmpty == true)
-        AppDetailField(entry.key, AppText.raw(entry.value!)),
-  ];
 }
