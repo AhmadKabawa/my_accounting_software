@@ -79,10 +79,12 @@ final class PrintDocumentService {
     return _render(document, settings, includeRaster: includeRaster);
   }
 
-  /// Reuses the shared page renderer and PDF encoder without printer settings.
+  /// Uses stationery for opted-in reports without dispatching to a printer.
   Future<Uint8List> exportPdf(ComposedDocument document) async {
     final rendered = await renderer.render(
-      document,
+      document.useStationery
+          ? (await settingsForRole(document.template.printerRole)).stationery.apply(document)
+          : document,
       dpi: 150,
       includeRgba: false,
     );
@@ -175,7 +177,7 @@ final class PrintDocumentService {
     required bool includeRaster,
   }) async {
     final rendered = await renderer.render(
-      document,
+      settings.stationery.apply(document),
       dpi: settings.dpi,
       includeRaster: includeRaster,
     );

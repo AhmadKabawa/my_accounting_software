@@ -41,60 +41,65 @@ class SalesReceipt {
         AmountFormatter.format(value, currency: row.currency);
     final title = label(returns ? SalesKeys.returnDocument : SalesKeys.invoice);
     final date = salesDateLabel(context, row.date);
-    final lines = [
-      '$title · ${row.number}',
-      if (copy) label(SalesKeys.copy),
-      snapshot?.branch ?? row.branch,
-      if (snapshot?.cashier ?? row.cashier case final cashier?) cashier,
-      if (snapshot?.customer ?? row.customer case final customer?) customer,
-      date,
-      if (returns) '${label(SalesKeys.originalInvoice)} · ${row.invoiceNumber}',
-      if (document.invoiceCode case final code? when !returns) code,
+    final body = receiptBody([
+      printLine('$title · ${row.number}', id: 'title', size: 12, bold: true, align: PrintTextAlignment.center),
+      if (copy) printLine(label(SalesKeys.copy)),
+      printLine(snapshot?.branch ?? row.branch),
+      if (snapshot?.cashier ?? row.cashier case final cashier?) printLine(cashier, id: 'operator'),
+      if (snapshot?.customer ?? row.customer case final customer?) printLine(customer),
+      printLine(date),
+      if (returns) printLine('${label(SalesKeys.originalInvoice)} · ${row.invoiceNumber}'),
+      if (document.invoiceCode case final code? when !returns) printLine(code),
+      printRule(),
       if (snapshot != null)
         for (final item in snapshot.lines) ...[
-          [
+          printLine([
             item.product,
             item.color,
             item.size,
             item.sku,
-          ].whereType<String>().join(' · '),
-          '${item.quantity} × ${amount(item.price)} = ${amount(item.net)}',
+          ].whereType<String>().join(' · '), bold: true),
+          printLine('${item.quantity} × ${amount(item.price)} = ${amount(item.net)}'),
         ]
       else
         for (final item in document.lines) ...[
-          [
+          printLine([
             item.product,
             item.color,
             item.size,
             item.sku,
-          ].whereType<String>().join(' · '),
-          '${item.quantity} × ${amount(item.price)} = ${amount(item.net)}',
+          ].whereType<String>().join(' · '), bold: true),
+          printLine('${item.quantity} × ${amount(item.price)} = ${amount(item.net)}'),
           if (item.discount case final discount? when discount.isPositive)
-            '${label(SalesKeys.discount)} · ${amount(discount)}',
+            printLine('${label(SalesKeys.discount)} · ${amount(discount)}'),
           if (item.condition case final condition?)
-            label(conditionLabel(condition)),
-          if (item.reason case final reason?) reason,
+            printLine(label(conditionLabel(condition))),
+          if (item.reason case final reason?) printLine(reason),
         ],
+      printRule(),
       if (!returns) ...[
-        '${label(SalesKeys.subtotal)} · ${amount(document.subtotal)}',
-        '${label(SalesKeys.discount)} · ${amount(document.discount)}',
-        '${label(SalesKeys.tax)} · ${amount(document.tax)}',
-        '${label(SalesKeys.rounding)} · ${amount(document.rounding)}',
+        printLine('${label(SalesKeys.subtotal)} · ${amount(document.subtotal)}'),
+        printLine('${label(SalesKeys.discount)} · ${amount(document.discount)}'),
+        printLine('${label(SalesKeys.tax)} · ${amount(document.tax)}'),
+        printLine('${label(SalesKeys.rounding)} · ${amount(document.rounding)}'),
       ],
-      '${label(SalesKeys.amount)} · ${amount(row.total)}',
-      if (row.refundMethod case final method?) label(refundLabel(method)),
+      printRule(0.5),
+      printLine('${label(SalesKeys.amount)} · ${amount(row.total)}', id: 'total', size: 13, bold: true, align: PrintTextAlignment.center),
+      printRule(0.5),
+      if (row.refundMethod case final method?) printLine(label(refundLabel(method))),
       if (snapshot != null) ...[
-        '${label(SalesKeys.paidAmount)} · ${amount(snapshot.paid)}',
-        '${label(SalesKeys.remainingBalance)} · ${amount(snapshot.remaining)}',
+        printLine('${label(SalesKeys.paidAmount)} · ${amount(snapshot.paid)}'),
+        printLine('${label(SalesKeys.remainingBalance)} · ${amount(snapshot.remaining)}'),
         for (final tender in snapshot.tenders)
-          '${label(tenderMethod(tender.method))} · ${_native(tender.tender)} · ${amount(tender.settled)}',
+          printLine('${label(tenderMethod(tender.method))} · ${_native(tender.tender)} · ${amount(tender.settled)}'),
         if (snapshot.change case final change?)
-          '${label(SalesKeys.changeGiven)} · ${_native(change)}',
+          printLine('${label(SalesKeys.changeGiven)} · ${_native(change)}'),
       ] else
         for (final payment in document.payments)
-          '${label(paymentMethod(payment))} · ${amount(payment.amount)}',
-    ];
-    return PrintComposer.compose(
+          printLine('${label(paymentMethod(payment))} · ${amount(payment.amount)}'),
+    ]);
+    return ComposedDocument(
+      useStationery: true,
       template: PrintTemplate(
         id: 'sales.receipt',
         name: title,
@@ -109,21 +114,10 @@ class SalesReceipt {
           leftMm: 3,
           rightMm: 3,
         ),
-        elements: const [
-          PrintTextFieldElement(fieldId: 'receipt', fontSizePt: 9),
-        ],
+        elements: [body.templateElement],
       ),
-      records: [
-        PrintRecord({'receipt': PrintTextValue(lines.join('\n'))}),
-      ],
-      registry: PrintFieldRegistry(const [
-        PrintFieldDefinition(
-          id: 'receipt',
-          group: 'sales',
-          type: PrintFieldType.text,
-          labelKey: SalesKeys.printReceipt,
-        ),
-      ]),
+      records: [ComposedRecord([body])],
+      issues: const [],
     );
   }
 }

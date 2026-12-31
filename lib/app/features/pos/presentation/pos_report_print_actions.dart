@@ -76,6 +76,12 @@ class _PosReportPrintActionsState extends State<PosReportPrintActions> {
               variant: AppButtonVariant.outlined,
             ),
             AppButton(
+              PosKeys.printA4,
+              onPressed: _busy ? null : () => _print(210),
+              icon: AppIcons.printer,
+              variant: AppButtonVariant.outlined,
+            ),
+            AppButton(
               PosKeys.print80,
               onPressed: _busy ? null : () => _print(80),
               icon: AppIcons.printer,

@@ -1,6 +1,18 @@
 import '../translations/app_key.dart';
 
 enum PrintTemplateKeys implements AppKey {
+  stationery(ar: 'هوية الطباعة على هذا الجهاز', en: 'Stationery on this device'),
+  stationeryHint(ar: 'خاص بهذا الدور. اترك الحقول فارغة للتصميم الأصلي. الصق JSON في سطر واحد ثم اضغط تطبيق.', en: 'For this role only. Leave blank for the built-in layout. Paste single-line JSON and apply.'),
+  stationeryPhone(ar: 'هاتف المتجر', en: 'Store phone'),
+  stationeryLogo(ar: 'مسار الشعار ضمن print-assets', en: 'Logo path in print-assets'),
+  stationeryLayout(ar: 'تصميم خارجي JSON', en: 'External JSON layout'),
+  showPhone(ar: 'إظهار الهاتف', en: 'Show phone'),
+  showLogo(ar: 'إظهار الشعار', en: 'Show logo'),
+  showOperator(ar: 'إظهار الكاشير', en: 'Show cashier'),
+  showInvoiceBarcode(ar: 'إظهار باركود الفاتورة', en: 'Show invoice barcode'),
+  specs70x100(ar: 'بطاقة المواصفات 70 × 100', en: 'Specifications 70 × 100'),
+  previousList(ar: 'قائمة السعر قبل الحسم', en: 'Price list before discount'),
+  normalLists(ar: 'عرض القائمتين دون مقارنة', en: 'Show both lists without comparison'),
   close(ar: 'إغلاق', en: 'Close'),
   tab(ar: 'الطباعة', en: 'Print'),
   copies(ar: 'النسخ', en: 'Copies'),

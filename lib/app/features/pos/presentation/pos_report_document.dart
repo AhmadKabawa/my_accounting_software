@@ -155,6 +155,24 @@ ComposedDocument _compose({
   required String title,
   required List<String> lines,
 }) {
+  if (widthMm == 210) {
+    const count = 19;
+    final body = lines.skip(1).toList();
+    return printA4(
+      id: 'builtin.pos.report.$kind.a4',
+      title: title,
+      pages: [
+        for (var i = 0; i < body.length || i == 0; i += count)
+          [
+            for (var j = i; j < body.length && j < i + count; j++)
+              if (body[j].isEmpty)
+                printRule()
+              else
+                printLine(body[j], bold: j == 0 || body[j - 1].isEmpty, size: 10),
+          ],
+      ],
+    );
+  }
   if (widthMm != 58 && widthMm != 80) {
     throw ArgumentError.value(widthMm, 'widthMm');
   }
