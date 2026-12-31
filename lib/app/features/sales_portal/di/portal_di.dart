@@ -5,8 +5,14 @@ import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import '../data/portal_rpc.dart';
 import '../data/portal_settings_repository_impl.dart';
 import '../domain/portal_settings_repository.dart';
+import '../data/portal_cart_repository_impl.dart';
+import '../domain/portal_cart_repository.dart';
 
 void initPortalDI() {
+  sl.registerLazySingleton<PortalCartRepository>(
+    () => PortalCartRepositoryImpl(sl<PortalRpc>()),
+  );
+
   sl.registerLazySingleton<PortalCatalogRepository>(
     () => PortalCatalogRepositoryImpl(sl<PortalRpc>()),
   );
