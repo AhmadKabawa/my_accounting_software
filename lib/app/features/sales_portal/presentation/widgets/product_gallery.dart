@@ -96,7 +96,7 @@ class _ProductGalleryState extends State<ProductGallery> {
                   mainAxisSize: MainAxisSize.min,
                   spacing: gap,
                   children: [
-                    AppIcon(AppIcons.image, size: AppIconSize.huge, color: theme.outline),
+                    const AppIcon(AppIcons.image, size: AppIconSize.huge, tone: AppIconTone.neutral),
                     const AppText(PortalKeys.noPhoto, type: AppTextType.bodySmall),
                   ],
                 ),

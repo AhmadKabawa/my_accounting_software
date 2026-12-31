@@ -152,7 +152,22 @@ class PortalProductPage extends StatelessWidget {
         else if (size == null)
           const AppText(PortalKeys.chooseSize, type: AppTextType.bodySmall),
       ],
-      if (codes.isNotEmpty) AppDetailFields(fields: codes),
+      if (codes.isNotEmpty)
+        Wrap(
+          spacing: context.ui.spacing.mdLg,
+          runSpacing: context.ui.spacing.sm,
+          children: [
+            for (final code in codes)
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppText(code.label, type: AppTextType.labelMedium),
+                  code.value,
+                ],
+              ),
+          ],
+        ),
       if (onOtherBranches != null || (!dock && onAdd != null))
         AppButtonGroup(
           buttons: [

@@ -167,6 +167,8 @@ void main() {
       ));
     }
     await font.load();
+    await (FontLoader('IBMPlexMono')
+      ..addFont(rootBundle.load('assets/fonts/IBM_Plex_Mono/IBMPlexMono-Regular.ttf'))).load();
     final root = Platform.environment['FLUTTER_ROOT'];
     final icons = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
     if (icons.existsSync()) {
@@ -249,11 +251,11 @@ void main() {
           theme: ar ? AppTheme.light() : AppTheme.dark(),
           home: Scaffold(body: RepaintBoundary(
             key: _frame,
-            child: BrowseProduct(
+            child: Material(child: BrowseProduct(
               repository: repo, branch: 7, productId: 8,
               variantId: 2, audience: PortalAudience.staff,
               allowBranches: true, onCustomer: () {},
-            ),
+            )),
           )),
         ));
         await _capture(tester, tag);
@@ -262,13 +264,16 @@ void main() {
         final gallery = tester.getRect(find.byType(ProductGallery));
         final size = tester.getRect(find.text('M'));
         if (width == 360) expect(size.top, greaterThan(gallery.bottom));
-        if (width >= 900) expect(size.overlaps(gallery), isFalse);
+        if (width >= 600) {
+          expect(size.right <= gallery.left || size.left >= gallery.right, isTrue);
+        }
         final next = find.byWidgetPredicate(
           (w) => w is AppCard && w.semanticsLabel != null && !w.selected,
         ).first;
         await tester.ensureVisible(next);
         await tester.tap(next);
         await tester.pumpAndSettle();
+        expect(tester.widget<PageView>(find.byType(PageView)).controller!.page, closeTo(1, .001));
         final zoom = find.byWidgetPredicate(
           (w) => w is AppIconButton && w.tooltipKey == PortalKeys.zoomPhoto,
         );

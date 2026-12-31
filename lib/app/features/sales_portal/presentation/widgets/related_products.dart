@@ -72,7 +72,7 @@ class RelatedProducts extends StatelessWidget {
         final minimum = AppFieldWidth.small.of(context);
         final columns = ((box.maxWidth + gap) / (minimum + gap))
             .floor()
-            .clamp(2, 4);
+            .clamp(2, rows.length.clamp(2, 4));
         final width = (box.maxWidth - (columns - 1) * gap) / columns;
         return Wrap(
           spacing: gap,
