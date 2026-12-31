@@ -1,0 +1,24 @@
+# Financial contracts on the registered test schema
+
+On 2026-12-30 the probes below used `mgtkjmkaydqrugvhplci`, with the ledger ending at `20261230191015`. They invoked existing routines in transactions ending in rollback. They used PostgreSQL role `authenticated` and locally simulated claims for an active test administrator. They did not alter Auth, persist fixtures, replay migration statements or change Flutter. Sequences can advance on rollback. Treat these as single-session SQL evidence. Signed PostgREST, committed races and editor reopening require separate evidence.
+
+## Verified behavior and reproduced defects
+
+| Probe | Observed result |
+|---|---|
+| `owner_receipt_post_probe.sql` | 118 saved a party and OWNER together. 122 increased the active share by exactly 1.2345 percentage points. A stale role revision failed with ERP33. The 126 bank receipt and retry agreed, a changed amount failed with ERP22/OWNER_DRAFT_REQUEST_CONFLICT, and 119 rejected the disabled owner with ERP22/OWNER_INACTIVE and no movement or journal. |
+| Same probe, reason changed after creation | **Failed business invariant.** Disabling a synthetic contribution reason changed the 126 receipt to `draft_matches=false`. The current `post_payment` still returned success and the payment reached POSTED with one movement. The probe rolled back. Existing `erp.reason_guard` checks the reason category and the posting core checks for a GL account. Neither check revalidates the active reason and exact owner payment type at posting. |
+| `n05_recovery_probe.sql` | `N05_POST_REGISTRATION_PASS`. An aborted insert left no recoverable draft. A subsequent save and exact creator lookup returned the same ID. Repeating the create with a different reason preserved the original content. A key combined with a cursor failed with ERP22. One private receipt existed inside the transaction. |
+| `transfer_receipt_probe.sql` | `TRANSFER_125_POST_REGISTRATION_PASS`. Replaying an identical save returned the original ID and DRAFT status. Changing the amount failed with ERP22/TRANSFER_REQUEST_CONFLICT. Inconsistent same-currency amounts failed with ERP15 and left no receipt. A synthetic unresolved receipt produced ERP22/TRANSFER_REQUEST_UNAVAILABLE. The valid key had one receipt and no movement, journal or reversal. |
+| `b70_invoice_replay_probe.sql` | **Failed idempotency.** A bad second line failed without a header. A repeated supplier number hit `ux_purchase_inv_supplier_number`. Without a supplier invoice number the exact same request produced two distinct IDs and two drafts. The supplier-number column is nullable and the existing creation path has no request key. |
+
+## Other effective contracts reviewed
+
+- **120.** The stock-count save compares UUID and revision. A stale edit returns ERP22 with detail `STOCK_ADJUSTMENT_VERSION_CONFLICT`. A changed stock snapshot at posting returns ERP22, message `STOCK_CHANGED`, and JSON detail containing `variant_ids`. An overlapping committed inventory movement still needs independent verification.
+- **121.** The balance view is security invoker. It excludes accounts with hidden drawer cash and suppresses rows for management-only users lacking transaction read permission while RLS is active. Absence of a balance cannot be interpreted as zero.
+- **123.** The financial ledger trigger checks explicitly linked sessions. For ordinary owner cash or transfer entries it matches the caller's open shift, terminal and tender account. Failure to match a required drawer can produce ERP22 with detail `POS_DRAWER_SESSION_REQUIRED`. Transfer reversal resolves the original opposite-direction movement. No current shift was closed or modified by these probes.
+- **T-B2.** Posting and reversal already lock the transfer and verify operating access for both branch-bound accounts. Their required permissions are respectively `finance.manage` and `accounting.post`. The existing transfer UPDATE policy checks account visibility. Direct PATCH cannot be used as proof of the required cancellation contract. The warehouse cancellation RPC is unrelated.
+- **N-05.** The creator receipt and regular branch-scoped purchase-return read remain distinct. The creator endpoint requires purchasing.return, costs.view and current operating scope. Historical drafts without receipts remain discoverable only through ordinary authorized reads. These probes did not test a different signed coworker.
+- **B-70 scope.** Invoice creation, return recovery, stock adjustments, warehouse transfers, owner bank vouchers and money transfers have distinct retry behavior. The invoice failure above is enough to keep the cross-document gate open. Bank-only receipt 126 does not enable cash-voucher creation.
+
+Keep the two failed invariants open until a separately reviewed fix is deployed and accepted. No proposal result is counted here.
