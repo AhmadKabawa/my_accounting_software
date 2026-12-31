@@ -61,9 +61,12 @@ class _InsightDetailState extends State<InsightDetail> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: ui.spacing.sm,
       children: [
-        AppText(key, type: AppTextType.titleSmall),
+        AppText(key, type: AppTextType.titleMedium,
+            color: key == InsightKeys.delta ? ui.theme.colors.primary : null),
         if (window != null)
-          AppText.raw(periodText(context, window), type: AppTextType.bodySmall),
+          AppText.raw(periodText(context, window), type: AppTextType.bodySmall)
+        else
+          const AppText(InsightKeys.formula, type: AppTextType.bodySmall),
         child,
       ],
     );
@@ -114,7 +117,7 @@ class _InsightDetailState extends State<InsightDetail> {
             ],
           ),
           AppText(hint, color: ui.theme.colors.onSurfaceVariant),
-          if (topic.current) const AppText(InsightKeys.now),
+          if (topic.current) const AppText(InsightKeys.now, type: AppTextType.bodySmall),
           if (compare)
             LayoutBuilder(builder: (context, box) {
               final min = MediaQuery.textScalerOf(context)
@@ -123,7 +126,8 @@ class _InsightDetailState extends State<InsightDetail> {
                 column(InsightKeys.current, InsightValues(topic, detail: true), cubit.period),
                 column(InsightKeys.previous, InsightValues(topic, compare: true, detail: true),
                     cubit.comparison),
-                if (current is Loaded && reference is Loaded)
+                if (current is Loaded && reference is Loaded &&
+                    !current.data.limited && !reference.data.limited)
                   column(InsightKeys.delta, InsightValues(topic, change: true, detail: true)),
               ];
               if (box.maxWidth < (min + ui.spacing.sm) * columns.length) {
@@ -139,12 +143,14 @@ class _InsightDetailState extends State<InsightDetail> {
                 children: [for (final c in columns) Expanded(child: c)],
               );
             })
-          else
+          else if (current is! Loaded || current.data.rows.isEmpty)
             InsightValues(topic, detail: true),
           if (current is Loaded && current.data.rows.isNotEmpty) ...[
-            if (topic == Topic.balances)
+            if (topic == Topic.balances) ...[
               BalanceEquivalents(reading: current, branch: widget.branch),
-            if (topic != Topic.vouchers) history(current),
+              const AppText(InsightKeys.accounts, type: AppTextType.titleMedium),
+            ],
+            history(current),
           ],
         ],
       ),

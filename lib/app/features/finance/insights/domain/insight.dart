@@ -41,35 +41,42 @@ enum Measure {
 
 class Entry {
   const Entry.money(this.measure, Money value, {this.label, this.day})
-      : money = value, quantity = null, unit = null;
-  const Entry.quantity(this.measure, Decimal value, String symbol, this.label)
-      : money = null, quantity = value, unit = symbol, day = null;
+      : money = value, quantity = null, unit = null, unresolved = null;
+  const Entry.quantity(this.measure, Decimal value, this.unit, this.label,
+      {this.unresolved})
+      : assert((unit == null) != (unresolved == null)),
+        money = null, quantity = value, day = null;
 
   final Measure measure;
   final Money? money;
   final Decimal? quantity;
   final String? unit, label;
+  final int? unresolved;
   final DateTime? day;
 
-  Object get dimension => (measure, money?.currencyId, unit);
+  Object get dimension => (measure, money?.currencyId, unit, unresolved);
 
   Entry minus(Entry other) {
     if (dimension != other.dimension) throw ArgumentError();
     return money != null
         ? Entry.money(measure, money! - other.money!)
-        : Entry.quantity(measure, quantity! - other.quantity!, unit!, null);
+        : Entry.quantity(measure, quantity! - other.quantity!, unit, null, unresolved: unresolved);
   }
 }
 
 class Breakdown {
-  Breakdown(this.rows) : totals = summarize(rows);
+  Breakdown(this.rows, {this.limited = false, this.incomplete = const {}})
+      : totals = summarize(rows.where((r) => !incomplete.contains(r.measure)));
+
+  final bool limited;
+  final Set<Measure> incomplete;
 
   final List<Entry> rows;
   final List<Entry> totals;
 
   static List<Entry> summarize(Iterable<Entry> rows) {
     final sums = <(Measure, int), Money>{};
-    final quantities = <(Measure, String), Decimal>{};
+    final quantities = <(Measure, String?, int?), Decimal>{};
     for (final row in rows) {
       final measure = switch (row.measure) {
         Measure.cash || Measure.bank => Measure.balance,
@@ -81,7 +88,7 @@ class Breakdown {
         final signed = row.measure == Measure.expense ? -amount : amount;
         sums.update(key, (old) => old + signed, ifAbsent: () => signed);
       } else {
-        final key = (measure, row.unit!);
+        final key = (measure, row.unit, row.unresolved);
         quantities.update(key, (old) => old + row.quantity!,
             ifAbsent: () => row.quantity!);
       }
@@ -89,7 +96,7 @@ class Breakdown {
     return [
       for (final e in sums.entries) Entry.money(e.key.$1, e.value),
       for (final e in quantities.entries)
-        Entry.quantity(e.key.$1, e.value, e.key.$2, null),
+        Entry.quantity(e.key.$1, e.value, e.key.$2, null, unresolved: e.key.$3),
     ];
   }
 }

@@ -55,21 +55,23 @@ class _Source implements InsightSource {
 }
 
 class _Reports implements ReportsRepository {
-  _Reports({this.wrongBranch = false, this.duplicate = false});
-  final bool wrongBranch, duplicate;
+  _Reports({this.wrongBranch = false, this.duplicate = false, this.costGap = false});
+  final bool wrongBranch, duplicate, costGap;
 
   @override
   Future<Either<Failure, ReportPageResult>> read(ReportQuery query) async {
     final count = query.page == 1 ? 100 : 1;
     return Right(ReportPageResult(
-      totalCount: 101, currentPage: query.page, totalPages: 2, incompleteCount: 0,
+      totalCount: 101, currentPage: query.page, totalPages: 2, incompleteCount: costGap ? 1 : 0,
       items: [
         for (var index = 0; index < count; index++)
           ReportRow(
             day: query.from, currencyId: 1, currencyCode: 'USD',
             cashierId: (duplicate ? index : 100 * query.page + index).toString(),
             branchId: wrongBranch ? 2 : query.branchId,
-            incomplete: 0, net: Money.parse('0.01', 1),
+            incomplete: costGap && query.page == 2 ? 1 : 0,
+            net: Money.parse('0.01', 1),
+            profit: costGap && query.page == 2 ? null : Money.parse('0.01', 1),
           ),
       ],
     ));
@@ -85,6 +87,28 @@ void main() {
     expect((await load(_Reports())).totals.single.money, Money.parse('1.01', 1));
     await expectLater(load(_Reports(duplicate: true)), throwsFormatException);
     await expectLater(load(_Reports(wrongBranch: true)), throwsFormatException);
+  });
+
+  test('a cost gap keeps net sales and suppresses partial daily and period profit', () async {
+    final scope = InsightScope.resolve(access(['reports.view', 'costs.view']), 1)!;
+    final result = await reportBreakdown(
+      _Reports(costGap: true), scope, Topic.sales, Span.year.at(DateTime(2026)), () => true,
+    );
+    expect(result.incomplete, {Measure.margin});
+    expect(result.totals.single.money, Money.parse('1.01', 1));
+    expect(result.byDay.values.single.single.measure, Measure.sales);
+  });
+
+  test('variants with no unit stay separate from each other and from pieces', () {
+    final totals = Breakdown([
+      Entry.quantity(Measure.sold, Decimal.one, null, 'A', unresolved: 4),
+      Entry.quantity(Measure.sold, Decimal.one, null, 'B', unresolved: 4),
+      Entry.quantity(Measure.sold, Decimal.one, null, 'B', unresolved: 7),
+      Entry.quantity(Measure.sold, Decimal.one, 'pcs', 'A'),
+    ]).totals;
+    expect(totals, hasLength(3));
+    expect(totals.first.quantity, Decimal.parse('2'));
+    expect(totals.last.unit, 'pcs');
   });
 
   test('calendar boundaries and leap day, no rolling year', () {
@@ -136,11 +160,12 @@ void main() {
 
   test('posted reversal is never counted as a regular receipt', () {
     final result = BranchInsights.voucherSummary({
-      'totals_by_currency': [
-        {'currency_id': 1, 'direction': 'IN', 'reversal': true, 'amount': '5'},
-        {'currency_id': 1, 'direction': 'OUT', 'reversal': false, 'amount': '4'},
+      'limited': false,
+      'rows': [
+        {'day': '2026-04-04', 'currency_id': 1, 'direction': 'IN', 'reversal': true, 'amount': '5'},
+        {'day': '2026-04-04', 'currency_id': 1, 'direction': 'OUT', 'reversal': false, 'amount': '4'},
       ],
-    });
+    }, Span.day.at(DateTime(2026, 4, 4)));
     expect(result.totals.map((v) => v.measure), [Measure.reversedIn, Measure.paid]);
   });
 

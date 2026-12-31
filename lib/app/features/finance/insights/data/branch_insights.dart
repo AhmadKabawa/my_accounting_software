@@ -10,18 +10,14 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
-import 'package:accounting_software/app/features/finance/balances/domain/balance_models.dart';
-import 'package:accounting_software/app/features/finance/balances/domain/balance_scope.dart';
-import 'package:accounting_software/app/features/finance/balances/domain/balances_repository.dart';
 import 'package:accounting_software/app/features/finance/insights/domain/insight.dart';
 import 'package:accounting_software/app/features/finance/insights/domain/insight_scope.dart';
 
 class BranchInsights implements InsightSource {
-  BranchInsights(this.scope, this.api, this.balances, this.reports);
+  BranchInsights(this.scope, this.api, this.reports);
 
   final InsightScope scope;
   final IApiClient api;
-  final BalancesRepository balances;
   final Future<Breakdown> Function(Topic, Window, bool Function()) reports;
   final _cancel = CancelToken();
 
@@ -33,41 +29,31 @@ class BranchInsights implements InsightSource {
     if (!scope.topics.contains(topic) || _cancel.isCancelled) {
       throw StateError('Scope unavailable');
     }
-    if (topic == Topic.balances) return _accounts();
     if (topic == Topic.sales || topic == Topic.valuation) {
       return reports(topic, window, () => !_cancel.isCancelled);
     }
-    final voucher = topic == Topic.vouchers;
     final result = await api.post<Breakdown>(
-      voucher
-          ? const AppEndpoint('/rest/v1/rpc/payment_voucher_list_summary')
-          : const AppEndpoint('/rest/v1/rpc/branch_finance_activity'),
+      const AppEndpoint('/rest/v1/rpc/branch_finance_activity'),
       data: {
         'p_branch': scope.branch.id,
-        if (voucher) ...{
-          'p_from': window.start.toUtc().toIso8601String(),
-          'p_until': window.until.toUtc().toIso8601String(),
-          'p_status': 'POSTED',
-        } else ...{
-          'p_topic': topic.name,
-          'p_from': DateOnly.toApiString(window.start),
-          'p_through': DateOnly.toApiString(window.end),
-          'p_warehouses': topic == Topic.income
-              ? <int>[] : scope.warehouses.keys.toList(),
-        },
+        'p_topic': topic.name,
+        'p_from': DateOnly.toApiString(window.start),
+        'p_through': DateOnly.toApiString(window.end),
+        'p_warehouses': topic == Topic.movement || topic == Topic.stock
+            ? scope.warehouses.keys.toList() : <int>[],
       },
       cancelToken: _cancel,
-      fromJson: (json) => voucher
-          ? voucherSummary(json)
-          : _activity(topic, window, json),
+      fromJson: (json) => _activity(topic, window, json),
     );
     return result.toEither().fold((_) => throw StateError('Read failed'), (v) => v);
   }
 
-  static Breakdown voucherSummary(Map<String, dynamic> json) {
+  static Breakdown voucherSummary(Map<String, dynamic> json, Window window) {
     final rows = <Entry>[];
     final seen = <Object>{};
-    for (final item in json['totals_by_currency'] as List) {
+    for (final item in json['rows'] as List) {
+      final day = DateOnly.fromApiString(item['day'] as String);
+      if (day == null || !window.contains(day)) throw const FormatException();
       final measure = switch ((item['direction'], item['reversal'])) {
         ('IN', false) => Measure.received,
         ('OUT', false) => Measure.paid,
@@ -76,22 +62,34 @@ class BranchInsights implements InsightSource {
         _ => throw const FormatException(),
       };
       final amount = Money.parse(item['amount'] as String, item['currency_id'] as int);
-      if (!seen.add((measure, amount.currencyId)) || !amount.isPositive) {
+      if (!seen.add((day, measure, amount.currencyId)) || !amount.isPositive) {
         throw const FormatException();
       }
-      rows.add(Entry.money(measure, amount));
+      rows.add(Entry.money(measure, amount, day: day));
     }
-    return Breakdown(rows);
+    return Breakdown(rows, limited: json['limited'] as bool);
   }
 
   Breakdown _activity(Topic topic, Window window, Map<String, dynamic> json) {
     if (json['branch'] != scope.branch.id || json['topic'] != topic.name) {
       throw const FormatException();
     }
+    if (topic == Topic.vouchers) return voucherSummary(json, window);
     final rows = <Entry>[];
     final seen = <Object>{};
     for (final row in json['rows'] as List) {
-      if (topic == Topic.income) {
+      if (topic == Topic.balances) {
+        final id = row['id'] as int;
+        final name = row['label'] as String;
+        final kind = switch (row['type']) {
+          'CASH' => Measure.cash,
+          'BANK' => Measure.bank,
+          _ => throw const FormatException(),
+        };
+        if (name.trim().isEmpty || !seen.add(id)) throw const FormatException();
+        final amount = Money.parse(row['amount'] as String, row['currency_id'] as int);
+        rows.add(Entry.money(kind, amount, label: name));
+      } else if (topic == Topic.income) {
         final day = DateOnly.fromApiString(row['day'] as String);
         if (day == null || !window.contains(day) || !seen.add(day)) {
           throw const FormatException();
@@ -103,7 +101,11 @@ class BranchInsights implements InsightSource {
       } else {
         final warehouse = row['warehouse'] as int;
         final name = scope.warehouses[warehouse];
-        final unit = row['unit'] as String;
+        final symbol = row['unit'] as String?;
+        final variant = row['unresolved_variant'] as int?;
+        if ((symbol == null) == (variant == null) || (variant != null && variant <= 0)) {
+          throw const FormatException();
+        }
         final m = Measure.values.byName(row['kind'] as String);
         final allowed = switch (m) {
           Measure.sold => topic == Topic.movement && scope.snapshot.permissions
@@ -113,49 +115,15 @@ class BranchInsights implements InsightSource {
           Measure.stock => topic == Topic.stock,
           _ => false,
         };
-        if (name == null || unit.trim().isEmpty || !allowed ||
-            !seen.add((warehouse, m, unit))) {
+        if (name == null || (symbol != null && symbol.trim().isEmpty) || !allowed ||
+            !seen.add((warehouse, m, symbol, variant))) {
           throw const FormatException();
         }
-        rows.add(Entry.quantity(m, Decimal.parse(row['qty'] as String), unit, name));
+        rows.add(Entry.quantity(m, Decimal.parse(row['qty'] as String), symbol, name,
+            unresolved: variant));
       }
     }
-    return Breakdown(rows);
-  }
-
-  Future<Breakdown> _accounts() async {
-    final access = BalanceScope(scope.snapshot, isCurrent: () => !_cancel.isCancelled);
-    final rows = <Entry>[];
-    final seen = <Object>{};
-    int? count;
-    for (var page = 1; ; page++) {
-      final response = await balances.read(BalanceQuery(
-        tab: BalanceTab.accounts, branchId: scope.branch.id,
-        page: page, pageSize: 100,
-      ), access);
-      final result = response.fold((_) => throw StateError('Balances'), (v) => v);
-      count ??= result.totalCount;
-      if (!result.totalIsExact || result.isFromCache || count != result.totalCount ||
-          result.currentPage != page || !access.verifiedUnrestricted) {
-        throw const FormatException();
-      }
-      for (final row in result.items) {
-        if (row.branchId != scope.branch.id || !row.isAccount ||
-            !seen.add(row.identity) || row.net?.currencyId != row.currencyId) {
-          throw const FormatException();
-        }
-        final kind = switch (row.type) {
-          'CASH' => Measure.cash,
-          'BANK' => Measure.bank,
-          _ => throw const FormatException(),
-        };
-        rows.add(Entry.money(kind, row.net!, label: row.name ?? row.id.toString()));
-      }
-      if (rows.length == count) return Breakdown(rows);
-      if (rows.length > count || result.items.length != 100 || !result.hasNextPage) {
-        throw const FormatException();
-      }
-    }
+    return Breakdown(rows, limited: json['limited'] as bool);
   }
 
   @override

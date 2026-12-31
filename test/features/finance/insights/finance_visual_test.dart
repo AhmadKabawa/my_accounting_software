@@ -1,5 +1,7 @@
 import 'package:decimal/decimal.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
@@ -58,8 +60,8 @@ class _Preview implements InsightSource {
 }
 
 void main() {
-  setUpAll(loadProductLineRouteEvidenceFonts);
-  for (final (width, ar) in [(1440.0, true), (360.0, true), (900.0, false), (1200.0, false)]) {
+  if (!kIsWeb) setUpAll(loadProductLineRouteEvidenceFonts);
+  for (final (width, ar) in [(1440.0, true), (360.0, true), (900.0, false), (1200.0, false), (390.0, true)]) {
     testWidgets('finance report layout $width rtl=$ar', (tester) async {
       final locale = Locale(ar ? 'ar' : 'en');
       useTranslations(locale);
@@ -81,6 +83,7 @@ void main() {
         locale: locale, direction: ar ? TextDirection.rtl : TextDirection.ltr,
         theme: width == 360 ? AppTheme.dark() : AppTheme.light(),
         debugShowCheckedModeBanner: false,
+        textScale: width == 390 ? 1.3 : 1,
         home: RepaintBoundary(
           key: productLineRouteEvidenceKey,
           child: AppMoneyDisplayPreferences(
@@ -100,20 +103,35 @@ void main() {
       ));
       await tester.pumpAndSettle();
       if (find.byType(InsightDetail).evaluate().isEmpty) {
-        await tester.tap(find.text(ar ? InsightKeys.balances.ar : InsightKeys.balances.en).first);
+        final balances = find.text(ar ? InsightKeys.balances.ar : InsightKeys.balances.en).first;
+        await tester.ensureVisible(balances);
+        await tester.tap(balances);
         await tester.pumpAndSettle();
       }
       expect(find.textContaining('24,800.50'), findsOneWidget);
       expect(find.textContaining('248,005,000'), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await captureProductLineEvidence(tester, 'finance-balances-${width.toInt()}');
+      if (!kIsWeb) {
+        await captureProductLineEvidence(tester, 'finance-balances-${width.toInt()}');
+      }
       final compare = find.text(ar ? InsightKeys.compare.ar : InsightKeys.compare.en);
-      await tester.ensureVisible(compare);
+      if (compare.hitTestable().evaluate().isEmpty) await tester.ensureVisible(compare);
       await tester.tap(compare);
       await tester.pumpAndSettle();
       expect(find.textContaining('1,949.25'), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await captureProductLineEvidence(tester, 'finance-income-${width.toInt()}');
+      if (!kIsWeb) {
+        await captureProductLineEvidence(tester, 'finance-income-${width.toInt()}');
+      }
+      final income = find.text(ar ? InsightKeys.income.ar : InsightKeys.income.en).first;
+      await tester.ensureVisible(income);
+      await tester.tap(income);
+      await tester.pumpAndSettle();
+      expect(find.byType(InsightDetail), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus, isNotNull);
+      expect(tester.takeException(), isNull);
     });
   }
 }

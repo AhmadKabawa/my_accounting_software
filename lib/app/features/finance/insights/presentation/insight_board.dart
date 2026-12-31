@@ -61,8 +61,8 @@ class _InsightBoardState extends State<InsightBoard> {
                 Wrap(
                   spacing: ui.spacing.sm,
                   children: [
-                    const AppText(InsightKeys.previous),
-                    AppText.raw(periodText(context, comparison)),
+                    const AppText(InsightKeys.previous, type: AppTextType.bodySmall),
+                    AppText.raw(periodText(context, comparison), type: AppTextType.titleSmall),
                   ],
                 ),
             ],
@@ -99,13 +99,14 @@ class _InsightBoardState extends State<InsightBoard> {
               Topic.valuation => AppIcons.stockBalances,
             };
             return AppCard(
+              padding: wide ? AppSpacing.sm : AppSpacing.md,
               selected: chosen,
               onTap: () => setState(() {
                 interacted = true;
                 selected = chosen ? null : topic;
               }),
               child: Column(
-                spacing: ui.spacing.sm,
+                spacing: wide ? ui.spacing.xs : ui.spacing.sm,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(
@@ -156,16 +157,15 @@ class _InsightBoardState extends State<InsightBoard> {
             spacing: gap,
             runSpacing: gap,
             children: [
-              for (final topic in topics) ...[
-                SizedBox(
-                  width: (box.maxWidth - gap * (columns - 1)) / columns,
-                  child: card(topic),
-                ),
-                if (active == topic && columns == 1)
-                  SizedBox(width: box.maxWidth, child: detail(topic)),
+              for (var start = 0; start < topics.length; start += columns) ...[
+                for (final topic in topics.skip(start).take(columns))
+                  SizedBox(
+                    width: (box.maxWidth - gap * (columns - 1)) / columns,
+                    child: card(topic),
+                  ),
+                if (active != null && topics.skip(start).take(columns).contains(active))
+                  SizedBox(width: box.maxWidth, child: detail(active)),
               ],
-              if (active != null && columns != 1)
-                SizedBox(width: box.maxWidth, child: detail(active)),
             ],
           );
         }),

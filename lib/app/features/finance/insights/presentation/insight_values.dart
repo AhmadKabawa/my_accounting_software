@@ -39,27 +39,42 @@ class InsightValues extends StatelessWidget {
         ],
       );
     }
-    if (reading.data.rows.isEmpty) return const AppText(InsightKeys.empty);
     final previous = cubit.state[(topic, true)];
     final values = change && previous is Loaded
         ? differences(reading.data, previous.data)
         : reading.data.totals;
-    return EntryValues(reading, values, emphasis: !detail);
+    return Column(
+      spacing: context.ui.spacing.sm,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (reading.data.limited)
+          const AppText(InsightKeys.limited, type: AppTextType.bodySmall),
+        if (reading.data.incomplete.isNotEmpty)
+          AppText(
+            reading.data.incomplete.contains(Measure.sales)
+                ? InsightKeys.incompleteSales : InsightKeys.incompleteMargin,
+            type: AppTextType.bodySmall,
+          ),
+        if (values.isNotEmpty || reading.data.incomplete.isEmpty)
+          EntryValues(reading, values, emphasis: true, comparison: detail),
+      ],
+    );
   }
 }
 
 class EntryValues extends StatelessWidget {
-  const EntryValues(this.reading, this.rows, {super.key, this.emphasis = false});
+  const EntryValues(this.reading, this.rows, {super.key, this.emphasis = false, this.comparison = false});
   final Loaded reading;
   final List<Entry> rows;
-  final bool emphasis;
+  final bool emphasis, comparison;
 
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
     if (rows.isEmpty) return const AppText(InsightKeys.empty);
     Widget value(Entry row) {
-      final type = emphasis ? AppTextType.amountLg : AppTextType.titleSmall;
+      final type = comparison ? AppTextType.titleLarge
+          : emphasis ? AppTextType.amountLg : AppTextType.titleMedium;
       if (row.money case final amount?) {
         return AppBatchedMoneyText.resolved(
           money: amount, currency: reading.currencies[amount.currencyId]!,
@@ -69,14 +84,18 @@ class EntryValues extends StatelessWidget {
       return AppText.raw(
         InsightKeys.unitValue.tr(context: context, namedArgs: {
           'value': row.quantity.toString(),
-          'unit': row.unit!,
+          'unit': row.unresolved != null
+              ? InsightKeys.missingUnit.tr(context: context, namedArgs: {
+                  'id': row.unresolved.toString(),
+                })
+              : row.unit!,
         }),
         type: type,
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: ui.spacing.sm,
+      spacing: emphasis ? ui.spacing.xs : ui.spacing.sm,
       children: [
         for (final row in rows)
           Wrap(

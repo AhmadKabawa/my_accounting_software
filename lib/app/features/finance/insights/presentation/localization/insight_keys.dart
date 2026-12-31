@@ -35,6 +35,8 @@ enum InsightKeys implements AppKey {
   now(ar: 'رصيد حالي مستقل عن الفترة', en: 'Current snapshot, independent of period'),
   current(ar: 'الفترة المختارة', en: 'Selected period'),
   previous(ar: 'فترة المقارنة', en: 'Comparison period'),
+  formula(ar: 'المختارة ناقص المقارنة', en: 'Selected minus comparison'),
+  accounts(ar: 'التوزيع حسب الحساب', en: 'Breakdown by account'),
   delta(ar: 'الفرق', en: 'Change'),
   more(ar: 'عرض المزيد', en: 'Show more'),
   less(ar: 'عرض أقل', en: 'Show less'),
@@ -43,10 +45,13 @@ enum InsightKeys implements AppKey {
   missing(ar: 'تعذّرت القراءة أو البيانات ناقصة', en: 'Unavailable or incomplete'),
   fx(ar: 'الإجمالي التقريبي بسعر الدفتر الحالي', en: 'Approximate total at current book rates'),
   noRate(ar: 'تعذّر احتساب المقابل الكامل', en: 'Full conversion unavailable'),
+  limited(ar: 'المبالغ الظاهرة فقط. قد تُحجب حركات وحسابات ورديتك حتى الجرد.', en: 'Visible amounts only. Your uncounted shift may hide activity or accounts.'),
+  incompleteSales(ar: 'بيانات المبيعات ناقصة. تظهر الأيام المكتملة فقط دون إجمالي الفترة.', en: 'Incomplete sales. Only complete days are shown, without a period total.'),
+  incompleteMargin(ar: 'التكلفة ناقصة. مجمل الربح متاح للأيام المكتملة فقط.', en: 'Incomplete costs. Gross profit is shown only for complete days.'),
   noTarget(ar: 'حدّد عملات العرض في الإعدادات لرؤية الإجمالي المحوّل.', en: 'Set display currencies in settings for converted totals.'),
   ledgerHint(ar: 'بالعملة الأساسية من قيود الفرع دون إقفال السنة أو القيود العامة.', en: 'Base currency, excluding year-end closing and unassigned entries.'),
   salesHint(ar: 'بعد المرتجعات، دون الضريبة وفروق التقريب. مجمل الربح لا يخصم مصروفات التشغيل.', en: 'After returns, excluding tax and rounding. Gross profit excludes operating expenses.'),
-  voucherHint(ar: 'سطور السندات المرحّلة بتوقيت الجهاز. تظهر سطور العكس منفصلة. لا تشمل كل حركات الخزينة.', en: 'Posted voucher lines in device time. Reversals appear separately. Other treasury movements are excluded.'),
+  voucherHint(ar: 'قبض الزبائن ودفع الموردين والاسترداد حسب يوم العمل. العكس منفصل، ولا تشمل الأرقام كل حركات الخزينة.', en: 'Posted customer receipts, supplier payments and refunds by business day. Reversals are separate. Other treasury movements are excluded.'),
   movementHint(ar: 'الكميات قبل المرتجعات، بحسب وحدة الصنف والمستودع.', en: 'Gross quantities before returns, by item unit and warehouse.'),
   stockHint(ar: 'الكميات الفعلية بما فيها المحجوز.', en: 'On-hand quantities including reservations.'),
   valuationHint(ar: 'قيمة الكميات الحالية بمتوسط التكلفة لكل عملة.', en: 'On-hand stock at average cost by currency.'),
@@ -55,6 +60,7 @@ enum InsightKeys implements AppKey {
   daily(ar: 'التفصيل اليومي للفترة المختارة', en: 'Daily breakdown for selected period'),
   details(ar: 'التفاصيل', en: 'Details'),
   readAt(ar: 'وقت الطلب {time}', en: 'Requested at {time}'),
+  missingUnit(ar: 'الصنف {id} بلا وحدة', en: 'Item {id} without unit'),
   unitValue(ar: '{value} {unit}', en: '{value} {unit}');
 
   const InsightKeys({required this.ar, required this.en});
