@@ -1,7 +1,7 @@
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
 
-import '../domain/pos_keys.dart';
+
 
 /// The barcode carries only the exact posted invoice number, never a
 /// customer, amount, branch, or substituted identifier. Legacy or unsupported
@@ -11,6 +11,7 @@ ComposedDocument composePosReceiptDocument({
   required String title,
   required List<String> lines,
   required String? invoiceNumber,
+  List<ComposedElement>? rows,
 }) {
   final barcode =
       invoiceNumber != null &&
@@ -21,7 +22,21 @@ ComposedDocument composePosReceiptDocument({
       ? invoiceNumber
       : null;
 
-  return PrintComposer.compose(
+  final body = rows == null
+      ? printLine(lines.join('\n'), id: 'receipt')
+      : receiptBody(rows);
+  final elements = [
+    body,
+    if (barcode != null)
+      ComposedElement(
+        templateElement: const PrintBarcodeElement(
+          fieldId: 'invoiceNumber', symbology: BarcodeSymbology.code128,
+        ),
+        value: PrintBarcodeValue(barcode),
+      ),
+  ];
+  return ComposedDocument(
+    useStationery: true,
     template: PrintTemplate(
       id: 'builtin.pos.receipt.${widthMm.toInt()}',
       name: title,
@@ -36,35 +51,9 @@ ComposedDocument composePosReceiptDocument({
         leftMm: 3,
         rightMm: 3,
       ),
-      elements: [
-        const PrintTextFieldElement(fieldId: 'receipt', fontSizePt: 9),
-        if (barcode != null)
-          const PrintBarcodeElement(
-            fieldId: 'invoiceNumber',
-            symbology: BarcodeSymbology.code128,
-          ),
-      ],
+      elements: elements.map((e) => e.templateElement).toList(),
     ),
-    records: [
-      PrintRecord({
-        'receipt': PrintTextValue(lines.join('\n')),
-        if (barcode != null) 'invoiceNumber': PrintBarcodeValue(barcode),
-      }),
-    ],
-    registry: PrintFieldRegistry(const [
-      PrintFieldDefinition(
-        id: 'receipt',
-        group: 'pos',
-        type: PrintFieldType.text,
-        labelKey: PosKeys.receipt,
-      ),
-      PrintFieldDefinition(
-        id: 'invoiceNumber',
-        group: 'pos',
-        type: PrintFieldType.barcode,
-        labelKey: PosKeys.receipt,
-        required: true,
-      ),
-    ]),
+    records: [ComposedRecord(elements)],
+    issues: const [],
   );
 }

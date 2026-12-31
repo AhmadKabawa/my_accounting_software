@@ -77,6 +77,16 @@ String printText(ComposedDocument doc) {
 }
 
 void main() {
+  test('A4 report uses document role with the authorized X amounts', () {
+    final doc = composePosXReport(
+      widthMm: 210,
+      session: PosShiftHistoryRecord.fromJson(session(open: true, privileged: true)),
+      balances: balances(), label: (key) => key.en, date: (value) => value.toIso8601String(),
+    );
+    expect(doc.template.printerRole, PrinterRole.document);
+    expect(doc.template.resolvedHeightMm, 297);
+    expect(receiptTranscript(doc.records.expand((r) => r.elements).toList()), contains('987.65'));
+  });
   for (final (width, ar) in [(58.0, true), (80.0, false)]) {
     test('X uses server amounts and native currencies, $width RTL $ar', () {
       final doc = composePosXReport(

@@ -17,6 +17,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_page_templ
 import 'package:accounting_software/app/features/print_templates/presentation/cubit/printer_settings_cubit.dart';
 
 part 'print_settings_devices.part.dart';
+part 'print_stationery_settings.part.dart';
 
 typedef _K = PrintTemplateKeys;
 
@@ -29,6 +30,7 @@ class PrintSettingsScreen extends StatefulWidget {
 
 class _PrintSettingsScreenState extends State<PrintSettingsScreen> {
   final service = sl<PrintDocumentService>();
+  final stationery = _StationeryForm();
   final fields = {
     for (final key in [
       _K.baud,
@@ -54,6 +56,7 @@ class _PrintSettingsScreenState extends State<PrintSettingsScreen> {
 
   @override
   void dispose() {
+    stationery.dispose();
     for (final controller in fields.values) {
       controller.dispose();
     }
@@ -63,6 +66,7 @@ class _PrintSettingsScreenState extends State<PrintSettingsScreen> {
   void _edit(VoidCallback change) => setState(change);
 
   void _populate(PrinterRoleSettings settings) {
+    stationery.load(settings.stationery);
     method = settings.method;
     cut = settings.cutAfterPrint;
     media = settings.mediaType;
@@ -83,6 +87,7 @@ class _PrintSettingsScreenState extends State<PrintSettingsScreen> {
 
   PrinterRoleSettings? _formSettings() => PrinterRoleSettings.fromJson({
     'method': method.name,
+    'stationery': stationery.values(),
     'portName': method == PrinterSendMethod.serial ? port : null,
     'systemPrinterName': method == PrinterSendMethod.systemPrinter
         ? printer
@@ -227,6 +232,8 @@ class _PrintSettingsScreenState extends State<PrintSettingsScreen> {
               ],
             ),
           if (ready) _devicesSection(context, state, busy: busy),
+          if (ready && state.role != PrinterRole.label)
+            _stationerySection(state.role, busy),
           if (ready || state.status == PrinterSettingsLoadStatus.failed)
             AppPageSection(
               titleKey: _K.settingsActions,

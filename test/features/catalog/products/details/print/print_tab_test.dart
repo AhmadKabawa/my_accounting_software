@@ -314,11 +314,16 @@ void main() {
         selection: ProductPrintSelection(priceListIds: [12], currencyIds: [1]),
       );
       expect(cubit.state.readiness(1), K.noPrice);
-      final original = cubit.state.template?.template;
+      final original = cubit.state.template!.template;
+      final before = PrintTemplateCodec.encode(original);
       cubit.changeFields({'sku', 'materials'});
       expect(cubit.state.readiness(1), K.ready);
       expect(cubit.state.document?.template.elements.length, 2);
-      expect(original?.elements.length, 4);
+      expect(original.elements, hasLength(6));
+      expect(PrintTemplateCodec.encode(original), before);
+      expect(cubit.state.document!.template.elements
+          .whereType<PrintTextFieldElement>().map((e) => e.fieldId),
+          unorderedEquals(['sku', 'materials']));
       expect(source.calls, 1);
     },
   );

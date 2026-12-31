@@ -33,7 +33,7 @@ final class PrintTabCubit extends Cubit<PrintTabState> {
     _fields,
     prices: _selection.priceListIds.isNotEmpty,
     multiplePrices:
-        _selection.priceListIds.length > 1 || _selection.currencyIds.length > 1,
+        !_selection.comparing && (_selection.priceListIds.length > 1 || _selection.currencyIds.length > 1),
   );
   List<int> _ids = const [];
   Map<int, int> _copies = const {};

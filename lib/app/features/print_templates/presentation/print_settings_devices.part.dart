@@ -150,13 +150,26 @@ ComposedDocument _testDocument(
     kind: PrintTemplateKind.label,
     printerRole: role,
     widthMm: role == PrinterRole.receipt && !serial ? 80.0 : width,
-    heightMm: height,
+    heightMm: role == PrinterRole.receipt ? null : height,
     schemaVersion: 1,
     elements: [
       PrintStaticTextElement(_K.test.tr(context: context)),
       const PrintStaticTextElement('1234567890'),
     ],
   );
+  if (role != PrinterRole.label) {
+    return ComposedDocument(
+      useStationery: true,
+      template: template,
+      records: [
+        ComposedRecord([
+          printLine(template.name, id: 'title', bold: true, size: PrintTypeScale.title),
+          printRule(), printLine('1234567890', align: PrintTextAlignment.center),
+        ]),
+      ],
+      issues: const [],
+    );
+  }
   return PrintComposer.compose(
     template: template,
     records: [PrintRecord(const {})],

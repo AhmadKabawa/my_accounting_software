@@ -3,6 +3,7 @@
 Any new/changed/removed/deprecated Core API, shared behavior, layout/token or contract requires an entry **in the same change** as the implementation and affected documentation. Link to the actual source/tests and consumers; do not record planned components as existing. Review [Core map](../architecture/CORE_MAP.md), [usage](../architecture/CORE_USAGE.md), [test coverage](../architecture/CORE_TEST_COVERAGE.md) and the relevant [UI contract](../ui/screen_type_decision.md). Update only the relevant reference(s); explain why no doc update is needed if applicable.
 | Date (YYYY-MM-DD) | Component/path | Type (new/change/remove/deprecate) | Reason | Affected screens/consumers | Doc update required? (Yes/No + links/reason) |
 |---|---|---|---|---|---|
+| 2026-12-31 | [PrintStationery](../../lib/app/core/platform/print/compose/print_stationery.dart), [labels](../../lib/app/core/platform/print/storage/built_in_print_templates.dart) | change | Device-local JSON, print type scale, A4 rows, receipts, comparison prices and specs | POS, sales, statements, product and settings, [tests](../../test/features/print_templates/retail_layout_test.dart) | Yes — [contract](../briefs/PRINT_RETAIL.md) |
 | 2026-12-30 | [AppDataGrid](../../lib/app/core/presentation/widgets/app_data_view/app_data_grid.dart) | change | Optional pane-based column count through AppDataView and CrudDataSection, respect a grid-only config | [Sales Portal S1](../briefs/sales-portal-S1.md), [test](../../test/core/presentation/widgets/portal_grid_test.dart) | Yes — [engine](../ui/recipes/crud_engine_configuration.md) |
 | 2026-12-30 | [KnownPermissionCodes](../../lib/app/core/access/known_permission_codes.dart) | change | Recognize the four sales_portal grants in get_my_access | [Portal routes](../../lib/app/features/sales_portal/presentation/routing/sales_portal_routes.dart), [tests](../../test/features/sales_portal/browse_test.dart) | Yes — [P3 report](../briefs/sales-portal-P3-report.md) |
 - [ ] Verify source and consumers before writing the log. Include migration/deprecation path and actual behavior.
@@ -120,7 +121,6 @@ The documentation policy update itself changed no Core code. The following entri
 | 2026-12-20 | PaginatedResult / PaginatedParser | additive | Preserve whether a Supabase count came from the response header; consumers can reject page-length fallback for summary cards. | Parties stats; old paging behavior unchanged | Yes — exact-count regression |
 
 - CAT-09: added adaptive WorkPanel host/shell/controller, width tokens, user/module width preference and optional fixed header on AppDetailsPanel. See [contract](../ui/work_panel.md).
-
 - CAT-09: narrow AccountingCostOperations port with preview, currency and atomic batch result contracts; composition root supplies the existing CostsRepository. No RPC in Core.
 
 - CAT-09: WorkPanelShell.executionEnabled separates a visible disabled execute action from a read-only panel.
