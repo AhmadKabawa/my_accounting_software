@@ -30,10 +30,12 @@ import 'catalog_page.dart';
 class BrowseCatalog extends StatefulWidget {
   const BrowseCatalog({
     super.key,
+    this.onCustomer,
     required this.repository,
     required this.branch,
     required this.audience,
   });
+  final VoidCallback? onCustomer;
   final PortalCatalogRepository repository;
   final int branch;
   final PortalAudience audience;
@@ -61,6 +63,7 @@ class _CatalogState extends State<BrowseCatalog> {
   }
 
   Future<void> loadFacets(PortalCatalogQuery query) async {
+    if (customer) return;
     final ticket = ++generation;
     final response = await widget.repository.facets(
       widget.branch,
@@ -139,7 +142,7 @@ class _CatalogState extends State<BrowseCatalog> {
             imageUrl: p.imageUrl,
             colors: [for (final color in p.colors) color.name],
             large: customer,
-            price: prices && p.price?.currency != null
+            price: (customer || prices) && p.price?.currency != null
                 ? PortalPrice(
                     minimum: p.price!.min,
                     maximum: p.price!.max,
@@ -168,6 +171,8 @@ class _CatalogState extends State<BrowseCatalog> {
               open(p.productId, p.matchedVariantId ?? p.singleVariantId),
           activeFilters: (slot) => chips(context, slot.state.query, f, apply),
           actions: (slot) => [
+            if (!customer && widget.onCustomer != null)
+              AppButton(PortalKeys.customerView, onPressed: widget.onCustomer),
             if (!customer && sl.isRegistered<AccessCubit>() &&
                 sl<AccessCubit>().can(PortalRoutes.settings))
               AppButton(
@@ -175,7 +180,7 @@ class _CatalogState extends State<BrowseCatalog> {
                 onPressed: () => context.go(PortalRoutes.policy.path),
               ),
             if (!customer) ...portalCartActions(slot.context),
-            AppButton(
+            if (!customer) AppButton(
               PortalKeys.filter,
               onPressed: () => setState(() => filters = true),
             ),
@@ -211,7 +216,7 @@ class _CatalogState extends State<BrowseCatalog> {
       children: [
         ExcludeFocus(
           excluding: scan,
-          child: customer ? layout : portalCartLayout(context, layout),
+          child: customer ? catalog : portalCartLayout(context, layout),
         ),
         if (scan) ...[
           const ModalBarrier(dismissible: false),

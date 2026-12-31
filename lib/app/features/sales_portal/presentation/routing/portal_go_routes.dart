@@ -18,7 +18,10 @@ import '../pages/browse_product.dart';
 import '../localization/portal_keys.dart';
 import 'sales_portal_routes.dart';
 
-List<GoRoute> buildPortalRoutes(AccessCubit access) => [
+List<GoRoute> buildPortalRoutes(
+  AccessCubit access, {
+  void Function(BuildContext, int?)? enter,
+}) => [
   GoRoute(
     path: PortalRoutes.policy.path,
     name: PortalRoutes.policy.name,
@@ -65,6 +68,7 @@ List<GoRoute> buildPortalRoutes(AccessCubit access) => [
             if (!product) {
               return BrowseCatalog(
                 key: key,
+                onCustomer: enter == null ? null : () => enter(context, id),
                 repository: repo,
                 branch: branch,
                 audience: audience,
@@ -73,6 +77,7 @@ List<GoRoute> buildPortalRoutes(AccessCubit access) => [
             if (id != null && id > 0) {
               return BrowseProduct(
                 key: key,
+                onCustomer: enter == null ? null : () => enter(context, id),
                 repository: repo,
                 branch: branch,
                 productId: id,
