@@ -1,0 +1,38 @@
+name: Portal PostgreSQL fixtures
+on:
+  pull_request:
+    paths:
+      - 'docs/backend/tests/sales_portal_*'
+      - '.github/workflows/portal-fixtures.yml'
+      - 'docs/backend/pending_migrations/135_portal_hardening.sql'
+permissions:
+  contents: read
+jobs:
+  concurrent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: ${{ hashFiles('docs/backend/pending_migrations/135_portal_hardening.sql') == '' }}
+        with:
+          ref: 7d2bd273d0527c2c857ddced278d2c8b17dc92ab
+          path: backend-dependency
+          persist-credentials: false
+          sparse-checkout: docs/backend/pending_migrations
+      - name: Race independent sessions on a disposable Unix socket
+        run: |
+          set -euo pipefail
+          export PATH="$(pg_config --bindir):$PATH"
+          export PGHOST="$RUNNER_TEMP/portal-pg" PGDATABASE=postgres
+          mkdir -m 700 "$PGHOST"
+          initdb -D "$PGHOST/data" --auth-local=trust --auth-host=reject
+          pg_ctl -D "$PGHOST/data" -o "-c listen_addresses='' -k $PGHOST" -w start
+          trap 'pg_ctl -D "$PGHOST/data" -m fast -w stop' EXIT
+          source_dir=docs/backend/pending_migrations
+          if [ ! -f "$source_dir/135_portal_hardening.sql" ]; then
+            source_dir=backend-dependency/$source_dir
+          fi
+          python3 docs/backend/tests/sales_portal_race.py "$source_dir"
