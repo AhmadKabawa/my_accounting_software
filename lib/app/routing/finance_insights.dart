@@ -1,3 +1,15 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/routing/route_item.dart';
+import 'package:accounting_software/app/features/home/presentation/model/dashboard_plan.dart';
+import 'package:accounting_software/app/features/finance/presentation/finance_overview_screen.dart';
+import 'package:accounting_software/app/features/finance/presentation/routing/finance_routes.dart';
+import 'package:accounting_software/app/features/finance/insights/presentation/finance_report.dart';
+import 'package:accounting_software/app/features/finance/insights/presentation/insight_board.dart';
+import 'package:accounting_software/app/features/finance/insights/presentation/insights_cubit.dart';
+import 'package:accounting_software/app/routing/dashboard_plan.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/finance/balances/domain/balances_repository.dart';
@@ -72,4 +84,48 @@ Future<Breakdown> reportBreakdown(
     }
   }
   throw StateError('Outdated report');
+}
+
+
+InsightScope? _scope(AccessCubit access) {
+  final state = access.state;
+  if (!state.isReady || state.snapshot == null) return null;
+  return InsightScope.resolve(state.snapshot!, state.selectedBranchId);
+}
+
+Widget financeLanding(BuildContext context) {
+  final scope = _scope(context.watch<AccessCubit>());
+  if (scope == null) return const FinanceOverviewScreen();
+  return FinanceReport(
+    key: ValueKey((scope.snapshot, scope.branch.id)),
+    scope: scope,
+    create: createInsights,
+  );
+}
+
+DashboardPlan? dashboardWithFinance(AccessCubit access, List<RouteItem> routes) {
+  final plan = buildDashboardPlan(access, routes);
+  final scope = _scope(access);
+  if (plan == null || scope == null || !access.canAny([
+    Permissions.finance.view, Permissions.finance.manage,
+    Permissions.accounting.view,
+  ]) || !routes.any((r) => r.path == FinanceRoutes.overview.path)) {
+    return plan;
+  }
+  final topics = scope.topics.where((topic) =>
+      topic != Topic.valuation && topic != Topic.movement).take(4).toList();
+  if (topics.isEmpty) return plan;
+  return DashboardPlan(
+    scope: plan.scope,
+    branchName: plan.branchName,
+    indicators: plan.indicators,
+    tasks: plan.tasks,
+    summary: (window, asOf) => BlocProvider(
+      key: ValueKey((window.start, window.end, asOf)),
+      create: (_) => InsightsCubit(
+        createInsights(scope), topics, Window(window.start, window.end), null,
+      )..refresh(),
+      child: InsightBoard(compact: true, branch: scope.branch.id),
+    ),
+  );
 }

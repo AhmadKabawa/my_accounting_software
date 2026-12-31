@@ -202,6 +202,10 @@ class WorkspaceDashboard extends StatelessWidget {
             PeriodActivity(open: open),
             ui.spacing.gap(AppSpacing.mdLg),
           ],
+          if (plan.summary case final summary?) ...[
+            summary(state.window, state.asOf),
+            ui.spacing.gap(AppSpacing.mdLg),
+          ],
           if (hasCreation) ...[
             const AppText(HomeKeys.quickActions, type: AppTextType.titleMedium),
             ui.spacing.gap(AppSpacing.sm),

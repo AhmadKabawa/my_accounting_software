@@ -109,3 +109,27 @@ Money? consolidated(
   }
   return total;
 }
+
+extension BreakdownDays on Breakdown {
+  Map<DateTime, List<Entry>> get byDay {
+    final days = <DateTime, List<Entry>>{};
+    for (final row in rows) {
+      if (row.day case final day?) (days[day] ??= []).add(row);
+    }
+    return {
+      for (final day in days.keys.toList()..sort((a, b) => b.compareTo(a)))
+        day: [
+          if (days[day]!.first.measure == Measure.revenue) ...days[day]!,
+          ...Breakdown.summarize(days[day]!),
+        ],
+    };
+  }
+}
+
+List<Entry> differences(Breakdown selected, Breakdown reference) {
+  final prior = {for (final row in reference.totals) row.dimension: row};
+  return [
+    for (final row in selected.totals)
+      if (prior[row.dimension] case final other?) row.minus(other),
+  ];
+}

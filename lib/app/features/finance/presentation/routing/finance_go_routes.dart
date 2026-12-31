@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show WidgetBuilder;
 import 'package:accounting_software/app/features/finance/cash_counts/presentation/cash_list_page.dart';
 import 'package:accounting_software/app/features/finance/cash_counts/domain/cash.dart';
 import 'package:accounting_software/app/features/finance/transfers/presentation/transfer_list_page.dart';
@@ -49,7 +50,7 @@ import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart'
 import 'package:accounting_software/app/features/finance/opening_balances/domain/opening_repository.dart';
 import 'package:accounting_software/app/features/finance/opening_balances/presentation/opening_page.dart';
 
-List<RouteBase> buildFinanceGoRoutes() => [
+List<RouteBase> buildFinanceGoRoutes({WidgetBuilder? overview}) => [
   GoRoute(
     path: FinanceRoutes.transfers.path,
     name: FinanceRoutes.transfers.name,
@@ -140,7 +141,7 @@ List<RouteBase> buildFinanceGoRoutes() => [
   GoRoute(
     path: FinanceRoutes.overview.path,
     name: FinanceRoutes.overview.name,
-    builder: (_, _) => const FinanceOverviewScreen(),
+    builder: overview ?? (_, _) => const FinanceOverviewScreen(),
     routes: [
       GoRoute(
         path: FinanceRoutes.openingBalancesSegment,
