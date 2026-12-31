@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 import 'package:decimal/decimal.dart';
 
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -16,18 +17,52 @@ enum PosPortalCartStatus {
 
 enum PosPortalSort { orderNo, sentAt }
 
-final class PosPortalInboxQuery {
+final class PosPortalInboxQuery implements PagedQuery<PosPortalInboxQuery> {
   const PosPortalInboxQuery({
     this.search = '',
     this.sort = PosPortalSort.sentAt,
     this.ascending = true,
     this.limit = 24,
     this.offset = 0,
-  });
+  }) : assert(limit > 0 && limit <= 60),
+       assert(offset >= 0);
+  @override
   final String search;
   final PosPortalSort sort;
   final bool ascending;
   final int limit, offset;
+  @override
+  int get page => offset ~/ limit + 1;
+  @override
+  int get pageSize => limit;
+  @override
+  bool get hasActiveFilters => search.trim().isNotEmpty;
+
+  @override
+  PosPortalInboxQuery withSearch(String value) =>
+      copyWith(search: value.trim(), offset: 0);
+  @override
+  PosPortalInboxQuery withPage(int value) =>
+      copyWith(offset: (value - 1) * limit);
+  PosPortalInboxQuery withPageSize(int value) =>
+      copyWith(limit: value, offset: 0);
+  @override
+  PosPortalInboxQuery cleared() =>
+      PosPortalInboxQuery(limit: limit, sort: sort, ascending: ascending);
+
+  PosPortalInboxQuery copyWith({
+    String? search,
+    PosPortalSort? sort,
+    bool? ascending,
+    int? limit,
+    int? offset,
+  }) => PosPortalInboxQuery(
+    search: search ?? this.search,
+    sort: sort ?? this.sort,
+    ascending: ascending ?? this.ascending,
+    limit: limit ?? this.limit,
+    offset: offset ?? this.offset,
+  );
 }
 
 final class PosPortalInboxRow {

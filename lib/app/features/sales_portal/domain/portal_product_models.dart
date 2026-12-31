@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 
 import 'portal_common.dart';
@@ -55,7 +56,9 @@ typedef PortalFabric = ({
 typedef PortalCare = ({String name, String? icon, String? notes});
 
 final class PortalProductDetails {
+  final CurrencyDisplay? currency;
   const PortalProductDetails({
+    this.currency,
     required this.id,
     required this.name,
     required this.seasons,

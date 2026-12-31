@@ -6,6 +6,8 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 |---|---|---|
 | lib/app/features/sales_portal/presentation/pages/catalog_page.dart | read-only | Sales portal branch catalog and scan. [S1](../briefs/sales-portal-S1.md) |
 | lib/app/features/sales_portal/presentation/pages/product_details_page.dart | detail | Published product selection. [S2](../briefs/sales-portal-S2.md) |
+| lib/app/features/sales_portal/presentation/pages/cart_page.dart | document | Staff sales cart and customer picker. [S4](../briefs/sales-portal-S4.md) · [S5](../briefs/sales-portal-S5.md) |
+| lib/app/features/sales_portal/presentation/pages/my_orders_page.dart | read-only | Current employee orders by day. [S6](../briefs/sales-portal-S6.md) |
 | lib/app/features/admin/presentation/admin_list_page.dart | crud | ADM-01 users and ADM-03 roles; permission-scoped lists and exact server counts; [Brief](../briefs/admin-ui.md) |
 | lib/app/features/admin/presentation/admin_user_detail_page.dart | detail | ADM-01 account identity, grants and guarded operations; [Brief](../briefs/admin-ui.md) |
 | lib/app/features/admin/presentation/admin_provision_page.dart | wizard | ADM-02 account provisioning; [Brief](../briefs/admin-ui.md) |
@@ -30,6 +32,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/sales/presentation/pages/sales_detail_page.dart | detail | POS-08 invoice and POS-06 return details. [CAT-10 brief](../briefs/product-first-overhaul.md) |
 | lib/app/features/sales/presentation/pages/sales_return_page.dart | document | POS-06 atomic return editor and confirmation. [CAT-10 brief](../briefs/product-first-overhaul.md) |
 | lib/app/features/pos/presentation/pos_workspace_page.dart | document | POS [cashier workspace](../briefs/pos-cashier-workspace.md) and [redesign](../briefs/pos-cashier-redesign.md), shift selection and blind count; C2 scoped [collection transaction dialog](../implementation/TRACK_C2_POS_COLLECTIONS_HANDOFF.md) is a child operation; [cashier brief](../briefs/pos-cashier.md), [shift selection](../briefs/pos-shift-selection-ux.md), [drawer count](../briefs/pos-drawer-financial-movements.md) |
+| lib/app/features/pos/presentation/pos_floor_orders.dart | read-only | Cashier floor orders with [return dialog](../../lib/app/features/pos/presentation/pos_floor_return.dart). [S8](../briefs/sales-portal-S8.md) |
 | lib/app/features/pos/presentation/pos_shift_expenses_page.dart | read-only | Own shift expenses and review status. [Brief](../briefs/pos-cashier-actions-shift-history.md) |
 | lib/app/features/pos/presentation/pos_shift_history_page.dart | read-only | Authorized shift history. [Brief](../briefs/pos-cashier-actions-shift-history.md) |
 | lib/app/features/pos/presentation/pos_shift_history_detail_page.dart | detail | Shift metadata and authorized drawer details. [Brief](../briefs/pos-cashier-actions-shift-history.md) |

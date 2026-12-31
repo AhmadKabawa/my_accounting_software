@@ -204,6 +204,11 @@ extension _PosSaleHeader on _PosSaleState {
             variant: AppButtonVariant.outlined,
           ),
         _shiftActions(),
+        if (c.floorAllowed && c.floorMessages != null && !_preparingPayment && _payment == null)
+          PosFloorOrders(
+            key: ValueKey(c.session), controller: c, open: _dialog,
+            onSale: () => _updateUi(() {selected = 0; _invoiceOpen = true;}),
+          ),
         AppButton.raw(
           count == null
               ? PosKeys.held.tr(context: context)

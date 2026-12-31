@@ -45,6 +45,8 @@ class PortalProductPage extends StatelessWidget {
   final VoidCallback? onOtherBranches, onAdd;
   final bool saving;
 
+  Set<int> _selection(int? value) => {?value};
+
   Widget _choices(BuildContext context, bool wide) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: context.ui.spacing.sm,
@@ -53,7 +55,7 @@ class PortalProductPage extends StatelessWidget {
         const AppText(PortalKeys.color),
         AppChipSelect<int>(
           options: colors,
-          selected: {?color},
+          selected: _selection(color),
           multiple: false,
           enabled: !saving,
           onChanged: (ids) => onColor(ids.firstOrNull),
@@ -63,7 +65,7 @@ class PortalProductPage extends StatelessWidget {
         const AppText(PortalKeys.size),
         AppChipSelect<int>(
           options: sizes,
-          selected: {?size},
+          selected: _selection(size),
           multiple: false,
           enabled: !saving,
           onChanged: (ids) => onSize(ids.firstOrNull),
@@ -71,19 +73,26 @@ class PortalProductPage extends StatelessWidget {
       ],
       ?stock,
       if (onOtherBranches != null)
-        AppButton(PortalKeys.other, onPressed: onOtherBranches,
-            variant: AppButtonVariant.outlined),
+        AppButton(
+          PortalKeys.other,
+          onPressed: onOtherBranches,
+          variant: AppButtonVariant.outlined,
+        ),
       if (wide && onAdd != null) _add(),
     ],
   );
 
-  Widget _add() => AppButton(PortalKeys.add,
-      isLoading: saving, onPressed: saving ? null : onAdd);
+  Widget _add() => AppButton(
+    PortalKeys.add,
+    isLoading: saving,
+    onPressed: saving ? null : onAdd,
+  );
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final wide = !ScreenEngine.isMobile(context) &&
+      final wide =
+          !ScreenEngine.isMobile(context) &&
           constraints.maxWidth >= AppFieldWidth.medium.of(context) * 2;
       final gallery = _Gallery(
         key: ValueKey((name, color)),
@@ -95,10 +104,12 @@ class PortalProductPage extends StatelessWidget {
           Expanded(
             child: DetailPageTemplate(
               titleKey: PortalKeys.product,
-              breadcrumb: AppBreadcrumb(items: [
-                AppBreadcrumbItem(label: PortalKeys.catalog, onTap: onBack),
-                const AppBreadcrumbItem(label: PortalKeys.product),
-              ]),
+              breadcrumb: AppBreadcrumb(
+                items: [
+                  AppBreadcrumbItem(label: PortalKeys.catalog, onTap: onBack),
+                  const AppBreadcrumbItem(label: PortalKeys.product),
+                ],
+              ),
               detailHeader: AppDetailHeader(
                 titleKey: PortalKeys.product,
                 identity: Column(
@@ -111,18 +122,23 @@ class PortalProductPage extends StatelessWidget {
                 amount: price,
               ),
               sections: [
-                AppPageSection(children: [
-                  if (wide)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: context.ui.spacing.md,
-                      children: [
-                        Expanded(child: gallery),
-                        Expanded(child: _choices(context, true)),
-                      ],
-                    )
-                  else ...[gallery, _choices(context, false)],
-                ]),
+                AppPageSection(
+                  children: [
+                    if (wide)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: context.ui.spacing.md,
+                        children: [
+                          Expanded(child: gallery),
+                          Expanded(child: _choices(context, true)),
+                        ],
+                      )
+                    else ...[
+                      gallery,
+                      _choices(context, false),
+                    ],
+                  ],
+                ),
                 if (fields.isNotEmpty)
                   AppPageSection(children: [AppDetailFields(fields: fields)]),
               ],
@@ -167,10 +183,13 @@ class _GalleryState extends State<_Gallery> {
             selected: {active},
             options: [
               for (var i = 0; i < urls.length; i++)
-                AppChipOption(value: i, label: PortalKeys.image.tr(
-                  context: context,
-                  namedArgs: {'index': '${i + 1}', 'count': '${urls.length}'},
-                )),
+                AppChipOption(
+                  value: i,
+                  label: PortalKeys.image.tr(
+                    context: context,
+                    namedArgs: {'index': '${i + 1}', 'count': '${urls.length}'},
+                  ),
+                ),
             ],
             onChanged: (ids) {
               if (ids.isNotEmpty) setState(() => index = ids.first);

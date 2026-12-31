@@ -1,10 +1,11 @@
+import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 
 import 'portal_common.dart';
 
 enum PortalSort { name, priceAsc, priceDesc, newest }
 
-final class PortalCatalogQuery {
+final class PortalCatalogQuery implements PagedQuery<PortalCatalogQuery> {
   const PortalCatalogQuery({
     this.search = '',
     this.categoryIds = const {},
@@ -21,7 +22,9 @@ final class PortalCatalogQuery {
     this.sort = PortalSort.name,
     this.limit = 24,
     this.offset = 0,
-  });
+  }) : assert(limit > 0 && limit <= 60),
+       assert(offset >= 0);
+  @override
   final String search;
   final Set<int> categoryIds, brandIds, colorIds, sizeIds;
   final Set<int> genderIds, ageGroupIds, sportIds, seasonIds;
@@ -29,6 +32,71 @@ final class PortalCatalogQuery {
   final bool onlyAvailable;
   final PortalSort sort;
   final int limit, offset;
+  @override
+  int get page => offset ~/ limit + 1;
+  @override
+  int get pageSize => limit;
+  @override
+  bool get hasActiveFilters =>
+      search.trim().isNotEmpty ||
+      categoryIds.isNotEmpty ||
+      brandIds.isNotEmpty ||
+      colorIds.isNotEmpty ||
+      sizeIds.isNotEmpty ||
+      genderIds.isNotEmpty ||
+      ageGroupIds.isNotEmpty ||
+      sportIds.isNotEmpty ||
+      seasonIds.isNotEmpty ||
+      priceMin != null ||
+      priceMax != null ||
+      onlyAvailable;
+
+  @override
+  PortalCatalogQuery withSearch(String value) =>
+      copyWith(search: value.trim(), offset: 0);
+  @override
+  PortalCatalogQuery withPage(int value) =>
+      copyWith(offset: (value - 1) * limit);
+  PortalCatalogQuery withPageSize(int value) =>
+      copyWith(limit: value, offset: 0);
+  @override
+  PortalCatalogQuery cleared() => PortalCatalogQuery(limit: limit, sort: sort);
+
+  PortalCatalogQuery copyWith({
+    String? search,
+    Set<int>? categoryIds,
+    Set<int>? brandIds,
+    Set<int>? colorIds,
+    Set<int>? sizeIds,
+    Set<int>? genderIds,
+    Set<int>? ageGroupIds,
+    Set<int>? sportIds,
+    Set<int>? seasonIds,
+    Money? priceMin,
+    bool clearPriceMin = false,
+    Money? priceMax,
+    bool clearPriceMax = false,
+    bool? onlyAvailable,
+    PortalSort? sort,
+    int? limit,
+    int? offset,
+  }) => PortalCatalogQuery(
+    search: search ?? this.search,
+    categoryIds: categoryIds ?? this.categoryIds,
+    brandIds: brandIds ?? this.brandIds,
+    colorIds: colorIds ?? this.colorIds,
+    sizeIds: sizeIds ?? this.sizeIds,
+    genderIds: genderIds ?? this.genderIds,
+    ageGroupIds: ageGroupIds ?? this.ageGroupIds,
+    sportIds: sportIds ?? this.sportIds,
+    seasonIds: seasonIds ?? this.seasonIds,
+    priceMin: clearPriceMin ? null : priceMin ?? this.priceMin,
+    priceMax: clearPriceMax ? null : priceMax ?? this.priceMax,
+    onlyAvailable: onlyAvailable ?? this.onlyAvailable,
+    sort: sort ?? this.sort,
+    limit: limit ?? this.limit,
+    offset: offset ?? this.offset,
+  );
 }
 
 final class PortalProductSummary {

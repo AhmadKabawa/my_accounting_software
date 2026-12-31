@@ -1,3 +1,4 @@
+import '../../domain/portal_common.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -28,18 +29,21 @@ class PortalPrice extends StatelessWidget {
     children: [
       if (minimum.currencyId == currency.currencyId)
         AppBatchedMoneyText(
-          money: minimum, currency: currency,
-          keepNative: true, textType: AppTextType.amountLg,
+          money: minimum,
+          currency: currency,
+          keepNative: true,
+          textType: AppTextType.amountLg,
         ),
-      if (maximum != null && maximum != minimum &&
+      if (maximum != null &&
+          maximum != minimum &&
           maximum!.currencyId == currency.currencyId) ...[
-          const AppText(PortalKeys.toPrice),
-          AppBatchedMoneyText(
-            money: maximum!,
-            currency: currency,
-            keepNative: true,
-            textType: AppTextType.amountLg,
-          ),
+        const AppText(PortalKeys.toPrice),
+        AppBatchedMoneyText(
+          money: maximum!,
+          currency: currency,
+          keepNative: true,
+          textType: AppTextType.amountLg,
+        ),
       ],
     ],
   );
@@ -47,11 +51,15 @@ class PortalPrice extends StatelessWidget {
 
 class PortalStockBadge extends StatelessWidget {
   const PortalStockBadge.exact(String count, {super.key})
-      : label = PortalKeys.quantity, quantity = count;
+    : label = PortalKeys.quantity,
+      quantity = count;
   const PortalStockBadge.level(this.label, {super.key})
-      : assert(label == PortalKeys.available ||
-            label == PortalKeys.low || label == PortalKeys.out),
-        quantity = null;
+    : assert(
+        label == PortalKeys.available ||
+            label == PortalKeys.low ||
+            label == PortalKeys.out,
+      ),
+      quantity = null;
 
   final PortalKeys label;
   final String? quantity;
@@ -105,7 +113,10 @@ class PortalProductCard extends StatelessWidget {
     spacing: context.ui.spacing.xs,
     children: [
       PortalPhoto(name: name, url: imageUrl),
-      AppText.raw(name, type: large ? AppTextType.titleLarge : AppTextType.titleSmall),
+      AppText.raw(
+        name,
+        type: large ? AppTextType.titleLarge : AppTextType.titleSmall,
+      ),
       if (brand?.isNotEmpty == true) AppText.raw(brand!),
       ?price,
       if (colors.isNotEmpty) AppText.raw(colors.join(' · ')),
@@ -113,3 +124,15 @@ class PortalProductCard extends StatelessWidget {
     ],
   );
 }
+
+PortalStockBadge? portalBadge(PortalStock stock, {required bool customer}) =>
+    switch (stock) {
+      PortalHiddenStock() => null,
+      PortalExactStock(:final quantity) =>
+        customer ? null : PortalStockBadge.exact(quantity.toString()),
+      PortalLevelStock(:final level) => PortalStockBadge.level(switch (level) {
+        PortalStockLevel.available => PortalKeys.available,
+        PortalStockLevel.low => PortalKeys.low,
+        PortalStockLevel.out => PortalKeys.out,
+      }),
+    };

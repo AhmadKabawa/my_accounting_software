@@ -63,7 +63,7 @@ extension _PosSaleActions on _PosSaleState {
   });
 
   Future<void> _scan(ScanEvent event) async {
-    if (_payment != null || _preparingPayment) return;
+    if (modal || _payment != null || _preparingPayment) return;
     final changedId = await c.scan(event.value);
     if (!mounted) return;
     if (changedId != null) {

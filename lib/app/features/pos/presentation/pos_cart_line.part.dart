@@ -207,6 +207,8 @@ extension _PosCartVariantRow on PosCart {
                 );
               },
             ),
+            if (c.floorClaim?.items.where((item) => item.variantId == line.variant.id).firstOrNull case final requested?)
+              FloorLine(c, requested, line.variant),
           if (inlineEditor != null) inlineEditor,
           ],
         ),

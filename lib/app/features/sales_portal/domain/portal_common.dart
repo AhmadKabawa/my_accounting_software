@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
 import 'package:decimal/decimal.dart';
 
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -47,7 +48,8 @@ final class PortalColor {
 }
 
 final class PortalPriceRange {
-  const PortalPriceRange({required this.min, required this.max});
+  final CurrencyDisplay? currency;
+  const PortalPriceRange({this.currency, required this.min, required this.max});
   final Money min, max;
 }
 

@@ -6,6 +6,9 @@ extension PosControllerCheckoutExtension on PosController {
     final source = basket!;
     final activeShift = shift!;
     draft = null;
+    if (_floorOrders.containsKey(source.uuid)) {
+      await _verifyFloorSale(source);
+    }
     final result = await repo.save(activeShift.id, source);
     if (isClosed || !identical(basket, source) || !identical(shift, activeShift)) {
       throw const ServerFailure();
@@ -85,6 +88,12 @@ extension PosControllerCheckoutExtension on PosController {
         !can('finance.payments') || activeShift.cashierUserId != _user) {
       throw const PermissionFailure();
     }
+    if (_floorOrders.containsKey(basket!.uuid)) {
+      await _verifyFloorSale(basket!);
+      if (!can('sales.post') || !can('finance.payments')) {
+        throw const PermissionFailure();
+      }
+    }
     basket = basket!.change(pending: request);
     await persist();
     final recovery = PosCheckoutRecovery(
@@ -159,6 +168,7 @@ extension PosControllerCheckoutExtension on PosController {
     final snapshot = PosBasketSnapshot(
       tabs,
       activeBasketTab,
+      floorOrders: Map.of(_floorOrders)..remove(posted.uuid),
       lastReceipt: Map<String, dynamic>.unmodifiable(receipt),
     );
     await _persistSnapshot(_storageKeyFor(activeShift.id), snapshot);
@@ -166,6 +176,8 @@ extension PosControllerCheckoutExtension on PosController {
       return;
     }
     _requireShiftScope(activeShift);
+    _floorOrders.remove(posted.uuid);
+    _floorClaims.remove(posted.uuid);
     lastReceipt = snapshot.lastReceipt;
     basket = fresh;
     _saveActiveTab();
