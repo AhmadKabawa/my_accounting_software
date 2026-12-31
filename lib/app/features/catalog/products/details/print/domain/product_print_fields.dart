@@ -121,6 +121,16 @@ abstract final class ProductPrintFields {
               ),
       );
     }
+    // A separator belongs between visible groups. Preserve intentional
+    // borders in saved custom designs when all original fields are selected.
+    if (!enabled.containsAll(selectedFields(source))) {
+      for (var i = elements.length - 1; i >= 0; i--) {
+        if (elements[i] is PrintDividerElement &&
+            (i == 0 || i == elements.length - 1 || elements[i - 1] is PrintDividerElement)) {
+          elements.removeAt(i);
+        }
+      }
+    }
     if (elements.every((e) => e is PrintDividerElement)) elements.clear();
     return source.copyWith(elements: elements);
   }

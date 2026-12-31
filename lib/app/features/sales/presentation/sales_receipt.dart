@@ -42,7 +42,7 @@ class SalesReceipt {
     final title = label(returns ? SalesKeys.returnDocument : SalesKeys.invoice);
     final date = salesDateLabel(context, row.date);
     final body = receiptBody([
-      printLine('$title · ${row.number}', id: 'title', size: 12, bold: true, align: PrintTextAlignment.center),
+      printLine('$title · ${row.number}', id: 'title', size: PrintTypeScale.title, bold: true, align: PrintTextAlignment.center),
       if (copy) printLine(label(SalesKeys.copy)),
       printLine(snapshot?.branch ?? row.branch),
       if (snapshot?.cashier ?? row.cashier case final cashier?) printLine(cashier, id: 'operator'),
@@ -84,7 +84,7 @@ class SalesReceipt {
         printLine('${label(SalesKeys.rounding)} · ${amount(document.rounding)}'),
       ],
       printRule(0.5),
-      printLine('${label(SalesKeys.amount)} · ${amount(row.total)}', id: 'total', size: 13, bold: true, align: PrintTextAlignment.center),
+      printLine('${label(SalesKeys.amount)} · ${amount(row.total)}', id: 'total', size: PrintTypeScale.emphasis, bold: true, align: PrintTextAlignment.center),
       printRule(0.5),
       if (row.refundMethod case final method?) printLine(label(refundLabel(method))),
       if (snapshot != null) ...[

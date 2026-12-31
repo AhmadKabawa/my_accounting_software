@@ -102,7 +102,7 @@ final class PrintStationery {
       for (final slot in order) {
         if (slot == 'logo' && image != null) yield ComposedElement(templateElement: image);
         if (slot == 'header' && header.isNotEmpty) {
-          yield printLine(header, size: 12, bold: true, align: align);
+          yield printLine(header, size: PrintTypeScale.title, bold: true, align: align);
         }
         if (slot == 'phone' && showPhone && phone.isNotEmpty) yield printLine(phone, align: align);
       }
@@ -127,7 +127,7 @@ final class PrintStationery {
         }
         yield element;
       }
-      if (footer.isNotEmpty) yield printLine(footer, size: 8, align: align);
+      if (footer.isNotEmpty) yield printLine(footer, size: PrintTypeScale.table, align: align);
     }
     return ComposedDocument(
       template: image == null ? source.template : source.template.copyWith(
@@ -140,6 +140,17 @@ final class PrintStationery {
       issues: source.issues,
     );
   }
+}
+
+/// Physical typography in points, independent of screen scaling.
+abstract final class PrintTypeScale {
+  static const table = 8;
+  static const report = 10;
+  static const heading = 11;
+  static const title = 12;
+  static const emphasis = 13;
+  static const merchant = 14;
+  static const pageTitle = 16;
 }
 
 ComposedElement printLine(String text, {
@@ -187,11 +198,11 @@ ComposedDocument printA4({
   records: [
     for (final (index, page) in pages.indexed)
       ComposedRecord([
-        printLine(title, id: 'title', size: 16, bold: true, align: PrintTextAlignment.center),
+        printLine(title, id: 'title', size: PrintTypeScale.pageTitle, bold: true, align: PrintTextAlignment.center),
         printRule(0.55),
         ...page,
         printRule(),
-        printLine('${index + 1} / ${pages.length}', size: 8, align: PrintTextAlignment.center),
+        printLine('${index + 1} / ${pages.length}', size: PrintTypeScale.table, align: PrintTextAlignment.center),
       ], sourceIndex: index),
   ],
   issues: const [],

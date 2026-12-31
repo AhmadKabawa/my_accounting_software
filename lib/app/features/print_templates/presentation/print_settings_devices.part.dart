@@ -163,7 +163,7 @@ ComposedDocument _testDocument(
       template: template,
       records: [
         ComposedRecord([
-          printLine(template.name, id: 'title', bold: true, size: 12),
+          printLine(template.name, id: 'title', bold: true, size: PrintTypeScale.title),
           printRule(), printLine('1234567890', align: PrintTextAlignment.center),
         ]),
       ],

@@ -45,9 +45,9 @@ class _PosReceiptState extends State<PosReceipt> {
   );
   List<ComposedElement> _rows(BuildContext context) => [
     if (receipt['trade_name'] case final String name)
-      printLine(name, bold: true, size: 14, align: PrintTextAlignment.center),
+      printLine(name, bold: true, size: PrintTypeScale.merchant, align: PrintTextAlignment.center),
     printLine('${PosKeys.receipt.tr(context: context)} · ${receipt['invoice_number']}',
-      id: 'title', size: 11, bold: true, align: PrintTextAlignment.center),
+      id: 'title', size: PrintTypeScale.heading, bold: true, align: PrintTextAlignment.center),
     printRule(),
     if (receipt['branch_name'] case final String branch)
       printLine('${PosKeys.branch.tr(context: context)}: $branch'),
@@ -76,7 +76,7 @@ class _PosReceiptState extends State<PosReceipt> {
     printLine('${PosKeys.tax.tr(context: context)}: ${amount(receipt['tax'], currency)}'),
     printLine('${PosKeys.rounding.tr(context: context)}: ${amount(receipt['rounding_amount'], currency)}'),
     printRule(0.5),
-    printLine('${PosKeys.total.tr(context: context)}: ${amount(receipt['total_amount'], currency)}', id: 'total', bold: true, size: 13, align: PrintTextAlignment.center),
+    printLine('${PosKeys.total.tr(context: context)}: ${amount(receipt['total_amount'], currency)}', id: 'total', bold: true, size: PrintTypeScale.emphasis, align: PrintTextAlignment.center),
     printRule(0.5),
     printLine('${PosKeys.paid.tr(context: context)}: ${amount(receipt['paid'], currency)}'),
     printLine('${PosKeys.remaining.tr(context: context)}: ${amount(receipt['remaining'], currency)}'),

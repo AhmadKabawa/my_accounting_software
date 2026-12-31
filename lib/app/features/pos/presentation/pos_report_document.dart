@@ -168,7 +168,7 @@ ComposedDocument _compose({
               if (body[j].isEmpty)
                 printRule()
               else
-                printLine(body[j], bold: j == 0 || body[j - 1].isEmpty, size: 10),
+                printLine(body[j], bold: j == 0 || body[j - 1].isEmpty, size: PrintTypeScale.report),
           ],
       ],
     );
