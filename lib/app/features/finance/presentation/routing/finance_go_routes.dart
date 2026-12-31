@@ -141,7 +141,7 @@ List<RouteBase> buildFinanceGoRoutes({WidgetBuilder? overview}) => [
   GoRoute(
     path: FinanceRoutes.overview.path,
     name: FinanceRoutes.overview.name,
-    builder: overview ?? (_, _) => const FinanceOverviewScreen(),
+    builder: (context, _) => overview?.call(context) ?? const FinanceOverviewScreen(),
     routes: [
       GoRoute(
         path: FinanceRoutes.openingBalancesSegment,

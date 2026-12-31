@@ -17,9 +17,9 @@ import 'package:accounting_software/app/features/finance/insights/presentation/i
 import 'package:accounting_software/app/features/finance/insights/presentation/insight_values.dart';
 
 class InsightBoard extends StatefulWidget {
-  const InsightBoard({super.key, required this.branch, this.compact = false});
+  const InsightBoard({super.key, required this.branch, this.compact = false, this.comparing = false});
   final int branch;
-  final bool compact;
+  final bool compact, comparing;
 
   @override
   State<InsightBoard> createState() => _InsightBoardState();
@@ -28,14 +28,21 @@ class InsightBoard extends StatefulWidget {
 class _InsightBoardState extends State<InsightBoard> {
   Topic? selected;
   bool interacted = false;
-  final requested = DateTime.now();
+  @override
+  void didUpdateWidget(InsightBoard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.comparing && widget.comparing && (selected?.current ?? true)) {
+      selected = context.read<InsightsCubit>().topics.firstWhere((t) => !t.current);
+      interacted = true;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final cubit = context.watch<InsightsCubit>();
     final ui = context.ui;
     final topics = cubit.topics;
-    final time = TimeOfDay.fromDateTime(requested).format(context);
+    final time = TimeOfDay.fromDateTime(cubit.requestedAt).format(context);
     return Column(
       spacing: ui.spacing.md,
       crossAxisAlignment: CrossAxisAlignment.stretch,

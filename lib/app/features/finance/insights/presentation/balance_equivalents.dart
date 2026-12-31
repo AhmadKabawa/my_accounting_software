@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_display_batch.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_money/app_money_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/finance/insights/domain/insight.dart';
 import 'package:accounting_software/app/features/finance/insights/presentation/insights_cubit.dart';

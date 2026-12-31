@@ -29,7 +29,29 @@ class _FinanceReportState extends State<FinanceReport> {
   DateTime anchor = DateTime.now();
   DateTime? reference;
   bool directory = false;
-  int revision = 0;
+  late final InsightsCubit cubit;
+
+  @override
+  void initState() {
+    super.initState();
+    cubit = InsightsCubit(
+      widget.create(widget.scope), widget.scope.topics, span.at(anchor), null,
+    )..refresh();
+  }
+
+  @override
+  void dispose() {
+    cubit.close();
+    super.dispose();
+  }
+
+  void updatePeriod(VoidCallback update) {
+    if (!mounted) return;
+    setState(update);
+    cubit.changePeriods(
+      span.at(anchor), reference == null ? null : span.at(reference!),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,11 +59,12 @@ class _FinanceReportState extends State<FinanceReport> {
     final ui = context.ui;
     if (directory) {
       return FinanceOverviewScreen(
-        backToReport: () => setState(() => directory = false),
+        backToReport: () {
+          setState(() => directory = false);
+          cubit.refresh();
+        },
       );
     }
-    final period = span.at(anchor);
-    final compare = reference == null ? null : span.at(reference!);
     final hasActivity = scope.topics.any((topic) => !topic.current);
     return DashboardTemplate.sections(
       titleKey: InsightKeys.title,
@@ -72,7 +95,11 @@ class _FinanceReportState extends State<FinanceReport> {
                   ],
                   selected: {span},
                   onChanged: (values) {
-                    if (values.isNotEmpty) setState(() => span = values.single);
+                    if (values.isEmpty) return;
+                    updatePeriod(() {
+                      span = values.single;
+                      if (reference != null) reference = span.previous(anchor);
+                    });
                   },
                 ),
                 AppDatePickerField(
@@ -80,7 +107,7 @@ class _FinanceReportState extends State<FinanceReport> {
                   label: InsightKeys.anchor,
                   value: anchor,
                   onChanged: (day) {
-                    if (day != null) setState(() => anchor = day);
+                    if (day != null) updatePeriod(() => anchor = day);
                   },
                 ),
                 if (reference != null)
@@ -88,12 +115,12 @@ class _FinanceReportState extends State<FinanceReport> {
                     fieldWidth: AppFieldWidth.medium,
                     label: InsightKeys.reference,
                     value: reference,
-                    onChanged: (day) => setState(() => reference = day),
+                    onChanged: (day) => updatePeriod(() => reference = day),
                   ),
                 AppButton(
                   reference == null ? InsightKeys.compare : InsightKeys.stop,
                   variant: AppButtonVariant.outlined,
-                  onPressed: () => setState(() {
+                  onPressed: () => updatePeriod(() {
                     reference = reference == null ? span.previous(anchor) : null;
                   }),
                 ),
@@ -102,16 +129,15 @@ class _FinanceReportState extends State<FinanceReport> {
                 InsightKeys.refresh,
                 icon: AppIcons.refresh,
                 variant: AppButtonVariant.text,
-                onPressed: () => setState(() => revision++),
+                onPressed: cubit.refresh,
               ),
             ],
           ),
-          BlocProvider(
-            key: ValueKey((span, period.start, compare?.start, revision)),
-            create: (_) => InsightsCubit(
-              widget.create(scope), scope.topics, period, compare,
-            )..refresh(),
-            child: InsightBoard(branch: scope.branch.id),
+          BlocProvider.value(
+            value: cubit,
+            child: InsightBoard(
+              branch: scope.branch.id, comparing: reference != null,
+            ),
           ),
         ],
       ),

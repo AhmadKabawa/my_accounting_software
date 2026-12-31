@@ -1,6 +1,12 @@
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
+import 'package:dartz/dartz.dart' show Either, Right;
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/features/reports/domain/report_query.dart';
+import 'package:accounting_software/app/features/reports/domain/report_row.dart';
+import 'package:accounting_software/app/features/reports/domain/reports_repository.dart';
+import 'package:accounting_software/app/routing/finance_insights.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
@@ -48,7 +54,39 @@ class _Source implements InsightSource {
   void close() => closed = true;
 }
 
+class _Reports implements ReportsRepository {
+  _Reports({this.wrongBranch = false, this.duplicate = false});
+  final bool wrongBranch, duplicate;
+
+  @override
+  Future<Either<Failure, ReportPageResult>> read(ReportQuery query) async {
+    final count = query.page == 1 ? 100 : 1;
+    return Right(ReportPageResult(
+      totalCount: 101, currentPage: query.page, totalPages: 2, incompleteCount: 0,
+      items: [
+        for (var index = 0; index < count; index++)
+          ReportRow(
+            day: query.from, currencyId: 1, currencyCode: 'USD',
+            cashierId: (duplicate ? index : 100 * query.page + index).toString(),
+            branchId: wrongBranch ? 2 : query.branchId,
+            incomplete: 0, net: Money.parse('0.01', 1),
+          ),
+      ],
+    ));
+  }
+}
+
 void main() {
+  test('D1 sums complete pages and rejects repeated or foreign groups', () async {
+    final scope = InsightScope.resolve(access(['reports.view']), 1)!;
+    Future<Breakdown> load(_Reports source) => reportBreakdown(
+      source, scope, Topic.sales, Span.year.at(DateTime(2026)), () => true,
+    );
+    expect((await load(_Reports())).totals.single.money, Money.parse('1.01', 1));
+    await expectLater(load(_Reports(duplicate: true)), throwsFormatException);
+    await expectLater(load(_Reports(wrongBranch: true)), throwsFormatException);
+  });
+
   test('calendar boundaries and leap day, no rolling year', () {
     final date = DateTime(2024, 2, 29);
     expect(Span.month.at(date).until, DateTime(2024, 3));
@@ -122,6 +160,26 @@ void main() {
     expect(source.closed, isTrue);
   });
 
+  test('comparison changes preserve current readings and discard stale references', () async {
+    final source = _Source();
+    final period = Span.year.at(DateTime(2026));
+    final cubit = InsightsCubit(source, [Topic.stock, Topic.sales], period, null);
+    await cubit.refresh();
+    final pending = Completer<Breakdown>();
+    source.pending.add(pending);
+    final old = cubit.changePeriods(period, Span.year.at(DateTime(2025)));
+    await cubit.changePeriods(period, Span.year.at(DateTime(2024)));
+    pending.completeError(const FormatException());
+    await old;
+    expect(source.calls.where((c) => c.$1 == Topic.stock), hasLength(1));
+    expect(source.calls.where((c) => c.$1 == Topic.sales), hasLength(3));
+    final prior = cubit.state[(Topic.sales, true)] as Loaded;
+    expect(prior.data.rows.single.day, DateTime(2024));
+    await cubit.changePeriods(period, null);
+    expect(cubit.state.containsKey((Topic.sales, true)), isFalse);
+    await cubit.close();
+  });
+
   for (final wide in [false, true]) {
     testWidgets('inline details and comparison, wide=$wide', (tester) async {
       final locale = Locale(wide ? 'en' : 'ar');
@@ -142,10 +200,6 @@ void main() {
       expect(find.byType(InsightDetail), findsOneWidget);
       await tester.tap(find.text(wide ? InsightKeys.compare.en : InsightKeys.compare.ar));
       await tester.pumpAndSettle();
-      if (!wide) {
-        await tester.tap(find.text(InsightKeys.sales.ar).first);
-        await tester.pumpAndSettle();
-      }
       expect(find.text(wide ? InsightKeys.delta.en : InsightKeys.delta.ar), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

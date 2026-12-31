@@ -20,7 +20,7 @@ class InsightScope {
     if (branch == null || branch.id <= 0) return null;
     bool can(Permission permission) =>
         snapshot.permissions.any((p) => p.covers(permission));
-    final reports = can(const Permission('reports.view'));
+    final reports = can(Permissions.reports.view);
     final costs = can(Permissions.costs.view);
     final accounting = can(Permissions.accounting.view);
     final office = accounting || can(Permissions.finance.view) ||
