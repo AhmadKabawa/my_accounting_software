@@ -1,5 +1,4 @@
 # Screen registry — foundation baseline
-
 Register every presentation `*_screen.dart` or `*_page.dart` and any other file constructing CrudListScreen/ListPageTemplate/AppDataView/AppDataTable/DataTable. Classify before implementation; link a new Brief in the reason. A file shared by multiple destinations names them in the reason. See [exceptions](screen_exceptions.md) for reviewed existing deviations; no new debt entries.
 
 | File | Type | Purpose / scope |
@@ -137,7 +136,6 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 | lib/app/features/purchasing/invoices/presentation/pages/purchase_invoices_screen.dart | read-only | Conventional registered engine list |
 | lib/app/features/splash/presentation/pages/splash_screen.dart | utility | Non-CRUD access/authentication/navigation workflow |
 | lib/app/features/system_settings/presentation/pages/system_settings_screen.dart | settings | Policy/settings scoped page |
-
 | lib/app/features/finance/presentation/finance_overview_screen.dart | module-overview | `/finance`; permission-aware grouped navigation hub; [Brief](../briefs/module-overview.md) |
 | lib/app/features/pricing/presentation/pricing_overview_screen.dart | module-overview | `/pricing`; price lists/rules, costs and alerts navigation; [Brief](../briefs/module-overview.md) |
 | lib/app/features/parties/presentation/parties_overview_screen.dart | module-overview | `/parties`; role-filtered customer/supplier navigation; [Brief](../briefs/module-overview.md) |

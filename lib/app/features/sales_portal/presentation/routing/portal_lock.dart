@@ -55,7 +55,10 @@ class PortalLock {
       });
       if (ok != true || !context.mounted || initial != access.state) return;
       await _storage.write(_marker, true);
-      if (!context.mounted || initial != access.state) return;
+      if (!context.mounted || initial != access.state) {
+        await _storage.delete(_marker);
+        return;
+      }
       guard?.discardAll();
       final branch = initial.selectedBranchId!;
       final user = initial.snapshot!.userId;

@@ -84,7 +84,9 @@ class PortalSettingsCubit extends Cubit<PolicyState> {
   Future<void> save() async {
     final p = state.policy;
     if (state.busy || state.stale || p == null || !p.canEdit ||
-        !draft.valid || draft.changesFrom(p.values).isEmpty) return;
+        !draft.valid || draft.changesFrom(p.values).isEmpty) {
+      return;
+    }
     _busy();
     final result = await repository.save(
       branch, draft, original: p.values, expectedUpdatedAt: p.updatedAt,
