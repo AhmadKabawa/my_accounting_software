@@ -4,6 +4,7 @@ Register every presentation `*_screen.dart` or `*_page.dart` and any other file 
 
 | File | Type | Purpose / scope |
 |---|---|---|
+| lib/app/features/sales_portal/presentation/pages/settings_page.dart | settings | Sales portal branch policy. [S9](../briefs/sales-portal-S9.md) |
 | lib/app/features/sales_portal/presentation/pages/catalog_page.dart | read-only | Sales portal branch catalog and scan. [S1](../briefs/sales-portal-S1.md) |
 | lib/app/features/sales_portal/presentation/pages/product_details_page.dart | detail | Published product selection. [S2](../briefs/sales-portal-S2.md) |
 | lib/app/features/sales_portal/presentation/pages/cart_page.dart | document | Staff sales cart and customer picker. [S4](../briefs/sales-portal-S4.md) · [S5](../briefs/sales-portal-S5.md) |

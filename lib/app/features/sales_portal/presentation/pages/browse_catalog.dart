@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import '../cart/portal_cart_actions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -167,6 +168,12 @@ class _CatalogState extends State<BrowseCatalog> {
               open(p.productId, p.matchedVariantId ?? p.singleVariantId),
           activeFilters: (slot) => chips(context, slot.state.query, f, apply),
           actions: (slot) => [
+            if (!customer && sl.isRegistered<AccessCubit>() &&
+                sl<AccessCubit>().can(PortalRoutes.settings))
+              AppButton(
+                PortalKeys.policy,
+                onPressed: () => context.go(PortalRoutes.policy.path),
+              ),
             if (!customer) ...portalCartActions(slot.context),
             AppButton(
               PortalKeys.filter,

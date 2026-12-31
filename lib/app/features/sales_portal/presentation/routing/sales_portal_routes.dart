@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/routing/route_item.dart';
 abstract final class PortalRoutes {
   static const catalog = RouteItem('/sales-portal', 'portalCatalog');
   static const product = RouteItem('/sales-portal/products/:productId', 'portalProduct');
+  static const policy = RouteItem('/sales-portal/settings', 'portalSettings');
   static const access = Permission('sales_portal.access');
   static const order = Permission('sales_portal.order');
   static const otherBranches = Permission('sales_portal.other_branches');

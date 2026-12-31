@@ -10,12 +10,36 @@ import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import '../../domain/portal_catalog_repository.dart';
 import '../../domain/portal_common.dart';
+import '../../domain/portal_settings_repository.dart';
+import '../cubit/portal_settings_cubit.dart';
+import '../pages/settings_page.dart';
 import '../pages/browse_catalog.dart';
 import '../pages/browse_product.dart';
 import '../localization/portal_keys.dart';
 import 'sales_portal_routes.dart';
 
 List<GoRoute> buildPortalRoutes(AccessCubit access) => [
+  GoRoute(
+    path: PortalRoutes.policy.path,
+    name: PortalRoutes.policy.name,
+    redirect: (_, _) => access.state.isReady && !PortalRoutes.canRead(access.state)
+        ? AccessRoutes.denied.path
+        : null,
+    builder: (_, _) => BlocBuilder<AccessCubit, AccessState>(
+      bloc: access,
+      builder: (_, scope) {
+        if (!PortalRoutes.canRead(scope)) return const SizedBox.shrink();
+        final branch = scope.selectedBranchId!;
+        return BlocProvider(
+          key: ValueKey((scope.snapshot!.userId, branch)),
+          create: (_) => PortalSettingsCubit(
+            sl<PortalSettingsRepository>(), branch,
+          )..read(),
+          child: PortalSettingsPage(access: access),
+        );
+      },
+    ),
+  ),
   for (final route in [PortalRoutes.catalog, PortalRoutes.product])
     GoRoute(
       path: route.path,
