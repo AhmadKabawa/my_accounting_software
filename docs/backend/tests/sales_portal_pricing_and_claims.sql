@@ -82,8 +82,66 @@ create trigger sync_sale after insert or delete or update of doc_status on pg_te
  for each row execute function pg_temp.portal_sale_sync();
 create trigger sync_shift after update of status on pg_temp.pos_sessions for each row
  when (new.status='CLOSED') execute function pg_temp.portal_session_sync();
+select set_config('fixture.actor',gen_random_uuid()::text,true);
+-- No real posting or payments. All POS table references resolve to temp tables.
+create temp table sale_items as select * from public.sale_items with no data;
+alter table pg_temp.sale_items alter column id set default 1;
+create temp table currencies as select * from public.currencies with no data;
+insert into pg_temp.currencies(id,is_active) values(erp.base_currency_id(),true);
+create temp table warehouses as select * from public.warehouses with no data;
+insert into pg_temp.warehouses(id,is_sellable,is_active,branch_id) values(1,true,true,1);
+create temp table inventory_balances as select * from public.inventory_balances with no data;
+insert into pg_temp.inventory_balances(warehouse_id,variant_id,quantity_on_hand,quantity_reserved) values(1,1,3,0);
+create temp table payments as select * from public.payments with no data;
+create temp table payment_lines as select * from public.payment_lines with no data;
+create temp table payment_allocations as select * from public.payment_allocations with no data;
+alter table pg_temp.payments alter column id set default 1;
+alter table pg_temp.payment_lines alter column id set default 1;
+create temp table pos_checkout_requests as select * from erp.pos_checkout_requests with no data;
+alter table pg_temp.sales alter column doc_status set default 'DRAFT',
+ add column channel text,add column pos_terminal_id bigint,add column customer_id bigint,
+ add column created_by uuid default pg_temp.actor(),add column currency_id bigint,
+ add column updated_at timestamptz,add column sale_date timestamptz,add column due_date date,
+ add column exchange_rate numeric,add column discount numeric,add column total_amount numeric,
+ add column price_list_id bigint,add column subtotal numeric,add column tax numeric,
+ add column rounding_amount numeric,add column total_base numeric,add column payment_status text default 'UNPAID';
+create function pg_temp.pos_require_session(bigint,boolean) returns pg_temp.pos_terminals language plpgsql as $$
+begin
+ perform 1 from pg_temp.pos_sessions where id=$1 and status='OPEN' for update;
+ if not found then raise exception 'shift closed'; end if;
+ return pg_temp.portal_cashier($1);
+end $$;
+create function pg_temp.require_perm(text[]) returns void language plpgsql as $$begin end$$;
+create function pg_temp.require_warehouse(bigint) returns void language plpgsql as $$begin end$$;
+create function pg_temp.require_branch(bigint) returns void language plpgsql as $$begin end$$;
+create function pg_temp.resolve_rate(bigint,numeric,timestamptz) returns numeric language sql as $$select 1::numeric$$;
+create function pg_temp.discount_cap_percent(bigint) returns numeric language sql as $$select 0::numeric$$;
+create function pg_temp.rounding_tolerance(bigint) returns numeric language sql as $$select 0::numeric$$;
+create function pg_temp.has_permission(text) returns boolean language sql as $$select false$$;
+create function pg_temp.pos_sale_snapshot(bigint) returns jsonb language sql as $$select to_jsonb(s) from pg_temp.sales s where id=$1$$;
+create function pg_temp.pos_plan_payment(bigint,bigint,bigint,jsonb,jsonb,timestamptz) returns jsonb language sql as $$
+ select jsonb_build_object('tenders',$4,'paid',11,'change',null);
+$$;
+create function pg_temp.post_sale(bigint) returns void language sql as $$
+ update pg_temp.sales set doc_status='POSTED' where id=$1;
+$$;
+create function pg_temp.post_payment(bigint) returns void language sql as $$
+ update pg_temp.sales set payment_status='PAID' where id in
+ (select sale_id from pg_temp.payment_allocations where payment_id=$1);
+$$;
+do $setup$
+declare n text; src text;
+begin
+ foreach n in array array['erp.pos_number','public.pos_save_draft','public.pos_checkout_status','public.pos_checkout'] loop
+  src:=replace(replace(replace(pg_get_functiondef(n::regproc),'public.','pg_temp.'),'erp.','pg_temp.'),'auth.uid()','pg_temp.actor()');
+  src:=replace(src,'pg_temp.raise_err(','erp.raise_err(');
+  if src like '%public.%' then raise exception 'external table'; end if;
+  execute src;
+ end loop;
+end $setup$;
 do $check$
 declare c bigint:=erp.base_currency_id(); u uuid:=gen_random_uuid(); k uuid:=gen_random_uuid(); staff uuid:=gen_random_uuid(); j jsonb;
+ h jsonb; tender jsonb; plan jsonb; lines jsonb:='[{"variant_id":1,"quantity":1}]';
 begin
  perform set_config('fixture.actor',staff::text,true);
  assert (select amount from pg_temp.portal_quote(1,1,c))=10;
@@ -124,7 +182,11 @@ begin
  end;
  k:=gen_random_uuid();
  perform pg_temp.portal_claim_cart(12,u,k,1);
- insert into pg_temp.sales(uuid,branch_id,pos_session_id,doc_status) values(k,1,12,'DRAFT');
+ h:=jsonb_build_object('price_list_id',1,'currency_id',c);
+ tender:=jsonb_build_array(jsonb_build_object('currency_id',c,'account_id',1,'amount',11,
+  'method','CASH','net_source',11,'settled',11,'settlement_rate',1,'book_rate',1));
+ plan:=pg_temp.pos_plan_payment(1,12,c,tender,null,now());
+ perform pg_temp.pos_save_draft(12,k,h,lines);
  begin
   perform pg_temp.portal_unclaim(12,u,null);
   raise exception 'released draft';
@@ -145,8 +207,11 @@ begin
   raise exception 'second claim accepted';
  exception when sqlstate 'ERP22' then null;
  end;
- -- Simulate the document state transition only. No accounting or payments.
- update pg_temp.sales set doc_status='POSTED' where uuid=k;
+ j:=pg_temp.pos_checkout(12,k,h,lines,tender,null,11,false,plan);
+ assert j->>'payment_status'='PAID';
+ assert j=pg_temp.pos_checkout(12,k,h,lines,tender,null,11,false,plan);
+ assert (select count(*)=1 from pg_temp.payments);
+ assert (select count(*)=1 from pg_temp.payment_allocations);
  assert (select status='CONVERTED' and sale_id=1 from pg_temp.sales_carts);
  assert (select count(*)=1 from pg_temp.sales where doc_status='POSTED');
 end $check$;

@@ -1,0 +1,139 @@
+{
+  "formatName": "vaude.print-template",
+  "formatVersion": 1,
+  "codecVersion": 3,
+  "name": "Product · 70 × 100",
+  "kind": "label",
+  "definition": {
+    "printerRole": "label",
+    "widthMm": 70,
+    "heightMm": 100,
+    "margins": {
+      "leftMm": 2,
+      "rightMm": 2,
+      "topMm": 2,
+      "bottomMm": 2
+    },
+    "elements": [
+      {
+        "type": "field",
+        "fieldId": "brand",
+        "fontSizePt": 10,
+        "bold": true,
+        "alignment": "center",
+        "priority": 10,
+        "visible": true
+      },
+      {
+        "type": "field",
+        "fieldId": "productName",
+        "fontSizePt": 12,
+        "bold": true,
+        "alignment": "center",
+        "priority": 10,
+        "visible": true
+      },
+      {
+        "type": "row",
+        "left": {
+          "type": "field",
+          "fieldId": "modelCode",
+          "fontSizePt": 8,
+          "bold": false,
+          "alignment": "center",
+          "priority": 10,
+          "visible": true
+        },
+        "right": {
+          "type": "field",
+          "fieldId": "sku",
+          "fontSizePt": 8,
+          "bold": false,
+          "alignment": "center",
+          "priority": 10,
+          "visible": true
+        },
+        "leftRatio": 1,
+        "rightRatio": 1
+      },
+      {
+        "type": "divider",
+        "thicknessMm": 0.55
+      },
+      {
+        "type": "row",
+        "left": {
+          "type": "field",
+          "fieldId": "color",
+          "fontSizePt": 10,
+          "bold": true,
+          "alignment": "center",
+          "priority": 10,
+          "visible": true
+        },
+        "right": {
+          "type": "field",
+          "fieldId": "size",
+          "fontSizePt": 12,
+          "bold": true,
+          "alignment": "center",
+          "priority": 10,
+          "visible": true
+        },
+        "leftRatio": 1,
+        "rightRatio": 1
+      },
+      {
+        "type": "divider",
+        "thicknessMm": 0.2
+      },
+      {
+        "type": "field",
+        "fieldId": "materials",
+        "fontSizePt": 9,
+        "bold": false,
+        "alignment": "center",
+        "priority": 10,
+        "visible": true
+      },
+      {
+        "type": "field",
+        "fieldId": "fabrics",
+        "fontSizePt": 9,
+        "bold": false,
+        "alignment": "center",
+        "priority": 10,
+        "visible": true
+      },
+      {
+        "type": "field",
+        "fieldId": "care",
+        "fontSizePt": 8,
+        "bold": false,
+        "alignment": "center",
+        "priority": 10,
+        "visible": true
+      },
+      {
+        "type": "field",
+        "fieldId": "origin",
+        "fontSizePt": 8,
+        "bold": false,
+        "alignment": "center",
+        "priority": 10,
+        "visible": true
+      },
+      {
+        "type": "divider",
+        "thicknessMm": 0.3
+      },
+      {
+        "type": "barcode",
+        "fieldId": "barcode",
+        "symbology": "code128",
+        "heightMm": 13,
+        "showValue": true
+      }
+    ]
+  }
+}

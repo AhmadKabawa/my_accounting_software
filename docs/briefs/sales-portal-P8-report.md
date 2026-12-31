@@ -10,7 +10,7 @@
 | S4 وS5 | cart_test، تعارض واسترداد. اختبار SQL يتجاهل سعر العميل ويحتفظ بالسعر الخادمي | تطابق هاتف فعلي بصلاحيات موظف |
 | S6 | تكرار الإرسال برقم واحد وتعديل المعاد وإرساله في fixture | الإلغاء والانتهاء مع دور حقيقي |
 | S7 | توجيه مقيد، اختبار PIN خاطئ وEscape، لا طلب خيارات للعميل | فحص شبكة ودلالات الجلسة الكاملة وإعادة التحميل وتبويبات متعددة |
-| S8 | pos_floor_orders_test وsales_portal_pricing_and_claims.sql. سعر مباشر وقاعدة وتبدل وصرف مفقود ومقارنة فارغة. استلام متكرر وإرجاع وإغلاق وردية ومنع حفظ متأخر وفك مسودة. انتقال POSTED محاكى يشغّل التحويل. | pos_checkout الفعلي على عزل كامل، وتنافس جلستين |
+| S8 | pos_floor_orders_test وsales_portal_pricing_and_claims.sql. سعر مباشر وقاعدة وتبدل وصرف مفقود ومقارنة فارغة. استلام متكرر وإرجاع وإغلاق وردية ومنع حفظ متأخر وفك مسودة. دوال حفظ المسودة والتسوية واستعادة النتيجة من نسخة مؤقتة. محاكاة ترحيل البيع والدفع تشغّل التحويل. | تكامل الترحيل المحاسبي الفعلي على نسخة معزولة |
 | S9 | portal_settings_mapper_test وportal_settings_cubit_test وbrowse_test، حدود وصلاحية وتعارض وغموض ونسخة | جلستان فعليتان وفرعان |
 
 ## حدود الأدلة
@@ -27,4 +27,11 @@
 
 ## اختبار التنافس
 
-يبدأ portal-fixtures.yml خادم PostgreSQL محلياً على مقبس خاص بعامل CI دون اتصال بمشروع Supabase. يقرأ نص حراس 135 وtrigger التحويل والإغلاق من 134 ويشغّل sales_portal_race.py بجلستين، مع إثبات انتظار القفل. يحاكي أوامر POS بترتيب أقفالها ولا يستدعي المحاسبة. راجع نتيجة المهمة concurrent في PR قبل اعتمادها.
+يبدأ portal-fixtures.yml خادم PostgreSQL محلياً على مقبس خاص بعامل CI دون اتصال بمشروع Supabase. يقرأ نص حراس 135 وtrigger التحويل والإغلاق من 134 ويشغّل sales_portal_race.py بجلستين، مع إثبات انتظار القفل. يحاكي أوامر POS بترتيب أقفالها ولا يستدعي المحاسبة. [نجح التنافس](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/53026303770) على a43ce1b، راجع أيضاً آخر تشغيل للطلب.
+
+## أدلة إضافية قبل تحديث الاعتماديات
+
+- نجح [Flutter CI](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/53026303660) على a43ce1b. [لقطات الشاشات في ملفات التشغيل](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/53026303660#artifacts). [P7](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/53025963084) اجتاز الثمانية وChrome والتحليل والبوابة قبل مزامنة main عند 5b513cb.
+- اختُبر رفض anon وقراءة عناصر السلة المباشرة وERP16 بلا JWT بدور authenticated في sales_portal_access.sql.
+- في sales_portal_pricing_and_claims.sql نُسخت أجسام pos_save_draft وpos_checkout وpos_checkout_status إلى pg_temp مع توجيه الجداول والدوال التابعة للمخطط المؤقت. نجح تكرار إجراء التسوية برقم البيع نفسه مع بقاء فاتورة واحدة ودفعة واحدة وتخصيص واحد، ثم تراجعت المعاملة. post_sale وpost_payment وخطة الدفع بدائل اختبارية. لم تتغير أرصدة أو مستندات حقيقية.
+

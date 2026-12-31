@@ -718,6 +718,7 @@ final class PrintTemplateRenderer {
         fontSize: templateElement.fontSizePt * dpi / 72,
         bold: templateElement.bold,
         alignment: templateElement.alignment,
+        strikeThrough: value is PrintMoneyValue && value.strikeThrough,
         priority: templateElement.priority,
         recordIndex: recordIndex,
         elementIndex: elementIndex,
@@ -832,6 +833,7 @@ final class PrintTemplateRenderer {
     required int recordIndex,
     required int elementIndex,
     required int order,
+    bool strikeThrough = false,
     bool mono = false,
   }) {
     final painter = _makeTextPainter(
@@ -840,6 +842,7 @@ final class PrintTemplateRenderer {
       fontSize: fontSize,
       bold: bold,
       alignment: alignment,
+      strikeThrough: strikeThrough,
       mono: mono,
     );
     return _PreparedText(
@@ -857,6 +860,7 @@ final class PrintTemplateRenderer {
     required double fontSize,
     required bool bold,
     required PrintTextAlignment alignment,
+    bool strikeThrough = false,
     bool mono = false,
     ui.Color color = const ui.Color(0xFF000000),
   }) {
@@ -870,6 +874,7 @@ final class PrintTemplateRenderer {
       text: TextSpan(
         text: value,
         style: TextStyle(
+          decoration: strikeThrough ? TextDecoration.lineThrough : null,
           color: color,
           fontSize: fontSize,
           fontWeight: bold ? FontWeight.bold : FontWeight.normal,

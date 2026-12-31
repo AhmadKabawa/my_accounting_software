@@ -4,6 +4,7 @@
 
 | الرمز | العَرَض | السبب الجذري | القاعدة | ما يفرضها |
 |---|---|---|---|---|
+| P-PRINT-01 | ظهور خط منفرد عند إخفاء حقول البطاقة | التصفية أبقت الفواصل بعد حذف الحقول | نظّف الفواصل الطرفية والمكررة عند التصفية وقارن القالب الأصلي قبل وبعد الطباعة | [print_tab_test](../../test/features/catalog/products/details/print/print_tab_test.dart) |
 | P-01 | الجدول وحده يتمرّر، والصفحة ثابتة وبلا حشوة | `ListPageTemplate` كان `Column + Expanded` ولا مكوّن إطار للصفحة؛ `maxContentWidth` غير مستخدم | كل قائمة مسطحة تُبنى بـ `CrudListScreen` الذي يركّب `ListPageTemplate`/`AppPageBody`؛ الصفحة كلها تتمرّر، والحشوة والعرض الأقصى من `AppPageBody`. `AppDataTable` يقبل ارتفاعاً غير محدود | `app_page_body_test.dart`، و`ui_quality_gate_test` (P-10) |
 | P-02 | نص حرفي `@label: @value` و`Page @page of @lastPage` | easy_localization يستبدل `{name}` فقط لا `@name` | استخدم AppKey مسجلاً وnamedArgs لمتغيرات النص المطابقة كما في [LOCALIZATION](LOCALIZATION.md) | `key_registry_test.dart` |
 | P-03 | اختبارات shell تفشل ("Found 0 AppNavigationBar") | الاختبار يمرّر فروعاً فارغة فتعرض `AccessStatusGate` شاشة "لا فروع" | اختبارات shell تبدأ بفرع افتراضي واحد؛ الفروع الفارغة تُمرَّر عمداً فقط | `test/shell/app_shell_test.dart` |
@@ -100,3 +101,4 @@
 
 - A dashboard entry brought CORE_CHANGELOG.md to the exclusive 150-line limit. Keep entries together without extra blank lines and run [docs_size_test](../../test/architecture/docs_size_test.dart) before pushing documentation.
 - Purchase status cards received fallback page counts as exact when the repository mapped records and discarded `totalIsExact`. Preserve the transport's count metadata across the mapping. [Regression](../../test/features/purchasing/purchase_invoices_list_cubit_test.dart).
+- [Finance CI 53023023248](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/53023023248) failed analysis because a one-argument WidgetBuilder and a two-argument route builder combined with ?? inferred Function. Adapt the injected builder inside GoRoute.builder(context, state). The Flutter analyze step checks this signature.

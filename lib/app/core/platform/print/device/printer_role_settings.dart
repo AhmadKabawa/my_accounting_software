@@ -1,3 +1,4 @@
+import '../compose/print_stationery.dart';
 import 'dart:convert';
 
 import 'package:accounting_software/app/core/storage/storage_keys.dart';
@@ -18,6 +19,7 @@ final class PrinterRoleSettings {
   static const double maxFeedMm = 100;
 
   const PrinterRoleSettings({
+    this.stationery = const PrintStationery(),
     this.method = PrinterSendMethod.systemDialog,
     this.portName,
     this.systemPrinterName,
@@ -34,6 +36,7 @@ final class PrinterRoleSettings {
   });
 
   final PrinterSendMethod method;
+  final PrintStationery stationery;
   final String? portName;
   final String? systemPrinterName;
   final int baudRate;
@@ -49,6 +52,7 @@ final class PrinterRoleSettings {
 
   Map<String, Object?> toJson() => {
     'method': method.name,
+    'stationery': stationery.toJson(),
     'portName': portName,
     'systemPrinterName': systemPrinterName,
     'baudRate': baudRate,
@@ -117,6 +121,7 @@ final class PrinterRoleSettings {
           ? PrinterSendMethod.systemDialog
           : PrinterSendMethod.values.byName(methodValue as String);
       final settings = PrinterRoleSettings(
+        stationery: PrintStationery.read(map['stationery']),
         method: method,
         portName: port as String?,
         systemPrinterName: printer as String?,

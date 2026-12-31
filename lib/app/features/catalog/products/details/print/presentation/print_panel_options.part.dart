@@ -17,6 +17,7 @@ extension _PrintFieldOptions on _PrintTabState {
         if (c.isActive) c.id: c.label,
     };
     void change({
+      int? previous,
       Set<int>? priceIds,
       Set<int>? currencyIds,
       ProductPrintColorMode? color,
@@ -38,6 +39,8 @@ extension _PrintFieldOptions on _PrintTabState {
       unawaited(
         cubit.refresh(
           selection: ProductPrintSelection(
+            previousListId: priceIds != null || currencyIds != null
+                ? null : previous == 0 ? null : previous ?? selection.previousListId,
             priceListIds: ids.where(lists.containsKey),
             currencyIds: ids.isEmpty
                 ? const []
@@ -157,6 +160,23 @@ extension _PrintFieldOptions on _PrintTabState {
               5,
               (v) => change(priceIds: v),
             ),
+            if (selection.priceListIds.length == 2 &&
+                selection.currencyIds.length == 1 &&
+                selection.priceListIds.every(lists.containsKey)) ...[
+              const AppText(K.previousList),
+              AppChipSelect<int>(
+                multiple: false,
+                selected: {selection.previousListId ?? 0},
+                options: [
+                  AppChipOption(value: 0, label: K.normalLists.tr(context: context)),
+                  for (final id in selection.priceListIds)
+                    AppChipOption(value: id, label: lists[id]!),
+                ],
+                onChanged: (ids) {
+                  if (ids.isNotEmpty) change(previous: ids.first);
+                },
+              ),
+            ],
             if (selection.priceListIds.isNotEmpty)
               multiple(
                 K.currencies,

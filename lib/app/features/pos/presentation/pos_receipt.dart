@@ -43,34 +43,51 @@ class _PosReceiptState extends State<PosReceipt> {
     Money.fromRaw(value, id),
     currency: posCurrency(c, id),
   );
-  List<String> _lines(BuildContext context) => [
-    if (receipt['trade_name'] case final String name) name,
-    '${PosKeys.receipt.tr(context: context)} · ${receipt['invoice_number']}',
+  List<ComposedElement> _rows(BuildContext context) => [
+    if (receipt['trade_name'] case final String name)
+      printLine(name, bold: true, size: PrintTypeScale.merchant, align: PrintTextAlignment.center),
+    printLine('${PosKeys.receipt.tr(context: context)} · ${receipt['invoice_number']}',
+      id: 'title', size: PrintTypeScale.heading, bold: true, align: PrintTextAlignment.center),
+    printRule(),
     if (receipt['branch_name'] case final String branch)
-      '${PosKeys.branch.tr(context: context)}: $branch',
+      printLine('${PosKeys.branch.tr(context: context)}: $branch'),
     if (receipt['cashier_name'] case final String cashier)
-      '${PosKeys.cashier.tr(context: context)}: $cashier',
-    if (DateTime.tryParse(receipt['sale_date'].toString())
-        case final DateTime date)
-      AppDateFormatter.format(
-        date,
-        localizations: MaterialLocalizations.of(context),
-      ),
-    for (final item in posRows(receipt['items']))
-      '${item['product_name'] ?? item['sku'] ?? PosKeys.unknownProduct.tr(context: context)} · ${item['color_name'] ?? ''} ${item['size_name'] ?? ''} · ${item['quantity']} × ${amount(item['unit_price'], currency)} = ${amount(item['total_price'], currency)}',
-    '${PosKeys.tax.tr(context: context)}: ${amount(receipt['tax'], currency)}',
-    '${PosKeys.rounding.tr(context: context)}: ${amount(receipt['rounding_amount'], currency)}',
-    '${PosKeys.total.tr(context: context)}: ${amount(receipt['total_amount'], currency)}',
-    '${PosKeys.paid.tr(context: context)}: ${amount(receipt['paid'], currency)}',
-    '${PosKeys.remaining.tr(context: context)}: ${amount(receipt['remaining'], currency)}',
+      printLine('${PosKeys.cashier.tr(context: context)}: $cashier', id: 'operator'),
+    if (receipt['customer_name'] case final String customer)
+      printLine('${PosKeys.receiptCustomer.tr(context: context)}: $customer', id: 'customer'),
+    if (DateTime.tryParse(receipt['sale_date'].toString()) case final DateTime date)
+      printLine(AppDateFormatter.format(date, localizations: MaterialLocalizations.of(context))),
+    printRule(),
+    for (final item in posRows(receipt['items'])) ...[
+      printLine([
+        item['product_name'] ?? item['sku'] ?? PosKeys.unknownProduct.tr(context: context),
+        item['color_name'], item['size_name'],
+      ].whereType<String>().where((s) => s.isNotEmpty).join(' · '), bold: true),
+      printLine('${item['quantity']} × ${amount(item['unit_price'], currency)} = ${amount(item['total_price'], currency)}',
+        align: PrintTextAlignment.end),
+      if (item['discount'] != null && Money.fromRaw(item['discount'], currency).isPositive)
+        printLine('${PosKeys.lineDiscount.tr(context: context)}: ${amount(item['discount'], currency)}'),
+      printRule(0.15),
+    ],
+    if (receipt['subtotal'] != null)
+      printLine('${PosKeys.receiptSubtotal.tr(context: context)}: ${amount(receipt['subtotal'], currency)}'),
+    if (receipt['discount'] != null)
+      printLine('${PosKeys.receiptDiscount.tr(context: context)}: ${amount(receipt['discount'], currency)}'),
+    printLine('${PosKeys.tax.tr(context: context)}: ${amount(receipt['tax'], currency)}'),
+    printLine('${PosKeys.rounding.tr(context: context)}: ${amount(receipt['rounding_amount'], currency)}'),
+    printRule(0.5),
+    printLine('${PosKeys.total.tr(context: context)}: ${amount(receipt['total_amount'], currency)}', id: 'total', bold: true, size: PrintTypeScale.emphasis, align: PrintTextAlignment.center),
+    printRule(0.5),
+    printLine('${PosKeys.paid.tr(context: context)}: ${amount(receipt['paid'], currency)}'),
+    printLine('${PosKeys.remaining.tr(context: context)}: ${amount(receipt['remaining'], currency)}'),
     for (final tender in posRows(receipt['tenders'] ?? []))
-      '${posMethodKey(tender['method']).tr(context: context)}: ${amount(tender['amount'], tender['currency_id'] as int)} · ${PosKeys.equivalent.tr(context: context)}: ${amount(tender['settled'], currency)}',
+      printLine('${posMethodKey(tender['method']).tr(context: context)}: ${amount(tender['amount'], tender['currency_id'] as int)} · ${PosKeys.equivalent.tr(context: context)}: ${amount(tender['settled'], currency)}'),
     if (receipt['change'] case final Map<String, dynamic> v)
-      '${PosKeys.change.tr(context: context)}: ${amount(v['amount'], v['currency_id'] as int)}',
+      printLine('${PosKeys.change.tr(context: context)}: ${amount(v['amount'], v['currency_id'] as int)}'),
   ];
   Future<void> _print(double width) async {
     if (printing) return;
-    final lines = _lines(context);
+    final rows = _rows(context);
     final title = PosKeys.receipt.tr(context: context);
     setState(() {
       printing = true;
@@ -83,7 +100,8 @@ class _PosReceiptState extends State<PosReceipt> {
       final document = composePosReceiptDocument(
         widthMm: width,
         title: title,
-        lines: lines,
+        lines: const [],
+        rows: rows,
         invoiceNumber: number is String ? number : null,
       );
       final result = await widget.printer.print(document);
@@ -239,7 +257,7 @@ class _PosReceiptState extends State<PosReceipt> {
                           PosKeys.copyReceipt,
                           icon: AppIcons.copy,
                           onPressed: () => Clipboard.setData(
-                            ClipboardData(text: _lines(context).join('\n')),
+                            ClipboardData(text: receiptTranscript(_rows(context))),
                           ),
                           variant: AppButtonVariant.outlined,
                         ),

@@ -44,7 +44,7 @@ class HomeScreen extends StatelessWidget {
       }
       final plan = planner!(access, registeredRoutes);
       if (plan != null &&
-          (plan.indicators.isNotEmpty || plan.tasks.isNotEmpty)) {
+          (plan.indicators.isNotEmpty || plan.tasks.isNotEmpty || plan.summary != null)) {
         return BlocProvider(
           key: ValueKey((
             state.snapshot,
