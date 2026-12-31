@@ -14,7 +14,15 @@ See [PUR-04](applied_migrations/2026-12-29/94_PUR04_CONTRACT.md) and [B-61](appl
 ## Closeout evidence
 
 - Category-depth 112, color identity/hue 113 and admin access save 115 are registered in the approved test database. See [literal exports and test versions](applied_migrations/2026-12-29/LEDGER_EXPORT.md). This establishes database inventory. Client capability activation needs its own permission and route tests.
-- Stock adjustments still need the error-contract transition for stale revisions and `STOCK_CHANGED`. Validate the exact code/details and refresh behavior together when an approved backend migration is ready. The live `post_stock_adjustment(bigint)` still raises `STOCK_CHANGED` without an explicit SQLSTATE.
+- Stock adjustments still need the error-contract transition for stale revisions and `STOCK_CHANGED`. Validate the exact code/details and refresh behavior together when an approved backend migration is ready. The earlier statement about an implicit SQLSTATE is superseded on the test project by registered 120 and the signed ERP22 checks in the closeout supplement.
 - N-05 draft recovery across editor sessions still needs the [server-owned recovery contract](applied_migrations/2026-12-29/N05_RETURN_RECOVERY_BOUNDARY.md). The existing request ID is usable while the editor keeps the same request. Retain the ID and pending payload across reopening before attempting replay. The current branch document list is not a creator-only recovery endpoint.
-- For T-B3, the current transfer picker maps missing account balances to unavailable. Recheck finance-manage-only, finance viewer, wrong branch and currencies using the [staged balance contract](https://github.com/AhmadKabawa/my_accounting_software/tree/cd605d8bb860c3d536c935ad86b4c919f508c0fe). The backend candidate is pending installation.
+- For T-B3, the current transfer picker maps missing account balances to unavailable. Recheck finance-manage-only, finance viewer, wrong branch and currencies using the [staged balance contract](https://github.com/AhmadKabawa/my_accounting_software/tree/cd605d8bb860c3d536c935ad86b4c919f508c0fe). Migration 121 is registered on test and signed scoped reads confirmed omission of an inaccessible balance. See the closeout supplement.
 - Track [database verification and blockers](applied_migrations/2026-12-29/CLOSEOUT_VERIFICATION.md) separately from Flutter CI. This branch contains no Flutter changes.
+
+
+## Consolidated closeout supplement
+
+- [Finance and purchasing source review](applied_migrations/2026-12-30/finance/FINANCE_FLUTTER_HANDOFF.md) covers 118–126, retry identities, revision, receipt scope, errors, owner movement history and existing callers.
+- [Catalog and POS source review](applied_migrations/2026-12-30/catalog/FLUTTER_CATALOG.md) covers 127–131, B-39 and B-47, pagination, decimal transport, image attachment, errors and stale responses.
+- [Signed HTTP evidence](applied_migrations/2026-12-30/HTTP.md) and [literal registered SQL](applied_migrations/2026-12-30/README.md) supersede earlier deployment-status snapshots for the approved test project only. 124 is registered and creator recovery passed in signed HTTP. Editor persistence, activation and the other Flutter scenarios remain separate. No lib changes were authorized or made.
+- [Unnumbered proposals](pending_migrations/closeout_acceptance/FINANCE_CANDIDATES.md) remain unavailable in deployed RPCs. Do not wire unsupported endpoints until authorized deployment and runtime acceptance.
