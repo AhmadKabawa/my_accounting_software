@@ -121,6 +121,7 @@ abstract final class ProductPrintFields {
               ),
       );
     }
+    if (elements.every((e) => e is PrintDividerElement)) elements.clear();
     return source.copyWith(elements: elements);
   }
 

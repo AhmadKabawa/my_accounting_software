@@ -8,6 +8,7 @@ enum PrintTemplateKeys implements AppKey {
   stationeryLayout(ar: 'تصميم خارجي JSON', en: 'External JSON layout'),
   showPhone(ar: 'إظهار الهاتف', en: 'Show phone'),
   showLogo(ar: 'إظهار الشعار', en: 'Show logo'),
+  showCustomer(ar: 'إظهار اسم العميل', en: 'Show customer name'),
   showOperator(ar: 'إظهار الكاشير', en: 'Show cashier'),
   showInvoiceBarcode(ar: 'إظهار باركود الفاتورة', en: 'Show invoice barcode'),
   specs70x100(ar: 'بطاقة المواصفات 70 × 100', en: 'Specifications 70 × 100'),

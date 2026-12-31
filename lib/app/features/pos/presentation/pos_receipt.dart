@@ -54,7 +54,7 @@ class _PosReceiptState extends State<PosReceipt> {
     if (receipt['cashier_name'] case final String cashier)
       printLine('${PosKeys.cashier.tr(context: context)}: $cashier', id: 'operator'),
     if (receipt['customer_name'] case final String customer)
-      printLine('${PosKeys.receiptCustomer.tr(context: context)}: $customer'),
+      printLine('${PosKeys.receiptCustomer.tr(context: context)}: $customer', id: 'customer'),
     if (DateTime.tryParse(receipt['sale_date'].toString()) case final DateTime date)
       printLine(AppDateFormatter.format(date, localizations: MaterialLocalizations.of(context))),
     printRule(),

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../device/printer_role.dart';
 import '../fields/print_field.dart';
 import '../template/print_image_asset_loader.dart';
 import '../template/print_template.dart';
@@ -14,16 +15,18 @@ final class PrintStationery {
     this.logo = '',
     this.showPhone = true,
     this.showLogo = true,
+    this.showCustomer = true,
     this.showOperator = true,
     this.showBarcode = true,
   });
 
   final String layout, phone, logo;
-  final bool showPhone, showLogo, showOperator, showBarcode;
+  final bool showCustomer, showPhone, showLogo, showOperator, showBarcode;
 
   Map<String, Object> toJson() => {
     'layout': layout, 'phone': phone, 'logo': logo,
     'showPhone': showPhone, 'showLogo': showLogo,
+    'showCustomer': showCustomer,
     'showOperator': showOperator, 'showBarcode': showBarcode,
   };
 
@@ -36,6 +39,7 @@ final class PrintStationery {
       logo: (map['logo'] as String? ?? '').trim(),
       showPhone: map['showPhone'] as bool? ?? true,
       showLogo: map['showLogo'] as bool? ?? true,
+      showCustomer: map['showCustomer'] as bool? ?? true,
       showOperator: map['showOperator'] as bool? ?? true,
       showBarcode: map['showBarcode'] as bool? ?? true,
     );
@@ -54,9 +58,16 @@ final class PrintStationery {
     if (layout.isEmpty) return const {};
     if (layout.length > 2048) throw const FormatException('Layout too large');
     final map = jsonDecode(layout) as Map<String, dynamic>;
-    const keys = {'version', 'header', 'footer', 'titlePt', 'totalPt', 'ruleMm', 'logoMm', 'align'};
+    const keys = {'version', 'masthead', 'header', 'footer', 'titlePt', 'totalPt', 'ruleMm', 'logoMm', 'align'};
     if (map['version'] != 1 || !keys.containsAll(map.keys)) {
       throw const FormatException('Unsupported stationery');
+    }
+    if (map.containsKey('masthead')) {
+      final order = map['masthead'];
+      if (order is! List || order.length != 3 ||
+          !order.toSet().containsAll(['logo', 'header', 'phone'])) {
+        throw const FormatException('Invalid header order');
+      }
     }
     for (final key in ['header', 'footer']) {
       final value = map[key] ?? '';
@@ -87,15 +98,21 @@ final class PrintStationery {
     final header = style['header'] as String? ?? '';
     final footer = style['footer'] as String? ?? '';
     Iterable<ComposedElement> decorate(ComposedRecord record) sync* {
-      if (image != null) yield ComposedElement(templateElement: image);
-      if (header.isNotEmpty) yield printLine(header, size: 12, bold: true, align: align);
-      if (showPhone && phone.isNotEmpty) yield printLine(phone, align: align);
+      final order = style['masthead'] as List<dynamic>? ?? const ['logo', 'header', 'phone'];
+      for (final slot in order) {
+        if (slot == 'logo' && image != null) yield ComposedElement(templateElement: image);
+        if (slot == 'header' && header.isNotEmpty) {
+          yield printLine(header, size: 12, bold: true, align: align);
+        }
+        if (slot == 'phone' && showPhone && phone.isNotEmpty) yield printLine(phone, align: align);
+      }
       for (final element in record.elements.expand((row) =>
           row.templateElement is PrintSectionElement && row.value is PrintTextValue
               ? row.children : [row])) {
         final t = element.templateElement;
         if (!showBarcode && t is PrintBarcodeElement) continue;
         if (t is PrintTextFieldElement) {
+          if (!showCustomer && t.fieldId == 'customer') continue;
           if (!showOperator && t.fieldId == 'operator') continue;
           if (t.fieldId == 'title' || t.fieldId == 'total') {
             yield printLine((element.value as PrintTextValue).value,

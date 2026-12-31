@@ -4,6 +4,7 @@ final class _StationeryForm {
   final layout = TextEditingController();
   final phone = TextEditingController();
   final logo = TextEditingController();
+  bool showCustomer = true;
   bool showPhone = true, showLogo = true, showOperator = true, showBarcode = true;
 
   void dispose() {
@@ -16,6 +17,7 @@ final class _StationeryForm {
     layout.text = value.layout;
     phone.text = value.phone;
     logo.text = value.logo;
+    showCustomer = value.showCustomer;
     showPhone = value.showPhone;
     showLogo = value.showLogo;
     showOperator = value.showOperator;
@@ -24,6 +26,7 @@ final class _StationeryForm {
 
   Map<String, Object> values() => {
     'layout': layout.text, 'phone': phone.text, 'logo': logo.text,
+    'showCustomer': showCustomer,
     'showLogo': showLogo, 'showPhone': showPhone,
     'showOperator': showOperator, 'showBarcode': showBarcode,
   };
@@ -50,6 +53,8 @@ extension on _PrintSettingsScreenState {
         AppSwitch(labelKey: _K.showLogo, value: form.showLogo,
           onChanged: busy ? null : (v) => _edit(() => form.showLogo = v)),
         if (role == PrinterRole.receipt) ...[
+          AppSwitch(labelKey: _K.showCustomer, value: form.showCustomer,
+            onChanged: busy ? null : (v) => _edit(() => form.showCustomer = v)),
           AppSwitch(labelKey: _K.showOperator, value: form.showOperator,
             onChanged: busy ? null : (v) => _edit(() => form.showOperator = v)),
           AppSwitch(labelKey: _K.showInvoiceBarcode, value: form.showBarcode,

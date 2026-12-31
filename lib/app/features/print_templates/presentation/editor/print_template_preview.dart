@@ -125,6 +125,11 @@ class _PrintTemplatePreviewState extends State<PrintTemplatePreview> {
       PrintFieldType.text when id == 'sku' => const PrintTextValue(
         'VD-2048-BLK',
       ),
+      PrintFieldType.money when id == 'previousPrice' => PrintMoneyValue(
+        Money.parse('159.00', 1),
+        const CurrencyDisplay(currencyId: 1, decimalPlaces: 2, label: 'USD'),
+        strikeThrough: true,
+      ),
       PrintFieldType.money => PrintMoneyValue(
         Money.parse('129.00', 1),
         const CurrencyDisplay(currencyId: 1, decimalPlaces: 2, label: 'USD'),

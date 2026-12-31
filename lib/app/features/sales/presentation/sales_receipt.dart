@@ -46,7 +46,7 @@ class SalesReceipt {
       if (copy) printLine(label(SalesKeys.copy)),
       printLine(snapshot?.branch ?? row.branch),
       if (snapshot?.cashier ?? row.cashier case final cashier?) printLine(cashier, id: 'operator'),
-      if (snapshot?.customer ?? row.customer case final customer?) printLine(customer),
+      if (snapshot?.customer ?? row.customer case final customer?) printLine(customer, id: 'customer'),
       printLine(date),
       if (returns) printLine('${label(SalesKeys.originalInvoice)} · ${row.invoiceNumber}'),
       if (document.invoiceCode case final code? when !returns) printLine(code),
