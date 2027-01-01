@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/storage/pending_write.dart';
+import 'package:accounting_software/app/core/error/exceptions/app_exception.dart';
 import 'dart:async';
 
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
@@ -24,8 +26,9 @@ export '../domain/purchase_return_repository.dart'
 
 typedef ReturnRow = Map<String, dynamic>;
 
-class ReturnRepository implements PurchaseReturnRepository {
-  const ReturnRepository(this.api);
+class ReturnRepository implements PurchaseReturnRepository, ReturnRecovery {
+  const ReturnRepository(this.api, {this.writes});
+  final PendingWrites? writes;
   final IApiClient api;
   static const _table = 'purchase_returns';
   static const _fields =
@@ -420,12 +423,67 @@ class ReturnRepository implements PurchaseReturnRepository {
     ReturnAccess access,
   ) async {
     if (!access.operates(branch)) throw const PermissionFailure();
+    final recovered = _unwrap(await api.post<List<ReturnRow>>(
+      _endpoint('rpc/recover_purchase_return_drafts'),
+      data: {'p_branch_id': branch, 'p_request_id': request, 'p_limit': 1},
+      fromJsonList: (rows) => rows.cast<ReturnRow>(),
+    ));
+    if (recovered.isNotEmpty) {
+      final match = recovered.single;
+      if (match['request_id'] != request ||
+          !access.warehouses(branch).any((w) => w.id == match['warehouse_id'])) {
+        throw const PermissionFailure();
+      }
+      return match['id'] as int;
+    }
+    // A final document is no longer returned by the draft-only RPC.
     final rows = await _rows(_table, {
-      'select': 'id',
+      'select': 'id,status',
+      'created_by': 'eq.${access.snapshot!.userId}',
       'branch_id': 'eq.$branch',
       'draft_request_id': 'eq.$request',
     });
+    if (rows.any((row) => row['status'] == 'DRAFT')) throw const PermissionFailure();
     return rows.isEmpty ? null : rows.single['id'] as int;
+  }
+
+  String _slot(ReturnInvoice invoice) => 'return.${invoice.option.branch}.${invoice.option.id}';
+
+  @override
+  Future<void> acknowledgeReturn(ReturnInvoice invoice, String request) async {
+    final ledger = writes;
+    if (ledger == null) return;
+    final slot = _slot(invoice);
+    final old = await ledger.read(slot);
+    if (old == null || old['id'] != request) return;
+    await ledger.run<void>(slot, old['body'] as ReturnRow, (op) async {
+      if (op.id != request) throw const ValidationFailure();
+    }, requestId: request);
+  }
+
+  @override
+  Future<(ReturnDraft, int?)?> pendingReturn(ReturnInvoice invoice, ReturnAccess access) async {
+    final ledger = writes;
+    if (ledger == null || !access.operates(invoice.option.branch)) return null;
+    final slot = _slot(invoice);
+    final row = await ledger.read(slot);
+    if (row == null) return null;
+    final body = row['body'] as ReturnRow;
+    final header = body['p_header'] as ReturnRow;
+    final id = row['id'] as String;
+    if (!access.warehouses(invoice.option.branch).any((w) => w.id == header['warehouse_id'])) {
+      throw const PermissionFailure();
+    }
+    final draft = ReturnDraft(
+      date: DateTime.parse(header['return_date'] as String), requestId: id,
+      warehouse: header['warehouse_id'] as int, reason: header['return_reason'] as String,
+      notes: header['notes'] as String,
+      settlement: ReturnSettlement.values.firstWhere((s) => s.code == header['settlement_method']),
+      quantities: {for (final item in (body['p_items'] as List).cast<ReturnRow>())
+        item['purchase_invoice_item_id'] as int: item['quantity'] as String},
+    );
+    final found = await findRequest(id, invoice.option.branch, access);
+    return (draft, found);
   }
 
   Future<ReturnRow> _draftRpc(
@@ -538,9 +596,7 @@ class ReturnRepository implements PurchaseReturnRepository {
       throw const PermissionFailure();
     }
     if (!draft.validFor(invoice)) throw const ValidationFailure();
-    final result = await _save(
-      record?.id,
-      {
+    final header = <String, dynamic>{
         if (record == null) 'request_id': draft.requestId,
         if (record != null) 'updated_at': record.version,
         'purchase_invoice_id': invoice.option.id,
@@ -549,13 +605,31 @@ class ReturnRepository implements PurchaseReturnRepository {
         'return_reason': draft.reason.trim(),
         'notes': draft.notes.trim(),
         'settlement_method': draft.settlement.code,
-      },
-      [
+      };
+    final items = <ReturnRow>[
         for (final e in draft.parsed!.entries)
           {'purchase_invoice_item_id': e.key, 'quantity': e.value.toString()},
-      ],
-    );
-    return result['id'] as int;
+      ];
+    final ledger = writes;
+    if (record != null || ledger == null) {
+      return (await _save(record?.id, header, items))['id'] as int;
+    }
+    final body = {'p_header': header, 'p_items': items};
+    try {
+      return await ledger.run(_slot(invoice), body, (op) async {
+        if (op.resuming) {
+          final id = await findRequest(op.id, invoice.option.branch, access);
+          if (id != null) return id;
+        }
+        if (!op.matches(body) || op.id != draft.requestId) throw const ValidationFailure();
+        op.ensureCurrent();
+        final result = await _save(null, header, items, rawFailure: true);
+        return result['id'] as int;
+      }, requestId: draft.requestId, retainUntilRead: true);
+    } on AppException catch (e) {
+      if (e is ApiException && e.errorCode == 'PGRST202') throw const ReturnSaveUnavailable();
+      throw ExceptionMapper.map(e);
+    }
   }
 
   @override
@@ -589,7 +663,7 @@ class ReturnRepository implements PurchaseReturnRepository {
   Future<ReturnRow> _save(
     int? id,
     ReturnRow header,
-    List<ReturnRow> items,
+    List<ReturnRow> items, {bool rawFailure = false}
   ) async {
     final result = await api.post<ReturnRow>(
       ReturnRepository._endpoint('rpc/save_purchase_return_draft'),
@@ -599,6 +673,7 @@ class ReturnRepository implements PurchaseReturnRepository {
     return result.when(
       success: (data) => data,
       failure: (error) {
+        if (rawFailure) throw error;
         if (error is ApiException && error.errorCode == 'PGRST202')
           throw const ReturnSaveUnavailable();
         throw ExceptionMapper.map(error);

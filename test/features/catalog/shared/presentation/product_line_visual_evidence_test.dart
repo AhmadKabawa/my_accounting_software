@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/shared/domain/manual_prices.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_task_keys.dart';
 
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
@@ -42,7 +43,18 @@ class _Pricing extends Fake implements ProductPricingRepository {
       ]);
 }
 
-class _Facts extends Fake implements ProductVariantFactsRepository {
+class _Facts extends Fake implements ProductVariantFactsRepository, ManualPrices {
+  @override
+  Future<Either<Failure, Map<int, PriceQuote>>> preview(
+    Set<int> ids, int list, String amount, int currency,
+  ) async => Right({
+    for (final id in ids) id: (
+      currency: currency, current: _facts[id]!.price,
+      proposed: Decimal.parse(amount), difference: Decimal.parse(amount) - _facts[id]!.price!,
+      asOf: DateTime.utc(2026),
+    ),
+  });
+
   @override
   Future<Either<Failure, Map<int, ProductVariantFacts>>> load(
     int productId, {
@@ -196,7 +208,7 @@ void main() {
                 selected: 'price', revision: 0, busy: busy, onChanged: (_) {},
               ),
             ),
-            pricing: _Pricing(), facts: _Facts(), branchId: () => 1,
+            pricing: _Pricing(), facts: _Facts(), prices: _Facts(), branchId: () => 1,
             lists: const [AllowedPriceList(
               id: 2, name: 'Retail', code: 'R', currencyId: 1, isDefault: true,
             )],

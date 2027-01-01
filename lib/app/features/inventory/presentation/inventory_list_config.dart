@@ -170,7 +170,15 @@ List<Widget> _filters(_Slot slot, StockLookups options, int? variant) {
           ),
         ),
       ),
-      CoreEntityPickerField<int>(
+      if (q.warehouse != null && slot.cubit.scope.ids(q).contains(q.warehouse))
+        WarehouseProductPicker(
+          key: ValueKey((q.warehouse, q.product, slot.cubit.scope)),
+          catalog: slot.cubit.picker, warehouse: q.warehouse, enabled: true,
+          label: InventoryKeys.variant.tr(context: slot.context), product: q.product,
+          selected: q.variant, selectedLabel: q.variant == null ? null : options.variant(q.variant!)?.displayName,
+          onVariant: (v) => slot.cubit.setQuery(q.change(variant: v, clearVariant: v == null)),
+        )
+      else CoreEntityPickerField<int>(
         label: InventoryKeys.variant.tr(context: slot.context),
         selected: q.variant == null ? const [] : [q.variant!],
         options: [

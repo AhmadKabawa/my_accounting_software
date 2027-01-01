@@ -11,13 +11,19 @@ import 'package:accounting_software/app/features/parties/domain/party_failure_ke
 import 'package:accounting_software/app/features/parties/domain/party_models.dart';
 import 'package:accounting_software/app/features/parties/domain/parties_repository.dart';
 
-class PartiesRepositoryImpl implements PartiesRepository {
+class PartiesRepositoryImpl implements PartiesRepository, PartyCodeSuggestions {
   const PartiesRepositoryImpl(this.remote);
   final PartiesRemote remote;
 
+  @override
+  Future<Either<Failure, String>> suggestCode(PartyKind kind) async =>
+      (await remote.suggestCode(kind)).toEither();
+
   Failure _map(AppException error) =>
       error is ApiException && error.errorCode == '23505'
-      ? const ValidationFailure(messageKey: PartyFailureKeys.duplicate)
+      ? ValidationFailure(messageKey: RegExp(
+          r'customers_customer_code_key|suppliers_supplier_code_key',
+        ).hasMatch('${error.message} ${error.details}') ? PartyFailureKeys.codeTaken : PartyFailureKeys.duplicate)
       : ExceptionMapper.map(error);
 
   Future<Either<Failure, T>> _read<T>(

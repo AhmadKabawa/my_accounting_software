@@ -47,3 +47,7 @@ abstract interface class PartiesRepository {
     int supplierId, int noteId, SupplierNoteStatus status,
   );
 }
+
+abstract interface class PartyCodeSuggestions {
+  Future<Either<Failure, String>> suggestCode(PartyKind kind);
+}

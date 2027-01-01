@@ -9,7 +9,7 @@ abstract final class TransferMapping {
       'id,name,currency_id,branch_id,is_active,gl_account_id,'
       'currency:currencies(code,decimal_places)';
   static const fields =
-      'id,from_account_id,to_account_id,from_amount,to_amount,exchange_rate,'
+      'id,uuid,from_account_id,to_account_id,from_amount,to_amount,exchange_rate,'
       'transfer_date,status,related_party_id,notes,reversal_of_id,updated_at,'
       'source:financial_accounts!from_account_id($accountFields),'
       'destination:financial_accounts!to_account_id($accountFields),'
@@ -46,6 +46,7 @@ abstract final class TransferMapping {
     to: _leg(json, 'to', 'destination'),
     date: DateTime.parse(json['transfer_date'] as String),
     status: TransferStatus.parse(json['status'] as String),
+    uuid: json['uuid'] as String?,
     updatedAt: json['updated_at'] as String,
     exchangeRate: json['exchange_rate'] == null
         ? null

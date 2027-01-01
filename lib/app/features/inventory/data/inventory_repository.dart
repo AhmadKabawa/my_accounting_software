@@ -1,3 +1,6 @@
+import '../adjustments/data/count_catalog_repository.dart';
+import '../adjustments/data/count_repository.dart';
+import '../adjustments/domain/count_catalog.dart';
 import 'package:dartz/dartz.dart';
 import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -20,6 +23,11 @@ typedef StockUnitCost = ({Money money, CurrencyDisplay currency});
 class InventoryRepository {
   const InventoryRepository(this.api);
   final IApiClient api;
+  Future<Either<Failure, List<CountVariant>>> picker(
+    int warehouse, String query, int? after, int? product, List<int>? favorites,
+  ) => CountRepository(api).searchVariants(
+    warehouse, query, after, product, favorites, const {}, activeOnly: false,
+  );
   static const balanceColumns =
       'warehouse_id,warehouse_name,variant_id,sku,variant_name,product_id,product_name,quantity_available,quantity_reserved,min_quantity';
   static const transitColumns =

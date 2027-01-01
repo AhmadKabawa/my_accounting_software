@@ -110,8 +110,19 @@ class CountEditorCubit extends Cubit<int> {
     id,
     () => CountLine(variantId: id, expected: balances[id] ?? Decimal.zero),
   );
-  void category(int id) {
-    if (!canSave) return;
+  Future<void> category(int id) async {
+    if (!canEdit || !balancesReady || busy || scanning) return;
+    final wh = draft.warehouse!;
+    final snapshot = scope.snapshot;
+    setBusy(true);
+    final error = await catalog.hydrate(wh, balances.keys);
+    if (isClosed) return;
+    setBusy(false);
+    if (snapshot != scope.snapshot || wh != draft.warehouse || !canEdit) return;
+    if (error != null) {
+      setFailure(error.messageKey);
+      return;
+    }
     final products = catalog.categoryProducts[id] ?? {};
     for (final variant in catalog.variants.values) {
       if (variant.active &&
@@ -134,6 +145,15 @@ class CountEditorCubit extends Cubit<int> {
           final result = await repository.barcode(value);
           if (isClosed || snapshot != scope.snapshot || wh != draft.warehouse)
             return;
+          final scanned = result.fold<int?>((_) => null, (id) => id);
+          if (scanned != null && wh != null) {
+            final error = await catalog.hydrate(wh, [scanned]);
+            if (isClosed || snapshot != scope.snapshot || wh != draft.warehouse) return;
+            if (error != null) {
+              failure = error.messageKey;
+              return;
+            }
+          }
           result.fold((f) => failure = f.messageKey, (id) {
             final variant = catalog.variants[id];
             if (id == null || variant == null || !variant.active) {

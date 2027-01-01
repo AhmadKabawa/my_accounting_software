@@ -45,6 +45,9 @@ class TransferDetailPage extends StatelessWidget {
             if (cubit.canManage) ...[
               AppButton(MoneyTransferKeys.post, icon: AppIcons.check, isLoading: state.busy,
                 onPressed: cubit.canPost ? () => _post(context, cubit, row) : null),
+              if (cubit.canCancel)
+                AppButton(MoneyTransferKeys.cancelDraft, variant: AppButtonVariant.outlined,
+                  onPressed: () => _cancel(context, cubit, row)),
               AppButton(MoneyTransferKeys.edit, variant: AppButtonVariant.outlined,
                 icon: AppIcons.edit, onPressed: cubit.canPost ? () async {
                   await showTransferEditor(context, cubit.repository, cubit.access, original: row);
@@ -86,6 +89,18 @@ class TransferDetailPage extends StatelessWidget {
   void _open(BuildContext context, int id) => context.pushNamed(
     FinanceRoutes.transferDetail.name, pathParameters: {'id': id.toString()},
   );
+
+  Future<void> _cancel(BuildContext context, TransferDetailCubit cubit, MoneyTransfer row) async {
+    final confirmed = await showConfirmDialog(context, titleKey: MoneyTransferKeys.cancelDraft,
+      messageKey: MoneyTransferKeys.confirmCancel, severity: ConfirmDialogSeverity.warning);
+    if (!context.mounted || !confirmed || cubit.isClosed) return;
+    final result = await cubit.cancel(row);
+    if (!context.mounted) return;
+    result.fold(
+      (failure) => MessageViewWidgets.showMessage(context, type: MessageType.error, messageKey: failure.messageKey),
+      (_) => MessageViewWidgets.showMessage(context, type: MessageType.success, messageKey: MoneyTransferKeys.cancelledDraft),
+    );
+  }
 
   Future<void> _post(BuildContext context, TransferDetailCubit cubit, MoneyTransfer row) async {
     final from = row.from.account, to = row.to.account;

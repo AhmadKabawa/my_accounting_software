@@ -35,8 +35,20 @@ Future<void> showTransferEditor(BuildContext context, TransferRepository reposit
         !TransferAccess.canAccount(access.state.snapshot, original.to.account))) return;
   final cubit = TransferEditorCubit(repository, access, original);
   try {
+    TransferDraft? pending;
+    if (original == null && repository is TransferRecovery) {
+      final result = await (repository as TransferRecovery).pendingTransfer();
+      if (!context.mounted || !cubit.allowed) return;
+      final failure = result.fold((e) => e, (_) => null);
+      if (failure != null) {
+        MessageViewWidgets.showMessage(context, type: MessageType.error, messageKey: failure.messageKey);
+        return;
+      }
+      pending = result.getOrElse(() => null);
+      if (pending != null && !cubit.canAccounts(pending.fromAccount, pending.toAccount)) return;
+    }
     final result = await showTransactionDialog<Object>(context,
-      (_) => TransferEditor(cubit: cubit, original: original));
+      (_) => TransferEditor(cubit: cubit, original: original, pending: pending));
     if (result is TransferPostReceipt && context.mounted) {
       MessageViewWidgets.showMessage(context, type: MessageType.success,
         messageKey: result.fxDifferenceBase == null ? MoneyTransferKeys.fxUnavailable : MoneyTransferKeys.fxResult,
@@ -48,7 +60,8 @@ Future<void> showTransferEditor(BuildContext context, TransferRepository reposit
 }
 
 class TransferEditor extends StatefulWidget {
-  const TransferEditor({super.key, required this.cubit, this.original});
+  const TransferEditor({super.key, required this.cubit, this.original, this.pending});
+  final TransferDraft? pending;
   final TransferEditorCubit cubit;
   final MoneyTransfer? original;
   @override
@@ -73,6 +86,15 @@ class _TransferEditorState extends State<TransferEditor> {
   @override
   void initState() {
     super.initState();
+    if (widget.pending case final pending?) {
+      _date = pending.date;
+      _from = pending.fromAccount;
+      _to = pending.toAccount;
+      _sent.text = pending.sent.toPlainString();
+      _received.text = pending.received.toPlainString();
+      _notes.text = pending.notes ?? '';
+      _partyId = pending.partyId;
+    }
     _initial = _snapshot;
   }
   @override
@@ -126,9 +148,9 @@ class _TransferEditorState extends State<TransferEditor> {
         isEditing: widget.original != null,
         isDirty: () => _snapshot != _initial,
         changes: _changes, saving: state.busy, canSave: widget.cubit.allowed,
-        saveLabelKey: MoneyTransferKeys.post,
-        onSave: () => _save(post: true),
-        secondaryAction: EntityEditorSecondaryAction(labelKey: MoneyTransferKeys.saveDraft,
+        saveLabelKey: widget.pending == null ? MoneyTransferKeys.post : MoneyTransferKeys.saveDraft,
+        onSave: () => _save(post: widget.pending == null),
+        secondaryAction: widget.pending != null ? null : EntityEditorSecondaryAction(labelKey: MoneyTransferKeys.saveDraft,
           enabled: widget.cubit.allowed, submit: () => _save(post: false)),
         builder: (_, scope) => _body(scope, state),
       )),
@@ -136,13 +158,14 @@ class _TransferEditorState extends State<TransferEditor> {
   );
 
   Widget _body(EntityEditorScope scope, TransferEditorState state) {
-    final enabled = widget.cubit.allowed && !scope.busy;
+    final enabled = widget.pending == null && widget.cubit.allowed && !scope.busy;
     void change() {
       setState(() {});
       scope.changed();
       scope.clearFailure();
     }
     return FormSection(children: [
+      if (widget.pending != null) const AppText(MoneyTransferKeys.recover),
       if (state.blocked) ...[
         const AppText(MoneyTransferKeys.pending),
         if ((state.pendingId ?? state.saved?.id) case final id?) AppText.raw(id.toString()),

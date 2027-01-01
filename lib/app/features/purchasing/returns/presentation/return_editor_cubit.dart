@@ -157,6 +157,38 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
     if (!isClosed) emit(ReturnEditorReady(++_revision));
   }
 
+  Future<bool> _resumeInvoice() async {
+    final repo = repository;
+    final original = invoice!;
+    if (repo is! ReturnRecovery) return false;
+    final scope = access().snapshot;
+    final pending = await (repo as ReturnRecovery).pendingReturn(original, access());
+    if (isClosed || scope != access().snapshot || !canWrite) throw const PermissionFailure();
+    if (pending == null) return false;
+    draft = pending.$1;
+    _uncertainSave = true;
+    if (pending.$2 != null) {
+      // Reconcile and acknowledge through the same receipt before editing.
+      final saved = await repository.detail(pending.$2!, access());
+      final items = await repository.lines(saved, access());
+      if (isClosed || scope != access().snapshot || saved.invoiceId != original.option.id) {
+        throw const PermissionFailure();
+      }
+      await (repo as ReturnRecovery).acknowledgeReturn(original, draft.requestId);
+      if (isClosed || scope != access().snapshot) throw const PermissionFailure();
+      record = saved;
+      lines = items;
+      final server = _fromRecord(saved, items);
+      _conflict = server != draft;
+      draft = server;
+      _savedDraft = server;
+      _uncertainSave = false;
+      if (_conflict) error = ReturnKeys.changedElsewhere;
+      await _recover();
+    }
+    return true;
+  }
+
   Future<void> load() async {
     emit(const ReturnEditorLoading());
     try {
@@ -175,12 +207,13 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
         if (invoiceId != null) {
           invoice = await repository.invoice(invoiceId!, access());
           _checkOpeningVariant();
+          await _resumeInvoice();
           await _loadStock();
         }
       } else {
         throw const PermissionFailure();
       }
-      _savedDraft = draft;
+      if (!_uncertainSave) _savedDraft = draft;
       if (record != null && invoice != null && canWrite && canEdit) {
         try {
           await _refreshQuote();
@@ -206,6 +239,11 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
     if (record != null || locked || !canWrite) return;
     invoice = await repository.invoice(value, access());
     _checkOpeningVariant();
+    if (await _resumeInvoice()) {
+      await _loadStock();
+      if (record != null && canEdit) await _refreshQuote();
+      return;
+    }
     if (!access()
         .warehouses(invoice!.option.branch)
         .any((w) => w.id == draft.warehouse)) {
@@ -344,6 +382,9 @@ class ReturnEditorCubit extends Cubit<ReturnEditorState> {
     _uncertainSave = false;
     final saved = await repository.detail(_savedId!, access());
     final savedLines = await repository.lines(saved, access());
+    if (repository case final ReturnRecovery recovery) {
+      await recovery.acknowledgeReturn(original, draft.requestId);
+    }
     record = saved;
     lines = savedLines;
     _savedId = null;

@@ -58,3 +58,9 @@ abstract interface class PurchaseReturnRepository {
   );
   Future<void> post(PurchaseReturn record, ReturnAccess access);
 }
+
+abstract interface class ReturnRecovery {
+  Future<void> acknowledgeReturn(ReturnInvoice invoice, String request);
+
+  Future<(ReturnDraft, int?)?> pendingReturn(ReturnInvoice invoice, ReturnAccess access);
+}

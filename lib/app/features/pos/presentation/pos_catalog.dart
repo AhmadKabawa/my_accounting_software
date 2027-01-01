@@ -16,6 +16,8 @@ import 'pos_catalog_results.dart';
 import 'pos_catalog_toolbar.dart';
 import 'pos_catalog_variant_dialog.dart';
 
+part 'pos_catalog_actions.part.dart';
+
 class PosCatalog extends StatefulWidget {
   const PosCatalog({
     super.key,
@@ -87,10 +89,16 @@ class _PosCatalogState extends State<PosCatalog> {
     }
   }
 
+  Object get _scope => (c.access.state,
+      c.session, c.shift?.terminalId, c.basket?.listId, c.basket?.currency);
+
   Future<void> _load({bool more = false}) async {
     if (more && (busy || !hasMore)) return;
     if (!more) debounce?.cancel();
     final revision = ++_revision;
+    final scope = _scope;
+    final favorites = favoritesOnly ? List<int>.unmodifiable(prefs.favorites) : null;
+    bool current() => mounted && revision == _revision && scope == _scope;
     setState(() {
       busy = true;
       failed = false;
@@ -100,10 +108,11 @@ class _PosCatalogState extends State<PosCatalog> {
       }
     });
     try {
-      final rows = await c.repo.catalogProducts(
+      final rows = await c.repo.catalogPage(
         c.shift!.terminalId,
         c.basket!.listId,
         c.basket!.currency,
+        favorites: favorites,
         query: search.text.trim(),
         category: category,
         onlyAvailable: available,
@@ -113,14 +122,14 @@ class _PosCatalogState extends State<PosCatalog> {
         limit: _pageSize,
         offset: _offset,
       );
-      if (!mounted || revision != _revision) return;
+      if (!current()) return;
       setState(() {
         _offset += rows.length;
         products = more ? [...products, ...rows] : rows;
-        hasMore = rows.length == _pageSize;
+        hasMore = rows.length == _pageSize && _offset <= 10000;
       });
     } catch (e) {
-      if (mounted && revision == _revision) {
+      if (current()) {
         c.report(e);
         setState(() {
           failed = true;
@@ -128,7 +137,7 @@ class _PosCatalogState extends State<PosCatalog> {
         });
       }
     } finally {
-      if (mounted && revision == _revision) setState(() => busy = false);
+      if (current()) setState(() => busy = false);
     }
   }
 
@@ -149,6 +158,8 @@ class _PosCatalogState extends State<PosCatalog> {
       favoritesOnly ||
       category != null ||
       search.text.trim().isNotEmpty;
+
+  void _updatePrefs(VoidCallback change) => setState(change);
 
   void _resetFilters() {
     debounce?.cancel();
@@ -179,43 +190,9 @@ class _PosCatalogState extends State<PosCatalog> {
     return added;
   }
 
-  Future<void> _savePrefs() async {
-    try {
-      await prefs.save();
-    } catch (e) {
-      c.report(e);
-    }
-  }
-
-  void _favorite(int id) {
-    setState(() {
-      if (!prefs.favorites.remove(id)) prefs.favorites.add(id);
-    });
-    _savePrefs();
-  }
-
-  void _pin(int id) {
-    setState(() {
-      if (!prefs.pins.remove(id)) prefs.pins.add(id);
-    });
-    _savePrefs();
-  }
-
-  void _moveFirst(int id) {
-    setState(() {
-      prefs.pins.remove(id);
-      prefs.pins.insert(0, id);
-    });
-    _savePrefs();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final shown = products
-        .where(
-          (row) => !favoritesOnly || prefs.favorites.contains(row.productId),
-        )
-        .toList();
+    final shown = products;
     return PosCatalogFrame(
       shown: busy || failed ? null : shown.length,
       input: widget.scanService != null
@@ -275,7 +252,10 @@ class _PosCatalogState extends State<PosCatalog> {
           _savePrefs();
           _load();
         },
-        onFavorites: () => setState(() => favoritesOnly = !favoritesOnly),
+        onFavorites: () {
+          setState(() => favoritesOnly = !favoritesOnly);
+          _load();
+        },
         onView: (value) {
           setState(() => prefs.view = value);
           _savePrefs();

@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/shared/data/manual_prices_remote.dart';
 import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
 import 'package:accounting_software/app/core/foundation/product_line/product_cost_line_adapter.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_document_adapter_impl.dart';
@@ -110,6 +111,8 @@ void initProductsDI() {
     registerProductPreviewModuleDI(registry);
     registerProductPriceModule(
       registry,
+      prices: ManualPricesRemote(sl<IApiClient>()),
+      access: sl<AccessCubit>(),
       pricing: sl<ProductPricingRepository>(),
       lists: sl<AllowedPriceListsRepository>(),
       facts: sl<ProductVariantFactsRepository>(),

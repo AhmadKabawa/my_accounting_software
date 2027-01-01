@@ -18,3 +18,7 @@ abstract interface class OwnerPaymentRepository {
   Future<Either<Failure, int>> createAndPost(OwnerPaymentDraft draft, {required bool Function() canContinue});
   Future<Either<Failure, Unit>> reverse(int paymentId, String reason, {required bool Function() canContinue});
 }
+
+abstract interface class OwnerPaymentRecovery {
+  Future<Either<Failure, OwnerPaymentDraft?>> pendingPayment(int owner, int branch, OwnerMovementKind kind);
+}

@@ -140,6 +140,7 @@ class MoneyTransfer extends Equatable {
     required this.date,
     required this.status,
     required this.updatedAt,
+    this.uuid,
     this.exchangeRate,
     this.partyId,
     this.partyName,
@@ -152,13 +153,14 @@ class MoneyTransfer extends Equatable {
   final DateTime date;
   final TransferStatus status;
   final String updatedAt;
+  final String? uuid;
   final Decimal? exchangeRate;
   final int? partyId, reversalOfId;
   final String? partyName, notes;
 
   @override
   List<Object?> get props => [
-    id, from, to, date, status, updatedAt, exchangeRate,
+    id, from, to, date, status, updatedAt, uuid, exchangeRate,
     partyId, partyName, notes, reversalOfId,
   ];
 }

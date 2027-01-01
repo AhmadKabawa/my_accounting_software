@@ -1,3 +1,4 @@
+import '../../adjustments/presentation/warehouse_product_picker.dart';
 import 'package:accounting_software/app/features/inventory/transfers/domain/transfer_failures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -168,18 +169,10 @@ class _TransferEditorPageState extends State<TransferEditorPage> {
                   enabled: !editor.busy && !editor.uncertain && editor.canEdit,
                   onScan: (event) => editor.scan(event.value),
                 ),
-                CoreEntityPickerField<int>(
-                  label: TransferKeys.product.tr(context: context),
-                  selected: const [],
-                  enabled: enabled && editor.canEdit,
-                  options: [
-                    for (final p in editor.catalog.products.entries)
-                      AppEntityOption(value: p.key, label: p.value),
-                  ],
-                  onChanged: (values) {
-                    if (values.firstOrNull case final product?)
-                      showTransferMatrix(context, editor, product);
-                  },
+                WarehouseProductPicker(
+                  label: TransferKeys.product.tr(context: context), catalog: editor.catalog,
+                  warehouse: draft.from, enabled: enabled && editor.canEdit,
+                  onProduct: (id) => showTransferMatrix(context, editor, id),
                 ),
                 if (editor.loadingBalances) const AppSkeleton.line(),
                 if (editor.balanceFailure case final key?) ...[

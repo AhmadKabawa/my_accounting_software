@@ -1,3 +1,7 @@
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/api_end_points.dart';
+import 'package:dio/dio.dart' show Options, CancelToken;
 import 'package:accounting_software/app/core/foundation/product_line/product_line_document_adapter.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/line/product_line_document_adapter_impl.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -22,15 +26,42 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mocktail/mocktail.dart';
+import 'package:mocktail/mocktail.dart' show Mock, when;
 
 import '../../../helpers/localized_app.dart';
 import '../../purchasing/returns/return_fixture.dart';
 
 class _Access extends Mock implements AccessRepository {}
 
+class _PickerApi extends Fake implements IApiClient {
+  @override
+  Future<ApiResult<T>> post<T>(
+    AppEndpoint endpoint, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    JsonFactory<T>? fromJson,
+    JsonListFactory<T>? fromJsonList,
+    CancelToken? cancelToken,
+    bool requiresAuth = true,
+  }) async {
+    expect(endpoint.toStringPath(), endsWith('/search_inventory_picker_variants'));
+    expect((data as Map)['p_warehouse_id'], 2);
+    return ApiSuccess(fromJsonList!([
+      <String, dynamic>{
+        'id': 20,
+        'product_id': 30,
+        'product_name': 'Damaged product',
+        'sku': 'B-M',
+        'variant_name': 'Blue / M',
+        'is_active': true,
+      },
+    ]));
+  }
+}
+
 class _CountRepository extends CountRepository {
-  _CountRepository() : super(ReturnApiFake());
+  _CountRepository() : super(_PickerApi());
 
   @override
   Future<Either<Failure, List<CountRow>>> all(

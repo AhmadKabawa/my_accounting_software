@@ -1,3 +1,4 @@
+import '../../pending_writes_fixture.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -230,19 +231,15 @@ void main() {
 
   test('unknown create response is pending, not retried or guessed', () async {
     final api = _Api();
-    when(() => api.post<List<MoneyTransfer>>(
-      TransferRepositoryImpl.endpoint,
-      data: any(named: 'data'),
-      options: any(named: 'options'),
-      queryParameters: any(named: 'queryParameters'),
-      fromJsonList: any(named: 'fromJsonList'),
+    when(() => api.post<Map<String, dynamic>>(
+      const AppEndpoint('/rest/v1/rpc/save_money_transfer_draft'),
+      data: any(named: 'data'), fromJson: any(named: 'fromJson'),
     )).thenAnswer((_) async => ApiFailure(ApiException.timeout()));
-    final result = await TransferRepositoryImpl(api).saveDraft(draft(destination, '3', '2'));
+    final result = await TransferRepositoryImpl(api, writes: MemoryWrites().open()).saveDraft(draft(destination, '3', '2'));
     expect(result.fold((f) => f, (_) => null), const TransferWritePending(null));
-    verify(() => api.post<List<MoneyTransfer>>(
-      TransferRepositoryImpl.endpoint,
-      data: any(named: 'data'), options: any(named: 'options'),
-      queryParameters: any(named: 'queryParameters'), fromJsonList: any(named: 'fromJsonList'),
+    verify(() => api.post<Map<String, dynamic>>(
+      const AppEndpoint('/rest/v1/rpc/save_money_transfer_draft'),
+      data: any(named: 'data'), fromJson: any(named: 'fromJson'),
     )).called(1);
   });
 

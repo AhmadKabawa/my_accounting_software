@@ -105,7 +105,10 @@ class _DocumentBodyState extends State<_DocumentBody> {
       if (lineFailure != null) return Left(lineFailure);
       lines = lineResult.getOrElse(() => []);
     }
-    final catalog = await widget.repository.catalogSource.catalog();
+    final catalog = await widget.repository.catalogSource.catalog(selected: {
+      for (final line in lines) line.variantId,
+      if (widget.variant case final variant?) variant,
+    });
     if (before != scope.snapshot) return const Left(PermissionFailure());
     return catalog.map((c) => (row: row, catalog: c, lines: lines));
   }

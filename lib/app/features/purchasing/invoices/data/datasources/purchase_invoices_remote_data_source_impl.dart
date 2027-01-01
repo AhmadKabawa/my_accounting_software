@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/storage/pending_write.dart';
+import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/core/foundation/money/fx_rate.dart';
 import 'package:dartz/dartz.dart';
 import 'package:decimal/decimal.dart';
@@ -29,8 +31,10 @@ class PurchaseInvoicesRemoteDataSourceImpl
   const PurchaseInvoicesRemoteDataSourceImpl(
     this._api, {
     required this.canReadCosts,
+    this.writes,
   });
 
+  final PendingWrites? writes;
   final IApiClient _api;
   final bool Function() canReadCosts;
 
@@ -235,6 +239,7 @@ class PurchaseInvoicesRemoteDataSourceImpl
       return ApiFailure(ValidationException());
     }
 
+    if (invoiceId == null) return _createOnce(draft);
     final saved = await _api.post<int>(
       PurchaseInvoicesEndpoint.saveDraft,
       data: {
@@ -247,21 +252,16 @@ class PurchaseInvoicesRemoteDataSourceImpl
 
     if (saved case ApiFailure<int>(:final exception)) {
       if (_isTimeout(exception)) {
-        if (invoiceId == null) {
-          final recoveredId = await _findCreatedInvoiceId(draft);
-          if (recoveredId != null) return _readAfterWrite(recoveredId);
-        } else {
-          // The transaction is atomic, but the response may have been lost.
-          // Do not issue a blind retry or a second write; require a reload.
-          return ApiFailure(
-            PurchaseInvoiceSaveException(
-              invoiceId: invoiceId,
-              cause: exception,
-              current: null,
-              cleanupFailed: false,
-            ),
-          );
-        }
+        // The transaction is atomic, but the response may have been lost.
+        // Do not issue a blind retry or a second write; require a reload.
+        return ApiFailure(
+          PurchaseInvoiceSaveException(
+            invoiceId: invoiceId,
+            cause: exception,
+            current: null,
+            cleanupFailed: false,
+          ),
+        );
       }
       return ApiFailure(exception);
     }
@@ -273,27 +273,53 @@ class PurchaseInvoicesRemoteDataSourceImpl
   bool _isTimeout(AppException exception) =>
       exception is ApiException && exception.type == ApiExceptionType.timeout;
 
-  /// A create response can be lost after commit. The supplier invoice number
-  /// is unique per supplier, so it is the only safe lookup key available.
-  Future<int?> _findCreatedInvoiceId(PurchaseInvoiceDraft draft) async {
-    final invoiceNumber = PostgrestValue.nullableTrim(draft.invoiceNumber);
-    if (invoiceNumber == null) return null;
-
-    final result = await _api.get<int>(
-      PurchaseInvoicesEndpoint.invoices,
-      queryParameters: {
-        'select': 'id',
-        'supplier_id': 'eq.${draft.supplierId}',
-        'invoice_number': 'eq.$invoiceNumber',
-        'limit': '1',
-      },
-      fromJsonList: (rows) => PostgrestValue.single(
-        rows,
-        (row) => _requiredInt(row['id']),
-        what: 'created purchase invoice',
-      ),
-    );
-    return result is ApiSuccess<int> ? result.data : null;
+  Future<ApiResult<PurchaseInvoiceModel>> _createOnce(PurchaseInvoiceDraft draft) async {
+    final body = <String, dynamic>{
+      'p_header': _header(draft),
+      'p_items': [for (final line in draft.lines) _item(line)],
+    };
+    final ledger = writes;
+    if (ledger == null) return ApiFailure(CacheException());
+    try {
+      final result = await ledger.run('invoice.${draft.branchId}.${draft.supplierId}', body, (op) async {
+        final data = {...op.body, 'p_request_id': op.id};
+        Future<Map<String, dynamic>?> lookup() async {
+          op.ensureCurrent();
+          final result = await _api.post<Map<String, dynamic>?>(
+            const AppEndpoint('/rest/v1/rpc/get_purchase_invoice_draft_receipt'),
+            data: data,
+          );
+          op.ensureCurrent();
+          return result.when(success: (row) => row, failure: (e) => throw e);
+        }
+        var row = op.resuming ? await lookup() : null;
+        if (row == null) {
+          if (!op.matches(body)) throw ValidationException();
+          final created = await _api.post<Map<String, dynamic>>(
+            const AppEndpoint('/rest/v1/rpc/create_purchase_invoice_draft_once'),
+            data: data, fromJson: (row) => row,
+          );
+          if (created case ApiFailure<Map<String, dynamic>>(:final exception)) {
+            if (!_isTimeout(exception)) throw exception;
+            row = await lookup();
+            if (row == null) throw exception;
+          } else {
+            row = (created as ApiSuccess<Map<String, dynamic>>).data;
+          }
+        }
+        op.ensureCurrent();
+        final id = _requiredInt(row['invoice_id']);
+        if (!op.matches(body)) {
+          return ApiFailure<PurchaseInvoiceModel>(PurchaseInvoiceSaveException(
+            invoiceId: id, cause: ValidationException(), current: null, cleanupFailed: false,
+          ));
+        }
+        return _readAfterWrite(id);
+      });
+      return result;
+    } on AppException catch (error) {
+      return ApiFailure(error);
+    }
   }
 
   Future<ApiResult<PurchaseInvoiceModel>> _readAfterWrite(int id) async {

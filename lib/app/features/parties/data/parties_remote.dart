@@ -16,6 +16,11 @@ class PartiesRemote {
   const PartiesRemote(this.api);
   final IApiClient api;
 
+  Future<ApiResult<String>> suggestCode(PartyKind kind) => api.post<String>(
+    const AppEndpoint('/rest/v1/rpc/suggest_party_role_code'),
+    data: {'p_kind': kind == PartyKind.customer ? 'CUSTOMER' : 'SUPPLIER'},
+  );
+
   Future<ApiResult<PaginatedResult<T>>> _page<T>(
     AppEndpoint endpoint, T Function(Map<String, Object?>) decode,
     Map<String, Object?> filters, int page, int size,

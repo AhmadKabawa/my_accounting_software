@@ -175,6 +175,15 @@ class TransferEditorCubit extends Cubit<TransferEditorState> {
           final result = await repository.catalogSource.barcode(code);
           if (isClosed || before != scope.snapshot || sender != draft.from)
             return;
+          final scanned = result.fold<int?>((_) => null, (id) => id);
+          if (scanned != null && sender != null) {
+            final error = await catalog.hydrate(sender, [scanned]);
+            if (isClosed || before != scope.snapshot || sender != draft.from) return;
+            if (error != null) {
+              failure = error.messageKey;
+              return;
+            }
+          }
           result.fold((f) => failure = f.messageKey, (id) {
             if (id == null || catalog.variants[id]?.active != true) {
               failure = TransferKeys.unknownBarcode;

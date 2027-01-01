@@ -1,3 +1,7 @@
+import '../../domain/manual_prices.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
+import 'product_price_history.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -35,7 +39,10 @@ class ProductPricePanel extends StatefulWidget {
     required this.lists,
     required this.facts,
     required this.branchId,
+    this.prices, this.access,
   });
+  final ManualPrices? prices;
+  final AccessCubit? access;
   final ProductModuleRequest request;
   final ProductPricingRepository pricing;
   final List<AllowedPriceList> lists;
@@ -57,15 +64,19 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
   bool _previewAttempted = false;
   int _revision = 0;
 
-  bool get _previewReady =>
-      _preview?.matches(
+  bool get _authorized => widget.access?.can(const Permission('pricing.manage')) ?? true;
+  bool get _historyAllowed => _authorized &&
+      widget.access?.can(const Permission('audit.view')) == true;
+
+  bool get _previewReady => _authorized &&
+      (_preview?.matches(
         ids: _ids,
         listId: _list?.id,
         currencyId: _currency?.id,
         branchId: widget.branchId(),
         amount: Decimal.tryParse(_amount.text.trim()),
       ) ??
-      false;
+      false);
   Set<int> get _ids =>
       VariantScopeResolver.resolve(_scope, widget.request.product.scopeRows);
   bool get _valid =>
@@ -124,25 +135,32 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
       _preview = null;
       _previewAttempted = false;
     });
-    final result = await widget.facts.load(
-      widget.request.product.id,
-      branchId: branchId,
-      priceListId: listId,
-    );
+    final prices = widget.prices;
+    if (prices == null || !_authorized) {
+      setState(() { _busy = false; _failure = const PermissionFailure(); });
+      return;
+    }
+    final result = await prices.preview(ids, listId, _amount.text.trim(), currencyId);
     if (!mounted) return;
     setState(() {
       _busy = false;
-      if (revision != _revision || branchId != widget.branchId()) return;
+      if (revision != _revision || branchId != widget.branchId() || !_authorized) return;
       _previewAttempted = true;
       result.fold((failure) => _failure = failure, (rows) {
-        if (!rows.keys.toSet().containsAll(ids)) return;
+        if (rows.length != ids.length || !rows.keys.toSet().containsAll(ids) ||
+            rows.values.any((q) => q.currency != _list?.currencyId)) return;
+        if (rows.values.any((q) => q.proposed <= Decimal.zero)) {
+          _failure = const ValidationFailure(messageKey: ProductPriceKeys.roundsToZero);
+          return;
+        }
         _preview = ProductPricePreview(
           ids: ids,
           listId: listId,
           currencyId: currencyId,
           branchId: branchId,
           amount: amount,
-          facts: rows,
+          facts: const {},
+          quotes: rows,
         );
       });
     });
@@ -210,6 +228,7 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
       (failure) => setState(() {
         _busy = false;
         _failure = failure;
+        _preview = null;
       }),
       (_) {
         if (sl.isRegistered<FlashMessages>()) {

@@ -38,12 +38,36 @@ class _PartyRoleEditorState extends State<PartyRoleEditor> {
   late final Listenable _changes;
   Object get _snapshot => (_fields.snapshot, _existing, _selectedParty?.id);
   bool _blocked = false;
+  bool _suggesting = false;
+  bool _suggestFailed = false;
+  int _codeRevision = 0;
+
+  Future<void> _suggest(EntityEditorScope scope) async {
+    final cubit = widget.cubit;
+    final service = cubit.repository;
+    if (service is! PartyCodeSuggestions || !cubit.access.manage || _suggesting) return;
+    final before = cubit.access.scopeKey?.call();
+    final revision = _codeRevision;
+    setState(() { _suggesting = true; _suggestFailed = false; });
+    final result = await (service as PartyCodeSuggestions).suggestCode(cubit.kind);
+    if (!mounted) return;
+    setState(() => _suggesting = false);
+    if (cubit != widget.cubit || cubit.isClosed || !cubit.access.manage ||
+        before != cubit.access.scopeKey?.call() || cubit.state.busy ||
+        _blocked || revision != _codeRevision) return;
+    result.fold((_) => setState(() => _suggestFailed = true), (code) {
+      _fields.code.text = code;
+      scope.changed();
+      scope.clearFailure();
+    });
+  }
   final _addresses = <CustomerAddressDraft>[];
 
   @override
   void initState() {
     super.initState();
     _fields = PartyEditorFields(widget.cubit.kind, widget.original);
+    _fields.code.addListener(() => _codeRevision++);
     _existing = widget.original == null && !widget.cubit.access.manage;
     _initial = _snapshot;
     _changes = Listenable.merge(_fields.controllers);
@@ -185,6 +209,12 @@ class _PartyRoleEditorState extends State<PartyRoleEditor> {
             onChanged: changed,
           ),
         context.ui.spacing.gap(AppSpacing.sm),
+        if (widget.original == null && widget.cubit.access.manage &&
+            widget.cubit.repository is PartyCodeSuggestions)
+          AppButton(PartyKeys.suggestCode, variant: AppButtonVariant.outlined,
+            isLoading: _suggesting,
+            onPressed: enabled && !_suggesting ? () => _suggest(scope) : null),
+        if (_suggestFailed) const AppText(CommonKeys.unknownError),
         PartyRoleFields(
           fields: _fields, kind: widget.cubit.kind, enabled: enabled,
           onChanged: changed,
