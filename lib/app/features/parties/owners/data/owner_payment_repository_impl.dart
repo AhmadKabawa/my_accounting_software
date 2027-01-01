@@ -1,5 +1,6 @@
+import 'package:accounting_software/app/core/storage/pending_write.dart';
+import 'package:accounting_software/app/core/error/exceptions/app_exception.dart';
 import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
@@ -17,11 +18,11 @@ import 'package:accounting_software/app/features/parties/owners/domain/owner_pay
 import 'package:accounting_software/app/features/parties/owners/domain/owner_repository.dart';
 
 class OwnerPaymentRepositoryImpl implements OwnerPaymentRepository {
-  const OwnerPaymentRepositoryImpl(this.api, this.owners);
+  const OwnerPaymentRepositoryImpl(this.api, this.owners, {this.writes});
+  final PendingWrites? writes;
   final IApiClient api;
   final OwnerRepository owners;
   static const _payments = AppEndpoint('/rest/v1/payments');
-  static const _lines = AppEndpoint('/rest/v1/payment_lines');
   static const _accounts = AppEndpoint('/rest/v1/financial_accounts');
   static const _reasons = AppEndpoint('/rest/v1/payment_reasons');
   static const _accountFields = 'id,name,currency_id,branch_id,gl_account_id,currency:currencies(code,decimal_places)';
@@ -110,36 +111,75 @@ class OwnerPaymentRepositoryImpl implements OwnerPaymentRepository {
       return const Left(ValidationFailure());
     }
     if (!canContinue()) return const Left(PermissionFailure());
-    final inserted = await api.post<int>(_payments, data: header(draft),
-      options: Options(headers: {'Prefer': 'return=representation'}),
-      fromJsonList: (rows) => PostgrestValue.single(rows, (row) => row['id'] as int, what: 'owner payment'));
-    if (inserted case ApiFailure<int>(:final exception)) {
-      return Left(_uncertain(exception)
-        ? const OwnerPaymentPending(message: ErrorKeys.timeout)
-        : ExceptionMapper.map(exception));
+    final ledger = writes;
+    if (ledger == null) return const Left(ValidationFailure());
+    final fields = <String, dynamic>{
+      'p_owner_id': draft.ownerId, 'p_party_id': draft.partyId,
+      'p_branch_id': draft.branchId, 'p_payment_type': draft.kind.code,
+      'p_payment_date': draft.date.toUtc().toIso8601String(),
+      'p_reason_id': draft.reason.id, 'p_account_id': draft.account.id,
+      'p_currency_id': draft.amount.currencyId, 'p_amount': draft.amount.toPlainString(),
+      'p_payment_method': draft.method.code,
+      'p_reference_number': PostgrestValue.nullableTrim(draft.reference),
+      'p_notes': PostgrestValue.nullableTrim(draft.notes),
+    };
+    int? known;
+    try {
+      return await ledger.run<Either<Failure, int>>(
+        'owner.${draft.ownerId}.${draft.branchId}.${draft.kind.code}', fields, (op) async {
+          void check() {
+            op.ensureCurrent();
+            if (!canContinue()) throw OwnerPaymentPending(id: known, message: ErrorKeys.permission);
+          }
+          final key = {'p_request_id': op.id, 'p_branch_id': draft.branchId};
+          Future<Map<String, dynamic>> lookup() async {
+            check();
+            return (await api.post<Map<String, dynamic>>(
+              const AppEndpoint('/rest/v1/rpc/get_owner_payment_draft_receipt'),
+              data: key, fromJson: (row) => row,
+            )).when(success: (row) => row, failure: (e) => throw e);
+          }
+          check();
+          var reply = op.resuming ? await lookup() : <String, dynamic>{'status': 'ABSENT'};
+          if (reply['status'] == 'ABSENT') {
+            if (!op.matches(fields)) throw const OwnerPaymentPending(message: ErrorKeys.conflict);
+            check();
+            reply = (await api.post<Map<String, dynamic>>(
+              const AppEndpoint('/rest/v1/rpc/save_owner_payment_draft'),
+              data: {...op.body, ...key}, fromJson: (row) => row,
+            )).when(success: (row) => row, failure: (e) => throw e);
+          }
+          final id = reply['payment_id'] as int;
+          known = id;
+          check();
+          final status = (await _status(id)).fold((f) => throw OwnerPaymentPending(
+            id: id, message: f.messageKey), (value) => value);
+          check();
+          if (!op.matches(fields) || reply['payload_matches'] != true ||
+              reply['status'] != status) {
+            return Left(OwnerPaymentPending(id: id, message: ErrorKeys.conflict));
+          }
+          if (status == 'POSTED') return Right(id);
+          if (status != 'DRAFT' || reply['draft_matches'] != true) {
+            return Left(OwnerPaymentPending(id: id, message: ErpErrorKeys.reasonMismatch));
+          }
+          final posted = await api.post<Map<String, dynamic>>(
+            const AppEndpoint('/rest/v1/rpc/post_payment'), data: {'p_payment_id': id}, fromJson: (row) => row);
+          if (posted case ApiFailure<Map<String, dynamic>>(:final exception)) {
+            check();
+            final after = await _status(id);
+            if (!after.fold((_) => false, (value) => value == 'POSTED')) {
+              throw OwnerPaymentPending(id: id, message: ExceptionMapper.map(exception).messageKey);
+            }
+          }
+          return Right(id);
+        });
+    } on OwnerPaymentPending catch (pending) {
+      return Left(pending);
+    } on AppException catch (error) {
+      return Left(_uncertain(error) ? OwnerPaymentPending(id: known, message: ErrorKeys.timeout)
+          : ExceptionMapper.map(error));
     }
-    final id = (inserted as ApiSuccess<int>).data;
-    if (!canContinue()) return Left(OwnerPaymentPending(id: id, message: ErrorKeys.permission));
-    final insertedLine = await api.post<Unit>(_lines, data: line(id, draft),
-      options: Options(headers: {'Prefer': 'return=minimal'}), fromJson: (_) => unit);
-    if (insertedLine case ApiFailure<Unit>(:final exception)) {
-      await _status(id);
-      // Header is durable; do not retry an insert from this operation.
-      return Left(OwnerPaymentPending(id: id, message: ExceptionMapper.map(exception).messageKey));
-    }
-    final before = await _status(id);
-    if (before.fold((_) => false, (status) => status == 'DRAFT') == false) {
-      return Left(OwnerPaymentPending(id: id, message: ErrorKeys.conflict));
-    }
-    if (!canContinue()) return Left(OwnerPaymentPending(id: id, message: ErrorKeys.permission));
-    final posted = await api.post<Map<String, dynamic>>(
-      const AppEndpoint('/rest/v1/rpc/post_payment'), data: {'p_payment_id': id}, fromJson: (row) => row);
-    if (posted case ApiFailure<Map<String, dynamic>>(:final exception)) {
-      final status = await _status(id);
-      if (status.fold((_) => false, (value) => value == 'POSTED')) return Right(id);
-      return Left(OwnerPaymentPending(id: id, message: ExceptionMapper.map(exception).messageKey));
-    }
-    return Right(id);
   }
 
   @override

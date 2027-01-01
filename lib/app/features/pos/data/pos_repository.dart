@@ -213,6 +213,38 @@ class PosRepository implements PosCollectionGateway, PosShiftReadRepository {
     return _decodeRead(() => result.map(PosCatalogProduct.new).toList());
   }
 
+  Future<List<PosCatalogProduct>> catalogPage(
+    int terminal,
+    int priceList,
+    int currency, {
+    required List<int>? favorites,
+    String query = '',
+    int? category,
+    bool onlyAvailable = true,
+    PosCatalogSort sort = PosCatalogSort.name,
+    int limit = 60,
+    int offset = 0,
+  }) async {
+    if (favorites == null) {
+      return catalogProducts(terminal, priceList, currency, query: query,
+        category: category, onlyAvailable: onlyAvailable, sort: sort, limit: limit, offset: offset);
+    }
+    if (favorites.isEmpty) return const [];
+    final result = await rows('pos_catalog_favorite_products', {
+      'p_favorite_product_ids': favorites,
+      'p_terminal': terminal,
+      'p_price_list': priceList,
+      'p_currency': currency,
+      'p_query': query,
+      'p_category': category,
+      'p_only_available': onlyAvailable,
+      'p_sort': sort.wireValue,
+      'p_limit': limit,
+      'p_offset': offset,
+    });
+    return _decodeRead(() => result.map(PosCatalogProduct.new).toList());
+  }
+
   Future<List<PosProductVariant>> productVariants(
     int terminal,
     int priceList,

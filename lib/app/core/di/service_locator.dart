@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/storage/pending_write.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
@@ -40,6 +42,15 @@ Future<void> initCoreDI({required AppEndpoint refreshEndpoint}) async {
       iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
     ),
   );
+  sl.registerLazySingleton<PendingWrites>(() => PendingWrites(
+    sl<SecureStorageService>(),
+    () {
+      final state = sl<AccessCubit>().state;
+      return state.isReady
+          ? '${state.snapshot!.userId}.${state.selectedBranchId ?? "all"}'
+          : null;
+    },
+  ));
   sl.registerLazySingleton<SecureStorageService>(
     () => SecureStorageService(secureStorage: sl()),
   );

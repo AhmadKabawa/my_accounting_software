@@ -299,6 +299,12 @@ class ApiClient implements IApiClient {
     // PostgREST may return 201/200 with an empty body when Prefer:
     // return=minimal is used. Dio can expose that body as an empty String
     // rather than null, so treat both representations as no content.
+    // A JSON null from a nullable receipt RPC means no matching receipt.
+    // Never equate a 204 or an empty string with a negative lookup.
+    if (r.statusCode == 200 && data == null &&
+        T == _NullableReceipt && fromJson == null && fromJsonList == null) {
+      return ApiSuccess(null as T);
+    }
     final isEmptyBody = data == null || (data is String && data.trim().isEmpty);
     if (r.statusCode == 204 || isEmptyBody) {
       if (T == Unit) return ApiSuccess(unit as T);
@@ -477,3 +483,5 @@ class ApiClient implements IApiClient {
     return null;
   }
 }
+
+typedef _NullableReceipt = Map<String, dynamic>?;

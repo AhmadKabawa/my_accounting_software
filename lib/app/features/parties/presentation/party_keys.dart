@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum PartyKeys implements AppKey {
+  suggestCode(ar: 'اقتراح رمز جديد', en: 'Suggest a new code'),
   paySupplier(ar: 'دفعة', en: 'Pay supplier'),
   collectCustomer(ar: 'تحصيل', en: 'Collect payment'),
   suppliers(ar: 'الموردون', en: 'Suppliers'),

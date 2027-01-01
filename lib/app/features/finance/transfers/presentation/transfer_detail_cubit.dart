@@ -38,6 +38,20 @@ class TransferDetailCubit extends Cubit<TransferDetailState> {
       TransferAccess.canAccount(access.state.snapshot, transfer?.to.account);
   }
 
+  bool get canCancel => canPost && state.transfer?.uuid != null && repository is TransferCancellation;
+
+  Future<Either<Failure, int>> cancel(MoneyTransfer confirmed) async {
+    if (!canCancel || state.transfer != confirmed) return const Left(PermissionFailure());
+    final before = scope;
+    emit(TransferDetailState(loading: false, transfer: confirmed, busy: true));
+    final result = await (repository as TransferCancellation).cancelDraft(confirmed);
+    if (isClosed || before != scope || !access.can(TransferAccess.read)) {
+      return const Left(PermissionFailure());
+    }
+    await load();
+    return result;
+  }
+
   bool get canPost => canManage && !state.busy && !state.blocked;
 
   bool canAccessReversal(MoneyTransfer transfer) {

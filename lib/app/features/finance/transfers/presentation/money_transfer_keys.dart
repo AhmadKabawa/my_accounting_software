@@ -1,6 +1,9 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum MoneyTransferKeys implements AppKey {
+  cancelDraft(ar: 'إلغاء مسودة التحويل', en: 'Cancel transfer draft'),
+  confirmCancel(ar: 'هل تريد إلغاء هذه المسودة دون ترحيل أي مبلغ؟', en: 'Cancel this draft without posting any funds?'),
+  cancelledDraft(ar: 'أُلغيت مسودة التحويل', en: 'Transfer draft cancelled'),
   title(ar: 'التحويلات المالية', en: 'Money transfers'),
   description(ar: 'تحويل الأموال بين الحسابات المالية.', en: 'Transfer funds between financial accounts.'),
   create(ar: 'تحويل جديد', en: 'New transfer'),

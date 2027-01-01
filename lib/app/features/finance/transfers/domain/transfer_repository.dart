@@ -21,3 +21,7 @@ abstract interface class TransferRepository {
     required bool Function() canContinue,
   });
 }
+
+abstract interface class TransferCancellation {
+  Future<Either<Failure, int>> cancelDraft(MoneyTransfer draft);
+}

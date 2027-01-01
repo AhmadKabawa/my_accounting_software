@@ -147,3 +147,8 @@ The documentation policy update itself changed no Core code. The following entri
 
 - B7 — Added `AppIcons.remove` for decrementing count fields through the shared `AppIconButton` contract. No existing icon or sizing changes.
 - B9 — CrudDataSection/AppDataView expose the existing `pinFirstColumn` opt-in (default unchanged); neutral PurchaseProposal contract carries only identities, warehouse and quantities to composition-root purchasing launcher. [Brief](../briefs/inventory-reorder-levels-b9.md).
+
+## Scoped write recovery
+PendingWrites uses SecureStorageService and newRequestId to retain one
+unresolved payload per user, branch and operation until reconciliation.
+Nullable JSON receipt reads distinguish HTTP 200 null from 204 and errors.

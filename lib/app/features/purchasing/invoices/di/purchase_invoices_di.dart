@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/storage/pending_write.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import '../data/repositories/purchase_invoice_print_remote.dart';
@@ -29,6 +30,7 @@ void initPurchaseInvoicesDI() {
   sl.registerLazySingleton<PurchaseInvoicesRemoteDataSource>(
     () => PurchaseInvoicesRemoteDataSourceImpl(
       sl<IApiClient>(),
+      writes: sl<PendingWrites>(),
       canReadCosts: () =>
           sl<AccessCubit>().can(PurchaseInvoiceAccess.costsPermission),
     ),

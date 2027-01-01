@@ -1,3 +1,4 @@
+import '../pending_writes_fixture.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dartz/dartz.dart';
 import 'package:mocktail/mocktail.dart';
@@ -18,6 +19,10 @@ import 'package:accounting_software/app/features/finance/payments/domain/payment
 
 class _Api extends Mock implements IApiClient {}
 
+const _create = AppEndpoint('/rest/v1/rpc/save_owner_payment_draft');
+const _draft = ApiSuccess<Map<String, dynamic>>({
+  'payment_id': 15, 'status': 'DRAFT', 'payload_matches': true, 'draft_matches': true,
+});
 const _headers = AppEndpoint('/rest/v1/payments');
 const _lines = AppEndpoint('/rest/v1/payment_lines');
 const _post = AppEndpoint('/rest/v1/rpc/post_payment');
@@ -63,18 +68,18 @@ void main() {
     expect(sample(OwnerMovementKind.contribution, amount: '0').isValid, isFalse);
     expect(sample(OwnerMovementKind.contribution, branch: 2).isValid, isFalse);
   });
-  test('scope loss after durable header blocks line and post, keeps pending ID', () async {
+  test('scope loss after atomic save blocks post, keeps pending ID', () async {
     final api = _Api();
     final draft = sample(OwnerMovementKind.withdrawal);
     _eligible(api, draft);
     var authorized = true;
-    when(() => api.post<int>(_headers, data: any(named: 'data'),
-      options: any(named: 'options'), fromJsonList: any(named: 'fromJsonList'),
+    when(() => api.post<Map<String, dynamic>>(_create, data: any(named: 'data'),
+      fromJson: any(named: 'fromJson'),
     )).thenAnswer((_) async {
       authorized = false;
-      return const ApiSuccess(15);
+      return _draft;
     });
-    final result = await OwnerPaymentRepositoryImpl(api, FixtureOwners())
+    final result = await OwnerPaymentRepositoryImpl(api, FixtureOwners(), writes: MemoryWrites().open())
       .createAndPost(draft, canContinue: () => authorized);
     final failure = result.fold((failure) => failure, (_) => null);
     expect(failure, isA<OwnerPaymentPending>());
@@ -85,18 +90,18 @@ void main() {
       fromJson: any(named: 'fromJson')));
   });
 
-  test('unknown header insertion is pending and never retried', () async {
+  test('unknown atomic save is pending and never retried', () async {
     final api = _Api();
     final draft = sample(OwnerMovementKind.contribution);
     _eligible(api, draft);
-    when(() => api.post<int>(_headers, data: any(named: 'data'),
-      options: any(named: 'options'), fromJsonList: any(named: 'fromJsonList'),
+    when(() => api.post<Map<String, dynamic>>(_create, data: any(named: 'data'),
+      fromJson: any(named: 'fromJson'),
     )).thenAnswer((_) async => ApiFailure(ApiException.timeout()));
-    final result = await OwnerPaymentRepositoryImpl(api, FixtureOwners())
+    final result = await OwnerPaymentRepositoryImpl(api, FixtureOwners(), writes: MemoryWrites().open())
       .createAndPost(draft, canContinue: () => true);
     expect(result.fold((f) => f, (_) => null), isA<OwnerPaymentPending>());
-    verify(() => api.post<int>(_headers, data: any(named: 'data'),
-      options: any(named: 'options'), fromJsonList: any(named: 'fromJsonList'))).called(1);
+    verify(() => api.post<Map<String, dynamic>>(_create, data: any(named: 'data'),
+      fromJson: any(named: 'fromJson'))).called(1);
     verifyNever(() => api.post<Unit>(_lines, data: any(named: 'data'),
       options: any(named: 'options'), fromJson: any(named: 'fromJson')));
   });
@@ -105,12 +110,9 @@ void main() {
     final api = _Api();
     final draft = sample(OwnerMovementKind.contribution);
     _eligible(api, draft);
-    when(() => api.post<int>(_headers, data: any(named: 'data'),
-      options: any(named: 'options'), fromJsonList: any(named: 'fromJsonList'),
-    )).thenAnswer((_) async => const ApiSuccess(15));
-    when(() => api.post<Unit>(_lines, data: any(named: 'data'),
-      options: any(named: 'options'), fromJson: any(named: 'fromJson'),
-    )).thenAnswer((_) async => const ApiSuccess(unit));
+    when(() => api.post<Map<String, dynamic>>(_create, data: any(named: 'data'),
+      fromJson: any(named: 'fromJson'),
+    )).thenAnswer((_) async => _draft);
     var reads = 0;
     when(() => api.get<String>(_headers, queryParameters: any(named: 'queryParameters'),
       fromJsonList: any(named: 'fromJsonList'),
@@ -118,7 +120,7 @@ void main() {
     when(() => api.post<Map<String, dynamic>>(_post, data: any(named: 'data'),
       fromJson: any(named: 'fromJson'),
     )).thenAnswer((_) async => ApiFailure(ApiException.timeout()));
-    final result = await OwnerPaymentRepositoryImpl(api, FixtureOwners())
+    final result = await OwnerPaymentRepositoryImpl(api, FixtureOwners(), writes: MemoryWrites().open())
       .createAndPost(draft, canContinue: () => true);
     expect(result.fold((_) => null, (id) => id), 15);
     expect(reads, 2);
