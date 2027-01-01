@@ -304,7 +304,7 @@ final appDestinations = List<AppDestination>.unmodifiable([
       children: [
         NavBarChild(
           label: StockReportKeys.overview,
-          icon: AppIcons.warehouses,
+          icon: AppIcons.gridView,
           path: InventoryRoutes.overview.path,
         ),
         NavBarChild(
