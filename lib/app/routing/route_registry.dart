@@ -123,6 +123,7 @@ List<RouteItem> buildRouteRegistry({
   BalancesRoutes.balances,
   ...PurchaseInvoicesRoutes.all,
   ReturnsRoutes.list,
+  InventoryRoutes.overview,
   InventoryRoutes.damaged,
   InventoryRoutes.balances,
   InventoryRoutes.adjustments,

@@ -71,11 +71,14 @@ class InventoryPage extends StatefulWidget {
     required this.access,
     required this.flashMessages,
     this.variant,
+    this.warehouse,
+    this.product,
   });
   final InventoryRepository repository;
   final AccessCubit access;
   final FlashMessages flashMessages;
   final int? variant;
+  final int? warehouse, product;
 
   @override
   State<InventoryPage> createState() => _InventoryPageState();
@@ -101,11 +104,21 @@ class _InventoryPageState extends State<InventoryPage> {
       final scope = InventoryScope(state.isReady ? state.snapshot : null);
       if (scope.canRead) {
         _authorizedList = _InventoryList(
-          key: ValueKey((scope, state.selectedBranchId, widget.variant, widget.repository, widget.access)),
+          key: ValueKey((
+            scope,
+            state.selectedBranchId,
+            widget.variant,
+            widget.warehouse,
+            widget.product,
+            widget.repository,
+            widget.access,
+          )),
           repository: widget.repository,
           access: widget.access,
           flashMessages: widget.flashMessages,
           variant: widget.variant,
+          warehouse: widget.warehouse,
+          product: widget.product,
           scope: scope,
         );
       } else if (state.status != AccessStatus.loading) {
@@ -139,12 +152,15 @@ class _InventoryList extends StatefulWidget {
     required this.flashMessages,
     required this.scope,
     this.variant,
+    this.warehouse,
+    this.product,
   });
   final InventoryRepository repository;
   final AccessCubit access;
   final FlashMessages flashMessages;
   final InventoryScope scope;
   final int? variant;
+  final int? warehouse, product;
   @override
   State<_InventoryList> createState() => _InventoryListState();
 }
@@ -189,6 +205,8 @@ class _InventoryListState extends State<_InventoryList> {
                     options,
                     widget.flashMessages,
                     variant: widget.variant,
+                    warehouse: widget.warehouse,
+                    product: widget.product,
                   ),
                   options,
                   widget.variant,

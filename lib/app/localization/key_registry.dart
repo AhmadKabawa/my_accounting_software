@@ -28,6 +28,7 @@ import 'package:accounting_software/app/features/inventory/reorder_levels/presen
 import 'package:accounting_software/app/features/finance/balance_adjustments/presentation/adjustment_keys.dart';
 import 'package:accounting_software/app/features/finance/statements/presentation/statement_keys.dart';
 import 'package:accounting_software/app/features/inventory/presentation/inventory_keys.dart';
+import 'package:accounting_software/app/features/inventory/presentation/localization/stock_report_keys.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_quantity_keys.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_price_keys.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/tasks/product_cost_keys.dart';
@@ -244,6 +245,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...ExpenseReviewKeys.values,
   ...EmployeeKeys.values,
   ...InventoryKeys.values,
+  ...StockReportKeys.values,
   ...CountKeys.values,
   ...CountFailureKeys.values,
   ...TransferKeys.values,

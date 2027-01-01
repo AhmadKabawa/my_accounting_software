@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/features/inventory/data/dashboard_read.dart';
+import 'package:accounting_software/app/features/inventory/domain/inventory_dashboard.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/inventory/data/inventory_repository.dart';
@@ -11,6 +13,7 @@ import '../damaged/di/damaged_di.dart';
 void initInventoryDI() {
   initTransferDI();
   initDamagedDI();
+  sl.registerLazySingleton<StockReader>(() => DashboardRead(sl<IApiClient>()));
   sl.registerLazySingleton<InventoryRepository>(
     () => InventoryRepository(sl<IApiClient>()),
   );
