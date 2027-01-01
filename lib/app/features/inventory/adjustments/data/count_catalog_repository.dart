@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/network/api_end_points.dart';
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 
@@ -5,10 +7,40 @@ import '../domain/count_catalog.dart';
 import 'count_repository.dart';
 
 extension CountCatalogRepository on CountRepository {
-  Future<Either<Failure, CountCatalog>> catalog() async {
+  Future<Either<Failure, List<CountVariant>>> searchVariants(
+    int warehouse, String query, int? after, int? product, List<int>? favorites,
+    Map<int, String> units,
+  ) async {
+    final result = await api.post<List<CountVariant>>(
+      const AppEndpoint('/rest/v1/rpc/search_inventory_picker_variants'),
+      data: {
+        'p_warehouse_id': warehouse, 'p_query': query.trim(),
+        'p_after_id': after, 'p_product_id': product,
+        'p_favorite_variant_ids': favorites, 'p_active_only': true,
+        'p_limit': inventoryPickerLimit,
+      },
+      fromJsonList: (rows) => [
+        for (final j in rows.cast<CountRow>())
+          CountVariant(
+            id: j['id'] as int, product: j['product_id'] as int,
+            sku: j['sku'] as String, active: j['is_active'] as bool,
+            name: [j['product_name'], j['variant_name']].whereType<String>().join(' / '),
+            colorId: j['product_color_id'] as int?, color: j['color_name'] as String?,
+            sizeId: j['size_id'] as int?, size: j['size_name'] as String?,
+            unitId: j['unit_id'] as int?, unit: units[j['unit_id']],
+          ),
+      ],
+    );
+    return result.toEither();
+  }
+
+  Future<Either<Failure, CountCatalog>> catalog({Set<int>? selected}) async {
     final results = await Future.wait([
       all('products', {'select': 'id,name', 'order': 'id.asc'}),
-      all('product_variants', {
+      if (selected != null && selected.isEmpty)
+        Future.value(const Right<Failure, List<CountRow>>([]))
+      else all('product_variants', {
+        if (selected != null) 'id': 'in.(${selected.join(',')})',
         'select':
             'id,product_id,sku,variant_name,is_active,product_color_id,size_id,unit_id',
         'order': 'id.asc',
@@ -56,6 +88,8 @@ extension CountCatalogRepository on CountRepository {
         names(0),
         names(5),
         categories,
+        search: (warehouse, query, after, product, favorites) =>
+            searchVariants(warehouse, query, after, product, favorites, units),
       ),
     );
   }

@@ -159,6 +159,8 @@ class _PosCatalogState extends State<PosCatalog> {
       category != null ||
       search.text.trim().isNotEmpty;
 
+  void _updatePrefs(VoidCallback change) => setState(change);
+
   void _resetFilters() {
     debounce?.cancel();
     search.clear();

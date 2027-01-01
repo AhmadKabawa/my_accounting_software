@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/shared/domain/manual_prices.dart';
 import 'package:flutter/material.dart';
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -27,7 +28,21 @@ class _Pricing extends Fake implements ProductPricingRepository {
       ]);
 }
 
-class _Facts extends Fake implements ProductVariantFactsRepository {
+class _Facts extends Fake implements ProductVariantFactsRepository, ManualPrices {
+  @override
+  Future<Either<Failure, Map<int, PriceQuote>>> preview(
+    Set<int> ids, int priceList, String amount, int currency,
+  ) async {
+    list = priceList;
+    return Right({
+      for (final id in ids) id: (
+        currency: currency, current: Decimal.fromInt(15),
+        proposed: Decimal.parse(amount), difference: Decimal.parse(amount) - Decimal.fromInt(15),
+        asOf: DateTime.utc(2026),
+      ),
+    });
+  }
+
   int? list;
   @override
   Future<Either<Failure, Map<int, ProductVariantFacts>>> load(
@@ -116,7 +131,7 @@ void main() {
                 id: 3, name: 'Retail', code: 'R', currencyId: 4, isDefault: true,
               ),
             ],
-            facts: facts,
+            facts: facts, prices: facts,
             branchId: () => 5,
           ),
         ),

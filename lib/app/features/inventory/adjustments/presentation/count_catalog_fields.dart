@@ -14,23 +14,16 @@ class _CountCatalogFields extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: context.ui.spacing.sm,
         children: [
-          CoreEntityPickerField<int>(
-            label: label(CountKeys.product),
-            selected: const [],
-            enabled: editor.canSave,
-            options: [
-              for (final e in editor.catalog.products.entries)
-                AppEntityOption(value: e.key, label: e.value),
-            ],
-            onChanged: (v) {
-              if (v.firstOrNull case final product?)
-                showCountMatrix(context, editor, product);
-            },
+          WarehouseProductPicker(
+            label: label(CountKeys.product), catalog: editor.catalog,
+            warehouse: editor.draft.warehouse,
+            enabled: enabled && editor.canEdit && editor.balancesReady,
+            onProduct: (id) => showCountMatrix(context, editor, id),
           ),
           CoreEntityPickerField<int>(
             label: label(CountKeys.addCategory),
             selected: const [],
-            enabled: editor.canSave,
+            enabled: enabled && editor.canEdit && editor.balancesReady,
             options: [
               for (final e in editor.catalog.categories.entries)
                 AppEntityOption(value: e.key, label: e.value),

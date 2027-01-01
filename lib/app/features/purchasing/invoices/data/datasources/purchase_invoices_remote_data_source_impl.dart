@@ -294,10 +294,10 @@ class PurchaseInvoicesRemoteDataSourceImpl
           op.ensureCurrent();
         }
         if (receipt == null && !op.matches(body)) throw ValidationException();
-        final row = receipt ?? (await _api.post<Map<String, dynamic>>(
+        final Map<String, dynamic> row = receipt ?? (await _api.post<Map<String, dynamic>>(
           const AppEndpoint('/rest/v1/rpc/create_purchase_invoice_draft_once'),
           data: data, fromJson: (row) => row,
-        )).when(success: (row) => row, failure: (e) => throw e);
+        )).when<Map<String, dynamic>>(success: (row) => row, failure: (e) => throw e);
         op.ensureCurrent();
         final id = _requiredInt(row['invoice_id']);
         if (!op.matches(body)) {

@@ -1,3 +1,4 @@
+import '../../domain/manual_prices.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/widgets.dart';
 import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
@@ -21,9 +22,12 @@ class ProductPricePreview {
     required this.branchId,
     required this.amount,
     required Map<int, ProductVariantFacts> facts,
+    this.quotes = const {},
   }) : ids = Set.unmodifiable(ids),
        facts = Map.unmodifiable(facts);
 
+  final Map<int, PriceQuote> quotes;
+  int get outputCurrency => quotes.values.firstOrNull?.currency ?? currencyId;
   final Set<int> ids;
   final int listId;
   final int currencyId;
@@ -46,12 +50,14 @@ class ProductPricePreview {
       this.ids.containsAll(ids);
 
   Decimal? current(int id) {
+    if (quotes.isNotEmpty) return quotes[id]?.current;
     final row = facts[id];
     return row?.priceCurrencyId == currencyId ? row?.price : null;
   }
 
   // No exchange-rate calculation or estimate of server rounding.
   Decimal? difference(int id) {
+    if (quotes.isNotEmpty) return quotes[id]?.difference;
     final value = current(id);
     return value == null ? null : amount - value;
   }
@@ -81,7 +87,7 @@ class ProductPricePreviewTable extends StatelessWidget {
           type: AppTextType.bodySmall,
         );
       }
-      final money = Money(amount, preview.currencyId);
+      final money = Money(amount, preview.outputCurrency);
       final raw = money.toPlainString();
       final point = raw.indexOf('.');
       final decimals = point < 0 ? 0 : raw.length - point - 1;
@@ -134,7 +140,7 @@ class ProductPricePreviewTable extends StatelessWidget {
                     ),
                   ),
                   cell(value(preview.current(id))),
-                  cell(value(preview.amount)),
+                  cell(value(preview.quotes[id]?.proposed ?? preview.amount)),
                   cell(value(preview.difference(id))),
                 ],
               ),

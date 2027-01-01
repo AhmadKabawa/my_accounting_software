@@ -149,7 +149,10 @@ class _DocumentBodyState extends State<_DocumentBody> {
         widget.warehouse != null &&
         preferred != widget.warehouse)
       return const Left(PermissionFailure());
-    final catalog = await widget.repository.catalog();
+    final catalog = await widget.repository.catalog(selected: {
+      for (final line in lines) line.variantId,
+      if (widget.variant case final variant?) variant,
+    });
     if (s.snapshot != _scope.snapshot) return const Left(PermissionFailure());
     return catalog.map(
       (c) => (row: row, catalog: c, lines: lines, defaultWarehouse: preferred),

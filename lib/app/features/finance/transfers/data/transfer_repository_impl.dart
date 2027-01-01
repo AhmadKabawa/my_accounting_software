@@ -136,10 +136,10 @@ class TransferRepositoryImpl implements TransferRepository, TransferCancellation
           op.ensureCurrent();
         }
         if (receipt == null && !op.matches(body)) throw const TransferWritePending(null);
-        final row = receipt ?? (await api.post<Map<String, dynamic>>(
+        final Map<String, dynamic> row = receipt ?? (await api.post<Map<String, dynamic>>(
           const AppEndpoint('/rest/v1/rpc/save_money_transfer_draft'),
           data: {...op.body, 'p_request_id': op.id}, fromJson: (row) => row,
-        )).when(success: (row) => row, failure: (e) => throw e);
+        )).when<Map<String, dynamic>>(success: (row) => row, failure: (e) => throw e);
         op.ensureCurrent();
         final id = row['transfer_id'] as int;
         final result = await detail(id);

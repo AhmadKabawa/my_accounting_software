@@ -103,10 +103,21 @@ extension _PricePanelView on _ProductPricePanelState {
                 if (ids.contains(row.id)) row.sku,
             ],
           ),
+          if (_historyAllowed && widget.prices != null)
+            ProductPriceHistory(
+              key: ValueKey((product.id, _list?.id, _revision, widget.branchId())),
+              prices: widget.prices!, product: product.id,
+              variant: ids.length == 1 ? ids.single : null, list: _list?.id,
+              names: {for (final row in product.variants) row.id: row.sku},
+              lists: {for (final l in widget.lists) l.id: l.name},
+              currencies: {for (final c in _currencies) c.id: c.code},
+              allowed: () => _historyAllowed,
+            ),
           if (_previewReady)
             ProductPricePreviewTable(
               preview: _preview!,
-              currencyCode: _currency!.code,
+              currencyCode: _currencies.where((c) => c.id == _preview!.outputCurrency)
+                  .firstOrNull?.code ?? '#${_preview!.outputCurrency}',
               labels: {for (final row in product.variants) row.id: row.sku},
             ),
         ],

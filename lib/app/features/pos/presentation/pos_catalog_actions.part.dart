@@ -10,7 +10,7 @@ extension _CatalogActions on _PosCatalogState {
   }
 
   void _favorite(int id) {
-    setState(() {
+    _updatePrefs(() {
       if (!prefs.favorites.remove(id)) prefs.favorites.add(id);
     });
     if (favoritesOnly) _load();
@@ -18,14 +18,14 @@ extension _CatalogActions on _PosCatalogState {
   }
 
   void _pin(int id) {
-    setState(() {
+    _updatePrefs(() {
       if (!prefs.pins.remove(id)) prefs.pins.add(id);
     });
     _savePrefs();
   }
 
   void _moveFirst(int id) {
-    setState(() {
+    _updatePrefs(() {
       prefs.pins.remove(id);
       prefs.pins.insert(0, id);
     });
