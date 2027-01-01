@@ -26,14 +26,14 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mocktail/mocktail.dart';
+import 'package:mocktail/mocktail.dart' show Mock, when;
 
 import '../../../helpers/localized_app.dart';
 import '../../purchasing/returns/return_fixture.dart';
 
 class _Access extends Mock implements AccessRepository {}
 
-class _PickerApi extends ReturnApiFake {
+class _PickerApi extends Fake implements IApiClient {
   @override
   Future<ApiResult<T>> post<T>(
     AppEndpoint endpoint, {
