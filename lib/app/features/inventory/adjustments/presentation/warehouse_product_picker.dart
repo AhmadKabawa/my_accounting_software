@@ -39,7 +39,7 @@ class _WarehouseProductPickerState extends State<WarehouseProductPicker> {
   void didUpdateWidget(WarehouseProductPicker oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.catalog != oldWidget.catalog || widget.warehouse != oldWidget.warehouse ||
-        widget.enabled != oldWidget.enabled) _reset('');
+        widget.product != oldWidget.product || widget.enabled != oldWidget.enabled) _reset('');
   }
 
   void _reset(String query) {

@@ -625,8 +625,9 @@ class ReturnRepository implements PurchaseReturnRepository, ReturnRecovery {
         op.ensureCurrent();
         final result = await _save(null, header, items, rawFailure: true);
         return result['id'] as int;
-      }, requestId: draft.requestId);
+      }, requestId: draft.requestId, retainUntilRead: true);
     } on AppException catch (e) {
+      if (e is ApiException && e.errorCode == 'PGRST202') throw const ReturnSaveUnavailable();
       throw ExceptionMapper.map(e);
     }
   }

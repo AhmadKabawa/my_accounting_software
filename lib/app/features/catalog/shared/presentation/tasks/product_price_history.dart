@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import '../../domain/manual_prices.dart';
 import 'product_price_keys.dart';
+import 'product_task_keys.dart';
 
 class ProductPriceHistory extends StatefulWidget {
   const ProductPriceHistory({super.key, required this.prices, required this.product,
@@ -45,8 +46,9 @@ class _ProductPriceHistoryState extends State<ProductPriceHistory> {
     });
   }
 
+  String get _unknown => ProductTaskKeys.unknownValue.tr(context: context);
   String _amount(String? value, int? currency) =>
-      value == null ? '—' : '$value ${widget.currencies[currency] ?? currency ?? "—"}';
+      value == null ? _unknown : '$value ${widget.currencies[currency] ?? currency ?? _unknown}';
 
   @override
   Widget build(BuildContext context) => !widget.allowed() ? const SizedBox.shrink() : Column(
@@ -60,7 +62,7 @@ class _ProductPriceHistoryState extends State<ProductPriceHistory> {
               '${TimeOfDay.fromDateTime(row.at.toLocal()).format(context)}',
           'variant': widget.names[row.variant] ?? '#${row.variant}',
           'list': widget.lists[row.list] ?? '#${row.list}',
-          'actor': row.actor ?? '—',
+          'actor': row.actor ?? _unknown,
           'old': _amount(row.oldAmount, row.oldCurrency),
           'new': _amount(row.newAmount, row.newCurrency),
         })),

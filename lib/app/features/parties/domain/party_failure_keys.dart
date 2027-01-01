@@ -1,6 +1,8 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum PartyFailureKeys implements AppKey {
+  codeTaken(ar: 'استُخدم الرمز. اختر اقتراحاً جديداً أو أدخل رمزاً آخر.',
+    en: 'Code already used. Request a suggestion or enter another code.'),
   duplicate(ar: 'الرمز أو دور الطرف مستخدم مسبقاً',
     en: 'The code or party role already exists'),
   saveUncertain(ar: 'نتيجة الحفظ غير مؤكدة. أغلق النموذج وراجع السجل قبل إعادة المحاولة.',

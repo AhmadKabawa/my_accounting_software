@@ -32,6 +32,7 @@ final class PendingWrites {
     Map<String, dynamic> body,
     Future<T> Function(PendingWrite) dispatch, {
     String? requestId,
+    bool retainUntilRead = false,
   }) async {
     final key = _key(slot);
     if (!_busy.add(key)) throw ValidationException();
@@ -54,7 +55,7 @@ final class PendingWrites {
       try {
         final result = await dispatch(pending);
         pending.ensureCurrent();
-        await _clear(key, pending.id);
+        if (!retainUntilRead) await _clear(key, pending.id);
         return result;
       } on ApiException catch (error) {
         // Only a definitive rejection of the first attempt releases the slot.

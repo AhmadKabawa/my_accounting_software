@@ -252,16 +252,16 @@ class PurchaseInvoicesRemoteDataSourceImpl
 
     if (saved case ApiFailure<int>(:final exception)) {
       if (_isTimeout(exception)) {
-          // The transaction is atomic, but the response may have been lost.
-          // Do not issue a blind retry or a second write; require a reload.
-          return ApiFailure(
-            PurchaseInvoiceSaveException(
-              invoiceId: invoiceId,
-              cause: exception,
-              current: null,
-              cleanupFailed: false,
-            ),
-          );
+        // The transaction is atomic, but the response may have been lost.
+        // Do not issue a blind retry or a second write; require a reload.
+        return ApiFailure(
+          PurchaseInvoiceSaveException(
+            invoiceId: invoiceId,
+            cause: exception,
+            current: null,
+            cleanupFailed: false,
+          ),
+        );
       }
       return ApiFailure(exception);
     }

@@ -21,7 +21,9 @@ class PartiesRepositoryImpl implements PartiesRepository, PartyCodeSuggestions {
 
   Failure _map(AppException error) =>
       error is ApiException && error.errorCode == '23505'
-      ? const ValidationFailure(messageKey: PartyFailureKeys.duplicate)
+      ? ValidationFailure(messageKey: RegExp(
+          r'customers_customer_code_key|suppliers_supplier_code_key',
+        ).hasMatch('${error.message} ${error.details}') ? PartyFailureKeys.codeTaken : PartyFailureKeys.duplicate)
       : ExceptionMapper.map(error);
 
   Future<Either<Failure, T>> _read<T>(

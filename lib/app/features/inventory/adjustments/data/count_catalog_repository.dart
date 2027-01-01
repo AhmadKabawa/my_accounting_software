@@ -34,17 +34,26 @@ extension CountCatalogRepository on CountRepository {
     return result.toEither();
   }
 
+  Future<Either<Failure, List<CountRow>>> _selectedVariants(Set<int>? selected) async {
+    const fields = 'id,product_id,sku,variant_name,is_active,product_color_id,size_id,unit_id';
+    if (selected == null) return all('product_variants', {'select': fields, 'order': 'id.asc'});
+    final rows = <CountRow>[];
+    for (var start = 0; start < selected.length; start += inventoryPickerLimit) {
+      final result = await all('product_variants', {
+        'select': fields, 'order': 'id.asc',
+        'id': 'in.(${selected.skip(start).take(inventoryPickerLimit).join(',')})',
+      });
+      final error = result.fold((e) => e, (_) => null);
+      if (error != null) return Left(error);
+      rows.addAll(result.getOrElse(() => []));
+    }
+    return Right(rows);
+  }
+
   Future<Either<Failure, CountCatalog>> catalog({Set<int>? selected}) async {
     final results = await Future.wait([
       all('products', {'select': 'id,name', 'order': 'id.asc'}),
-      if (selected != null && selected.isEmpty)
-        Future.value(const Right<Failure, List<CountRow>>([]))
-      else all('product_variants', {
-        if (selected != null) 'id': 'in.(${selected.join(',')})',
-        'select':
-            'id,product_id,sku,variant_name,is_active,product_color_id,size_id,unit_id',
-        'order': 'id.asc',
-      }),
+      _selectedVariants(selected),
       all('product_colors', {'select': 'id,name', 'order': 'id.asc'}),
       all('sizes', {'select': 'id,name', 'order': 'id.asc'}),
       all('units', {'select': 'id,name', 'order': 'id.asc'}),
