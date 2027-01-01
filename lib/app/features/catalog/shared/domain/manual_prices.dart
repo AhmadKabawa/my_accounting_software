@@ -15,6 +15,6 @@ abstract interface class ManualPrices {
     Set<int> ids, int list, String amount, int currency,
   );
   Future<Either<Failure, List<PriceChange>>> history(
-    int product, {int? variant, int? list, int? before},
+    int product, {int? variant, int? list, int? before}
   );
 }

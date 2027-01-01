@@ -1,5 +1,4 @@
 # Core change log
-
 Any new/changed/removed/deprecated Core API, shared behavior, layout/token or contract requires an entry **in the same change** as the implementation and affected documentation. Link to the actual source/tests and consumers; do not record planned components as existing. Review [Core map](../architecture/CORE_MAP.md), [usage](../architecture/CORE_USAGE.md), [test coverage](../architecture/CORE_TEST_COVERAGE.md) and the relevant [UI contract](../ui/screen_type_decision.md). Update only the relevant reference(s); explain why no doc update is needed if applicable.
 | Date (YYYY-MM-DD) | Component/path | Type (new/change/remove/deprecate) | Reason | Affected screens/consumers | Doc update required? (Yes/No + links/reason) |
 |---|---|---|---|---|---|
@@ -10,6 +9,7 @@ Any new/changed/removed/deprecated Core API, shared behavior, layout/token or co
 - [ ] Update affected reference(s) and link them; documentation-only changes do not claim Core implementation changed.
 - [ ] If shared behavior changes, add/update appropriate tests in that implementation task and state what verification was actually run.
 ## Log
+- 2026-12-31 — [PendingWrites](../../lib/app/core/storage/pending_write.dart) keeps outstanding financial requests in secure storage by user and branch. Nullable JSON receipts distinguish HTTP 200 null from 204. [Consumers](../briefs/financial-recovery-and-catalog.md) · [tests](../../test/features/pending_writes_test.dart).
 - 2026-12-30 — Opt-in [AppScanInput.inlineControls](../../lib/app/core/presentation/widgets/app_scan_input/app_scan_input.dart) and AppIcons.camera put scanner actions in the field. [PosLayout.scrollHeader](../../lib/app/core/presentation/widgets/pos_layout/pos_layout.dart) coordinates the catalog and page header. Defaults unchanged. [Cashier contract](../briefs/pos-cashier-redesign.md), [scan](../../test/core/presentation/widgets/app_scan_input_test.dart) and [scroll tests](../../test/core/presentation/widgets/pos_layout_test.dart).
 - 2026-12-30 — Add [newRequestId](../../lib/app/core/foundation/request_id.dart) for idempotent retries in the [employee editor](../../lib/app/features/org/employees/presentation/employee_editor.dart). Generate one secure UUID v4 per operation. [Test](../../test/core/foundation/request_id_test.dart) · [Core map](../architecture/CORE_MAP.md).
 - 2026-12-30 — Share [ProductImageUrlResolver](../../lib/app/core/foundation/product_line/product_image_url_resolver.dart) with [purchase entry](../briefs/purchase-catalog-workspace.md). The catalog service re-exports the same implementation. Existing path validation and bucket resolution stay unchanged. [Coverage](../../test/features/purchasing/purchase_invoice_reference_test.dart).
@@ -147,8 +147,3 @@ The documentation policy update itself changed no Core code. The following entri
 
 - B7 — Added `AppIcons.remove` for decrementing count fields through the shared `AppIconButton` contract. No existing icon or sizing changes.
 - B9 — CrudDataSection/AppDataView expose the existing `pinFirstColumn` opt-in (default unchanged); neutral PurchaseProposal contract carries only identities, warehouse and quantities to composition-root purchasing launcher. [Brief](../briefs/inventory-reorder-levels-b9.md).
-
-## Scoped write recovery
-PendingWrites uses SecureStorageService and newRequestId to retain one
-unresolved payload per user, branch and operation until reconciliation.
-Nullable JSON receipt reads distinguish HTTP 200 null from 204 and errors.

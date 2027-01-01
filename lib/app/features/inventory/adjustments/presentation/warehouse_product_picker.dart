@@ -6,12 +6,16 @@ import '../domain/count_catalog.dart';
 class WarehouseProductPicker extends StatefulWidget {
   const WarehouseProductPicker({super.key, required this.catalog,
     required this.warehouse, required this.enabled, required this.label,
-    required this.onProduct});
+    this.onProduct, this.onVariant, this.product, this.selected, this.selectedLabel})
+      : assert((onProduct == null) != (onVariant == null));
+  final ValueChanged<int?>? onVariant;
+  final int? product, selected;
+  final String? selectedLabel;
   final CountCatalog catalog;
   final int? warehouse;
   final bool enabled;
   final String label;
-  final ValueChanged<int> onProduct;
+  final ValueChanged<int>? onProduct;
 
   @override
   State<WarehouseProductPicker> createState() => _WarehouseProductPickerState();
@@ -57,7 +61,7 @@ class _WarehouseProductPickerState extends State<WarehouseProductPicker> {
     int? after = product == null ? _cursor : null;
     final selected = <int, CountVariant>{};
     do {
-      final result = await search(warehouse, product == null ? _query : '', after, product, null);
+      final result = await search(warehouse, product == null ? _query : '', after, product ?? widget.product, null);
       if (!mounted || revision != _revision) return;
       final failure = result.fold((e) => e, (_) => null);
       if (failure != null) {
@@ -86,7 +90,7 @@ class _WarehouseProductPickerState extends State<WarehouseProductPicker> {
     });
     if (product != null && selected.isNotEmpty) {
       widget.catalog.variants.addAll(selected);
-      widget.onProduct(product);
+      widget.onProduct!(product);
     }
   }
 
@@ -94,12 +98,14 @@ class _WarehouseProductPickerState extends State<WarehouseProductPicker> {
   Widget build(BuildContext context) => CoreEntityPickerField<int>(
     key: ValueKey(widget.warehouse),
     label: widget.label, enabled: widget.enabled && widget.warehouse != null,
-    selected: const [], isLoading: _loading,
+    selected: [?widget.selected], isLoading: _loading,
     loadError: _error?.tr(context: context),
     onRetry: () => _reset(_query),
     hasMore: _cursor != null, onLoadMore: () => _load(),
     onSearchChanged: widget.catalog.search == null ? null : _reset,
     options: [
+      if (widget.selected != null && !_options.containsKey(widget.selected))
+        AppEntityOption(value: widget.selected!, label: widget.selectedLabel ?? '#${widget.selected}'),
       if (widget.catalog.search == null)
         for (final p in widget.catalog.products.entries)
           AppEntityOption(value: p.key, label: p.value)
@@ -109,9 +115,13 @@ class _WarehouseProductPickerState extends State<WarehouseProductPicker> {
     ],
     onChanged: (ids) {
       final id = ids.firstOrNull;
+      if (widget.onVariant case final select?) {
+        select(id);
+        return;
+      }
       if (id == null) return;
       if (widget.catalog.search == null) {
-        widget.onProduct(id);
+        widget.onProduct!(id);
         return;
       }
       final variant = _options[id];

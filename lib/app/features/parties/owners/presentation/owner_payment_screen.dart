@@ -59,6 +59,31 @@ class _OwnerPaymentEditorState extends State<OwnerPaymentEditor> {
   final _amount = TextEditingController(), _reference = TextEditingController(), _notes = TextEditingController();
   late final _changes = Listenable.merge([_amount, _reference, _notes]);
   late final Object _initial;
+  bool _resuming = false, _checking = false;
+  AppKey? _restoreFailure;
+
+  Future<void> _restore() async {
+    final branch = _branch;
+    final repo = widget.cubit.repository;
+    if (branch == null || repo is! OwnerPaymentRecovery || !widget.cubit.canSubmit(branch)) return;
+    _checking = true;
+    final result = await (repo as OwnerPaymentRecovery).pendingPayment(widget.cubit.owner.id, branch, _kind);
+    if (!mounted || !widget.cubit.canSubmit(branch)) return;
+    setState(() {
+      _checking = false;
+      result.fold((error) => _restoreFailure = error.messageKey, (draft) {
+        if (draft == null) return;
+        _resuming = true;
+        _account = draft.account;
+        _reason = draft.reason;
+        _date = draft.date;
+        _amount.text = draft.amount.toPlainString();
+        _method = draft.method;
+        _notes.text = draft.notes ?? '';
+        _reference.text = draft.reference ?? '';
+      });
+    });
+  }
   Object get _snapshot => (_kind, _branch, _date, _reason, _account, _method, _amount.text, _reference.text, _notes.text);
 
   @override
@@ -68,6 +93,7 @@ class _OwnerPaymentEditorState extends State<OwnerPaymentEditor> {
     final branches = widget.cubit.access.state.snapshot?.viewableBranches.where((b) => b.canOperate).toList() ?? [];
     _branch = branches.any((b) => b.id == selected) ? selected : branches.firstOrNull?.id;
     _initial = _snapshot;
+    _restore();
   }
   @override
   void dispose() {
@@ -107,7 +133,7 @@ class _OwnerPaymentEditorState extends State<OwnerPaymentEditor> {
       bloc: widget.cubit,
       builder: (context, state) => EntityEditor(config: EntityEditorConfig(
         titleKey: ownerPaymentKind(_kind), changes: _changes, saving: state.busy,
-        canSave: widget.cubit.canSubmit(_branch), isDirty: () => _snapshot != _initial,
+        canSave: !_checking && _restoreFailure == null && widget.cubit.canSubmit(_branch), isDirty: () => _snapshot != _initial,
         saveLabelKey: OwnerKeys.post, onSave: _post,
         builder: (_, scope) => _body(scope, state),
       )),
@@ -115,7 +141,7 @@ class _OwnerPaymentEditorState extends State<OwnerPaymentEditor> {
   );
 
   Widget _body(EntityEditorScope scope, OwnerPaymentState state) {
-    final enabled = widget.cubit.canSubmit(_branch) && !scope.busy;
+    final enabled = !_checking && !_resuming && widget.cubit.canSubmit(_branch) && !scope.busy;
     final branches = widget.cubit.access.state.snapshot?.viewableBranches.where((branch) => branch.canOperate) ?? [];
     final repository = widget.cubit.repository;
     void change() {
@@ -124,6 +150,8 @@ class _OwnerPaymentEditorState extends State<OwnerPaymentEditor> {
       scope.clearFailure();
     }
     return FormSection(children: [
+      if (_resuming) const AppText(PartyKeys.resumePayment),
+      if (_restoreFailure case final failure?) AppText(failure),
       const AppText(PartyKeys.partyName),
       AppText.raw(widget.cubit.owner.party!.draft.name),
       if (state.blocked) ...[
@@ -136,14 +164,14 @@ class _OwnerPaymentEditorState extends State<OwnerPaymentEditor> {
         options: [for (final branch in branches) AppEntityOption(value: branch.id, label: branch.name)],
         selected: [if (_branch case final branch?) branch],
         onChanged: (values) {
-          if (values.isNotEmpty) { _branch = values.first; _account = null; change(); }
+          if (values.isNotEmpty) { _branch = values.first; _account = null; _restoreFailure = null; _restore(); change(); }
         }),
       CoreEntityPickerField<OwnerMovementKind>(
         label: PartyKeys.type.tr(context: context), clearable: false, enabled: enabled,
         options: [for (final kind in OwnerMovementKind.values)
           AppEntityOption(value: kind, label: ownerPaymentKind(kind).tr(context: context))],
         selected: [_kind], onChanged: (values) {
-          if (values.isNotEmpty) { _kind = values.first; _reason = null; change(); }
+          if (values.isNotEmpty) { _kind = values.first; _reason = null; _restoreFailure = null; _restore(); change(); }
         }),
       AppDatePickerField(label: OwnerKeys.date, value: _date, enabled: enabled,
         onChanged: (value) { if (value != null) { _date = value; change(); } }),

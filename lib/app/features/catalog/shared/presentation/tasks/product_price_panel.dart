@@ -69,14 +69,14 @@ class _ProductPricePanelState extends State<ProductPricePanel> {
       widget.access?.can(const Permission('audit.view')) == true;
 
   bool get _previewReady => _authorized &&
-      _preview?.matches(
+      (_preview?.matches(
         ids: _ids,
         listId: _list?.id,
         currencyId: _currency?.id,
         branchId: widget.branchId(),
         amount: Decimal.tryParse(_amount.text.trim()),
       ) ??
-      false;
+      false);
   Set<int> get _ids =>
       VariantScopeResolver.resolve(_scope, widget.request.product.scopeRows);
   bool get _valid =>

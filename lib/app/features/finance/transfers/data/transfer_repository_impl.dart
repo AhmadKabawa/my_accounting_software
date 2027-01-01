@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/storage/pending_write.dart';
 import 'package:accounting_software/app/core/error/exceptions/app_exception.dart';
 import 'package:dartz/dartz.dart';
@@ -19,7 +20,7 @@ import 'package:accounting_software/app/features/finance/transfers/domain/transf
 import 'package:accounting_software/app/features/finance/transfers/domain/transfer_failure.dart';
 import 'package:accounting_software/app/features/finance/transfers/domain/transfer_repository.dart';
 
-class TransferRepositoryImpl implements TransferRepository, TransferCancellation {
+class TransferRepositoryImpl implements TransferRepository, TransferCancellation, TransferRecovery {
   const TransferRepositoryImpl(this.api, {this.writes});
   final PendingWrites? writes;
   final IApiClient api;
@@ -116,6 +117,36 @@ class TransferRepositoryImpl implements TransferRepository, TransferCancellation
     ApiExceptionType.serverError || ApiExceptionType.unknown => true,
     _ => false,
   };
+
+  @override
+  Future<Either<Failure, TransferDraft?>> pendingTransfer() async {
+    try {
+      final stored = await writes?.read('transfer');
+      if (stored == null) return const Right(null);
+      final body = stored['body'] as Map<String, dynamic>;
+      final from = body['p_from_account_id'] as int;
+      final to = body['p_to_account_id'] as int;
+      final result = await api.get<List<TransferAccount>>(
+        const AppEndpoint('/rest/v1/financial_accounts'),
+        queryParameters: {'select': TransferMapping.accountFields, 'id': 'in.($from,$to)'},
+        fromJsonList: (rows) => rows.cast<Map<String, dynamic>>().map(TransferMapping.decodeAccount).toList(),
+      );
+      return result.toEither().fold(Left.new, (accounts) {
+        final source = accounts.where((a) => a.id == from).firstOrNull;
+        final destination = accounts.where((a) => a.id == to).firstOrNull;
+        if (source == null || destination == null) return const Left(PermissionFailure());
+        return Right(TransferDraft(
+          fromAccount: source, toAccount: destination,
+          sent: Money.parse(body['p_from_amount'] as String, source.currencyId),
+          received: Money.parse(body['p_to_amount'] as String, destination.currencyId),
+          date: DateTime.parse(body['p_transfer_date'] as String).toLocal(),
+          partyId: body['p_related_party_id'] as int?, notes: body['p_notes'] as String?,
+        ));
+      });
+    } on AppException catch (error) {
+      return Left(ExceptionMapper.map(error));
+    }
+  }
 
   Future<Either<Failure, MoneyTransfer>> _create(Map<String, Object?> fields) async {
     final ledger = writes;

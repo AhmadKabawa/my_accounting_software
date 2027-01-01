@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/storage/pending_write.dart';
 import 'package:accounting_software/app/core/error/exceptions/app_exception.dart';
 import 'package:dartz/dartz.dart';
@@ -17,7 +18,7 @@ import 'package:accounting_software/app/features/parties/owners/domain/owner_pay
 import 'package:accounting_software/app/features/parties/owners/domain/owner_payment_repository.dart';
 import 'package:accounting_software/app/features/parties/owners/domain/owner_repository.dart';
 
-class OwnerPaymentRepositoryImpl implements OwnerPaymentRepository {
+class OwnerPaymentRepositoryImpl implements OwnerPaymentRepository, OwnerPaymentRecovery {
   const OwnerPaymentRepositoryImpl(this.api, this.owners, {this.writes});
   final PendingWrites? writes;
   final IApiClient api;
@@ -62,6 +63,36 @@ class OwnerPaymentRepositoryImpl implements OwnerPaymentRepository {
       ..._accountQuery(branchId),
       if (search.trim().isNotEmpty) 'name': 'ilike."*${PostgrestValue.escapeLike(search.trim())}*"',
     }, fromJson: _account, parser: PaginatedParserPresets.supabase, page: page, limit: 25)).toEither();
+
+  @override
+  Future<Either<Failure, OwnerPaymentDraft?>> pendingPayment(
+    int owner, int branch, OwnerMovementKind kind,
+  ) async {
+    try {
+      final saved = await writes?.read('owner.$owner.$branch.${kind.code}');
+      if (saved == null) return const Right(null);
+      final body = saved['body'] as Map<String, dynamic>;
+      final reason = await api.get<OwnerPaymentReason>(_reasons,
+        queryParameters: {..._reasonQuery(kind), 'id': 'eq.${body['p_reason_id']}'},
+        fromJsonList: (rows) => _reason(rows.single as Map<String, dynamic>));
+      final account = await api.get<OwnerBankAccount>(_accounts,
+        queryParameters: {..._accountQuery(branch), 'id': 'eq.${body['p_account_id']}'},
+        fromJsonList: (rows) => _account(rows.single as Map<String, dynamic>));
+      if (reason is! ApiSuccess<OwnerPaymentReason> || account is! ApiSuccess<OwnerBankAccount>) {
+        return const Left(ValidationFailure(messageKey: ErpErrorKeys.reasonMismatch));
+      }
+      return Right(OwnerPaymentDraft(
+        ownerId: owner, partyId: body['p_party_id'] as int, branchId: branch, kind: kind,
+        date: DateTime.parse(body['p_payment_date'] as String).toLocal(),
+        reason: reason.data, account: account.data,
+        amount: Money.parse(body['p_amount'] as String, body['p_currency_id'] as int),
+        method: OwnerPaymentMethod.values.firstWhere((m) => m.code == body['p_payment_method']),
+        reference: body['p_reference_number'] as String?, notes: body['p_notes'] as String?,
+      ));
+    } on AppException catch (error) {
+      return Left(ExceptionMapper.map(error));
+    }
+  }
 
   static Map<String, Object?> header(OwnerPaymentDraft draft) => {
     'party_id': draft.partyId, 'branch_id': draft.branchId, 'reason_id': draft.reason.id,

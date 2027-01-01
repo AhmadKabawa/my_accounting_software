@@ -9,14 +9,14 @@ import 'count_repository.dart';
 extension CountCatalogRepository on CountRepository {
   Future<Either<Failure, List<CountVariant>>> searchVariants(
     int warehouse, String query, int? after, int? product, List<int>? favorites,
-    Map<int, String> units,
+    Map<int, String> units, {bool activeOnly = true}
   ) async {
     final result = await api.post<List<CountVariant>>(
       const AppEndpoint('/rest/v1/rpc/search_inventory_picker_variants'),
       data: {
         'p_warehouse_id': warehouse, 'p_query': query.trim(),
         'p_after_id': after, 'p_product_id': product,
-        'p_favorite_variant_ids': favorites, 'p_active_only': true,
+        'p_favorite_variant_ids': favorites, 'p_active_only': activeOnly,
         'p_limit': inventoryPickerLimit,
       },
       fromJsonList: (rows) => [

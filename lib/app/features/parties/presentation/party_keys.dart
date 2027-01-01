@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum PartyKeys implements AppKey {
+  resumePayment(ar: 'استُعيد سند غير مؤكد. راجع البيانات قبل تأكيد الترحيل.', en: 'Unconfirmed voucher recovered. Review before confirming posting.'),
   suggestCode(ar: 'اقتراح رمز جديد', en: 'Suggest a new code'),
   paySupplier(ar: 'دفعة', en: 'Pay supplier'),
   collectCustomer(ar: 'تحصيل', en: 'Collect payment'),

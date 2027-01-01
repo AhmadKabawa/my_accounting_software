@@ -252,7 +252,6 @@ class PurchaseInvoicesRemoteDataSourceImpl
 
     if (saved case ApiFailure<int>(:final exception)) {
       if (_isTimeout(exception)) {
-        {
           // The transaction is atomic, but the response may have been lost.
           // Do not issue a blind retry or a second write; require a reload.
           return ApiFailure(
@@ -263,7 +262,6 @@ class PurchaseInvoicesRemoteDataSourceImpl
               cleanupFailed: false,
             ),
           );
-        }
       }
       return ApiFailure(exception);
     }
@@ -285,19 +283,30 @@ class PurchaseInvoicesRemoteDataSourceImpl
     try {
       final result = await ledger.run('invoice.${draft.branchId}.${draft.supplierId}', body, (op) async {
         final data = {...op.body, 'p_request_id': op.id};
-        Map<String, dynamic>? receipt;
-        if (op.resuming) {
-          receipt = (await _api.post<Map<String, dynamic>?>(
+        Future<Map<String, dynamic>?> lookup() async {
+          op.ensureCurrent();
+          final result = await _api.post<Map<String, dynamic>?>(
             const AppEndpoint('/rest/v1/rpc/get_purchase_invoice_draft_receipt'),
             data: data,
-          )).when(success: (row) => row, failure: (e) => throw e);
+          );
           op.ensureCurrent();
+          return result.when(success: (row) => row, failure: (e) => throw e);
         }
-        if (receipt == null && !op.matches(body)) throw ValidationException();
-        final Map<String, dynamic> row = receipt ?? (await _api.post<Map<String, dynamic>>(
-          const AppEndpoint('/rest/v1/rpc/create_purchase_invoice_draft_once'),
-          data: data, fromJson: (row) => row,
-        )).when<Map<String, dynamic>>(success: (row) => row, failure: (e) => throw e);
+        var row = op.resuming ? await lookup() : null;
+        if (row == null) {
+          if (!op.matches(body)) throw ValidationException();
+          final created = await _api.post<Map<String, dynamic>>(
+            const AppEndpoint('/rest/v1/rpc/create_purchase_invoice_draft_once'),
+            data: data, fromJson: (row) => row,
+          );
+          if (created case ApiFailure<Map<String, dynamic>>(:final exception)) {
+            if (!_isTimeout(exception)) throw exception;
+            row = await lookup();
+            if (row == null) throw exception;
+          } else {
+            row = (created as ApiSuccess<Map<String, dynamic>>).data;
+          }
+        }
         op.ensureCurrent();
         final id = _requiredInt(row['invoice_id']);
         if (!op.matches(body)) {

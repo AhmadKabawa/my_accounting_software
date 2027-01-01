@@ -39,7 +39,7 @@ class ManualPricesRemote implements ManualPrices {
 
   @override
   Future<Either<Failure, List<PriceChange>>> history(
-    int product, {int? variant, int? list, int? before},
+    int product, {int? variant, int? list, int? before}
   ) async => (await api.post<List<PriceChange>>(
     const AppEndpoint('/rest/v1/rpc/list_variant_price_history'),
     data: {

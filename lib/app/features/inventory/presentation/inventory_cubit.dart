@@ -1,3 +1,4 @@
+import '../adjustments/domain/count_catalog.dart';
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -47,6 +48,7 @@ class InventoryCubit
   final InventoryRepository repository;
   final AccessCubit access;
   final StockLookups options;
+  late final picker = CountCatalog({}, {}, {}, {}, search: repository.picker);
   InventoryScope get scope =>
       InventoryScope(access.state.isReady ? access.state.snapshot : null);
   _BalanceCountSnapshot? _balanceCountSnapshot;

@@ -25,3 +25,7 @@ abstract interface class TransferRepository {
 abstract interface class TransferCancellation {
   Future<Either<Failure, int>> cancelDraft(MoneyTransfer draft);
 }
+
+abstract interface class TransferRecovery {
+  Future<Either<Failure, TransferDraft?>> pendingTransfer();
+}
