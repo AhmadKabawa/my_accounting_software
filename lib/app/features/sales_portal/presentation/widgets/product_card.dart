@@ -17,8 +17,10 @@ class PortalPrice extends StatelessWidget {
     required this.minimum,
     required this.currency,
     this.maximum,
+    this.prominent = false,
   });
 
+  final bool prominent;
   final Money minimum;
   final Money? maximum;
   final CurrencyDisplay currency;
@@ -32,7 +34,7 @@ class PortalPrice extends StatelessWidget {
           money: minimum,
           currency: currency,
           keepNative: true,
-          textType: AppTextType.amountLg,
+          textType: prominent ? AppTextType.amountKpi : AppTextType.amountLg,
         ),
       if (maximum != null &&
           maximum != minimum &&
@@ -42,7 +44,7 @@ class PortalPrice extends StatelessWidget {
           money: maximum!,
           currency: currency,
           keepNative: true,
-          textType: AppTextType.amountLg,
+          textType: prominent ? AppTextType.amountKpi : AppTextType.amountLg,
         ),
       ],
     ],
